@@ -9,7 +9,7 @@ import {
     missablesDueOnDays,
     unprocessedDays,
 } from '../miss-candidates.ts';
-import { shownOnDate } from '../shown-on-date.ts';
+import { shownOnDate, withWait } from '../shown-on-date.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 const WEDNESDAY = new Date(2026, 8, 2, 9, 0, 0, 0);
@@ -40,6 +40,70 @@ export function runMissCandidateTests(): void {
         const weekly = item({ kind: 'weekly', day: WEDNESDAY.getDay() });
         assert(shownOnDate(weekly, WEDNESDAY), 'expected Weekly on Wednesday');
         assert(!shownOnDate(weekly, THURSDAY), 'expected Weekly off on Thursday');
+    });
+
+    test('A Weekly wait onto the next day leaves Wednesday and shows Thursday', () => {
+        const weekly = withWait(
+            item({ kind: 'weekly', day: WEDNESDAY.getDay() }),
+            new Date(2026, 8, 3, 8, 0, 0, 0).getTime(),
+            WEDNESDAY.getTime(),
+        );
+        assert(!shownOnDate(weekly, WEDNESDAY), 'expected the usual Wednesday quiet');
+        assert(shownOnDate(weekly, THURSDAY), 'expected Thursday, the day it was moved to');
+    });
+
+    test('A Weekly wait on its own day still shows that day', () => {
+        const weekly = withWait(
+            item({ kind: 'weekly', day: WEDNESDAY.getDay() }),
+            new Date(2026, 8, 2, 7, 0, 0, 0).getTime(),
+            new Date(2026, 8, 2, 6, 0, 0, 0).getTime(),
+        );
+        assert(weekly.leftCycleStamp === undefined, 'a same-day wait leaves no fire');
+        assert(shownOnDate(weekly, WEDNESDAY), 'expected Wednesday to stay');
+        assert(!shownOnDate(weekly, THURSDAY), 'expected a same-day wait off Thursday');
+    });
+
+    test('A week delay tapped before the reminder leaves that day', () => {
+        const nextWednesday = new Date(2026, 8, 9, 10, 0, 0, 0);
+        const weekAfter = new Date(2026, 8, 16, 12, 0, 0, 0);
+        const weekly = withWait(
+            item({ kind: 'weekly', day: WEDNESDAY.getDay(), hour: 18, minute: 0 }),
+            nextWednesday.getTime(),
+            new Date(2026, 8, 2, 10, 0, 0, 0).getTime(),
+        );
+        assert(!shownOnDate(weekly, WEDNESDAY), 'expected this Wednesday quiet');
+        assert(shownOnDate(weekly, nextWednesday), 'expected the chosen Wednesday');
+        assert(shownOnDate(weekly, weekAfter), 'expected the usual Wednesday the time after');
+    });
+
+    test('A Weekly wait does not change the usual day the next time around', () => {
+        const nextWednesday = new Date(2026, 8, 9, 9, 0, 0, 0);
+        const weekly = withWait(
+            item({ kind: 'weekly', day: WEDNESDAY.getDay() }),
+            new Date(2026, 8, 3, 8, 0, 0, 0).getTime(),
+            WEDNESDAY.getTime(),
+        );
+        assert(shownOnDate(weekly, nextWednesday), 'expected the next Wednesday on its usual day');
+    });
+
+    test('A Weekly item marked done leaves Daily', () => {
+        const weekly = item({
+            kind: 'weekly',
+            day: WEDNESDAY.getDay(),
+            completed: true,
+        });
+        assert(!shownOnDate(weekly, WEDNESDAY), 'expected a done Weekly off Daily');
+    });
+
+    test('An Appointment marked done leaves Daily', () => {
+        const appointments = item({
+            kind: 'appointments',
+            year: WEDNESDAY.getFullYear(),
+            month: WEDNESDAY.getMonth(),
+            day: WEDNESDAY.getDate(),
+            completed: true,
+        });
+        assert(!shownOnDate(appointments, WEDNESDAY), 'expected a done Appointment off Daily');
     });
 
     test('A Weekly holiday move follows the moved day on Daily', () => {
@@ -176,6 +240,32 @@ export function runMissCandidateTests(): void {
             false,
         );
         assertSame(misses.map((m) => m.label), ['Sit Weekly'], 'expected the Weekly miss');
+    });
+
+    test('A Weekly item waited off yesterday is not a miss that day', () => {
+        const misses = missesOn(
+            [withWait(
+                item({ kind: 'weekly', day: WEDNESDAY.getDay(), label: 'Sit Weekly' }),
+                new Date(2026, 8, 3, 8, 0, 0, 0).getTime(),
+                WEDNESDAY.getTime(),
+            )],
+            [WEDNESDAY],
+            false,
+        );
+        assert(misses.length === 0, 'expected no miss for a day the wait left');
+    });
+
+    test('A Weekly item left undone on the day it was moved to is a miss', () => {
+        const misses = missesOn(
+            [withWait(
+                item({ kind: 'weekly', day: WEDNESDAY.getDay(), label: 'Sit Weekly' }),
+                THURSDAY.getTime(),
+                WEDNESDAY.getTime(),
+            )],
+            [THURSDAY],
+            false,
+        );
+        assertSame(misses.map((m) => m.label), ['Sit Weekly'], 'expected the moved day to count when left undone');
     });
 
     test('A Weekly item for a different day is not a miss', () => {

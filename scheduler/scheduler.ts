@@ -30,6 +30,7 @@ import {
 import { remindersFor } from './remindersfor.ts';
 import { DEFAULT_CLOCK_TIMES } from './clocktimes.ts';
 import { weeklyDoneHoldsUntil } from './leadmoments.ts';
+import { withoutWait } from './shown-on-date.ts';
 import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import {
@@ -183,14 +184,20 @@ export async function runWeeklyReset(): Promise<RunFault[]> {
                 if (!usesWeeklyCycleStampOf(one.kind)) return one;
                 const chore = byId.get(one.id);
                 if (!chore) return one;
-                const { snoozedUntil: _dropSnooze, doneAt: _dropDone, ...rest } = one;
-                void _dropSnooze;
+                const { doneAt: _dropDone, ...rest } = withoutWait(one);
                 void _dropDone;
                 return {
                     ...rest,
                     completed: chore.completed,
                     ...(chore.doneAt != null ? { doneAt: chore.doneAt } : {}),
-                    ...(chore.postponedTo != null ? { snoozedUntil: chore.postponedTo } : {}),
+                    ...(chore.postponedTo != null
+                        ? {
+                            snoozedUntil: chore.postponedTo,
+                            ...(typeof one.leftCycleStamp === 'number'
+                                ? { leftCycleStamp: one.leftCycleStamp }
+                                : {}),
+                        }
+                        : {}),
                 };
             });
         });

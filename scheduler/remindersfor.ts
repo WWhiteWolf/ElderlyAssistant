@@ -19,6 +19,7 @@ import { baseMoment, momentsFor, weeklyDoneHoldsUntil } from './leadmoments.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import { armDepthFor } from './armdepth.ts';
 import type { ShapedItem } from './inputshape.ts';
+import { quietedByWait } from './shown-on-date.ts';
 import { makeKey } from './types.ts';
 import type { WantedReminder } from './types.ts';
 import { dayStamp, sameDay } from './readers/occurrences.ts';
@@ -36,8 +37,10 @@ function isNearEnough(at: number, now: number, days: number): boolean {
 
 /**
  * Every reminder these shaped items call for, in the order the items were
- * given. An item that is not wanted produces nothing. A push-back stands
- * beside the base occurrence; it does not replace it.
+ * given. An item that is not wanted produces nothing. A short wait stands
+ * beside the base occurrence. A wait that moves a reminder from another
+ * page onto another day leaves the day it was on quiet, and speaks on the
+ * chosen day for this time only.
  */
 export function remindersFor(
     items: ShapedItem[],
@@ -107,6 +110,7 @@ export function remindersFor(
             const today = new Date(now);
             moments = moments.filter((at) => !sameDay(new Date(at), today));
         }
+        moments = withoutQuietedDay(item, moments, answer.pushedBackToMoment);
         moments.sort((a, b) => a - b);
         moments = moments.slice(0, armDepthFor());
 
@@ -124,6 +128,27 @@ export function remindersFor(
         }
     }
     return wanted;
+}
+
+/**
+ * Drop the day a cross-day wait left, and the chosen day, from the base
+ * occurrences. The push-back reminder already speaks for the chosen day.
+ * A short wait passes the moments through unchanged.
+ */
+function withoutQuietedDay(
+    item: ShapedItem,
+    moments: number[],
+    pushedBackTo: number | null,
+): number[] {
+    if (pushedBackTo == null) return moments;
+    const quiet = quietedByWait(item);
+    if (quiet === null) return moments;
+    const left = new Date(quiet);
+    const movedTo = new Date(pushedBackTo);
+    return moments.filter((at) => {
+        const when = new Date(at);
+        return !sameDay(when, left) && !sameDay(when, movedTo);
+    });
 }
 
 /** The first instant of the local calendar day after `now`. */

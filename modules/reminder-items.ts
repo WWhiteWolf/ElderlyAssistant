@@ -24,7 +24,7 @@ import {
 } from '../scheduler/translators/translate';
 export { doneActionCodeOf, exclusiveGroupBitsOf, itemNameOf, keepsBirthYearOf };
 import { shadedDaysInMonth, snoozeDelayStartsAt } from '../scheduler/leadmoments';
-import { isDateOf, shownOnDate } from '../scheduler/shown-on-date';
+import { isDateOf, shownOnDate, withWait, withoutWait } from '../scheduler/shown-on-date';
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { advanceDatedItem } from './advance-dated-item';
 import {
@@ -167,7 +167,7 @@ export async function snoozeReminder(
         const startsAt = shaped === undefined
             ? now
             : snoozeDelayStartsAt(shaped, now, clockTimes);
-        changed = { ...one, snoozedUntil: stampAt(startsAt) };
+        changed = withWait(one, stampAt(startsAt), now);
         return changed;
     }));
     return changed === undefined ? null : { items, item: changed };
@@ -248,7 +248,7 @@ export async function markReminderDone(
                     : {};
             return { ...advanceDatedItem({ ...one, ...prior }), completed: true };
         }
-        const { snoozedUntil, ...rest } = one;
+        const rest = withoutWait(one);
         if (usesWeeklyCycleStampOf(one.kind)) {
             return { ...rest, completed: true, doneAt: Date.now() };
         }

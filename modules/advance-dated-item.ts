@@ -4,6 +4,7 @@ import {
     quarterlyStepCodeOf,
     quarterlyStepDaysOf,
 } from '../scheduler/inputshape.ts';
+import { withoutWait } from '../scheduler/shown-on-date.ts';
 import { keepsBirthYearOf, repeatUnitCodeOf } from '../scheduler/translators/translate.ts';
 import type { ReminderItem } from './reminder-types.ts';
 
@@ -46,8 +47,7 @@ export function advanceDatedItem(item: ReminderItem, nowMs: number = Date.now())
                     ? item.year
                     : undefined))
             : undefined;
-    const { snoozedUntil, ...rest } = item;
-    void snoozedUntil;
+    const rest = withoutWait(item);
     const next = dayStep > 0
         ? { ...rest, year: d.getFullYear(), month: d.getMonth(), day: d.getDate() }
         : { ...rest, year: d.getFullYear(), month: d.getMonth(), day: anchorDay };

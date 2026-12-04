@@ -452,9 +452,22 @@ export default function CadenceListPage({
                                                 ? dailyRowSubtitleOf(item)
                                                 : formatItemWhen(item)
                                         }
+                                        withButtons={
+                                            kind !== 'daily'
+                                            || item.kind === 'daily'
+                                            || item.kind === 'oneTime'
+                                        }
                                         onTap={() => {
                                             if (highlightId === item.id) {
                                                 setHighlightId(null);
+                                                return;
+                                            }
+                                            if (
+                                                kind === 'daily'
+                                                && item.kind !== 'daily'
+                                                && item.kind !== 'oneTime'
+                                            ) {
+                                                router.push({ pathname: `/${item.kind}` } as Href);
                                                 return;
                                             }
                                             void addingAndChangingWaits().then((waits) => {

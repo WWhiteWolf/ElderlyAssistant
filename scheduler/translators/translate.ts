@@ -247,6 +247,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem, now: number): Sha
         // `stillwanted.ts` already makes it; making it twice, in two places,
         // is how the two would come to disagree.
         ...(pushedBackToStamp != null ? { pushedBackToStamp } : {}),
+        ...(typeof saved.leftCycleStamp === 'number'
+            ? { leftCycleStamp: saved.leftCycleStamp }
+            : {}),
         ...(typeof saved.skippedCycleStamp === 'number'
             ? { skippedCycleStamp: saved.skippedCycleStamp }
             : {}),

@@ -19,12 +19,9 @@ who decides. It is not a claim that the files were refreshed.
 
 This sitting is #144-new. The next sitting builds one change, already
 decided. Do not re-decide it. The words are under **Visitors** in
-`docs/designed-implementation.md`. The version in the project stays
-1.0.0 while that change is made. When Patrick says the change is
-right, the store revision is 1.1, and he puts that on the App Store.
-He makes the iPhone build. He has no copy of the app on the phone.
-The flight test is stuck the same way as the store. That wait is not
-a reason to change the version during the build.
+`docs/designed-implementation.md`. The version in the project is 1.1.0. Patrick asked for that so the
+TestFlight build he makes carries it. He makes the iPhone build. He
+has no copy of the app on the phone.
 
 The App Store shows version 1.0, build 100. Apple will not take the
 in-app purchase on that same revision. Build 125 is the build the
@@ -160,8 +157,8 @@ finished task.
 
 ## What is open in front of it
 
-Build the Daily change below. Nothing else. Do not change the version
-number. Do not start an iPhone build. Do not change the alerts.
+Build the Daily change below. Nothing else. The version is 1.1.0.
+Do not start an iPhone build. Do not change the alerts.
 
 A reminder that belongs to another page is only a sign on the Daily
 page. It has no buttons. A tap opens its own page. A daily reminder,

@@ -27,6 +27,7 @@ export function ReminderItemRow({
     onSnooze,
     onDone,
     onDelete,
+    withButtons = true,
 }: {
     item: ReminderItem;
     highlighted: boolean;
@@ -41,6 +42,7 @@ export function ReminderItemRow({
     onSnooze: () => void;
     onDone: () => void;
     onDelete: () => void;
+    withButtons?: boolean;
 }) {
     const theme = useTheme();
     const styles = makeStyles(theme);
@@ -96,42 +98,50 @@ export function ReminderItemRow({
         elevation: lifted.value ? 8 : 0,
     }));
 
+    const row = (
+        <View style={[styles.row, dragging && styles.rowSelected, highlighted && styles.rowHighlighted]}>
+            <GestureDetector gesture={gesture}>
+                <View style={styles.labelArea}>
+                    <Text style={styles.itemLabel}>{label}</Text>
+                    {subtitle != null && subtitle !== '' && (
+                        <Text style={styles.itemSub}>{subtitle}</Text>
+                    )}
+                    {snoozeLine != null && (
+                        <Text style={styles.snoozedNote}>{snoozeLine}</Text>
+                    )}
+                </View>
+            </GestureDetector>
+            {withButtons && hasReminderSet(item) ? (
+            <TouchableOpacity style={styles.snoozeRowBtn} onPress={onSnooze}>
+                <Text style={styles.snoozeRowBtnText}>Snooze</Text>
+            </TouchableOpacity>
+            ) : null}
+            {withButtons ? (
+            <TouchableOpacity
+                style={[styles.doneBtn, item.completed && styles.doneBtnOn]}
+                onPress={onDone}
+            >
+                <Text style={[styles.doneBtnText, item.completed && styles.doneBtnTextOn]}>
+                    {item.completed ? '✓' : 'Done?'}
+                </Text>
+            </TouchableOpacity>
+            ) : null}
+        </View>
+    );
+
     return (
         <Animated.View style={liftedStyle}>
-            <Swipeable
-                renderRightActions={() => (
-                    <TouchableOpacity style={styles.swipeDelete} onPress={onDelete}>
-                        <Text style={styles.swipeDeleteText}>Delete</Text>
-                    </TouchableOpacity>
-                )}
-            >
-                <View style={[styles.row, dragging && styles.rowSelected, highlighted && styles.rowHighlighted]}>
-                    <GestureDetector gesture={gesture}>
-                        <View style={styles.labelArea}>
-                            <Text style={styles.itemLabel}>{label}</Text>
-                            {subtitle != null && subtitle !== '' && (
-                                <Text style={styles.itemSub}>{subtitle}</Text>
-                            )}
-                            {snoozeLine != null && (
-                                <Text style={styles.snoozedNote}>{snoozeLine}</Text>
-                            )}
-                        </View>
-                    </GestureDetector>
-                    {hasReminderSet(item) ? (
-                    <TouchableOpacity style={styles.snoozeRowBtn} onPress={onSnooze}>
-                        <Text style={styles.snoozeRowBtnText}>Snooze</Text>
-                    </TouchableOpacity>
-                    ) : null}
-                    <TouchableOpacity
-                        style={[styles.doneBtn, item.completed && styles.doneBtnOn]}
-                        onPress={onDone}
-                    >
-                        <Text style={[styles.doneBtnText, item.completed && styles.doneBtnTextOn]}>
-                            {item.completed ? '✓' : 'Done?'}
-                        </Text>
-                    </TouchableOpacity>
-                </View>
-            </Swipeable>
+            {withButtons ? (
+                <Swipeable
+                    renderRightActions={() => (
+                        <TouchableOpacity style={styles.swipeDelete} onPress={onDelete}>
+                            <Text style={styles.swipeDeleteText}>Delete</Text>
+                        </TouchableOpacity>
+                    )}
+                >
+                    {row}
+                </Swipeable>
+            ) : row}
         </Animated.View>
     );
 }

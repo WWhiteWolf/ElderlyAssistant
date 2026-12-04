@@ -88,7 +88,7 @@ the title and in the notice. Pictures that say A Place To Remember or
 My Reminders do not go on.
 
 The picture build showed the notice (#139-new). The fake date is out
-of the code. Build 125 is on the iPhone and is the one for the store.
+of the code. Build 125 is on the iPhone. The store revision in the project is 1.1.0.
 On that phone copy he can add and change, because it came through
 TestFlight and Apple did not give the download day. That is not a
 fault. The bundle id stays. This is not a new app. Apple would not

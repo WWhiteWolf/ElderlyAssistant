@@ -3,6 +3,7 @@
 // Fixtures from the one saved reminder list go through the live translator and
 // then the join. They ask what the phone would be told to hold.
 
+import { withWait } from '../shown-on-date.ts';
 import { translateReminderItems } from '../translators/translate.ts';
 import { remindersFor } from '../remindersfor.ts';
 import { isStillWanted } from '../stillwanted.ts';
@@ -365,6 +366,51 @@ export function runRemindersForTests(): void {
         const moved = wanted.find((r) => r.source === 'weeklysnooze')!;
         assertSame(moved.key, 'weeklysnooze:c1:base', 'one name, so postponing twice moves it');
         assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires at its own moment');
+    });
+
+    test('A Weekly wait onto the next day quiets the usual day', () => {
+        const at = new Date(2026, 7, 26, 18, 0, 0, 0).getTime();
+        const wanted = weekWanted(withWait(weekly(), at, NOW));
+        assert(
+            wanted.every((reminder) => reminder.source !== 'weekly'),
+            'the usual day does not also remind',
+        );
+        const moved = wanted.find((reminder) => reminder.source === 'weeklysnooze')!;
+        assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires on the day it was moved to');
+    });
+
+    test('A Weekly wait that lands on the next usual fire quiets this one', () => {
+        const at = new Date(2026, 8, 1, 18, 0, 0, 0).getTime();
+        const wanted = weekWanted(withWait(weekly(), at, NOW));
+        assert(
+            wanted.every((reminder) => reminder.source !== 'weekly'),
+            'this Tuesday stays quiet, and next Tuesday is the postpone',
+        );
+        const moved = wanted.find((reminder) => reminder.source === 'weeklysnooze')!;
+        assertSame(moved.trigger, { kind: 'date', at }, 'the postpone is the only speech for that time');
+    });
+
+    test('A week delay tapped before the reminder quiets the day it was on', () => {
+        const at = new Date(2026, 8, 1, 10, 0, 0, 0).getTime();
+        const wanted = weekWanted(withWait(weekly(), at, NOW));
+        assert(
+            wanted.every((reminder) => reminder.source !== 'weekly'),
+            'this Tuesday does not also remind',
+        );
+        const moved = wanted.find((reminder) => reminder.source === 'weeklysnooze')!;
+        assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires at the tapped clock a week on');
+    });
+
+    test('A month delay tapped before the reminder quiets the day it was on', () => {
+        const now = new Date(2026, 8, 14, 8, 0, 0, 0).getTime();
+        const at = new Date(2026, 9, 14, 8, 0, 0, 0).getTime();
+        const wanted = wantedOf(withWait(dated('monthly'), at, now), now);
+        assert(
+            wanted.every((reminder) => reminder.source !== 'monthly'),
+            '14 September does not also remind',
+        );
+        const moved = wanted.find((reminder) => reminder.source === 'monthlydelay')!;
+        assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires at the tapped clock a month on');
     });
 
     // ---- Monthly, Quarterly and Yearly dated cadences ----

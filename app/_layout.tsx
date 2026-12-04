@@ -32,6 +32,7 @@ import {
   rootOpeningCycle,
 } from '../scheduler/opening';
 import { runScheduler } from '../scheduler/scheduler';
+import { withWait, withoutWait } from '../scheduler/shown-on-date';
 import { translateReminderItems } from '../scheduler/translators/translate';
 
 const LAST_BANNER_TAP_KEY = 'last_banner_tap';
@@ -216,10 +217,8 @@ function RootHousing() {
           if (!item) return items;
           target = item;
           const found = item;
-          const { snoozedUntil: _cleared, ...rest } = found;
-          void _cleared;
           return items.map((i) =>
-            i.id === found.id ? { ...rest, completed: true } : i
+            i.id === found.id ? { ...withoutWait(found), completed: true } : i
           );
         });
         if (!target) {
@@ -369,9 +368,7 @@ function RootHousing() {
           }
           const stamp = thisCycleDueStamp(current);
           if (stamp === undefined) return current;
-          const { snoozedUntil: _cleared, ...rest } = current;
-          void _cleared;
-          return { ...rest, skippedCycleStamp: stamp };
+          return { ...withoutWait(current), skippedCycleStamp: stamp };
         }));
         return;
       }
@@ -390,7 +387,7 @@ function RootHousing() {
           current,
         );
         return currentItems.map((one) =>
-          one.id === itemId ? { ...one, snoozedUntil: target } : one
+          one.id === itemId ? withWait(one, target, startedAt) : one
         );
       });
     })().catch(() => {

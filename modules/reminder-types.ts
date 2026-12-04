@@ -50,6 +50,9 @@ export interface ReminderItem {
     priorMonth?: number;
     priorDay?: number;
     snoozedUntil?: number;
+    // The fire a wait moved off this time. Absent when the wait stays on
+    // that fire's day. It is cleared with the wait, not on its own.
+    leftCycleStamp?: number;
     // Skip: the due moment of the cycle that was skipped. The engine drops
     // that cycle and arms the next. Not Done.
     skippedCycleStamp?: number;

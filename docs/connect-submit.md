@@ -71,7 +71,7 @@ credit.
 
 ### 2. Read the two numbers
 
-The marketing version is **1.0** (the binary is **1.0.0** in the
+The marketing version is **1.1** (the binary is **1.1.0** in the
 project). The build is a second number, usually in parentheses, like
 **1.0 (72)** or **1.0 (74)**.
 

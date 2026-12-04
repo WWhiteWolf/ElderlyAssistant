@@ -375,6 +375,14 @@ export interface ShapedItem {
      */
     pushedBackToStamp?: number;
     /**
+     * The fire a wait moved off, or nothing.
+     *
+     * Written with the push-back when the destination is another day.
+     * A short wait on the same day leaves it off. The day answer reads
+     * it and does not work the day out again from the destination.
+     */
+    leftCycleStamp?: number;
+    /**
      * The millisecond due of the cycle that was skipped, or nothing.
      *
      * One stamp, like push-back. Skip is this cycle, then the next event is
