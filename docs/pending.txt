@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-10-17
+Last updated: 2026-12-04
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -24,14 +24,21 @@ own.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. THE EXPO APP AWARDS. After Apple approves and you release Daily
-   Reminders by hand, paste the entry from the ready-to-paste block
-   in docs/expo-awards.md. Copy developer name and the store link
-   from the public listing. The form closes October 31. Android is
-   not that page.
+1. BUILD THE DAILY CHANGE, AND NOTHING ELSE. A reminder from another
+   page is only a sign on the Daily page. No buttons. A tap opens its
+   own page. A daily reminder, and a reminder for today only, keep
+   their buttons. A wait is done on its own page. That day lets it
+   go and does not say you missed it. The day you moved it to shows
+   it when that day comes, this time only. The usual day stays for
+   the next time around. Marked done, it leaves the Daily page. A
+   real miss still shows a notice the next time you open the app.
+   The alerts stay as they are. The words are under Visitors in
+   docs/designed-implementation.md. The version stays 1.0.0 until
+   you say this is right. Then the store revision is 1.1, and you
+   put it on the App Store. You make the iPhone build.
 2. THE GALAXY FREE TRIAL, AND THE PUBLIC ANDROID LISTING. The Galaxy
-   free trial waits until the iPhone is in the App Store and entered
-   in the Expo competition. Whether the Galaxy gets a free trial is
+   free trial waits until the iPhone is in the App Store. Whether the
+   Galaxy gets a free trial is
    still open. The Play account is open, and Android number 5 is the
    internal test on your Galaxy. The public Android listing still
    waits.
@@ -45,11 +52,14 @@ Things waiting on something — mostly on a build.
    A text is fine. They open it on the Android phone and install
    from the Play Store. Do not build a separate file to email.
    (#135-new)
-2. A weekly item is set aside (#140-new). Yesterday it was on Daily.
-   You snoozed it one day. It left Daily, and it was on Weekly with
-   the snooze note. Today it was not on Daily. The hanging notice
-   named it from yesterday. A new weekly item snoozed today stayed
-   on Daily. It was not a mistaken Done tap. Not solved.
+2. Noted, and not the Daily build. The name of the previous app in
+   the upper left is drawn wrong and does not respond. Two alerts
+   came, and Done on one made a copy of the other appear. From the
+   watch, Done opened and closed the app, and the missed notice
+   waited for another open. A Daily alert opened the Home page. An
+   old alert can still mark a reminder done. A way to cancel a wait.
+   Every so many weeks on Quarterly and Yearly. An automatic backup.
+   A backup offer after a delete.
 
 
 WHAT IS DONE, NEWEST FIRST
@@ -58,6 +68,14 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+219. #144-new — The Daily page change is decided and written under
+    Visitors in the design document. The next sitting builds it.
+    The version stays 1.0.0 until you say it is right. Then the
+    store revision is 1.1.
+
+218. #144-new — The Expo awards date passed. You heard nothing and
+    got nothing. That page is closed.
 
 217. #142-new — You accepted the updated Paid Applications
     Schedule. You submitted the Small Business Program. Apple has

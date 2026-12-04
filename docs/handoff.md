@@ -17,24 +17,29 @@ who decides. It is not a claim that the files were refreshed.
 
 ## Where things stand
 
-Build **125** is on the iPhone. It is the build for the store. The
-store name, the purchase name, and the name in the app are **Daily
-Reminders**. The id stays `com.molliedog.ElderlyAssistant`. This is
-not a new app and not a new project. Apple would not take My
-Reminders.
+This sitting is #144-new. The next sitting builds one change, already
+decided. Do not re-decide it. The words are under **Visitors** in
+`docs/designed-implementation.md`. The version in the project stays
+1.0.0 while that change is made. When Patrick says the change is
+right, the store revision is 1.1, and he puts that on the App Store.
+He makes the iPhone build. He has no copy of the app on the phone.
+The flight test is stuck the same way as the store. That wait is not
+a reason to change the version during the build.
 
-Version 1.0 with build 125, and the purchase, are submitted for App
-Store review (#139-new). Release is manual. After Apple approves,
-Patrick releases it himself. Then he fills the Expo App Awards form
-from the ready-to-paste block in `docs/expo-awards.md` (#141-new).
-The form closes October 31. Android is not that page. Developer name
-and store link wait on the public listing.
+The App Store shows version 1.0, build 100. Apple will not take the
+in-app purchase on that same revision. Build 125 is the build the
+project had reached. The store name, the purchase name, and the name
+in the app are **Daily Reminders**. The id stays
+`com.molliedog.ElderlyAssistant`. This is not a new app and not a new
+project. Apple would not take My Reminders.
+
+The Expo App Awards form closed October 31. Patrick heard nothing
+back and got nothing. Release of a store version stays manual.
 
 Android number **5** (1.0.0) is the internal test on the Galaxy, and
 it is working. The Play account is open. The public Android listing
 still waits. The Galaxy free trial waits until the iPhone is in the
-App Store and entered in the Expo competition. Whether the Galaxy
-gets a free trial is still open.
+App Store. Whether the Galaxy gets a free trial is still open.
 
 Daily and One Time ask for 1, 5, 10, 15, 30, or 60 minutes, on two
 rows of the same buttons as the other snooze modals. There is no wheel
@@ -119,10 +124,11 @@ finished task.
 - **The Android path is Google Play** (Patrick, 2026-10-01). The
   account was submitted on 2026-10-01. It is open (#128-new). Android
   number **5** (1.0.0) is the internal test on the Galaxy, and it is
-  working (#134-new). The iPhone store build is 125 (#139-new). The
+  working (#134-new). The App Store shows version 1.0, build 100.
+  Build 125 is the build the project had reached (#144-new). The
   public Android listing still waits.
 - **Commit names and the session number are not one series.** Do not
-  try to line them up. The store build is 125.
+  try to line them up. The App Store shows version 1.0, build 100.
 - **Play Console and the phone use two different sign-ins** (Patrick,
   #134-new). Play Console on the Mac is the Comcast account. The
   Galaxy's Play Store is the iCloud account. The internal-test link
@@ -154,10 +160,39 @@ finished task.
 
 ## What is open in front of it
 
-Apple has the submission. After approval, Patrick releases version 1.0
-by hand. Then he pastes the Expo App Awards entry from
-`docs/expo-awards.md` (ready at #141-new). The form closes October 31.
-He fills developer name and the store link from the public listing.
+Build the Daily change below. Nothing else. Do not change the version
+number. Do not start an iPhone build. Do not change the alerts.
+
+A reminder that belongs to another page is only a sign on the Daily
+page. It has no buttons. A tap opens its own page. A daily reminder,
+and a reminder for today only, stay on the Daily page with their
+buttons. You wait a reminder from another page, or mark it done, on
+its own page.
+
+The day it was on lets it go, and that day does not say it was missed.
+The day it was moved to is only for this time. When that day comes,
+the Daily page shows it again. The next time around, it comes on its
+usual day. The old day does not also remind. A real miss still shows
+a notice the next time the app is opened. Once it is marked done, it
+leaves the Daily page. Its own page still has it.
+
+Do this in the places that already decide it. The one answer for which
+day a reminder shows is `scheduler/shown-on-date.ts`. The Daily page
+and the missed notice both use it. The missed notice is
+`scheduler/miss-candidates.ts`. The Daily page screen is
+`components/CadenceListPage.tsx`. The wait for a reminder from another
+page is the schedule: the old day goes quiet, and the chosen day is
+this time only. A daily reminder’s short wait stays as it is, original
+reminder and all. The alerts stay as they are. Tests that already
+cover those answers have to move with them.
+
+Noted, and not this build. The name of the previous app in the upper
+left is drawn wrong and does not respond. Two alerts came, Done on one
+made a copy of the other appear. From the watch, Done opened and closed
+the app and the missed notice waited for another open. A Daily alert
+opened the Home page. An old alert can still mark a reminder done. A
+way to cancel a wait. Every so many weeks on Quarterly and Yearly. An
+automatic backup. A backup offer after a delete.
 
 The tester gets the copy already on Play. Send the join link. A text
 is fine. They open it on the Android phone and install from the Play
@@ -174,7 +209,11 @@ The public Android listing still waits. The Galaxy free trial waits.
 The Small Business Program is submitted. Wait for Apple's email. Do
 not send it again.
 
-A weekly item is set aside (#140-new). Yesterday it was on Daily, snoozed one day, and it left the Daily list. It was on Weekly with the snooze note. Today it was not on the Daily list, and the hanging notice named it from yesterday. A new weekly item snoozed today stayed on Daily. It was not a mistaken Done tap. Not solved.
+The weekly reminder that was waited one day (#140-new) is this build.
+Yesterday it was on Daily, it was waited one day, it left Daily, and
+the next day the notice still said it was hanging from yesterday. A
+newer one waited the same day stayed on Daily. It was not a mistaken
+Done tap. The decided answer is above. Do not treat it as unsolved.
 
 ## Facts worth carrying
 

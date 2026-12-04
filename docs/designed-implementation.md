@@ -141,13 +141,14 @@ The shared page does Daily's extras. They are:
 - **+ Add** opens Daily's own short choice: Every day, or One Time for
   today. Then it opens `item-edit` with that kind and `returnTo` daily.
   It does not send every add to kind `daily` the way Weekly does.
-- **Edit** uses the item's own kind, and comes back to Daily. A visitor
-  is not saved as Daily.
+- **Edit** on a daily reminder, or on One Time for today, uses that
+  item and comes back to Daily. A reminder from another page is not
+  edited on Daily. A tap opens its own page. It is not saved as Daily.
 - **The row label** is the time, the name, and the from-line. The other
   pages keep the when-line as the subtitle. A One Time row on Daily has
   the second line **One Time only**.
-- **Done follows the item**, not the page. A visitor on Daily uses that
-  item's Done action.
+- **Done** on Daily is only for a daily reminder and for One Time for
+  today. A reminder from another page has no buttons on Daily.
 
 Keep `ReminderItemRow` and `applyReminderChange`. Done's three words
 are on the translator's table in
@@ -522,14 +523,38 @@ Daily is the shared list page with kind `daily`. It does not keep its
 own list, row, Done, Snooze, or log. What Daily has extra is designed
 here, not invented on the page.
 
-**Visitors.** An item of another kind that falls today is shown on
-Daily, with a from-line naming its page. It still lives on that page. A
-tap to edit returns to Daily when that edit is finished. Showing it is
-a filter, not a second saved kind. A Weekly visitor follows the
-occurrence the engine moved, including a holiday move and Day after
-the set day. Miss-telling uses that same answer. A Birthday on Daily
-says Birthday, the first name, and the age, and does not add a
-from-line.
+**Visitors.** This is one rule for every reminder that belongs to
+another page. It is not a special case for one weekly reminder.
+
+Daily only shows that reminder. It has no buttons there. A tap opens
+its own page, and the work happens there. It still lives on that page.
+Showing it is a filter, not a second saved kind. It is not saved as
+Daily.
+
+The reminder keeps its own schedule. Daily does not run that schedule.
+A banner already belongs to that reminder. A weekly banner is the
+weekly reminder's, and the same for every other page. Those banners
+stay as they are. Their buttons act on that reminder.
+
+A wait is done on its own page. The day it was showing on lets it go,
+and that day does not call it missed. The day it was moved to is only
+for this time. When that day comes, Daily shows it again, the same way
+it showed it the first time. Its usual day does not change. The next
+time around, it comes on that usual day. The old day does not also
+remind.
+
+A real miss still shows a notice the next time the app is opened, as
+it does now. That notice comes from the reminder's own page. Daily
+does not decide the miss.
+
+Once it is marked done, Daily no longer shows it. Its own page still
+has it, and it can show that this time is done. It comes again on its
+usual day.
+
+Which day it shows on follows the day its own schedule chose,
+including a holiday move and a day after the set day. The from-line
+names its page. A Birthday on Daily says Birthday, the first name, and
+the age, and does not add a from-line.
 
 **oneTime.** Daily's filter includes kind `oneTime`. That is not a
 visitor. Its Daily row says **One Time only** on a short second line;
@@ -558,10 +583,13 @@ already waiting, another Snooze starts there and moves it later. This
 is the reminder machine's rule for every list Snooze, including the
 existing choices; it is not a Daily-page calculation.
 
-Snooze is a safe follow-up, not a replacement. When it is chosen before
-the original reminder, that original still fires and the Snooze fires
-later. After seeing both alerts work on build 106, Patrick chose to keep
-that safety. The popup's words remain **remind me again**.
+Snooze is a safe follow-up, not a replacement, for a daily reminder and
+for One Time for today. When it is chosen before the original reminder,
+that original still fires and the Snooze fires later. After seeing both
+alerts work on build 106, Patrick chose to keep that safety. The
+popup's words remain **remind me again**. A reminder from another page
+is under Visitors, above. A wait there moves this time off the day it
+was on.
 
 `components/SnoozeSelector.tsx` owns the whole popup: the ordinary
 choices, and Daily's 1, 5, and 10 on the first row. The shared list does
