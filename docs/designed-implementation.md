@@ -379,6 +379,9 @@ Done is a code, `doneActionCode`. The three words are:
   longer fires. Delete is how you get rid of it. Appointments and
   Bucket List. They are not the dated tick.
 
+Done removes nothing for good, so it asks nothing extra (Patrick,
+#148-new).
+
 Weekly's cycle stamp is not a private check for the saved kind. The
 shared answer is the existing field group: Done is thisCycle and the
 repeat unit is week. The Done door uses that answer to write `doneAt`,
@@ -418,9 +421,10 @@ phone.
 
 The row and the banner read these fields. A page does not keep a
 private copy of Done, Skip, or Snooze. When a delay is later today,
-the row says Snoozed till and the clock. When it is another day, it
-also names the weekday and the date. If it crosses the year, the year
-is there too.
+the row says “Snoozed till: 10:30 AM”. When it is another day, it says
+“Snoozed to Tue Dec 8 at 8:00 AM”. If it crosses the year, the year
+is there too: “Snoozed to Tue Jan 5, 2027 at 8:00 AM” (Patrick,
+#148-new).
 
 **daily** — page Daily. Repeats every day. Time is optional. New starts
 with no time until Set time. After a time is set, there is a way back
@@ -539,11 +543,11 @@ stay as they are. Their buttons act on that reminder.
 A visitor due today stays on Daily until the day ends, whatever is
 done with it (Patrick, #147-new). It still has no buttons there, and a
 tap still opens its own page. What was done shows as words on its row:
-Done, Skipped, or Snoozed to and the new day. Nothing vanishes from
+Done, Skipped, or the snoozed line written under **Each kind**. Nothing vanishes from
 the day's list.
 
 A wait is done on its own page. The day it was showing on keeps it,
-with the words Snoozed to and the new day, and that day does not call
+with the snoozed line, such as “Snoozed to Tue Dec 8 at 8:00 AM”, and that day does not call
 it missed. The day it was moved to is only
 for this time. When that day comes, Daily shows it again, the same way
 it showed it the first time. Its usual day does not change. The next
@@ -558,10 +562,17 @@ Once it is marked done, Daily keeps it until the day ends, with the
 word Done. Its own page still has it, and it can show that this time
 is done. It comes again on its usual day.
 
+Done remembers whether it was on Daily when it was tapped. If it was,
+it stays the rest of that day with the word Done on its row. Done
+ahead, from its own page, does not bring it onto Daily (Patrick,
+#148-new).
+
 **Skip finishes this time** (Patrick, #147-new). Skip comes from the
 alert. A skipped visitor stays on Daily until the day ends, with the
 word Skipped. On its own page, and on Daily for a Daily reminder, the
-skipped row stays and shows Skipped where a snoozed time shows. Done is
+skipped row stays and shows Skipped where a snoozed time shows. It says
+Skipped on the day that was skipped only, every kind alike (Patrick,
+#148-new). Then it goes back to its usual day. Done is
 still there after a Skip, and it takes the place of Skipped with the
 tick. A skipped reminder is not called missed, and the notice on
 opening says nothing about it. It was not missed. It was skipped.
@@ -637,7 +648,10 @@ The log is one piece. Daily, the shared list, and the banner all write
 it. They do not each write their own. The list does not show it. Log in
 the header opens that page’s log only. Daily’s list writes a visitor on
 Daily’s log, and also on that other page’s log. A banner Done writes
-the item’s own log. One Time uses Daily’s key. Cap 50.
+the item’s own log. A Skip from the alert writes Skipped on the item’s
+own log only, never on Daily’s for a visitor (Patrick, #148-new).
+Deleting one line asks first: Remove this log entry? (Patrick, #148-new).
+One Time uses Daily’s key. Cap 50.
 
 ## Log
 

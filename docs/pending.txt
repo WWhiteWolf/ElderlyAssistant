@@ -24,20 +24,30 @@ own.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. SKIP AND VISITORS, decided and not built (#147-new). Built next,
-   on Expo 54, before the Expo steps. A reminder due today stays on
-   Daily all day and says Done, Skipped, or Snoozed to its new day.
-   A skipped one keeps its row with Skipped, Done still works after
-   a Skip, and a skip is not called missed. Today a skip is called
-   missed the next morning.
-2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
+1. SKIP AND VISITORS (#147-new), on Expo 54, before the Expo steps.
+   Both halves are built (#148-new) and wait for your phone and your
+   commit.
+2. THE DECISION TREE, built next session, before the Expo steps
+   (#148-new). Your idea for out of the ordinary things: use code
+   words and bits, the same way the kinds of reminder were done.
+   When something out of the ordinary is going on, there is a list
+   of solutions, hardwired in. Not a patch, and not a list of things
+   to remember. You took it further: a decision tree that works the
+   way fast comparison chips do. The tree is decided (#147-new).
+   First the reminder's situation on one day is worked out once, as
+   a word of bits. Then one tree, the only one, says whether it
+   shows on Daily, fires, is called missed, and has Snooze.
+   Everything asks that one tree, so nothing can disagree, and a
+   check runs every word through it to prove none was left out. Not
+   started. The details are talked through with you before building.
+3. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
-3. LET THE USER DECIDE WHICH HOLIDAYS OPTIONS USES. Now it is the US
+4. LET THE USER DECIDE WHICH HOLIDAYS OPTIONS USES. Now it is the US
    federal ones for everyone. Not designed and not started.
-4. THE GALAXY FREE TRIAL, AND THE PUBLIC ANDROID LISTING. The Galaxy
+5. THE GALAXY FREE TRIAL, AND THE PUBLIC ANDROID LISTING. The Galaxy
    free trial waits until the iPhone is in the App Store. Whether the
    Galaxy gets a free trial is
    still open. The Play account is open, and Android number 5 is the
@@ -53,19 +63,7 @@ Things waiting on something — mostly on a build.
    A text is fine. They open it on the Android phone and install
    from the Play Store. Do not build a separate file to email.
    (#135-new)
-2. YOUR IDEA FOR OUT OF THE ORDINARY THINGS. Use code words and bits,
-   the same way the kinds of reminder were done. When something out
-   of the ordinary is going on, there is a list of solutions,
-   hardwired in. Not a patch, and not a list of things to remember.
-   You took it further: a decision tree that works the way fast
-   comparison chips do. The tree is decided (#147-new). First the
-   reminder's situation on one day is worked out once, as a word of
-   bits. Then one tree, the only one, says whether it shows on Daily,
-   fires, is called missed, and has Snooze. Everything asks that one
-   tree, so nothing can disagree, and a check runs every word through
-   it to prove none was left out. After the Expo steps. Not designed
-   and not started.
-3. Noted, and not started. The name of the previous app in
+2. Noted, and not started. The name of the previous app in
    the upper left is drawn wrong and does not respond. Two alerts
    came, and Done on one made a copy of the other appear. From the
    watch, Done opened and closed the app, and the missed notice
@@ -81,6 +79,15 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+224. #148-new — Skip is built. A skipped reminder is not called
+    missed, and its row says Skipped on that day only, every kind
+    alike. A Skip writes a Skipped line on its own page's log, not
+    on Daily's. Deleting one log line now asks "Remove this log
+    entry?" first. A reminder from another page now stays on Daily
+    all day and says Done, Skipped, or "Snoozed to Tue Dec 8 at
+    8:00 AM". 490 Mac checks. TypeScript clean. Not yet on the
+    phone.
 
 223. 2026-12-04 — Build 129, version 1.2.0, is on your phone. You tried
     the new Snooze with a Daily reminder and it works. The App Store

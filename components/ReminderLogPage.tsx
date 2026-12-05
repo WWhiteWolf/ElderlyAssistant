@@ -73,6 +73,19 @@ export default function ReminderLogPage({
         router.replace(`/${returnTo}` as Href);
     };
 
+    // A line goes for good, so it asks first, as a reminder row does
+    // (Patrick, #148-new).
+    const confirmDeleteEntry = (id: string) => {
+        Alert.alert('Delete', 'Remove this log entry?', [
+            { text: 'Cancel', style: 'cancel' },
+            {
+                text: 'Delete',
+                style: 'destructive',
+                onPress: () => writeHistory(history.filter((one) => one.id !== id)),
+            },
+        ]);
+    };
+
     const clearAllHistory = () => {
         Alert.alert(
             'Clear All',
@@ -122,7 +135,7 @@ export default function ReminderLogPage({
                                     renderRightActions={() => (
                                         <TouchableOpacity
                                             style={styles.swipeDelete}
-                                            onPress={() => writeHistory(history.filter((one) => one.id !== l.id))}
+                                            onPress={() => confirmDeleteEntry(l.id)}
                                         >
                                             <Text style={styles.swipeDeleteText}>Delete</Text>
                                         </TouchableOpacity>

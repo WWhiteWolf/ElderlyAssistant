@@ -44,6 +44,9 @@ export interface ReminderItem {
     reminders?: LeadReminder[];
     completed?: boolean;
     doneAt?: number;
+    // A reminder from another page that was on Daily when Done was tapped.
+    // It stays there the rest of that day with the word Done (#148-new).
+    doneOnDaily?: boolean;
     // The date that was on the item before dated Done moved it. Un-check
     // puts these back. The morning clear drops them with the tick.
     priorYear?: number;

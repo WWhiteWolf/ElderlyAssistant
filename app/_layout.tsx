@@ -14,6 +14,7 @@ import {
     loadReminderItems,
     markReminderDone,
     thisCycleDueStamp,
+    writeHistoryEntry,
     type ReminderItem,
     type ReminderKind,
 } from '../modules/reminder-items';
@@ -359,6 +360,7 @@ function RootHousing() {
       }
 
       if (actionDefinition.effectCode === 'skip') {
+        let skipped: ReminderItem | null = null;
         await applyReminderChange((currentItems) => currentItems.map((current) => {
           if (
             current.id !== itemId
@@ -368,8 +370,24 @@ function RootHousing() {
           }
           const stamp = thisCycleDueStamp(current);
           if (stamp === undefined) return current;
+          skipped = current;
           return { ...withoutWait(current), skippedCycleStamp: stamp };
         }));
+        // A Skip is written on the reminder's own page log only, never on
+        // Daily's for a visitor (Patrick, #148-new). The time is the fire's,
+        // as Done from the alert writes.
+        // Set inside the change above, so it is read back through a cast.
+        const skippedItem = skipped as ReminderItem | null;
+        const ownKey = skippedItem ? historyKeyFor(skippedItem.kind) : null;
+        if (skippedItem && ownKey) {
+          const fired = new Date(response.notification.date * 1000);
+          const clockTime = fired.toLocaleTimeString([], {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: false,
+          });
+          await writeHistoryEntry(ownKey, clockTime, skippedItem.label, 'Skipped');
+        }
         return;
       }
 

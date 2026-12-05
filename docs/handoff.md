@@ -131,6 +131,7 @@ finished task.
 - **Each closed-app notice has its own thread name.** This Expo does
   not yet hand that name to the phone. Do not poke the notification
   library to make it work early.
+- **Anything deleted for good asks first** (Patrick, #148-new).
 - **There is no password to open the app.** The phone being open is
   enough. Do not add another.
 - **The Android name is `com.molliedog.ElderlyAssistant`.** It is the
@@ -176,11 +177,31 @@ finished task.
 
 ## What is open in front of it
 
-**Skip finishes this time, and a visitor stays the day. Decided, not
-built (Patrick, #147-new, 2026-12-05).** The words are under
-**Visitors** in `docs/designed-implementation.md`. Today a skip stays
-on Daily and is called missed the next morning; the history for
-#147-new says how that was found.
+**Skip finishes this time, and a visitor stays the day. Decided
+(Patrick, #147-new, 2026-12-05).** The words are under **Visitors** in
+`docs/designed-implementation.md`. It is built in two pieces.
+
+Piece 1, Skip, is built (#148-new), not yet tried on the phone and not
+yet committed. A skip is not called missed, and the row says Skipped on
+the skipped day only, every kind alike. `skippedOnDate` and
+`skippedThisTimeOf` in `scheduler/shown-on-date.ts` are the answers;
+the missed filter and `snoozeLineOf` use them. A Skip from the alert
+also writes a line on the item's own log, with Skipped in the note, at
+the fire time; never on Daily's log for a visitor. That is in the alert
+handler in `app/_layout.tsx` and has no Mac check. TypeScript is clean and
+486 Mac checks pass.
+
+Piece 2, a visitor stays the day, is built (#148-new), not yet tried
+on the phone and not yet committed. `onDailyToday` in
+`scheduler/shown-on-date.ts` is Daily's answer; the missed notice still
+asks `shownOnDate`. Done saves `doneOnDaily` through `withDoneOnDaily`,
+and now writes `doneAt` on Appointments and Bucket List too. A visitor
+row on Daily says Done. The snoozed line to another day reads "Snoozed
+to Tue Dec 8 at 8:00 AM". TypeScript is clean and 490 Mac checks pass.
+
+Found in piece 1, left alone: on a Monthly moved by a holiday,
+`alertInFront` reads the set date, so on the moved day Snooze is not
+held back after a Skip.
 
 **Snooze waits for the alert. Decided and built (Patrick, 2026-12-04).**
 Do not build it again, and do not ask him again. The words are under
@@ -212,15 +233,12 @@ holidays are not designed and not started.
 
 1. Done. The finished snooze work is build 129, version 1.2.0, on Expo 54,
    and it is on his phone.
-2. The Skip and visitor change, above, built in the current code on
-   Expo 54 (Patrick, #147-new). It is a fault on his phone today. The
-   tree takes it over later without undoing it. Start it in a fresh
-   session; it begins with a read of the Daily page and the rows.
+2. The decision tree, below, built next session, before the Expo steps
+   (Patrick, #148-new). It takes over the Skip and visitor change without
+   undoing it.
 3. Expo goes up one version at a time, 55, 56, 57, 58. He tries each one
    on his phone before the next.
 4. The user decides which holidays Options uses. Talk it through first.
-5. The decision tree, below. It could come before the holidays, since a
-   holiday move is one of those things.
 
 **Patrick's idea, not designed and not started (2026-12-04).** Out of the
 ordinary things handled the way the kinds already are, with code words
@@ -243,8 +261,8 @@ Still open for the tree to settle, none checked by running it:
 `clearOvernightRepeatingTicks`; and the weekly reset finds a Weekly's
 last time without its holiday move.
 
-It comes after the Expo steps. Talk the details through with him before
-building it.
+It is built next session, before the Expo steps (Patrick, #148-new).
+Talk the details through with him before building it.
 
 Noted, and not started. The name of the previous app in the upper
 left is drawn wrong and does not respond. Two alerts came, Done on one

@@ -13,7 +13,7 @@
 //
 // Nothing here touches storage or the phone.
 
-import { shownOnDate } from './shown-on-date.ts';
+import { shownOnDate, skippedOnDate } from './shown-on-date.ts';
 import type { MissableItem } from './health.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { doneActionCodeOf } from './translators/translate.ts';
@@ -37,14 +37,6 @@ export function unprocessedDays(savedDate: string, today: Date, maxDays = 366): 
     return days;
 }
 
-/** Items that fell on any of those days, other than Bucket List. */
-export function dueOnDays(items: ReminderItem[], days: Date[]): ReminderItem[] {
-    return items.filter((item) => {
-        if (item.kind === 'bucketlist') return false;
-        return days.some((day) => shownOnDate(item, day));
-    });
-}
-
 export function missableOf(item: ReminderItem): MissableItem {
     return {
         id: item.id,
@@ -55,8 +47,16 @@ export function missableOf(item: ReminderItem): MissableItem {
     };
 }
 
+/**
+ * The items that can be called missed: due on one of those days and not
+ * skipped there. A skip is not a miss (Patrick, #147-new), and the notice
+ * says nothing about it. A day it was due and not skipped still counts.
+ */
 export function missablesDueOnDays(items: ReminderItem[], days: Date[]): MissableItem[] {
-    return dueOnDays(items, days).map(missableOf);
+    return items
+        .filter((item) => item.kind !== 'bucketlist')
+        .filter((item) => days.some((day) => shownOnDate(item, day) && !skippedOnDate(item, day)))
+        .map(missableOf);
 }
 
 /** True when the saved calendar date is today or already behind us. */

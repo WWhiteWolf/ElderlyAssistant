@@ -51,6 +51,11 @@ function visibleFor(kind: ReminderKind, items: ReminderItem[]): ReminderItem[] {
     return items.filter((one) => one.kind === kind);
 }
 
+/** A reminder from another page, shown on Daily without buttons. */
+function isVisitor(item: ReminderItem): boolean {
+    return item.kind !== 'daily' && item.kind !== 'oneTime';
+}
+
 function neighborShift(index: number, from: number, to: number, height: number): number {
     if (from < to && index > from && index <= to) return -height;
     if (from > to && index >= to && index < from) return height;
@@ -174,7 +179,12 @@ export default function CadenceListPage({
             const look = () => {
                 const next: SnoozeLook = {};
                 for (const one of visibleFor(kind, items)) {
-                    next[one.id] = { canSnooze: canSnoozeNow(one), line: snoozeLineOf(one) };
+                    // A visitor has no tick on Daily, so Done is a word on its row.
+                    const visitorDone = kind === 'daily' && isVisitor(one) && !!one.completed;
+                    next[one.id] = {
+                        canSnooze: canSnoozeNow(one),
+                        line: visitorDone ? 'Done' : snoozeLineOf(one),
+                    };
                 }
                 setSnoozeLook((before) =>
                     JSON.stringify(before) === JSON.stringify(next) ? before : next

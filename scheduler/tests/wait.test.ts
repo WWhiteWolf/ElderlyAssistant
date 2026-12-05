@@ -9,7 +9,7 @@ import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
 import { clearOvernightRepeatingTicks } from '../dailyreset.ts';
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
-import { alertInFront, shownOnDate, withWait } from '../shown-on-date.ts';
+import { alertInFront, onDailyToday, shownOnDate, skippedThisTimeOf, withDoneOnDaily, withWait } from '../shown-on-date.ts';
 import type { SnoozeTap } from '../shown-on-date.ts';
 import { translateReminderItems } from '../translators/translate.ts';
 import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
@@ -202,6 +202,87 @@ export function runWaitTests(): void {
         assert(canSnooze(skippedWeekly, at(23, 8)), 'Weekly: back when next Wednesday comes up');
         const changed = weekly({ day: 4, skippedCycleStamp: at(16), timeSetAt: at(16, 10) });
         assert(canSnooze(changed, at(17, 8)), 'a new day saved after the Skip comes up as its own');
+    });
+
+    test('A skipped reminder is not called missed, and a day it was not skipped still is', () => {
+        const wednesday = [new Date(at(16, 12))];
+        for (const item of [daily(), weekly(), dated('monthly')]) {
+            const skipped = { ...item, skippedCycleStamp: at(16) };
+            assertSame(missablesDueOnDays([item], wednesday).length, 1, `${item.kind}: not skipped, missed`);
+            assertSame(missablesDueOnDays([skipped], wednesday).length, 0, `${item.kind}: skipped, not missed`);
+        }
+        const skippedDaily = daily({ skippedCycleStamp: at(16) });
+        const twoDays = [new Date(at(17, 12)), new Date(at(16, 12))];
+        assertSame(missablesDueOnDays([skippedDaily], twoDays).length, 1, 'Daily: Thursday was not skipped');
+        const changed = weekly({ skippedCycleStamp: at(16), timeSetAt: at(16, 10) });
+        assertSame(missablesDueOnDays([changed], wednesday).length, 1, 'a Skip before the time was changed does not count');
+    });
+
+    test('A skipped row says Skipped until Done takes its place', () => {
+        for (const item of [daily(), weekly(), dated('monthly')]) {
+            const skipped = { ...item, skippedCycleStamp: at(16) };
+            assert(!skippedThisTimeOf(item, at(16, 9)), `${item.kind}: no Skipped without a Skip`);
+            assert(skippedThisTimeOf(skipped, at(16, 9)), `${item.kind}: Skipped after the Skip`);
+            assert(!skippedThisTimeOf({ ...skipped, completed: true }, at(16, 9)), `${item.kind}: Done takes its place`);
+        }
+        for (const item of [daily(), weekly(), dated('monthly')]) {
+            const skipped = { ...item, skippedCycleStamp: at(16) };
+            assert(!skippedThisTimeOf(skipped, at(17, 9)), `${item.kind}: gone the next day`);
+        }
+    });
+
+    test('A visitor done today stays on Daily that day and is gone the next', () => {
+        const appointment: ReminderItem = {
+            id: 'a', label: 'Doctor', kind: 'appointments', year: 2026, month: 8, day: 16, hour: 8, minute: 0,
+        };
+        const monthly = dated('monthly');
+        const pairs: [ReminderItem, ReminderItem][] = [
+            [weekly(), weekly({ completed: true, doneAt: at(16, 9) })],
+            [monthly, { ...advanceDatedItem({ ...monthly, priorYear: 2026, priorMonth: 8, priorDay: 16 }, at(16, 9)), completed: true }],
+            [appointment, { ...appointment, completed: true, doneAt: at(16, 9) }],
+        ];
+        for (const [before, after] of pairs) {
+            const item = withDoneOnDaily(before, after, at(16, 9));
+            assert(onDailyToday(item, at(16, 10)), `${item.kind}: stays on Daily the day it was done`);
+            assert(!shownOnDate(item, new Date(at(16, 10))), `${item.kind}: the missed notice still lets it go`);
+            const nextMorning = clearOvernightRepeatingTicks([item])[0];
+            assert(!onDailyToday(nextMorning, at(17, 9)), `${item.kind}: gone the next day`);
+        }
+    });
+
+    test('A visitor done ahead of its day does not come onto Daily', () => {
+        const appointment: ReminderItem = {
+            id: 'a', label: 'Doctor', kind: 'appointments', year: 2026, month: 8, day: 16, hour: 8, minute: 0,
+        };
+        const doneAppointment = withDoneOnDaily(
+            appointment, { ...appointment, completed: true, doneAt: at(15, 9) }, at(15, 9),
+        );
+        assert(!onDailyToday(doneAppointment, at(15, 10)), 'appointments: not on Daily the day it was done');
+        assert(!onDailyToday(doneAppointment, at(16, 10)), 'appointments: not on Daily its own day');
+        const doneWeekly = withDoneOnDaily(weekly(), weekly({ completed: true, doneAt: at(14, 9) }), at(14, 9));
+        assert(!onDailyToday(doneWeekly, at(14, 10)), 'weekly: not on Daily the Monday it was done');
+        const nextMorning = clearOvernightRepeatingTicks([doneWeekly])[0];
+        assert(!onDailyToday(nextMorning, at(16, 10)), 'weekly: not on Daily its own Wednesday');
+    });
+
+    test('A visitor snoozed to another day and done there stays on Daily that day', () => {
+        const moved = snooze(weekly(), at(16, 9), DAY, 'alert');
+        const { snoozedUntil: _until, leftCycleStamp: _left, ...rest } = moved;
+        void _until;
+        void _left;
+        const done = withDoneOnDaily(moved, { ...rest, completed: true, doneAt: at(17, 9) }, at(17, 9));
+        assert(onDailyToday(done, at(17, 10)), 'stays on Daily the day it was moved to');
+        assert(!onDailyToday(clearOvernightRepeatingTicks([done])[0], at(18, 9)), 'gone the next day');
+    });
+
+    test('A visitor snoozed to another day stays on Daily that day and shows on the new day', () => {
+        for (const item of [weekly(), dated('monthly')]) {
+            const moved = snooze(item, at(16, 9), DAY, 'alert');
+            assert(!shownOnDate(moved, new Date(at(16, 10))), `${item.kind}: the day it left is not called missed`);
+            assert(onDailyToday(moved, at(16, 10)), `${item.kind}: stays on Daily the day it left`);
+            assert(onDailyToday(moved, at(17, 12)), `${item.kind}: on Daily the day it was moved to`);
+            assert(!onDailyToday(moved, at(18, 12)), `${item.kind}: not the day after that`);
+        }
     });
 
     test('A Weekly done ahead of its day stays quiet, off Daily, and is not missed', () => {

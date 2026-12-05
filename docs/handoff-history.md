@@ -17,6 +17,56 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #148-new (2026-12-05): Skip and visitors built; the tree is next
+
+**Commit.** #147-new is committed.
+
+**Skip (piece 1).** A skipped reminder is no longer called missed: the
+missed filter passes over a day a Skip covered. `skippedOnDate` finds
+the fire the Skip was for, by the stamp on Daily, by the Weekly cover on
+Weekly, and by the nearest fire on the dated pages, so a holiday move is
+followed. The old `dueOnDays` went with it. The row says Skipped where a
+snoozed time shows. Claude first tied that to the span the Skip holds
+Snooze off, which left a Weekly saying Skipped all week, while its Done
+tick comes off the next morning. Patrick ruled: the skipped day only,
+every kind alike. Claude agreed, for the same reason. Tapping Skip had
+written nothing to the log, so Patrick asked for a line: Skipped in the
+note, at the fire time, on the item's own log only.
+
+**Delete asks first.** Patrick wanted a second tap on anything that goes
+for good. A reminder row and Clear All already asked. One log line did
+not, and now does. Done removes nothing for good, since Appointments
+and Bucket List keep their tick and the rest move on, so it gains no
+question. Patrick checked the Edit screen: it has no Delete.
+
+**Visitors stay the day (piece 2).** The snoozed line to another day
+is now "Snoozed to Tue Dec 8 at 8:00 AM". The same day stays "Snoozed
+till: 10:30 AM", at Patrick's word. `onDailyToday` is Daily's answer and
+the missed notice keeps `shownOnDate`. The first build worked backward
+from the saved item to tell whether a done visitor had been due today.
+That lost a visitor snoozed to Thursday and marked done on Thursday,
+because Done clears the wait. Claude suggested Done remember whether the
+item was on Daily at the tap, and built that instead: `doneOnDaily`,
+through `withDoneOnDaily`. Done now writes `doneAt` on Appointments and
+Bucket List too, so done today can be told from done ahead. Claude
+first called the end of piece 2 a stopping point before that gap was
+closed. Patrick noticed, and the gap was closed first.
+
+**Checks.** TypeScript clean, 490 Mac checks. The Skip log line and the
+log question are in code the Mac cannot load, so they wait for the
+phone. Nothing from this sitting has been on the phone.
+
+**Order.** Patrick had meant the decision tree to come next all along;
+the handoff still put it after the Expo steps. It is now next session,
+before the Expo steps and the holidays. Claude's reason for agreeing:
+the tree changes how the app decides, and Expo changes what it is built
+on, so doing the tree on the Expo 54 already known to work means a
+fault can be traced to the tree and not to Expo. April 2027 leaves room.
+
+**Docs.** The design, the handoff and pending were written as each
+decision was made. The handoff keeps rulings bare; reasons live here
+or in the design (Patrick).
+
 ## #147-new (2026-12-05): the tree is decided; Skip finishes this time
 
 **Commit.** Everything from the previous sitting was committed except the updates

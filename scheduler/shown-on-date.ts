@@ -9,7 +9,7 @@
 import { DEFAULT_CLOCK_TIMES } from './clocktimes.ts';
 import { baseMoment, momentsFor, weeklyDoneCovers, weeklyDoneHoldsUntil } from './leadmoments.ts';
 import { sameDay } from './readers/occurrences.ts';
-import { translateReminderItems } from './translators/translate.ts';
+import { doneActionCodeOf, translateReminderItems } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 
@@ -49,6 +49,52 @@ export function shownOnDate(item: ReminderItem, when: Date): boolean {
         if (quiet !== null && sameCalendarDay(quiet, when.getTime())) return false;
     }
     return occursOn(shaped, when);
+}
+
+/**
+ * True when this item is on Daily today.
+ *
+ * It is what `shownOnDate` answers, and one more thing: a reminder from
+ * another page that was due today stays until the day ends, whatever is
+ * done with it (Patrick, #147-new). Marked done today, it stays with the
+ * word Done, when it was on Daily as Done was tapped. Snoozed to another
+ * day, it stays with the snoozed line. Skipped, it already stays. Done
+ * ahead of its day, from its own page, does not bring it onto Daily. The
+ * missed notice does not use this; it asks `shownOnDate`.
+ */
+export function onDailyToday(item: ReminderItem, now: number): boolean {
+    const today = new Date(now);
+    if (shownOnDate(item, today)) return true;
+    if (item.kind === 'daily' || item.kind === 'oneTime' || item.kind === 'bucketlist') return false;
+    if (typeof item.snoozedUntil === 'number' && typeof item.leftCycleStamp === 'number'
+        && sameCalendarDay(item.leftCycleStamp, now)) {
+        return true;
+    }
+    return doneToday(item, now) && item.doneOnDaily === true;
+}
+
+/**
+ * The item after Done, with whether it was on Daily when Done was tapped.
+ *
+ * Done remembers it rather than working it out later, because Done clears
+ * a wait and moves a dated item on, and either one hides which day it was
+ * showing on (Patrick, #148-new).
+ */
+export function withDoneOnDaily(before: ReminderItem, after: ReminderItem, now: number): ReminderItem {
+    const { doneOnDaily: _old, ...rest } = after;
+    void _old;
+    return onDailyToday(before, now) ? { ...rest, doneOnDaily: true } : rest;
+}
+
+/**
+ * True when Done was tapped today. The tick on Weekly and the dated pages
+ * comes off overnight, so a tick still there is today's. Appointments and
+ * Bucket List keep theirs, so their Done time says the day.
+ */
+function doneToday(item: ReminderItem, now: number): boolean {
+    if (!item.completed) return false;
+    if (doneActionCodeOf(item.kind) !== 'endItem') return true;
+    return typeof item.doneAt === 'number' && sameCalendarDay(item.doneAt, now);
 }
 
 /**
@@ -171,6 +217,48 @@ function skippedThisTime(shaped: ShapedItem, item: ReminderItem, now: number): b
     const skipped = weeklyDoneCovers(shaped, stamp);
     const reached = fireBefore(shaped, now + 1);
     return skipped !== null && reached !== null && reached <= skipped;
+}
+
+/**
+ * True when this time was skipped and is not yet done.
+ *
+ * Skip finishes this time (Patrick, #147-new). The row says Skipped where a
+ * snoozed time shows, on the day that was skipped only, every kind alike
+ * (Patrick, #148-new). Then it goes back to its usual day. Done is still
+ * there, and takes the place of Skipped with the tick.
+ */
+export function skippedThisTimeOf(item: ReminderItem, now: number): boolean {
+    if (item.completed) return false;
+    return skippedOnDate(item, new Date(now));
+}
+
+/**
+ * True when a Skip was for this item's fire on that calendar day.
+ *
+ * A skipped reminder is not called missed (Patrick, #147-new). The fire is
+ * the one the Skip covered, holiday move included.
+ */
+export function skippedOnDate(item: ReminderItem, when: Date): boolean {
+    const shaped = translateReminderItems([item], when.getTime())[0];
+    if (!shaped) return false;
+    const fire = skippedFire(shaped, item);
+    return fire !== null && sameDay(new Date(fire), when);
+}
+
+/** The fire a Skip was for, or nothing. A Skip from before the day or time was changed belongs to the old time. */
+function skippedFire(shaped: ShapedItem, item: ReminderItem): number | null {
+    const stamp = shaped.skippedCycleStamp;
+    if (stamp === undefined || shaped.repeatUnitCode === undefined) return null;
+    if (typeof item.timeSetAt === 'number' && item.timeSetAt > stamp) return null;
+    if (shaped.repeatUnitCode === 'day') return stamp;
+    if (shaped.repeatUnitCode === 'week') return weeklyDoneCovers(shaped, stamp);
+    // The stamp is the set date. A holiday can move the fire a day or so
+    // either way, so the fire nearest the stamp is the one skipped.
+    const before = fireBefore(shaped, stamp + 1);
+    const after = fireAfter(shaped, stamp);
+    if (before === null) return after;
+    if (after === null) return before;
+    return stamp - before <= after - stamp ? before : after;
 }
 
 /** The moments a Daily item has today, or a One Time has in all, early reminders included. */

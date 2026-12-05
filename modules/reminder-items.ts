@@ -23,7 +23,7 @@ import {
 } from '../scheduler/translators/translate';
 export { doneActionCodeOf, exclusiveGroupBitsOf, itemNameOf, keepsBirthYearOf };
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertInFront, isDateOf, shownOnDate, withWait, withoutWait } from '../scheduler/shown-on-date';
+import { alertInFront, isDateOf, onDailyToday, skippedThisTimeOf, withDoneOnDaily, withWait, withoutWait } from '../scheduler/shown-on-date';
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { advanceDatedItem } from './advance-dated-item';
 import {
@@ -189,13 +189,15 @@ interface HistoryEntry {
     note?: string;
 }
 
-// One Done line on this log. The caller passes the clock time so a page
-// can write now and a banner can write the fire time. Cap 50. The label
-// is the line's sched, as the list already writes it.
+// One line on this log, Done unless `what` says otherwise. The caller
+// passes the clock time so a page can write now and a banner can write the
+// fire time. Cap 50. The label is the line's sched, as the list already
+// writes it. A Skip writes Skipped in `what`, the line's note.
 export async function writeHistoryEntry(
     historyKey: string,
     clockTime: string,
     sched: string,
+    what = '',
 ): Promise<void> {
     const saved = await AsyncStorage.getItem(historyKey);
     const existing: HistoryEntry[] = saved ? JSON.parse(saved) : [];
@@ -204,7 +206,7 @@ export async function writeHistoryEntry(
         date: new Date().toLocaleDateString([], { month: '2-digit', day: '2-digit' }),
         sched,
         actual: clockTime,
-        what: '',
+        what,
         note: '',
     };
     await AsyncStorage.setItem(historyKey, JSON.stringify([entry, ...existing].slice(0, 50)));
@@ -230,24 +232,31 @@ export async function markReminderDone(
     if (ownKey && ownKey !== historyKey) {
         await writeHistoryEntry(ownKey, clockTime, item.label);
     }
-    await applyReminderChange((list) => list.map((one) => {
-        if (one.id !== id) return one;
-        const doneActionCode = doneActionCodeOf(one.kind);
-        if (doneActionCode === 'advanceDate') {
-            const prior =
-                typeof one.year === 'number'
-                && typeof one.month === 'number'
-                && typeof one.day === 'number'
-                    ? { priorYear: one.year, priorMonth: one.month, priorDay: one.day }
-                    : {};
-            return { ...advanceDatedItem({ ...one, ...prior }), completed: true };
-        }
-        const rest = withoutWait(one);
-        if (usesWeeklyCycleStampOf(one.kind)) {
-            return { ...rest, completed: true, doneAt: Date.now() };
-        }
-        return { ...rest, completed: true };
-    }));
+    await applyReminderChange((list) => list.map((one) =>
+        one.id === id ? withDoneOnDaily(one, markedDone(one), Date.now()) : one
+    ));
+}
+
+/** The item with Done applied, by its kind's Done word. */
+function markedDone(one: ReminderItem): ReminderItem {
+    const doneActionCode = doneActionCodeOf(one.kind);
+    if (doneActionCode === 'advanceDate') {
+        const prior =
+            typeof one.year === 'number'
+            && typeof one.month === 'number'
+            && typeof one.day === 'number'
+                ? { priorYear: one.year, priorMonth: one.month, priorDay: one.day }
+                : {};
+        return { ...advanceDatedItem({ ...one, ...prior }), completed: true };
+    }
+    const rest = withoutWait(one);
+    // Weekly keeps its spent cycle on the Done time. Appointments and
+    // Bucket List keep their tick, so the Done time says which day it
+    // was done, and a visitor done today stays on Daily (#148-new).
+    if (usesWeeklyCycleStampOf(one.kind) || doneActionCode === 'endItem') {
+        return { ...rest, completed: true, doneAt: Date.now() };
+    }
+    return { ...rest, completed: true };
 }
 
 export function isTodayDate(item: ReminderItem) {
@@ -255,7 +264,7 @@ export function isTodayDate(item: ReminderItem) {
 }
 
 export function shownOnDaily(item: ReminderItem) {
-    return shownOnDate(item, new Date());
+    return onDailyToday(item, Date.now());
 }
 
 /** The days this item falls on in the month, from the engine's own calendar. */
@@ -384,7 +393,9 @@ export function formatItemWhen(item: ReminderItem): string {
     return time;
 }
 
+/** The short line under a row's name: Skipped, or the time it is snoozed till. */
 export function snoozeLineOf(item: ReminderItem): string | null {
+    if (skippedThisTimeOf(item, Date.now())) return 'Skipped';
     const shaped = translateReminderItems([item], Date.now())[0];
     if (!shaped?.canBePushedBackBit) return null;
     if (item.snoozedUntil == null || item.snoozedUntil <= Date.now()) return null;
@@ -400,5 +411,5 @@ export function snoozeLineOf(item: ReminderItem): string | null {
     const withYear = when.getFullYear() === now.getFullYear()
         ? day
         : `${day}, ${when.getFullYear()}`;
-    return `Snoozed till: ${withYear} · ${time}`;
+    return `Snoozed to ${withYear} at ${time}`;
 }
