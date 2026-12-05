@@ -213,7 +213,8 @@ out.
   it away from; Done covers this day; Skip covers this day; past, today,
   or ahead; near enough to set an alert.
 - What is true at this moment, for the Snooze button only: the alert
-  has come; a snooze is waiting; the next one is nearer than the last.
+  has come; a snooze is waiting. (The next one being nearer than the
+  last was a fact here until #151-new; the live firing replaces it.)
 
 The calendar work behind those stays in `leadmoments.ts`. Stage one
 calls it and writes down the yes or no.
@@ -256,9 +257,14 @@ marks the missed one, not the next.
 
 How long the warning stays:
 
-- Daily: no warning. It comes round again the next day. Its row says it
-  was missed yesterday, on the line where Snoozed shows, and is
-  otherwise as usual. The line goes once Snooze or Done is tapped today.
+- Daily (Patrick, #151-new, in place of the no-warning ruling of
+  #149-new): a missed Daily gets its own line on the Daily page, marked
+  with the day it was from and the red warning. The line has no
+  buttons. It tells that a dose was missed; it is not a way to take it
+  late. It goes when it is deleted, which takes away only that notice,
+  not the Daily itself, and the log keeps that day as missed. Each
+  missed day gets its own line, and each stays until it is deleted.
+  Today's row stands beside it as usual.
 - One Time: until it is dealt with. It belongs to the Daily page, so its
   buttons stay on its row there.
 - Appointments: until dealt with. They do not repeat; a yearly physical
@@ -283,6 +289,52 @@ comes due, the new one takes over (Patrick, #150-new).
 
 A Monthly that does not still need doing, once its week is over: the
 warning goes, and the next one takes over (Patrick, #150-new).
+
+A listing with no time is not a reminder and does not fire, so it
+carries no warning and is never called missed (Patrick, #151-new).
+A missed One Time keeps its warning until it is dealt with. A week was
+weighed and turned down: nothing comes after a One Time, so it would
+vanish undone (Patrick, #151-new). A missed one snoozed to another day
+shows the snoozed line on Daily for the rest of the day it was snoozed,
+then nothing until its new day (Patrick, #151-new). A Weekly, Monthly,
+Quarterly, or Yearly saved before the still-needs-doing question reads
+as no until Patrick sets it himself (Patrick, #151-new).
+
+**Done marks the one you tapped it on** (Patrick, #151-new; not
+built). On every kind, so that anyone can predict it. A banner belongs
+to its own day: Done on yesterday's banner marks yesterday's, whatever
+time it is tapped, 12:30 at night, 9 in the morning, or noon. A row
+shows one firing, and Done marks that one: on today's row, today's; on
+a Weekly's own page while the hanging one shows with its warning, the
+hanging one. A missed Daily line has no Done; it is deleted. The log
+shows the one marked as done, with the time it was tapped. Done ahead
+of time is still allowed. It is a rule of its own in the machinery. No
+test of which one is nearer decides it. His example is a Daily at 11 PM
+for medication, often ticked off after midnight; with some
+medications, knowing it was taken matters a great deal.
+
+**One live firing** (Patrick, #151-new; not built). Each reminder has
+one firing alive at a time, never more. Done, Snooze, Skip and the
+alert all work on that one. A past one still hanging is the live one;
+once it is done, the next one comes alive. Nothing asks which one is
+nearer or which comes next; that holds even when the hanging one has
+been snoozed to the day before the next one is due. A hanging one that
+is never done is ended by its warning length. On Daily, today's is the
+one that fires, and a missed day hangs only as its line. The Snooze
+button belongs to the live firing: it comes when that firing's alert
+comes, is gone while a snooze waits, stays while the firing hangs
+undone, and goes when it is done, skipped, or ended by its warning
+length. Then the next one comes alive and its button waits for its own
+alert. This replaces the test of whether the next one is nearer than
+the last (Patrick, #151-new).
+
+**A late Done is taken, not missed** (Patrick, #151-new; not built).
+Done on last night's banner after midnight records that one as taken,
+at the time it was tapped, and no missed line stays. If the morning
+roll has already written it as missed, the Done takes that mark back,
+so the log never says both. Patrick's tap is the final word: Done means
+taken, and deleting the missed line means missed. The banner is not
+dropped at midnight, because a late dose could not then be recorded.
 
 **Birthday Snooze** (Patrick, #149-new; not built). A Birthday alert at
 the moment itself gets a Snooze by minutes, to later that same day,

@@ -28,8 +28,13 @@ WHAT'S NEXT
    Both halves are built (#148-new) and committed. You tried them on
    your phone (#150-new). What shows right away works. Whether the
    rows clear the next morning is still to be seen.
-2. THE DECISION TREE, built next session, before the Expo steps
-   (#148-new). Your idea for out of the ordinary things: use code
+2. THE DECISION TREE, being built, before the Expo steps
+   (#148-new). The tree itself and the first half of piece 2 are
+   built (#151-new): Daily's list, the missed notice, the Snooze
+   button and Skipped now ask the tree, and a Monthly moved by a
+   holiday now sees its Skip. Not yet tried on your phone. Next
+   session builds the alert loop, the second half of piece 2, from
+   the build sheet. Your idea for out of the ordinary things: use code
    words and bits, the same way the kinds of reminder were done.
    When something out of the ordinary is going on, there is a list
    of solutions, hardwired in. Not a patch, and not a list of things
@@ -41,9 +46,9 @@ WHAT'S NEXT
    Everything asks that one tree, so nothing can disagree, and a
    check runs every word through it to prove none was left out. Talked
    through with you, kind by kind (#149-new). The last questions were
-   settled at #150-new. Not built. Next session starts from the
-   build sheet, docs-ref/build-sheets/build-sheet-decision-tree.md,
-   reads only what it names, and builds in six pieces, one go each.
+   settled at #150-new and #151-new. The build sheet is
+   docs-ref/build-sheets/build-sheet-decision-tree.md: six pieces,
+   one go each.
 3. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -89,6 +94,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+228. #151-new (2026-12-05) — The decision tree's first piece and
+    half of the second are built, and a Monthly moved by a holiday
+    now sees its Skip. Decided: each reminder has one live firing;
+    Done marks the one you tapped it on; Snooze follows the live
+    firing, with no more "which is nearer"; a missed Daily gets its
+    own red line, deleted to record it missed; a late Done, like an
+    11 PM pill ticked after midnight, counts as taken.
 227. After #150-new (2026-12-05) — The whole scheduler and both
     design documents were read, and the decision tree's build sheet
     was written from them, so the next session builds without the

@@ -38,6 +38,7 @@ import { runListPlaceTests } from './listplace.test.ts';
 import { runPresentedTests } from './presented.test.ts';
 import { runPurchaseStandingTests } from './purchasestanding.test.ts';
 import { runWaitTests } from './wait.test.ts';
+import { runTreeTests } from './tree.test.ts';
 
 async function runAll(): Promise<void> {
     console.log('\nReconcile');
@@ -122,6 +123,9 @@ runWaitTests();
 
     console.log('\nFree month and purchase');
     runPurchaseStandingTests();
+
+    console.log('\nThe decision tree');
+    runTreeTests();
 
     report();
 }

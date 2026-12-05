@@ -17,6 +17,46 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #151-new (2026-12-05): the tree's piece 1 and half of piece 2, and the live firing
+
+**Built.** Piece 1: `scheduler/tree.ts`, the word and the one tree, and
+its check `scheduler/tests/tree.test.ts`, which walks every possible
+word per kind and counts the impossible ones by reason (`--table` run
+on its own prints every row). The first half of piece 2: stage one in
+`tree.ts` (`reminderFactsOf`, `dayFactsOf`, `controlWordOn`,
+`alertWordOf`), and `shownOnDate`, `onDailyToday`, `alertInFront`,
+`skippedOnDate` and `missablesDueOnDays` asking the tree. The calendar
+walkers moved from `shown-on-date.ts` to `leadmoments.ts`. Added: the
+fact `livesOnDaily` and the answer `belongsOnDaily`. The Monthly holiday
+Skip fault, noted at #148-new, is fixed, with its own check. TypeScript
+clean, 513 Mac checks pass, every earlier check unchanged. Not tried on
+the phone.
+
+**Found on the way, in line with the design.** After a Skip on a dated
+kind, Snooze now stays away until the next one; a One Time done and
+then a gap is no longer called missed; a One Time snoozed past midnight
+shows on the new day. A Monthly, Quarterly, Yearly or Birthday has no
+fire before its saved date, so the alert loop needs a precise rule for
+which day a dated Done covers; written in the sheet as a proposal.
+
+**Stopped before the alert loop.** It changes how every alert is set,
+with about ten special cases to carry through the tree, and the load
+was high. The sheet's piece 2 section now lists what it must carry.
+
+**Decided (Patrick).** A listing with no time is not a reminder and
+gets no warning. A missed One Time keeps its warning until dealt with;
+a week was weighed and turned down. A missed one snoozed to another day
+shows the snoozed line the rest of that day, then nothing until its new
+day. Older Weekly, Monthly, Quarterly and Yearly items read no on the
+new question until Patrick sets them. One live firing per reminder; Done
+marks the one you tapped it on; the Snooze button follows the live
+firing, and the nearer-the-next test is gone. A missed Daily gets its
+own line with the warning and no buttons, one per missed day, gone when
+deleted and logged as missed, in place of "Daily: no warning". A late
+Done, as with an 11 PM medication ticked after midnight, is taken, not
+missed, and takes back a missed mark the roll already wrote; his tap is
+the final word. All written in both design documents and the sheet.
+
 ## After #150-new (2026-12-05): the full read, and the tree's build sheet
 
 **The read.** `docs/reminder-shape.md`, `docs/designed-implementation.md`,

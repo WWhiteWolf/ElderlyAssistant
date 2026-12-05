@@ -211,10 +211,6 @@ and now writes `doneAt` on Appointments and Bucket List too. A visitor
 row on Daily says Done. The snoozed line to another day reads "Snoozed
 to Tue Dec 8 at 8:00 AM". TypeScript is clean and 490 Mac checks pass.
 
-Found in piece 1, left alone: on a Monthly moved by a holiday,
-`alertInFront` reads the set date, so on the moved day Snooze is not
-held back after a Skip.
-
 **Snooze waits for the alert. Decided and built (Patrick, 2026-12-04).**
 Do not build it again, and do not ask him again. The words are under
 **Snooze waits for the alert** in `docs/designed-implementation.md`. It
@@ -245,8 +241,9 @@ holidays are not designed and not started.
 
 1. Done. The finished snooze work is build 129, version 1.2.0, on Expo 54,
    and it is on his phone.
-2. The decision tree, below, talked through at #149-new, built after
-   the open items are settled, before the Expo steps (Patrick, #148-new). It takes over the Skip and visitor change without
+2. The decision tree, below. Piece 1 and the first half of piece 2 are
+   built (#151-new); the rest comes before the Expo steps (Patrick,
+   #148-new). It takes over the Skip and visitor change without
    undoing it.
 3. Expo goes up one version at a time, 55, 56, 57, 58. He tries each one
    on his phone before the next.
@@ -267,36 +264,28 @@ comparison chips work. **The tree is decided (Patrick, #147-new,
 2026-12-05). Not built.** The words are under **The decision tree** in
 `docs/reminder-shape.md`, the live engine design.
 
-**The details were talked through at #149-new (2026-12-05). Not built.**
-Every decision is written, the moment it was made, under **The decision
-tree** and the kinds in `docs/reminder-shape.md`, and in
-`docs/designed-implementation.md`. In short: the tree is handed the kind
-as well as the facts, and a decision a fact answers uses the fact. A
-missed reminder shows a red warning on Daily, for a length set by kind,
-or until done or skipped when it still needs doing. The Done tick on a
-reminder's own page lasts as long as that warning. Weekly asks Fixed or
-flexible. Birthdays get a Snooze by minutes. A before-chip alert carries
-only OK. A Daily snooze still waiting at the morning roll stays.
+**The tree is being built (#151-new, 2026-12-05).** Piece 1, the tree
+and its check table, is built. The first half of piece 2 is built:
+Daily's list, the missed notice, the Snooze button and Skipped now ask
+the tree, and the Monthly holiday Skip fault is fixed. Neither is tried
+on the phone yet. TypeScript is clean and 513 Mac checks pass. Patrick
+has not yet committed this work.
 
-Settled by it: `shownOnDate` testing kinds by name, and the weekly
-reset's snooze clean-up, which now asks the tree for the next due day.
+**The next session builds the second half of piece 2, the alert loop,
+from `docs-ref/build-sheets/build-sheet-decision-tree.md`.** Its piece 2
+section says what the loop has to carry and what to read first. Read
+only what it names.
 
-The open questions were settled at #150-new. Nothing is left to ask
-Patrick. **The next session starts the tree from
-`docs-ref/build-sheets/build-sheet-decision-tree.md`, and reads only
-what that sheet names, and builds nothing until that read is done.**
-Talked through on 2026-12-05, after #150-new, and written in the sheet
-and in both design documents: on Yearly, a yes keeps the warning on its
-own page as well as on Daily, with Snooze and Done on its own page only.
-On a fixed Weekly the warning is dropped after three days, and Done in
-those days marks the missed one. On a flexible Weekly, Done goes with
-the one that was active. Two
-things found earlier are taken care of by the tree as designed: at the
-rollover `clearStartingOccurrenceTicks` cannot be reached after
-`clearOvernightRepeatingTicks`, and the tick lengths replace both; the
-Monthly holiday note above is answered by the tree working from the due
-day, holiday moves included. It is built before the Expo steps
-(Patrick, #148-new).
+Decided at #151-new, and written in both design documents and the
+sheet: one live firing per reminder, and Done, Snooze, Skip and the
+alert work on it; Done marks the one you tapped it on; the Snooze
+button follows the live firing, in place of the nearer-the-next test; a
+missed Daily gets its own line with the warning and no buttons, one per
+missed day, gone when deleted and logged as missed; a late Done is
+taken, not missed; a listing with no time gets no warning; a missed One
+Time keeps its warning until dealt with; a missed one snoozed to another
+day shows the snoozed line the rest of that day, then nothing until its
+new day. Nothing is left to ask Patrick for the tree.
 
 Noted, and not started. The name of the previous app in the upper
 left is drawn wrong and does not respond. Two alerts came, Done on one

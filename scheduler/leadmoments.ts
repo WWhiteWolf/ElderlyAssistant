@@ -810,3 +810,77 @@ function momentFromLead(lead: LeadTime, base: number, clockTimes: ClockTimes): n
     fire.setHours(which.hour, which.minute, 0, 0);
     return fire.getTime();
 }
+
+// ---------------------------------------------------------------------------
+// Walking the calendar from one fire to the next
+// ---------------------------------------------------------------------------
+// Moved here from shown-on-date.ts with the decision tree (#151-new): the
+// tree's stage one and the Snooze save both walk the calendar, and the
+// calendar work lives in this file.
+
+/** The start of the calendar day this moment falls on. */
+export function startOfDay(stamp: number): number {
+    const day = new Date(stamp);
+    day.setHours(0, 0, 0, 0);
+    return day.getTime();
+}
+
+/** True when two moments fall on the same calendar day. */
+export function sameCalendarDay(a: number, b: number): boolean {
+    const one = new Date(a);
+    const two = new Date(b);
+    return one.getFullYear() === two.getFullYear()
+        && one.getMonth() === two.getMonth()
+        && one.getDate() === two.getDate();
+}
+
+/** True when the item's own schedule fires on that day, holiday moves included. */
+export function occursOn(shaped: ShapedItem, when: Date): boolean {
+    return fireOnCalendarDay(shaped, when.getTime()) !== null;
+}
+
+/** The fire on the calendar day of this moment, or nothing. */
+export function fireOnCalendarDay(shaped: ShapedItem, stamp: number): number | null {
+    const base = baseMoment(shaped, startOfDay(stamp) - 1);
+    if (base === null || !sameCalendarDay(base.moment, stamp)) return null;
+    return base.moment;
+}
+
+/** The first fire after this moment. A holiday move back to a day already gone is passed over. */
+export function fireAfter(shaped: ShapedItem, moment: number): number | null {
+    const from = new Date(moment);
+    for (let day = 0; day < 10; day++) {
+        const base = baseMoment(shaped, from.getTime());
+        if (base === null) return null;
+        if (base.moment > moment) return base.moment;
+        from.setDate(from.getDate() + 1);
+    }
+    return null;
+}
+
+/** The latest fire before this moment, walked up to from two cycles back. */
+export function fireBefore(shaped: ShapedItem, moment: number): number | null {
+    let latest: number | null = null;
+    let fire = fireAfter(shaped, twoCyclesBefore(shaped, moment));
+    while (fire !== null && fire < moment) {
+        latest = fire;
+        fire = fireAfter(shaped, fire);
+    }
+    return latest;
+}
+
+function twoCyclesBefore(shaped: ShapedItem, moment: number): number {
+    const count = 2 * (shaped.repeatIntervalCount ?? 1);
+    const back = new Date(moment);
+    if (shaped.repeatUnitCode === 'week') {
+        back.setDate(back.getDate() - 7 * count);
+    } else if (shaped.repeatUnitCode === 'year') {
+        back.setFullYear(back.getFullYear() - count);
+    } else if (shaped.repeatUnitCode === 'day') {
+        back.setDate(back.getDate() - count);
+    } else {
+        back.setDate(1);
+        back.setMonth(back.getMonth() - count);
+    }
+    return back.getTime();
+}

@@ -1,0 +1,578 @@
+// The decision tree (build sheet: docs-ref/build-sheets/build-sheet-decision-tree.md,
+// design: "The decision tree" in docs/reminder-shape.md).
+//
+// One place says, for one reminder on one due day at one moment:
+//   - whether it shows on Daily,
+//   - whether the usual alert is set, and whether the snooze alert is set,
+//   - whether it is called missed,
+//   - whether it has a Snooze button,
+//   - whether it carries the not-done warning,
+//   - and whether its Done tick shows.
+// Daily, the alerts, the missed notice and the Snooze button all ask it, so
+// they cannot disagree.
+//
+// It works in two stages. Stage one writes the control word: plain yes-or-no
+// facts about the reminder, the due day, and the moment, from the saved item,
+// the translator's table, and the calendar in leadmoments.ts. It decides
+// nothing. Stage two reads the word and gives the answer.
+//
+// Stage two only reads facts. It does not touch the calendar, the phone, or
+// the saved list. The saves for Done, Skip and Snooze, and the overnight
+// clearing, stay where they are; the tree reads what they store.
+
+import { DEFAULT_CLOCK_TIMES } from './clocktimes.ts';
+import {
+    fireAfter,
+    fireBefore,
+    fireOnCalendarDay,
+    momentsFor,
+    occursOn,
+    sameCalendarDay,
+    startOfDay,
+    weeklyDoneCovers,
+    weeklyDoneHoldsUntil,
+} from './leadmoments.ts';
+import { doneActionCodeOf, translateReminderItems } from './translators/translate.ts';
+import type { DoneActionCode, ShapedItem } from './inputshape.ts';
+import type { ReminderItem, ReminderKind } from '../modules/reminder-types.ts';
+
+// ---------------------------------------------------------------------------
+// The control word
+// ---------------------------------------------------------------------------
+
+/** What Done does to the reminder. Carried for the table; no branch reads it yet. */
+export type DoneAction = 'ends' | 'movesDate' | 'thisTimeOnly';
+
+/** What the reminder is. Already on the translator's table, apart from the answer
+ *  to "If missed, does it still need doing?", which piece 4 adds. Until then
+ *  stage one writes no. */
+export interface ReminderFacts {
+    // The kind is here so the check's table can name each row, and for a
+    // decision no fact answers: how long the warning and the tick last.
+    kind: ReminderKind;
+    // Daily and One Time live on the Daily page. Their row there is their
+    // own page, so they keep their place on their day, done or not.
+    livesOnDaily: boolean;
+    canBeDone: boolean;
+    canBeSnoozed: boolean;
+    repeats: boolean;
+    doneAction: DoneAction;
+    hasTime: boolean;
+    waitsUntilNear: boolean;
+    stillNeedsDoing: boolean;
+}
+
+/** Where the due day sits against today. */
+export type DayPlace = 'past' | 'today' | 'ahead';
+
+/** What is true of this due day. */
+export interface DayFacts {
+    // A day it normally falls on, holiday moves included.
+    fallsOnThisDay: boolean;
+    // The day a snooze moved it to. A snooze to a later time the same day
+    // moves it to this day without leaving it.
+    snoozedToThisDay: boolean;
+    // The day a snooze moved it away from, to another day.
+    snoozedAwayFromThisDay: boolean;
+    // Done covers this day.
+    doneCoversThisDay: boolean;
+    // That Done was tapped today. Only with Done.
+    doneTappedToday: boolean;
+    // That Done was tapped while the reminder was on Daily (doneOnDaily).
+    // A Daily's own Done always is. Only with Done.
+    doneWhileOnDaily: boolean;
+    // Skip covers this day.
+    skipCoversThisDay: boolean;
+    place: DayPlace;
+    // For a past day: today is no more than three days after it.
+    pastAtMostThreeDays: boolean;
+    // For a past day: today is no more than seven days after it.
+    pastAtMostAWeek: boolean;
+    // For a past day on a repeating reminder: its next one has come due.
+    nextOneHasComeDue: boolean;
+    // Near enough to set an alert. Always yes on a kind that does not wait,
+    // and on a day that is today or past.
+    nearEnoughToAlert: boolean;
+}
+
+/** What is true at this moment. Read for the Snooze button only. */
+export interface MomentFacts {
+    alertHasCome: boolean;
+    snoozeWaiting: boolean;
+    nextNearerThanLast: boolean;
+}
+
+export interface ControlWord {
+    reminder: ReminderFacts;
+    day: DayFacts;
+    moment: MomentFacts;
+}
+
+/** The one answer. */
+export interface TreeAnswer {
+    // Its own day or a snooze's new day, not left by a snooze, and not done
+    // unless it lives on Daily. The missed notice and the calendar ask this
+    // of any day; Daily's list builds on it.
+    belongsOnDaily: boolean;
+    // On today's Daily: what belongs there, and a visitor that stays the day
+    // whatever is done with it. On a past day, while its warning is up.
+    showsOnDaily: boolean;
+    setsUsualAlert: boolean;
+    setsSnoozeAlert: boolean;
+    calledMissed: boolean;
+    hasSnoozeButton: boolean;
+    carriesNotDoneWarning: boolean;
+    tickShows: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Stage two: the tree
+// ---------------------------------------------------------------------------
+
+/** Ask the tree about one word. Every word reaches an answer. */
+export function decide(word: ControlWord): TreeAnswer {
+    const r = word.reminder;
+    const d = word.day;
+    const m = word.moment;
+    const warning = carriesNotDoneWarning(r, d);
+    return {
+        belongsOnDaily: belongsOnDaily(r, d),
+        showsOnDaily: showsOnDaily(r, d, warning),
+        setsUsualAlert: setsUsualAlert(r, d),
+        setsSnoozeAlert: setsSnoozeAlert(r, d),
+        calledMissed: calledMissed(r, d),
+        hasSnoozeButton: hasSnoozeButton(r, d, m),
+        carriesNotDoneWarning: warning,
+        tickShows: tickShows(r, d),
+    };
+}
+
+/** True when this day is the reminder's: its own day, or a snooze's new day. */
+function isItsDay(d: DayFacts): boolean {
+    return d.fallsOnThisDay || d.snoozedToThisDay;
+}
+
+/** Done or Skip has dealt with this day. */
+function dealtWith(d: DayFacts): boolean {
+    return d.doneCoversThisDay || d.skipCoversThisDay;
+}
+
+// A day past without Done carries a bold red warning, for a length set by
+// kind. Snooze, Done or Skip takes it away. A listing with no time is not
+// a reminder and does not fire, so it carries none (Patrick, #151-new).
+function carriesNotDoneWarning(r: ReminderFacts, d: DayFacts): boolean {
+    if (!r.canBeDone) return false;
+    if (!r.hasTime) return false;
+    if (d.place !== 'past') return false;
+    if (!isItsDay(d)) return false;
+    if (d.snoozedAwayFromThisDay) return false;
+    if (dealtWith(d)) return false;
+    return lastsTill(warningLasts(r), d);
+}
+
+// The missed notice. A skipped day is not missed. A snooze to a later time
+// the same day, not done, is still missed. A snooze to another day is not
+// missed on the day it left. No time means no miss.
+function calledMissed(r: ReminderFacts, d: DayFacts): boolean {
+    if (!r.canBeDone) return false;
+    if (!r.hasTime) return false;
+    if (d.place !== 'past') return false;
+    if (!isItsDay(d)) return false;
+    if (d.snoozedAwayFromThisDay) return false;
+    return !dealtWith(d);
+}
+
+// The usual alert, on a day it normally falls on. Where a snooze moved it
+// away from is quiet. Done and Skip quiet the day. A kind that waits sets
+// nothing until the day is near.
+function setsUsualAlert(r: ReminderFacts, d: DayFacts): boolean {
+    if (!r.hasTime) return false;
+    if (r.waitsUntilNear && !d.nearEnoughToAlert) return false;
+    if (!d.fallsOnThisDay) return false;
+    if (d.place === 'past') return false;
+    if (d.snoozedAwayFromThisDay) return false;
+    return !dealtWith(d);
+}
+
+// The snooze alert, on the day the snooze moved it to. Done or Skip
+// cancels it.
+function setsSnoozeAlert(r: ReminderFacts, d: DayFacts): boolean {
+    if (!r.canBeSnoozed) return false;
+    if (!d.snoozedToThisDay) return false;
+    if (d.place === 'past') return false;
+    return !dealtWith(d);
+}
+
+// Snooze waits for the alert. Each alert gets one Snooze; while it waits
+// there is no button, and it comes back when the snooze fires. No Snooze
+// once done, after a Skip, or once the next one is nearer than the last.
+function hasSnoozeButton(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean {
+    if (!r.canBeSnoozed) return false;
+    if (!r.hasTime) return false;
+    if (!isItsDay(d)) return false;
+    if (d.snoozedAwayFromThisDay) return false;
+    if (dealtWith(d)) return false;
+    if (!m.alertHasCome) return false;
+    if (m.snoozeWaiting) return false;
+    return !m.nextNearerThanLast;
+}
+
+// Its day by its own schedule or a snooze. The day a snooze left is quiet.
+// Done takes it off, except on Daily's own kinds, which keep their place.
+function belongsOnDaily(r: ReminderFacts, d: DayFacts): boolean {
+    if (!isItsDay(d)) return false;
+    if (d.snoozedAwayFromThisDay) return false;
+    if (r.livesOnDaily) return true;
+    return !d.doneCoversThisDay;
+}
+
+// Daily's list. A reminder due today stays the day, whatever is done with
+// it: Skipped, the snoozed line, or Done. Done keeps it there only when it
+// was tapped today while it was on Daily; Done ahead does not bring it. Done
+// may already have moved a dated one's date, so that test comes first. A
+// past day shows while its warning is up.
+function showsOnDaily(r: ReminderFacts, d: DayFacts, warning: boolean): boolean {
+    if (d.place === 'ahead') return false;
+    if (d.doneCoversThisDay && d.doneWhileOnDaily && d.doneTappedToday) return true;
+    if (d.place === 'past') return warning;
+    if (belongsOnDaily(r, d)) return true;
+    return d.snoozedAwayFromThisDay && !d.doneCoversThisDay;
+}
+
+// The Done tick on its own page lasts as long as the warning would.
+// Daily and One Time: that day. Appointments and Bucket List: until deleted.
+function tickShows(r: ReminderFacts, d: DayFacts): boolean {
+    if (!r.canBeDone) return false;
+    if (!d.doneCoversThisDay) return false;
+    const lasts = tickLasts(r);
+    if (lasts === 'thatDay') return d.doneTappedToday;
+    return lastsTill(lasts, d);
+}
+
+// ---------------------------------------------------------------------------
+// How long, by kind. The one decision no fact answers.
+// ---------------------------------------------------------------------------
+
+export type HowLong =
+    | 'never'
+    | 'thatDay'
+    | 'untilDealtWith'
+    | 'untilDeleted'
+    | 'threeDays'
+    | 'aWeek'
+    | 'untilNextComesDue';
+
+/** How long the not-done warning lasts after the day. */
+export function warningLasts(r: ReminderFacts): HowLong {
+    if (!r.canBeDone) return 'never';
+    switch (r.kind) {
+        case 'daily':
+            return 'never'; // It comes round again the next day.
+        case 'bucketlist':
+            return 'never'; // It has no day.
+        case 'oneTime':
+        case 'appointments':
+            return 'untilDealtWith';
+        case 'birthdays':
+            return 'aWeek';
+        case 'weekly':
+            return r.stillNeedsDoing ? 'untilNextComesDue' : 'threeDays';
+        case 'monthly':
+        case 'quarterly':
+        case 'yearly':
+            return r.stillNeedsDoing ? 'untilNextComesDue' : 'aWeek';
+    }
+}
+
+/** How long the Done tick on its own page lasts. */
+export function tickLasts(r: ReminderFacts): HowLong {
+    if (!r.canBeDone) return 'never';
+    switch (r.kind) {
+        case 'daily':
+        case 'oneTime':
+            return 'thatDay';
+        case 'appointments':
+        case 'bucketlist':
+            return 'untilDeleted';
+        default:
+            return warningLasts(r);
+    }
+}
+
+/** Whether a length measured from the due day still holds. A day today or
+ *  ahead has not started counting. When the next one comes due, the new one
+ *  takes over. */
+function lastsTill(lasts: HowLong, d: DayFacts): boolean {
+    if (lasts === 'never') return false;
+    if (lasts === 'thatDay') return d.place !== 'past';
+    if (d.place !== 'past') return true;
+    switch (lasts) {
+        case 'untilDealtWith':
+        case 'untilDeleted':
+            return true;
+        case 'threeDays':
+            return d.pastAtMostThreeDays && !d.nextOneHasComeDue;
+        case 'aWeek':
+            return d.pastAtMostAWeek && !d.nextOneHasComeDue;
+        case 'untilNextComesDue':
+            return !d.nextOneHasComeDue;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Words that cannot happen
+// ---------------------------------------------------------------------------
+// Stage one never writes these. The check lists them so they are seen.
+
+const ASKS_STILL_NEEDS_DOING: readonly ReminderKind[] = ['weekly', 'monthly', 'quarterly', 'yearly'];
+
+/** Why the reminder's facts cannot happen, or null. */
+export function reminderImpossible(r: ReminderFacts): string | null {
+    if (r.stillNeedsDoing && !ASKS_STILL_NEEDS_DOING.includes(r.kind)) {
+        return 'only Weekly, Monthly, Quarterly and Yearly ask whether it still needs doing';
+    }
+    return null;
+}
+
+/** Why the day's facts cannot happen for this reminder, or null. */
+export function dayImpossible(r: ReminderFacts, d: DayFacts): string | null {
+    const snoozed = d.snoozedToThisDay || d.snoozedAwayFromThisDay;
+    if (r.kind === 'bucketlist' && (d.fallsOnThisDay || snoozed)) return 'Bucket List has no day';
+    if (d.snoozedToThisDay && d.snoozedAwayFromThisDay) return 'a snooze that stays on this day has not left it';
+    if (snoozed && !r.canBeSnoozed) return 'it cannot be snoozed';
+    if (snoozed && !r.hasTime) return 'with no time there is no alert to snooze';
+    if (d.doneCoversThisDay && !r.canBeDone) return 'it cannot be done';
+    if (d.doneCoversThisDay && d.skipCoversThisDay) return "Done takes Skip's place";
+    if ((d.doneTappedToday || d.doneWhileOnDaily) && !d.doneCoversThisDay) return 'when Done was tapped needs a Done';
+    if (d.place !== 'past' && (d.pastAtMostThreeDays || d.pastAtMostAWeek || d.nextOneHasComeDue)) {
+        return 'only a past day can be days past';
+    }
+    if (d.pastAtMostThreeDays && !d.pastAtMostAWeek) return 'three days past is within a week';
+    if (d.nextOneHasComeDue && !r.repeats) return 'it does not repeat';
+    if (!d.nearEnoughToAlert && (!r.waitsUntilNear || d.place !== 'ahead')) {
+        return 'only a day ahead, on a kind that waits, can be not yet near';
+    }
+    return null;
+}
+
+/** Why the moment's facts cannot happen for this reminder, or null. */
+export function momentImpossible(r: ReminderFacts, m: MomentFacts): string | null {
+    if ((m.alertHasCome || m.snoozeWaiting) && !r.hasTime) return 'with no time there is no alert';
+    if (m.snoozeWaiting && !r.canBeSnoozed) return 'it cannot be snoozed';
+    if (m.snoozeWaiting && !m.alertHasCome) return 'a snooze waits only after its alert came';
+    return null;
+}
+
+// ---------------------------------------------------------------------------
+// Stage one: the control word, from the saved item
+// ---------------------------------------------------------------------------
+// Each fact is read from the saved item, the translator's table, or the
+// calendar walkers in leadmoments.ts. Nothing here decides an answer.
+
+const DONE_ACTION: Record<DoneActionCode, DoneAction> = {
+    thisCycle: 'thisTimeOnly',
+    advanceDate: 'movesDate',
+    endItem: 'ends',
+};
+
+const NO_MOMENT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, nextNearerThanLast: false };
+
+/** True when the item's saved year, month and day are that calendar day. */
+export function isDateOf(item: ReminderItem, when: Date): boolean {
+    if (typeof item.year !== 'number' || typeof item.month !== 'number' || typeof item.day !== 'number') {
+        return false;
+    }
+    return item.year === when.getFullYear() && item.month === when.getMonth() && item.day === when.getDate();
+}
+
+/** What the reminder is, from the translator's table. */
+export function reminderFactsOf(item: ReminderItem, shaped: ShapedItem): ReminderFacts {
+    return {
+        kind: item.kind,
+        livesOnDaily: shaped.sourceScreenCode === 'daily' || shaped.sourceScreenCode === 'oneTime',
+        canBeDone: shaped.canBeDoneBit,
+        canBeSnoozed: shaped.canBePushedBackBit,
+        repeats: shaped.repeatUnitCode !== undefined,
+        doneAction: DONE_ACTION[doneActionCodeOf(item.kind)],
+        hasTime: shaped.hasDueTimeBit,
+        waitsUntilNear: shaped.waitsUntilNearDays !== undefined,
+        // Piece 4 adds the question. Until then every item reads no.
+        stillNeedsDoing: false,
+    };
+}
+
+/**
+ * What is true of one calendar day for this item, seen at `now`.
+ *
+ * Done on a kind whose Done is for one day (Daily) covers the day of `now`:
+ * its tick comes off with the day. Any other tick still on the item covers
+ * every day, as the morning roll has always read it; piece 3 gives the ticks
+ * their lengths. A Weekly Done also covers the fire it was for, through its
+ * Done time.
+ */
+export function dayFactsOf(item: ReminderItem, shaped: ShapedItem, day: Date, now: number): DayFacts {
+    const stamp = day.getTime();
+    const dayStart = startOfDay(stamp);
+    const today = startOfDay(now);
+    const place: DayPlace = dayStart < today ? 'past' : dayStart > today ? 'ahead' : 'today';
+    const repeats = shaped.repeatUnitCode !== undefined;
+
+    const fallsOnThisDay = repeats ? occursOn(shaped, day) : isDateOf(item, day);
+
+    const waitedTo = shaped.pushedBackToStamp;
+    const left = shaped.leftCycleStamp;
+    const snoozedToThisDay = waitedTo !== undefined && sameCalendarDay(waitedTo, stamp);
+    const snoozedAwayFromThisDay = !snoozedToThisDay && waitedTo !== undefined
+        && left !== undefined && sameCalendarDay(left, stamp);
+
+    const doneAction = doneActionCodeOf(item.kind);
+    const ticked = !!item.completed
+        && (shaped.repeatUnitCode === 'day' && doneAction === 'thisCycle' ? sameCalendarDay(now, stamp) : true);
+    const weeklyCovered = shaped.repeatUnitCode === 'week' && shaped.doneAtStamp !== undefined
+        && coversDay(weeklyDoneCovers(shaped, shaped.doneAtStamp), stamp);
+    const doneCoversThisDay = ticked || weeklyCovered;
+    const doneTappedToday = doneCoversThisDay && !!item.completed
+        && (doneAction !== 'endItem' || (typeof item.doneAt === 'number' && sameCalendarDay(item.doneAt, now)));
+    const doneWhileOnDaily = doneCoversThisDay && item.doneOnDaily === true;
+
+    const skipCoversThisDay = !doneCoversThisDay && coversDay(skippedFire(shaped, item), stamp);
+
+    const daysPast = place === 'past' ? Math.round((today - dayStart) / 86_400_000) : 0;
+    let nextOneHasComeDue = false;
+    if (place === 'past' && repeats) {
+        const next = fireAfter(shaped, startOfDay(dayStart + 36 * 3_600_000) - 1);
+        nextOneHasComeDue = next !== null && next <= now;
+    }
+
+    let nearEnoughToAlert = true;
+    const nearDays = shaped.waitsUntilNearDays;
+    if (nearDays !== undefined && place === 'ahead') {
+        const limit = new Date(now);
+        limit.setDate(limit.getDate() + nearDays);
+        nearEnoughToAlert = (fireOnCalendarDay(shaped, stamp) ?? dayStart) <= limit.getTime();
+    }
+
+    return {
+        fallsOnThisDay,
+        snoozedToThisDay,
+        snoozedAwayFromThisDay,
+        doneCoversThisDay,
+        doneTappedToday,
+        doneWhileOnDaily,
+        skipCoversThisDay,
+        place,
+        pastAtMostThreeDays: place === 'past' && daysPast <= 3,
+        pastAtMostAWeek: place === 'past' && daysPast <= 7,
+        nextOneHasComeDue,
+        nearEnoughToAlert,
+    };
+}
+
+/** The word for one item on one calendar day, seen at `now`, or nothing when it does not translate. */
+export function controlWordOn(item: ReminderItem, day: Date, now: number): ControlWord | null {
+    const shaped = translateReminderItems([item], day.getTime())[0];
+    if (!shaped) return null;
+    return { reminder: reminderFactsOf(item, shaped), day: dayFactsOf(item, shaped, day, now), moment: NO_MOMENT };
+}
+
+/** Where a Snooze was tapped: the Snooze button on a list, or a delay on an alert. */
+export type SnoozeTap = 'list' | 'alert';
+
+/**
+ * The word for the alert in front right now, with the fire a Snooze would
+ * leave, or nothing when the item does not translate.
+ *
+ * The day is the day of the latest alert: its usual fire, or a snooze's
+ * when that spoke later. A Weekly marked done ahead is about the fire its
+ * Done covers. The moment facts say whether that alert came, whether a
+ * snooze is waiting, and whether the next one is nearer than the last.
+ */
+export function alertWordOf(item: ReminderItem, now: number, tap: SnoozeTap): { word: ControlWord; fire: number | null } | null {
+    const shaped = translateReminderItems([item], now)[0];
+    if (!shaped) return null;
+    const reminder = reminderFactsOf(item, shaped);
+    const asked = (dayStamp: number, moment: MomentFacts, fire: number | null) => ({
+        word: { reminder, day: dayFactsOf(item, shaped, new Date(dayStamp), now), moment },
+        fire,
+    });
+
+    const waitedTo = shaped.pushedBackToStamp;
+    const waiting = waitedTo !== undefined && waitedTo > now;
+    // A time saved after its moment had gone by has not spoken yet. An alert
+    // is its own proof that it came.
+    const setAt = tap === 'list' && typeof item.timeSetAt === 'number' ? item.timeSetAt : -Infinity;
+
+    // Daily and One Time have no day to leave, so no fire.
+    if (reminder.livesOnDaily) {
+        const came = tap === 'alert'
+            || (waitedTo !== undefined && waitedTo > setAt)
+            || momentsOfTheDay(shaped, now).some((at) => at <= now && at > setAt);
+        const itsDay = reminder.repeats || typeof item.year !== 'number' || typeof item.month !== 'number'
+            || typeof item.day !== 'number'
+            ? now
+            : new Date(item.year, item.month, item.day, 12).getTime();
+        return asked(itsDay, { alertHasCome: came, snoozeWaiting: waiting, nextNearerThanLast: false }, null);
+    }
+
+    // A Weekly mark covers its fire until the next one.
+    if (shaped.repeatUnitCode === 'week' && shaped.doneAtStamp !== undefined) {
+        const held = weeklyDoneHoldsUntil(shaped, shaped.doneAtStamp);
+        const covered = weeklyDoneCovers(shaped, shaped.doneAtStamp);
+        if (held !== null && held > now && covered !== null) return asked(covered, NO_MOMENT, covered);
+    }
+
+    const reached = fireBefore(shaped, now + 1);
+    const usual = reached !== null && reached > setAt ? reached : null;
+    const left = shaped.leftCycleStamp ?? null;
+
+    if (waiting) {
+        // The usual day can come round while a long delay is still waiting.
+        // That is a new alert, unless the delay already speaks for that day.
+        const isNew = usual !== null && (left === null || usual > left) && !sameCalendarDay(usual, waitedTo);
+        if (isNew) return asked(usual, { alertHasCome: true, snoozeWaiting: false, nextNearerThanLast: false }, usual);
+        return asked(waitedTo, { alertHasCome: true, snoozeWaiting: true, nextNearerThanLast: false }, null);
+    }
+
+    let fire = usual;
+    let spokeAt = usual;
+    if (waitedTo !== undefined && waitedTo > setAt && (spokeAt === null || waitedTo > spokeAt)) {
+        fire = fireOnCalendarDay(shaped, waitedTo) ?? left;
+        spokeAt = waitedTo;
+    }
+    if (spokeAt === null) return asked(now, NO_MOMENT, null);
+
+    // Nearer the next one than the last, the row is about the next one.
+    let nearer = false;
+    if (tap !== 'alert' && !sameCalendarDay(spokeAt, now)) {
+        const next = fireAfter(shaped, now);
+        nearer = next !== null && next - now < now - spokeAt;
+    }
+    return asked(spokeAt, { alertHasCome: true, snoozeWaiting: false, nextNearerThanLast: nearer }, fire);
+}
+
+/** The fire a Skip was for, or nothing. A Skip from before the day or time was changed belongs to the old time. */
+function skippedFire(shaped: ShapedItem, item: ReminderItem): number | null {
+    const stamp = shaped.skippedCycleStamp;
+    if (stamp === undefined || shaped.repeatUnitCode === undefined) return null;
+    if (typeof item.timeSetAt === 'number' && item.timeSetAt > stamp) return null;
+    if (shaped.repeatUnitCode === 'day') return stamp;
+    if (shaped.repeatUnitCode === 'week') return weeklyDoneCovers(shaped, stamp);
+    // The stamp is the set date. A holiday can move the fire a day or so
+    // either way, so the fire nearest the stamp is the one skipped.
+    const before = fireBefore(shaped, stamp + 1);
+    const after = fireAfter(shaped, stamp);
+    if (before === null) return after;
+    if (after === null) return before;
+    return stamp - before <= after - stamp ? before : after;
+}
+
+/** The moments a Daily item has today, or a One Time has in all, early reminders included. */
+function momentsOfTheDay(shaped: ShapedItem, now: number): number[] {
+    if (shaped.repeatUnitCode === undefined) return momentsFor(shaped, 0, DEFAULT_CLOCK_TIMES);
+    const today = fireOnCalendarDay(shaped, now);
+    return today === null ? [] : [today];
+}
+
+function coversDay(fire: number | null, stamp: number): boolean {
+    return fire !== null && sameCalendarDay(fire, stamp);
+}

@@ -13,7 +13,8 @@
 //
 // Nothing here touches storage or the phone.
 
-import { shownOnDate, skippedOnDate } from './shown-on-date.ts';
+import { shownOnDate } from './shown-on-date.ts';
+import { controlWordOn, decide } from './tree.ts';
 import type { MissableItem } from './health.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { doneActionCodeOf } from './translators/translate.ts';
@@ -48,15 +49,24 @@ export function missableOf(item: ReminderItem): MissableItem {
 }
 
 /**
- * The items that can be called missed: due on one of those days and not
- * skipped there. A skip is not a miss (Patrick, #147-new), and the notice
- * says nothing about it. A day it was due and not skipped still counts.
+ * The items that can be called missed on one of those days. The tree's
+ * calledMissed answers it, each day seen from the morning after. A skip is
+ * not a miss (Patrick, #147-new), and the notice says nothing about it. A
+ * day it was due and not skipped still counts. `missesForRollover` still
+ * reads the Daily tick, and every item after a gap.
  */
 export function missablesDueOnDays(items: ReminderItem[], days: Date[]): MissableItem[] {
     return items
-        .filter((item) => item.kind !== 'bucketlist')
-        .filter((item) => days.some((day) => shownOnDate(item, day) && !skippedOnDate(item, day)))
+        .filter((item) => days.some((day) => {
+            const word = controlWordOn(item, day, morningAfter(day));
+            return word !== null && decide(word).calledMissed;
+        }))
         .map(missableOf);
+}
+
+/** The start of the day after this one. */
+function morningAfter(day: Date): number {
+    return new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime();
 }
 
 /** True when the saved calendar date is today or already behind us. */
