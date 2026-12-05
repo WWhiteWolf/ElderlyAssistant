@@ -18,8 +18,8 @@ Last written: 2026-12-04, after #144-new.
 ## What is next
 
 The order is decided. It is in the handoff, under What is open. First is
-the snooze build, version 1.2.0, on Expo 54, for his phone only. Change
-the version in `app.json` before he builds. Then Expo 55, 56, 57, 58.
+the snooze build, version 1.2.0, on Expo 54, for his phone only. `app.json`
+says 1.2.0. He makes the build. Then Expo 55, 56, 57, 58.
 
 ## Do not reopen
 

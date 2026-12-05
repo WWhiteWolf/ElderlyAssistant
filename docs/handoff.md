@@ -201,8 +201,8 @@ holidays are not designed and not started.
 **The order is decided (Patrick, 2026-12-04).**
 
 1. The finished snooze work is built first, on Expo 54 as it is now. The
-   version is 1.2.0. `app.json` still says 1.1.0 and has to be changed
-   before that build. He makes the build and proves it on his phone.
+   version is 1.2.0, and `app.json` says so. He makes the build and
+   proves it on his phone.
 2. Expo goes up one version at a time, 55, 56, 57, 58. He tries each one
    on his phone before the next.
 3. The user decides which holidays Options uses. Talk it through first.
