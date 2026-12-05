@@ -49,6 +49,9 @@ export interface ReminderItem {
     priorYear?: number;
     priorMonth?: number;
     priorDay?: number;
+    // When this day and time were saved. A moment before it never spoke, so
+    // there is no alert there to snooze. Absent on an older save.
+    timeSetAt?: number;
     snoozedUntil?: number;
     // The fire a wait moved off this time. Absent when the wait stays on
     // that fire's day. It is cleared with the wait, not on its own.

@@ -1,0 +1,249 @@
+// Tests for a Snooze, from the tap to the day it shows and the alert it arms.
+//
+// Snooze waits for the alert. Each alert gets one, and where it is snoozed to
+// is where it shows and fires, and nowhere else (Patrick, 2026-12-04).
+
+import { pushBackStampOf } from '../banneractions.ts';
+import type { PushBackCalculationCode } from '../banneractions.ts';
+import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
+import { clearOvernightRepeatingTicks } from '../dailyreset.ts';
+import { missablesDueOnDays } from '../miss-candidates.ts';
+import { remindersFor } from '../remindersfor.ts';
+import { alertInFront, shownOnDate, withWait } from '../shown-on-date.ts';
+import type { SnoozeTap } from '../shown-on-date.ts';
+import { translateReminderItems } from '../translators/translate.ts';
+import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
+import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { assert, assertSame, test } from './runner.ts';
+
+const DAY: PushBackCalculationCode = 'after1CalendarDay';
+const HALF_HOUR: PushBackCalculationCode = 'after30ElapsedMinutes';
+const MONTH: PushBackCalculationCode = 'after1CalendarMonth';
+const TAPS: SnoozeTap[] = ['list', 'alert'];
+
+// 16 September 2026 is a Wednesday. Months count from 0, so 8 is September.
+function at(day: number, hour = 8, minute = 0, month = 8): number {
+    return new Date(2026, month, day, hour, minute, 0, 0).getTime();
+}
+
+function daily(changes: Partial<ReminderItem> = {}): ReminderItem {
+    return { id: 'p', label: 'Pill', kind: 'daily', hour: 8, minute: 0, ...changes };
+}
+
+function oneTime(changes: Partial<ReminderItem> = {}): ReminderItem {
+    return { id: 'o', label: 'Call', kind: 'oneTime', year: 2026, month: 8, day: 16, hour: 8, minute: 0, ...changes };
+}
+
+function weekly(changes: Partial<ReminderItem> = {}): ReminderItem {
+    return { id: 'w', label: 'Bins', kind: 'weekly', day: 3, hour: 8, minute: 0, ...changes };
+}
+
+function dated(kind: 'monthly' | 'quarterly' | 'yearly', changes: Partial<ReminderItem> = {}): ReminderItem {
+    return { id: 'd', label: 'Filter', kind, year: 2026, month: 8, day: 16, hour: 8, minute: 0, ...changes };
+}
+
+/** One of everything that can be snoozed, each due on Wednesday the 16th at eight. */
+function everyKind(): ReminderItem[] {
+    return [daily(), oneTime(), ...movable()];
+}
+
+function movable(): ReminderItem[] {
+    return [
+        weekly(),
+        dated('monthly'),
+        dated('quarterly'),
+        dated('quarterly', { intervalDays: 30 }),
+        dated('quarterly', { intervalDays: 90 }),
+        dated('yearly'),
+    ];
+}
+
+function snooze(item: ReminderItem, now: number, code: PushBackCalculationCode, tap: SnoozeTap = 'list'): ReminderItem {
+    return withWait(item, pushBackStampOf(code, now, item), now, tap);
+}
+
+function canSnooze(item: ReminderItem, now: number): boolean {
+    return alertInFront(item, now, 'list') !== null;
+}
+
+/** The days from the 14th of September to the 30th that Daily shows it. */
+function shownDays(item: ReminderItem): number[] {
+    const days: number[] = [];
+    for (let day = 14; day <= 30; day++) {
+        if (shownOnDate(item, new Date(at(day, 12)))) days.push(day);
+    }
+    return days;
+}
+
+function alerts(item: ReminderItem, now: number): number[] {
+    return remindersFor(translateReminderItems([item], now), now, DEFAULT_CLOCK_TIMES)
+        .map((one) => (one.trigger as { at: number }).at)
+        .sort((a, b) => a - b);
+}
+
+export function runWaitTests(): void {
+    test('Snooze is not there before the alert, and is there once it comes', () => {
+        for (const item of everyKind()) {
+            assert(!canSnooze(item, at(16, 7, 59)), `${item.kind}: nothing to snooze a minute before`);
+            assert(canSnooze(item, at(16, 8)), `${item.kind}: there at the moment it comes`);
+            assert(canSnooze(item, at(16, 21)), `${item.kind}: still there that evening`);
+            assertSame(snooze(item, at(16, 7), HALF_HOUR), item, `${item.kind}: an early tap changes nothing`);
+        }
+    });
+
+    test('Snooze is not there two days ahead', () => {
+        for (const item of movable()) {
+            assert(!canSnooze(item, at(14, 9)), `${item.kind}: Monday is ahead of Wednesday`);
+        }
+    });
+
+    test('A half hour snooze comes up once, half an hour from the tap', () => {
+        const now = at(16, 8, 5);
+        for (const item of everyKind()) {
+            const later = snooze(item, now, HALF_HOUR);
+            assertSame(
+                alerts(later, now).filter((one) => one < at(17, 0)),
+                [at(16, 8, 35)],
+                `${item.kind}: that is the only alert left today`,
+            );
+            assert(shownOnDate(later, new Date(now)), `${item.kind}: it is still today's`);
+        }
+    });
+
+    test('Snoozed to tomorrow, today lets it go and tomorrow has it', () => {
+        const now = at(16, 9);
+        for (const item of movable()) {
+            for (const tap of TAPS) {
+                const moved = snooze(item, now, DAY, tap);
+                assertSame(moved.snoozedUntil, at(17, 9), `${item.kind} ${tap}: a day from the tap`);
+                assertSame(
+                    shownDays(moved),
+                    item.kind === 'weekly' ? [17, 23, 30] : [17],
+                    `${item.kind} ${tap}: tomorrow, then only its usual day`,
+                );
+                assertSame(alerts(moved, now)[0], at(17, 9), `${item.kind} ${tap}: tomorrow is the next alert`);
+                assertSame(missablesDueOnDays([moved], [new Date(at(16))]).length, 0, `${item.kind} ${tap}: not missed`);
+            }
+        }
+    });
+
+    test('A reminder snoozed a day late comes back the next day', () => {
+        for (const item of movable()) {
+            const moved = snooze(item, at(17, 9), DAY);
+            assertSame(moved.snoozedUntil, at(18, 9), `${item.kind}: Friday, not a day after the next one`);
+            assertSame(shownDays(moved), item.kind === 'weekly' ? [18, 23, 30] : [18], `${item.kind}: shows there`);
+        }
+    });
+
+    test('Each alert gets one Snooze, and the one that fires again gets its own', () => {
+        for (const item of everyKind()) {
+            const once = snooze(item, at(16, 8, 5), HALF_HOUR);
+            assert(!canSnooze(once, at(16, 8, 10)), `${item.kind}: none while it waits`);
+            for (const tap of TAPS) {
+                assertSame(snooze(once, at(16, 8, 10), HALF_HOUR, tap), once, `${item.kind} ${tap}: not pushed further`);
+            }
+            assert(canSnooze(once, at(16, 8, 35)), `${item.kind}: there again when it fires`);
+            const again = snooze(once, at(16, 8, 40), HALF_HOUR);
+            assertSame(again.snoozedUntil, at(16, 9, 10), `${item.kind}: half an hour from the second tap`);
+        }
+    });
+
+    test('A reminder moved to tomorrow can be moved again when it comes up', () => {
+        for (const item of movable()) {
+            const moved = snooze(item, at(16, 9), DAY);
+            assert(!canSnooze(moved, at(17, 8, 59)), `${item.kind}: not before it comes up`);
+            const again = snooze(moved, at(17, 9, 5), DAY);
+            assertSame(shownDays(again), item.kind === 'weekly' ? [18, 23, 30] : [18], `${item.kind}: only the new day`);
+        }
+    });
+
+    test('A moved reminder that fires near its next usual day is still the moved one', () => {
+        const moved = dated('monthly', { snoozedUntil: at(7, 8, 0, 9), leftCycleStamp: at(16) });
+        const again = snooze(moved, at(7, 9, 0, 9), DAY);
+        assertSame(again.snoozedUntil, at(8, 9, 0, 9), 'the day after it came up');
+        assert(shownOnDate(again, new Date(at(16, 8, 0, 9))), '16 October is still its usual day');
+    });
+
+    test('A usual alert that comes while a month delay waits has its own Snooze', () => {
+        const late = snooze(dated('monthly'), at(18, 9), MONTH);
+        assertSame(late.snoozedUntil, at(18, 9, 0, 9), 'waiting until 18 October');
+        assert(!canSnooze(late, at(1, 9, 0, 9)), 'nothing has come yet');
+        assert(canSnooze(late, at(16, 9, 0, 9)), '16 October came up on its usual day');
+    });
+
+    test('Once it is done, Snooze does nothing to it', () => {
+        const now = at(16, 9);
+        const finished = [
+            daily({ completed: true }),
+            oneTime({ completed: true }),
+            weekly({ completed: true, doneAt: now }),
+            weekly({ doneAt: now }),
+            { ...advanceDatedItem(dated('monthly'), now), completed: true },
+            advanceDatedItem(dated('monthly'), now),
+        ];
+        for (const item of finished) {
+            for (const tap of TAPS) {
+                assertSame(snooze(item, at(16, 10), HALF_HOUR, tap), item, `${item.kind} ${tap} stays done`);
+            }
+        }
+    });
+
+    test('Once it is skipped, there is nothing to snooze until it comes up again', () => {
+        const skippedDaily = daily({ skippedCycleStamp: at(16) });
+        const skippedWeekly = weekly({ skippedCycleStamp: at(16) });
+        for (const item of [skippedDaily, skippedWeekly]) {
+            assert(!canSnooze(item, at(16, 9)), `${item.kind}: no button after Skip`);
+            for (const tap of TAPS) {
+                assertSame(snooze(item, at(16, 9), HALF_HOUR, tap), item, `${item.kind} ${tap}: stays skipped`);
+            }
+        }
+        assert(!canSnooze(skippedWeekly, at(17, 9)), 'Weekly: still skipped the next day');
+        assert(canSnooze(skippedDaily, at(17, 8)), 'Daily: back when tomorrow comes up');
+        assert(canSnooze(skippedWeekly, at(23, 8)), 'Weekly: back when next Wednesday comes up');
+        const changed = weekly({ day: 4, skippedCycleStamp: at(16), timeSetAt: at(16, 10) });
+        assert(canSnooze(changed, at(17, 8)), 'a new day saved after the Skip comes up as its own');
+    });
+
+    test('A Weekly done ahead of its day stays quiet, off Daily, and is not missed', () => {
+        const done = weekly({ completed: true, doneAt: at(14, 9) });
+        const nextMorning = clearOvernightRepeatingTicks([done])[0];
+        assertSame(alerts(nextMorning, at(15, 9)), [at(23)], 'this Wednesday does not alert');
+        assertSame(shownDays(nextMorning), [23, 30], 'this Wednesday is not on Daily');
+        assertSame(missablesDueOnDays([nextMorning], [new Date(at(16))]).length, 0, 'and is not called missed');
+        assert(!canSnooze(nextMorning, at(16, 9)), 'and has nothing to snooze');
+    });
+
+    test('A reminder saved after its time has gone by has no alert to snooze', () => {
+        const saved = at(16, 10);
+        for (const item of everyKind()) {
+            assert(!canSnooze({ ...item, timeSetAt: saved }, at(16, 11)), `${item.kind}: it has not come up yet`);
+        }
+        assert(canSnooze(weekly({ timeSetAt: saved }), at(23, 8, 5)), 'the first one that comes up can be snoozed');
+    });
+
+    test('A new date saved after a snooze has fired waits for its own alert', () => {
+        const fired = dated('monthly', { day: 25, snoozedUntil: at(17, 9), leftCycleStamp: at(16), timeSetAt: at(17, 10) });
+        assert(!canSnooze(fired, at(17, 11)), 'the 25th has not come');
+        assert(canSnooze(fired, at(25, 8)), 'and then it has');
+    });
+
+    test('A delay on an alert answered days late belongs to the day that alerted', () => {
+        const moved = snooze(weekly(), at(20, 9), DAY, 'alert');
+        assertSame(shownDays(moved), [21, 23, 30], 'the coming Wednesday is not the one delayed');
+    });
+
+    test('An early reminder on a One Time is an alert that can be snoozed', () => {
+        const early = oneTime({ reminders: [{ id: 'r', amount: 30, unit: 'minutes', kind: 'offset' }] });
+        assert(!canSnooze(early, at(16, 7, 29)), 'not before it');
+        assert(canSnooze(early, at(16, 7, 30)), 'once it comes');
+    });
+
+    test('A Weekly moved by a holiday is let go on the day it was moved to', () => {
+        // Labor Day is Monday 7 September 2026, so this one falls on the 8th.
+        const monday = weekly({ day: 1, holidayMove: 'after' });
+        assert(!canSnooze(monday, at(7, 23)), 'the holiday itself has no alert');
+        const moved = snooze(monday, at(9, 9), DAY);
+        assertSame(moved.snoozedUntil, at(10, 9), 'a day late, so the next day');
+        assertSame(moved.leftCycleStamp, at(8), 'the moved Tuesday is the one it left');
+    });
+}

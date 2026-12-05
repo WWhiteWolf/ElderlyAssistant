@@ -24,6 +24,63 @@ does not change that heading.
 Ignore the missing-items list as a map. Read the heading on the page
 you are actually on, then use the matching section below.
 
+## Put 1.1 (128) on
+
+Written 2026-12-04. The iPhone has 1.1.0, build 128. Build 126 was a
+fix that was not put on the phone. Build 127 was a mistake. Under
+iOS App, 1.0 says Ready for Distribution. That is the version on the
+store. Leave it there. 1.1 says Prepare for Submission. That is the
+page for this trip. The sections below this one are the first trip,
+when the version stayed 1.0.
+
+**Remove App is the wrong control.** It sits at the bottom of App
+Information, under Additional Information, with View on App Store,
+Transfer App, and Edit User Access. Choosing it gives the name Daily
+Reminders to anyone else. Do not use it. Leave that page.
+
+### The sidebar
+
+On the Mac, open App Store Connect. Open Apps. Open Daily Reminders.
+
+In the sidebar, find iOS App. A plus sign is beside it. The revision
+is listed underneath. Do not open that row. Press the plus. A new
+revision box comes up.
+
+The revision in that box is **1.1.** Do not type 128 there. The
+build number does not go in the revision box.
+
+Enter the new revision number in that box. Connect then opens that
+revision page. The page has steps that have to be finished before
+review.
+
+One step is to describe the changes. Patrick saved this text:
+
+Reminders from your other pages show on Daily without buttons. Tap one to open its own page, and wait it or mark it done there. Waiting it leaves the old day and shows it on the day you chose, this time only. Its usual day does not change. When it is done, it leaves Daily.
+
+The Daily picture is on the 1.1 page. The PNG was the right size,
+1320 × 2868, and it had a transparent layer. Apple does not accept
+that layer. In Preview, File, then Export, format JPEG. That JPEG
+went on. The marks on the row “10:00 AM 1st Text” are there on
+purpose.
+
+### Leave 1.0 where it is
+
+1.0 says Ready for Distribution. Do not remove it from review. Do
+not release it again. Do not use Remove App. It stays on the store
+until 1.1 is approved and you release 1.1 yourself.
+
+### The build card
+
+Patrick saved this. Build **128** is on the 1.1 card. He submitted
+1.1. It is fine. The status is Waiting for Review. Release stays
+manual. When Apple approves it, he releases 1.1 himself. 1.0 stays
+on the store until then.
+
+Apple wrote on 2026-12-04. Delivery of 1.1.0, build 128, succeeded.
+The letter says the app was built with the iOS 26 tools. Starting
+April 2027, a new upload has to be built with the iOS 27 tools,
+Xcode 27 or later. This build does not have to be replaced for that.
+
 ## Two Connect pages, and TestFlight
 
 **App Information** holds the app’s identity: name, subtitle,
@@ -44,6 +101,12 @@ from Prepare for Submission.
 ### 1. Build on the Mac and put it on your phone
 
 In VS Code: Commit, then build, then submit.
+
+The next upload, before April 2027, has to be built with the iOS 27
+tools. This project is on Expo’s 54 set, and that set is built with
+the iOS 26 tools. The 58 set is the one already built with the iOS 27
+tools. Move to that set, then make the build. Do not switch only the
+JSON. Build 128 stays in review.
 
     eas build --platform ios --profile production
 
@@ -174,6 +237,9 @@ Pricing, if it is not already set:
 - Version release: **manual**.
 
 ### 5. Prepare for Submission
+
+The first trip kept the version at 1.0. The trip that puts build 128
+on the store is the section above, and that version is 1.1.
 
 This is the 1.0 version page, a different activity from TestFlight.
 The **1.0 (72)** in the title is the version name. That is not an

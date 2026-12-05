@@ -381,13 +381,10 @@ function RootHousing() {
         if (!current || !itemCarriesBannerCategory(current, categoryCode)) {
           return currentItems;
         }
-        const target = pushBackStampOf(
-          calculationCode,
-          startedAt,
-          current,
-        );
         return currentItems.map((one) =>
-          one.id === itemId ? withWait(one, target, startedAt) : one
+          one.id === itemId
+            ? withWait(one, pushBackStampOf(calculationCode, startedAt, one), startedAt, 'alert')
+            : one
         );
       });
     })().catch(() => {

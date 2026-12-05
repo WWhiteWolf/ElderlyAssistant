@@ -6,7 +6,8 @@
 // another day is answered here too: that day shows, and the day it left
 // does not. Nothing here touches storage or the phone.
 
-import { baseMoment } from './leadmoments.ts';
+import { DEFAULT_CLOCK_TIMES } from './clocktimes.ts';
+import { baseMoment, momentsFor, weeklyDoneCovers, weeklyDoneHoldsUntil } from './leadmoments.ts';
 import { sameDay } from './readers/occurrences.ts';
 import { translateReminderItems } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
@@ -27,7 +28,8 @@ export function isDateOf(item: ReminderItem, when: Date): boolean {
  * saved date, and it keeps its place after Done. An Appointment belongs
  * on its saved date until it is marked done. Every other reminder belongs
  * on the day its own schedule chose, including a holiday move and a day
- * after the set day, until it is marked done. A wait onto another day
+ * after the set day, until it is marked done. A Weekly marked done ahead of
+ * its day stays off that day. A wait onto another day
  * shows on that day for this time only, and the day it left stays quiet.
  * Bucket List never belongs; it has no day.
  */
@@ -40,6 +42,7 @@ export function shownOnDate(item: ReminderItem, when: Date): boolean {
 
     const shaped = translateReminderItems([item], when.getTime())[0];
     if (!shaped?.repeatUnitCode) return false;
+    if (doneCoversDay(shaped, when)) return false;
     if (typeof item.snoozedUntil === 'number') {
         if (sameCalendarDay(item.snoozedUntil, when.getTime())) return true;
         const quiet = quietedByWait(shaped);
@@ -57,33 +60,94 @@ export function quietedByWait(shaped: ShapedItem): number | null {
     return typeof shaped.leftCycleStamp === 'number' ? shaped.leftCycleStamp : null;
 }
 
-/**
- * The fire this wait leaves, or nothing when the destination stays on that
- * fire's day.
- *
- * The occurrence in force is the one falling on the day of the tap, or the
- * latest fire already reached when the tap is on some other day. Daily and
- * One Time never leave a fire. The caller saves the answer with the wait.
- */
-export function leftCycleOf(
-    shaped: ShapedItem,
-    destination: number,
-    now: number,
-): number | undefined {
-    if (shaped.sourceScreenCode === 'daily' || shaped.sourceScreenCode === 'oneTime') return undefined;
-    if (!shaped.canBePushedBackBit || shaped.repeatUnitCode === undefined) return undefined;
-    const current = occurrenceInForce(shaped, now);
-    if (current === null || sameCalendarDay(current, destination)) return undefined;
-    return current;
+/** Where a Snooze was tapped: the Snooze button on a list, or a delay on an alert. */
+export type SnoozeTap = 'list' | 'alert';
+
+/** The alert a Snooze is about. Daily and One Time have no day to leave, so no fire. */
+export interface AlertInFront {
+    fire: number | null;
 }
 
-/** The saved item with this wait written on it, replacing any wait already there. */
-export function withWait(item: ReminderItem, destination: number, now: number): ReminderItem {
+/**
+ * The alert there is to snooze right now, or nothing.
+ *
+ * Snooze waits for the alert (Patrick, 2026-12-04). Before it comes there is
+ * nothing to snooze, and a coming reminder is moved by changing its time.
+ * Each alert gets one Snooze. While that one waits there is nothing to
+ * snooze, and once it fires again, that alert can be snoozed. Once the
+ * reminder is done or skipped, Snooze does nothing to it.
+ *
+ * The row's button, the list's Snooze and the alert's delay all ask this.
+ */
+export function alertInFront(item: ReminderItem, now: number, tap: SnoozeTap): AlertInFront | null {
     const shaped = translateReminderItems([item], now)[0];
-    const left = shaped === undefined ? undefined : leftCycleOf(shaped, destination, now);
-    const cleared = withoutWait(item);
-    if (left === undefined) return { ...cleared, snoozedUntil: destination };
-    return { ...cleared, snoozedUntil: destination, leftCycleStamp: left };
+    if (!shaped || !shaped.canBePushedBackBit || !shaped.hasDueTimeBit || shaped.isDoneBit) return null;
+
+    if (skippedThisTime(shaped, item, now)) return null;
+
+    const waitedTo = shaped.pushedBackToStamp;
+    const waiting = waitedTo !== undefined && waitedTo > now;
+    // A time saved after its moment had gone by has not spoken yet. An alert
+    // is its own proof that it came.
+    const setAt = tap === 'list' && typeof item.timeSetAt === 'number' ? item.timeSetAt : -Infinity;
+
+    if (shaped.sourceScreenCode === 'daily' || shaped.sourceScreenCode === 'oneTime') {
+        if (waiting) return null;
+        const came = tap === 'alert'
+            || (waitedTo !== undefined && waitedTo > setAt)
+            || momentsOfTheDay(shaped, now).some((at) => at <= now && at > setAt);
+        return came ? { fire: null } : null;
+    }
+
+    // A Weekly mark covers its fire until the next one. A dated Done has
+    // already moved the saved date, so nothing has spoken for the new one.
+    if (shaped.repeatUnitCode === 'week' && shaped.doneAtStamp !== undefined) {
+        const held = weeklyDoneHoldsUntil(shaped, shaped.doneAtStamp);
+        if (held !== null && held > now) return null;
+    }
+
+    const reached = fireBefore(shaped, now + 1);
+    const usual = reached !== null && reached > setAt ? reached : null;
+    const left = quietedByWait(shaped);
+
+    if (waiting) {
+        // The usual day can come round while a long delay is still waiting.
+        // That is a new alert, unless the delay already speaks for that day.
+        const isNew = usual !== null
+            && (left === null || usual > left)
+            && !sameCalendarDay(usual, waitedTo);
+        return isNew ? { fire: usual } : null;
+    }
+
+    let fire = usual;
+    let spokeAt = usual;
+    if (waitedTo !== undefined && waitedTo > setAt && (spokeAt === null || waitedTo > spokeAt)) {
+        fire = fireOnCalendarDay(shaped, waitedTo) ?? left;
+        spokeAt = waitedTo;
+    }
+    if (spokeAt === null) return null;
+    if (tap === 'alert' || sameCalendarDay(spokeAt, now)) return { fire };
+
+    // Nearer the next one than the last, the row is about the next one, as a
+    // Weekly Done already is. That alert has not come.
+    const next = fireAfter(shaped, now);
+    if (next !== null && next - now < now - spokeAt) return null;
+    return { fire };
+}
+
+/**
+ * The saved item with this Snooze written on it, or the item as it was when
+ * there is no alert to snooze. The list and the alert both save through here.
+ *
+ * Where it is snoozed to is where it shows and fires, and nowhere else. A
+ * fire on another day is written down as left, so that day stays quiet.
+ */
+export function withWait(item: ReminderItem, destination: number, now: number, tap: SnoozeTap): ReminderItem {
+    const alert = alertInFront(item, now, tap);
+    if (alert === null) return item;
+    const waited = { ...withoutWait(item), snoozedUntil: destination };
+    if (alert.fire === null || sameCalendarDay(alert.fire, destination)) return waited;
+    return { ...waited, leftCycleStamp: alert.fire };
 }
 
 /** The saved item with its wait taken off, destination and left fire together. */
@@ -94,10 +158,33 @@ export function withoutWait<T extends { snoozedUntil?: number; leftCycleStamp?: 
     return rest;
 }
 
-function occurrenceInForce(shaped: ShapedItem, now: number): number | null {
+/**
+ * True when the latest alert was skipped, so this time is finished.
+ *
+ * A Skip from before the day or time was changed belongs to the old time.
+ */
+function skippedThisTime(shaped: ShapedItem, item: ReminderItem, now: number): boolean {
+    const stamp = shaped.skippedCycleStamp;
+    if (stamp === undefined) return false;
+    if (typeof item.timeSetAt === 'number' && item.timeSetAt > stamp) return false;
+    if (shaped.repeatUnitCode !== 'week') return sameCalendarDay(stamp, now);
+    const skipped = weeklyDoneCovers(shaped, stamp);
+    const reached = fireBefore(shaped, now + 1);
+    return skipped !== null && reached !== null && reached <= skipped;
+}
+
+/** The moments a Daily item has today, or a One Time has in all, early reminders included. */
+function momentsOfTheDay(shaped: ShapedItem, now: number): number[] {
+    if (shaped.repeatUnitCode === undefined) return momentsFor(shaped, 0, DEFAULT_CLOCK_TIMES);
     const today = fireOnCalendarDay(shaped, now);
-    if (today !== null) return today;
-    return fireBefore(shaped, now);
+    return today === null ? [] : [today];
+}
+
+/** True when a Weekly Done was for the fire on this day, even pressed ahead of it. */
+function doneCoversDay(shaped: ShapedItem, when: Date): boolean {
+    if (shaped.repeatUnitCode !== 'week' || shaped.doneAtStamp === undefined) return false;
+    const covered = weeklyDoneCovers(shaped, shaped.doneAtStamp);
+    return covered !== null && sameDay(new Date(covered), when);
 }
 
 function occursOn(shaped: ShapedItem, when: Date): boolean {
@@ -114,30 +201,43 @@ function fireOnCalendarDay(shaped: ShapedItem, stamp: number): number | null {
     return base.moment;
 }
 
-function fireBefore(shaped: ShapedItem, moment: number): number | null {
-    const upcoming = baseMoment(shaped, moment - 1);
-    if (upcoming === null) return null;
-    const previous = baseMoment(shaped, probeBefore(shaped, upcoming.moment));
-    if (previous === null || previous.moment >= moment) return null;
-    return previous.moment;
+/** The first fire after this moment. A holiday move back to a day already gone is passed over. */
+function fireAfter(shaped: ShapedItem, moment: number): number | null {
+    const from = new Date(moment);
+    for (let day = 0; day < 10; day++) {
+        const base = baseMoment(shaped, from.getTime());
+        if (base === null) return null;
+        if (base.moment > moment) return base.moment;
+        from.setDate(from.getDate() + 1);
+    }
+    return null;
 }
 
-function probeBefore(shaped: ShapedItem, upcoming: number): number {
-    const interval = shaped.repeatIntervalCount === undefined ? 1 : shaped.repeatIntervalCount;
-    const probe = new Date(upcoming);
-    if (shaped.repeatUnitCode === 'week') {
-        probe.setDate(probe.getDate() - (7 * interval + 1));
-    } else if (shaped.repeatUnitCode === 'year') {
-        probe.setFullYear(probe.getFullYear() - interval);
-        probe.setDate(probe.getDate() - 1);
-    } else if (shaped.repeatUnitCode === 'day') {
-        probe.setDate(probe.getDate() - (interval + 1));
-    } else {
-        probe.setDate(1);
-        probe.setMonth(probe.getMonth() - interval);
-        probe.setDate(0);
+/** The latest fire before this moment, walked up to from two cycles back. */
+function fireBefore(shaped: ShapedItem, moment: number): number | null {
+    let latest: number | null = null;
+    let fire = fireAfter(shaped, twoCyclesBefore(shaped, moment));
+    while (fire !== null && fire < moment) {
+        latest = fire;
+        fire = fireAfter(shaped, fire);
     }
-    return probe.getTime();
+    return latest;
+}
+
+function twoCyclesBefore(shaped: ShapedItem, moment: number): number {
+    const count = 2 * (shaped.repeatIntervalCount ?? 1);
+    const back = new Date(moment);
+    if (shaped.repeatUnitCode === 'week') {
+        back.setDate(back.getDate() - 7 * count);
+    } else if (shaped.repeatUnitCode === 'year') {
+        back.setFullYear(back.getFullYear() - count);
+    } else if (shaped.repeatUnitCode === 'day') {
+        back.setDate(back.getDate() - count);
+    } else {
+        back.setDate(1);
+        back.setMonth(back.getMonth() - count);
+    }
+    return back.getTime();
 }
 
 function startOfDay(stamp: number): number {

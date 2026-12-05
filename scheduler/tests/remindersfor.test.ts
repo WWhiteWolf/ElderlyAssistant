@@ -12,6 +12,11 @@ import type { ShapedItem } from '../inputshape.ts';
 import type { LeadReminder, ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
 
+/** This item waited to one exact moment, from the alert. */
+function waitedTo(item: ReminderItem, destination: number, now: number): ReminderItem {
+    return withWait(item, destination, now, 'alert');
+}
+
 const NOW = new Date(2026, 7, 25, 6, 0, 0, 0).getTime();
 const MINUTE = 60 * 1000;
 
@@ -368,49 +373,31 @@ export function runRemindersForTests(): void {
         assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires at its own moment');
     });
 
-    test('A Weekly wait onto the next day quiets the usual day', () => {
-        const at = new Date(2026, 7, 26, 18, 0, 0, 0).getTime();
-        const wanted = weekWanted(withWait(weekly(), at, NOW));
-        assert(
-            wanted.every((reminder) => reminder.source !== 'weekly'),
-            'the usual day does not also remind',
+    // Tuesday the 25th at seven in the evening. The alert came at six.
+    const AFTER_ALERT = new Date(2026, 7, 25, 19, 0, 0, 0).getTime();
+
+    test('A Weekly wait onto the next day fires there, then on the usual day', () => {
+        const at = new Date(2026, 7, 26, 19, 0, 0, 0).getTime();
+        const wanted = weekWanted(waitedTo(weekly(), at, AFTER_ALERT), AFTER_ALERT);
+        const usual = wanted.filter((reminder) => reminder.source === 'weekly');
+        assertSame(
+            usual.map((one) => readable((one.trigger as { at: number }).at)),
+            ['2026-9-1 18:00'],
+            'the usual Tuesday stands for the next time around',
         );
         const moved = wanted.find((reminder) => reminder.source === 'weeklysnooze')!;
         assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires on the day it was moved to');
     });
 
-    test('A Weekly wait that lands on the next usual fire quiets this one', () => {
-        const at = new Date(2026, 8, 1, 18, 0, 0, 0).getTime();
-        const wanted = weekWanted(withWait(weekly(), at, NOW));
+    test('A wait that lands on the next usual day speaks once that day', () => {
+        const at = new Date(2026, 8, 1, 19, 0, 0, 0).getTime();
+        const wanted = weekWanted(waitedTo(weekly(), at, AFTER_ALERT), AFTER_ALERT);
         assert(
             wanted.every((reminder) => reminder.source !== 'weekly'),
-            'this Tuesday stays quiet, and next Tuesday is the postpone',
+            'the postpone is the only speech for next Tuesday',
         );
         const moved = wanted.find((reminder) => reminder.source === 'weeklysnooze')!;
-        assertSame(moved.trigger, { kind: 'date', at }, 'the postpone is the only speech for that time');
-    });
-
-    test('A week delay tapped before the reminder quiets the day it was on', () => {
-        const at = new Date(2026, 8, 1, 10, 0, 0, 0).getTime();
-        const wanted = weekWanted(withWait(weekly(), at, NOW));
-        assert(
-            wanted.every((reminder) => reminder.source !== 'weekly'),
-            'this Tuesday does not also remind',
-        );
-        const moved = wanted.find((reminder) => reminder.source === 'weeklysnooze')!;
-        assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires at the tapped clock a week on');
-    });
-
-    test('A month delay tapped before the reminder quiets the day it was on', () => {
-        const now = new Date(2026, 8, 14, 8, 0, 0, 0).getTime();
-        const at = new Date(2026, 9, 14, 8, 0, 0, 0).getTime();
-        const wanted = wantedOf(withWait(dated('monthly'), at, now), now);
-        assert(
-            wanted.every((reminder) => reminder.source !== 'monthly'),
-            '14 September does not also remind',
-        );
-        const moved = wanted.find((reminder) => reminder.source === 'monthlydelay')!;
-        assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires at the tapped clock a month on');
+        assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires at its own moment');
     });
 
     // ---- Monthly, Quarterly and Yearly dated cadences ----

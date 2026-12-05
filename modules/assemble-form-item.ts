@@ -50,6 +50,16 @@ function writePendingDate(next: ReminderItem, pending: Date, existingDay: number
     next.day = seriesDayOf(pending, existingDay);
 }
 
+const SCHEDULE_FIELDS = [
+    'kind', 'year', 'month', 'day', 'hour', 'minute', 'intervalMonths', 'intervalDays',
+    'weekdayOrdinal', 'ordinalWeekday', 'afterWeekday', 'afterDayCount',
+] as const;
+
+/** True when a Save left the day and time as they were. */
+function sameSchedule(before: ReminderItem | null, after: ReminderItem): boolean {
+    return before !== null && SCHEDULE_FIELDS.every((field) => before[field] === after[field]);
+}
+
 export type AssembleFormParts = {
     existing: ReminderItem | null;
     id: string;
@@ -180,6 +190,8 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     if (exclusiveGroupBitsOf(kind, parts.quarterlyStep)) {
         next = applyExclusiveGroupToItem(next, parts.optionSettings);
     }
+
+    if (!sameSchedule(parts.existing, next)) next.timeSetAt = parts.nowMs ?? Date.now();
 
     const trimmedNote = parts.note.trim();
     if (trimmedNote) next.notes = trimmedNote;

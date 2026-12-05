@@ -88,7 +88,7 @@ the title and in the notice. Pictures that say A Place To Remember or
 My Reminders do not go on.
 
 The picture build showed the notice (#139-new). The fake date is out
-of the code. Build 125 is on the iPhone. The store revision in the project is 1.1.0.
+of the code. Build 128 is on the iPhone. The store revision in the project is 1.1.0. Build 126 was a fix he did not put on the phone. Build 127 was a mistake.
 On that phone copy he can add and change, because it came through
 TestFlight and Apple did not give the download day. That is not a
 fault. The bundle id stays. This is not a new app. Apple would not
@@ -576,29 +576,46 @@ that same modal. This belongs only to Daily's list popup. The banner
 button sets keep 15, 30, and 60. The other reminder pages do not gain
 the 1, 5, and 10.
 
-A list Snooze never makes an unfired reminder earlier. Before the next
-real speaking moment, the chosen delay starts at that moment. Once
-today's occurrence has spoken, it starts at the tap. If a Snooze is
-already waiting, another Snooze starts there and moves it later. This
-is the reminder machine's rule for every list Snooze, including the
-existing choices; it is not a Daily-page calculation.
+**Snooze waits for the alert** (Patrick, 2026-12-04). A reminder comes up
+to say something is due. Then you look at it and choose: half an hour, or
+tomorrow. Before it comes up there is nothing to choose. This is one rule
+for every kind that can be pushed back, Daily and One Time included. It
+replaces the early Snooze kept after build 106, where both alerts fired.
 
-Snooze is a safe follow-up, not a replacement, for a daily reminder and
-for One Time for today. When it is chosen before the original reminder,
-that original still fires and the Snooze fires later. After seeing both
-alerts work on build 106, Patrick chose to keep that safety. The
-popup's words remain **remind me again**. A reminder from another page
-is under Visitors, above. A wait there moves this time off the day it
-was on.
+- The row has no Snooze button until the alert has come. It comes while
+  the page is open, without leaving the page.
+- Each alert gets one Snooze. While it waits there is no button, so it is
+  not pushed further ahead. When it fires again, that alert can be
+  snoozed.
+- The delay starts at the tap, on the day or late.
+- Where it is snoozed to is where it shows and fires, and nowhere else.
+  Its usual day does not change. That is under Visitors, above.
+- To change when a coming reminder shows, change its time.
+- Done can be marked ahead of time. Once it is done there is no Snooze
+  button, and a delay tapped on an old alert does nothing. A Weekly
+  marked done ahead of its day stays off Daily that day and is not called
+  missed.
+- Skip finishes this time too. There is no Snooze button after it until the
+  reminder comes up again.
+- An undone reminder keeps its button until the next one is nearer than
+  the last, the same nearness a Weekly Done uses.
+- An early reminder on a One Time is an alert of its own.
+
+Save writes `timeSetAt` when the day or time is new or changed. A moment
+before it never spoke, so a reminder added after its time has no Snooze
+until it comes up.
+
+The popup's words remain **remind me again**.
 
 `components/SnoozeSelector.tsx` owns the whole popup: the ordinary
 choices, and Daily's 1, 5, and 10 on the first row. The shared list does
 not carry that machinery. It opens the selector and applies the one
 choice returned. The 1, 5, and 10, their delay, and their words live
 together in `modules/daily-snooze.ts`.
-The scheduler's `snoozeDelayStartsAt` chooses the real starting moment,
-including an advance reminder or an existing Snooze. The one
-app-facing `snoozeReminder` door saves that answer and runs the
+`alertInFront` in `scheduler/shown-on-date.ts` is the one answer to
+whether there is an alert to snooze. The row's button, the list and the
+alert's delay all use it, and `withWait` saves the Snooze for both. The
+one app-facing `snoozeReminder` door saves the list's choice and runs the
 scheduler. The shared page supplies only the item and chosen delay.
 
 The log is one piece. Daily, the shared list, and the banner all write

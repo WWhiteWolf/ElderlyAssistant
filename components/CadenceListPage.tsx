@@ -30,6 +30,7 @@ import {
     formatItemWhen,
     FROM_PAGE,
     applyReminderChange,
+    canSnoozeNow,
     historyKeyFor,
     itemNameOf,
     markReminderDone,
@@ -42,6 +43,8 @@ import {
     type ReminderItem,
     type ReminderKind,
 } from '../modules/reminder-items';
+
+type SnoozeLook = Record<string, { canSnooze: boolean; line: string | null }>;
 
 function visibleFor(kind: ReminderKind, items: ReminderItem[]): ReminderItem[] {
     if (kind === 'daily') return sortDailyVisible(items);
@@ -162,6 +165,27 @@ export default function CadenceListPage({
         }, [refreshFromStorage]),
     );
 
+    // The Snooze button comes when the alert does, and that can happen while
+    // this page is open. The rows are handed the answer, and the page draws
+    // again only when one of the answers changes.
+    const [snoozeLook, setSnoozeLook] = useState<SnoozeLook>({});
+    useFocusEffect(
+        useCallback(() => {
+            const look = () => {
+                const next: SnoozeLook = {};
+                for (const one of visibleFor(kind, items)) {
+                    next[one.id] = { canSnooze: canSnoozeNow(one), line: snoozeLineOf(one) };
+                }
+                setSnoozeLook((before) =>
+                    JSON.stringify(before) === JSON.stringify(next) ? before : next
+                );
+            };
+            look();
+            const timer = setInterval(look, 2000);
+            return () => clearInterval(timer);
+        }, [items, kind]),
+    );
+
     const writeItems = (patch: (list: ReminderItem[]) => ReminderItem[]) => {
         void addingAndChangingWaits().then((waits) => {
             if (waits) return;
@@ -233,7 +257,10 @@ export default function CadenceListPage({
         const startedAt = Date.now();
         setSnoozeItemId(null);
         void snoozeReminder(item.id, stampAt, startedAt).then((result) => {
-            if (result === null) return;
+            if (result === null) {
+                void refreshFromStorage();
+                return;
+            }
             setItems(result.items);
             const line = snoozeLineOf(result.item);
             Alert.alert(
@@ -452,6 +479,8 @@ export default function CadenceListPage({
                                                 ? dailyRowSubtitleOf(item)
                                                 : formatItemWhen(item)
                                         }
+                                        canSnooze={snoozeLook[item.id]?.canSnooze ?? false}
+                                        snoozeLine={snoozeLook[item.id]?.line ?? null}
                                         withButtons={
                                             kind !== 'daily'
                                             || item.kind === 'daily'

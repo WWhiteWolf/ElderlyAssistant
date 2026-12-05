@@ -17,15 +17,31 @@ who decides. It is not a claim that the files were refreshed.
 
 ## Where things stand
 
-This sitting is #144-new. The next sitting builds one change, already
-decided. Do not re-decide it. The words are under **Visitors** in
-`docs/designed-implementation.md`. The version in the project is 1.1.0. Patrick asked for that so the
-TestFlight build he makes carries it. He makes the iPhone build. He
-has no copy of the app on the phone.
+The Daily change decided at #144-new is built, and Patrick has
+committed it. Do not build it again. The words are under **Visitors** in
+`docs/designed-implementation.md`. The code was read against those words
+on 2026-12-04. It does what they say. The snooze work that followed is under What is
+open, and it is not in build 128.
+The version in the project is 1.1.0, build 128. Patrick has that
+load on the iPhone. Build 126 was a fix he did not put on the phone.
+Build 127 was a mistake. He makes the iPhone build. The Daily picture
+is on the 1.1 page in App Store Connect. The PNG had a transparent
+layer, so the JPEG from Preview is the one that went on. The marks
+on the row “10:00 AM 1st Text” are there on purpose. He submitted
+1.1, build 128. It is fine. The status is Waiting for Review.
+Release stays manual. 1.0 stays on the store until Apple approves
+1.1 and he releases it himself. Apple wrote the same day. Delivery
+of build 128 succeeded. It was built with the iOS 26 tools because
+the project is on Expo’s 54 set. Starting April 2027, an upload has to
+be built with the iOS 27 tools. Until then an upload on the 54 set is
+still taken. The move to Expo’s 58 set, which is built with the iOS 27
+tools, has to be done before the first upload from April 2027 on. Do not
+switch only the JSON. On the 54 set that app would build and then not
+open on iOS 27. This build does not have to be replaced for that.
 
 The App Store shows version 1.0, build 100. Apple will not take the
-in-app purchase on that same revision. Build 125 is the build the
-project had reached. The store name, the purchase name, and the name
+in-app purchase on that same revision. Build 125 is what the project
+had reached before this load. The store name, the purchase name, and the name
 in the app are **Daily Reminders**. The id stays
 `com.molliedog.ElderlyAssistant`. This is not a new app and not a new
 project. Apple would not take My Reminders.
@@ -122,7 +138,9 @@ finished task.
   account was submitted on 2026-10-01. It is open (#128-new). Android
   number **5** (1.0.0) is the internal test on the Galaxy, and it is
   working (#134-new). The App Store shows version 1.0, build 100.
-  Build 125 is the build the project had reached (#144-new). The
+  Build 128 (1.1.0) is on the iPhone. Build 126 was a fix he did
+  not put on the phone. Build 127 was a mistake. Build 125 is what
+  the project had reached before that (#144-new). The
   public Android listing still waits.
 - **Commit names and the session number are not one series.** Do not
   try to line them up. The App Store shows version 1.0, build 100.
@@ -157,33 +175,51 @@ finished task.
 
 ## What is open in front of it
 
-Build the Daily change below. Nothing else. The version is 1.1.0.
-Do not start an iPhone build. Do not change the alerts.
+**Snooze waits for the alert. Decided and built (Patrick, 2026-12-04).**
+Do not build it again, and do not ask him again. The words are under
+**Snooze waits for the alert** in `docs/designed-implementation.md`. It
+takes the place of the early Snooze on Daily and One Time that he kept
+after build 106. A Weekly marked done ahead of its day now stays off
+Daily and is not called missed. TypeScript is clean and 484 Mac checks
+pass. It is not in build 128 and has not been on a phone. He makes the
+iPhone build, and it has to be proved there.
 
-A reminder that belongs to another page is only a sign on the Daily
-page. It has no buttons. A tap opens its own page. A daily reminder,
-and a reminder for today only, stay on the Daily page with their
-buttons. You wait a reminder from another page, or mark it done, on
-its own page.
+Where the built change lives: `scheduler/shown-on-date.ts` is the one
+answer for which day a reminder shows. The Daily page
+(`components/CadenceListPage.tsx`) and the missed notice
+(`scheduler/miss-candidates.ts`) both use it. `scheduler/remindersfor.ts`
+keeps the old day quiet.
 
-The day it was on lets it go, and that day does not say it was missed.
-The day it was moved to is only for this time. When that day comes,
-the Daily page shows it again. The next time around, it comes on its
-usual day. The old day does not also remind. A real miss still shows
-a notice the next time the app is opened. Once it is marked done, it
-leaves the Daily page. Its own page still has it.
+**What Patrick wants next (2026-12-04).** The finished snooze work goes in
+the next build, and that build stays on his phone. The App Store stays
+at what it is now. The Expo move is stepped through one version at a
+time: 55, 56, 57, then 58. Expo matches the Xcode to each. The holidays
+are another upgrade: the user decides which holidays Options uses. Now
+it is the US federal ones, fixed in `scheduler/leadmoments.ts`. The
+holidays are not designed and not started.
 
-Do this in the places that already decide it. The one answer for which
-day a reminder shows is `scheduler/shown-on-date.ts`. The Daily page
-and the missed notice both use it. The missed notice is
-`scheduler/miss-candidates.ts`. The Daily page screen is
-`components/CadenceListPage.tsx`. The wait for a reminder from another
-page is the schedule: the old day goes quiet, and the chosen day is
-this time only. A daily reminder’s short wait stays as it is, original
-reminder and all. The alerts stay as they are. Tests that already
-cover those answers have to move with them.
+**The order is decided (Patrick, 2026-12-04).**
 
-Noted, and not this build. The name of the previous app in the upper
+1. The finished snooze work is built first, on Expo 54 as it is now. The
+   version is 1.2.0. `app.json` still says 1.1.0 and has to be changed
+   before that build. He makes the build and proves it on his phone.
+2. Expo goes up one version at a time, 55, 56, 57, 58. He tries each one
+   on his phone before the next.
+3. The user decides which holidays Options uses. Talk it through first.
+4. The code words idea, below. It could come before the holidays, since a
+   holiday move is one of those things.
+
+**Patrick's idea, not designed and not started (2026-12-04).** Out of the
+ordinary things handled the way the kinds already are, with code words
+and bits. When something out of the ordinary is going on, there is a list
+of solutions, hardwired into the machinery. It is not a patch, and it is
+not a list of things to remember. It is not a second system beside the
+engine. As it stands, the answers for done, skipped, snoozed and moved by
+a holiday are worked out in separate places, among them
+`scheduler/stillwanted.ts`, `scheduler/remindersfor.ts` and
+`scheduler/shown-on-date.ts`. Talk it through with him before any design.
+
+Noted, and not started. The name of the previous app in the upper
 left is drawn wrong and does not respond. Two alerts came, Done on one
 made a copy of the other appear. From the watch, Done opened and closed
 the app and the missed notice waited for another open. A Daily alert
@@ -206,11 +242,12 @@ The public Android listing still waits. The Galaxy free trial waits.
 The Small Business Program is submitted. Wait for Apple's email. Do
 not send it again.
 
-The weekly reminder that was waited one day (#140-new) is this build.
-Yesterday it was on Daily, it was waited one day, it left Daily, and
-the next day the notice still said it was hanging from yesterday. A
-newer one waited the same day stayed on Daily. It was not a mistaken
-Done tap. The decided answer is above. Do not treat it as unsolved.
+The weekly reminder that was waited one day (#140-new) is answered by
+the Daily change that is now built. It was on Daily, it was waited one
+day, it left Daily, and the next day the notice still said it was
+hanging from yesterday. A newer one waited the same day stayed on Daily.
+It was not a mistaken Done tap. In the code, a wait tapped on the due
+day no longer does this. Do not treat it as unsolved.
 
 ## Facts worth carrying
 

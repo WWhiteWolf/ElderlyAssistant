@@ -37,6 +37,7 @@ import { runHomeOrderStorageTests, runHomeOrderTests } from './homeorder.test.ts
 import { runListPlaceTests } from './listplace.test.ts';
 import { runPresentedTests } from './presented.test.ts';
 import { runPurchaseStandingTests } from './purchasestanding.test.ts';
+import { runWaitTests } from './wait.test.ts';
 
 async function runAll(): Promise<void> {
     console.log('\nReconcile');
@@ -65,6 +66,7 @@ async function runAll(): Promise<void> {
 
     console.log('\nMiss candidates');
     runMissCandidateTests();
+runWaitTests();
 
     console.log('\nIs this still wanted?');
     runStillWantedTests();

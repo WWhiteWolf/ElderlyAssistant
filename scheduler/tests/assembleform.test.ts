@@ -424,4 +424,12 @@ export function runAssembleFormTests(): void {
         );
     });
 
+    test('Save writes when the day and time were set, and a new name leaves that alone', () => {
+        const first = assembleFormItem(parts({ editKind: 'weekly', nowMs: 1000 }));
+        assertSame(first.timeSetAt, 1000, 'a new reminder is stamped');
+        const renamed = assembleFormItem(parts({ editKind: 'weekly', existing: first, name: 'Tablets', nowMs: 2000 }));
+        assertSame(renamed.timeSetAt, 1000, 'its alert has still come');
+        const moved = assembleFormItem(parts({ editKind: 'weekly', existing: first, pendingDay: 5, nowMs: 3000 }));
+        assertSame(moved.timeSetAt, 3000, 'a new day has to come up first');
+    });
 }

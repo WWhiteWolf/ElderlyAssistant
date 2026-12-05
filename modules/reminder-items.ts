@@ -2,7 +2,6 @@ import { PAGE_LABELS } from '../constants/page-names';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as AppGroup from './app-group';
 import {
-    readClockTimes,
     runDailyReset,
     runScheduler,
     runWeeklyReset,
@@ -23,8 +22,8 @@ import {
     usesWeeklyCycleStampOf,
 } from '../scheduler/translators/translate';
 export { doneActionCodeOf, exclusiveGroupBitsOf, itemNameOf, keepsBirthYearOf };
-import { shadedDaysInMonth, snoozeDelayStartsAt } from '../scheduler/leadmoments';
-import { isDateOf, shownOnDate, withWait, withoutWait } from '../scheduler/shown-on-date';
+import { shadedDaysInMonth } from '../scheduler/leadmoments';
+import { alertInFront, isDateOf, shownOnDate, withWait, withoutWait } from '../scheduler/shown-on-date';
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { advanceDatedItem } from './advance-dated-item';
 import {
@@ -63,10 +62,9 @@ export function hourMinuteOf(saved: { hour?: number | null; minute?: number | nu
     return {};
 }
 
-/** True when Snooze would mean something the engine will honour. */
-export function hasReminderSet(item: ReminderItem): boolean {
-    const shaped = translateReminderItems([item], Date.now())[0];
-    return !!shaped?.canBePushedBackBit && !!shaped.hasDueTimeBit;
+/** True when this reminder's alert has come and is there to snooze. */
+export function canSnoozeNow(item: ReminderItem): boolean {
+    return alertInFront(item, Date.now(), 'list') !== null;
 }
 
 export type SnoozeChoice = {
@@ -151,24 +149,20 @@ export type SnoozeReminderResult = {
     item: ReminderItem;
 };
 
-// One app-facing Snooze door. The scheduler machine chooses whether the
-// selected delay starts at the tap or at an unfired reminder already ahead.
-// The page supplies only the item and the chosen delay.
+// One app-facing Snooze door. The delay starts at the tap. The page supplies
+// only the item and the chosen delay. When there is no alert to snooze any
+// more, nothing changes and the answer is null.
 export async function snoozeReminder(
     id: string,
     stampAt: SnoozeChoice['stampAt'],
     now: number = Date.now(),
 ): Promise<SnoozeReminderResult | null> {
-    const clockTimes = await readClockTimes();
     let changed: ReminderItem | undefined;
     const items = await applyReminderChange((list) => list.map((one) => {
         if (one.id !== id) return one;
-        const shaped = translateReminderItems([one], now)[0];
-        const startsAt = shaped === undefined
-            ? now
-            : snoozeDelayStartsAt(shaped, now, clockTimes);
-        changed = withWait(one, stampAt(startsAt), now);
-        return changed;
+        const waited = withWait(one, stampAt(now), now, 'list');
+        if (waited !== one) changed = waited;
+        return waited;
     }));
     return changed === undefined ? null : { items, item: changed };
 }

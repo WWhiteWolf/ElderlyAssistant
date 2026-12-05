@@ -11,7 +11,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { Theme, useTheme } from '../constants/Themes';
-import { hasReminderSet, snoozeLineOf, type ReminderItem } from '../modules/reminder-items';
+import type { ReminderItem } from '../modules/reminder-items';
 
 export function ReminderItemRow({
     item,
@@ -20,6 +20,8 @@ export function ReminderItemRow({
     slotShift,
     label,
     subtitle,
+    canSnooze,
+    snoozeLine,
     onTap,
     onDragStart,
     onDragMove,
@@ -35,6 +37,9 @@ export function ReminderItemRow({
     slotShift: number;
     label: string;
     subtitle?: string;
+    /** The alert has come and is there to snooze. The page keeps this current. */
+    canSnooze: boolean;
+    snoozeLine: string | null;
     onTap: () => void;
     onDragStart: (id: string, y: number) => void;
     onDragMove: (y: number) => void;
@@ -46,7 +51,6 @@ export function ReminderItemRow({
 }) {
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const snoozeLine = snoozeLineOf(item);
 
     const onTapRef = useRef(onTap);
     onTapRef.current = onTap;
@@ -111,7 +115,7 @@ export function ReminderItemRow({
                     )}
                 </View>
             </GestureDetector>
-            {withButtons && hasReminderSet(item) ? (
+            {withButtons && canSnooze ? (
             <TouchableOpacity style={styles.snoozeRowBtn} onPress={onSnooze}>
                 <Text style={styles.snoozeRowBtnText}>Snooze</Text>
             </TouchableOpacity>
