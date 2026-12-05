@@ -263,13 +263,19 @@ How long the warning stays:
   buttons stay on its row there.
 - Appointments: until dealt with. They do not repeat; a yearly physical
   goes on Yearly.
-- Weekly, Monthly, and Quarterly ask, when one is added: If missed, does
-  it still need doing? A yes keeps the warning on Daily until it is done
-  or skipped, like an unpaid bill. A no keeps it three days on Weekly and
-  a week on Monthly and Quarterly. Weekly also asks Fixed or flexible.
-- Yearly: until it is done or skipped. It does not ask.
+- Weekly, Monthly, Quarterly, and Yearly ask, when one is added: If
+  missed, does it still need doing? A yes keeps the warning on Daily
+  until it is done or skipped, like an unpaid bill. A no keeps it three
+  days on Weekly and a week on Monthly, Quarterly, and Yearly (Yearly
+  added by Patrick, #150-new). Weekly also asks Fixed or flexible.
 - Birthdays: a week. They always pass, so they do not ask.
 - Bucket List: never. It has no day.
+
+When a reminder that still needs doing is still hanging and its next one
+comes due, the new one takes over (Patrick, #150-new).
+
+A Monthly that does not still need doing, once its week is over: the
+warning goes, and the next one takes over (Patrick, #150-new).
 
 **Birthday Snooze** (Patrick, #149-new; not built). A Birthday alert at
 the moment itself gets a Snooze by minutes, to later that same day,
@@ -282,17 +288,13 @@ not been snoozed. Skip finishes this time, the warning goes, and the
 next one stands. It is not called missed.
 
 **How long the Done tick stays** (Patrick, #149-new; not built). On its
-own page the tick stays as long as the warning would: Daily and One Time
-that day, Weekly three days, Monthly, Quarterly and Birthdays a week,
-Yearly three months. Appointments and Bucket List stay finished until
-deleted. A visitor marked done stays on Daily with the word Done until
-the end of that day only. This replaces the one-day tick of #127-new.
-
-**Still open.** A yes still hanging when its next one comes due, like
-an unpaid bill when next month's arrives. A no Monthly after its week:
-whether it moves on to next month as though skipped. How long the tick
-stays on Yearly and on a yes, since it was tied to the warning's length
-and that now has no end.
+own page the tick stays as long as the warning would, always (Patrick,
+#150-new: there is no use for one without the other): Daily and One Time
+that day; on a no, Weekly three days, and Monthly, Quarterly, Yearly, and
+Birthdays a week; on a yes, until its next one comes due. Appointments
+and Bucket List stay finished until deleted. A visitor marked done stays
+on Daily with the word Done until the end of that day only. This
+replaces the one-day tick of #127-new.
 
 ## How far ahead
 
@@ -353,8 +355,8 @@ Daily's tick comes off, and a Daily snooze that has already fired
 comes off. One still waiting stays, so a snooze past midnight is not
 lost (Patrick, #149-new; not built). The visible
 check also comes off One Time. On Weekly and the dated kinds it comes
-off when its time is up: three days, a week, or three months (Patrick,
-#149-new; not built).
+off when its time is up: three days or a week, or on a yes when its
+next one comes due (Patrick, #149-new and #150-new; not built).
 Appointments and Bucket List stay finished. A Weekly snooze stays.
 The Weekly spent-week stamp stays until the next speaking time.
 

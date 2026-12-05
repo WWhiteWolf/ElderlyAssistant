@@ -88,7 +88,7 @@ the title and in the notice. Pictures that say A Place To Remember or
 My Reminders do not go on.
 
 The picture build showed the notice (#139-new). The fake date is out
-of the code. Build 128 is on the iPhone. The store revision in the project is 1.1.0. Build 126 was a fix he did not put on the phone. Build 127 was a mistake.
+of the code. Build 129 is on the iPhone, from TestFlight. Build 128, 1.1.0, is on the App Store, released 2026-12-05. The store revision in the project is 1.2.0. Build 126 was a fix he did not put on the phone. Build 127 was a mistake.
 On that phone copy he can add and change, because it came through
 TestFlight and Apple did not give the download day. That is not a
 fault. The bundle id stays. This is not a new app. Apple would not
@@ -351,7 +351,9 @@ Cancel puts the spinner away and restores the time from when it opened.
 Done keeps the time and puts it away. You stay on the form. Daily Set
 time opens the 12-hour popup. Quiet popup on Save when the time was last
 set with the 12-hour spinner; no popup when it was last set with the
-24-hour box or the digit spinner.
+24-hour box or the digit spinner. When the time box is tapped, the
+keypad goes away and the spinner sits at the bottom of the screen, so
+the form stays in view (Patrick, #150-new; not built).
 
 ## What Done does
 
@@ -360,14 +362,15 @@ Done is a code, `doneActionCode`. The three words are:
 - **thisCycle** — this occurrence is done. The item comes round again.
   A second tap the same day asks whether to mark it not done. Cancel
   leaves the tick. Mark not done takes the tick off. The tick lasts that
-  day on Daily and three days on Weekly (Patrick, #149-new; not built).
+  day on Daily. On Weekly it lasts three days on a no, and on a yes until
+  its next one comes due (Patrick, #149-new and #150-new; not built).
   Daily and Weekly. Weekly also
   keeps a spent-cycle stamp until the next speaking time, so this week's
   reminder does not fire again after the check is gone.
 - **advanceDate** — this cycle is done, and the saved date moves to the
-  next occurrence. The tick lasts a week on Monthly,
-  Quarterly, and Birthdays, and three months on Yearly (Patrick,
-  #149-new; not built). A second tap while
+  next occurrence. The tick lasts a week on Monthly, Quarterly, Yearly,
+  and Birthdays on a no, and on a yes until its next one comes due
+  (Patrick, #149-new and #150-new; not built). A second tap while
   the tick is showing is un-check: this cycle was not done. The tick
   comes off, and the saved date is the cycle that had been due, not the
   next one. It is not Done for the newly armed cycle. Monthly,
@@ -454,7 +457,8 @@ It is not an Appointment. 30 min.,
 always written. Noon if missing. Done is thisCycle. The mark applies
 to the speaking time nearest the moment it is pressed. The next
 speaking time is put on the phone then, holiday move included, and
-stays while this week is spent. The visible check lasts three days (Patrick, #149-new; not built).
+stays while this week is spent. The visible check lasts three days on a no, and on a yes until its
+next one comes due (Patrick, #149-new and #150-new; not built).
 Adding a Weekly asks Fixed or flexible, the way + Add on Daily asks
 every day or One Time. Fixed stays on its weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
@@ -590,13 +594,19 @@ and the warning goes, on Daily as well. How long the warning stays:
   its buttons stay on its row on Daily.
 - Appointments: until dealt with. They do not repeat; a yearly physical
   goes on Yearly.
-- Weekly, Monthly, and Quarterly ask, when one is added: If missed, does
-  it still need doing? A yes keeps the warning on Daily until it is done
-  or skipped, like an unpaid bill. A no keeps it three days on Weekly and
-  a week on Monthly and Quarterly. Weekly also asks Fixed or flexible.
-- Yearly: until it is done or skipped. It does not ask.
+- Weekly, Monthly, Quarterly, and Yearly ask, when one is added: If
+  missed, does it still need doing? A yes keeps the warning on Daily
+  until it is done or skipped, like an unpaid bill. A no keeps it three
+  days on Weekly and a week on Monthly, Quarterly, and Yearly (Yearly
+  added by Patrick, #150-new). Weekly also asks Fixed or flexible.
 - Birthdays: a week. They always pass, so they do not ask.
 - Bucket List: never. It has no day.
+
+When a reminder that still needs doing is still hanging and its next one
+comes due, the new one takes over (Patrick, #150-new).
+
+A Monthly that does not still need doing, once its week is over: the
+warning goes, and the next one takes over (Patrick, #150-new).
 
 **Letting it go** (Patrick, #149-new; not built). A missed One Time or
 Appointment is let go by deleting it, which asks first. A repeating one
@@ -605,17 +615,13 @@ not been snoozed. Skip finishes this time, the warning goes, and the
 next one stands. It is not called missed.
 
 **How long the Done tick stays** (Patrick, #149-new; not built). On its
-own page the tick stays as long as the warning would: Daily and One Time
-that day, Weekly three days, Monthly, Quarterly and Birthdays a week,
-Yearly three months. Appointments and Bucket List stay finished until
-deleted. A visitor marked done stays on Daily with the word Done until
-the end of that day only. This replaces the one-day tick of #127-new.
-
-**Still open.** A yes still hanging when its next one comes due, like
-an unpaid bill when next month's arrives. A no Monthly after its week:
-whether it moves on to next month as though skipped. How long the tick
-stays on Yearly and on a yes, since it was tied to the warning's length
-and that now has no end.
+own page the tick stays as long as the warning would, always (Patrick,
+#150-new: there is no use for one without the other): Daily and One Time
+that day; on a no, Weekly three days, and Monthly, Quarterly, Yearly, and
+Birthdays a week; on a yes, until its next one comes due. Appointments
+and Bucket List stay finished until deleted. A visitor marked done stays
+on Daily with the word Done until the end of that day only. This
+replaces the one-day tick of #127-new.
 
 Once it is marked done, Daily keeps it until the day ends, with the
 word Done. Its own page still has it, and it can show that this time

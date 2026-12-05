@@ -23,15 +23,14 @@ committed it. Do not build it again. The words are under **Visitors** in
 on 2026-12-04. It does what they say. The snooze work that followed is under What is
 open, and it is not in build 128.
 The version in the project is 1.2.0. Build 129 is on Patrick's iPhone,
-from TestFlight, and it stays off the App Store. Build 128, 1.1.0, is the
-one waiting for Apple. Build 126 was a fix he did not put on the phone.
+from TestFlight, and it stays off the App Store. Build 128, 1.1.0, is on
+the App Store. Apple approved it, and Patrick released it on 2026-12-05. Build 126 was a fix he did not put on the phone.
 Build 127 was a mistake. He makes the iPhone build. The Daily picture
 is on the 1.1 page in App Store Connect. The PNG had a transparent
 layer, so the JPEG from Preview is the one that went on. The marks
 on the row “10:00 AM 1st Text” are there on purpose. He submitted
-1.1, build 128. It is fine. The status is Waiting for Review.
-Release stays manual. 1.0 stays on the store until Apple approves
-1.1 and he releases it himself. Apple wrote the same day. Delivery
+1.1, build 128. Apple approved it, and he released it on 2026-12-05.
+Release stays manual. Apple wrote the same day he submitted it. Delivery
 of build 128 succeeded. It was built with the iOS 26 tools because
 the project is on Expo’s 54 set. Starting April 2027, an upload has to
 be built with the iOS 27 tools. Until then an upload on the 54 set is
@@ -40,8 +39,8 @@ tools, has to be done before the first upload from April 2027 on. Do not
 switch only the JSON. On the 54 set that app would build and then not
 open on iOS 27. This build does not have to be replaced for that.
 
-The App Store shows version 1.0, build 100. Apple will not take the
-in-app purchase on that same revision. Build 125 is what the project
+The App Store shows version 1.1, build 128. Before that it showed 1.0,
+build 100, and Apple would not take the in-app purchase on that revision. Build 125 is what the project
 had reached before this load. The store name, the purchase name, and the name
 in the app are **Daily Reminders**. The id stays
 `com.molliedog.ElderlyAssistant`. This is not a new app and not a new
@@ -141,13 +140,13 @@ finished task.
 - **The Android path is Google Play** (Patrick, 2026-10-01). The
   account was submitted on 2026-10-01. It is open (#128-new). Android
   number **5** (1.0.0) is the internal test on the Galaxy, and it is
-  working (#134-new). The App Store shows version 1.0, build 100.
+  working (#134-new). The App Store shows version 1.1, build 128.
   Build 129 (1.2.0) is on the iPhone. Build 126 was a fix he did
   not put on the phone. Build 127 was a mistake. Build 125 is what
   the project had reached before that (#144-new). The
   public Android listing still waits.
 - **Commit names and the session number are not one series.** Do not
-  try to line them up. The App Store shows version 1.0, build 100.
+  try to line them up. The App Store shows version 1.1, build 128.
 - **Play Console and the phone use two different sign-ins** (Patrick,
   #134-new). Play Console on the Mac is the Comcast account. The
   Galaxy's Play Store is the iCloud account. The internal-test link
@@ -179,12 +178,23 @@ finished task.
 
 ## What is open in front of it
 
+**Time on the add and edit pages (Patrick, #150-new, 2026-12-05).
+Decided, not built.** When the time box is tapped, the keypad goes
+away and the wheels sit at the bottom of the screen, so the page stays
+in view. Today the wheels cover the page and the keypad stays up. The
+two time boxes, one for AM and PM and one for 24-hour time, are easy
+to mix up.
+
+**Noted, not yet looked at (#150-new).** After Snooze, neither Skip
+nor OK is offered. Where that happens is still to be found. Patrick
+wants to be able to move a Weekly by more than one day.
+
 **Skip finishes this time, and a visitor stays the day. Decided
 (Patrick, #147-new, 2026-12-05).** The words are under **Visitors** in
 `docs/designed-implementation.md`. It is built in two pieces.
 
-Piece 1, Skip, is built (#148-new), not yet tried on the phone and
-committed. A skip is not called missed, and the row says Skipped on
+Piece 1, Skip, is built (#148-new) and committed. It is not yet tried
+on the phone. A skip is not called missed, and the row says Skipped on
 the skipped day only, every kind alike. `skippedOnDate` and
 `skippedThisTimeOf` in `scheduler/shown-on-date.ts` are the answers;
 the missed filter and `snoozeLineOf` use them. A Skip from the alert
@@ -193,8 +203,8 @@ the fire time; never on Daily's log for a visitor. That is in the alert
 handler in `app/_layout.tsx` and has no Mac check. TypeScript is clean and
 486 Mac checks pass.
 
-Piece 2, a visitor stays the day, is built (#148-new), not yet tried
-on the phone and committed. `onDailyToday` in
+Piece 2, a visitor stays the day, is built (#148-new) and
+committed. It is not yet tried on the phone. `onDailyToday` in
 `scheduler/shown-on-date.ts` is Daily's answer; the missed notice still
 asks `shownOnDate`. Done saves `doneOnDaily` through `withDoneOnDaily`,
 and now writes `doneAt` on Appointments and Bucket List too. A visitor
@@ -271,17 +281,15 @@ only OK. A Daily snooze still waiting at the morning roll stays.
 Settled by it: `shownOnDate` testing kinds by name, and the weekly
 reset's snooze clean-up, which now asks the tree for the next due day.
 
-Still open, for the start of the next session, before building:
-- The three items under **Still open** in `docs/reminder-shape.md`: a
-  still-needs-doing reminder hanging when its next one comes due; a
-  Monthly that passes, after its week; the tick's length on Yearly and
-  on a still-needs-doing reminder.
-- At the rollover `clearStartingOccurrenceTicks` cannot be reached after
-  `clearOvernightRepeatingTicks` (read, not run), so the Done time and
-  the prior date on the dated kinds are never cleared overnight.
-- The Monthly holiday note above.
-
-Then it is built, before the Expo steps (Patrick, #148-new).
+The open questions were settled at #150-new. Nothing is left to ask
+Patrick. **The next session starts the tree with a full read of the
+scheduler code, and builds nothing until that read is done.** Two
+things found earlier are taken care of by the tree as designed: at the
+rollover `clearStartingOccurrenceTicks` cannot be reached after
+`clearOvernightRepeatingTicks`, and the tick lengths replace both; the
+Monthly holiday note above is answered by the tree working from the due
+day, holiday moves included. It is built before the Expo steps
+(Patrick, #148-new).
 
 Noted, and not started. The name of the previous app in the upper
 left is drawn wrong and does not respond. Two alerts came, Done on one
