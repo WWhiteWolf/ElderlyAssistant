@@ -41,9 +41,9 @@ WHAT'S NEXT
    Everything asks that one tree, so nothing can disagree, and a
    check runs every word through it to prove none was left out. Talked
    through with you, kind by kind (#149-new). The last questions were
-   settled at #150-new. Not built. Next session starts with a full
-   read of the scheduler code, and builds nothing until that read is
-   done. Then it is built.
+   settled at #150-new. Not built. Next session starts from the
+   build sheet, docs-ref/build-sheets/build-sheet-decision-tree.md,
+   reads only what it names, and builds in six pieces, one go each.
 3. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -89,6 +89,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+227. After #150-new (2026-12-05) — The whole scheduler and both
+    design documents were read, and the decision tree's build sheet
+    was written from them, so the next session builds without the
+    same reads. Yearly on a yes keeps the warning on its own page
+    too, with Snooze and Done there only. A fixed Weekly drops the
+    warning after three days; a flexible Weekly's Done goes with the
+    one that was active.
 226. #150-new — 1.1, build 128, is released on the App Store. The
     tree's last questions are settled: a bill still hanging gives
     way to the next one, a Monthly that passes goes on to the next,

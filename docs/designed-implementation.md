@@ -599,6 +599,13 @@ and the warning goes, on Daily as well. How long the warning stays:
   until it is done or skipped, like an unpaid bill. A no keeps it three
   days on Weekly and a week on Monthly, Quarterly, and Yearly (Yearly
   added by Patrick, #150-new). Weekly also asks Fixed or flexible.
+  On Yearly, a yes keeps the warning on Daily and on its own page, up
+  to its next year; on its own page Snooze and Done sit with the
+  warning, and on Daily it has no buttons. On a fixed Weekly the
+  warning stays three days and is then dropped, and Done in those three
+  days marks the missed one. On a flexible Weekly, Done goes with the
+  one that was active, because the next one is set from Done (Patrick,
+  2026-12-05).
 - Birthdays: a week. They always pass, so they do not ask.
 - Bucket List: never. It has no day.
 

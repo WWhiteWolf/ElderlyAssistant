@@ -17,6 +17,31 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## After #150-new (2026-12-05): the full read, and the tree's build sheet
+
+**The read.** `docs/reminder-shape.md`, `docs/designed-implementation.md`,
+and all 26 working files and 30 test files in `scheduler`, each start
+to end. Nothing in the code disagreed with the two documents. The two
+earlier findings were confirmed: `clearStartingOccurrenceTicks` cannot
+be reached at the roll, and a Monthly moved by a holiday does not see
+its Skip on the moved day.
+
+**The build sheet.** Patrick asked for one so the next session builds
+without the same reads: `docs-ref/build-sheets/build-sheet-decision-tree.md`.
+The design carried whole, where today's answers live by file and line,
+and six pieces in order. Line added to `docs/index.md`; the handoff now
+starts the next session from the sheet.
+
+**Decided.** Yearly on a yes keeps the warning on its own page as well
+as Daily, with Snooze and Done on its own page only. A fixed Weekly
+drops the warning after three days, and Done in those days marks the
+missed one; a flexible Weekly's Done goes with the one that was active.
+Written in the sheet, both design documents, and the handoff. How an
+existing item answers "If missed, does it still need doing?" Patrick
+handles himself.
+
+**Not done.** No code changed. `pending.docx` not regenerated.
+
 ## #150-new (2026-12-05): 1.1 released; the tree's open questions settled; stopped early
 
 **Commit.** #148-new and #149-new are committed.

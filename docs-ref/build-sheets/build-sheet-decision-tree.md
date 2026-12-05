@@ -1,0 +1,526 @@
+# Build sheet — the decision tree
+
+Written 2026-12-05, the sitting after #150-new, from a full read of
+`docs/reminder-shape.md`, `docs/designed-implementation.md`, and every
+file in `scheduler` and `scheduler/tests`. Written, not built.
+
+## How to use this sheet
+
+This sheet stands in for those reads. A building session reads this
+sheet, then only the files the piece it is building names under
+**Read first**. It does not read the two design documents or the whole
+scheduler again.
+
+Build one piece per go, in the order below. After each piece:
+TypeScript is clean (`npx tsc`), and every Mac check passes
+(`node --experimental-strip-types scheduler/tests/run-all.ts`). The
+count before the tree was 490. Patrick tries each piece on his phone
+before the next.
+
+Three kinds of statement are in this sheet, and they are marked:
+
+- **Decided** — Patrick's design. Carried here word for word in
+  substance. Do not change it, and do not ask him again.
+- **Found** — what the code does today, from the read. File and line
+  numbers are as of 2026-12-05.
+- **Proposal** — how this sheet suggests building it. Patrick looks it
+  over. A building session may improve a proposal, and says so in its
+  report.
+
+A building session does not answer a design question itself.
+
+---
+
+## Part 1 — The design (Decided)
+
+### Why a tree
+
+The bits depend on each other. The kind's abilities gate its states:
+done only counts if it can be done, and a snooze only counts if it can
+be snoozed. A tree tests those first and goes down only the branches
+that exist. A flat table that matches the whole row at once would be
+mostly impossible rows. Speed does not decide it. What decides it is
+that there is one place, read top to bottom (Patrick, #147-new).
+
+It is not a patch, not a list of things to remember, and not a second
+system beside the engine. It is built before the Expo steps (Patrick,
+#148-new). It takes over the Skip and visitor change without undoing
+it.
+
+### Stage one — the control word
+
+One place works out the word for one reminder on one due day, at one
+moment, once. Nothing else works these out.
+
+- **What the reminder is**, already on the translator's table: the kind
+  itself, can be done, can be snoozed, repeats, what Done does (ends
+  it, moves the date, or this time only), has a time, waits until near.
+  The kind is there so the check's table can name each row, and for a
+  decision no fact answers. A decision a fact answers uses the fact
+  (Patrick, #149-new).
+- **What is true of this due day**: a day it normally falls on, holiday
+  moves included; the day a snooze moved it to; the day a snooze moved
+  it away from; Done covers this day; Skip covers this day; past,
+  today, or ahead; near enough to set an alert.
+- **What is true at this moment, for the Snooze button only**: the
+  alert has come; a snooze is waiting; the next one is nearer than the
+  last.
+
+The calendar work behind those stays in `leadmoments.ts`. Stage one
+calls it and writes down the yes or no.
+
+### Stage two — the one tree
+
+It takes a word and gives one answer: shows on Daily, sets the usual
+alert, sets the snooze alert, called missed, has a Snooze button. Its
+first tests are on the abilities, not on a kind's name. Daily, the
+alerts, the missed notice, and the Snooze button all ask it, so they
+cannot disagree.
+
+### The check prints the table
+
+A Mac check runs every possible word through the tree and prints the
+result as a table. Every word must reach an answer. Words that cannot
+happen are listed as impossible, so they are seen.
+
+### The alert loop
+
+The reminder's coming due days are listed in calendar order, with a
+snooze's new day added. The tree is asked about each. Skipped, done,
+or left by a snooze is no alert, and the loop goes on. The first yes is
+the one alert set; depth stays one. On a snooze's new day the answer
+also sets the snooze alert. About ten steps at most guard against a
+fault. The question is about the due day. An early reminder that
+sounds the day before is worked out afterwards, from the lead times.
+
+### What stays outside the tree
+
+The calendar, holiday moves, the last-day-of-month rule and time
+zones. Lead times. Fitting into the phone's 64 places. The saves for
+Done, Skip, and Snooze, and the overnight clearing; the tree only
+reads what they store. Which holidays count only changes which days
+are due days, so the holidays can come after the tree without undoing
+it.
+
+### Not done, after its day (#149-new, #150-new)
+
+A reminder whose day has passed without Done stays on Daily with a
+warning that it was not done. The warning is bold and red, easier to
+notice than the line under a row today. On Daily a visitor carries the
+warning only, with no buttons. Its buttons stay on its own page: Done,
+and Snooze or the day, week and month delays. Once one is tapped, its
+words take over, Done or the snoozed line, and the warning goes, on
+Daily as well. Done marks the missed one, not the next.
+
+How long the warning stays:
+
+- **Daily**: no warning. It comes round again the next day. Its row
+  says it was missed yesterday, on the line where the snoozed time
+  shows, and is otherwise as usual. That line goes once Snooze or Done
+  is tapped today.
+- **One Time**: until it is dealt with. It is Daily's own, not a
+  visitor, so its buttons stay on its row on Daily.
+- **Appointments**: until dealt with. They do not repeat; a yearly
+  physical goes on Yearly.
+- **Weekly, Monthly, Quarterly, and Yearly** ask, when one is added:
+  *If missed, does it still need doing?* A yes keeps the warning on
+  Daily until it is done or skipped, like an unpaid bill. A no keeps it
+  three days on Weekly and a week on Monthly, Quarterly, and Yearly.
+  - **Yearly** (Patrick, 2026-12-05): a yes keeps the warning on Daily
+    and on its own page, up to its next year. On its own page Snooze
+    and Done sit with the warning; on Daily it has no buttons.
+  - **Weekly** (Patrick, 2026-12-05): fixed — the warning stays three
+    days, then it is dropped, and Done in those three days marks the
+    missed one. Flexible — Done goes with the one that was active,
+    because the next one is set from Done.
+- **Birthdays**: a week. They always pass, so they do not ask.
+- **Bucket List**: never. It has no day.
+
+When a reminder that still needs doing is still hanging and its next
+one comes due, the new one takes over. A Monthly that does not still
+need doing, once its week is over: the warning goes, and the next one
+takes over.
+
+### Letting it go (#149-new)
+
+A missed One Time or Appointment is let go by deleting it, which asks
+first. A repeating one gets a Skip button on its own page while the
+warning is up and it has not been snoozed. Skip finishes this time, the
+warning goes, and the next one stands. It is not called missed.
+
+### How long the Done tick stays (#149-new, #150-new)
+
+On its own page the tick stays as long as the warning would, always —
+there is no use for one without the other:
+
+- Daily and One Time: that day.
+- On a no: Weekly three days; Monthly, Quarterly, Yearly, and
+  Birthdays a week.
+- On a yes: until its next one comes due.
+- Appointments and Bucket List: finished until deleted.
+- A visitor marked done stays on Daily with the word Done until the end
+  of that day only.
+
+This replaces the one-day tick of #127-new.
+
+### Weekly: Fixed or flexible (#149-new)
+
+Adding a Weekly asks Fixed or flexible, the way + Add on Daily asks
+every day or One Time. Fixed stays on its weekday, like trash day.
+Flexible sets the next one a week from when it is marked done, like
+laundry. A Weekly saved before this starts as fixed, and Edit offers
+the same choice. A flexible Weekly does not move for a holiday. When a
+fixed Weekly's snooze runs into its next due day, the new one takes
+over and the snooze goes. The clean-up that drops an old snooze asks
+the tree when the next one is due, holiday move included, not the
+plain weekday.
+
+### Birthdays and early reminders (#149-new)
+
+- A Birthday alert at the moment itself gets a Snooze by minutes, to
+  later that same day, never by days. Its banner set is
+  onetimeactions: Done, OK, Delay 15 / 30 / 60 min.
+- A before-chip alert, on a Birthday or a One Time, carries only OK,
+  from the appointmentsok set, with no Done and no Snooze. The row's
+  Snooze waits for the alert at the moment itself.
+
+### The morning roll (#147-new, #149-new, #150-new)
+
+- A skipped reminder is not called missed, and the notice says nothing
+  about it.
+- A reminder snoozed to a later time the same day, and not done, is
+  still called missed. One snoozed to another day is not called missed
+  on the day it left.
+- Daily's tick comes off, and a Daily snooze that has already fired
+  comes off. **One still waiting stays**, so a snooze past midnight is
+  not lost.
+- The visible check comes off One Time overnight. On Weekly and the
+  dated kinds it comes off when its time is up: three days or a week,
+  or on a yes when its next one comes due. Appointments and Bucket List
+  stay finished. A Weekly snooze stays. The Weekly spent-week stamp
+  stays until the next speaking time.
+
+### What already stands and must keep working
+
+These are built and committed. The tree takes them over; it does not
+undo them.
+
+- **Snooze waits for the alert** (2026-12-04). The row has no Snooze
+  button until the alert has come; it comes while the page is open.
+  Each alert gets one Snooze; while it waits there is no button. The
+  delay starts at the tap. Where it is snoozed to is where it shows and
+  fires, and nowhere else; its usual day does not change. Done can be
+  marked ahead; once done there is no Snooze, and a delay tapped on an
+  old alert does nothing. A Weekly marked done ahead of its day stays
+  off Daily that day and is not called missed. After Skip there is no
+  Snooze until it comes up again. An undone reminder keeps its button
+  until the next one is nearer than the last. Save writes `timeSetAt`
+  when the day or time is new or changed; a moment before it never
+  spoke.
+- **Visitors** (#147-new, #148-new). A reminder from another page due
+  today stays on Daily until the day ends, whatever is done with it. It
+  has no buttons there; a tap opens its own page. What was done shows
+  as words on its row: Done, Skipped, or the snoozed line ("Snoozed
+  till: 10:30 AM" the same day; "Snoozed to Tue Dec 8 at 8:00 AM"
+  another day; the year added when it crosses one). Done ahead, from
+  its own page, does not bring it onto Daily. Done remembers whether it
+  was on Daily when tapped (`doneOnDaily`).
+- **Skip finishes this time** (#147-new, #148-new). Skip comes from the
+  alert. The row says Skipped on the skipped day only, every kind
+  alike. Done is still there after a Skip and takes its place. A Skip
+  from the alert writes Skipped on the item's own log only, never on
+  Daily's for a visitor.
+- **Depth is one.** Every reminder armed is one moment on a date.
+
+---
+
+## Part 2 — Where the answers live today (Found)
+
+These are the separate places the tree replaces or is called from.
+
+### `scheduler/shown-on-date.ts` (339 lines)
+
+- `shownOnDate` (line 36) — Daily, the missed notice. **Tests kinds by
+  name** at lines 37–41: daily always; oneTime only on its saved date;
+  bucketlist never; completed never; appointments on its saved date.
+  Then Weekly Done cover, the wait's destination and left day, and
+  `occursOn`.
+- `onDailyToday` (line 65) — Daily's own list. `shownOnDate`, plus a
+  visitor that left today by a wait, plus a visitor done today with
+  `doneOnDaily`.
+- `withDoneOnDaily` (83), `doneToday` (94).
+- `alertInFront` (128–182) — the one answer to whether there is an
+  alert to snooze. Separate branch for daily and oneTime (140–146).
+  Weekly Done hold (150–153). Waiting delay that meets the usual day
+  (159–166). "Nearer the next one than the last" (179–181).
+- `withWait` (191), `withoutWait` (200) — the Snooze save. A cross-day
+  wait writes `leftCycleStamp` = the fire it left.
+- `skippedThisTime` (212–220) — **the Monthly holiday fault**: for any
+  kind not week, line 216 compares the skip stamp's calendar day with
+  now. The stamp is the set date, so on a holiday-moved day the Skip is
+  not seen and Snooze is not held back.
+- `skippedThisTimeOf` (230), `skippedOnDate` (241), `skippedFire`
+  (249–262: day → the stamp; week → `weeklyDoneCovers`; dated → the
+  fire nearest the stamp).
+- Calendar walkers: `fireOnCalendarDay` (286), `fireAfter` (293, a
+  ten-step guard), `fireBefore` (305), `twoCyclesBefore` (315).
+
+### `scheduler/stillwanted.ts` (160 lines)
+
+- `isStillWanted` (55–123) — the order Done, Skip, push-back, time.
+  Answers `wantsRemindersBit`, `dropsThisOccurrenceBit`,
+  `pushedBackToMoment`, `skippedThisCycleBit`. A Skip stamp holds
+  through the end of its calendar day (`skipStillHolds`, 148).
+- `reminder-shape.md` says this block stands as written until the tree
+  is built.
+
+### `scheduler/remindersfor.ts` (202 lines)
+
+- `remindersFor` (45–131) — the join. Push-back first (59–61). Weekly
+  Done hold arms the next real fire (67–75). One-offs: soonest lead
+  still ahead (77–96). Repeating: Skip asks from the skip stamp, Daily
+  Done from tomorrow (102–107); today's moments dropped after Done
+  (109–112); the left day and the moved-to day dropped (113,
+  `withoutQuietedDay` 138); waiting kinds checked against the due date
+  (119–126).
+- Every lead of a one-off gets the same banner set (`baseReminder`,
+  177–202, `categoryIdentifier` from the row). That is why a One Time
+  before-chip carries onetimeactions today.
+
+### `scheduler/miss-candidates.ts` (102 lines)
+
+- `unprocessedDays` (28), `missablesDueOnDays` (55–60) — the missed
+  notice asks `shownOnDate` and `skippedOnDate` for each rolled day.
+- `clearStartingOccurrenceTicks` (82–102) — **cannot be reached**: it
+  returns early when the item is not completed (line 87), and the roll
+  runs `clearOvernightRepeatingTicks` first, which has already taken
+  every dated tick off. So `doneAt` and the `prior…` fields are never
+  dropped there.
+
+### `scheduler/dailyreset.ts` (67 lines)
+
+- `resetForNewDay` (43–48) — on Daily items, takes off the tick and
+  **every snooze, waiting or not**.
+- `clearOvernightRepeatingTicks` (58–67) — takes the tick off every
+  kind that is not Daily and not endItem, overnight.
+
+### `scheduler/weeklyreset.ts` (90 lines)
+
+- `resetForNewCycle` (73–90) — a Weekly Done stamp is spent when its
+  `doneHoldsUntil` arrives. A postpone is dropped when it is older than
+  `lastOccurrence` (line 85), which is **the plain set weekday**, not
+  the tree's next due day.
+
+### `scheduler/scheduler.ts` (653 lines; touches the phone)
+
+- `rollTheDayOver` (102–137): misses written from the pre-clear list
+  (116–119), then Daily reset, then `clearOvernightRepeatingTicks`,
+  then `clearStartingOccurrenceTicks` (121–129).
+- `runWeeklyReset` (153–208): builds chores with `doneHoldsUntil` from
+  `weeklyDoneHoldsUntil` (162–177); keeps `leftCycleStamp` with a kept
+  postpone (193–200).
+- `recordMisses` (234), `gatherWanted` (342), `runOnce` (592): the
+  order is daily reset, weekly reset, gather, reconcile, apply, sweep.
+
+### `scheduler/translators/translate.ts` (884 lines)
+
+- The kind table, `rulesByKind` (621–631). Rows: daily (360), weekly
+  (386), monthly (420), quarterly (450), yearly (462), appointments
+  (473), birthdays (526), oneTime (566), bucketlist (602).
+- Birthdays today: `canBePushedBackBit: false`, no push-back source,
+  `bannerButtonsCode: 'appointmentsok'` (526–564).
+- `withWeeklySpentCycle` (699) — a Weekly with a live `doneAt` hold
+  reads as done.
+- `doneActionCodeOf` (804), `usesWeeklyCycleStampOf` (814),
+  `repeatUnitCodeOf` (799), `waitsUntilNearDaysOf` (850).
+
+### `scheduler/leadmoments.ts` (812 lines) — stays outside the tree
+
+- `baseMoment` (86) — the next due moment after a time, holiday moves
+  and the carried day-after fire included.
+- `weeklyDoneCovers` (254) — the fire nearest the moment Done was
+  pressed. `weeklyDoneHoldsUntil` (281) — the fire after that.
+- `applyHolidayMove` (135), `carriedHolidayFire` (166),
+  `isUsFederalHoliday` (583, the fixed US list).
+
+### Other scheduler facts the tree reads
+
+- `scheduler/inputshape.ts` — `ShapedItem` (215). State fields:
+  `isDoneBit`, `pushedBackToStamp`, `leftCycleStamp`,
+  `skippedCycleStamp`, `doneAtStamp`.
+- `scheduler/sources.ts` — fourteen notification sources. There is
+  **no Birthday snooze source**.
+- `scheduler/banneractions.ts` — the six button sets (151–161).
+- `scheduler/health.ts` — `missesForRollover` (243): no hour or minute
+  means no miss; after a gap every item counts. Misses are kept under
+  `reminder_misses` and cleared when the notice's OK is tapped.
+
+### Saved fields in use on a reminder (seen in the scheduler code)
+
+`id`, `kind`, `label`, `year`, `month`, `day`, `hour`, `minute`,
+`completed`, `doneAt`, `doneOnDaily`, `snoozedUntil`,
+`leftCycleStamp`, `skippedCycleStamp`, `timeSetAt`, `reminders`,
+`holidayMove`, `floatsWithPhone`, `dueTimeZoneText`, `weekdayOrdinal`,
+`ordinalWeekday`, `afterWeekday`, `afterDayCount`, `intervalMonths`,
+`intervalDays`, `birthYear`, `priorYear`, `priorMonth`, `priorDay`,
+`shadeCalendar`, `shiftedChoice`. The type itself is in
+`modules/reminder-types.ts`, which was not read.
+
+### Mac checks that hold today's behavior and will change
+
+These are expected to change on purpose. Change them with the piece
+that changes the behavior, and say so in the report.
+
+- `scheduler/tests/wait.test.ts` line 316, "An early reminder on a One
+  Time is an alert that can be snoozed" — the design now says it is not.
+- `scheduler/tests/dailyreset.test.ts` line 36, "A new day takes
+  yesterday's snooze off with it" — a snooze still waiting now stays.
+- `scheduler/tests/dailyreset.test.ts` line 73, the overnight tick
+  test — the dated and Weekly ticks now last three days, a week, or
+  until the next one comes due.
+- `scheduler/tests/miss-candidates.test.ts` lines 395–451, the dated
+  tick tests — the same.
+- `scheduler/tests/translatorcadence.test.ts` line 139 (Birthdays has
+  no push-back source) and line 184 (Birthdays use appointmentsok).
+
+---
+
+## Part 3 — The pieces (Proposal)
+
+Each piece is one go. Each names what it reads first, outside this
+sheet.
+
+### Piece 1 — The tree, alone, with its check table
+
+Build stage one and stage two in a new file, `scheduler/tree.ts`, and
+its Mac check, `scheduler/tests/tree.test.ts`, added to `run-all.ts`.
+Nothing calls the tree yet, so the app does not change.
+
+- **The word** (proposal): a plain object of named yes-or-no fields,
+  not a packed number — the standing rule for bits. Three groups, as
+  stage one lists them: the kind's abilities (from the shaped item),
+  the due day's facts, and the moment's facts.
+- **The answer** (proposal): `showsOnDaily`, `setsUsualAlert`,
+  `setsSnoozeAlert`, `calledMissed`, `hasSnoozeButton`. Two more are
+  needed by Part 1 and are proposed here: `carriesNotDoneWarning`, and
+  `tickShows`. A building session that finds those belong elsewhere
+  says so.
+- **Stage one** is a function of the saved item, one due day, and now.
+  It calls `leadmoments.ts` for every calendar fact and decides
+  nothing itself.
+- **The check** walks every word, prints the table, fails if any word
+  has no answer, and lists the impossible words. Proposal: walk each
+  kind's own abilities with every combination of day and moment facts,
+  so the table has one block per kind and names it.
+- **Read first**: `modules/reminder-types.ts`.
+
+### Piece 2 — Today's questions ask the tree
+
+Re-point the existing answers at the tree, with no change in what the
+app does, except the two fixes below.
+
+- `shownOnDate`, `onDailyToday`, `alertInFront`, `skippedOnDate`, and
+  `missablesDueOnDays` ask the tree. `shownOnDate` no longer tests
+  kinds by name.
+- `remindersFor`'s repeating branch becomes the alert loop: due days in
+  calendar order, a snooze's new day added, the first yes armed, about
+  ten steps at most. Lead times are worked out afterwards from the
+  chosen due day. `isStillWanted` is then either the tree's first
+  questions or is retired; the session says which.
+- **Fixed by this piece**: the Monthly holiday Skip fault
+  (`skippedThisTime`, line 216), because the tree works from the due
+  day, holiday moves included.
+- Every current Mac check passes unchanged, apart from any the session
+  names as having held the holiday fault.
+- **Read first**: nothing beyond this sheet and the scheduler files it
+  changes. To find callers, search the app for each function's name
+  rather than reading whole pages.
+
+### Piece 3 — The morning roll and how long ticks last
+
+- The tick lengths of Part 1 replace `clearOvernightRepeatingTicks` and
+  `clearStartingOccurrenceTicks`, so the unreachable step goes.
+- A Daily snooze still waiting at the roll stays (`resetForNewDay`).
+- The Weekly snooze clean-up (`resetForNewCycle`, line 85, and
+  `runWeeklyReset`) asks the tree for the next due day, holiday move
+  included.
+- The `prior…` fields and `doneAt` are dropped when the tick's time is
+  up, so the advanceDate un-check still works while the tick shows.
+- **Read first**: `modules/advance-dated-item.ts` (the un-check reads
+  `prior…`).
+- Note: tick lengths that depend on "still needs doing" use **no** for
+  every item until Piece 4 adds the question, unless the decided answer
+  at the end of this sheet says otherwise.
+
+### Piece 4 — The two new questions on Add and Edit
+
+- *If missed, does it still need doing?* on Weekly, Monthly, Quarterly,
+  and Yearly. Saved on the item. Proposal: one named field.
+- *Fixed or flexible* on Weekly. Saved on the item; a Weekly saved
+  before this reads as fixed. Flexible: the next one is a week from
+  Done, and it does not move for a holiday. Proposal: a code word,
+  fixed or flexible, on the saved item and on the shaped item.
+- The translator carries both to the shaped item; the tree reads them.
+- Backup carries the item as it is, so both travel with it; Restore
+  validates them like the other fields.
+- **Read first**: `modules/reminder-types.ts`, `app/item-edit.tsx`,
+  `modules/assemble-form-item.ts`, `modules/option-cases.ts`.
+
+### Piece 5 — Not done, after its day
+
+- The bold red warning on Daily, for the lengths in Part 1. A visitor
+  carries the warning only. One Time keeps its buttons on Daily.
+- When the next one comes due on a yes, the new one takes over; on a
+  no, the warning goes when its time is up.
+- Daily's own row: "missed yesterday" on the snoozed line, gone once
+  Snooze or Done is tapped today. **Found**: the roll takes the Daily
+  tick off, and the misses list is cleared when the notice's OK is
+  tapped, so nothing saved today says Daily was missed yesterday.
+  Proposal: the roll writes that fact on the item, and it comes off at
+  the next roll or when Snooze or Done is tapped.
+- One Time and Appointments stay on Daily after their day until dealt
+  with (`shownOnDate` keeps them on their date only today).
+- **Done marks the missed one, not the next.** A fixed Weekly's warning
+  lasts three days, so the missed fire is still the nearest, and
+  `weeklyDoneCovers` already marks it. A flexible Weekly's Done goes
+  with the one that was active, and the next is set from Done (Patrick,
+  2026-12-05).
+- Skip on the item's own page while the warning is up and it has not
+  been snoozed. Skip from the page saves the same stamp the alert's
+  Skip saves.
+- **Read first**: `components/CadenceListPage.tsx`,
+  `components/ReminderItemRow.tsx`, `modules/daily-row.ts`, and the
+  Done and Skip saves wherever a search for `withDoneOnDaily` and
+  `skippedCycleStamp` finds them.
+
+### Piece 6 — Birthday Snooze and the OK-only early alert
+
+- Birthdays: `canBePushedBackBit` true, banner set onetimeactions at
+  the moment itself, a Snooze by minutes to later the same day only.
+  **Found**: there is no Birthday snooze source. Proposal: add
+  `birthdayssnooze` to `scheduler/sources.ts`, and to `PAGE_NAMES` in
+  `scheduler/queueview.ts` as "Birthdays — snoozed".
+- A before-chip alert, on a Birthday or a One Time, carries
+  appointmentsok. Proposal: `remindersFor` gives a lead that is not the
+  moment itself the appointmentsok set.
+- `alertInFront`: an early reminder is not the alert; the Snooze waits
+  for the moment itself.
+- **Read first**: `app/_layout.tsx` (the alert handler),
+  `components/SnoozeSelector.tsx`, `modules/daily-snooze.ts`.
+
+---
+
+## Decided, but the answer is not in this sheet
+
+1. How a Weekly, Monthly, Quarterly, or Yearly saved before the new
+   question answers *If missed, does it still need doing?* Patrick says
+   this is already decided (2026-12-05). The answer was not carried
+   into this sheet.
+
+## Left alone, noted elsewhere
+
+The handoff's other noted items (the previous-app name drawn wrong,
+two alerts and a copy, Done from the watch, a Daily alert opening Home,
+an old alert marking done, cancelling a wait, every so many weeks on
+Quarterly and Yearly, automatic backup, a backup offer after a delete)
+are not part of this sheet.

@@ -282,8 +282,15 @@ Settled by it: `shownOnDate` testing kinds by name, and the weekly
 reset's snooze clean-up, which now asks the tree for the next due day.
 
 The open questions were settled at #150-new. Nothing is left to ask
-Patrick. **The next session starts the tree with a full read of the
-scheduler code, and builds nothing until that read is done.** Two
+Patrick. **The next session starts the tree from
+`docs-ref/build-sheets/build-sheet-decision-tree.md`, and reads only
+what that sheet names, and builds nothing until that read is done.**
+Talked through on 2026-12-05, after #150-new, and written in the sheet
+and in both design documents: on Yearly, a yes keeps the warning on its
+own page as well as on Daily, with Snooze and Done on its own page only.
+On a fixed Weekly the warning is dropped after three days, and Done in
+those days marks the missed one. On a flexible Weekly, Done goes with
+the one that was active. Two
 things found earlier are taken care of by the tree as designed: at the
 rollover `clearStartingOccurrenceTicks` cannot be reached after
 `clearOvernightRepeatingTicks`, and the tick lengths replace both; the
