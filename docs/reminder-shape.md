@@ -174,6 +174,62 @@ stands and there is no base beside it.
 **A time, last.** An item with no time has nothing to arm. This is
 asked last so a promised snooze is not thrown away.
 
+## The decision tree
+
+Decided, not built (Patrick, #147-new). It comes after the Expo steps.
+Until it is built, the block above stands as written.
+
+**Why a tree.** The bits depend on each other. The kind's abilities
+gate its states: done only counts if it can be done, and a snooze only
+counts if it can be snoozed. A tree tests those first and goes down
+only the branches that exist. A flat table that matches the whole row
+at once would be mostly impossible rows. Speed does not decide it.
+What decides it is that there is one place, read top to bottom.
+
+**Stage one, the control word.** One place works out the word for one
+reminder on one due day, at one moment, once. Nothing else works these
+out.
+
+- What the reminder is, already on the translator's table: can be done,
+  can be snoozed, repeats, what Done does (ends it, moves the date, or
+  this time only), has a time, waits until near.
+- What is true of this due day: a day it normally falls on, holiday
+  moves included; the day a snooze moved it to; the day a snooze moved
+  it away from; Done covers this day; Skip covers this day; past, today,
+  or ahead; near enough to set an alert.
+- What is true at this moment, for the Snooze button only: the alert
+  has come; a snooze is waiting; the next one is nearer than the last.
+
+The calendar work behind those stays in `leadmoments.ts`. Stage one
+calls it and writes down the yes or no.
+
+**Stage two, the one tree.** It takes a word and gives one answer:
+shows on Daily, sets the usual alert, sets the snooze alert, called
+missed, has a Snooze button. Its first tests are on the abilities, not
+on a kind's name. Daily, the alerts, the missed notice, and the Snooze
+button all ask it, so they cannot disagree.
+
+**The check prints the table.** A Mac check runs every possible word
+through the tree and prints the result as a table. Every word must
+reach an answer. Words that cannot happen are listed as impossible, so
+they are seen.
+
+**The alert loop.** The reminder's coming due days are listed in
+calendar order, with a snooze's new day added. The tree is asked about
+each. Skipped, done, or left by a snooze is no alert, and the loop goes
+on. The first yes is the one alert set; depth stays one. On a snooze's
+new day the answer also sets the snooze alert. About ten steps at most
+guard against a fault. The question is about the due day. An early
+reminder that sounds the day before is worked out afterwards, from the
+lead times.
+
+**What stays outside it.** The calendar, holiday moves, the
+last-day-of-month rule and time zones. Lead times. Fitting into the
+phone's 64 places. The saves for Done, Skip, and Snooze, and the
+overnight clearing; the tree only reads what they store. Which
+holidays count only changes which days are due days, so the holidays
+can come after the tree without undoing it.
+
 ## How far ahead
 
 Depth is one, for every item. Opening the app rebuilds the whole set
@@ -224,6 +280,8 @@ other than Bucket List, and only when that item has a saved hour and
 minute. One miss per item, the most recent. If the app was closed
 for a whole day or more, the old checkmarks are ignored and every
 such item counts. The sentence is "<name> from yesterday is hanging!"
+A skipped reminder is not called missed, and the notice says nothing
+about it (Patrick, #147-new; not built).
 
 Daily's tick comes off, and Daily's snooze comes off. The visible
 check also comes off Weekly, the dated kinds, and One Time.

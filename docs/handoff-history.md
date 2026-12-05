@@ -17,6 +17,51 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #147-new (2026-12-05): the tree is decided; Skip finishes this time
+
+**Commit.** Everything from the previous sitting was committed except the updates
+to handoff, in-flight, and pending. The snooze work (build 129) is
+marked committed.
+
+**Table or tree.** Patrick weighed a table that matches the whole row
+of bits at once against a tree that falls through one test at a time,
+and asked for an informed opinion. Before reading, Claude leaned to the
+table. After reading the scheduler, it recommended the tree. The kind's
+abilities gate its states, so the bits are not independent and a flat
+table would be mostly impossible rows. Today four places decide, each
+in its own order: `isStillWanted`, `shownOnDate`, `alertInFront`, and
+the weekly reset's spent test. Making "which day" part of the word was
+worked through, and so was the alert side: one loop over the coming due
+days takes the place of four special cases in `remindersFor`. Patrick
+decided the tree. The words are under **The decision tree** in
+`reminder-shape.md`.
+
+**Skip.** The reading suggested a skipped reminder still shows on Daily
+and is called missed. A throwaway Mac check in the scratchpad confirmed
+it for a Weekly, a Daily, and a Monthly skipped from the 8:00 alert at
+9:00: still on Daily, and called missed next morning. `shownOnDate`
+never reads the skip stamp, and the missed count passes over only
+ticked items. The alerts side handles Skip correctly. The skip stamps
+were built by hand with the app's own formula, because
+`modules/reminder-items.ts` does not load on the Mac.
+
+**Skip and visitors decided.** A skip is not a miss, and the notice
+says nothing. A skipped row stays and shows Skipped where a snoozed time
+shows, and Done is still there after it. Patrick then asked whether a
+snoozed visitor should stay on Daily with a message instead of
+vanishing. Claude agreed, and he made it all three: a visitor due today
+stays on Daily all day showing Done, Skipped, or Snoozed to its new
+day. That reverses the earlier Visitors lines that let it go. Words
+under **Visitors** in the design. Not built.
+
+**Order.** The Skip and visitor change is built next, in the current
+code on Expo 54, before the Expo steps, in a fresh session.
+
+**Docs.** The project's `CLAUDE.md` now says to read the index for a
+file's home before writing into `docs`. handoff, pending,
+reminder-shape, the designed implementation, and master-handoff were
+brought current for this close.
+
 ## #142-new (2026-10-17): Small Business Program submitted
 
 **The guidelines email.** Apple's note about the App Review Guidelines

@@ -22,8 +22,9 @@ committed it. Do not build it again. The words are under **Visitors** in
 `docs/designed-implementation.md`. The code was read against those words
 on 2026-12-04. It does what they say. The snooze work that followed is under What is
 open, and it is not in build 128.
-The version in the project is 1.1.0, build 128. Patrick has that
-load on the iPhone. Build 126 was a fix he did not put on the phone.
+The version in the project is 1.2.0. Build 129 is on Patrick's iPhone,
+from TestFlight, and it stays off the App Store. Build 128, 1.1.0, is the
+one waiting for Apple. Build 126 was a fix he did not put on the phone.
 Build 127 was a mistake. He makes the iPhone build. The Daily picture
 is on the 1.1 page in App Store Connect. The PNG had a transparent
 layer, so the JPEG from Preview is the one that went on. The marks
@@ -138,7 +139,7 @@ finished task.
   account was submitted on 2026-10-01. It is open (#128-new). Android
   number **5** (1.0.0) is the internal test on the Galaxy, and it is
   working (#134-new). The App Store shows version 1.0, build 100.
-  Build 128 (1.1.0) is on the iPhone. Build 126 was a fix he did
+  Build 129 (1.2.0) is on the iPhone. Build 126 was a fix he did
   not put on the phone. Build 127 was a mistake. Build 125 is what
   the project had reached before that (#144-new). The
   public Android listing still waits.
@@ -175,14 +176,23 @@ finished task.
 
 ## What is open in front of it
 
+**Skip finishes this time, and a visitor stays the day. Decided, not
+built (Patrick, #147-new, 2026-12-05).** The words are under
+**Visitors** in `docs/designed-implementation.md`. Today a skip stays
+on Daily and is called missed the next morning; the history for
+#147-new says how that was found.
+
 **Snooze waits for the alert. Decided and built (Patrick, 2026-12-04).**
 Do not build it again, and do not ask him again. The words are under
 **Snooze waits for the alert** in `docs/designed-implementation.md`. It
 takes the place of the early Snooze on Daily and One Time that he kept
 after build 106. A Weekly marked done ahead of its day now stays off
 Daily and is not called missed. TypeScript is clean and 484 Mac checks
-pass. It is not in build 128 and has not been on a phone. He makes the
-iPhone build, and it has to be proved there.
+pass. It is in build 129, not 128. Patrick has committed it. On 2026-12-04 Patrick tried it on his
+phone with a Daily reminder and it works: no button before the alert, the
+button when it comes, gone while a snooze waits, back when it fires again,
+gone when done. Weekly and the dated pages have only the Mac checks so
+far.
 
 Where the built change lives: `scheduler/shown-on-date.ts` is the one
 answer for which day a reminder shows. The Daily page
@@ -200,13 +210,16 @@ holidays are not designed and not started.
 
 **The order is decided (Patrick, 2026-12-04).**
 
-1. The finished snooze work is built first, on Expo 54 as it is now. The
-   version is 1.2.0, and `app.json` says so. He makes the build and
-   proves it on his phone.
-2. Expo goes up one version at a time, 55, 56, 57, 58. He tries each one
+1. Done. The finished snooze work is build 129, version 1.2.0, on Expo 54,
+   and it is on his phone.
+2. The Skip and visitor change, above, built in the current code on
+   Expo 54 (Patrick, #147-new). It is a fault on his phone today. The
+   tree takes it over later without undoing it. Start it in a fresh
+   session; it begins with a read of the Daily page and the rows.
+3. Expo goes up one version at a time, 55, 56, 57, 58. He tries each one
    on his phone before the next.
-3. The user decides which holidays Options uses. Talk it through first.
-4. The code words idea, below. It could come before the holidays, since a
+4. The user decides which holidays Options uses. Talk it through first.
+5. The decision tree, below. It could come before the holidays, since a
    holiday move is one of those things.
 
 **Patrick's idea, not designed and not started (2026-12-04).** Out of the
@@ -217,7 +230,21 @@ not a list of things to remember. It is not a second system beside the
 engine. As it stands, the answers for done, skipped, snoozed and moved by
 a holiday are worked out in separate places, among them
 `scheduler/stillwanted.ts`, `scheduler/remindersfor.ts` and
-`scheduler/shown-on-date.ts`. Talk it through with him before any design.
+`scheduler/shown-on-date.ts`.
+
+He took it further the same night: a decision tree, the way high-speed
+comparison chips work. **The tree is decided (Patrick, #147-new,
+2026-12-05). Not built.** The words are under **The decision tree** in
+`docs/reminder-shape.md`, the live engine design.
+
+Still open for the tree to settle, none checked by running it:
+`shownOnDate` tests kinds by name; at the rollover
+`clearStartingOccurrenceTicks` looks unreachable after
+`clearOvernightRepeatingTicks`; and the weekly reset finds a Weekly's
+last time without its holiday move.
+
+It comes after the Expo steps. Talk the details through with him before
+building it.
 
 Noted, and not started. The name of the previous app in the upper
 left is drawn wrong and does not respond. Two alerts came, Done on one

@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -24,12 +24,12 @@ own.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. TRY THE NEW SNOOZE ON YOUR PHONE. It is built and is not in build
-   128. It needs your next build, 1.2.0, which stays on your phone. The App
-   Store stays at what it is now. No Snooze button until the reminder
-   comes up. One snooze for each alert. When it fires again, you can
-   snooze that one. Once it is done or skipped, Snooze does nothing
-   to it.
+1. SKIP AND VISITORS, decided and not built (#147-new). Built next,
+   on Expo 54, before the Expo steps. A reminder due today stays on
+   Daily all day and says Done, Skipped, or Snoozed to its new day.
+   A skipped one keeps its row with Skipped, Done still works after
+   a Skip, and a skip is not called missed. Today a skip is called
+   missed the next morning.
 2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -57,7 +57,14 @@ Things waiting on something — mostly on a build.
    the same way the kinds of reminder were done. When something out
    of the ordinary is going on, there is a list of solutions,
    hardwired in. Not a patch, and not a list of things to remember.
-   Not designed and not started.
+   You took it further: a decision tree that works the way fast
+   comparison chips do. The tree is decided (#147-new). First the
+   reminder's situation on one day is worked out once, as a word of
+   bits. Then one tree, the only one, says whether it shows on Daily,
+   fires, is called missed, and has Snooze. Everything asks that one
+   tree, so nothing can disagree, and a check runs every word through
+   it to prove none was left out. After the Expo steps. Not designed
+   and not started.
 3. Noted, and not started. The name of the previous app in
    the upper left is drawn wrong and does not respond. Two alerts
    came, and Done on one made a copy of the other appear. From the
@@ -75,10 +82,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+223. 2026-12-04 — Build 129, version 1.2.0, is on your phone. You tried
+    the new Snooze with a Daily reminder and it works. The App Store
+    stays at what it is.
+
 222. 2026-12-04 — Snooze waits for the alert, on every page that has
     Snooze. A weekly one marked done early stays off Daily and is not
-    called missed. 484 Mac checks. TypeScript clean. Not on your
-    phone.
+    called missed. 484 Mac checks. TypeScript clean. You committed
+    it.
 
 221. 2026-12-04 — You submitted 1.1, build 128, to the App Store. It
     is Waiting for Review. Release is manual.

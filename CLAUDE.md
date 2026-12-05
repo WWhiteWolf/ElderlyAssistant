@@ -30,6 +30,9 @@
    index is worse than none, so a file added, retired or renamed
    changes its line at the same refresh.
 
+   **Before anything is written into `docs`, read the index for
+   its home.**
+
    `docs/reminder-shape.md` is the live engine detail. The
    designed implementation is the vocabulary for the whole app.
 

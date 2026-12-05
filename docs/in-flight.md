@@ -10,16 +10,16 @@ Last written: 2026-12-04, after #144-new.
 
 - The Daily change is built and committed. Do not build it again.
 - The words are under Visitors in `docs/designed-implementation.md`.
-- Snooze waits for the alert. That is built, and it is not in build 128 or
-  on a phone yet. The words are in `docs/designed-implementation.md`.
-- The version is 1.1.0, build 128, and that load is on the iPhone. It is Waiting for Review. He makes the iPhone build.
+- Snooze waits for the alert. That is built, and it is in build 129. He
+  tried it on his phone with a Daily reminder and it works.
+- The version is 1.2.0, build 129, and that load is on the iPhone. It stays off the App Store. Build 128, 1.1.0, is Waiting for Review. He makes the iPhone build.
 - Starting April 2027, an upload has to be built with the iOS 27 tools. The move from Expo’s 54 set to the 58 set has to be done before the first upload from then on. Do not switch only the JSON. Do not replace build 128 for that.
 
 ## What is next
 
-The order is decided. It is in the handoff, under What is open. First is
-the snooze build, version 1.2.0, on Expo 54, for his phone only. `app.json`
-says 1.2.0. He makes the build. Then Expo 55, 56, 57, 58.
+The order is decided. It is in the handoff, under What is open. The snooze
+build is done. Next is Expo 55, then 56, 57 and 58, one at a time, each
+tried on his phone before the next.
 
 ## Do not reopen
 

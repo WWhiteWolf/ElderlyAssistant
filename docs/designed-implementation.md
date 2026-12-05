@@ -536,8 +536,15 @@ A banner already belongs to that reminder. A weekly banner is the
 weekly reminder's, and the same for every other page. Those banners
 stay as they are. Their buttons act on that reminder.
 
-A wait is done on its own page. The day it was showing on lets it go,
-and that day does not call it missed. The day it was moved to is only
+A visitor due today stays on Daily until the day ends, whatever is
+done with it (Patrick, #147-new). It still has no buttons there, and a
+tap still opens its own page. What was done shows as words on its row:
+Done, Skipped, or Snoozed to and the new day. Nothing vanishes from
+the day's list.
+
+A wait is done on its own page. The day it was showing on keeps it,
+with the words Snoozed to and the new day, and that day does not call
+it missed. The day it was moved to is only
 for this time. When that day comes, Daily shows it again, the same way
 it showed it the first time. Its usual day does not change. The next
 time around, it comes on that usual day. The old day does not also
@@ -547,9 +554,17 @@ A real miss still shows a notice the next time the app is opened, as
 it does now. That notice comes from the reminder's own page. Daily
 does not decide the miss.
 
-Once it is marked done, Daily no longer shows it. Its own page still
-has it, and it can show that this time is done. It comes again on its
-usual day.
+Once it is marked done, Daily keeps it until the day ends, with the
+word Done. Its own page still has it, and it can show that this time
+is done. It comes again on its usual day.
+
+**Skip finishes this time** (Patrick, #147-new). Skip comes from the
+alert. A skipped visitor stays on Daily until the day ends, with the
+word Skipped. On its own page, and on Daily for a Daily reminder, the
+skipped row stays and shows Skipped where a snoozed time shows. Done is
+still there after a Skip, and it takes the place of Skipped with the
+tick. A skipped reminder is not called missed, and the notice on
+opening says nothing about it. It was not missed. It was skipped.
 
 Which day it shows on follows the day its own schedule chose,
 including a holiday move and a day after the set day. The from-line
