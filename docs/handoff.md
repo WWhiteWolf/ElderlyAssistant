@@ -132,6 +132,8 @@ finished task.
   not yet hand that name to the phone. Do not poke the notification
   library to make it work early.
 - **Anything deleted for good asks first** (Patrick, #148-new).
+- **`pending.txt` is brought up to date at the end of a session, or when
+  Patrick asks** (Patrick, #149-new). Not after every change.
 - **There is no password to open the app.** The phone being open is
   enough. Do not add another.
 - **The Android name is `com.molliedog.ElderlyAssistant`.** It is the
@@ -181,8 +183,8 @@ finished task.
 (Patrick, #147-new, 2026-12-05).** The words are under **Visitors** in
 `docs/designed-implementation.md`. It is built in two pieces.
 
-Piece 1, Skip, is built (#148-new), not yet tried on the phone and not
-yet committed. A skip is not called missed, and the row says Skipped on
+Piece 1, Skip, is built (#148-new), not yet tried on the phone and
+committed. A skip is not called missed, and the row says Skipped on
 the skipped day only, every kind alike. `skippedOnDate` and
 `skippedThisTimeOf` in `scheduler/shown-on-date.ts` are the answers;
 the missed filter and `snoozeLineOf` use them. A Skip from the alert
@@ -192,7 +194,7 @@ handler in `app/_layout.tsx` and has no Mac check. TypeScript is clean and
 486 Mac checks pass.
 
 Piece 2, a visitor stays the day, is built (#148-new), not yet tried
-on the phone and not yet committed. `onDailyToday` in
+on the phone and committed. `onDailyToday` in
 `scheduler/shown-on-date.ts` is Daily's answer; the missed notice still
 asks `shownOnDate`. Done saves `doneOnDaily` through `withDoneOnDaily`,
 and now writes `doneAt` on Appointments and Bucket List too. A visitor
@@ -233,8 +235,8 @@ holidays are not designed and not started.
 
 1. Done. The finished snooze work is build 129, version 1.2.0, on Expo 54,
    and it is on his phone.
-2. The decision tree, below, built next session, before the Expo steps
-   (Patrick, #148-new). It takes over the Skip and visitor change without
+2. The decision tree, below, talked through at #149-new, built after
+   the open items are settled, before the Expo steps (Patrick, #148-new). It takes over the Skip and visitor change without
    undoing it.
 3. Expo goes up one version at a time, 55, 56, 57, 58. He tries each one
    on his phone before the next.
@@ -255,14 +257,31 @@ comparison chips work. **The tree is decided (Patrick, #147-new,
 2026-12-05). Not built.** The words are under **The decision tree** in
 `docs/reminder-shape.md`, the live engine design.
 
-Still open for the tree to settle, none checked by running it:
-`shownOnDate` tests kinds by name; at the rollover
-`clearStartingOccurrenceTicks` looks unreachable after
-`clearOvernightRepeatingTicks`; and the weekly reset finds a Weekly's
-last time without its holiday move.
+**The details were talked through at #149-new (2026-12-05). Not built.**
+Every decision is written, the moment it was made, under **The decision
+tree** and the kinds in `docs/reminder-shape.md`, and in
+`docs/designed-implementation.md`. In short: the tree is handed the kind
+as well as the facts, and a decision a fact answers uses the fact. A
+missed reminder shows a red warning on Daily, for a length set by kind,
+or until done or skipped when it still needs doing. The Done tick on a
+reminder's own page lasts as long as that warning. Weekly asks Fixed or
+flexible. Birthdays get a Snooze by minutes. A before-chip alert carries
+only OK. A Daily snooze still waiting at the morning roll stays.
 
-It is built next session, before the Expo steps (Patrick, #148-new).
-Talk the details through with him before building it.
+Settled by it: `shownOnDate` testing kinds by name, and the weekly
+reset's snooze clean-up, which now asks the tree for the next due day.
+
+Still open, for the start of the next session, before building:
+- The three items under **Still open** in `docs/reminder-shape.md`: a
+  still-needs-doing reminder hanging when its next one comes due; a
+  Monthly that passes, after its week; the tick's length on Yearly and
+  on a still-needs-doing reminder.
+- At the rollover `clearStartingOccurrenceTicks` cannot be reached after
+  `clearOvernightRepeatingTicks` (read, not run), so the Done time and
+  the prior date on the dated kinds are never cleared overnight.
+- The Monthly holiday note above.
+
+Then it is built, before the Expo steps (Patrick, #148-new).
 
 Noted, and not started. The name of the previous app in the upper
 left is drawn wrong and does not respond. Two alerts came, Done on one

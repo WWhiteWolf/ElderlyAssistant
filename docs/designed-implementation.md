@@ -360,12 +360,14 @@ Done is a code, `doneActionCode`. The three words are:
 - **thisCycle** — this occurrence is done. The item comes round again.
   A second tap the same day asks whether to mark it not done. Cancel
   leaves the tick. Mark not done takes the tick off. The tick lasts that
-  day only; the morning roll takes it off. Daily and Weekly. Weekly also
+  day on Daily and three days on Weekly (Patrick, #149-new; not built).
+  Daily and Weekly. Weekly also
   keeps a spent-cycle stamp until the next speaking time, so this week's
   reminder does not fire again after the check is gone.
 - **advanceDate** — this cycle is done, and the saved date moves to the
-  next occurrence. The tick lasts that day only; the morning roll takes
-  it off. It does not sit until the next due date. A second tap while
+  next occurrence. The tick lasts a week on Monthly,
+  Quarterly, and Birthdays, and three months on Yearly (Patrick,
+  #149-new; not built). A second tap while
   the tick is showing is un-check: this cycle was not done. The tick
   comes off, and the saved date is the cycle that had been due, not the
   next one. It is not Done for the newly armed cycle. Monthly,
@@ -452,7 +454,16 @@ It is not an Appointment. 30 min.,
 always written. Noon if missing. Done is thisCycle. The mark applies
 to the speaking time nearest the moment it is pressed. The next
 speaking time is put on the phone then, holiday move included, and
-stays while this week is spent. The visible check lasts that day only.
+stays while this week is spent. The visible check lasts three days (Patrick, #149-new; not built).
+Adding a Weekly asks Fixed or flexible, the way + Add on Daily asks
+every day or One Time. Fixed stays on its weekday, like trash day.
+Flexible sets the next one a week from when it is marked done, like
+laundry (Patrick, #149-new; not built). A Weekly saved before this starts
+as fixed, and Edit offers the same choice. A flexible Weekly does not
+move for a holiday. When a fixed Weekly's snooze runs into its next due
+day, the new one takes over and the snooze goes. The clean-up that drops
+an old snooze asks the tree when the next one is due, holiday move
+included, not the plain weekday (Patrick, #149-new; not built).
 This week stays spent until that next speaking time arrives. It can be
 pushed
 back. Banner set weeklyactions: Done, OK, Skip, Delay 15 / 30 / 60 min,
@@ -501,8 +512,13 @@ day-before chips stay.
 **birthdays** — page Birthdays. Own kind. A copy of Appointments on the
 screen, and a yearly reminder on the one list. Date required. The date
 line is Birthdate. Time is optional. After a time is set, there is a
-way back to none. If no time is entered, 12:00 pm is the default. Done is advanceDate. It cannot be pushed back. Banner
-set appointmentsok. Same Reminders before chips as Appointments. The
+way back to none. If no time is entered, 12:00 pm is the default. Done is advanceDate. It
+can be pushed back by minutes, to later that same day, never by days,
+so a busy moment does not lose it. The Snooze is on the alert at the
+moment itself; a before-chip alert carries only OK (Patrick, #149-new;
+not built). Banner set onetimeactions: Done, OK, Delay 15 / 30 / 60
+min. A before-chip alert uses appointmentsok (Patrick, #149-new; not
+built). Same Reminders before chips as Appointments. The
 form can have any and all on at once. The phone holds only the soonest
 still ahead. Save does not ask again when none of them is on. A missing
 day uses shifteddayactions: Then, Next Day. An item on Birthdays is not
@@ -557,6 +573,49 @@ remind.
 A real miss still shows a notice the next time the app is opened, as
 it does now. That notice comes from the reminder's own page. Daily
 does not decide the miss.
+
+**Not done, after its day** (Patrick, #149-new; not built). A reminder
+whose day has passed without Done stays on Daily with a warning that it
+was not done, bold and in red, easier to notice than the line under a
+row. A visitor carries the warning only, with no buttons, as every
+visitor does. Its own page keeps its buttons: Done, and Snooze or the
+day, week and month delays. Done marks the missed one, not the next.
+Once a button is tapped, its words take over, Done or the snoozed line,
+and the warning goes, on Daily as well. How long the warning stays:
+
+- Daily: no warning. It comes round again the next day. Its row says it
+  was missed yesterday, on the line where the snoozed time shows, and is
+  otherwise as usual. That line goes once Snooze or Done is tapped today.
+- One Time: until it is dealt with. It is Daily's own, not a visitor, so
+  its buttons stay on its row on Daily.
+- Appointments: until dealt with. They do not repeat; a yearly physical
+  goes on Yearly.
+- Weekly, Monthly, and Quarterly ask, when one is added: If missed, does
+  it still need doing? A yes keeps the warning on Daily until it is done
+  or skipped, like an unpaid bill. A no keeps it three days on Weekly and
+  a week on Monthly and Quarterly. Weekly also asks Fixed or flexible.
+- Yearly: until it is done or skipped. It does not ask.
+- Birthdays: a week. They always pass, so they do not ask.
+- Bucket List: never. It has no day.
+
+**Letting it go** (Patrick, #149-new; not built). A missed One Time or
+Appointment is let go by deleting it, which asks first. A repeating one
+gets a Skip button on its own page while the warning is up and it has
+not been snoozed. Skip finishes this time, the warning goes, and the
+next one stands. It is not called missed.
+
+**How long the Done tick stays** (Patrick, #149-new; not built). On its
+own page the tick stays as long as the warning would: Daily and One Time
+that day, Weekly three days, Monthly, Quarterly and Birthdays a week,
+Yearly three months. Appointments and Bucket List stay finished until
+deleted. A visitor marked done stays on Daily with the word Done until
+the end of that day only. This replaces the one-day tick of #127-new.
+
+**Still open.** A yes still hanging when its next one comes due, like
+an unpaid bill when next month's arrives. A no Monthly after its week:
+whether it moves on to next month as though skipped. How long the tick
+stays on Yearly and on a yes, since it was tied to the warning's length
+and that now has no end.
 
 Once it is marked done, Daily keeps it until the day ends, with the
 word Done. Its own page still has it, and it can show that this time
@@ -625,7 +684,9 @@ replaces the early Snooze kept after build 106, where both alerts fired.
   reminder comes up again.
 - An undone reminder keeps its button until the next one is nearer than
   the last, the same nearness a Weekly Done uses.
-- An early reminder on a One Time is an alert of its own.
+- An early reminder on a One Time is not the alert. It carries only OK,
+  from the appointmentsok set, and the row's Snooze waits for the alert
+  at the moment itself (Patrick, #149-new; not built).
 
 Save writes `timeSetAt` when the day or time is new or changed. A moment
 before it never spoke, so a reminder added after its time has no Snooze
@@ -695,6 +756,7 @@ The six registered sets, and no others, are:
 
 - **routineactions** — Done, OK, Skip, Delay 15 / 30 / 60 min.
 - **onetimeactions** — Done, OK, Delay 15 / 30 / 60 min. No Skip.
+  Used by One Time and Birthdays.
 - **weeklyactions** — Done, OK, Skip, Delay 15 / 30 / 60 min, and
   Delay 1 Day.
 - **cadenceactions** — Done, Delay 1 Day / 1 Week / 1 Month.

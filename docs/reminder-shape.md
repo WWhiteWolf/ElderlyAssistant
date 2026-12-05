@@ -45,12 +45,22 @@ not armed.
 **oneTime** — does not repeat. Done is this occurrence. It can be
 pushed back, from oneTimesnooze. It does not wait. The lead list is
 the moment itself, then any before-chips the person set. The banner
-set is onetimeactions. With no time, it is not armed.
+set is onetimeactions. A before-chip alert carries only OK, with no
+Done and no Snooze. The row's Snooze waits for the alert at the moment
+itself (Patrick, #149-new; not built). With no time, it is not armed.
 
 **weekly** — repeats every week on its weekday. Done is this
 occurrence. It can be pushed back, from weeklysnooze. It does not
 wait. The lead list is the moment itself. The banner set is
-weeklyactions.
+weeklyactions. Adding a Weekly asks Fixed or flexible, the way + Add on Daily asks
+every day or One Time. Fixed stays on its weekday, like trash day.
+Flexible sets the next one a week from when it is marked done, like
+laundry (Patrick, #149-new; not built). A Weekly saved before this starts
+as fixed, and Edit offers the same choice. A flexible Weekly does not
+move for a holiday. When a fixed Weekly's snooze runs into its next due
+day, the new one takes over and the snooze goes. The clean-up that drops
+an old snooze asks the tree when the next one is due, holiday move
+included, not the plain weekday (Patrick, #149-new; not built).
 
 **monthly** — repeats every month. Done moves the date. It can be
 pushed back, from monthlydelay. It waits thirty days. The lead list
@@ -74,10 +84,12 @@ then any before-chips the person set. The banner set is
 appointmentsok. If no time is entered, 12:00 pm is the default.
 
 **birthdays** — repeats every year. The birthdate stays with the name.
-Done moves the derived next fire, not the birthdate. It cannot be
-pushed back. It waits sixty days. The lead list is the moment itself,
+Done moves the derived next fire, not the birthdate. It can be pushed
+back by minutes, to later that same day only (Patrick, #149-new; not
+built). It waits sixty days. The lead list is the moment itself,
 then any before-chips the person set. The banner set is
-appointmentsok. A missing day uses shifteddayactions. If no time is
+onetimeactions; a before-chip alert uses appointmentsok (Patrick,
+#149-new; not built). A missing day uses shifteddayactions. If no time is
 entered, 12:00 pm is the default.
 
 **bucketlist** — does not repeat. Done finishes the item. It cannot
@@ -176,7 +188,7 @@ asked last so a promised snooze is not thrown away.
 
 ## The decision tree
 
-Decided, not built (Patrick, #147-new). It comes after the Expo steps.
+Decided, not built (Patrick, #147-new). It is built before the Expo steps (Patrick, #148-new).
 Until it is built, the block above stands as written.
 
 **Why a tree.** The bits depend on each other. The kind's abilities
@@ -190,9 +202,12 @@ What decides it is that there is one place, read top to bottom.
 reminder on one due day, at one moment, once. Nothing else works these
 out.
 
-- What the reminder is, already on the translator's table: can be done,
-  can be snoozed, repeats, what Done does (ends it, moves the date, or
-  this time only), has a time, waits until near.
+- What the reminder is, already on the translator's table: the kind
+  itself, can be done, can be snoozed, repeats, what Done does (ends it,
+  moves the date, or this time only), has a time, waits until near. The
+  kind is there so the check's table can name each row, and for a
+  decision no fact answers. A decision a fact answers uses the fact
+  (Patrick, #149-new).
 - What is true of this due day: a day it normally falls on, holiday
   moves included; the day a snooze moved it to; the day a snooze moved
   it away from; Done covers this day; Skip covers this day; past, today,
@@ -230,6 +245,55 @@ overnight clearing; the tree only reads what they store. Which
 holidays count only changes which days are due days, so the holidays
 can come after the tree without undoing it.
 
+**Not done, after its day** (Patrick, #149-new; not built). A reminder
+whose day has passed without Done stays on Daily with a warning that it
+was not done. The warning is bold and red, easier to notice than the
+line under a row today. On Daily a visitor carries the warning only,
+with no buttons. Its buttons stay on its own page: Done, and Snooze or
+the day, week and month delays. Once one is tapped, its message takes
+over, Done or Snoozed to, and the warning goes, on Daily as well. Done
+marks the missed one, not the next.
+
+How long the warning stays:
+
+- Daily: no warning. It comes round again the next day. Its row says it
+  was missed yesterday, on the line where Snoozed shows, and is
+  otherwise as usual. The line goes once Snooze or Done is tapped today.
+- One Time: until it is dealt with. It belongs to the Daily page, so its
+  buttons stay on its row there.
+- Appointments: until dealt with. They do not repeat; a yearly physical
+  goes on Yearly.
+- Weekly, Monthly, and Quarterly ask, when one is added: If missed, does
+  it still need doing? A yes keeps the warning on Daily until it is done
+  or skipped, like an unpaid bill. A no keeps it three days on Weekly and
+  a week on Monthly and Quarterly. Weekly also asks Fixed or flexible.
+- Yearly: until it is done or skipped. It does not ask.
+- Birthdays: a week. They always pass, so they do not ask.
+- Bucket List: never. It has no day.
+
+**Birthday Snooze** (Patrick, #149-new; not built). A Birthday alert at
+the moment itself gets a Snooze by minutes, to later that same day,
+never by days. A before-chip alert still carries only OK.
+
+**Letting it go** (Patrick, #149-new; not built). A missed One Time or
+Appointment is let go by deleting it, which asks first. A repeating one
+gets a Skip button on its own page while the warning is up and it has
+not been snoozed. Skip finishes this time, the warning goes, and the
+next one stands. It is not called missed.
+
+**How long the Done tick stays** (Patrick, #149-new; not built). On its
+own page the tick stays as long as the warning would: Daily and One Time
+that day, Weekly three days, Monthly, Quarterly and Birthdays a week,
+Yearly three months. Appointments and Bucket List stay finished until
+deleted. A visitor marked done stays on Daily with the word Done until
+the end of that day only. This replaces the one-day tick of #127-new.
+
+**Still open.** A yes still hanging when its next one comes due, like
+an unpaid bill when next month's arrives. A no Monthly after its week:
+whether it moves on to next month as though skipped. How long the tick
+stays on Yearly and on a yes, since it was tied to the warning's length
+and that now has no end.
+
 ## How far ahead
 
 Depth is one, for every item. Opening the app rebuilds the whole set
@@ -256,7 +320,7 @@ Time do not wait. The wait is measured from the due date, so a
 before-chip can be armed while the due date is inside the window.
 
 While a Weekly week is spent, the next speaking time stays on the
-phone. The visible check comes off in the morning. The spent week
+phone. The visible check comes off after three days. The spent week
 ends when that next speaking time arrives.
 
 Every reminder this engine arms is one moment on a date. The phone's
@@ -281,10 +345,16 @@ minute. One miss per item, the most recent. If the app was closed
 for a whole day or more, the old checkmarks are ignored and every
 such item counts. The sentence is "<name> from yesterday is hanging!"
 A skipped reminder is not called missed, and the notice says nothing
-about it (Patrick, #147-new; not built).
+about it (Patrick, #147-new; not built). A reminder snoozed to a later
+time the same day, and not done, is still called missed. One snoozed to
+another day is not called missed on the day it left (Patrick, #149-new).
 
-Daily's tick comes off, and Daily's snooze comes off. The visible
-check also comes off Weekly, the dated kinds, and One Time.
+Daily's tick comes off, and a Daily snooze that has already fired
+comes off. One still waiting stays, so a snooze past midnight is not
+lost (Patrick, #149-new; not built). The visible
+check also comes off One Time. On Weekly and the dated kinds it comes
+off when its time is up: three days, a week, or three months (Patrick,
+#149-new; not built).
 Appointments and Bucket List stay finished. A Weekly snooze stays.
 The Weekly spent-week stamp stays until the next speaking time.
 

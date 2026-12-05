@@ -25,8 +25,8 @@ own.
 WHAT'S NEXT
 ------------------------------------------------------------------
 1. SKIP AND VISITORS (#147-new), on Expo 54, before the Expo steps.
-   Both halves are built (#148-new) and wait for your phone and your
-   commit.
+   Both halves are built (#148-new) and committed. They wait for your
+   phone.
 2. THE DECISION TREE, built next session, before the Expo steps
    (#148-new). Your idea for out of the ordinary things: use code
    words and bits, the same way the kinds of reminder were done.
@@ -38,8 +38,13 @@ WHAT'S NEXT
    a word of bits. Then one tree, the only one, says whether it
    shows on Daily, fires, is called missed, and has Snooze.
    Everything asks that one tree, so nothing can disagree, and a
-   check runs every word through it to prove none was left out. Not
-   started. The details are talked through with you before building.
+   check runs every word through it to prove none was left out. Talked
+   through with you, kind by kind (#149-new). Not built. Next session
+   starts with what is still open: an unpaid bill still hanging when
+   next month's comes due, a Monthly that simply passes after its
+   week, how long the tick stays on Yearly and on a bill, the
+   overnight clean-up that can never run, and the Monthly holiday
+   note. Then it is built.
 3. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -79,6 +84,12 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+225. #149-new — The decision tree talked through, kind by kind. A
+    missed reminder now gets a red warning on Daily, and a bill can
+    stay there until it is paid. Weekly asks fixed or flexible.
+    Birthdays get a Snooze by minutes. Before alerts say OK only.
+    The tick lasts as long as the warning. Written down, not built.
 
 224. #148-new — Skip is built. A skipped reminder is not called
     missed, and its row says Skipped on that day only, every kind

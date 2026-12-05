@@ -17,6 +17,65 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #149-new (2026-12-05): the decision tree talked through, kind by kind
+
+**Commit.** #148-new, Skip and visitors, is committed. Not yet tried on
+the phone.
+
+**How the edits are shown.** Patrick asked that documents be edited
+without showing the changes or asking whether he is done, except
+`pending.txt`. The marks had been needed because work reported done was
+not always done; he reads what is said on screen thoroughly, and checks
+the files now and then for bloat. Rule 28 in `Projects/CLAUDE.md` says
+so. `pending.txt` waits for the end of a session or his asking.
+
+**The read.** The tree's design and the scheduler files it takes over.
+`shownOnDate` tests kinds by name: confirmed. `clearStartingOccurrenceTicks`
+cannot be reached after `clearOvernightRepeatingTicks`: confirmed by
+reading. The weekly reset's holiday gap was smaller than written; only
+the old-snooze clean-up used the plain weekday.
+
+**The kind.** Patrick asked why the tree should not have everything,
+the kind included. Nothing argues against it. The kind is handed in;
+a decision a fact answers uses the fact, so each rule lives in one
+place.
+
+**Daily.** A snooze past midnight: rather than counting it as moved to
+the next day, the morning roll takes off only a snooze that has fired.
+Claude recommended it because the other way needed the same change and
+a Daily special case. A same-day snooze not done is still missed; one
+to another day is not missed on the day it left. A Daily missed
+yesterday gets a line on today's row, gone once Snooze or Done is
+tapped.
+
+**One Time.** A before-chip alert carries only OK. Patrick: there is no
+reason to snooze a before alert. One Time belongs to the Daily page, so
+it is not a visitor there and keeps its buttons.
+
+**The warning.** It began with how long Done should show. Patrick moved
+it to what matters more: a warning when something was not done. A
+missed reminder stays on Daily in bold red; a visitor carries the
+warning only, its own page keeps Done, Snooze and Skip, and a tap
+replaces the warning with its own words. How long, by kind, and a
+question for Weekly, Monthly and Quarterly, "If missed, does it still
+need doing?", so an unpaid bill haunts you until paid. Yearly keeps it
+until dealt with. One Time and Appointments are let go by deleting,
+the repeating kinds by Skip. The tick on its own page lasts as long as
+the warning, replacing the one-day tick of #127-new; a visitor's Done
+on Daily stays that day only. The halfway rule was chosen first, then
+replaced by this.
+
+**Birthdays.** A Snooze by minutes, same day only, on the
+onetimeactions set; before-chips keep OK.
+
+**Weekly.** Fixed or flexible, asked on add, existing ones fixed. The
+laundry counts a week from Done; trash day stays on its day. Flexible
+does not move for holidays. A fixed Weekly snoozed into its next due
+day: the new one takes over.
+
+**Left open.** Three items under Still open in `reminder-shape.md`; the
+unreachable clean-up; the Monthly holiday note. Nothing was built.
+
 ## #148-new (2026-12-05): Skip and visitors built; the tree is next
 
 **Commit.** #147-new is committed.
