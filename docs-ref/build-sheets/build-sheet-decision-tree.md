@@ -4,9 +4,12 @@ Written 2026-12-05, the sitting after #150-new, from a full read of
 `docs/reminder-shape.md`, `docs/designed-implementation.md`, and every
 file in `scheduler` and `scheduler/tests`.
 
-**Where it stands (#156-new, 2026-12-06).** Pieces 1, 2 and 3 are
-built. Pieces 1 and 2 are on Patrick's phone; piece 3 is not. Piece 4 is
-next. TypeScript is clean and 498 Mac checks pass.
+**Where it stands (#157-new, 2026-12-06).** Pieces 1 to 4 are built.
+Pieces 1, 2 and 3 are committed; piece 4 is not yet. Pieces 1 and 2 are
+on Patrick's phone; 3 and 4 are not. Piece 5 is next. TypeScript is
+clean and 514 Mac checks pass. Piece 5 is in three parts, 5a, 5b and
+5c (#157-new); 5a is next. File and line numbers under Part 2 are
+as of 2026-12-05; the code has moved since, so search by name.
 
 ## How to use this sheet
 
@@ -137,6 +140,11 @@ How long the warning stays:
   *If missed, does it still need doing?* A yes keeps the warning on
   Daily until it is done or skipped, like an unpaid bill. A no keeps it
   three days on Weekly and a week on Monthly, Quarterly, and Yearly.
+  - **How the questions are asked** (Patrick, #157-new): on New, neither
+    question has an answer picked, and each must be answered. Save asks
+    whatever is still unanswered, in the one pop-up that already asks to
+    check AM or PM. Edit of a reminder saved before the questions asks
+    them the same way at Save.
   - **Yearly** (Patrick, 2026-12-05): a yes keeps the warning on Daily
     and on its own page, up to its next year. On its own page Snooze
     and Done sit with the warning; on Daily it has no buttons.
@@ -222,16 +230,21 @@ This replaces the one-day tick of #127-new.
 
 ### Weekly: Fixed or flexible (#149-new)
 
-Adding a Weekly asks Fixed or flexible, the way + Add on Daily asks
-every day or One Time. Fixed stays on its weekday, like trash day.
+Adding a Weekly asks Fixed or flexible, at Save, with the
+still-needs-doing question; Weekly's + Add has no pop-up of its own
+(Patrick, #157-new). Fixed stays on its weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
 laundry. Not marked done, the next one comes a week after the one it
 missed (Patrick, #156-new). A Weekly saved before this starts as fixed,
-and Edit offers the same choice. A flexible Weekly does not move for a holiday. When a
+and Edit offers the same choice. A new flexible Weekly starts on the
+weekday picked, the same as a fixed one, and acts differently only after
+that first time (Patrick, #157-new). Weekly has no Holidays, fixed or
+flexible: it never moves for a holiday, and a holiday move saved on an
+older Weekly is dropped at its next Save or Restore. This replaces the
+Thanksgiving move of #119-new (Patrick, #157-new). When a
 fixed Weekly's snooze runs into its next due day, the new one takes
 over and the snooze goes. The clean-up that drops an old snooze asks
-the tree when the next one is due, holiday move included, not the
-plain weekday.
+the tree when the next one is due, not the plain weekday.
 
 ### Birthdays and early reminders (#149-new)
 
@@ -633,17 +646,53 @@ the lengths in Part 1), and every kind saves what it needs to answer it.
   and Yearly. Saved on the item. Proposal: one named field.
 - *Fixed or flexible* on Weekly. Saved on the item; a Weekly saved
   before this reads as fixed. Flexible: the next one is a week from
-  Done, and it does not move for a holiday. Proposal: a code word,
-  fixed or flexible, on the saved item and on the shaped item.
+  Done. Proposal: a code word, fixed or flexible, on the saved item and
+  on the shaped item.
+- **Decided (Patrick, #157-new): how they are asked.** Neither starts
+  with an answer picked, and each must be answered. Save asks whatever
+  is still unanswered, in the one pop-up that already asks to check AM
+  or PM (`finishSave` in `app/item-edit.tsx`). Edit of an older
+  reminder asks them the same way. No + Add pop-up on Weekly.
+- **Decided (Patrick, #157-new): Holidays comes off Weekly**, fixed and
+  flexible. The Weekly row's allowed Options become Time zone only, so
+  Save and Restore drop an older Weekly's holiday move, and the
+  translator no longer carries one. Replaces the #119-new Thanksgiving
+  move on Weekly; Monthly, Quarterly and Yearly keep Holidays.
 - The translator carries both to the shaped item; the tree reads them.
+  **Found (#157-new)**: `reminderFactsOf` in `scheduler/tree.ts` already
+  has `stillNeedsDoing`, written false for every item; piece 4 fills it.
+  The tick lengths (`warningLasts`, `tickLasts`) already read it.
 - A flexible Weekly's timing is built here, in the calendar code
   (`occursOn`, `fireAfter` and their helpers in
-  `scheduler/leadmoments.ts`): the next one a week from its Done time,
-  not moved for a holiday; not marked done, a week after the one it
-  missed (Patrick, #156-new). Before any Done, it falls on its saved
-  weekday as a fixed one does — Proposal; the building session says so
-  in its report. `weeklyDoneCovers` and `tickShowsAt` read the same
-  calendar.
+  `scheduler/leadmoments.ts`): the next one a week from its Done time;
+  not marked done, a week after the one it missed (Patrick, #156-new).
+  **Decided (Patrick, #157-new)**: before any Done, it falls on its
+  picked weekday, as a fixed one does. `weeklyDoneCovers` and
+  `tickShowsAt` read the same calendar.
+- **Found (#157-new)**: since piece 3, `clearSpentTicks` in
+  `scheduler/dailyreset.ts` clears `doneAt` once the tick no longer
+  shows, so a flexible Weekly needs a lasting date to count from that
+  the clean-up keeps. Done is saved in two places: `markReminderDone`
+  (through `markedDone`) in `modules/reminder-items.ts`, which the row
+  and the alert's Done both use, and Siri's "mark done" path in
+  `app/_layout.tsx`, which Siri cannot reach today.
+- **Built (#157-new).** Saved fields `stillNeedsDoing`, `weeklyTiming`
+  (fixed or flexible) and `flexibleFrom`; on the shaped item
+  `stillNeedsDoingBit` and `weeklyTimingCode`. `reminderFactsOf` reads
+  the answer. A flexible Weekly is built in the translator, not the
+  calendar code: `flexibleCountsFrom` gives its latest Done (`doneAt`,
+  else `flexibleFrom`), and Weekly's weekday becomes that Done's weekday,
+  so the calendar steps a week at a time from it. `clearSpentTicks`
+  keeps that Done as `flexibleFrom`, so nothing at Done writes it and
+  Undo needs nothing extra. A Done older than `timeSetAt` is not counted;
+  Save sets `timeSetAt` when the day, time, or fixed or flexible changes,
+  and drops `flexibleFrom`. `keepAnswersForKind` strips answers a kind
+  does not ask, on Save and Restore. The form shows both questions with
+  nothing picked; Save opens one "Before Saving" pop-up with the AM or
+  PM check and whatever is unanswered, and will not save until it is
+  answered. Weekly's Options are Time zone only. Edit still shows the
+  weekday picked, not a flexible one's current weekday. Checks in
+  `scheduler/tests/questions.test.ts`.
 - Backup carries the item as it is, so both travel with it; Restore
   validates them like the other fields.
 - **Read first**: `modules/reminder-types.ts`, `app/item-edit.tsx`,
@@ -651,6 +700,12 @@ the lengths in Part 1), and every kind saves what it needs to answer it.
   `scheduler/leadmoments.ts`.
 
 ### Piece 5 — Not done, after its day
+
+Split into three parts at #157-new (Patrick), each one go, each small
+enough to be done right with room left for the paperwork. Build 5a, then
+5b, then 5c.
+
+#### Piece 5a — Missed lines on Daily
 
 - The bold red warning on Daily, for the lengths in Part 1. A visitor
   carries the warning only. One Time keeps its buttons on Daily.
@@ -661,44 +716,78 @@ the lengths in Part 1), and every kind saves what it needs to answer it.
   #151-new). **Found**: the roll takes the Daily tick off, and the
   misses list is cleared when the notice's OK is tapped, so nothing
   saved today says a Daily was missed. Proposal: the roll writes the
-  missed day on the item, and a delete of the line takes it off.
+  missed day on the item, and a delete of the line takes it off. A
+  delete asks first (standing ruling, #148-new).
 - One Time and Appointments stay on Daily after their day until dealt
   with (`shownOnDate` keeps them on their date only today).
+- **Missed at the morning roll (Patrick, #155-new).**
+  `missesForRollover` in `scheduler/health.ts` decides again after the
+  tree's `calledMissed`: no time is not missed, Done is not missed, and
+  after a gap of more than a day every item is missed whatever its Done.
+  The gap rule may call a done reminder missed (read, not run). The
+  morning roll's misses ask the tree only.
+- Proposal: until 5c adds the Settings choice, missed lines behave as
+  its starting setting does, Clear when the next one comes (#157-new).
+- Open check, not a design question: at what hour a visitor comes onto
+  Daily on its day (seen at noon only).
+- **Read first**: `components/CadenceListPage.tsx`,
+  `components/ReminderItemRow.tsx`, `modules/daily-row.ts`,
+  `scheduler/shown-on-date.ts`, `scheduler/tree.ts`,
+  `scheduler/health.ts`, and Part 1's "Not done, after its day".
+
+#### Piece 5b — Done, Skip and the alert under the tree
+
 - **Done marks the missed one, not the next.** A fixed Weekly's warning
   lasts three days, so the missed fire is still the nearest, and
   `weeklyDoneCovers` already marks it. A flexible Weekly's Done goes
   with the one that was active, and the next is set from Done (Patrick,
-  2026-12-05).
+  2026-12-05). **Found (#157-new)**: piece 4 sets a flexible Weekly's
+  weekday from its last Done, so once Done is tapped, the day it missed
+  is no longer on its calendar. Taking back that day's missed mark has
+  to find the day another way, such as from the log or the saved miss.
+- Done marks the one you tapped it on: a banner its own day, at any
+  time; a row the firing it shows; the log shows that one with the tap
+  time (Patrick, #151-new). A late Done is taken, not missed, and takes
+  back a missed mark the roll already wrote. The banner's Done reaches
+  `markReminderDone` through the alert handler in `app/_layout.tsx`; the
+  row's goes there too.
+- Siri's "mark done" path in `app/_layout.tsx` writes its own Done.
+  Bring it onto `markReminderDone` (Patrick, #157-new: "we will take
+  care of it there").
 - Skip on the item's own page while the warning is up and it has not
   been snoozed. Skip from the page saves the same stamp the alert's
   Skip saves.
-- Done marks the one you tapped it on: a banner its own day, at any
-  time; a row the firing it shows; the log shows that one with the tap
-  time (Patrick, #151-new). The banner's Done lands in the alert handler in
-  `app/_layout.tsx`; the row's in the Done save.
 - **Added (Patrick, #155-new).** Two places still decide outside the tree
   and come under it here: the alert handler's check before it takes Done,
   Skip or Snooze (`itemCarriesBannerCategory` in `app/_layout.tsx`, which
   reads the button set), and which time an alert's Skip marks
   (`thisCycleDueStamp` in `modules/reminder-items.ts`, which works out the
   Daily and Weekly due time itself, not through the calendar code).
-- **Added (Patrick, #155-new): the new one wins.** At the start of the
+- **Read first**: `app/_layout.tsx` (the alert handler and Siri's path),
+  `modules/reminder-items.ts`, `scheduler/shown-on-date.ts`,
+  `scheduler/tree.ts`, `scheduler/leadmoments.ts` (`weeklyDoneCovers`),
+  and the Done and Skip saves wherever a search for `withDoneOnDaily` and
+  `skippedCycleStamp` finds them.
+
+#### Piece 5c — The new one wins, and the Settings choice
+
+- **The new one wins (Patrick, #155-new).** At the start of the
   next due day, a snooze still waiting from the time before never goes
   off; the old one becomes a missed line with no buttons, logged as
-  missed. A Settings choice keeps these lines and the missed Daily lines
-  until deleted, or clears them when a new one comes in. The words are
-  under **The new one wins** in `docs/reminder-shape.md`. It rides on
-  this piece's missed lines.
-- **Added (Patrick, #155-new): missed at the morning roll.**
-  `missesForRollover` in `scheduler/health.ts` decides again after the
-  tree's `calledMissed`: no time is not missed, Done is not missed, and
-  after a gap of more than a day every item is missed whatever its Done.
-  The gap rule may call a done reminder missed (read, not run). The
-  morning roll's misses ask the tree only.
-- **Read first**: `components/CadenceListPage.tsx`,
-  `components/ReminderItemRow.tsx`, `modules/daily-row.ts`, and the
-  Done and Skip saves wherever a search for `withDoneOnDaily` and
-  `skippedCycleStamp` finds them.
+  missed. The words are under **The new one wins** in
+  `docs/reminder-shape.md`. It rides on 5a's missed lines.
+- **The Settings choice (Decided, Patrick, #157-new).** Heading
+  **Missed reminders on Daily**; settings **Keep until I delete them**
+  and **Clear when the next one comes**. It covers the old snooze lines
+  and the missed Daily lines alike. It starts on Clear, the nearer to
+  the app before it, which kept no missed lines. It is one of the
+  Settings a backup saves: Export saves it, Replace writes it back, Merge
+  leaves the phone's own (the standing ruling of #116-new).
+- **Read first**: `app/settings.tsx`, the Settings store it reads and
+  writes, the backup export and restore of Settings (search for where
+  the morning, midday and evening times are saved and restored),
+  `scheduler/tree.ts`, the alert loop in `scheduler/scheduler.ts`, and
+  **The new one wins** in `docs/reminder-shape.md`.
 
 ### Piece 6 — Birthday Snooze and the OK-only early alert
 

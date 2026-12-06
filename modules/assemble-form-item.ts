@@ -5,15 +5,19 @@
 
 import {
     allowedOptionCaseCodesOf,
+    asksStillNeedsDoingOf,
+    asksWeeklyTimingOf,
     dateWriteCodeOf,
     exclusiveGroupBitsOf,
     hasQuarterlyStepOf,
     keepsLeadChipsOf,
     keepsBirthYearOf,
+    keepAnswersForKind,
     timeWriteCodeOf,
+    weeklyTimingOf,
 } from '../scheduler/translators/translate.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
-import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
+import type { QuarterlyStepCode, WeeklyTimingCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
 import {
     applyConnectedOptions,
@@ -55,9 +59,15 @@ const SCHEDULE_FIELDS = [
     'weekdayOrdinal', 'ordinalWeekday', 'afterWeekday', 'afterDayCount',
 ] as const;
 
-/** True when a Save left the day and time as they were. */
+/**
+ * True when a Save left the day and time as they were. Fixed or flexible is
+ * part of the schedule; an older Weekly answered fixed is no change, because
+ * it already read as fixed (#157-new).
+ */
 function sameSchedule(before: ReminderItem | null, after: ReminderItem): boolean {
-    return before !== null && SCHEDULE_FIELDS.every((field) => before[field] === after[field]);
+    return before !== null
+        && SCHEDULE_FIELDS.every((field) => before[field] === after[field])
+        && weeklyTimingOf(before) === weeklyTimingOf(after);
 }
 
 export type AssembleFormParts = {
@@ -74,6 +84,10 @@ export type AssembleFormParts = {
     quarterlyStep: QuarterlyStepCode;
     optionSettings: OptionSettings;
     note: string;
+    // The two questions (#157-new). Left off while unanswered; Save asks them
+    // before it gets here.
+    stillNeedsDoing?: boolean;
+    weeklyTiming?: WeeklyTimingCode;
     nowMs?: number;
 };
 
@@ -191,7 +205,24 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
         next = applyExclusiveGroupToItem(next, parts.optionSettings);
     }
 
-    if (!sameSchedule(parts.existing, next)) next.timeSetAt = parts.nowMs ?? Date.now();
+    if (asksStillNeedsDoingOf(kind) && typeof parts.stillNeedsDoing === 'boolean') {
+        next.stillNeedsDoing = parts.stillNeedsDoing;
+    } else {
+        delete next.stillNeedsDoing;
+    }
+    if (asksWeeklyTimingOf(kind) && parts.weeklyTiming !== undefined) {
+        next.weeklyTiming = parts.weeklyTiming;
+    } else {
+        delete next.weeklyTiming;
+    }
+    next = keepAnswersForKind(next);
+
+    // A new day, time, or timing starts the schedule again, so a flexible
+    // Weekly counts from the day picked, not from an older Done.
+    if (!sameSchedule(parts.existing, next)) {
+        next.timeSetAt = parts.nowMs ?? Date.now();
+        delete next.flexibleFrom;
+    }
 
     const trimmedNote = parts.note.trim();
     if (trimmedNote) next.notes = trimmedNote;

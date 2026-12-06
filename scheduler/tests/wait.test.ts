@@ -354,13 +354,12 @@ export function runWaitTests(): void {
         assert(canSnooze(early, at(16, 7, 30)), 'once it comes');
     });
 
-    test('A Weekly moved by a holiday is let go on the day it was moved to', () => {
-        // Labor Day is Monday 7 September 2026, so this one falls on the 8th.
-        // Saved on the 1st, after the last Monday's alert.
+    test('A Weekly does not move for a holiday, even with an old holiday move saved', () => {
+        // Labor Day is Monday 7 September 2026. Weekly has no Holidays
+        // (Patrick, #157-new), so the Monday alert comes on the holiday itself.
         const monday = weekly({ day: 1, holidayMove: 'after', timeSetAt: at(1) });
-        assert(!canSnooze(monday, at(7, 23)), 'the holiday itself has no alert');
-        const moved = snooze(monday, at(9, 9), DAY);
-        assertSame(moved.snoozedUntil, at(10, 9), 'a day late, so the next day');
-        assertSame(moved.leftCycleStamp, at(8), 'the moved Tuesday is the one it left');
+        assert(canSnooze(monday, at(7, 23)), 'the holiday itself alerts');
+        const moved = snooze(monday, at(8, 9), DAY);
+        assertSame(moved.leftCycleStamp, at(7), 'the Monday is the one it left');
     });
 }

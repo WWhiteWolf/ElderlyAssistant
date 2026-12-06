@@ -17,6 +17,61 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #157-new (2026-12-06): piece 4 built, the two new questions; Holidays off Weekly; rule 28 retired
+
+**Commit.** Patrick confirmed #156-new was committed. The chat was named
+154-new by mistake; the session is #157-new (Patrick).
+
+**Decided (Patrick).** The two new questions start with nothing picked
+and must be answered. Save asks whatever is unanswered in one pop-up,
+the one that already asks to check AM or PM, on New and on Edit of an
+older reminder; Weekly's + Add has no pop-up of its own. A new flexible
+Weekly starts on the weekday picked, like a fixed one, and acts
+differently only after that first time. Holidays came off Weekly, fixed
+and flexible: "that's more for Monthly, Yearly and Quarterly". It undoes
+the #119-new Thanksgiving move on Weekly; an older Weekly's holiday move
+is dropped at its next Save or Restore. Written into reminder-shape, the
+designed implementation and the build sheet.
+
+**Built: piece 4.** Saved fields `stillNeedsDoing`, `weeklyTiming` and
+`flexibleFrom`; the tree's `reminderFactsOf` reads the answer, so a yes
+keeps the tick until the next one comes due. A flexible Weekly is built
+in the translator (`flexibleCountsFrom`): its weekday becomes that of its
+latest Done, so the calendar steps a week from it; the tick clean-up keeps
+that Done as `flexibleFrom`. A Done older than `timeSetAt` does not count,
+and a change of day, time, or fixed or flexible starts it fresh. The form
+shows both questions; Save's "Before Saving" pop-up asks what is
+unanswered. Four Weekly holiday checks were rewritten; new checks in
+`scheduler/tests/questions.test.ts`. TypeScript clean, 514 Mac checks
+(498 before). Not committed, not on the phone.
+
+**Found.** The second place Done is saved is Siri's path in
+`app/_layout.tsx`, not the alert; the alert's Done uses
+`markReminderDone`. Claude said otherwise first and corrected it. Patrick
+left uniting them to piece 5.
+
+**Left open.** The User's Guide may still give Weekly Holidays. Edit shows
+a flexible Weekly's picked weekday, not the one it now comes on.
+
+**Piece 5 split, and 5c's questions settled.** Piece 5 was too large to
+do right with room left for the paperwork, so Patrick split it: 5a,
+missed lines on Daily; 5b, Done, Skip and the alert under the tree; 5c,
+the new one wins and the Settings choice. Each has its own Read first
+list. Patrick settled 5c's questions ahead, so that session is freed up:
+the choice reads **Missed reminders on Daily**, with **Keep until I
+delete them** and **Clear when the next one comes**; it starts on Clear,
+the nearer to the app before it, so an update shows no difference unless
+asked for; and it goes in the backup with the other Settings (Replace
+writes it, Merge leaves the phone's own). Claude's questions here drifted
+from one wording to another, which made them hard to answer; ask the
+same question the same way.
+
+**Rules.** Patrick retired rule 28 of `Projects/CLAUDE.md`, holding the
+change marks on `pending.txt` until he was done watching them (#76-new,
+#149-new). Nothing is held for the marks; he opens a file in Finder when
+he wants it. A rule that only says what not to do does not belong in
+CLAUDE.md. The chat-name rule, 29, became 28.
+
 ## #156-new (2026-12-06): piece 3 built, nothing wipes the ticks; three nice-to-haves scrapped; pending made current
 
 **Commit.** Patrick confirmed #155-new was committed.

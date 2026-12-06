@@ -38,6 +38,7 @@ import { runPresentedTests } from './presented.test.ts';
 import { runPurchaseStandingTests } from './purchasestanding.test.ts';
 import { runWaitTests } from './wait.test.ts';
 import { runTreeTests } from './tree.test.ts';
+import { runQuestionTests } from './questions.test.ts';
 
 async function runAll(): Promise<void> {
     console.log('\nReconcile');
@@ -76,6 +77,9 @@ runWaitTests();
 
     console.log('\nSave form');
     runAssembleFormTests();
+
+    console.log('\nThe two new questions (piece 4)');
+    runQuestionTests();
 
     console.log('\nYear of birth');
     runBirthYearTests();

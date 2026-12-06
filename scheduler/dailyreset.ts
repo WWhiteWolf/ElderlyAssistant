@@ -12,6 +12,7 @@
 
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { tickShowsNow } from './shown-on-date.ts';
+import { flexibleCountsFrom } from './translators/translate.ts';
 
 /** What the new day needs of a Daily item. */
 export interface ResettableItem {
@@ -54,7 +55,8 @@ export function resetForNewDay<T extends ResettableItem>(items: T[]): T[] {
  * The tick goes when the tree says it no longer shows on its own page, and
  * the notes that went with it go too: the Done time, the old date kept for
  * Undo, and whether it was done on Daily. An item whose tick still shows,
- * or that has none, is handed back exactly as it was.
+ * or that has none, is handed back exactly as it was. A flexible Weekly
+ * keeps its last Done as the moment its week counts from (#157-new).
  */
 export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number): T[] {
     return items.map((item) => {
@@ -76,6 +78,8 @@ export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number)
         void _priorMonth;
         void _priorDay;
         void _doneOnDaily;
+        const countsFrom = flexibleCountsFrom(item);
+        if (countsFrom !== undefined) return { ...rest, flexibleFrom: countsFrom } as T;
         return rest as T;
     });
 }

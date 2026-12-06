@@ -26,19 +26,18 @@ WHAT'S NEXT
 ------------------------------------------------------------------
 1. THE DECISION TREE, being built, before the Expo steps
    (#148-new). Pieces 1 and 2 are on your phone. Piece 3 is built
-   (#156-new): nothing wipes the ticks overnight, and each ✓ shows
-   as long as the tree says. Several pieces go on the phone in one
+   and committed (#156-new). Piece 4 is built (#157-new), not
+   committed. Neither is on the phone. Several pieces go on the phone in one
    build, when you choose. The build sheet is
    docs-ref/build-sheets/build-sheet-decision-tree.md.
 
    What's left, in order:
-   - Piece 4, next. Two new questions on Add and Edit: "If missed,
-     does it still need doing?" on Weekly, Monthly, Quarterly and
-     Yearly, and "Fixed or flexible" on Weekly. A flexible Weekly
-     comes a week after it was marked done and does not move for a
-     holiday. Not marked done, the next one comes a week after the
-     one it missed (#156-new).
-   - Piece 5, not done after its day. The new one wins (#155-new):
+   - Piece 5, not done after its day, in three parts (#157-new),
+     one go each: 5a, next, missed lines on Daily; 5b, Done, Skip
+     and the alert under the tree; 5c, the new one wins and a
+     Settings choice, "Missed reminders on Daily": Keep until I
+     delete them, or Clear when the next one comes. It starts on
+     Clear and goes in the backup. The new one wins (#155-new):
      when the next due day comes, a snooze still waiting from the
      time before never goes off; the old one stays on Daily as a
      missed line with no buttons, and a choice in Settings keeps
@@ -48,6 +47,9 @@ WHAT'S NEXT
    - Piece 6, Birthday Snooze and the OK-only early alert.
    - Piece 7, the kind names become facts the translator hands
      over.
+   - Still to look at from piece 4: the User's Guide may still say
+     Weekly has Holidays, and Edit shows a flexible Weekly's first
+     weekday, not the one it now comes on.
 2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -109,9 +111,16 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+234. #157-new (2026-12-06) — Piece 4 built: "If missed, does it
+    still need doing?" and "Fixed or flexible" start with nothing
+    picked, and Save asks whatever is unanswered in the AM or PM
+    pop-up. A flexible Weekly counts a week from its last Done.
+    Holidays came off Weekly. Not committed, not on the phone; 514
+    Mac checks. Piece 5 split in three, and the Settings choice for
+    missed lines settled. The rule about holding the marks was retired.
 233. #156-new (2026-12-06) — Piece 3 built: nothing wipes the ticks
     overnight; each ✓ shows as long as the tree says, from the day it
-    was due, then is cleared with its notes (not committed, not on the
+    was due, then is cleared with its notes (committed, not on the
     phone; 498 Mac checks). New start-of-day warning wording. Three
     nice-to-haves scrapped. Pending made current.
 232. #155-new (2026-12-05) — The snoozed line now asks the tree (not

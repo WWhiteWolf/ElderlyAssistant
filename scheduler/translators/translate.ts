@@ -38,6 +38,7 @@ import type {
     RepeatUnitCode,
     ShapedItem,
     TimeWriteCode,
+    WeeklyTimingCode,
 } from '../inputshape.ts';
 import { MONTHLY_WEEKDAY_EXCLUSIVE_GROUP, quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
 import type { ReminderListSourceCode } from '../sources.ts';
@@ -162,6 +163,13 @@ export interface ScreenRules {
      * entered date.
      */
     quarterlyStepOf?: (saved: ReminderItem) => QuarterlyStepCode;
+    /**
+     * True when this kind asks "If missed, does it still need doing?"
+     * (#157-new). Left off, it does not ask, and no answer is kept.
+     */
+    asksStillNeedsDoingBit?: boolean;
+    /** True when this kind asks Fixed or flexible (#157-new). Weekly only. */
+    asksWeeklyTimingBit?: boolean;
 
     // ---- read from the saved item ----
 
@@ -224,6 +232,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             }),
         ...(quarterlyStep !== undefined ? { quarterlyStepCode: quarterlyStep } : {}),
         ...(repeatWeekdayList !== undefined ? { repeatWeekdayList } : {}),
+        ...(rules.asksWeeklyTimingBit
+            ? { weeklyTimingCode: weeklyTimingOf(saved) }
+            : {}),
         // Default is float with the phone. The one-list translator overwrites
         // this from the saved Options fields when a named zone is present.
         floatsWithPhoneBit: true,
@@ -237,6 +248,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : {}),
         doneActionCode: rules.doneActionCode,
         standsForGroupBit: rules.standsForGroupBit,
+        ...(rules.asksStillNeedsDoingBit && saved.stillNeedsDoing === true
+            ? { stillNeedsDoingBit: true }
+            : {}),
         ...(rules.waitsUntilNearDays !== undefined
             ? { waitsUntilNearDays: rules.waitsUntilNearDays }
             : {}),
@@ -408,17 +422,27 @@ const weeklyCadenceRules: ScreenRules = {
     doneActionCode: 'thisCycle',
     dateWriteCode: 'weekday',
     timeWriteCode: 'alwaysPendingTime',
-    allowedOptionCaseCodes: ['holidays', 'timezone'],
+    // Weekly has no Holidays, fixed or flexible (Patrick, #157-new, in place
+    // of the #119-new Thanksgiving move).
+    allowedOptionCaseCodes: ['timezone'],
     keepsLeadChipsBit: false,
     standsForGroupBit: false,
+    asksStillNeedsDoingBit: true,
+    asksWeeklyTimingBit: true,
     bannerTitleTextOf: () => 'Weekly Chore',
     bannerButtonsCode: 'weeklyactions',
     idOf: (item) => item.id,
     nameOf: (item) => item.label,
     isDoneOf: (item) => !!item.completed,
     pushedBackStampOf: (item) => item.snoozedUntil,
-    weekdayNumberOf: (item) =>
-        typeof item.day === 'number' ? item.day : undefined,
+    // A flexible Weekly comes on the weekday of its last Done, so the calendar
+    // steps a week at a time from that Done. Before any Done it is the
+    // weekday picked, as a fixed one is (Patrick, #157-new).
+    weekdayNumberOf: (item) => {
+        if (typeof item.day !== 'number') return undefined;
+        const from = flexibleCountsFrom(item);
+        return from === undefined ? item.day : new Date(from).getDay();
+    },
     dueOf: (item) =>
         typeof item.day === 'number'
             && typeof item.hour === 'number'
@@ -446,6 +470,8 @@ const datedCadenceRules: ScreenRules = {
     keepsLeadChipsBit: false,
     exclusiveGroupBits: MONTHLY_WEEKDAY_EXCLUSIVE_GROUP,
     standsForGroupBit: false,
+    // Quarterly and Yearly are built from this row and ask it too.
+    asksStillNeedsDoingBit: true,
     waitsUntilNearDays: 30,
     bannerTitleTextOf: () => 'Monthly',
     bannerButtonsCode: 'cadenceactions',
@@ -670,7 +696,7 @@ export function sanitizeCurrentReminderItem(
     const saved = value as ReminderItem;
     const rules = rulesByKind[candidate.kind];
     const step = rules.quarterlyStepOf?.(saved) ?? 'none';
-    let out = keepOptionsForCodes(saved, allowedOptionCaseCodesOf(candidate.kind, step));
+    let out = keepAnswersForKind(keepOptionsForCodes(saved, allowedOptionCaseCodesOf(candidate.kind, step)));
     if (exclusiveGroupBitsOf(candidate.kind, step)) {
         out = applyExclusiveGroupToItem(out, optionsFromItem(out));
     }
@@ -855,6 +881,60 @@ export function dateLabelTextOf(kind: ReminderItem['kind']): string {
 /** How many days ahead the date may be, from the translator's table. */
 export function waitsUntilNearDaysOf(kind: ReminderItem['kind']): number | undefined {
     return rulesByKind[kind].waitsUntilNearDays;
+}
+
+/** True when this kind asks "If missed, does it still need doing?" (#157-new). */
+export function asksStillNeedsDoingOf(kind: ReminderItem['kind']): boolean {
+    return rulesByKind[kind].asksStillNeedsDoingBit === true;
+}
+
+/** True when this kind asks Fixed or flexible (#157-new). */
+export function asksWeeklyTimingOf(kind: ReminderItem['kind']): boolean {
+    return rulesByKind[kind].asksWeeklyTimingBit === true;
+}
+
+/** A Weekly's timing as it reads: an unanswered one is fixed. */
+export function weeklyTimingOf(item: ReminderItem): WeeklyTimingCode {
+    return item.weeklyTiming === 'flexible' ? 'flexible' : 'fixed';
+}
+
+/**
+ * The moment a flexible Weekly counts its week from, or nothing (#157-new).
+ *
+ * That is its latest Done: the Done time while the tick shows, or the one
+ * kept once the tick was cleared. A Done from before the day or time was
+ * last set belongs to the old schedule and is not counted.
+ */
+export function flexibleCountsFrom(item: ReminderItem): number | undefined {
+    if (!asksWeeklyTimingOf(item.kind) || weeklyTimingOf(item) !== 'flexible') return undefined;
+    const stamps = [item.doneAt, item.flexibleFrom].filter(
+        (one): one is number => typeof one === 'number',
+    );
+    if (stamps.length === 0) return undefined;
+    const latest = Math.max(...stamps);
+    if (typeof item.timeSetAt === 'number' && latest < item.timeSetAt) return undefined;
+    return latest;
+}
+
+/**
+ * Keep only the answers this kind asks, and only real answers (#157-new).
+ * A flexible Weekly's kept Done goes when it is no longer flexible.
+ */
+export function keepAnswersForKind(item: ReminderItem): ReminderItem {
+    const out = { ...item };
+    if (!asksStillNeedsDoingOf(out.kind) || typeof out.stillNeedsDoing !== 'boolean') {
+        delete out.stillNeedsDoing;
+    }
+    if (
+        !asksWeeklyTimingOf(out.kind)
+        || (out.weeklyTiming !== 'fixed' && out.weeklyTiming !== 'flexible')
+    ) {
+        delete out.weeklyTiming;
+    }
+    if (out.weeklyTiming !== 'flexible' || typeof out.flexibleFrom !== 'number') {
+        delete out.flexibleFrom;
+    }
+    return out;
 }
 
 /** True when this kind writes a Quarterly step. */

@@ -83,17 +83,23 @@ itself (Patrick, #149-new; not built). With no time, it is not armed.
 **weekly** — repeats every week on its weekday. Done is this
 occurrence. It can be pushed back, from weeklysnooze. It does not
 wait. The lead list is the moment itself. The banner set is
-weeklyactions. Adding a Weekly asks Fixed or flexible, the way + Add on Daily asks
-every day or One Time. Fixed stays on its weekday, like trash day.
+weeklyactions. Adding a Weekly asks Fixed or flexible, at Save, with the
+still-needs-doing question (Patrick, #157-new; see the questions under
+the decision tree). Fixed stays on its weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
 laundry (Patrick, #149-new; not built). Not marked done, the next one
 comes a week after the one it missed (Patrick, #156-new). A Weekly saved
-before this starts as fixed, and Edit offers the same choice. A flexible Weekly does not
-move for a holiday. When a fixed Weekly's snooze runs into its next due
+before this starts as fixed, and Edit offers the same choice. A new
+flexible Weekly starts on the weekday picked, the same as a fixed one,
+and acts differently only after that first time (Patrick, #157-new).
+Weekly has no Holidays, fixed or flexible: it never moves for a holiday,
+and a holiday move saved on an older Weekly is dropped at its next Save
+or Restore. This replaces the Thanksgiving move of #119-new (Patrick,
+#157-new). When a fixed Weekly's snooze runs into its next due
 day, the new one takes over and the snooze goes (on every kind since
 #155-new: The new one wins, under the decision tree). The clean-up that drops
-an old snooze asks the calendar code for the real latest fire, holiday
-move included, not the plain weekday (Patrick, #149-new; built #156-new).
+an old snooze asks the calendar code for the real latest fire, not the
+plain weekday (Patrick, #149-new; built #156-new).
 
 **monthly** — repeats every month. Done moves the date. It can be
 pushed back, from monthlydelay. It waits thirty days. The lead list
@@ -287,7 +293,12 @@ delete that entry or clear the log.
 
 A choice in Settings says how long these lines stay, for the old snooze
 lines and the missed Daily lines alike: kept until each is deleted, or
-cleared once a new one comes in.
+cleared once a new one comes in. Its heading is **Missed reminders on
+Daily**, and its two settings are **Keep until I delete them** and
+**Clear when the next one comes**. It starts on Clear, the nearer to
+the app before it, which kept no missed lines. It is one of the
+Settings a backup saves: Export saves it, Replace writes it back, Merge
+leaves the phone's own (Patrick, #157-new).
 
 Example: a Monthly due 16 September at 8, snoozed a month on the 18th to
 18 October. Up to the 15th the row says Snoozed to Sun Oct 18. From the
@@ -334,6 +345,11 @@ How long the warning stays:
   until it is done or skipped, like an unpaid bill. A no keeps it three
   days on Weekly and a week on Monthly, Quarterly, and Yearly (Yearly
   added by Patrick, #150-new). Weekly also asks Fixed or flexible.
+  How they are asked (Patrick, #157-new): on New, neither question has
+  an answer picked, and each must be answered. Save asks whatever is
+  still unanswered, in the one pop-up that already asks to check AM or
+  PM. Edit of a reminder saved before the questions asks them the same
+  way at Save. Weekly's + Add has no pop-up of its own.
   On Yearly, a yes keeps the warning on Daily and on its own page, up
   to its next year; on its own page Snooze and Done sit with the
   warning, and on Daily it has no buttons. On a fixed Weekly the

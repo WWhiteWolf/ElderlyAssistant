@@ -47,9 +47,9 @@ import type { ReminderKind } from '../modules/reminder-types.ts';
 /** What Done does to the reminder. Carried for the table; no branch reads it yet. */
 export type DoneAction = 'ends' | 'movesDate' | 'thisTimeOnly';
 
-/** What the reminder is. Already on the translator's table, apart from the answer
- *  to "If missed, does it still need doing?", which piece 4 adds. Until then
- *  stage one writes no. */
+/** What the reminder is, from the translator's table and the saved answer to
+ *  "If missed, does it still need doing?" (piece 4, #157-new). An unanswered
+ *  one reads no. */
 export interface ReminderFacts {
     // The kind is here so the check's table can name each row, and for a
     // decision no fact answers: how long the warning and the tick last, and
@@ -425,8 +425,8 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
         doneAction: DONE_ACTION[shaped.doneActionCode],
         hasTime: shaped.hasDueTimeBit,
         waitsUntilNear: shaped.waitsUntilNearDays !== undefined,
-        // Piece 4 adds the question. Until then every item reads no.
-        stillNeedsDoing: false,
+        // The saved answer (#157-new). Unanswered, or a kind that does not ask, is no.
+        stillNeedsDoing: shaped.stillNeedsDoingBit === true,
     };
 }
 

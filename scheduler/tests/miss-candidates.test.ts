@@ -110,7 +110,7 @@ export function runMissCandidateTests(): void {
         assert(!shownOnDate(appointments, WEDNESDAY), 'expected a done Appointment off Daily');
     });
 
-    test('A Weekly holiday move follows the moved day on Daily', () => {
+    test('A Weekly stays on its day on a holiday, even with an old holiday move saved', () => {
         const friday = new Date(2026, 6, 3, 9, 0, 0, 0);
         const saturday = new Date(2026, 6, 4, 9, 0, 0, 0);
         const weekly = item({
@@ -120,8 +120,9 @@ export function runMissCandidateTests(): void {
             minute: 0,
             holidayMove: 'before',
         });
-        assert(shownOnDate(weekly, friday), 'expected Weekly on the Friday it moved to');
-        assert(!shownOnDate(weekly, saturday), 'expected Weekly off its saved Saturday');
+        // Weekly has no Holidays (Patrick, #157-new).
+        assert(shownOnDate(weekly, saturday), 'expected Weekly on its Saturday, the 4th of July');
+        assert(!shownOnDate(weekly, friday), 'expected Weekly not moved to the Friday');
     });
 
     test('A Daily one-shot is due on its saved date and not the next day', () => {

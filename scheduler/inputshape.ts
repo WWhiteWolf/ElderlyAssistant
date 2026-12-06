@@ -68,6 +68,14 @@ export interface SavedDate {
     dayNumber: number;
 }
 
+/**
+ * A Weekly's timing (#157-new). Only one of the two words is in force.
+ *
+ * fixed — it stays on its weekday, like trash day.
+ * flexible — the next one is a week from Done, like laundry.
+ */
+export type WeeklyTimingCode = 'fixed' | 'flexible';
+
 /** The units an offset lead time is counted in. */
 export type LeadUnitCode = 'minutes' | 'hours' | 'days';
 
@@ -332,6 +340,14 @@ export interface ShapedItem {
      * apply, so a shifted occurrence is left as it is.
      */
     holidayMoveCode?: 'before' | 'after';
+    /**
+     * A Weekly's timing, left off on every other kind (#157-new).
+     *
+     * An unanswered Weekly reads fixed. A flexible one's weekday in
+     * `repeatWeekdayList` is already the weekday of its last Done, so the
+     * calendar steps a week at a time from that Done.
+     */
+    weeklyTimingCode?: WeeklyTimingCode;
 
     // ---- capability bits: what this kind of item is allowed to do ----
 
@@ -367,6 +383,13 @@ export interface ShapedItem {
      * and measures from the due date. Left off means this kind does not wait.
      */
     waitsUntilNearDays?: number;
+
+    /**
+     * "If missed, does it still need doing?" was answered yes (#157-new).
+     *
+     * Left off is no: unanswered, answered no, or a kind that does not ask.
+     */
+    stillNeedsDoingBit?: boolean;
 
     // ---- state: what has actually happened to this occurrence ----
 

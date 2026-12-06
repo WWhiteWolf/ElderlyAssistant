@@ -12,6 +12,7 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Cover } from '../components/Cover';
 import DateTimeControl from '../components/DateTimeControl';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
 import ScreenOptionsSheet from '../components/ScreenOptionsSheet';
@@ -35,10 +36,13 @@ import { assembleFormItem } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import {
     allowedOptionCaseCodesOf,
+    asksStillNeedsDoingOf,
+    asksWeeklyTimingOf,
     dateLabelTextOf,
     keepsBirthYearOf,
     timeWriteCodeOf,
 } from '../scheduler/translators/translate';
+import type { WeeklyTimingCode } from '../scheduler/inputshape';
 import {
     optionCasesForCodes,
     emptyOptionSettings,
@@ -149,6 +153,58 @@ function pathFor(
     }
 }
 
+type EditStyles = ReturnType<typeof makeStyles>;
+
+/** Fixed or flexible, with neither picked until it is tapped (#157-new). */
+function TimingChoices({ value, onChange, styles }: {
+    value: WeeklyTimingCode | undefined;
+    onChange: (next: WeeklyTimingCode) => void;
+    styles: EditStyles;
+}) {
+    const choices: { code: WeeklyTimingCode; name: string; brief: string }[] = [
+        { code: 'fixed', name: 'Fixed', brief: 'Stays on its day, like trash day.' },
+        { code: 'flexible', name: 'Flexible', brief: 'A week after it is marked done, like laundry.' },
+    ];
+    return (
+        <View style={styles.answerList}>
+            {choices.map((one) => (
+                <TouchableOpacity
+                    key={one.code}
+                    style={[styles.answerRow, value === one.code && styles.recurBtnActive]}
+                    onPress={() => onChange(one.code)}
+                >
+                    <Text style={[styles.recurBtnText, value === one.code && styles.recurBtnTextActive]}>
+                        {one.name}: {one.brief}
+                    </Text>
+                </TouchableOpacity>
+            ))}
+        </View>
+    );
+}
+
+/** Yes or No, with neither picked until it is tapped (#157-new). */
+function YesNoChoices({ value, onChange, styles }: {
+    value: boolean | undefined;
+    onChange: (next: boolean) => void;
+    styles: EditStyles;
+}) {
+    return (
+        <View style={styles.answerChips}>
+            {[true, false].map((answer) => (
+                <TouchableOpacity
+                    key={answer ? 'yes' : 'no'}
+                    style={[styles.recurBtn, value === answer && styles.recurBtnActive]}
+                    onPress={() => onChange(answer)}
+                >
+                    <Text style={[styles.recurBtnText, value === answer && styles.recurBtnTextActive]}>
+                        {answer ? 'Yes' : 'No'}
+                    </Text>
+                </TouchableOpacity>
+            ))}
+        </View>
+    );
+}
+
 export default function ItemEditScreen() {
     const router = useRouter();
     const theme = useTheme();
@@ -205,6 +261,13 @@ export default function ItemEditScreen() {
     const [optionsStartId, setOptionsStartId] = useState<string | null>(null);
     const [optionSettings, setOptionSettings] = useState<OptionSettings>(emptyOptionSettings);
     const [note, setNote] = useState('');
+    // The two questions (#157-new). Neither starts with an answer picked.
+    const [stillNeedsDoing, setStillNeedsDoing] = useState<boolean | undefined>(undefined);
+    const [weeklyTiming, setWeeklyTiming] = useState<WeeklyTimingCode | undefined>(undefined);
+    const [showSaveCheck, setShowSaveCheck] = useState(false);
+    // Which questions the Save pop-up opened with, so each stays in view
+    // once it is answered there.
+    const [askedInCheck, setAskedInCheck] = useState({ still: false, timing: false });
     const optionSettingsRef = useRef(optionSettings);
     optionSettingsRef.current = optionSettings;
     const noteRef = useRef(note);
@@ -312,12 +375,16 @@ export default function ItemEditScreen() {
                         setTimeSet(typeof found.hour === 'number');
                     }
                     setNote(found.notes ?? '');
+                    setStillNeedsDoing(found.stillNeedsDoing);
+                    setWeeklyTiming(found.weeklyTiming);
                 }
             } else {
                 const nextKind = kindFrom(asParam(kind), page);
                 setEditKind(nextKind);
                 setOptionSettings(emptyOptionSettings());
                 setNote('');
+                setStillNeedsDoing(undefined);
+                setWeeklyTiming(undefined);
                 setQuarterlyStep('none');
                 if (nextKind === 'oneTime') {
                     const today = new Date();
@@ -405,6 +472,8 @@ export default function ItemEditScreen() {
             quarterlyStep,
             optionSettings: optionSettingsRef.current,
             note: noteRef.current,
+            stillNeedsDoing,
+            weeklyTiming,
         });
 
         await applyReminderChange((list) =>
@@ -419,16 +488,18 @@ export default function ItemEditScreen() {
         }
     };
 
+    const asksStill = asksStillNeedsDoingOf(editKind);
+    const asksTiming = asksWeeklyTimingOf(editKind);
+    const checkAmPm = formHasTimeSet(editKind, pendingTime, timeSet) && !timeVia24h;
+    const stillUnanswered = asksStill && stillNeedsDoing === undefined;
+    const timingUnanswered = asksTiming && weeklyTiming === undefined;
+
+    // One pop-up at Save: the AM or PM check, and whichever of the two
+    // questions is still unanswered, on New and on Edit (#157-new).
     const finishSave = () => {
-        if (formHasTimeSet(editKind, pendingTime, timeSet) && !timeVia24h) {
-            Alert.alert(
-                'Check AM or PM',
-                'Make sure the morning or evening setting is the one you mean.',
-                [
-                    { text: 'Go Back', style: 'cancel' },
-                    { text: 'Save', onPress: () => { void persist(true); } },
-                ],
-            );
+        if (checkAmPm || stillUnanswered || timingUnanswered) {
+            setAskedInCheck({ still: stillUnanswered, timing: timingUnanswered });
+            setShowSaveCheck(true);
             return;
         }
         void persist(true);
@@ -660,6 +731,20 @@ export default function ItemEditScreen() {
                     </>
                 )}
 
+                {asksTiming && (
+                    <>
+                        <Text style={styles.inputLabel}>Fixed or flexible</Text>
+                        <TimingChoices value={weeklyTiming} onChange={setWeeklyTiming} styles={styles} />
+                    </>
+                )}
+
+                {asksStill && (
+                    <>
+                        <Text style={styles.inputLabel}>If missed, does it still need doing?</Text>
+                        <YesNoChoices value={stillNeedsDoing} onChange={setStillNeedsDoing} styles={styles} />
+                    </>
+                )}
+
                 <Text style={[styles.inputLabel, editKind === 'daily' && styles.dailyNoteLabel]}>Note:</Text>
                 <TextInput
                     style={styles.input}
@@ -737,6 +822,45 @@ export default function ItemEditScreen() {
                 onClose={() => setShowOptions(false)}
                 onDone={() => setShowOptions(false)}
             />
+            <Cover visible={showSaveCheck}>
+                <View style={styles.modalOverlay}>
+                    <View style={styles.checkModal}>
+                        <Text style={styles.checkTitle}>Before Saving</Text>
+                        {checkAmPm && (
+                            <Text style={styles.checkText}>
+                                Make sure the morning or evening setting is the one you mean.
+                            </Text>
+                        )}
+                        {asksTiming && askedInCheck.timing && (
+                            <>
+                                <Text style={styles.inputLabel}>Fixed or flexible</Text>
+                                <TimingChoices value={weeklyTiming} onChange={setWeeklyTiming} styles={styles} />
+                            </>
+                        )}
+                        {asksStill && askedInCheck.still && (
+                            <>
+                                <Text style={styles.inputLabel}>If missed, does it still need doing?</Text>
+                                <YesNoChoices value={stillNeedsDoing} onChange={setStillNeedsDoing} styles={styles} />
+                            </>
+                        )}
+                        <View style={styles.checkBtns}>
+                            <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowSaveCheck(false)}>
+                                <Text style={styles.cancelBtnText}>Go Back</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={[styles.confirmBtn, (stillUnanswered || timingUnanswered) && styles.chipAsleep]}
+                                disabled={stillUnanswered || timingUnanswered}
+                                onPress={() => {
+                                    setShowSaveCheck(false);
+                                    void persist(true);
+                                }}
+                            >
+                                <Text style={styles.confirmBtnText}>Save</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Cover>
         </KeyboardAvoidingView>
     );
 }
@@ -790,6 +914,34 @@ const makeStyles = (t: Theme) =>
         recurBtnText: { fontSize: 13, color: t.cardTitle },
         recurBtnTextActive: { color: t.buttonPrimaryText },
         chipAsleep: { opacity: 0.4 },
+        answerChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
+        answerList: { gap: 8, marginBottom: 8 },
+        answerRow: {
+            paddingVertical: 8,
+            paddingHorizontal: 12,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: t.cardBorder,
+            backgroundColor: t.chip,
+        },
+        modalOverlay: {
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.4)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: 20,
+        },
+        checkModal: {
+            backgroundColor: t.card,
+            borderRadius: 12,
+            padding: 16,
+            borderWidth: 0.5,
+            borderColor: t.cardBorder,
+            width: '100%',
+        },
+        checkTitle: { fontSize: 18, fontWeight: '600', color: t.cardTitle, marginBottom: 10 },
+        checkText: { fontSize: 15, color: t.bodyText, marginBottom: 8 },
+        checkBtns: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
         modalBtns: {
             flexDirection: 'row',
             justifyContent: 'space-between',

@@ -66,6 +66,17 @@ export interface ReminderItem {
     // Skip: the due moment of the cycle that was skipped. The engine drops
     // that cycle and arms the next. Not Done.
     skippedCycleStamp?: number;
+    // "If missed, does it still need doing?" on Weekly, Monthly, Quarterly and
+    // Yearly (#157-new). Left off until it is answered, and then it reads as
+    // no; Save asks it when it is still unanswered.
+    stillNeedsDoing?: boolean;
+    // Weekly only: fixed stays on its weekday; flexible counts a week from
+    // Done (#157-new). Left off until it is answered, and then it reads as
+    // fixed.
+    weeklyTiming?: 'fixed' | 'flexible';
+    // A flexible Weekly's last Done, kept when the tick and its Done time are
+    // cleared, so the week goes on counting from it (#157-new).
+    flexibleFrom?: number;
     // Options written from + OPT (#37-new). Time zone, holidays, a second
     // Thursday and a Wednesday after the 6th are read by the translator.
     // Extra tap is Then or Next Day on a shifted banner, not a field.

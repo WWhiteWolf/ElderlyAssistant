@@ -283,8 +283,10 @@ export function runTranslatorCadenceTests(): void {
 
     test('A holiday move reaches the common shape as before or after', () => {
         const shaped = shapeOf(item({
-            kind: 'weekly',
-            day: 6,
+            kind: 'monthly',
+            year: 2026,
+            month: 6,
+            day: 4,
             hour: 10,
             minute: 0,
             holidayMove: 'before',
@@ -294,6 +296,17 @@ export function runTranslatorCadenceTests(): void {
             'before',
             'the engine moves the occurrence; the page does not',
         );
+    });
+
+    test('A Weekly holiday move saved before #157-new is not carried', () => {
+        const shaped = shapeOf(item({
+            kind: 'weekly',
+            day: 6,
+            hour: 10,
+            minute: 0,
+            holidayMove: 'before',
+        }));
+        assertSame(shaped.holidayMoveCode, undefined, 'Weekly has no Holidays');
     });
 
     test('No holiday move is left off the common shape', () => {
@@ -618,11 +631,11 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('Weekly Options has Holidays and Time zone', () => {
+    test('Weekly Options has Time zone only', () => {
         assertSame(
             optionCaseIdsFor('weekly'),
-            ['holidays', 'timezone'],
-            'Weekly has Holidays and Time zone',
+            ['timezone'],
+            'Weekly has no Holidays (Patrick, #157-new)',
         );
     });
 

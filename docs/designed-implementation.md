@@ -456,20 +456,25 @@ It is not an Appointment. 30 min.,
 **weekly** — page Weekly. Repeats every week on its weekday. Time is
 always written. Noon if missing. Done is thisCycle. The mark applies
 to the speaking time nearest the moment it is pressed. The next
-speaking time is put on the phone then, holiday move included, and
+speaking time is put on the phone then, and
 stays while this week is spent. The visible check lasts three days on a no, and on a yes until its
 next one comes due (Patrick, #149-new and #150-new; not built).
-Adding a Weekly asks Fixed or flexible, the way + Add on Daily asks
-every day or One Time. Fixed stays on its weekday, like trash day.
+Adding a Weekly asks Fixed or flexible, at Save, with the
+still-needs-doing question (Patrick, #157-new). Fixed stays on its
+weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
 laundry (Patrick, #149-new; not built). Not marked done, the next one
 comes a week after the one it missed (Patrick, #156-new). A Weekly saved
-before this starts as fixed, and Edit offers the same choice. A flexible
-Weekly does not move for a holiday. When a fixed Weekly's snooze runs into
+before this starts as fixed, and Edit offers the same choice. A new
+flexible Weekly starts on the weekday picked, the same as a fixed one,
+and acts differently only after that first time (Patrick, #157-new).
+Weekly has no Holidays, fixed or flexible: it never moves for a holiday,
+and a holiday move saved on an older Weekly is dropped at its next Save
+or Restore. This replaces the Thanksgiving move of #119-new (Patrick,
+#157-new). When a fixed Weekly's snooze runs into
 its next due day, the new one takes over and the snooze goes. The clean-up
 that drops an old snooze asks the calendar code for the real latest fire,
-holiday move included, not the plain weekday (Patrick, #149-new; built
-#156-new).
+not the plain weekday (Patrick, #149-new; built #156-new).
 This week stays spent until that next speaking time arrives. It can be
 pushed
 back. Banner set weeklyactions: Done, OK, Skip, Delay 15 / 30 / 60 min,
@@ -606,6 +611,11 @@ and the warning goes, on Daily as well. How long the warning stays:
   until it is done or skipped, like an unpaid bill. A no keeps it three
   days on Weekly and a week on Monthly, Quarterly, and Yearly (Yearly
   added by Patrick, #150-new). Weekly also asks Fixed or flexible.
+  How they are asked (Patrick, #157-new): on New, neither question has
+  an answer picked, and each must be answered. Save asks whatever is
+  still unanswered, in the one pop-up that already asks to check AM or
+  PM. Edit of a reminder saved before the questions asks them the same
+  way at Save. Weekly's + Add has no pop-up of its own.
   On Yearly, a yes keeps the warning on Daily and on its own page, up
   to its next year; on its own page Snooze and Done sit with the
   warning, and on Daily it has no buttons. On a fixed Weekly the
@@ -995,6 +1005,13 @@ The writing size is the phone's text size. Memory reads it when the app
 becomes active, and the first writing uses that size. It is not a
 Setting. A restore or a new download follows that same open (#128-new).
 
+It holds **Missed reminders on Daily**, with **Keep until I delete
+them** and **Clear when the next one comes**. It says how long a missed
+line stays on Daily, for a missed Daily and for an old snooze the new
+one won over. It starts on Clear, the nearer to the app before it
+(Patrick, #157-new; not built; piece 5c). The words are under **The new
+one wins** in `docs/reminder-shape.md`.
+
 It holds the three named times of day: morning,
 midday, and evening. Those times are the clock for Morning of, Day
 Before, and Night Before. A tap opens the time with the same
@@ -1032,7 +1049,8 @@ off the missed-reminder notes. Merge keeps what is here and adds from
 the backup only what is not already here. A backup reminder is already
 here when it has the same identity the app wrote into the backup file.
 The person's name, the app theme, the popup colors, Letters and Page for Light and for Dark,
-and the morning, midday, and evening reminder times are saved. Replace
+the morning, midday, and evening reminder times, and Missed reminders on
+Daily (#157-new) are saved. Replace
 writes those from the file when the file has them. Merge does not take
 them. The name is not a special case. The home arrangement is the home
 page's own order, not one of those Settings. Export asks the home page
@@ -1086,8 +1104,8 @@ zone is Float with phone or Keep this zone. When Keep this zone is
 on, the form line says Keep this zone and the zone name. Then and
 Next Day are the missing-day banner, not an Options case.
 
-Daily and One Time get Time zone only. Weekly gets Holidays and Time
-zone. Appointments and Birthdays get
+Daily and One Time get Time zone only. Weekly gets Time zone only
+(Holidays taken off, Patrick, #157-new). Appointments and Birthdays get
 Holidays and Time zone. Quarterly and Yearly get Holidays and Time
 zone. Monthly gets Holidays, Time zone, Same Day Nth Week, and Day of
 First Full Week. Bucket List gets none.

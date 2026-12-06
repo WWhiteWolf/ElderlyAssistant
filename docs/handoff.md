@@ -80,8 +80,9 @@ These are common work that still governs. They are not the design of a
 finished task.
 
 - **These Settings go in the backup** (Patrick, #116-new): the name,
-  the app theme, the popup colors, Letters and Page for Light and for Dark, and the morning,
-  midday, and evening reminder times. Export saves them. Replace
+  the app theme, the popup colors, Letters and Page for Light and for Dark, the morning,
+  midday, and evening reminder times, and Missed reminders on Daily
+  (Patrick, #157-new; not built, piece 5c). Export saves them. Replace
   writes them from the file. Merge does not take them. The name is
   not a special case.
 - **The home arrangement is the home page's own order** (Patrick,
@@ -194,23 +195,36 @@ fix and one source translating are committed and on Patrick's phone. The
 snoozed line asking the tree (#155-new) is committed, not on the phone.
 The story of each is in `docs/handoff-history.md`.
 
-**Piece 3 is built (#156-new).** Not committed, not on the phone.
+**Piece 3 is built (#156-new).** Committed, not on the phone.
 Nothing wipes the ticks: every Done saves its time, the row's ✓ asks the
 tree, and `runCycleReset` clears a tick and its notes once the tree says
-it no longer shows. TypeScript clean, 498 Mac checks. The details are in
-the history under #156-new.
+it no longer shows. The details are in the history under #156-new.
+
+**Piece 4 is built (#157-new).** Not committed, not on the phone.
+TypeScript clean, 514 Mac checks. "If missed, does it still need doing?"
+on Weekly, Monthly, Quarterly and Yearly, and Fixed or flexible on
+Weekly, start with nothing picked; Save asks whatever is unanswered in
+one pop-up with the AM or PM check, on New and on Edit. The tree reads
+the answer. A flexible Weekly counts a week from its last Done, and a new
+one starts on the weekday picked. Holidays came off Weekly (Patrick,
+#157-new, in place of the #119-new Thanksgiving move). The details are in
+the history and the build sheet under #157-new. Open: the User's Guide
+may still give Weekly Holidays; Edit shows a flexible Weekly's picked
+weekday, not the one it now comes on.
 
 **Builds cost Patrick** (#156-new). Several pieces go on the phone in one
 build, when he chooses; the Mac checks carry the testing in between. The
 build sheet's line about trying each piece on the phone is his to handle.
 
-**Next: piece 4**, the two new questions on Add and Edit. A flexible
-Weekly comes a week after it was marked done and does not move for a
-holiday; not marked done, the next one comes a week after the one it
-missed (Patrick, #156-new). Piece 4 builds that timing in the calendar
-code, `scheduler/leadmoments.ts`.
+**Next: piece 5a.** Piece 5 is split into three parts, one go each,
+small enough to be done right with room left for the paperwork
+(Patrick, #157-new): 5a, missed lines on Daily; 5b, Done, Skip and the
+alert under the tree; 5c, the new one wins and the Settings choice. Each
+has its own Read first list in the build sheet. For 5c, Patrick decided
+the choice's words, that it starts on Clear when the next one comes, and
+that it goes in the backup.
 
-**Then piece 5**, not done after its day. It takes the alert handler's
+**Piece 5 as a whole**, not done after its day. It takes the alert handler's
 check of which buttons a reminder has (`itemCarriesBannerCategory` in
 `app/_layout.tsx`), which time an alert's Skip marks (`thisCycleDueStamp`
 in `modules/reminder-items.ts`), and the morning roll's misses
