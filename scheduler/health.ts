@@ -50,8 +50,8 @@ export type RunFault =
     | { kind: 'list'; listKey: string }
     // The run stopped part-way on something unexpected.
     | { kind: 'stopped' }
-    // The day did not roll over, so yesterday's checkmarks may still show
-    // and today's reminders may be wrong. Speaks (Patrick, #56-new).
+    // The day did not roll over, so yesterday's missed reminders may not be
+    // listed. Speaks (Patrick, #56-new; wording #156-new).
     | { kind: 'reset'; listKey: string }
     // Yesterday's delivered banners could not be taken down. Quiet.
     | { kind: 'sweep' };
@@ -187,15 +187,8 @@ export function faultSentence(fault: RunFault): string {
             + 'not arrive.';
     }
     if (fault.kind === 'reset') {
-        // Weekly rolls over on each item's own day rather than at midnight,
-        // so the daily wording — "the day", "yesterday" — would say something
-        // untrue of it.
-        if (fault.listKey === 'weekly') {
-            return `The week did not roll over for ${screenName(fault.listKey)}, so a `
-                + 'chore that is due again may still be showing its checkmark.';
-        }
-        return `The day did not roll over for ${screenName(fault.listKey)}, so `
-            + "yesterday's checkmarks are still showing.";
+        return 'The app could not finish starting the day, so yesterday\'s missed '
+            + 'reminders may not be listed. It will try again the next time it opens.';
     }
     return "Yesterday's banners could not be taken down.";
 }

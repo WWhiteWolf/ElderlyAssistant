@@ -13,7 +13,7 @@
 // (#154-new).
 
 import { sameCalendarDay } from './leadmoments.ts';
-import { alertWordOf, controlWordOn, decide, type SnoozeTap } from './tree.ts';
+import { alertWordOf, controlWordOn, decide, tickShowsAt, type SnoozeTap } from './tree.ts';
 import { translateReminderItem } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
@@ -140,10 +140,10 @@ export function withoutWait<T extends { snoozedUntil?: number; leftCycleStamp?: 
  * Skip finishes this time (Patrick, #147-new). The row says Skipped where a
  * snoozed time shows, on the day that was skipped only, every kind alike
  * (Patrick, #148-new). Then it goes back to its usual day. Done is still
- * there, and takes the place of Skipped with the tick.
+ * there, and takes the place of Skipped with the tick: the tree does not
+ * call a day skipped once Done covers it.
  */
 export function skippedThisTimeOf(item: ReminderItem, now: number): boolean {
-    if (item.completed) return false;
     return skippedOnDate(item, new Date(now));
 }
 
@@ -155,4 +155,25 @@ export function skippedThisTimeOf(item: ReminderItem, now: number): boolean {
  */
 export function skippedOnDate(item: ReminderItem, when: Date): boolean {
     return controlWordOn(translateReminderItem(item), when, when.getTime()).day.skipCoversThisDay;
+}
+
+/**
+ * True when Done covers this item's time on that calendar day: the word Done
+ * on a visitor on Daily, and an alert already answered. The tree's day facts
+ * answer it, from the saved Done time (#156-new).
+ */
+export function doneOnDate(item: ReminderItem, when: Date): boolean {
+    return controlWordOn(translateReminderItem(item), when, when.getTime()).day.doneCoversThisDay;
+}
+
+/**
+ * True when the Done tick shows on the item's own page at `now`.
+ *
+ * Nothing wipes the ticks (Patrick, #155-new). The tick lasts as long as the
+ * warning would, counted from the day it was due: Daily and One Time that
+ * day, Weekly three days, the dated kinds a week, Appointments and Bucket
+ * List until deleted. The tree's tickShows answers it.
+ */
+export function tickShowsNow(item: ReminderItem, now: number): boolean {
+    return tickShowsAt(translateReminderItem(item), now);
 }

@@ -31,6 +31,7 @@ import {
     FROM_PAGE,
     applyReminderChange,
     canSnoozeNow,
+    doneToday,
     historyKeyFor,
     itemNameOf,
     markReminderDone,
@@ -40,11 +41,12 @@ import {
     snoozeLineOf,
     snoozeReminder,
     sortDailyVisible,
+    tickShowsOnRow,
     type ReminderItem,
     type ReminderKind,
 } from '../modules/reminder-items';
 
-type SnoozeLook = Record<string, { canSnooze: boolean; line: string | null }>;
+type SnoozeLook = Record<string, { canSnooze: boolean; line: string | null; ticked: boolean }>;
 
 function visibleFor(kind: ReminderKind, items: ReminderItem[]): ReminderItem[] {
     if (kind === 'daily') return sortDailyVisible(items);
@@ -171,8 +173,9 @@ export default function CadenceListPage({
     );
 
     // The Snooze button comes when the alert does, and that can happen while
-    // this page is open. The rows are handed the answer, and the page draws
-    // again only when one of the answers changes.
+    // this page is open; a tick's time can run out while it is open too. The
+    // rows are handed the answers, and the page draws again only when one of
+    // them changes.
     const [snoozeLook, setSnoozeLook] = useState<SnoozeLook>({});
     useFocusEffect(
         useCallback(() => {
@@ -180,10 +183,11 @@ export default function CadenceListPage({
                 const next: SnoozeLook = {};
                 for (const one of visibleFor(kind, items)) {
                     // A visitor has no tick on Daily, so Done is a word on its row.
-                    const visitorDone = kind === 'daily' && isVisitor(one) && !!one.completed;
+                    const visitorDone = kind === 'daily' && isVisitor(one) && doneToday(one);
                     next[one.id] = {
                         canSnooze: canSnoozeNow(one),
                         line: visitorDone ? 'Done' : snoozeLineOf(one),
+                        ticked: tickShowsOnRow(one),
                     };
                 }
                 setSnoozeLook((before) =>
@@ -491,6 +495,7 @@ export default function CadenceListPage({
                                         }
                                         canSnooze={snoozeLook[item.id]?.canSnooze ?? false}
                                         snoozeLine={snoozeLook[item.id]?.line ?? null}
+                                        ticked={snoozeLook[item.id]?.ticked ?? false}
                                         withButtons={
                                             kind !== 'daily'
                                             || item.kind === 'daily'
@@ -518,7 +523,7 @@ export default function CadenceListPage({
                                         onDragMove={moveDrag}
                                         onDragEnd={endDrag}
                                         onSnooze={() => setSnoozeItemId(item.id)}
-                                        onDone={() => item.completed ? undoDone(item.id) : markDone(item.id)}
+                                        onDone={() => snoozeLook[item.id]?.ticked ? undoDone(item.id) : markDone(item.id)}
                                         onDelete={() => deleteEntry(item.id)}
                                     />
                                 </MeasuredRow>

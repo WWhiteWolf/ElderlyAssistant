@@ -17,6 +17,60 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #156-new (2026-12-06): piece 3 built, nothing wipes the ticks; three nice-to-haves scrapped; pending made current
+
+**Commit.** Patrick confirmed #155-new was committed.
+
+**The goal.** Patrick's opener said "finish piece 3"; "finish" was a word
+he meant to cut. Nothing of piece 3 had been built. The session spent
+too long chasing that before building; read the opener's goal as given.
+
+**Built: piece 3.** Nothing wipes the ticks overnight. Every Done saves
+its time (`doneAt`), Siri's included. The tree says how long a tick shows
+(`tickShowsAt` in `scheduler/tree.ts`), counted from the day it was due
+(Patrick); the row's ✓, the word Done on a visitor, Skipped giving way to
+Done, and the alert take-down (`doneItemIdsOf`) ask it. A Daily's Done
+covers the day it was pressed. Once a tick no longer shows, it is cleared
+with its notes, `doneAt`, the `prior…` fields and `doneOnDaily` (Patrick:
+clean work, nothing stale) — `clearSpentTicks`, run by `runCycleReset`
+(was `runWeeklyReset`) on every open. The overnight wipes
+(`clearOvernightRepeatingTicks`, `clearStartingOccurrenceTicks`) are gone;
+the new day takes only a Daily snooze off. The Weekly postpone clean-up
+measures against the real latest fire, holiday move included. The
+translator carries the old date as `priorSavedDate`. TypeScript clean;
+498 Mac checks (501 before: the old wipe's checks went, new ones came).
+Not committed, not on the phone.
+
+**Left for piece 5.** `missesForRollover` still reads the saved tick. It
+stays right because the clean-up runs on every open. Patrick: not
+crucial, piece 5 takes it. He is not concerned with stumbles between
+versions (a tick saved before this build has no Done time).
+
+**The warnings.** The start-of-day failure now says "The app could not
+finish starting the day, so yesterday's missed reminders may not be
+listed. It will try again the next time it opens." (Patrick). The
+clean-up failing is quiet and reports nothing; the old Weekly "week did
+not roll over" sentence is gone.
+
+**Builds.** Each build costs Patrick, so several pieces go on the phone
+in one build, when he chooses. The build sheet's line on trying each
+piece is his to handle.
+
+**Piece 4 made ready.** A flexible Weekly not marked done comes next a
+week after the one it missed (Patrick). The flexible timing is placed in
+piece 4, with `scheduler/leadmoments.ts` on its reading list.
+
+**Scrapped (Patrick).** Whole-file backup encryption, the Watch List
+overhaul, and helping a user check why a reminder is not working (the
+run record on Scheduled Reminders, Check My Reminders, the background
+task that tops the queue). Decided not to happen; not considered for any
+build. Taken out of `pending.txt`; the handoff ruling says so.
+
+**Pending made current** (Patrick). Skip and visitors came off What's
+Next; the decision tree item was cut to what is left; the Vault import
+came off Parked. `handoff.md` was cut from 430 lines to about 320, the
+finished blocks being already in this history.
+
 ## #155-new (2026-12-05): finishing piece 2; the snoozed line asks the tree; the new one wins; eleven deciders placed
 
 **Commit and phone.** Patrick confirmed #154-new was committed, and put

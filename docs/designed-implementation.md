@@ -462,12 +462,14 @@ next one comes due (Patrick, #149-new and #150-new; not built).
 Adding a Weekly asks Fixed or flexible, the way + Add on Daily asks
 every day or One Time. Fixed stays on its weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
-laundry (Patrick, #149-new; not built). A Weekly saved before this starts
-as fixed, and Edit offers the same choice. A flexible Weekly does not
-move for a holiday. When a fixed Weekly's snooze runs into its next due
-day, the new one takes over and the snooze goes. The clean-up that drops
-an old snooze asks the tree when the next one is due, holiday move
-included, not the plain weekday (Patrick, #149-new; not built).
+laundry (Patrick, #149-new; not built). Not marked done, the next one
+comes a week after the one it missed (Patrick, #156-new). A Weekly saved
+before this starts as fixed, and Edit offers the same choice. A flexible
+Weekly does not move for a holiday. When a fixed Weekly's snooze runs into
+its next due day, the new one takes over and the snooze goes. The clean-up
+that drops an old snooze asks the calendar code for the real latest fire,
+holiday move included, not the plain weekday (Patrick, #149-new; built
+#156-new).
 This week stays spent until that next speaking time arrives. It can be
 pushed
 back. Banner set weeklyactions: Done, OK, Skip, Delay 15 / 30 / 60 min,
@@ -672,14 +674,18 @@ gets a Skip button on its own page while the warning is up and it has
 not been snoozed. Skip finishes this time, the warning goes, and the
 next one stands. It is not called missed.
 
-**How long the Done tick stays** (Patrick, #149-new; not built). On its
+**How long the Done tick stays** (Patrick, #149-new; built #156-new, the
+lengths on a yes wait for piece 4's question). On its
 own page the tick stays as long as the warning would, always (Patrick,
 #150-new: there is no use for one without the other): Daily and One Time
 that day; on a no, Weekly three days, and Monthly, Quarterly, Yearly, and
 Birthdays a week; on a yes, until its next one comes due. Appointments
 and Bucket List stay finished until deleted. A visitor marked done stays
 on Daily with the word Done until the end of that day only. This
-replaces the one-day tick of #127-new.
+replaces the one-day tick of #127-new. The length counts from the day it
+was due, not the day Done was tapped (Patrick, #156-new). Nothing wipes
+the ticks; once a tick no longer shows, it is cleared with its notes
+(Patrick, #156-new).
 
 Once it is marked done, Daily keeps it until the day ends, with the
 word Done. Its own page still has it, and it can show that this time

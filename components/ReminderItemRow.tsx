@@ -22,6 +22,7 @@ export function ReminderItemRow({
     subtitle,
     canSnooze,
     snoozeLine,
+    ticked,
     onTap,
     onDragStart,
     onDragMove,
@@ -40,6 +41,8 @@ export function ReminderItemRow({
     /** The alert has come and is there to snooze. The page keeps this current. */
     canSnooze: boolean;
     snoozeLine: string | null;
+    /** The Done tick shows. The tree says so, and the page keeps this current. */
+    ticked: boolean;
     onTap: () => void;
     onDragStart: (id: string, y: number) => void;
     onDragMove: (y: number) => void;
@@ -122,11 +125,11 @@ export function ReminderItemRow({
             ) : null}
             {withButtons ? (
             <TouchableOpacity
-                style={[styles.doneBtn, item.completed && styles.doneBtnOn]}
+                style={[styles.doneBtn, ticked && styles.doneBtnOn]}
                 onPress={onDone}
             >
-                <Text style={[styles.doneBtnText, item.completed && styles.doneBtnTextOn]}>
-                    {item.completed ? '✓' : 'Done?'}
+                <Text style={[styles.doneBtnText, ticked && styles.doneBtnTextOn]}>
+                    {ticked ? '✓' : 'Done?'}
                 </Text>
             </TouchableOpacity>
             ) : null}

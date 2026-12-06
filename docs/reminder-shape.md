@@ -86,13 +86,14 @@ wait. The lead list is the moment itself. The banner set is
 weeklyactions. Adding a Weekly asks Fixed or flexible, the way + Add on Daily asks
 every day or One Time. Fixed stays on its weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
-laundry (Patrick, #149-new; not built). A Weekly saved before this starts
-as fixed, and Edit offers the same choice. A flexible Weekly does not
+laundry (Patrick, #149-new; not built). Not marked done, the next one
+comes a week after the one it missed (Patrick, #156-new). A Weekly saved
+before this starts as fixed, and Edit offers the same choice. A flexible Weekly does not
 move for a holiday. When a fixed Weekly's snooze runs into its next due
 day, the new one takes over and the snooze goes (on every kind since
 #155-new: The new one wins, under the decision tree). The clean-up that drops
-an old snooze asks the tree when the next one is due, holiday move
-included, not the plain weekday (Patrick, #149-new; not built).
+an old snooze asks the calendar code for the real latest fire, holiday
+move included, not the plain weekday (Patrick, #149-new; built #156-new).
 
 **monthly** — repeats every month. Done moves the date. It can be
 pushed back, from monthlydelay. It waits thirty days. The lead list
@@ -405,14 +406,18 @@ gets a Skip button on its own page while the warning is up and it has
 not been snoozed. Skip finishes this time, the warning goes, and the
 next one stands. It is not called missed.
 
-**How long the Done tick stays** (Patrick, #149-new; not built). On its
+**How long the Done tick stays** (Patrick, #149-new; built #156-new, the
+lengths on a yes wait for piece 4's question). On its
 own page the tick stays as long as the warning would, always (Patrick,
 #150-new: there is no use for one without the other): Daily and One Time
 that day; on a no, Weekly three days, and Monthly, Quarterly, Yearly, and
 Birthdays a week; on a yes, until its next one comes due. Appointments
 and Bucket List stay finished until deleted. A visitor marked done stays
 on Daily with the word Done until the end of that day only. This
-replaces the one-day tick of #127-new.
+replaces the one-day tick of #127-new. The length counts from the day it
+was due, not the day Done was tapped (Patrick, #156-new). Once the tick no
+longer shows, it is cleared with its notes: the Done time, the old date
+kept for Undo, and done-on-Daily (Patrick, #156-new).
 
 ## How far ahead
 
@@ -469,16 +474,16 @@ about it (Patrick, #147-new; not built). A reminder snoozed to a later
 time the same day, and not done, is still called missed. One snoozed to
 another day is not called missed on the day it left (Patrick, #149-new).
 
-Daily's tick comes off, and a Daily snooze that has already fired
-comes off. One still waiting comes off too: the new one wins at the
+Daily's tick no longer shows on the new day, and a Daily snooze that
+has already fired comes off. One still waiting comes off too: the new one wins at the
 start of its day, and the old one becomes a missed line (Patrick,
 #155-new, in place of #149-new's one still waiting stays). The visible
-check also comes off One Time. On Weekly and the dated kinds it comes
+check no longer shows on One Time either. On Weekly and the dated kinds it comes
 off when its time is up: three days or a week, or on a yes when its
 next one comes due (Patrick, #149-new and #150-new; not built). Nothing
-wipes the ticks: the row asks the tree whether its tick shows, and a
-Daily's Done saves its time so the tree can tell (Patrick, #155-new; not
-built).
+wipes the ticks: the row asks the tree whether its tick shows, and every
+Done saves its time so the tree can tell (Patrick, #155-new; built
+#156-new).
 Appointments and Bucket List stay finished. A Weekly snooze stays.
 The Weekly spent-week stamp stays until the next speaking time.
 

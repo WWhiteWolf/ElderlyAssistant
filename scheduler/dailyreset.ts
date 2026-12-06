@@ -1,21 +1,21 @@
-// The daily reset, as plain arithmetic.
+// The daily reset, and the clean-up of ticks whose time is up, as plain
+// arithmetic.
 //
-// Clearing yesterday's checkmarks is part of the same clean slate as sweeping
-// yesterday's banners. It once happened only when a daily page was opened,
-// which was the same page-bound fault the reminders had: an unvisited page
-// never rolled over. The deciding is done here, where Node can check it; the
-// reading and writing is done by the module.
+// Nothing wipes the ticks (Patrick, #155-new). A tick shows for as long as the
+// tree says, from the Done time saved with it. Once it no longer shows, it is
+// cleared together with the notes that went with it, so nothing stale is left
+// (Patrick, #156-new). The new day takes a Daily snooze off; nothing else.
+// The deciding is done here, where Node can check it; the reading and writing
+// is done by the module.
 //
 // Nothing in this file touches storage, the phone, React Native or Expo.
 
-import type { ReminderKind } from '../modules/reminder-types.ts';
-import { doneActionCodeOf } from './translators/translate.ts';
+import type { ReminderItem } from '../modules/reminder-types.ts';
+import { tickShowsNow } from './shown-on-date.ts';
 
-/** What the reset needs of a Daily item. */
+/** What the new day needs of a Daily item. */
 export interface ResettableItem {
     id: string;
-    // A missing checkmark is not done.
-    completed?: boolean;
     // A snooze belongs to the day it was made, so a new day clears it.
     snoozedUntil?: number;
 }
@@ -33,35 +33,49 @@ export function isNewDay(savedDate: string | null, today: string): boolean {
 }
 
 /**
- * Yesterday's list, made ready for today.
+ * Yesterday's Daily list, made ready for today.
  *
- * Every checkmark comes off and every snooze goes with it. A snooze was made
- * about yesterday, and the item's own daily reminder already carries today.
- * Nothing else about an item is touched — its name, its time and its order all
- * belong to the item rather than to the day.
+ * A snooze still waiting comes off: the new one wins at the start of its day
+ * (Patrick, #155-new). The tick stays; the tree says whether it shows, from
+ * its Done time. Nothing else about an item is touched.
  */
 export function resetForNewDay<T extends ResettableItem>(items: T[]): T[] {
     return items.map((item) => {
-        const { snoozedUntil, ...rest } = item;
-        return { ...rest, completed: false } as T;
+        if (item.snoozedUntil === undefined) return item;
+        const { snoozedUntil: _snoozedUntil, ...rest } = item;
+        void _snoozedUntil;
+        return rest as T;
     });
 }
 
 /**
- * Yesterday's check on a repeating item that is not Daily.
+ * The list with every tick whose time is up cleared, with its notes.
  *
- * Daily's own reset already took those ticks off, and also yesterday's
- * snooze. This only takes the visible check off Weekly, dated pages, and
- * One Time. A Weekly spent-cycle stamp and a snooze stay. Appointments
- * and Bucket List stay finished.
+ * The tick goes when the tree says it no longer shows on its own page, and
+ * the notes that went with it go too: the Done time, the old date kept for
+ * Undo, and whether it was done on Daily. An item whose tick still shows,
+ * or that has none, is handed back exactly as it was.
  */
-export function clearOvernightRepeatingTicks<T extends { kind: ReminderKind; completed?: boolean }>(
-    items: T[],
-): T[] {
+export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number): T[] {
     return items.map((item) => {
-        if (item.kind === 'daily') return item;
-        if (doneActionCodeOf(item.kind) === 'endItem') return item;
-        if (!item.completed) return item;
-        return { ...item, completed: false };
+        const hasTick = item.completed === true || item.doneAt !== undefined
+            || item.priorYear !== undefined || item.doneOnDaily !== undefined;
+        if (!hasTick || tickShowsNow(item, now)) return item;
+        const {
+            completed: _completed,
+            doneAt: _doneAt,
+            priorYear: _priorYear,
+            priorMonth: _priorMonth,
+            priorDay: _priorDay,
+            doneOnDaily: _doneOnDaily,
+            ...rest
+        } = item;
+        void _completed;
+        void _doneAt;
+        void _priorYear;
+        void _priorMonth;
+        void _priorDay;
+        void _doneOnDaily;
+        return rest as T;
     });
 }

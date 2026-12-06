@@ -6,7 +6,7 @@
 import { pushBackStampOf } from '../banneractions.ts';
 import type { PushBackCalculationCode } from '../banneractions.ts';
 import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
-import { clearOvernightRepeatingTicks } from '../dailyreset.ts';
+import { clearSpentTicks } from '../dailyreset.ts';
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
 import { alertInFront, onDailyToday, shownOnDate, skippedThisTimeOf, snoozedLineShows, withDoneOnDaily, withWait } from '../shown-on-date.ts';
@@ -197,11 +197,11 @@ export function runWaitTests(): void {
     test('Once it is done, Snooze does nothing to it', () => {
         const now = at(16, 9);
         const finished = [
-            daily({ completed: true }),
-            oneTime({ completed: true }),
+            daily({ completed: true, doneAt: now }),
+            oneTime({ completed: true, doneAt: now }),
             weekly({ completed: true, doneAt: now }),
             weekly({ doneAt: now }),
-            { ...advanceDatedItem(dated('monthly'), now), completed: true },
+            { ...advanceDatedItem(dated('monthly'), now), completed: true, doneAt: now },
             advanceDatedItem(dated('monthly'), now),
         ];
         for (const item of finished) {
@@ -246,7 +246,11 @@ export function runWaitTests(): void {
             const skipped = { ...item, skippedCycleStamp: at(16) };
             assert(!skippedThisTimeOf(item, at(16, 9)), `${item.kind}: no Skipped without a Skip`);
             assert(skippedThisTimeOf(skipped, at(16, 9)), `${item.kind}: Skipped after the Skip`);
-            assert(!skippedThisTimeOf({ ...skipped, completed: true }, at(16, 9)), `${item.kind}: Done takes its place`);
+            // Done as the app saves it: the time, and a dated kind moved on.
+            const done = item.kind === 'monthly'
+                ? { ...advanceDatedItem({ ...skipped, priorYear: 2026, priorMonth: 8, priorDay: 16 }, at(16, 9)), completed: true, doneAt: at(16, 9) }
+                : { ...skipped, completed: true, doneAt: at(16, 9) };
+            assert(!skippedThisTimeOf(done, at(16, 9)), `${item.kind}: Done takes its place`);
         }
         for (const item of [daily(), weekly(), dated('monthly')]) {
             const skipped = { ...item, skippedCycleStamp: at(16) };
@@ -261,14 +265,14 @@ export function runWaitTests(): void {
         const monthly = dated('monthly');
         const pairs: [ReminderItem, ReminderItem][] = [
             [weekly(), weekly({ completed: true, doneAt: at(16, 9) })],
-            [monthly, { ...advanceDatedItem({ ...monthly, priorYear: 2026, priorMonth: 8, priorDay: 16 }, at(16, 9)), completed: true }],
+            [monthly, { ...advanceDatedItem({ ...monthly, priorYear: 2026, priorMonth: 8, priorDay: 16 }, at(16, 9)), completed: true, doneAt: at(16, 9) }],
             [appointment, { ...appointment, completed: true, doneAt: at(16, 9) }],
         ];
         for (const [before, after] of pairs) {
             const item = withDoneOnDaily(before, after, at(16, 9));
             assert(onDailyToday(item, at(16, 10)), `${item.kind}: stays on Daily the day it was done`);
             assert(!shownOnDate(item, new Date(at(16, 10))), `${item.kind}: the missed notice still lets it go`);
-            const nextMorning = clearOvernightRepeatingTicks([item])[0];
+            const nextMorning = clearSpentTicks([item], at(17, 9))[0];
             assert(!onDailyToday(nextMorning, at(17, 9)), `${item.kind}: gone the next day`);
         }
     });
@@ -292,7 +296,7 @@ export function runWaitTests(): void {
         assert(!onDailyToday(doneAppointment, at(16, 10)), 'appointments: not on Daily its own day');
         const doneWeekly = withDoneOnDaily(weekly(), weekly({ completed: true, doneAt: at(14, 9) }), at(14, 9));
         assert(!onDailyToday(doneWeekly, at(14, 10)), 'weekly: not on Daily the Monday it was done');
-        const nextMorning = clearOvernightRepeatingTicks([doneWeekly])[0];
+        const nextMorning = clearSpentTicks([doneWeekly], at(15, 9))[0];
         assert(!onDailyToday(nextMorning, at(16, 10)), 'weekly: not on Daily its own Wednesday');
     });
 
@@ -303,7 +307,7 @@ export function runWaitTests(): void {
         void _left;
         const done = withDoneOnDaily(moved, { ...rest, completed: true, doneAt: at(17, 9) }, at(17, 9));
         assert(onDailyToday(done, at(17, 10)), 'stays on Daily the day it was moved to');
-        assert(!onDailyToday(clearOvernightRepeatingTicks([done])[0], at(18, 9)), 'gone the next day');
+        assert(!onDailyToday(clearSpentTicks([done], at(18, 9))[0], at(18, 9)), 'gone the next day');
     });
 
     test('A visitor snoozed to another day stays on Daily that day and shows on the new day', () => {
@@ -318,7 +322,7 @@ export function runWaitTests(): void {
 
     test('A Weekly done ahead of its day stays quiet, off Daily, and is not missed', () => {
         const done = weekly({ completed: true, doneAt: at(14, 9) });
-        const nextMorning = clearOvernightRepeatingTicks([done])[0];
+        const nextMorning = clearSpentTicks([done], at(15, 9))[0];
         assertSame(alerts(nextMorning, at(15, 9)), [at(23)], 'this Wednesday does not alert');
         assertSame(shownDays(nextMorning), [23, 30], 'this Wednesday is not on Daily');
         assertSame(missablesDueOnDays([nextMorning], [new Date(at(16))]).length, 0, 'and is not called missed');

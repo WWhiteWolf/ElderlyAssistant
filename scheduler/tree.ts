@@ -434,14 +434,14 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
  * What is true of one calendar day for this item, seen at `now`.
  *
  * Done covers the right day, so the alert loop can arm the next one:
- * - a Daily's tick covers the day of `now`; it comes off with the day;
+ * - a Daily's tick covers the day Done was pressed, and no other;
  * - a Weekly Done covers the fire it was for, through its Done time, and
  *   the day it was tapped while it was showing on Daily, while its tick is on;
  * - a dated Done (Monthly, Quarterly, Yearly, Birthdays) covers the days
  *   before its new saved date, not that date, because Done already moved it;
  * - a Done that ends the reminder covers every day.
- * A tick with nothing saved to place it covers every day, as the morning
- * roll has always read it. Piece 3 gives the ticks their lengths.
+ * Nothing wipes the ticks (#156-new). Done saves its time on every kind,
+ * and "done today" is read from that time, never from the tick alone.
  */
 export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts {
     const stamp = day.getTime();
@@ -473,7 +473,7 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
     const tickCovers = ticked && tickCoversDay(shaped, weeklyDone, dayStart, now);
     const doneCoversThisDay = tickCovers || weeklyCovered;
     const doneTappedToday = doneCoversThisDay && ticked
-        && (doneAction !== 'endItem' || (shaped.doneAtStamp !== undefined && sameCalendarDay(shaped.doneAtStamp, now)));
+        && shaped.doneAtStamp !== undefined && sameCalendarDay(shaped.doneAtStamp, now);
     const doneWhileOnDaily = doneCoversThisDay && shaped.doneOnDailyBit;
 
     const skipCoversThisDay = !doneCoversThisDay && coversDay(skippedFire(shaped), stamp);
@@ -522,7 +522,10 @@ function tickCoversDay(
     if (doneAction === 'thisCycle') {
         // A Weekly's Done time says which fire it covers.
         if (weeklyDone) return false;
-        return shaped.repeatUnitCode === 'day' ? sameCalendarDay(now, dayStart) : true;
+        if (shaped.repeatUnitCode !== 'day') return true;
+        // A Daily's Done covers the day it was pressed.
+        const doneAt = shaped.doneAtStamp;
+        return doneAt !== undefined && sameCalendarDay(doneAt, dayStart);
     }
     // Done moved the date on. The days before the new date are covered.
     // With no saved date to move, the tick covers the days up to today.
@@ -539,6 +542,45 @@ export function controlWordOn(shaped: ShapedItem, day: Date, now: number): Contr
 /** The tree's answer for a translated item on the calendar day of `day`, seen at `now`. The alert loop asks this. */
 export function answerOn(shaped: ShapedItem, day: number, now: number): TreeAnswer {
     return decide(controlWordOn(shaped, new Date(day), now));
+}
+
+/**
+ * The day a Done tick is about, or nothing when there is no tick to place.
+ *
+ * Its length counts from this day, the day it was due, not the day Done was
+ * pressed (Patrick, #156-new). A Daily or One Time: the day Done was pressed.
+ * A Weekly: the fire its Done covers. A dated kind: the date Done moved it
+ * from. Appointments and Bucket List are finished until deleted, so any day
+ * will do.
+ */
+function doneDayOf(shaped: ShapedItem, now: number): number | null {
+    if (!shaped.isDoneBit) return null;
+    const doneAt = shaped.doneAtStamp;
+    switch (shaped.doneActionCode) {
+        case 'endItem':
+            return doneAt ?? now;
+        case 'advanceDate': {
+            const prior = shaped.priorSavedDate;
+            if (prior !== undefined) {
+                return new Date(prior.yearNumber, prior.monthNumber, prior.dayNumber, 12).getTime();
+            }
+            return doneAt ?? null;
+        }
+        case 'thisCycle':
+            if (doneAt === undefined) return null;
+            return shaped.repeatUnitCode === 'week' ? weeklyDoneCovers(shaped, doneAt) : doneAt;
+    }
+}
+
+/**
+ * Whether the Done tick shows on the reminder's own page at `now`. The row's
+ * ✓ asks this, and a tick that no longer shows is cleared with its notes.
+ * The tree's tickShows answers it, for the day the Done was for.
+ */
+export function tickShowsAt(shaped: ShapedItem, now: number): boolean {
+    const day = doneDayOf(shaped, now);
+    if (day === null) return false;
+    return decide(controlWordOn(shaped, new Date(day), now)).tickShows;
 }
 
 /** Where a Snooze was tapped: the Snooze button on a list, or a delay on an alert. */

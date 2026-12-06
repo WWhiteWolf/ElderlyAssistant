@@ -15,12 +15,12 @@ import { SchedulableTriggerInputTypes } from 'expo-notifications';
 
 import { reconcile, unreadSourcesFor } from './reconcile.ts';
 import type { Plan, QueueEntry } from './reconcile.ts';
-import { isNewDay, resetForNewDay, clearOvernightRepeatingTicks } from './dailyreset.ts';
+import { clearSpentTicks, isNewDay, resetForNewDay } from './dailyreset.ts';
 import { resetForNewCycle } from './weeklyreset.ts';
 import type { ResettableChore } from './weeklyreset.ts';
 import { HEALTH_KEY, MISSES_KEY, addRun, faultSignature, mergeMisses, missesForRollover } from './health.ts';
 import type { Miss, MissableItem, RunFault, RunRecord } from './health.ts';
-import { clearStartingOccurrenceTicks, missablesDueOnDays, unprocessedDays } from './miss-candidates.ts';
+import { missablesDueOnDays, unprocessedDays } from './miss-candidates.ts';
 import type { WantedReminder, WantedTrigger } from './types.ts';
 
 import {
@@ -29,7 +29,7 @@ import {
 } from './translators/translate.ts';
 import { remindersFor } from './remindersfor.ts';
 import { DEFAULT_CLOCK_TIMES } from './clocktimes.ts';
-import { weeklyDoneHoldsUntil } from './leadmoments.ts';
+import { fireBefore } from './leadmoments.ts';
 import { withoutWait } from './shown-on-date.ts';
 import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
@@ -77,21 +77,20 @@ export const OWNED_SOURCES = REMINDER_LIST_SOURCE_CODES.slice();
  *
  * This used to happen only when a daily page was opened, which meant the day
  * never turned over for a page that was not visited. It now runs wherever the
- * module runs — on launch, on every return to the front, and after any save —
- * so the checkmarks clear whether or not those screens are looked at.
+ * module runs — on launch, on every return to the front, and after any save.
  *
- * Misses for every kind that has a day are written first, from the ticks still
- * sitting on those items. Daily's ticks then clear with the day. Monthly,
- * Quarterly, Yearly and Birthdays ticks stay until the morning of the next due
- * date, or come off if that date has already passed.
+ * Misses for every kind that has a day are written first; the tree says, from
+ * each item's saved Done time, whether Done covered the day. Then a Daily
+ * snooze still waiting comes off. Nothing wipes the ticks (#156-new): the
+ * cycle reset that follows clears a tick once the tree says it no longer
+ * shows.
  *
  * It is safe to call at any time: on a day that has already been rolled over it
- * reads the date and does nothing else. The list load calls it before it reads,
- * so a page never draws yesterday's checkmarks from a stale load.
+ * reads the date and does nothing else.
  *
  * Two callers can arrive together on open — the Siri list refresh and the
  * scheduler. They share one roll: a second call waits for the first instead of
- * reading the ticks after they have already been cleared.
+ * writing the same misses twice.
  *
  * It answers with whatever went wrong, which is nothing on an ordinary day.
  */
@@ -122,11 +121,7 @@ async function rollTheDayOver(): Promise<RunFault[]> {
             const daily = items.filter((one) => one.kind === 'daily');
             const resetDaily = resetForNewDay(daily);
             const byId = new Map(resetDaily.map((one) => [one.id, one]));
-            const withDailyReset = items.map((one) => byId.get(one.id) ?? one);
-            return clearStartingOccurrenceTicks(
-                clearOvernightRepeatingTicks(withDailyReset),
-                now,
-            );
+            return items.map((one) => byId.get(one.id) ?? one);
         });
         await AsyncStorage.setItem('reminder_last_date', today);
     } catch {
@@ -137,73 +132,51 @@ async function rollTheDayOver(): Promise<RunFault[]> {
 }
 
 /**
- * Roll weekly items on, for any whose cycle has come round again.
+ * Clear what has run its time, item by item.
  *
- * This is the daily reset's sibling rather than a part of it, because a weekly
- * item has no single boundary to turn on: each rolls over on its own day of
- * the week, so every item is judged separately against its own last
- * occurrence. That is why there is no saved date here and no guard like
- * `isNewDay` — the items themselves carry when they were done.
+ * A Done tick is cleared, with its notes, once the tree says it no longer
+ * shows (Patrick, #156-new). A Weekly postpone from a cycle that has come
+ * round again is dropped, against the real latest fire, holiday move
+ * included. Neither turns on midnight, so there is no saved date here and no
+ * guard like `isNewDay`: the items themselves carry what is needed.
  *
- * It is safe to call at any time. When nothing has come round the transaction
- * leaves the list unchanged.
+ * It runs after the day roll, so the misses are written from the ticks as they
+ * were. It is safe to call at any time. When nothing has run its time the
+ * transaction leaves the list unchanged.
  *
- * It answers with whatever went wrong, which is nothing on an ordinary run.
+ * A failure is quiet. Nothing you see depends on it, because the tree
+ * decides what shows, and it tries again the next time the app opens
+ * (Patrick, #156-new).
  */
-export async function runWeeklyReset(): Promise<RunFault[]> {
+export async function runCycleReset(): Promise<void> {
     try {
         await changeSavedReminderItems((items) => {
-            const resettable = items.filter((one) =>
-                usesWeeklyCycleStampOf(one.kind)
-            );
-            if (resettable.length === 0) return items;
-
             const now = Date.now();
-            const asChores: ResettableChore[] = resettable.map((one) => {
+            const ticked = clearSpentTicks(items, now);
+
+            const weekly = ticked.filter((one) => usesWeeklyCycleStampOf(one.kind));
+            if (weekly.length === 0) return ticked;
+            const asChores: ResettableChore[] = weekly.map((one) => {
                 const shaped = translateReminderItems([one], now)[0];
-                const holds = shaped !== undefined && typeof one.doneAt === 'number'
-                    ? weeklyDoneHoldsUntil(shaped, one.doneAt)
-                    : null;
+                const lastFire = shaped !== undefined ? fireBefore(shaped, now + 1) : null;
                 return {
                     id: one.id,
                     day: one.day ?? 0,
                     hour: typeof one.hour === 'number' ? one.hour : 12,
                     minute: typeof one.minute === 'number' ? one.minute : 0,
-                    completed: !!one.completed,
-                    ...(typeof one.doneAt === 'number' ? { doneAt: one.doneAt } : {}),
-                    ...(holds !== null ? { doneHoldsUntil: holds } : {}),
+                    ...(lastFire !== null ? { lastFire } : {}),
                     ...(typeof one.snoozedUntil === 'number' ? { postponedTo: one.snoozedUntil } : {}),
                 };
             });
             const rolled = resetForNewCycle(asChores, now);
-            const changed = rolled.some((chore, index) => chore !== asChores[index]);
-            if (!changed) return items;
-
-            const byId = new Map(rolled.map((one) => [one.id, one]));
-            return items.map((one) => {
-                if (!usesWeeklyCycleStampOf(one.kind)) return one;
-                const chore = byId.get(one.id);
-                if (!chore) return one;
-                const { doneAt: _dropDone, ...rest } = withoutWait(one);
-                void _dropDone;
-                return {
-                    ...rest,
-                    completed: chore.completed,
-                    ...(chore.doneAt != null ? { doneAt: chore.doneAt } : {}),
-                    ...(chore.postponedTo != null
-                        ? {
-                            snoozedUntil: chore.postponedTo,
-                            ...(typeof one.leftCycleStamp === 'number'
-                                ? { leftCycleStamp: one.leftCycleStamp }
-                                : {}),
-                        }
-                        : {}),
-                };
-            });
+            const stale = new Set(
+                rolled.filter((chore, index) => chore !== asChores[index]).map((chore) => chore.id),
+            );
+            if (stale.size === 0) return ticked;
+            return ticked.map((one) => (stale.has(one.id) ? withoutWait(one) : one));
         });
-        return [];
     } catch {
-        return [{ kind: 'reset', listKey: 'weekly' }];
+        // Quiet: it tries again the next time the app opens.
     }
 }
 
@@ -367,7 +340,7 @@ export async function gatherWanted(
         wanted: fromList,
         faults,
         unreadSources: unreadSourcesFor(failedKeys),
-        doneItemIds: saved.failed ? [] : doneItemIdsOf(saved.items),
+        doneItemIds: saved.failed ? [] : doneItemIdsOf(saved.items, now),
     };
 }
 
@@ -608,7 +581,7 @@ async function runOnce(): Promise<Plan | null> {
         // The reset has to happen before the list is read, or a snooze made
         // yesterday would be armed for today.
         faults.push(...(await runDailyReset()));
-        faults.push(...(await runWeeklyReset()));
+        await runCycleReset();
 
         const now = Date.now();
         const gathered = await gatherWanted(now);

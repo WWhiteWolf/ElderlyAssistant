@@ -16,7 +16,7 @@ function at(year: number, month: number, day: number, hour: number, minute: numb
 }
 
 function chore(changes: Partial<ResettableChore> = {}): ResettableChore {
-    return { id: 'c1', day: MONDAY, hour: 8, minute: 0, completed: false, ...changes };
+    return { id: 'c1', day: MONDAY, hour: 8, minute: 0, ...changes };
 }
 
 export function runWeeklyResetTests(): void {
@@ -48,73 +48,6 @@ export function runWeeklyResetTests(): void {
         assertSame(lastOccurrence(6, 10, 0, NOW), at(2026, 4, 30, 10, 0), 'expected the Saturday just gone');
     });
 
-    // ---- the checkmark ----
-
-    test('A tick made before the cycle came round is spent and cleared', () => {
-        const after = resetForNewCycle([chore({ completed: true, doneAt: at(2026, 4, 25, 8, 30) })], NOW);
-        assert(after[0].completed === false, 'expected the checkmark cleared');
-    });
-
-    test('Clearing the checkmark takes the moment it was made with it', () => {
-        const after = resetForNewCycle([chore({ completed: true, doneAt: at(2026, 4, 25, 8, 30) })], NOW);
-        assert(after[0].doneAt === undefined, 'expected doneAt gone');
-    });
-
-    test('A spent cycle with no check still holds until the next fire', () => {
-        const holds = at(2026, 5, 8, 8, 0);
-        const before = resetForNewCycle(
-            [chore({ completed: false, doneAt: at(2026, 5, 1, 8, 5), doneHoldsUntil: holds })],
-            at(2026, 5, 8, 7, 59),
-        );
-        assertSame(before[0].doneAt, at(2026, 5, 1, 8, 5), 'expected the spent cycle kept until the real fire');
-        const after = resetForNewCycle(
-            [chore({ completed: false, doneAt: at(2026, 5, 1, 8, 5), doneHoldsUntil: holds })],
-            holds,
-        );
-        assert(after[0].doneAt === undefined, 'expected the spent cycle off when that fire arrives');
-    });
-
-    test('A mark with a real next fire stays until that fire and then comes off', () => {
-        const holds = at(2026, 5, 8, 8, 0);
-        const before = resetForNewCycle(
-            [chore({ completed: true, doneAt: at(2026, 5, 1, 8, 5), doneHoldsUntil: holds })],
-            at(2026, 5, 8, 7, 59),
-        );
-        assert(before[0].completed === true, 'expected a same-day mark kept until the real fire');
-        const after = resetForNewCycle(
-            [chore({ completed: true, doneAt: at(2026, 5, 1, 8, 5), doneHoldsUntil: holds })],
-            holds,
-        );
-        assert(after[0].completed === false, 'expected the mark off when that fire arrives');
-        assert(after[0].doneAt === undefined, 'expected the moment cleared with the mark');
-    });
-
-    test('A tick made since the cycle came round is kept', () => {
-        const after = resetForNewCycle([chore({ completed: true, doneAt: at(2026, 5, 1, 8, 5) })], NOW);
-        assert(after[0].completed === true, 'expected the checkmark kept');
-    });
-
-    test('A chore ticked this morning is not cleared again later the same day', () => {
-        // The chore is due Monday at eight, it was done at five past, and it is
-        // now nine. Its cycle has not come round again.
-        const after = resetForNewCycle([chore({ hour: 8, completed: true, doneAt: at(2026, 5, 1, 8, 5) })], NOW);
-        assertSame(
-            { completed: after[0].completed, doneAt: after[0].doneAt },
-            { completed: true, doneAt: at(2026, 5, 1, 8, 5) },
-            'expected the tick left alone',
-        );
-    });
-
-    test('A chore whose time today has not arrived keeps a tick made since last week', () => {
-        const after = resetForNewCycle([chore({ hour: 18, completed: true, doneAt: at(2026, 4, 25, 18, 30) })], NOW);
-        assert(after[0].completed === true, 'expected the checkmark kept');
-    });
-
-    test('A tick with no moment recorded is left alone', () => {
-        const after = resetForNewCycle([chore({ completed: true })], NOW);
-        assert(after[0].completed === true, 'nothing can be judged without a doneAt');
-    });
-
     // ---- the postpone ----
 
     test('A postpone older than the latest occurrence is stale and dropped', () => {
@@ -127,23 +60,21 @@ export function runWeeklyResetTests(): void {
         assertSame(after[0].postponedTo, at(2026, 5, 2, 8, 0), 'expected the postpone kept');
     });
 
-    test('A spent tick and a stale postpone go together', () => {
-        const after = resetForNewCycle(
-            [chore({ completed: true, doneAt: at(2026, 4, 25, 8, 30), postponedTo: at(2026, 4, 26, 8, 0) })],
-            NOW,
-        );
-        assertSame(
-            { completed: after[0].completed, doneAt: after[0].doneAt, postponedTo: after[0].postponedTo },
-            { completed: false },
-            'expected both cleared',
-        );
+    test('A postpone is judged against the real latest fire when a holiday moved it', () => {
+        // The set weekday came round this morning, but a holiday moved that
+        // fire to Tuesday, so the latest real fire is last Monday's.
+        const lastFire = at(2026, 4, 25, 8, 0);
+        const after = resetForNewCycle([chore({ lastFire, postponedTo: at(2026, 4, 30, 8, 0) })], NOW);
+        assertSame(after[0].postponedTo, at(2026, 4, 30, 8, 0), 'expected the postpone kept until the real fire');
+        const gone = resetForNewCycle([chore({ lastFire: at(2026, 5, 2, 8, 0), postponedTo: at(2026, 5, 1, 12, 0) })], at(2026, 5, 2, 9, 0));
+        assert(gone[0].postponedTo === undefined, 'expected the postpone gone once the real fire came');
     });
 
     // ---- everything else ----
 
     test('Nothing else about a chore is touched', () => {
         const after = resetForNewCycle(
-            [chore({ id: 'c9', day: 4, hour: 17, minute: 30, completed: true, doneAt: at(2026, 4, 21, 17, 45) })],
+            [chore({ id: 'c9', day: 4, hour: 17, minute: 30, postponedTo: at(2026, 4, 22, 8, 0) })],
             NOW,
         );
         assertSame(
@@ -159,27 +90,27 @@ export function runWeeklyResetTests(): void {
     });
 
     test('Every chore in the list is judged, not just the first', () => {
-        const spent = { completed: true, doneAt: at(2026, 4, 25, 8, 30) };
+        const stale = { postponedTo: at(2026, 4, 26, 8, 0) };
         const after = resetForNewCycle(
-            [chore({ id: '1', ...spent }), chore({ id: '2', ...spent }), chore({ id: '3', ...spent })],
+            [chore({ id: '1', ...stale }), chore({ id: '2', ...stale }), chore({ id: '3', ...stale })],
             NOW,
         );
-        assert(after.every((c) => c.completed === false), 'expected all three cleared');
+        assert(after.every((c) => c.postponedTo === undefined), 'expected all three cleared');
     });
 
     test('Each chore is judged against its own day, not a shared one', () => {
-        // Both were ticked on Sunday evening. The Sunday chore's cycle has come
-        // round since; the Saturday chore's has not.
-        const doneAt = at(2026, 4, 31, 21, 0);
+        // Both were postponed to Sunday morning. The Sunday chore's cycle came
+        // round that evening, after it; the Saturday chore's has not since.
+        const postponedTo = at(2026, 4, 31, 9, 0);
         const after = resetForNewCycle(
-            [chore({ id: 'sun', day: 0, hour: 20, minute: 0, completed: true, doneAt }),
-             chore({ id: 'sat', day: 6, hour: 10, minute: 0, completed: true, doneAt })],
+            [chore({ id: 'sun', day: 0, hour: 20, minute: 0, postponedTo }),
+             chore({ id: 'sat', day: 6, hour: 10, minute: 0, postponedTo })],
             NOW,
         );
         assertSame(
-            { sunday: after[0].completed, saturday: after[1].completed },
-            { sunday: true, saturday: true },
-            'both ticks were made after their own last occurrence',
+            { sunday: after[0].postponedTo, saturday: after[1].postponedTo },
+            { saturday: postponedTo },
+            'each postpone is judged against its own last occurrence',
         );
     });
 

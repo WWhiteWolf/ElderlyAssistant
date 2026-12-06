@@ -42,13 +42,17 @@ export interface ReminderItem {
     // Left off means every three months, as before.
     intervalDays?: number;
     reminders?: LeadReminder[];
+    // The Done tick, and when Done was pressed. Every kind saves both. The
+    // tree says from the time how long the tick shows; once it no longer
+    // shows, the tick and every note below that went with it are cleared
+    // (#156-new).
     completed?: boolean;
     doneAt?: number;
     // A reminder from another page that was on Daily when Done was tapped.
     // It stays there the rest of that day with the word Done (#148-new).
     doneOnDaily?: boolean;
     // The date that was on the item before dated Done moved it. Un-check
-    // puts these back. The morning clear drops them with the tick.
+    // puts these back. They are cleared with the tick.
     priorYear?: number;
     priorMonth?: number;
     priorDay?: number;

@@ -4,7 +4,7 @@ import * as AppGroup from './app-group';
 import {
     runDailyReset,
     runScheduler,
-    runWeeklyReset,
+    runCycleReset,
 } from '../scheduler/scheduler';
 import { lastOccurrence } from '../scheduler/weeklyreset';
 import { bannerDoneApplies, pushBackChoicesOf } from '../scheduler/banneractions';
@@ -19,11 +19,10 @@ import {
     exclusiveGroupBitsOf,
     itemNameOf,
     keepsBirthYearOf,
-    usesWeeklyCycleStampOf,
 } from '../scheduler/translators/translate';
 export { doneActionCodeOf, exclusiveGroupBitsOf, itemNameOf, keepsBirthYearOf };
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertInFront, isDateOf, onDailyToday, skippedThisTimeOf, snoozedLineShows, withDoneOnDaily, withWait, withoutWait } from '../scheduler/shown-on-date';
+import { alertInFront, doneOnDate, isDateOf, onDailyToday, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withWait, withoutWait } from '../scheduler/shown-on-date';
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { advanceDatedItem } from './advance-dated-item';
 import {
@@ -112,7 +111,7 @@ export function thisCycleDueStamp(item: ReminderItem, now: number = Date.now()):
 // drawn as a successfully empty page.
 export async function readReminderItems(): Promise<SavedReminderListRead> {
     await runDailyReset();
-    await runWeeklyReset();
+    await runCycleReset();
     return readSavedReminderItems();
 }
 
@@ -138,7 +137,7 @@ export async function applyReminderChange(
     patch: (items: ReminderItem[]) => ReminderItem[],
 ): Promise<ReminderItem[]> {
     await runDailyReset();
-    await runWeeklyReset();
+    await runCycleReset();
     const next = await changeSavedReminderItems(patch);
     await publishReminderItems(next);
     return next;
@@ -247,16 +246,13 @@ function markedDone(one: ReminderItem): ReminderItem {
             && typeof one.day === 'number'
                 ? { priorYear: one.year, priorMonth: one.month, priorDay: one.day }
                 : {};
-        return { ...advanceDatedItem({ ...one, ...prior }), completed: true };
+        return { ...advanceDatedItem({ ...one, ...prior }), completed: true, doneAt: Date.now() };
     }
-    const rest = withoutWait(one);
-    // Weekly keeps its spent cycle on the Done time. Appointments and
-    // Bucket List keep their tick, so the Done time says which day it
-    // was done, and a visitor done today stays on Daily (#148-new).
-    if (usesWeeklyCycleStampOf(one.kind) || doneActionCode === 'endItem') {
-        return { ...rest, completed: true, doneAt: Date.now() };
-    }
-    return { ...rest, completed: true };
+    // Every kind saves the Done time. Nothing wipes the ticks: the tree
+    // reads this time to say how long the tick shows (#156-new). On a
+    // Weekly it also says which fire the Done covers, and a visitor done
+    // today stays on Daily (#148-new).
+    return { ...withoutWait(one), completed: true, doneAt: Date.now() };
 }
 
 export function isTodayDate(item: ReminderItem) {
@@ -265,6 +261,16 @@ export function isTodayDate(item: ReminderItem) {
 
 export function shownOnDaily(item: ReminderItem) {
     return onDailyToday(item, Date.now());
+}
+
+/** The row's ✓: the tree says whether the Done tick still shows (#156-new). */
+export function tickShowsOnRow(item: ReminderItem): boolean {
+    return tickShowsNow(item, Date.now());
+}
+
+/** Done covers today: the word Done on a visitor on Daily (#156-new). */
+export function doneToday(item: ReminderItem): boolean {
+    return doneOnDate(item, new Date());
 }
 
 /** The days this item falls on in the month, from the engine's own calendar. */

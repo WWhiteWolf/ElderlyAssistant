@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -24,79 +24,44 @@ own.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. SKIP AND VISITORS (#147-new), on Expo 54, before the Expo steps.
-   Both halves are built (#148-new) and committed. You tried them on
-   your phone (#150-new). What shows right away works. Whether the
-   rows clear the next morning is still to be seen.
-2. THE DECISION TREE, being built, before the Expo steps
-   (#148-new).
+1. THE DECISION TREE, being built, before the Expo steps
+   (#148-new). Pieces 1 and 2 are on your phone. Piece 3 is built
+   (#156-new): nothing wipes the ticks overnight, and each ✓ shows
+   as long as the tree says. Several pieces go on the phone in one
+   build, when you choose. The build sheet is
+   docs-ref/build-sheets/build-sheet-decision-tree.md.
 
-   Where it stands. Piece 1, the tree itself, and all of piece 2 are
-   built: Daily's list, the missed notice, the Snooze button, Skipped
-   and the alerts all ask the tree. One source translating is built
-   too (#154-new): the item is translated once and the tree reads
-   only that. The Daily-with-no-time fix (#152-new) is built. All of
-   it is committed, and it is on your phone (#155-new). The Dailies
-   with no time came back.
-
-   Found at #154-new, by reading the code: the older version could
-   lose a missed Birthday from an earlier year when its time was noon
-   or earlier. The fix is now on your phone.
-
-   What's next:
-   - Three places still decide a yes or no for themselves instead of
-     asking the tree: the alert's check before it takes Done, Skip or
-     Snooze; which time a Skip from the alert marks; and whether the
-     snoozed line shows under a row. You decided they come under the
-     tree (#155-new). The snoozed line is done now; the other two go
-     into piece 5, which reworks the same code.
-   - The new one wins (#155-new). When the next due day comes, a
-     snooze still waiting from the time before never goes off,
-     whatever day or time it was set for. The new one goes on Daily
-     from the start of its day and is the only one that goes off.
-     The old one stays on Daily as a missed line with no buttons, and
-     the log records it as missed. A choice in Settings keeps those
-     lines, and the missed Daily lines, until you delete them, or
-     clears them when a new one comes in. Decided, not built.
-   - Piece 3 of the build sheet, rewritten (#155-new): the rows ask
-     the tree whether the ✓ shows, a Daily's Done saves its time, and
-     the overnight wiping of ticks goes away. Then pieces 4, 5, 6 and
-     the new 7.
-   - The sweep (#155-new) found eleven places that decide outside the
-     tree. Each is now in the build sheet: piece 3, piece 5, or the
-     new piece 7, where the kind names become facts the translator
-     hands over.
-
-   Background. Your idea for out of the ordinary things: use code
-   words and bits, the same way the kinds of reminder were done.
-   When something out of the ordinary is going on, there is a list
-   of solutions, hardwired in. Not a patch, and not a list of things
-   to remember. You took it further: a decision tree that works the
-   way fast comparison chips do. The tree is decided (#147-new).
-   First the reminder's situation on one day is worked out once, as
-   a word of bits. Then one tree, the only one, says whether it
-   shows on Daily, fires, is called missed, and has Snooze.
-   Everything asks that one tree, so nothing can disagree, and a
-   check runs every word through it to prove none was left out. Talked
-   through with you, kind by kind (#149-new). The last questions were
-   settled at #150-new and #151-new. The build sheet is
-   docs-ref/build-sheets/build-sheet-decision-tree.md: seven pieces,
-   one go each. Checked at #153-new: a visitor has no buttons on
-   Daily, as every design document says; a tap opens its own page.
-3. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
+   What's left, in order:
+   - Piece 4, next. Two new questions on Add and Edit: "If missed,
+     does it still need doing?" on Weekly, Monthly, Quarterly and
+     Yearly, and "Fixed or flexible" on Weekly. A flexible Weekly
+     comes a week after it was marked done and does not move for a
+     holiday. Not marked done, the next one comes a week after the
+     one it missed (#156-new).
+   - Piece 5, not done after its day. The new one wins (#155-new):
+     when the next due day comes, a snooze still waiting from the
+     time before never goes off; the old one stays on Daily as a
+     missed line with no buttons, and a choice in Settings keeps
+     those lines or clears them. Also the alert's check before it
+     takes Done, Skip or Snooze, which time an alert's Skip marks,
+     and the morning roll's misses.
+   - Piece 6, Birthday Snooze and the OK-only early alert.
+   - Piece 7, the kind names become facts the translator hands
+     over.
+2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
-4. LET THE USER DECIDE WHICH HOLIDAYS OPTIONS USES. Now it is the US
+3. LET THE USER DECIDE WHICH HOLIDAYS OPTIONS USES. Now it is the US
    federal ones for everyone. Not designed and not started.
-5. THE GALAXY FREE TRIAL, AND THE PUBLIC ANDROID LISTING. The Galaxy
+4. THE GALAXY FREE TRIAL, AND THE PUBLIC ANDROID LISTING. The Galaxy
    free trial waits until the iPhone is in the App Store. Whether the
    Galaxy gets a free trial is
    still open. The Play account is open, and Android number 5 is the
    internal test on your Galaxy. The public Android listing still
    waits.
-6. THE TIME WHEELS ON ADD AND EDIT (#150-new). When you tap the
+5. THE TIME WHEELS ON ADD AND EDIT (#150-new). When you tap the
    time, the keypad goes away and the wheels sit at the bottom of the
    screen, so you can still see the page. Decided, not built.
 
@@ -126,52 +91,12 @@ DECISIONS TO MAKE WHEN YOU'RE READY
 1. The dark startup flash (moved here from Parked, #1-new).
 
 
-NICE-TO-HAVE LATER
-------------------------------------------------------------------
-1. Whole-file backup encryption — moved here in #69 (was a #68
-   roadmap item). Today only the Vault's part of a backup is
-   encrypted; the rest is readable. You still want the whole file
-   encrypted someday; talk-through first when you take it up.
-2. Watch List overhaul — its own session, talk-through first (moved
-   from What's Next, your call #55). The night-and-time-a-TV-show-
-   airs idea folds into it.
-3. HELP A USER CHECK WHY A REMINDER IS NOT WORKING, and a
-   background task that is not a check (Patrick, #67-new). Not
-   being done now. Do not raise in reports.
-
-   The run record on Scheduled Reminders. The last run is already
-   written down, and a failure already speaks in the opening
-   pop-up. That pop-up can be tapped away, and it only talks
-   about the newest run. Scheduled Reminders only shows what the
-   phone is holding now. This would put the record on that screen
-   so you can look later at whether the last run went well or
-   failed, including the quieter faults the pop-up never raises.
-   Held back at #15-new and never built.
-
-   Check My Reminders. The pop-up knows when the app itself
-   failed, or when permission is off. It does not know why a
-   banner still never appeared: permission granted quietly,
-   alerts or sound or the lock screen off, Focus, a scheduled
-   summary. A Settings row you tap on purpose: it checks those
-   things, and it can send one test reminder so you can see
-   whether the phone will actually speak. Never built.
-
-   A background task to top the queue. This is not a check. It
-   tries to keep the queue topped up on days the app is not
-   opened. It does not explain a silence. None of it is
-   installed. The phone gives it least to an unused app, and none
-   if the app has been swiped away, so it can only ever sit on
-   top of arming ahead, never underneath.
-
-
 PARKED ON PURPOSE
 ------------------------------------------------------------------
 1. Voice control through Siri. Taken out of what a person can see
    (#83-new). Keep in the back of the design. Do not raise. Research
    where Apple is headed is later.
-2. Import files/documents into the Vault — PARKED (#69). Travels with
-   Vault to stray apps (#75-new). Not to be re-raised in Memory.
-3. The Android icon pictures and the splash (startup) image still
+2. The Android icon pictures and the splash (startup) image still
    carry the old placeholder art — deliberately left for later when
    the main icon got the new face (#65). (Moved here from
    Nice-to-have, #1-new.)
@@ -184,6 +109,11 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+233. #156-new (2026-12-06) — Piece 3 built: nothing wipes the ticks
+    overnight; each ✓ shows as long as the tree says, from the day it
+    was due, then is cleared with its notes (not committed, not on the
+    phone; 498 Mac checks). New start-of-day warning wording. Three
+    nice-to-haves scrapped. Pending made current.
 232. #155-new (2026-12-05) — The snoozed line now asks the tree (not
     committed, not on the phone; 501 Mac checks). You decided the new
     one wins: a snooze still waiting when the next due day starts never

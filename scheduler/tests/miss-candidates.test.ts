@@ -5,7 +5,6 @@ import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
 import { missesForRollover } from '../health.ts';
 import {
-    clearStartingOccurrenceTicks,
     missablesDueOnDays,
     unprocessedDays,
 } from '../miss-candidates.ts';
@@ -420,74 +419,12 @@ export function runMissCandidateTests(): void {
         );
     });
 
-    test('A Monthly tick comes off when that kind of day comes round again', () => {
-        const monthly = item({
-            kind: 'monthly',
-            year: THURSDAY.getFullYear(),
-            month: THURSDAY.getMonth(),
-            day: THURSDAY.getDate(),
-            completed: true,
-            priorYear: 2026,
-            priorMonth: 7,
-            priorDay: 2,
-        });
-        const after = clearStartingOccurrenceTicks([monthly], THURSDAY);
-        assert(after[0].completed === false, 'expected the old tick off at the new occurrence');
-        assertSame(
-            [after[0].priorYear, after[0].priorMonth, after[0].priorDay],
-            [undefined, undefined, undefined],
-            'the spent date must not come back on a later un-check',
-        );
-    });
-
-    test('A Monthly tick stays while the next due date is still ahead', () => {
-        const nextMonth = new Date(THURSDAY);
-        nextMonth.setMonth(nextMonth.getMonth() + 1);
-        const monthly = item({
-            kind: 'monthly',
-            year: nextMonth.getFullYear(),
-            month: nextMonth.getMonth(),
-            day: nextMonth.getDate(),
-            completed: true,
-        });
-        const after = clearStartingOccurrenceTicks([monthly], THURSDAY);
-        assert(after[0].completed === true, 'expected the tick still there');
-    });
-
-    test('A Monthly tick comes off when the saved date is already past', () => {
-        const monthly = item({
-            kind: 'monthly',
-            year: WEDNESDAY.getFullYear(),
-            month: WEDNESDAY.getMonth(),
-            day: WEDNESDAY.getDate(),
-            completed: true,
-        });
-        const after = clearStartingOccurrenceTicks([monthly], THURSDAY);
-        assert(after[0].completed === false, 'expected the tick off after the due day');
-    });
-
-    test('A Birthdays tick comes off on its due morning', () => {
-        const birthdays = item({
-            kind: 'birthdays',
-            year: THURSDAY.getFullYear(),
-            month: THURSDAY.getMonth(),
-            day: THURSDAY.getDate(),
-            completed: true,
-        });
-        const after = clearStartingOccurrenceTicks([birthdays], THURSDAY);
-        assert(after[0].completed === false, 'expected the Birthdays tick off');
-    });
-
-    test('An Appointments tick stays even when its date is past', () => {
-        // Done ends the item, so the dated-tick morning clear does not apply.
-        const appointments = item({
-            kind: 'appointments',
-            year: WEDNESDAY.getFullYear(),
-            month: WEDNESDAY.getMonth(),
-            day: WEDNESDAY.getDate(),
-            completed: true,
-        });
-        const after = clearStartingOccurrenceTicks([appointments], THURSDAY);
-        assert(after[0].completed === true, 'expected Appointments still done');
+    test('A Daily done the day before is still missed on a day it was not done', () => {
+        // Nothing wipes the ticks (#156-new): the Done time says which day it covers.
+        const tuesday = new Date(2026, 8, 1, 9, 0, 0, 0).getTime();
+        const doneTuesday = item({ kind: 'daily', completed: true, doneAt: tuesday });
+        assertSame(missablesDueOnDays([doneTuesday], [WEDNESDAY]).length, 1, 'expected Wednesday missed');
+        const doneWednesday = item({ kind: 'daily', completed: true, doneAt: WEDNESDAY.getTime() });
+        assertSame(missablesDueOnDays([doneWednesday], [WEDNESDAY]).length, 0, 'expected Wednesday not missed');
     });
 }

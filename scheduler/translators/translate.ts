@@ -267,6 +267,11 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         ...(typeof saved.doneAt === 'number'
             ? { doneAtStamp: saved.doneAt }
             : {}),
+        ...(typeof saved.priorYear === 'number'
+            && typeof saved.priorMonth === 'number'
+            && typeof saved.priorDay === 'number'
+            ? { priorSavedDate: { yearNumber: saved.priorYear, monthNumber: saved.priorMonth, dayNumber: saved.priorDay } }
+            : {}),
 
         // ---- how far ahead to speak ----
 

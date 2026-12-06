@@ -1,6 +1,6 @@
 // The weekly reset, as plain arithmetic.
 //
-// Weekly checkmarks clear on their own cycle rather than on the Daily
+// A Weekly postpone clears on its own cycle rather than on the Daily
 // boundary, so this is a sibling of `dailyreset.ts` and not an extension of
 // it. The daily reset turns on one saved date for a whole kind; Weekly has no
 // single boundary at all, because each item rolls over on its own weekday.
@@ -20,13 +20,10 @@ export interface ResettableChore {
     day: number;
     hour: number;
     minute: number;
-    completed: boolean;
-    // The moment the chore was last marked done.
-    doneAt?: number;
-    // The real next fire. The mark comes off when this moment arrives.
-    // Left off, the set weekday is used, which is the same fire when
-    // nothing has moved it.
-    doneHoldsUntil?: number;
+    // The real latest fire, on or before now, holiday move included. Left
+    // off, the set weekday is used, which is the same fire when nothing has
+    // moved it.
+    lastFire?: number;
     // The moment a postponed chore was pushed to, for this cycle only.
     postponedTo?: number;
 }
@@ -55,36 +52,21 @@ export function lastOccurrence(day: number, hour: number, minute: number, now: n
 }
 
 /**
- * The chore list, with anything belonging to a finished cycle cleared.
+ * The chore list, with a postpone from a finished cycle cleared.
  *
- * A checkmark says the chore was done today. The spent cycle is the
- * `doneAt` stamp, and it holds until the chore comes round again. So a
- * stamp made before the cycle's most recent start is spent, and comes
- * off along with any check still sitting on the row.
+ * A postpone moves this week's reminder and says nothing about the weeks
+ * after it, so a postpone older than the latest fire is stale and goes. The
+ * Done tick is not this: it lasts as long as the tree says, and the clean-up
+ * of spent ticks clears it (#156-new).
  *
- * A postpone belongs to its cycle in the same way: it moves this week's
- * reminder and says nothing about the weeks after it, so a postpone older than
- * the latest occurrence is stale and goes too.
- *
- * Nothing else about a chore is touched — its name, its day and its time all
- * belong to the chore rather than to the cycle. A chore already clear is
- * handed back exactly as it was.
+ * Nothing else about a chore is touched. A chore already clear is handed
+ * back exactly as it was.
  */
 export function resetForNewCycle<T extends ResettableChore>(chores: T[], now: number): T[] {
     return chores.map((chore) => {
-        let next = chore;
-        const last = lastOccurrence(chore.day, chore.hour, chore.minute, now);
-
-        const holdsUntil = next.doneHoldsUntil;
-        const spent = next.doneAt != null && (
-            holdsUntil != null ? now >= holdsUntil : next.doneAt < last
-        );
-        if (spent) {
-            next = { ...next, completed: false, doneAt: undefined };
-        }
-        if (next.postponedTo != null && next.postponedTo < last) {
-            next = { ...next, postponedTo: undefined };
-        }
-        return next;
+        if (chore.postponedTo == null) return chore;
+        const last = chore.lastFire ?? lastOccurrence(chore.day, chore.hour, chore.minute, now);
+        if (chore.postponedTo >= last) return chore;
+        return { ...chore, postponedTo: undefined };
     });
 }

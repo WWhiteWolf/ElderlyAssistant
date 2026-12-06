@@ -4,11 +4,9 @@ Written 2026-12-05, the sitting after #150-new, from a full read of
 `docs/reminder-shape.md`, `docs/designed-implementation.md`, and every
 file in `scheduler` and `scheduler/tests`.
 
-**Where it stands (#151-new, 2026-12-05).** Piece 1 is built. The
-first half of Piece 2 is built. Neither is tried on the phone yet. The
-second half of Piece 2, the alert loop, is next, and its section below
-says what it has to carry. A Daily with no time was fixed at #152-new.
-TypeScript is clean and 515 Mac checks pass.
+**Where it stands (#156-new, 2026-12-06).** Pieces 1, 2 and 3 are
+built. Pieces 1 and 2 are on Patrick's phone; piece 3 is not. Piece 4 is
+next. TypeScript is clean and 498 Mac checks pass.
 
 ## How to use this sheet
 
@@ -21,7 +19,8 @@ Build one piece per go, in the order below. After each piece:
 TypeScript is clean (`npx tsc`), and every Mac check passes
 (`node --experimental-strip-types scheduler/tests/run-all.ts`). The
 count before the tree was 490; after the first half of Piece 2 it is
-513, and 515 after the #152-new fix. Patrick tries each piece on his phone before the next.
+513, and 515 after the #152-new fix; 498 after piece 3, whose old
+overnight-wipe checks went. Patrick tries each piece on his phone before the next.
 
 Three kinds of statement are in this sheet, and they are marked:
 
@@ -226,8 +225,9 @@ This replaces the one-day tick of #127-new.
 Adding a Weekly asks Fixed or flexible, the way + Add on Daily asks
 every day or One Time. Fixed stays on its weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
-laundry. A Weekly saved before this starts as fixed, and Edit offers
-the same choice. A flexible Weekly does not move for a holiday. When a
+laundry. Not marked done, the next one comes a week after the one it
+missed (Patrick, #156-new). A Weekly saved before this starts as fixed,
+and Edit offers the same choice. A flexible Weekly does not move for a holiday. When a
 fixed Weekly's snooze runs into its next due day, the new one takes
 over and the snooze goes. The clean-up that drops an old snooze asks
 the tree when the next one is due, holiday move included, not the
@@ -441,10 +441,8 @@ that changes the behavior, and say so in the report.
   yesterday's snooze off with it" — stands as it is since #155-new; the
   missed line for that snooze comes with piece 5.
 - `scheduler/tests/dailyreset.test.ts` line 73, the overnight tick
-  test — the dated and Weekly ticks now last three days, a week, or
-  until the next one comes due.
-- `scheduler/tests/miss-candidates.test.ts` lines 395–451, the dated
-  tick tests — the same.
+  test, and `scheduler/tests/miss-candidates.test.ts` lines 395–451,
+  the dated tick tests — changed in piece 3 (#156-new).
 - `scheduler/tests/translatorcadence.test.ts` line 139 (Birthdays has
   no push-back source) and line 184 (Birthdays use appointmentsok).
 
@@ -569,6 +567,31 @@ app does, except the two fixes below.
 
 ### Piece 3 — The morning roll and how long ticks last
 
+**Built at #156-new.** What differs from the plan below:
+
+- `doneAt`, the `prior…` fields and `doneOnDaily` are cleared with the
+  tick once the tree says it no longer shows (Patrick, #156-new). The
+  clean-up is `clearSpentTicks` in `scheduler/dailyreset.ts`, run by
+  `runCycleReset` (was `runWeeklyReset`) in `scheduler/scheduler.ts` on
+  every open, so a length that ends at a fire time is not missed.
+- The tick's length counts from the day it was due (Patrick, #156-new).
+  `tickShowsAt` in `scheduler/tree.ts` asks the tree about the day Done
+  was for: a Daily or One Time the day Done was pressed, a Weekly the
+  fire its Done covers, a dated kind its old date, carried by the
+  translator as `priorSavedDate`.
+- Every Done saves `doneAt`, Siri's included. "Done today" reads it on
+  every kind.
+- Also asked of the tree: the alert take-down (`doneItemIdsOf` in
+  `scheduler/presented.ts`, Done covers today).
+- `resetForNewCycle` keeps only the Weekly postpone, against the real
+  latest fire (`fireBefore`).
+- `missesForRollover` still reads the saved tick. It stays right because
+  the clean-up runs on every open; piece 5 still takes it.
+- The start-of-day fault now says "The app could not finish starting the
+  day, so yesterday's missed reminders may not be listed. It will try
+  again the next time it opens." The clean-up failing is quiet (Patrick,
+  #156-new).
+
 **Rewritten (Patrick, #155-new).** Nothing wipes the ticks. The tree
 already answers, for any day, whether the tick shows (`tickShows`, from
 the lengths in Part 1), and every kind saves what it needs to answer it.
@@ -613,10 +636,19 @@ the lengths in Part 1), and every kind saves what it needs to answer it.
   Done, and it does not move for a holiday. Proposal: a code word,
   fixed or flexible, on the saved item and on the shaped item.
 - The translator carries both to the shaped item; the tree reads them.
+- A flexible Weekly's timing is built here, in the calendar code
+  (`occursOn`, `fireAfter` and their helpers in
+  `scheduler/leadmoments.ts`): the next one a week from its Done time,
+  not moved for a holiday; not marked done, a week after the one it
+  missed (Patrick, #156-new). Before any Done, it falls on its saved
+  weekday as a fixed one does — Proposal; the building session says so
+  in its report. `weeklyDoneCovers` and `tickShowsAt` read the same
+  calendar.
 - Backup carries the item as it is, so both travel with it; Restore
   validates them like the other fields.
 - **Read first**: `modules/reminder-types.ts`, `app/item-edit.tsx`,
-  `modules/assemble-form-item.ts`, `modules/option-cases.ts`.
+  `modules/assemble-form-item.ts`, `modules/option-cases.ts`,
+  `scheduler/leadmoments.ts`.
 
 ### Piece 5 — Not done, after its day
 

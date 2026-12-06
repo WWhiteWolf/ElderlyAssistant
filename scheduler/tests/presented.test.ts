@@ -4,20 +4,25 @@ import {
     doneItemIdsOf,
     presentedIdentifiersToDismiss,
 } from '../presented.ts';
+import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { assertSame, test } from './runner.ts';
 
 const START_OF_TODAY = new Date(2026, 8, 22, 0, 0, 0, 0).getTime();
 
 export function runPresentedTests(): void {
-    test('The saved Done state names the items whose banners must stop', () => {
+    test('Done today names the items whose banners must stop', () => {
+        const now = START_OF_TODAY + 10 * 3_600_000;
+        const pill = (id: string, changes: Partial<ReminderItem> = {}): ReminderItem => (
+            { id, label: 'Pill', kind: 'daily', hour: 8, minute: 0, ...changes }
+        );
         assertSame(
             doneItemIdsOf([
-                { id: 'done', completed: true },
-                { id: 'open', completed: false },
-                { id: 'unset' },
-            ]),
+                pill('done', { completed: true, doneAt: START_OF_TODAY + 9 * 3_600_000 }),
+                pill('yesterday', { completed: true, doneAt: START_OF_TODAY - 3_600_000 }),
+                pill('open'),
+            ], now),
             ['done'],
-            'only saved Done items belong in the cleanup',
+            'a tick from yesterday must not take down today\'s banner',
         );
     });
 

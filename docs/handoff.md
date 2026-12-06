@@ -89,9 +89,12 @@ finished task.
   and saves it. Replace writes it back when the file has it. Merge
   leaves the arrangement on the phone. A backup made before this
   does not contain it, and it still loads.
-- **The run record on Scheduled Reminders, Check My Reminders, and
-  the background task that tops the queue are nice-to-have.** He is
-  not doing them now. Do not raise them in reports.
+- **Scrapped, decided not to happen (Patrick, #156-new):** whole-file
+  backup encryption, the Watch List overhaul, and helping a user check
+  why a reminder is not working — the run record on Scheduled
+  Reminders, Check My Reminders, and the background task that tops the
+  queue. They are not considered for any part of the build, and not
+  raised.
 - **The old-page scrub preserves nothing for backward compatibility.**
   An old-named identifier still used by the current build is changed
   through its whole live path. There is no old page data to clean up.
@@ -183,78 +186,58 @@ finished task.
 
 ## What is open in front of it
 
-**One source translates (Patrick, #153-new). Built (#154-new).**
-Committed, and on Patrick's phone (#155-new). The words are under the
-engine's four pieces in `docs/reminder-shape.md`. It went on the phone
-together with the alert loop (Patrick, #154-new). TypeScript clean, 499 Mac checks. What differed from
-the plan below is on the pad, `docs/in-flight.md`. The translator still
-takes a time and ignores it, so `modules/reminder-items.ts` and
-`app/_layout.tsx` did not change. The calendar's skip ahead from an old
-year also gives a Yearly saved more than eight years back its alert.
-Found by reading: the old code could lose a missed Birthday whose saved
-year had gone by, at noon or earlier.
+**The decision tree is being built** (decided #147-new; the build sheet
+is `docs-ref/build-sheets/build-sheet-decision-tree.md`, seven pieces, one
+go each). It comes before the Expo steps, and takes over the Skip and
+visitor change without undoing it. Pieces 1 and 2, the Daily-with-no-time
+fix and one source translating are committed and on Patrick's phone. The
+snoozed line asking the tree (#155-new) is committed, not on the phone.
+The story of each is in `docs/handoff-history.md`.
 
-The plan as it was built, from #153-new's read of `scheduler/translators/translate.ts`,
-`scheduler/inputshape.ts`, `scheduler/tree.ts` and its callers:
+**Piece 3 is built (#156-new).** Not committed, not on the phone.
+Nothing wipes the ticks: every Done saves its time, the row's ✓ asks the
+tree, and `runCycleReset` clears a tick and its notes once the tree says
+it no longer shows. TypeScript clean, 498 Mac checks. The details are in
+the history under #156-new.
 
-1. The translator hands over what the tree now reads from the saved
-   reminder: the Done tick as saved (`completed`), `doneOnDaily`,
-   `timeSetAt`, and the saved year, month and day. The kind is already
-   there as `sourceScreenCode`; the Done time as `doneAtStamp`.
-2. The translator stops depending on the time it is handed.
-   `withWeeklySpentCycle` comes out: it only sets `isDoneBit`, and
-   nothing reads `isDoneBit` since `isStillWanted` went. The Birthday
-   year (`dueOf` in `birthdaysCadenceRules`, through `nextBirthdayYear`)
-   moves to the calendar code in `scheduler/leadmoments.ts`. This is the
-   delicate step: translated once at the real time, a birthday asked
-   about yesterday would point at next year's, and the missed notice
-   could lose it. Not checked whether today's code already loses one.
-   Add a Mac check for a Birthday on a past day.
-3. The tree reads only the translated reminder. `controlWordOn`,
-   `alertWordOf`, `answerOn`, `dayFactsOf` and `reminderFactsOf` take
-   it, not the saved one, and never call the translator. Each way in
-   (`scheduler/shown-on-date.ts`, `scheduler/miss-candidates.ts`,
-   `scheduler/remindersfor.ts`) translates once, at the real time, and
-   hands it down. The saves (`withWait`, `withDoneOnDaily`) still take
-   the saved reminder and translate once at their entry.
+**Builds cost Patrick** (#156-new). Several pieces go on the phone in one
+build, when he chooses; the Mac checks carry the testing in between. The
+build sheet's line about trying each piece on the phone is his to handle.
 
-TypeScript clean and every Mac check passing, 496 before. Left out on
-purpose (#153-new): `modules/reminder-items.ts` and `app/_layout.tsx`
-translate for themselves too. The light read is done (#155-new); the
-sorting is on the pad. **Decided (Patrick, #155-new): the three that
-decide outside the tree come under it** — the alert handler's check of
-which buttons a reminder has, before it takes Done, Skip or Snooze
-(`itemCarriesBannerCategory` in `app/_layout.tsx`); which time an
-alert's Skip marks (`thisCycleDueStamp` in `modules/reminder-items.ts`);
-and whether the snoozed line shows under a row (`snoozeLineOf`, same
-file). **The order (Patrick, #155-new):** the snoozed line is built now;
-the alert check and the alert's Skip time go into piece 5 of the build
-sheet, which reworks that same code, so it is reworked only once. The
-snoozed line is built (#155-new), not committed, not on the phone.
+**Next: piece 4**, the two new questions on Add and Edit. A flexible
+Weekly comes a week after it was marked done and does not move for a
+holiday; not marked done, the next one comes a week after the one it
+missed (Patrick, #156-new). Piece 4 builds that timing in the calendar
+code, `scheduler/leadmoments.ts`.
 
-**The new one wins. Decided (Patrick, #155-new), not built.** At the
-start of the next due day, a snooze still waiting from the time before
-never goes off, whatever day or time it would speak. The new one takes
-over, on Daily, and is the only one that alerts. The old one is a missed
-line on Daily with no buttons, logged as missed. A Settings choice keeps
-these lines, and the missed Daily lines, until deleted, or clears them
-when a new one comes in. The words are under **The new one wins** in
+**Then piece 5**, not done after its day. It takes the alert handler's
+check of which buttons a reminder has (`itemCarriesBannerCategory` in
+`app/_layout.tsx`), which time an alert's Skip marks (`thisCycleDueStamp`
+in `modules/reminder-items.ts`), and the morning roll's misses
+(`missesForRollover`, which still reads the saved tick; it stays right
+because the clean-up runs on every open). Then pieces 6 and 7. Check at
+what hour a visitor comes onto Daily on its day (seen at noon only).
+
+**The new one wins. Decided (Patrick, #155-new), not built; piece 5.** At
+the start of the next due day, a snooze still waiting from the time
+before never goes off, whatever day or time it would speak. The new one
+takes over, on Daily, and is the only one that alerts. The old one is a
+missed line on Daily with no buttons, logged as missed. A Settings choice
+keeps these lines, and the missed Daily lines, until deleted, or clears
+them when a new one comes in. The words are under **The new one wins** in
 `docs/reminder-shape.md`. Today a month delay can leave two alerts two
 days apart, and a snooze landing on the next due day quiets that day's
 usual alert; both go.
 
-**Eleven places decide outside the tree (sweep, #155-new).** Each is now
-in the build sheet (Patrick): piece 3 is rewritten so nothing wipes the
-ticks (the rows ask the tree, a Daily's Done saves its time) and takes
-the row's words after Done; piece 5 takes the alert check, the alert's
-Skip time and the morning roll's misses (`missesForRollover`, which may
-call a done reminder missed after a gap; read, not run); a new piece 7
-turns kind names into translator facts. The full list is on the pad. Check at what hour a visitor
-comes onto Daily on its day (seen at noon only).
-
 **A visitor has no buttons on Daily** (checked #153-new). Every design
 document says so; a tap opens its own page. `doneOnDaily` means Done was
 tapped while it was showing on Daily, from its own page or its alert.
+
+**Built; do not build again, and do not ask again.** Snooze waits for the
+alert (2026-12-04) and Skip finishes this time, and a visitor stays the
+day (#147-new, built #148-new) are built and committed. The words are in
+`docs/designed-implementation.md`. Nothing is left to ask Patrick for the
+tree.
 
 **Time on the add and edit pages (Patrick, #150-new, 2026-12-05).
 Decided, not built.** When the time box is tapped, the keypad goes
@@ -267,104 +250,14 @@ to mix up.
 nor OK is offered. Where that happens is still to be found. Patrick
 wants to be able to move a Weekly by more than one day.
 
-**Skip finishes this time, and a visitor stays the day. Decided
-(Patrick, #147-new, 2026-12-05).** The words are under **Visitors** in
-`docs/designed-implementation.md`. It is built in two pieces.
-
-Piece 1, Skip, is built (#148-new) and committed. It is not yet tried
-on the phone. A skip is not called missed, and the row says Skipped on
-the skipped day only, every kind alike. `skippedOnDate` and
-`skippedThisTimeOf` in `scheduler/shown-on-date.ts` are the answers;
-the missed filter and `snoozeLineOf` use them. A Skip from the alert
-also writes a line on the item's own log, with Skipped in the note, at
-the fire time; never on Daily's log for a visitor. That is in the alert
-handler in `app/_layout.tsx` and has no Mac check. TypeScript is clean and
-486 Mac checks pass.
-
-Piece 2, a visitor stays the day, is built (#148-new) and
-committed. It is not yet tried on the phone. `onDailyToday` in
-`scheduler/shown-on-date.ts` is Daily's answer; the missed notice still
-asks `shownOnDate`. Done saves `doneOnDaily` through `withDoneOnDaily`,
-and now writes `doneAt` on Appointments and Bucket List too. A visitor
-row on Daily says Done. The snoozed line to another day reads "Snoozed
-to Tue Dec 8 at 8:00 AM". TypeScript is clean and 490 Mac checks pass.
-
-**Snooze waits for the alert. Decided and built (Patrick, 2026-12-04).**
-Do not build it again, and do not ask him again. The words are under
-**Snooze waits for the alert** in `docs/designed-implementation.md`. It
-takes the place of the early Snooze on Daily and One Time that he kept
-after build 106. A Weekly marked done ahead of its day now stays off
-Daily and is not called missed. TypeScript is clean and 484 Mac checks
-pass. It is in build 129, not 128. Patrick has committed it. On 2026-12-04 Patrick tried it on his
-phone with a Daily reminder and it works: no button before the alert, the
-button when it comes, gone while a snooze waits, back when it fires again,
-gone when done. Weekly and the dated pages have only the Mac checks so
-far.
-
-Where the built change lives: `scheduler/shown-on-date.ts` is the one
-answer for which day a reminder shows. The Daily page
-(`components/CadenceListPage.tsx`) and the missed notice
-(`scheduler/miss-candidates.ts`) both use it. `scheduler/remindersfor.ts`
-keeps the old day quiet.
-
-**What Patrick wants next (2026-12-04).** The finished snooze work goes in
-the next build, and that build stays on his phone. The App Store stays
-at what it is now. The Expo move is stepped through one version at a
-time: 55, 56, 57, then 58. Expo matches the Xcode to each. The holidays
-are another upgrade: the user decides which holidays Options uses. Now
-it is the US federal ones, fixed in `scheduler/leadmoments.ts`. The
-holidays are not designed and not started.
-
 **The order is decided (Patrick, 2026-12-04).**
 
-1. Done. The finished snooze work is build 129, version 1.2.0, on Expo 54,
-   and it is on his phone.
-2. The decision tree, below. Pieces 1 and 2 are built (#151-new to
-   #153-new); one source translating is built (#154-new); the rest comes
-   before the Expo steps (Patrick, #148-new). It takes over the Skip
-   and visitor change without undoing it.
-3. Expo goes up one version at a time, 55, 56, 57, 58. He tries each one
-   on his phone before the next.
-4. The user decides which holidays Options uses. Talk it through first.
-
-**Patrick's idea, not designed and not started (2026-12-04).** Out of the
-ordinary things handled the way the kinds already are, with code words
-and bits. When something out of the ordinary is going on, there is a list
-of solutions, hardwired into the machinery. It is not a patch, and it is
-not a list of things to remember. It is not a second system beside the
-engine. As it stands, the answers for done, skipped, snoozed and moved by
-a holiday are worked out in separate places, among them
-`scheduler/remindersfor.ts` and `scheduler/shown-on-date.ts` (and
-`scheduler/stillwanted.ts`, retired at #153-new).
-
-He took it further the same night: a decision tree, the way high-speed
-comparison chips work. **The tree is decided (Patrick, #147-new,
-2026-12-05). Not built.** The words are under **The decision tree** in
-`docs/reminder-shape.md`, the live engine design.
-
-**The tree is being built.** Piece 1 and the first half of piece 2
-(#151-new) and the Daily-with-no-time fix (#152-new) are committed, and
-on Patrick's phone (#155-new). The Dailies with no time came back. The story is in `docs/handoff-history.md`.
-
-**The alert loop, the second half of piece 2, is built (#153-new,
-2026-12-05).** Committed, and on Patrick's phone (#155-new). `remindersFor`
-takes the saved reminders and arms the first due day the tree says yes
-to (`answerOn` in `scheduler/tree.ts`). `isStillWanted` is retired and
-deleted. TypeScript clean, 496 Mac checks. The details and the
-differences are in `docs/handoff-history.md` under #153-new. The first
-half of piece 2, the Daily fix, the loop and one source translating went
-on the phone together (#155-new).
-
-Decided at #151-new, and written in both design documents and the
-sheet: one live firing per reminder, and Done, Snooze, Skip and the
-alert work on it; Done marks the one you tapped it on; the Snooze
-button follows the live firing, in place of the nearer-the-next test; a
-missed Daily gets its own line with the warning and no buttons, one per
-missed day, gone when deleted and logged as missed; a late Done is
-taken, not missed; a listing with no time gets no warning; a missed One
-Time keeps its warning until dealt with; a missed one snoozed to another
-day shows the snoozed line the rest of that day, then nothing until its
-new day. Nothing is left to ask Patrick for the tree.
+1. The decision tree, above.
+2. Expo goes up one version at a time, 55, 56, 57, 58. Expo matches the
+   Xcode to each. He tries each one on his phone before the next.
+3. The user decides which holidays Options uses. Now it is the US
+   federal ones, fixed in `scheduler/leadmoments.ts`. Not designed and
+   not started; talk it through first.
 
 Noted, and not started. The name of the previous app in the upper
 left is drawn wrong and does not respond. Two alerts came, Done on one
@@ -390,11 +283,8 @@ The Small Business Program is submitted. Wait for Apple's email. Do
 not send it again.
 
 The weekly reminder that was waited one day (#140-new) is answered by
-the Daily change that is now built. It was on Daily, it was waited one
-day, it left Daily, and the next day the notice still said it was
-hanging from yesterday. A newer one waited the same day stayed on Daily.
-It was not a mistaken Done tap. In the code, a wait tapped on the due
-day no longer does this. Do not treat it as unsolved.
+the Daily change that is built. In the code, a wait tapped on the due
+day no longer leaves it hanging. Do not treat it as unsolved.
 
 ## Facts worth carrying
 

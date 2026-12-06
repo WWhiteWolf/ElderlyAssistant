@@ -7,6 +7,9 @@
 // This file only selects identifiers. The scheduler remains the one place that
 // touches the phone.
 
+import { doneOnDate } from './shown-on-date.ts';
+import type { ReminderItem } from '../modules/reminder-types.ts';
+
 /** The part of a delivered banner needed to decide whether it stays. */
 export interface PresentedReminder {
     identifier: string;
@@ -14,11 +17,14 @@ export interface PresentedReminder {
     itemId?: string;
 }
 
-/** Item identities whose saved state says Done right now. */
-export function doneItemIdsOf(
-    items: { id: string; completed?: boolean }[],
-): string[] {
-    return items.filter((item) => item.completed === true).map((item) => item.id);
+/**
+ * Item identities that Done covers today. The tree answers it, from each
+ * item's saved Done time, so a tick still showing from an earlier time does
+ * not take down today's banner (#156-new).
+ */
+export function doneItemIdsOf(items: ReminderItem[], now: number): string[] {
+    const today = new Date(now);
+    return items.filter((item) => doneOnDate(item, today)).map((item) => item.id);
 }
 
 /** Delivered banners that are stale or belong to an item now marked Done. */

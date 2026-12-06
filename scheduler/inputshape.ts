@@ -420,13 +420,21 @@ export interface ShapedItem {
      */
     skippedCycleStamp?: number;
     /**
-     * When a Weekly Done was pressed, or nothing.
+     * When Done was pressed, or nothing. Every kind saves it (#156-new).
      *
-     * The join reads this the way it reads a skip stamp. Which speaking
-     * time the mark applies to is worked from this moment. It is not a
-     * second saved time.
+     * The tick's length is worked from it: a Daily's tick covers the day it
+     * was pressed, and on a Weekly, which speaking time the mark applies to
+     * is worked from this moment. It is not a second saved time.
      */
     doneAtStamp?: number;
+    /**
+     * The saved date as it was before Done moved it on, or nothing.
+     *
+     * Done on a dated kind moves the date to the next one and keeps the old
+     * one, so Undo can put it back. It is the due day that Done was for, and
+     * the tick's length counts from it.
+     */
+    priorSavedDate?: SavedDate;
 
     // ---- how far ahead to speak ----
 

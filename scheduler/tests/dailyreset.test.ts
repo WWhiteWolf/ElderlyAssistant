@@ -1,19 +1,45 @@
-// Tests for the daily reset.
+// Tests for the daily reset, and the clean-up of ticks whose time is up.
 
-import { isNewDay, resetForNewDay, clearOvernightRepeatingTicks } from '../dailyreset.ts';
-import type { ResettableItem } from '../dailyreset.ts';
-import type { ReminderKind } from '../../modules/reminder-types.ts';
+import { clearSpentTicks, isNewDay, resetForNewDay } from '../dailyreset.ts';
+import { tickShowsNow } from '../shown-on-date.ts';
+import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
 
-interface Item extends ResettableItem {
-    label: string;
-    hour: number | null;
-    minute: number | null;
+// 16 September 2026 is a Wednesday. Months count from 0, so 8 is September.
+function at(day: number, hour = 8, minute = 0, month = 8): number {
+    return new Date(2026, month, day, hour, minute, 0, 0).getTime();
 }
 
-function item(changes: Partial<Item> = {}): Item {
-    return { id: '1', label: 'Breakfast', hour: 8, minute: 0, completed: true, ...changes };
+function daily(changes: Partial<ReminderItem> = {}): ReminderItem {
+    return { id: '1', label: 'Breakfast', kind: 'daily', hour: 8, minute: 0, ...changes };
 }
+
+/** Done as the app saves it: the tick and the Done time. */
+const DONE_WEDNESDAY = { completed: true, doneAt: at(16, 9) };
+
+/** A Monthly due Wednesday the 16th, done that morning: moved to October, the old date kept. */
+function monthlyDone(kind: 'monthly' | 'birthdays' = 'monthly'): ReminderItem {
+    return {
+        id: 'm', label: 'Rent', kind, year: 2026, month: 9, day: 16, hour: 8, minute: 0,
+        priorYear: 2026, priorMonth: 8, priorDay: 16, ...DONE_WEDNESDAY, doneOnDaily: true,
+    };
+}
+
+function noteFields(item: ReminderItem) {
+    return {
+        completed: item.completed,
+        doneAt: item.doneAt,
+        priorYear: item.priorYear,
+        priorMonth: item.priorMonth,
+        priorDay: item.priorDay,
+        doneOnDaily: item.doneOnDaily,
+    };
+}
+
+const CLEARED = {
+    completed: undefined, doneAt: undefined, priorYear: undefined,
+    priorMonth: undefined, priorDay: undefined, doneOnDaily: undefined,
+};
 
 export function runDailyResetTests(): void {
     test('A saved day that is not today is a new day', () => {
@@ -28,64 +54,119 @@ export function runDailyResetTests(): void {
         assert(isNewDay(null, '8/21/2026'), 'expected a new day');
     });
 
-    test('A new day takes the checkmark off', () => {
-        const after = resetForNewDay([item()]);
-        assert(after[0].completed === false, 'expected the checkmark cleared');
-    });
+    // ---- the new day ----
 
     test('A new day takes yesterday\'s snooze off with it', () => {
-        const after = resetForNewDay([item({ snoozedUntil: 1 })]);
+        const after = resetForNewDay([daily({ snoozedUntil: 1 })]);
         assert(after[0].snoozedUntil === undefined, 'expected the snooze gone');
     });
 
-    test('Nothing else about an item is touched', () => {
-        const after = resetForNewDay([item({ label: 'Evening Feed', hour: 17, minute: 30 })]);
+    test('A new day leaves the tick and its Done time alone', () => {
+        const after = resetForNewDay([daily({ ...DONE_WEDNESDAY, snoozedUntil: 1 })]);
         assertSame(
-            { id: after[0].id, label: after[0].label, hour: after[0].hour, minute: after[0].minute },
-            { id: '1', label: 'Evening Feed', hour: 17, minute: 30 },
-            'the item itself changed',
+            { completed: after[0].completed, doneAt: after[0].doneAt },
+            DONE_WEDNESDAY,
+            'nothing wipes the ticks; the tree says whether it shows',
         );
     });
 
-    test('An item with no time of day is reset like any other', () => {
-        const after = resetForNewDay([item({ hour: null, minute: null, snoozedUntil: 1 })]);
-        assertSame(
-            { completed: after[0].completed, snoozedUntil: after[0].snoozedUntil, hour: after[0].hour },
-            { completed: false, hour: null },
-            'expected the checkmark and snooze cleared and the empty time kept',
-        );
-    });
-
-    test('An item already clear is left exactly as it was', () => {
-        const after = resetForNewDay([item({ completed: false })]);
-        assertSame(after[0], item({ completed: false }), 'expected no change');
-    });
-
-    test('Every item in the list is reset, not just the first', () => {
-        const after = resetForNewDay([item({ id: '1' }), item({ id: '2' }), item({ id: '3' })]);
-        assert(after.every((i) => i.completed === false), 'expected all three cleared');
+    test('An item with no snooze is left exactly as it was', () => {
+        const before = daily({ ...DONE_WEDNESDAY });
+        assert(resetForNewDay([before])[0] === before, 'expected the same item back');
     });
 
     test('An empty list resets to an empty list', () => {
         assert(resetForNewDay([]).length === 0, 'expected nothing');
     });
 
-    test('A new day takes the check off Weekly and dated pages, and leaves Daily to its own reset', () => {
-        const after = clearOvernightRepeatingTicks([
-            { kind: 'daily' as ReminderKind, completed: true, stamp: 1 },
-            { kind: 'weekly' as ReminderKind, completed: true, stamp: 2 },
-            { kind: 'monthly' as ReminderKind, completed: true, stamp: 3 },
-            { kind: 'appointments' as ReminderKind, completed: true, stamp: 4 },
-        ]);
+    // ---- how long the tick shows, and the clean-up after it ----
+
+    test('A Daily tick shows the day it was done and not the next', () => {
+        const done = daily({ ...DONE_WEDNESDAY });
+        assert(tickShowsNow(done, at(16, 23, 59)), 'expected the tick on Wednesday night');
+        assert(!tickShowsNow(done, at(17, 0, 1)), 'expected no tick on Thursday');
+    });
+
+    test('A Daily tick is kept with its notes that day and cleared the next', () => {
+        const done = daily({ ...DONE_WEDNESDAY, doneOnDaily: true });
+        assert(clearSpentTicks([done], at(16, 22))[0] === done, 'expected it untouched on Wednesday');
+        assertSame(noteFields(clearSpentTicks([done], at(17, 7))[0]), CLEARED, 'expected all its notes gone Thursday');
+    });
+
+    test('A Daily tick saved with no Done time does not show', () => {
+        assert(!tickShowsNow(daily({ completed: true }), at(16, 9)), 'nothing says which day it covers');
+    });
+
+    test('A One Time tick shows the day it was done and is cleared the next', () => {
+        const done: ReminderItem = {
+            id: 'o', label: 'Call', kind: 'oneTime', year: 2026, month: 8, day: 16, hour: 8, minute: 0,
+            ...DONE_WEDNESDAY,
+        };
+        assert(tickShowsNow(done, at(16, 20)), 'expected the tick that day');
+        assertSame(noteFields(clearSpentTicks([done], at(17, 7))[0]), CLEARED, 'expected it cleared the next day');
+    });
+
+    test('A Weekly tick shows three days past its day, then is cleared', () => {
+        const done: ReminderItem = {
+            id: 'w', label: 'Bins', kind: 'weekly', day: 3, hour: 8, minute: 0, ...DONE_WEDNESDAY,
+        };
+        assert(tickShowsNow(done, at(19, 20)), 'expected the tick on Saturday, three days past');
+        assert(clearSpentTicks([done], at(19, 20))[0] === done, 'expected it kept on Saturday');
+        assertSame(noteFields(clearSpentTicks([done], at(20, 7))[0]), CLEARED, 'expected it cleared on Sunday');
+    });
+
+    test('A Weekly done two days late counts from its due day', () => {
+        const done: ReminderItem = {
+            id: 'w', label: 'Bins', kind: 'weekly', day: 3, hour: 8, minute: 0,
+            completed: true, doneAt: at(18, 9),
+        };
+        assert(tickShowsNow(done, at(19, 20)), 'expected the tick on Saturday');
+        assert(!tickShowsNow(done, at(20, 7)), 'expected no tick on Sunday, three days past Wednesday');
+    });
+
+    test('A Monthly tick shows a week past its due day, and Undo\'s date with it', () => {
+        const done = monthlyDone();
+        assert(tickShowsNow(done, at(23, 20)), 'expected the tick a week past');
+        assert(clearSpentTicks([done], at(23, 20))[0] === done, 'expected the old date kept for Undo');
+        assertSame(noteFields(clearSpentTicks([done], at(24, 7))[0]), CLEARED, 'expected the tick and the old date gone');
+    });
+
+    test('A Monthly done ahead of its day shows until a week past it', () => {
+        const done = { ...monthlyDone(), doneAt: at(14, 9) };
+        assert(tickShowsNow(done, at(14, 10)), 'expected the tick the day it was done');
+        assert(tickShowsNow(done, at(23, 20)), 'expected the tick a week past its due day');
+        assert(!tickShowsNow(done, at(24, 7)), 'expected no tick after that');
+    });
+
+    test('A Birthdays tick shows a week past its due day', () => {
+        const done = monthlyDone('birthdays');
+        assert(tickShowsNow(done, at(23, 20)), 'expected the tick a week past');
+        assert(!tickShowsNow(done, at(24, 7)), 'expected no tick after that');
+    });
+
+    test('Appointments and Bucket List stay finished until deleted', () => {
+        const appointment: ReminderItem = {
+            id: 'a', label: 'Doctor', kind: 'appointments', year: 2026, month: 8, day: 16, hour: 8, minute: 0,
+            ...DONE_WEDNESDAY,
+        };
+        const bucket: ReminderItem = { id: 'b', label: 'Paris', kind: 'bucketlist', ...DONE_WEDNESDAY };
+        const later = at(16, 8, 0, 11);
+        assert(clearSpentTicks([appointment], later)[0] === appointment, 'expected the appointment still done');
+        assert(clearSpentTicks([bucket], later)[0] === bucket, 'expected the bucket list item still done');
+    });
+
+    test('An item never done is handed back exactly as it was', () => {
+        const open = daily();
+        assert(clearSpentTicks([open], at(20))[0] === open, 'expected no change');
+    });
+
+    test('Nothing else about a cleared item is touched', () => {
+        const done = daily({ ...DONE_WEDNESDAY, label: 'Evening Feed', hour: 17, minute: 30 });
+        const after = clearSpentTicks([done], at(17, 7))[0];
         assertSame(
-            after.map((one) => one.completed),
-            [true, false, false, true],
-            'Daily and finished items keep their own marks; the others last one day',
-        );
-        assertSame(
-            after.map((one) => one.stamp),
-            [1, 2, 3, 4],
-            'nothing else about those items is touched',
+            { id: after.id, label: after.label, kind: after.kind, hour: after.hour, minute: after.minute },
+            { id: '1', label: 'Evening Feed', kind: 'daily', hour: 17, minute: 30 },
+            'the item itself changed',
         );
     });
 }

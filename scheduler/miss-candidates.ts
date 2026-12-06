@@ -1,10 +1,11 @@
 // Which saved items were due on the days that have just rolled over.
 //
-// Misses are worked out at the day-roll, from the checkmarks still sitting on
-// those items. Daily items are due every day, so the old loop could hand the
-// whole Daily slice to `missesForRollover`. Weekly, Monthly, Quarterly, Yearly
-// and One Time are due only on the day they fall, so the same loop has to pick
-// the ones that actually fell. Bucket List never falls; it has no day.
+// Misses are worked out at the day-roll. The tree says, from each item's
+// saved Done time, whether Done covered the day. Daily items are due every
+// day, so the old loop could hand the whole Daily slice to
+// `missesForRollover`. Weekly, Monthly, Quarterly, Yearly and One Time are
+// due only on the day they fall, so the same loop has to pick the ones that
+// actually fell. Bucket List never falls; it has no day.
 //
 // The last reset day is a locale date string, the same form `isNewDay` already
 // compares, and is not parsed. The unprocessed days are walked back from
@@ -13,11 +14,10 @@
 //
 // Nothing here touches storage or the phone.
 
-import { shownOnDate } from './shown-on-date.ts';
 import { controlWordOn, decide } from './tree.ts';
 import type { MissableItem } from './health.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { doneActionCodeOf, translateReminderItem } from './translators/translate.ts';
+import { translateReminderItem } from './translators/translate.ts';
 
 /**
  * The days whose occurrences have not yet been written as misses.
@@ -68,46 +68,4 @@ export function missablesDueOnDays(items: ReminderItem[], days: Date[]): Missabl
 /** The start of the day after this one. */
 function morningAfter(day: Date): number {
     return new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime();
-}
-
-/** True when the saved calendar date is today or already behind us. */
-function savedDateIsTodayOrPast(item: ReminderItem, today: Date): boolean {
-    if (typeof item.year !== 'number' || typeof item.month !== 'number' || typeof item.day !== 'number') {
-        return false;
-    }
-    const due = new Date(item.year, item.month, item.day).setHours(0, 0, 0, 0);
-    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-    return due <= start;
-}
-
-/**
- * When Done moves the date, the tick stays until the next occurrence begins.
- *
- * The tick is how you see that this cycle was done, after Done has already
- * moved the date. It comes off on the morning of that next due date, or on
- * the first open after that date has already passed. Pattern days with no
- * matching saved date still use whether the item falls today. Done that
- * ends the item is not this. Daily is cleared with the day. Weekly's own
- * reset already does this.
- */
-export function clearStartingOccurrenceTicks<T extends ReminderItem>(items: T[], today: Date): T[] {
-    return items.map((item) => {
-        if (doneActionCodeOf(item.kind) !== 'advanceDate') {
-            return item;
-        }
-        if (!item.completed) return item;
-        if (!shownOnDate(item, today) && !savedDateIsTodayOrPast(item, today)) return item;
-        const {
-            doneAt: _doneAt,
-            priorYear: _priorYear,
-            priorMonth: _priorMonth,
-            priorDay: _priorDay,
-            ...rest
-        } = item;
-        void _doneAt;
-        void _priorYear;
-        void _priorMonth;
-        void _priorDay;
-        return { ...rest, completed: false } as T;
-    });
 }

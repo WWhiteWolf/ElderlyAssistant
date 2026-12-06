@@ -218,8 +218,10 @@ function RootHousing() {
           if (!item) return items;
           target = item;
           const found = item;
+          // The Done time is when Siri ran, so the tree knows which day it covers.
+          const doneAt = typeof note.firedAt === 'number' ? note.firedAt : Date.now();
           return items.map((i) =>
-            i.id === found.id ? { ...withoutWait(found), completed: true } : i
+            i.id === found.id ? { ...withoutWait(found), completed: true, doneAt } : i
           );
         });
         if (!target) {

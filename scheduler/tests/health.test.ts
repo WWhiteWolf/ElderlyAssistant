@@ -176,7 +176,7 @@ export function runHealthTests(): void {
     test('A failed day rollover raises the pop-up', () => {
         const notice = noticeFor(run([{ kind: 'reset', listKey: 'reminder_items' }]), null, TODAY);
         assert(notice !== null, 'expected a notice');
-        assert(notice!.lines[0].includes('did not roll over'), notice!.lines[0]);
+        assert(notice!.lines[0].includes('could not finish starting the day'), notice!.lines[0]);
     });
 
     test('A sweep fault is left out when a reset fault speaks', () => {

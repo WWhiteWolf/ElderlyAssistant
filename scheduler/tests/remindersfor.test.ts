@@ -101,7 +101,7 @@ export function runRemindersForTests(): void {
     });
 
     test('An item ticked off gets no reminder for today', () => {
-        const armed = dailyOccurrences(daily({ completed: true }));
+        const armed = dailyOccurrences(daily({ completed: true, doneAt: NOW }));
         assert(
             armed.every((r) => readable((r.trigger as { at: number }).at) !== '2026-8-25 8:00'),
             'an item already done must not call out again today',
@@ -109,11 +109,22 @@ export function runRemindersForTests(): void {
     });
 
     test('An item ticked off arms tomorrow, and only tomorrow', () => {
-        const armed = dailyOccurrences(daily({ completed: true }));
+        const armed = dailyOccurrences(daily({ completed: true, doneAt: NOW }));
         assertSame(
             armed.map((r) => readable((r.trigger as { at: number }).at)),
             ['2026-8-26 8:00'],
             'Done covers today; tomorrow still owes a notice',
+        );
+    });
+
+    test('A tick left from yesterday does not quiet today', () => {
+        // Nothing wipes the ticks (#156-new): the Done time says which day it covers.
+        const yesterday = new Date(2026, 7, 24, 9, 0, 0, 0).getTime();
+        const armed = dailyOccurrences(daily({ completed: true, doneAt: yesterday }));
+        assertSame(
+            readable((armed[0].trigger as { at: number }).at),
+            '2026-8-25 8:00',
+            'today still owes its notice',
         );
     });
 
