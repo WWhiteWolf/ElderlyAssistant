@@ -4,11 +4,9 @@
 // then the join. They ask what the phone would be told to hold.
 
 import { withWait } from '../shown-on-date.ts';
-import { translateReminderItems } from '../translators/translate.ts';
 import { remindersFor } from '../remindersfor.ts';
-import { isStillWanted } from '../stillwanted.ts';
+import { controlWordOn } from '../tree.ts';
 import type { ClockTimes } from '../leadmoments.ts';
-import type { ShapedItem } from '../inputshape.ts';
 import type { LeadReminder, ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -51,7 +49,7 @@ function daily(changes: Partial<ReminderItem> = {}): ReminderItem {
 
 function wantedOf(saved: ReminderItem | ReminderItem[], now: number = NOW) {
     const list = Array.isArray(saved) ? saved : [saved];
-    return remindersFor(translateReminderItems(list, now), now, CLOCK);
+    return remindersFor(list, now, CLOCK);
 }
 
 function dailyOccurrences(saved: ReminderItem, now: number = NOW) {
@@ -392,9 +390,13 @@ export function runRemindersForTests(): void {
     test('A wait that lands on the next usual day speaks once that day', () => {
         const at = new Date(2026, 8, 1, 19, 0, 0, 0).getTime();
         const wanted = weekWanted(waitedTo(weekly(), at, AFTER_ALERT), AFTER_ALERT);
-        assert(
-            wanted.every((reminder) => reminder.source !== 'weekly'),
-            'the postpone is the only speech for next Tuesday',
+        // The loop passes over the Tuesday the snooze speaks for and arms the
+        // one after (#153-new). Before the loop, nothing usual was armed.
+        assertSame(
+            wanted.filter((reminder) => reminder.source === 'weekly')
+                .map((one) => readable((one.trigger as { at: number }).at)),
+            ['2026-9-8 18:00'],
+            'the postpone is the only speech for next Tuesday; the usual one is the Tuesday after',
         );
         const moved = wanted.find((reminder) => reminder.source === 'weeklysnooze')!;
         assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires at its own moment');
@@ -706,38 +708,20 @@ export function runRemindersForTests(): void {
         );
     });
 
-    // ---- the repeat group, constructed directly ----
+    // ---- the repeat group ----
 
-    function shaped(changes: Partial<ShapedItem> = {}): ShapedItem {
-        return {
-            sourceScreenCode: 'daily',
-            itemIdText: 'm1',
-            itemNameText: 'The 31st',
-            hasDueTimeBit: true,
-            floatsWithPhoneBit: true,
-            canBeDoneBit: true,
-            canBePushedBackBit: true,
-            doneActionCode: 'thisCycle',
-            standsForGroupBit: false,
-            isDoneBit: false,
-            leadTimeList: [{ leadFormCode: 'offset', leadAmount: 0, leadUnitCode: 'minutes' }],
-            bannerButtonsCode: 'cadenceactions',
-            shiftedBannerButtonsCode: 'shifteddayactions',
-            ...changes,
-        };
+    // Saved items now, since the alert loop asks the tree, and the tree reads
+    // the saved item (#153-new). The expected moments are unchanged.
+    const the31st: ReminderItem = {
+        id: 'm1', kind: 'monthly', label: 'The 31st', year: 2026, month: 0, day: 31, hour: 12, minute: 0,
+    };
+
+    function bins(changes: Partial<ReminderItem> = {}): ReminderItem {
+        return { id: 'c1', kind: 'weekly', label: 'Take the bins out', day: 2, hour: 18, minute: 0, ...changes };
     }
 
     test('The 31st of every month from 15 January arms 31 January, unshifted', () => {
-        const wanted = remindersFor(
-            [shaped({
-                repeatUnitCode: 'month',
-                dueHour: 12,
-                dueMinute: 0,
-                dueMoment: new Date(2026, 0, 31, 12, 0, 0, 0).getTime(),
-            })],
-            new Date(2026, 0, 15, 9, 0, 0, 0).getTime(),
-            CLOCK,
-        );
+        const wanted = remindersFor([the31st], new Date(2026, 0, 15, 9, 0, 0, 0).getTime(), CLOCK);
         assertSame(wanted.length, 1, 'one occurrence');
         assertSame(
             wanted[0].trigger,
@@ -749,16 +733,7 @@ export function runRemindersForTests(): void {
     });
 
     test('The 31st of every month from 1 February arms 28 February, shifted', () => {
-        const wanted = remindersFor(
-            [shaped({
-                repeatUnitCode: 'month',
-                dueHour: 12,
-                dueMinute: 0,
-                dueMoment: new Date(2026, 0, 31, 12, 0, 0, 0).getTime(),
-            })],
-            new Date(2026, 1, 1, 9, 0, 0, 0).getTime(),
-            CLOCK,
-        );
+        const wanted = remindersFor([the31st], new Date(2026, 1, 1, 9, 0, 0, 0).getTime(), CLOCK);
         assertSame(
             wanted[0].trigger,
             { kind: 'date', at: new Date(2026, 1, 28, 12, 0, 0, 0).getTime() },
@@ -771,20 +746,7 @@ export function runRemindersForTests(): void {
     test('A weekly Tuesday chore, skipped this Tuesday, from Monday arms the following Tuesday', () => {
         const tuesday = new Date(2026, 5, 2, 18, 0, 0, 0).getTime();
         const monday = new Date(2026, 5, 1, 9, 0, 0, 0).getTime();
-        const wanted = remindersFor(
-            [shaped({
-                sourceScreenCode: 'weekly',
-                itemIdText: 'c1',
-                itemNameText: 'Take the bins out',
-                repeatUnitCode: 'week',
-                repeatWeekdayList: [{ weekdayNumber: 2 }],
-                dueHour: 18,
-                dueMinute: 0,
-                skippedCycleStamp: tuesday,
-            })],
-            monday,
-            CLOCK,
-        );
+        const wanted = remindersFor([bins({ skippedCycleStamp: tuesday })], monday, CLOCK);
         const base = wanted.filter((r) => r.source === 'weekly');
         assertSame(base.length, 1, 'skip arms the next event; the item is not treated as done');
         assertSame(
@@ -797,20 +759,7 @@ export function runRemindersForTests(): void {
     test('The same chore, from the Wednesday after the skipped Tuesday, uses the ordinary next', () => {
         const tuesday = new Date(2026, 5, 2, 18, 0, 0, 0).getTime();
         const wednesday = new Date(2026, 5, 3, 9, 0, 0, 0).getTime();
-        const wanted = remindersFor(
-            [shaped({
-                sourceScreenCode: 'weekly',
-                itemIdText: 'c1',
-                itemNameText: 'Take the bins out',
-                repeatUnitCode: 'week',
-                repeatWeekdayList: [{ weekdayNumber: 2 }],
-                dueHour: 18,
-                dueMinute: 0,
-                skippedCycleStamp: tuesday,
-            })],
-            wednesday,
-            CLOCK,
-        );
+        const wanted = remindersFor([bins({ skippedCycleStamp: tuesday })], wednesday, CLOCK);
         const base = wanted.filter((r) => r.source === 'weekly');
         assertSame(
             readable((base[0].trigger as { at: number }).at),
@@ -823,33 +772,28 @@ export function runRemindersForTests(): void {
         const now = new Date(2026, 5, 1, 9, 0, 0, 0).getTime();
         const due = new Date(2026, 5, 10, 14, 0, 0, 0).getTime();
         const wanted = remindersFor(
-            [shaped({
-                sourceScreenCode: 'monthly',
-                itemIdText: 'l1',
-                dueMoment: due,
+            [{
+                id: 'l1', kind: 'oneTime', label: 'Call', year: 2026, month: 5, day: 10, hour: 14, minute: 0,
                 skippedCycleStamp: new Date(2026, 5, 1, 18, 0, 0, 0).getTime(),
-            })],
+            }],
             now,
             CLOCK,
         );
         assertSame(wanted.length, 1, 'skip does not apply to a one-off');
         assertSame(wanted[0].trigger, { kind: 'date', at: due }, 'the one-off still stands');
-        assertSame(wanted[0].key, 'monthly:l1:base', 'named as a one-off, not as a skipped cycle');
+        assertSame(wanted[0].key, 'oneTime:l1:base', 'named as a one-off, not as a skipped cycle');
     });
 
     test('Done still wins over a skip stamp, and arms the fire after the one it covers', () => {
+        // Skip and Done on the same Tuesday: Done takes Skip's place. A Skip
+        // comes from its own alert, so a stamp a week ahead of Done cannot
+        // be saved (#153-new).
         const afterTuesday = new Date(2026, 5, 2, 19, 0, 0, 0).getTime();
         const wanted = remindersFor(
-            [shaped({
-                sourceScreenCode: 'weekly',
-                itemIdText: 'c1',
-                repeatUnitCode: 'week',
-                repeatWeekdayList: [{ weekdayNumber: 2 }],
-                dueHour: 18,
-                dueMinute: 0,
-                isDoneBit: true,
-                doneAtStamp: afterTuesday,
-                skippedCycleStamp: new Date(2026, 5, 9, 18, 0, 0, 0).getTime(),
+            [bins({
+                completed: true,
+                doneAt: afterTuesday,
+                skippedCycleStamp: new Date(2026, 5, 2, 18, 0, 0, 0).getTime(),
             })],
             afterTuesday,
             CLOCK,
@@ -859,45 +803,52 @@ export function runRemindersForTests(): void {
         assertSame(
             readable((base[0].trigger as { at: number }).at),
             '2026-6-9 18:00',
-            'the Tuesday just marked, not the week the skip stamp would have jumped to',
+            'the Tuesday after the one marked',
+        );
+    });
+
+    test('A Weekly tick left on past its next fire still arms the one after', () => {
+        // Done covers the fire it was for, not every day (#153-new). Before the
+        // loop, a tick the morning roll had not taken off armed nothing.
+        const wanted = remindersFor(
+            [bins({ completed: true, doneAt: new Date(2026, 5, 2, 19, 0, 0, 0).getTime() })],
+            new Date(2026, 5, 10, 9, 0, 0, 0).getTime(),
+            CLOCK,
+        );
+        assertSame(
+            wanted.filter((r) => r.source === 'weekly').map((one) => readable((one.trigger as { at: number }).at)),
+            ['2026-6-16 18:00'],
+            'the 9th has gone by, so the 16th',
+        );
+    });
+
+    test('A Monthly ticked Done arms its new date, which Done does not cover', () => {
+        // Done moved the saved date to 14 July; the tick is still on.
+        const wanted = remindersFor(
+            [{ id: 'd2', kind: 'monthly', label: 'Filter', year: 2026, month: 6, day: 14, hour: 10, minute: 45, completed: true }],
+            new Date(2026, 5, 14, 11, 0, 0, 0).getTime(),
+            CLOCK,
+        );
+        assertSame(
+            wanted.map((one) => readable((one.trigger as { at: number }).at)),
+            ['2026-7-14 10:45'],
+            'the new date',
         );
     });
 
     test('Changing Skip’s explanation cannot change what Skip does', () => {
-        // remindersFor reads skippedThisCycleBit. The skip tests above still
-        // arm the next Tuesday if becauseText is rewritten; this one holds the
-        // same fact by asking the bit on a skip that already proved the date.
+        // The alert loop reads the tree's Skip fact, a yes or no in the word,
+        // not a sentence (#153-new; isStillWanted's bit before).
         const tuesday = new Date(2026, 5, 2, 18, 0, 0, 0).getTime();
         const monday = new Date(2026, 5, 1, 9, 0, 0, 0).getTime();
-        const wanted = remindersFor(
-            [shaped({
-                sourceScreenCode: 'weekly',
-                itemIdText: 'c1',
-                itemNameText: 'Take the bins out',
-                repeatUnitCode: 'week',
-                repeatWeekdayList: [{ weekdayNumber: 2 }],
-                dueHour: 18,
-                dueMinute: 0,
-                skippedCycleStamp: tuesday,
-            })],
-            monday,
-            CLOCK,
-        );
-        const said = isStillWanted(shaped({
-            sourceScreenCode: 'weekly',
-            itemIdText: 'c1',
-            itemNameText: 'Take the bins out',
-            repeatUnitCode: 'week',
-            repeatWeekdayList: [{ weekdayNumber: 2 }],
-            dueHour: 18,
-            dueMinute: 0,
-            skippedCycleStamp: tuesday,
-        }), monday);
-        assert(said.skippedThisCycleBit, 'the bit is what the join reads');
+        const skipped = bins({ skippedCycleStamp: tuesday });
+        const wanted = remindersFor([skipped], monday, CLOCK);
+        const word = controlWordOn(skipped, new Date(tuesday), monday);
+        assert(word !== null && word.day.skipCoversThisDay, 'the fact is what the loop reads');
         assertSame(
             readable((wanted.filter((r) => r.source === 'weekly')[0].trigger as { at: number }).at),
             '2026-6-9 18:00',
-            'the next event is armed from the bit, not from the sentence',
+            'the next event is armed from the fact, not from the sentence',
         );
     });
 }

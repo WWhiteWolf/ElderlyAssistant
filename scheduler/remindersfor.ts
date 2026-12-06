@@ -1,11 +1,17 @@
-// The join: shaped items become the reminders the phone should hold.
+// The join: saved reminders become the reminders the phone should hold.
 //
-// The translator says what an item is. The two blocks say whether it is still
-// wanted and how many occurrences to arm. A table number says how many days
-// ahead a waiting kind looks, measured from the due date. Lead moments turn
-// each lead time into a clock time. This file is the last step: it writes those
-// answers as WantedReminder records, which is the shape the reconcile already
-// speaks.
+// Each reminder asks the decision tree (scheduler/tree.ts) whether its alert
+// is set. This file is the alert loop: it lists the coming due days in
+// calendar order and asks the tree about each. Skipped, done, or left by a
+// snooze is no alert, and the loop goes on. The first yes is the one alert
+// set; depth stays one. The question is about the due day. An early
+// reminder that sounds the day before is worked out afterwards, from the
+// lead times. A snooze alert is asked about on its own day, so a short
+// snooze and the next usual alert both stand.
+//
+// The tree's answers took the place of isStillWanted (#153-new). Done,
+// Skip, a snooze, a missing time and a kind that waits are all facts the
+// tree reads.
 //
 // Nothing here goes by page. A push-back's source name stays tied to the
 // current source of the saved kind, so a tapped banner still finds its page.
@@ -14,147 +20,91 @@
 // `now` is handed in rather than read from the clock. The file reads nothing,
 // writes nothing, and knows nothing about the phone, so Node can check it.
 
-import { isStillWanted } from './stillwanted.ts';
-import { baseMoment, momentsFor, weeklyDoneHoldsUntil } from './leadmoments.ts';
+import { baseAfter, baseMoment, leadMomentsOf } from './leadmoments.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import { armDepthFor } from './armdepth.ts';
 import type { ShapedItem } from './inputshape.ts';
-import { quietedByWait } from './shown-on-date.ts';
+import { answerOn } from './tree.ts';
+import { translateReminderItems } from './translators/translate.ts';
 import { makeKey } from './types.ts';
 import type { WantedReminder } from './types.ts';
-import { dayStamp, sameDay } from './readers/occurrences.ts';
+import { dayStamp } from './readers/occurrences.ts';
+import type { ReminderItem } from '../modules/reminder-types.ts';
+
+/** How many due days the loop asks about at most, to guard against a fault. */
+const MOST_STEPS = 10;
 
 /**
- * How near a waiting item's next fire must be, in calendar days.
- *
- * Who waits, and how many days, is on the table, not a list of kinds here.
- */
-function isNearEnough(at: number, now: number, days: number): boolean {
-    const limit = new Date(now);
-    limit.setDate(limit.getDate() + days);
-    return at <= limit.getTime();
-}
-
-/**
- * Every reminder these shaped items call for, in the order the items were
- * given. An item that is not wanted produces nothing. A short wait stands
- * beside the base occurrence. A wait that moves a reminder from another
- * page onto another day leaves the day it was on quiet, and speaks on the
- * chosen day for this time only.
+ * Every reminder these saved items call for, in the order the items were
+ * given. The snooze alert first, then the usual alert.
  */
 export function remindersFor(
-    items: ShapedItem[],
+    saved: ReminderItem[],
     now: number,
     clockTimes: ClockTimes,
 ): WantedReminder[] {
     const wanted: WantedReminder[] = [];
-    for (const item of items) {
-        const answer = isStillWanted(item, now);
-        if (!answer.wantsRemindersBit) {
-            continue;
+    for (const item of saved) {
+        const shaped = translateReminderItems([item], now)[0];
+        if (!shaped) continue;
+
+        // The snooze alert, asked on its own day. A promised snooze stands
+        // even when the time was cleared.
+        const waitedTo = shaped.pushedBackToStamp;
+        if (waitedTo !== undefined && waitedTo > now && answerOn(item, shaped, waitedTo, now).setsSnoozeAlert) {
+            wanted.push(pushBackReminder(shaped, waitedTo));
         }
 
-        // A push-back first, as every old reader did, so a promised snooze is
-        // not lost behind a missing due time.
-        if (answer.pushedBackToMoment != null) {
-            wanted.push(pushBackReminder(item, answer.pushedBackToMoment));
-        }
-
-        const skippedThisCycle = answer.skippedThisCycleBit;
-
-        // Weekly Done keeps the next real fire on the phone while the mark
-        // is on. Skip must not take that path: it has its own stamp.
-        if (answer.dropsThisOccurrenceBit && item.repeatUnitCode === 'week' && !skippedThisCycle) {
-            const hold = typeof item.doneAtStamp === 'number'
-                ? weeklyDoneHoldsUntil(item, item.doneAtStamp)
-                : null;
-            if (hold !== null && hold > now) {
-                wanted.push(baseReminder(item, hold));
-            }
-            continue;
-        }
-
-        if (item.repeatUnitCode === undefined) {
-            // Depth is one reminder, including among an appointment's
-            // several lead times. The soonest still ahead stands. When it
-            // has fired, the next run arms the next.
-            if (answer.dropsThisOccurrenceBit) {
-                continue;
-            }
-            const leads: { at: number; part: string }[] = [];
-            for (const lead of item.leadTimeList) {
-                const ats = momentsFor({ ...item, leadTimeList: [lead] }, now, clockTimes);
-                for (const at of ats) {
-                    leads.push({ at, part: lead.leadPartText ?? 'base' });
-                }
-            }
-            leads.sort((a, b) => a.at - b.at);
-            for (const one of leads.slice(0, armDepthFor())) {
-                wanted.push(baseReminder(item, one.at, one.part));
-            }
-            continue;
-        }
-
-        // Skip asks for the cycle after the skipped one, so the clock handed
-        // to momentsFor is the skipped stamp rather than now. Daily Done asks
-        // for tomorrow: today's notice is gone, and tomorrow is the one armed
-        // date. Depth stays one.
-        let from = now;
-        if (skippedThisCycle && item.skippedCycleStamp !== undefined) {
-            from = item.skippedCycleStamp;
-        } else if (answer.dropsThisOccurrenceBit && item.repeatUnitCode === 'day') {
-            from = startOfNextLocalDay(now);
-        }
-        let moments = momentsFor(item, from, clockTimes);
-        if (answer.dropsThisOccurrenceBit && !skippedThisCycle) {
-            const today = new Date(now);
-            moments = moments.filter((at) => !sameDay(new Date(at), today));
-        }
-        moments = withoutQuietedDay(item, moments, answer.pushedBackToMoment);
-        moments.sort((a, b) => a - b);
-        moments = moments.slice(0, armDepthFor());
-
-        const base = baseMoment(item, from);
-        const shifted = base !== null && base.shiftedForMissingDayBit;
-        for (const at of moments) {
-            const nearDays = item.waitsUntilNearDays;
-            if (nearDays !== undefined) {
-                const due = base !== null ? base.moment : at;
-                if (!isNearEnough(due, now, nearDays)) {
-                    continue;
-                }
-            }
-            wanted.push(baseReminder(item, at, undefined, shifted));
+        if (shaped.repeatUnitCode === undefined) {
+            wanted.push(...oneOffAlert(item, shaped, now, clockTimes));
+        } else {
+            wanted.push(...repeatingAlert(item, shaped, now, clockTimes));
         }
     }
     return wanted;
 }
 
 /**
- * Drop the day a cross-day wait left, and the chosen day, from the base
- * occurrences. The push-back reminder already speaks for the chosen day.
- * A short wait passes the moments through unchanged.
+ * A one-off has one due day. Depth is one reminder, including among an
+ * appointment's several lead times: the soonest still ahead stands. When it
+ * has fired, the next run arms the next.
  */
-function withoutQuietedDay(
-    item: ShapedItem,
-    moments: number[],
-    pushedBackTo: number | null,
-): number[] {
-    if (pushedBackTo == null) return moments;
-    const quiet = quietedByWait(item);
-    if (quiet === null) return moments;
-    const left = new Date(quiet);
-    const movedTo = new Date(pushedBackTo);
-    return moments.filter((at) => {
-        const when = new Date(at);
-        return !sameDay(when, left) && !sameDay(when, movedTo);
+function oneOffAlert(item: ReminderItem, shaped: ShapedItem, now: number, clockTimes: ClockTimes): WantedReminder[] {
+    const base = baseMoment(shaped, now);
+    if (base === null) return [];
+    // The saved date is the due day, as the tree reads it.
+    const day = typeof item.year === 'number' && typeof item.month === 'number' && typeof item.day === 'number'
+        ? new Date(item.year, item.month, item.day, 12).getTime()
+        : base.moment;
+    if (!answerOn(item, shaped, day, now).setsUsualAlert) return [];
+    const leads: { at: number; part: string }[] = [];
+    shaped.leadTimeList.forEach((lead, index) => {
+        const at = leadMomentsOf(shaped, base.moment, clockTimes)[index];
+        if (at > now) leads.push({ at, part: lead.leadPartText ?? 'base' });
     });
+    leads.sort((a, b) => a.at - b.at);
+    return leads.slice(0, armDepthFor()).map((one) => baseReminder(shaped, one.at, one.part));
 }
 
-/** The first instant of the local calendar day after `now`. */
-function startOfNextLocalDay(now: number): number {
-    const day = new Date(now);
-    return new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1, 0, 0, 0, 0).getTime();
+/**
+ * The alert loop. The coming due days in calendar order; the first the tree
+ * sets the usual alert on is armed, from its lead times still ahead. A due
+ * fire whose leads have all passed arms nothing that run.
+ */
+function repeatingAlert(item: ReminderItem, shaped: ShapedItem, now: number, clockTimes: ClockTimes): WantedReminder[] {
+    let due = baseAfter(shaped, now);
+    for (let step = 0; step < MOST_STEPS && due !== null; step++) {
+        if (answerOn(item, shaped, due.moment, now).setsUsualAlert) {
+            const shifted = due.shiftedForMissingDayBit;
+            return leadMomentsOf(shaped, due.moment, clockTimes)
+                .filter((at) => at > now)
+                .sort((a, b) => a - b)
+                .slice(0, armDepthFor())
+                .map((at) => baseReminder(shaped, at, undefined, shifted));
+        }
+        due = baseAfter(shaped, due.moment);
+    }
+    return [];
 }
 
 function pushBackReminder(item: ShapedItem, at: number): WantedReminder {

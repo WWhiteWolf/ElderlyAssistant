@@ -7,8 +7,9 @@
 // whole job is to say what an item IS.
 //
 // There is one translator because nothing in the engine goes by page.
-// `stillwanted.ts` never mentions `sourceScreenCode`; it
-// branches on the capability bits, the state fields and `hasDueTimeBit`.
+// The decision tree (`tree.ts`) branches on the capability bits, the state
+// fields and `hasDueTimeBit`; it reads the screen code only for whether a
+// kind lives on Daily.
 // `armdepth.ts` answers one for every item. The screen code is carried
 // only so a tapped banner can be routed home. That is what the codes and the
 // bits were designed to do: turn each reminder kind's difference into data,
@@ -244,7 +245,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem, now: number): Sha
         isDoneBit: rules.isDoneOf(saved),
         // Carried through exactly as saved, a stamp already in the past
         // included. Whether a stamp has been spent is a judgment, and
-        // `stillwanted.ts` already makes it; making it twice, in two places,
+        // the decision tree already makes it; making it twice, in two places,
         // is how the two would come to disagree.
         ...(pushedBackToStamp != null ? { pushedBackToStamp } : {}),
         ...(typeof saved.leftCycleStamp === 'number'

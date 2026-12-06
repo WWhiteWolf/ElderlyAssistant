@@ -62,6 +62,7 @@ const DAY_FIELDS = [
     'fallsOnThisDay',
     'snoozedToThisDay',
     'snoozedAwayFromThisDay',
+    'snoozeFromAnotherDayWaits',
     'doneCoversThisDay',
     'doneTappedToday',
     'doneWhileOnDaily',
@@ -76,9 +77,7 @@ const DAY_FIELDS = [
 const MOMENTS: MomentFacts[] = [];
 for (const alertHasCome of YES_NO) {
     for (const snoozeWaiting of YES_NO) {
-        for (const nextNearerThanLast of YES_NO) {
-            MOMENTS.push({ alertHasCome, snoozeWaiting, nextNearerThanLast });
-        }
+        MOMENTS.push({ alertHasCome, snoozeWaiting });
     }
 }
 
@@ -248,6 +247,7 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
     if (a.calledMissed && d.snoozedAwayFromThisDay) return 'missed on the day a snooze left';
     if (a.setsSnoozeAlert && !d.snoozedToThisDay) return 'a snooze alert off the snooze day';
     if (a.setsUsualAlert && (dealt || d.snoozedAwayFromThisDay)) return 'a usual alert on a quieted day';
+    if (a.setsUsualAlert && d.snoozeFromAnotherDayWaits) return 'a usual alert where a waiting snooze speaks';
     if (a.hasSnoozeButton && (dealt || !w.moment.alertHasCome || w.moment.snoozeWaiting)) {
         return 'a Snooze button where Snooze waits';
     }
@@ -285,6 +285,7 @@ function dayOf(place: DayPlace, over: Partial<DayFacts> = {}): DayFacts {
         fallsOnThisDay: true,
         snoozedToThisDay: false,
         snoozedAwayFromThisDay: false,
+        snoozeFromAnotherDayWaits: false,
         doneCoversThisDay: false,
         doneTappedToday: false,
         doneWhileOnDaily: false,
@@ -298,8 +299,8 @@ function dayOf(place: DayPlace, over: Partial<DayFacts> = {}): DayFacts {
     };
 }
 
-const NO_ALERT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, nextNearerThanLast: false };
-const ALERT_CAME: MomentFacts = { alertHasCome: true, snoozeWaiting: false, nextNearerThanLast: false };
+const NO_ALERT: MomentFacts = { alertHasCome: false, snoozeWaiting: false };
+const ALERT_CAME: MomentFacts = { alertHasCome: true, snoozeWaiting: false };
 
 function ask(r: ReminderFacts, d: DayFacts, m: MomentFacts = ALERT_CAME): TreeAnswer {
     const word = { reminder: r, day: d, moment: m };
@@ -443,6 +444,8 @@ export function runTreeTests(printRows = false): void {
         assert(moved.setsSnoozeAlert && !moved.setsUsualAlert, 'the new day sets the snooze alert');
         const done = ask(r, dayOf('ahead', { fallsOnThisDay: false, snoozedToThisDay: true, doneCoversThisDay: true }), NO_ALERT);
         assert(!done.setsSnoozeAlert, 'Done cancels the snooze alert');
+        const alsoItsDay = ask(r, dayOf('ahead', { snoozedToThisDay: true, snoozeFromAnotherDayWaits: true }), NO_ALERT);
+        assert(alsoItsDay.setsSnoozeAlert && !alsoItsDay.setsUsualAlert, 'on its own day too, the waiting snooze speaks for it');
     });
 
     test('A kind that waits sets no alert until the day is near', () => {
@@ -456,14 +459,13 @@ export function runTreeTests(printRows = false): void {
         const r = reminderOf('daily');
         assert(!ask(r, dayOf('today'), NO_ALERT).hasSnoozeButton, 'before the alert: none');
         assert(ask(r, dayOf('today'), ALERT_CAME).hasSnoozeButton, 'when it comes: there');
-        const waiting = { alertHasCome: true, snoozeWaiting: true, nextNearerThanLast: false };
+        const waiting = { alertHasCome: true, snoozeWaiting: true };
         assert(!ask(r, dayOf('today', { snoozedToThisDay: true }), waiting).hasSnoozeButton, 'while it waits: none');
         assert(ask(r, dayOf('today', { snoozedToThisDay: true }), ALERT_CAME).hasSnoozeButton, 'once it fires: back');
         const done = { doneCoversThisDay: true, doneTappedToday: true, doneWhileOnDaily: true };
         assert(!ask(r, dayOf('today', done)).hasSnoozeButton, 'once done: none');
         assert(!ask(r, dayOf('today', { skipCoversThisDay: true })).hasSnoozeButton, 'after Skip: none');
-        const nearer = { alertHasCome: true, snoozeWaiting: false, nextNearerThanLast: true };
-        assert(!ask(r, dayOf('past'), nearer).hasSnoozeButton, 'once the next is nearer: none');
+        assert(ask(reminderOf('weekly'), dayOf('past')).hasSnoozeButton, 'undone, it keeps its button while it hangs');
     });
 
     // The Done tick.
@@ -515,8 +517,8 @@ export function runTreeTests(printRows = false): void {
 
     if (printRows) {
         console.log('Day facts, in order: ' + DAY_FIELDS.join(', ') + '.');
-        console.log('Snooze button, one letter per moment (alert came, snooze waiting, next nearer):');
-        console.log('  ' + MOMENTS.map((m) => `${yn(m.alertHasCome)}${yn(m.snoozeWaiting)}${yn(m.nextNearerThanLast)}`).join(' '));
+        console.log('Snooze button, one letter per moment (alert came, snooze waiting):');
+        console.log('  ' + MOMENTS.map((m) => `${yn(m.alertHasCome)}${yn(m.snoozeWaiting)}`).join(' '));
         console.log('  - is a moment that cannot happen.');
         for (const row of result.rows) console.log(row);
     }

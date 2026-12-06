@@ -29,6 +29,14 @@ reminder to the alert on the phone:
 Before #152-new this file said the scheduler is the engine. It is one
 of the four.
 
+**One source translates (Patrick, #153-new). Decided, not built.** The
+translator runs once for a reminder and hands the tree everything it
+needs. The tree reads only what the translator hands it, never the saved
+reminder, and never translates for itself. Today it does both: each way
+into the tree translates again, not always at the same moment, and the
+tree reads the Done tick, the Done time, whether Done was tapped on
+Daily, and the save time straight from the saved reminder.
+
 ## The path
 
 One saved list holds every item. Each item has one kind. A page is a

@@ -16,7 +16,6 @@ import { runWeeklyResetTests } from './weeklyreset.test.ts';
 import { runQueueViewTests } from './queueview.test.ts';
 import { runHealthTests } from './health.test.ts';
 import { runMissCandidateTests } from './miss-candidates.test.ts';
-import { runStillWantedTests } from './stillwanted.test.ts';
 import { runArmDepthTests } from './armdepth.test.ts';
 import { runTranslatorCadenceTests } from './translatorcadence.test.ts';
 import { runAssembleFormTests } from './assembleform.test.ts';
@@ -68,9 +67,6 @@ async function runAll(): Promise<void> {
     console.log('\nMiss candidates');
     runMissCandidateTests();
 runWaitTests();
-
-    console.log('\nIs this still wanted?');
-    runStillWantedTests();
 
     console.log('\nHow far ahead do we arm?');
     runArmDepthTests();

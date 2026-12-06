@@ -75,6 +75,10 @@ export interface DayFacts {
     snoozedToThisDay: boolean;
     // The day a snooze moved it away from, to another day.
     snoozedAwayFromThisDay: boolean;
+    // A snooze still to come moved it to this day from another day. That
+    // snooze speaks for this day, so the usual alert here stays quiet. Only
+    // with snoozedToThisDay.
+    snoozeFromAnotherDayWaits: boolean;
     // Done covers this day.
     doneCoversThisDay: boolean;
     // That Done was tapped today. Only with Done.
@@ -100,7 +104,6 @@ export interface DayFacts {
 export interface MomentFacts {
     alertHasCome: boolean;
     snoozeWaiting: boolean;
-    nextNearerThanLast: boolean;
 }
 
 export interface ControlWord {
@@ -184,14 +187,16 @@ function calledMissed(r: ReminderFacts, d: DayFacts): boolean {
 }
 
 // The usual alert, on a day it normally falls on. Where a snooze moved it
-// away from is quiet. Done and Skip quiet the day. A kind that waits sets
-// nothing until the day is near.
+// away from is quiet, and so is a day a waiting snooze moved it to from
+// another day: that snooze speaks for it. Done and Skip quiet the day. A
+// kind that waits sets nothing until the day is near.
 function setsUsualAlert(r: ReminderFacts, d: DayFacts): boolean {
     if (!r.hasTime) return false;
     if (r.waitsUntilNear && !d.nearEnoughToAlert) return false;
     if (!d.fallsOnThisDay) return false;
     if (d.place === 'past') return false;
     if (d.snoozedAwayFromThisDay) return false;
+    if (d.snoozeFromAnotherDayWaits) return false;
     return !dealtWith(d);
 }
 
@@ -206,7 +211,9 @@ function setsSnoozeAlert(r: ReminderFacts, d: DayFacts): boolean {
 
 // Snooze waits for the alert. Each alert gets one Snooze; while it waits
 // there is no button, and it comes back when the snooze fires. No Snooze
-// once done, after a Skip, or once the next one is nearer than the last.
+// once done or after a Skip. The day asked is the live firing's, so an
+// undone reminder keeps its button while it hangs, until the next one
+// fires (#151-new, in place of the test of the next being nearer).
 function hasSnoozeButton(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean {
     if (!r.canBeSnoozed) return false;
     if (!r.hasTime) return false;
@@ -214,8 +221,7 @@ function hasSnoozeButton(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean
     if (d.snoozedAwayFromThisDay) return false;
     if (dealtWith(d)) return false;
     if (!m.alertHasCome) return false;
-    if (m.snoozeWaiting) return false;
-    return !m.nextNearerThanLast;
+    return !m.snoozeWaiting;
 }
 
 // Its day by its own schedule or a snooze. The day a snooze left is quiet.
@@ -344,6 +350,8 @@ export function dayImpossible(r: ReminderFacts, d: DayFacts): string | null {
     const snoozed = d.snoozedToThisDay || d.snoozedAwayFromThisDay;
     if (r.kind === 'bucketlist' && (d.fallsOnThisDay || snoozed)) return 'Bucket List has no day';
     if (d.snoozedToThisDay && d.snoozedAwayFromThisDay) return 'a snooze that stays on this day has not left it';
+    if (d.snoozeFromAnotherDayWaits && !d.snoozedToThisDay) return 'a waiting snooze is on the day it moved to';
+    if (d.snoozeFromAnotherDayWaits && d.place === 'past') return 'a snooze still to come is not on a past day';
     if (snoozed && !r.canBeSnoozed) return 'it cannot be snoozed';
     if (snoozed && !r.hasTime) return 'with no time there is no alert to snooze';
     if (d.doneCoversThisDay && !r.canBeDone) return 'it cannot be done';
@@ -380,7 +388,7 @@ const DONE_ACTION: Record<DoneActionCode, DoneAction> = {
     endItem: 'ends',
 };
 
-const NO_MOMENT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, nextNearerThanLast: false };
+const NO_MOMENT: MomentFacts = { alertHasCome: false, snoozeWaiting: false };
 
 /** True when the item's saved year, month and day are that calendar day. */
 export function isDateOf(item: ReminderItem, when: Date): boolean {
@@ -409,11 +417,15 @@ export function reminderFactsOf(item: ReminderItem, shaped: ShapedItem): Reminde
 /**
  * What is true of one calendar day for this item, seen at `now`.
  *
- * Done on a kind whose Done is for one day (Daily) covers the day of `now`:
- * its tick comes off with the day. Any other tick still on the item covers
- * every day, as the morning roll has always read it; piece 3 gives the ticks
- * their lengths. A Weekly Done also covers the fire it was for, through its
- * Done time.
+ * Done covers the right day, so the alert loop can arm the next one:
+ * - a Daily's tick covers the day of `now`; it comes off with the day;
+ * - a Weekly Done covers the fire it was for, through its Done time, and
+ *   the day it was tapped while it was showing on Daily, while its tick is on;
+ * - a dated Done (Monthly, Quarterly, Yearly, Birthdays) covers the days
+ *   before its new saved date, not that date, because Done already moved it;
+ * - a Done that ends the reminder covers every day.
+ * A tick with nothing saved to place it covers every day, as the morning
+ * roll has always read it. Piece 3 gives the ticks their lengths.
  */
 export function dayFactsOf(item: ReminderItem, shaped: ShapedItem, day: Date, now: number): DayFacts {
     const stamp = day.getTime();
@@ -430,11 +442,18 @@ export function dayFactsOf(item: ReminderItem, shaped: ShapedItem, day: Date, no
     const snoozedAwayFromThisDay = !snoozedToThisDay && waitedTo !== undefined
         && left !== undefined && sameCalendarDay(left, stamp);
 
+    const snoozeFromAnotherDayWaits = snoozedToThisDay && waitedTo !== undefined && waitedTo > now
+        && left !== undefined && !sameCalendarDay(left, waitedTo);
+
     const doneAction = doneActionCodeOf(item.kind);
-    const ticked = !!item.completed
-        && (shaped.repeatUnitCode === 'day' && doneAction === 'thisCycle' ? sameCalendarDay(now, stamp) : true);
-    const weeklyCovered = shaped.repeatUnitCode === 'week' && shaped.doneAtStamp !== undefined
-        && coversDay(weeklyDoneCovers(shaped, shaped.doneAtStamp), stamp);
+    const weeklyDone = shaped.repeatUnitCode === 'week' && shaped.doneAtStamp !== undefined;
+    // Done marks the one it was tapped on (#151-new). Tapped while it was
+    // showing on Daily, from its own page or its alert, that day is covered
+    // too, though a snooze had moved the fire there. A visitor has no
+    // buttons on Daily.
+    const weeklyCovered = weeklyDone && (coversDay(weeklyDoneCovers(shaped, shaped.doneAtStamp!), stamp)
+        || (!!item.completed && item.doneOnDaily === true && sameCalendarDay(shaped.doneAtStamp!, stamp)));
+    const ticked = !!item.completed && tickCoversDay(item, doneAction, shaped, weeklyDone, dayStart, now);
     const doneCoversThisDay = ticked || weeklyCovered;
     const doneTappedToday = doneCoversThisDay && !!item.completed
         && (doneAction !== 'endItem' || (typeof item.doneAt === 'number' && sameCalendarDay(item.doneAt, now)));
@@ -461,6 +480,7 @@ export function dayFactsOf(item: ReminderItem, shaped: ShapedItem, day: Date, no
         fallsOnThisDay,
         snoozedToThisDay,
         snoozedAwayFromThisDay,
+        snoozeFromAnotherDayWaits,
         doneCoversThisDay,
         doneTappedToday,
         doneWhileOnDaily,
@@ -473,11 +493,43 @@ export function dayFactsOf(item: ReminderItem, shaped: ShapedItem, day: Date, no
     };
 }
 
+/** Whether a tick still on the item covers the day that starts at `dayStart`. */
+function tickCoversDay(
+    item: ReminderItem,
+    doneAction: DoneActionCode,
+    shaped: ShapedItem,
+    weeklyDone: boolean,
+    dayStart: number,
+    now: number,
+): boolean {
+    if (doneAction === 'endItem') return true;
+    if (doneAction === 'thisCycle') {
+        // A Weekly's Done time says which fire it covers.
+        if (weeklyDone) return false;
+        return shaped.repeatUnitCode === 'day' ? sameCalendarDay(now, dayStart) : true;
+    }
+    // Done moved the date on. The days before the new date are covered.
+    // With no saved date to move, the tick covers the days up to today.
+    if (typeof item.year !== 'number' || typeof item.month !== 'number' || typeof item.day !== 'number') {
+        return dayStart <= startOfDay(now);
+    }
+    return dayStart < new Date(item.year, item.month, item.day).getTime();
+}
+
 /** The word for one item on one calendar day, seen at `now`, or nothing when it does not translate. */
 export function controlWordOn(item: ReminderItem, day: Date, now: number): ControlWord | null {
     const shaped = translateReminderItems([item], day.getTime())[0];
     if (!shaped) return null;
     return { reminder: reminderFactsOf(item, shaped), day: dayFactsOf(item, shaped, day, now), moment: NO_MOMENT };
+}
+
+/** The tree's answer for an item already translated at `now`, on the calendar day of `day`. The alert loop asks this. */
+export function answerOn(item: ReminderItem, shaped: ShapedItem, day: number, now: number): TreeAnswer {
+    return decide({
+        reminder: reminderFactsOf(item, shaped),
+        day: dayFactsOf(item, shaped, new Date(day), now),
+        moment: NO_MOMENT,
+    });
 }
 
 /** Where a Snooze was tapped: the Snooze button on a list, or a delay on an alert. */
@@ -487,10 +539,11 @@ export type SnoozeTap = 'list' | 'alert';
  * The word for the alert in front right now, with the fire a Snooze would
  * leave, or nothing when the item does not translate.
  *
- * The day is the day of the latest alert: its usual fire, or a snooze's
- * when that spoke later. A Weekly marked done ahead is about the fire its
- * Done covers. The moment facts say whether that alert came, whether a
- * snooze is waiting, and whether the next one is nearer than the last.
+ * The day is the live firing's: the latest alert, its usual fire or a
+ * snooze's when that spoke later. It stays the live firing until the next
+ * one fires. A Weekly marked done ahead is about the fire its Done covers.
+ * The moment facts say whether that alert came and whether a snooze is
+ * waiting.
  */
 export function alertWordOf(item: ReminderItem, now: number, tap: SnoozeTap): { word: ControlWord; fire: number | null } | null {
     const shaped = translateReminderItems([item], now)[0];
@@ -516,7 +569,7 @@ export function alertWordOf(item: ReminderItem, now: number, tap: SnoozeTap): { 
             || typeof item.day !== 'number'
             ? now
             : new Date(item.year, item.month, item.day, 12).getTime();
-        return asked(itsDay, { alertHasCome: came, snoozeWaiting: waiting, nextNearerThanLast: false }, null);
+        return asked(itsDay, { alertHasCome: came, snoozeWaiting: waiting }, null);
     }
 
     // A Weekly mark covers its fire until the next one.
@@ -534,8 +587,8 @@ export function alertWordOf(item: ReminderItem, now: number, tap: SnoozeTap): { 
         // The usual day can come round while a long delay is still waiting.
         // That is a new alert, unless the delay already speaks for that day.
         const isNew = usual !== null && (left === null || usual > left) && !sameCalendarDay(usual, waitedTo);
-        if (isNew) return asked(usual, { alertHasCome: true, snoozeWaiting: false, nextNearerThanLast: false }, usual);
-        return asked(waitedTo, { alertHasCome: true, snoozeWaiting: true, nextNearerThanLast: false }, null);
+        if (isNew) return asked(usual, { alertHasCome: true, snoozeWaiting: false }, usual);
+        return asked(waitedTo, { alertHasCome: true, snoozeWaiting: true }, null);
     }
 
     let fire = usual;
@@ -545,14 +598,7 @@ export function alertWordOf(item: ReminderItem, now: number, tap: SnoozeTap): { 
         spokeAt = waitedTo;
     }
     if (spokeAt === null) return asked(now, NO_MOMENT, null);
-
-    // Nearer the next one than the last, the row is about the next one.
-    let nearer = false;
-    if (tap !== 'alert' && !sameCalendarDay(spokeAt, now)) {
-        const next = fireAfter(shaped, now);
-        nearer = next !== null && next - now < now - spokeAt;
-    }
-    return asked(spokeAt, { alertHasCome: true, snoozeWaiting: false, nextNearerThanLast: nearer }, fire);
+    return asked(spokeAt, { alertHasCome: true, snoozeWaiting: false }, fire);
 }
 
 /** The fire a Skip was for, or nothing. A Skip from before the day or time was changed belongs to the old time. */

@@ -183,6 +183,46 @@ finished task.
 
 ## What is open in front of it
 
+**One source translates (Patrick, #153-new). Decided, not built. The
+next session builds it, from the plan below.** The words are under the
+engine's four pieces in `docs/reminder-shape.md`. Whether it goes on the
+phone together with the alert loop, or after the phone try, is not
+decided; ask Patrick. Effort: high is enough.
+
+The plan, from #153-new's read of `scheduler/translators/translate.ts`,
+`scheduler/inputshape.ts`, `scheduler/tree.ts` and its callers:
+
+1. The translator hands over what the tree now reads from the saved
+   reminder: the Done tick as saved (`completed`), `doneOnDaily`,
+   `timeSetAt`, and the saved year, month and day. The kind is already
+   there as `sourceScreenCode`; the Done time as `doneAtStamp`.
+2. The translator stops depending on the time it is handed.
+   `withWeeklySpentCycle` comes out: it only sets `isDoneBit`, and
+   nothing reads `isDoneBit` since `isStillWanted` went. The Birthday
+   year (`dueOf` in `birthdaysCadenceRules`, through `nextBirthdayYear`)
+   moves to the calendar code in `scheduler/leadmoments.ts`. This is the
+   delicate step: translated once at the real time, a birthday asked
+   about yesterday would point at next year's, and the missed notice
+   could lose it. Not checked whether today's code already loses one.
+   Add a Mac check for a Birthday on a past day.
+3. The tree reads only the translated reminder. `controlWordOn`,
+   `alertWordOf`, `answerOn`, `dayFactsOf` and `reminderFactsOf` take
+   it, not the saved one, and never call the translator. Each way in
+   (`scheduler/shown-on-date.ts`, `scheduler/miss-candidates.ts`,
+   `scheduler/remindersfor.ts`) translates once, at the real time, and
+   hands it down. The saves (`withWait`, `withDoneOnDaily`) still take
+   the saved reminder and translate once at their entry.
+
+TypeScript clean and every Mac check passing, 496 before. Left out on
+purpose (#153-new): `modules/reminder-items.ts` and `app/_layout.tsx`
+translate for themselves too. After the tree piece, a light read sorts
+what there is wording from what decides a yes or no; what decides comes
+under the one translator.
+
+**A visitor has no buttons on Daily** (checked #153-new). Every design
+document says so; a tap opens its own page. `doneOnDaily` means Done was
+tapped while it was showing on Daily, from its own page or its alert.
+
 **Time on the add and edit pages (Patrick, #150-new, 2026-12-05).
 Decided, not built.** When the time box is tapped, the keypad goes
 away and the wheels sit at the bottom of the screen, so the page stays
@@ -246,10 +286,10 @@ holidays are not designed and not started.
 
 1. Done. The finished snooze work is build 129, version 1.2.0, on Expo 54,
    and it is on his phone.
-2. The decision tree, below. Piece 1 and the first half of piece 2 are
-   built (#151-new); the rest comes before the Expo steps (Patrick,
-   #148-new). It takes over the Skip and visitor change without
-   undoing it.
+2. The decision tree, below. Pieces 1 and 2 are built (#151-new to
+   #153-new); one source translating is next (#153-new); the rest comes
+   before the Expo steps (Patrick, #148-new). It takes over the Skip
+   and visitor change without undoing it.
 3. Expo goes up one version at a time, 55, 56, 57, 58. He tries each one
    on his phone before the next.
 4. The user decides which holidays Options uses. Talk it through first.
@@ -261,38 +301,26 @@ of solutions, hardwired into the machinery. It is not a patch, and it is
 not a list of things to remember. It is not a second system beside the
 engine. As it stands, the answers for done, skipped, snoozed and moved by
 a holiday are worked out in separate places, among them
-`scheduler/stillwanted.ts`, `scheduler/remindersfor.ts` and
-`scheduler/shown-on-date.ts`.
+`scheduler/remindersfor.ts` and `scheduler/shown-on-date.ts` (and
+`scheduler/stillwanted.ts`, retired at #153-new).
 
 He took it further the same night: a decision tree, the way high-speed
 comparison chips work. **The tree is decided (Patrick, #147-new,
 2026-12-05). Not built.** The words are under **The decision tree** in
 `docs/reminder-shape.md`, the live engine design.
 
-**The tree is being built (#151-new, 2026-12-05).** Piece 1, the tree
-and its check table, is built. The first half of piece 2 is built:
-Daily's list, the missed notice, the Snooze button and Skipped now ask
-the tree, and the Monthly holiday Skip fault is fixed. Neither is tried
-on the phone yet. TypeScript is clean and 513 Mac checks pass. Patrick
-has not yet committed this work.
+**The tree is being built.** Piece 1 and the first half of piece 2
+(#151-new) and the Daily-with-no-time fix (#152-new) are committed, and
+not yet on the phone. The story is in `docs/handoff-history.md`.
 
-**Fixed at #152-new, 2026-12-05.** On the phone, every Daily with no
-time had gone from the Daily page. The tree found a Daily's day from its
-alert time, and with no time there is none. The tree now answers from
-the kind: a Daily belongs on Daily every day, time or not (Patrick: that
-is why the kind was made available to the tree). It still sets no alert
-and is never called missed. Two Mac checks hold it. TypeScript is clean
-and 515 Mac checks pass. Not yet on the phone; it needs a new iPhone
-build. The engine's four pieces, in Patrick's names, are now at the top
-of `docs/reminder-shape.md`.
-
-**The next session builds the second half of piece 2, the alert loop,
-from `docs-ref/build-sheets/build-sheet-decision-tree.md`.** Its piece 2
-section says what the loop has to carry and what to read first. Read
-only what it names. **It is built before the phone try** (Patrick,
-#152-new): the first half of piece 2, the Daily fix, and the loop go on
-the phone together. At the start, ask Patrick whether #151-new and
-#152-new are committed.
+**The alert loop, the second half of piece 2, is built (#153-new,
+2026-12-05).** Not yet committed, not yet on the phone. `remindersFor`
+takes the saved reminders and arms the first due day the tree says yes
+to (`answerOn` in `scheduler/tree.ts`). `isStillWanted` is retired and
+deleted. TypeScript clean, 496 Mac checks. The details and the
+differences are in `docs/handoff-history.md` under #153-new. **Then the
+phone try** (Patrick, #152-new): the first half of piece 2, the Daily
+fix, and the loop go on the phone together.
 
 Decided at #151-new, and written in both design documents and the
 sheet: one live firing per reminder, and Done, Snooze, Skip and the

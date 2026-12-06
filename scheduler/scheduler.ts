@@ -361,7 +361,7 @@ export async function gatherWanted(
 
     const fromList = saved.failed
         ? []
-        : remindersFor(translateReminderItems(saved.items, now), now, times);
+        : remindersFor(saved.items, now, times);
 
     return {
         wanted: fromList,

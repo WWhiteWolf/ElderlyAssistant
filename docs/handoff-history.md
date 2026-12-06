@@ -17,6 +17,59 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #153-new (2026-12-05): the alert loop built; isStillWanted retired; one source translates, decided
+
+**Commit.** Patrick confirmed #151-new and #152-new were committed.
+
+**The alert loop, the second half of piece 2, built.** `remindersFor` in
+`scheduler/remindersfor.ts` now takes the saved reminders, lists the
+coming due days in calendar order, and asks the tree about each
+(`answerOn` in `scheduler/tree.ts`); the first yes is armed from its lead
+times still ahead, ten steps at most. The snooze alert is asked on its
+own day, so a short snooze and the next usual alert both stand. One-offs
+keep their own branch and ask the tree about their saved date. Two
+helpers went into `scheduler/leadmoments.ts`: `baseAfter` and
+`leadMomentsOf`. Not committed, not on the phone.
+
+**In the tree.** Done covers the right day: a Daily's tick today; a
+Weekly the fire its Done time names, and the day it was tapped while it
+was showing on Daily (needed so Daily's list did not change); a dated
+kind the days before its new saved date, and with no saved date the
+days up to today; a Done that ends it every day. The nearer test is out;
+the Snooze button follows the live firing and stays while an undone
+alert hangs. New day fact `snoozeFromAnotherDayWaits`: a waiting snooze
+from another day speaks for the day it moved to, so the usual alert
+there stays quiet, as before.
+
+**Differences, all from the loop design.** A Weekly snoozed onto its
+next usual day now also arms the week after; before, nothing usual was
+armed until the snooze fired. A Weekly tick still on past its next fire
+arms the one after; before, nothing. Seven hand-built arming checks were
+rewritten as saved reminders; the one-off key now reads
+`oneTime:l1:base`, and the Done-over-Skip check has both on the same
+Tuesday. Three Snooze checks got a save time. Two checks added.
+
+**`isStillWanted` retired.** The tree answers all it did. At Patrick's
+word `scheduler/stillwanted.ts` and its checks were deleted, with their
+lines in `run-all.ts`; git history keeps them. Three stale comments
+naming it were brought up to date. TypeScript clean, 496 Mac checks.
+
+**One source translates (Patrick).** Asked whether the tree translating
+for itself is a weak spot: yes. Each way in translates again, not always
+at the same moment, and the tree reads the Done tick, the Done time,
+`doneOnDaily`, the save time and the saved date from the saved reminder.
+Decided: the translator runs once and hands the tree everything; the
+tree never reads the saved reminder. Written in `docs/reminder-shape.md`.
+The plan is in the handoff. The Birthday year, picked by the translator
+from the time it is handed, is the delicate step. `reminder-items.ts`
+and `_layout.tsx` are left out for now, at Claude's recommendation.
+
+**Visitor buttons.** Patrick had been reading and told both that a
+visitor has buttons on Daily and that it has none. A search found every
+design document agrees: none, and a tap opens its own page. The other
+reading came from the name `doneOnDaily`, the wording of Done 121, and
+this session's own "tapped on a Daily row", which was corrected.
+
 ## #152-new (2026-12-05): a Daily with no time fixed; the engine's four pieces named; the record put in order
 
 **Found on the phone, and fixed.** With #151-new on the phone, every

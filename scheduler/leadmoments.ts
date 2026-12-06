@@ -65,8 +65,8 @@ export function momentsFor(
     for (const lead of item.leadTimeList) {
         const at = momentFromLead(lead, base.moment, clockTimes);
         // A moment at or before now has already gone. Appointment reminders
-        // must keep dropping these. stillwanted.ts cannot do it,
-        // because that block sees an item and this piece sees the moments.
+        // must keep dropping these. The tree cannot do it, because it
+        // sees a day and this piece sees the moments.
         if (at > now) {
             moments.push(at);
         }
@@ -848,14 +848,25 @@ export function fireOnCalendarDay(shaped: ShapedItem, stamp: number): number | n
 
 /** The first fire after this moment. A holiday move back to a day already gone is passed over. */
 export function fireAfter(shaped: ShapedItem, moment: number): number | null {
+    const base = baseAfter(shaped, moment);
+    return base === null ? null : base.moment;
+}
+
+/** The first fire after this moment, with whether the last-existing-day rule moved it. */
+export function baseAfter(shaped: ShapedItem, moment: number): BaseMoment | null {
     const from = new Date(moment);
     for (let day = 0; day < 10; day++) {
         const base = baseMoment(shaped, from.getTime());
         if (base === null) return null;
-        if (base.moment > moment) return base.moment;
+        if (base.moment > moment) return base;
         from.setDate(from.getDate() + 1);
     }
     return null;
+}
+
+/** The moments one due fire's lead times speak at, in the order of the lead list, gone or not. */
+export function leadMomentsOf(item: ShapedItem, due: number, clockTimes: ClockTimes): number[] {
+    return item.leadTimeList.map((lead) => momentFromLead(lead, due, clockTimes));
 }
 
 /** The latest fire before this moment, walked up to from two cycles back. */

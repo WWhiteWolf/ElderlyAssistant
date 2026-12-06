@@ -34,10 +34,11 @@ WHAT'S NEXT
    button and Skipped now ask the tree, and a Monthly moved by a
    holiday now sees its Skip. On your phone (#152-new), every Daily
    with no time had gone from the Daily page; that is fixed, and
-   needs a new iPhone build to see. Next comes the alert loop, the
-   second half of piece 2, from the build sheet, in a fresh session.
-   It is built before you try the phone, and everything goes on
-   together. Your idea for out of the ordinary things: use code
+   needs a new iPhone build to see. The alert loop, the second half
+   of piece 2, is built (#153-new): the alerts now ask the tree too.
+   Not yet committed. Next session: one source translating, from the
+   plan in the handoff. Whether that goes on the phone with the loop
+   or after your phone try is yours to say. Your idea for out of the ordinary things: use code
    words and bits, the same way the kinds of reminder were done.
    When something out of the ordinary is going on, there is a list
    of solutions, hardwired in. Not a patch, and not a list of things
@@ -51,7 +52,11 @@ WHAT'S NEXT
    through with you, kind by kind (#149-new). The last questions were
    settled at #150-new and #151-new. The build sheet is
    docs-ref/build-sheets/build-sheet-decision-tree.md: six pieces,
-   one go each.
+   one go each. Decided at #153-new, not built, next: one source does the
+   translating. The translator runs once and hands the tree all it
+   needs; the tree never reads the saved reminder or translates for
+   itself. Checked at #153-new: a visitor has no buttons on Daily,
+   as every design document says; a tap opens its own page.
 3. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -153,17 +158,24 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+230. #153-new (2026-12-05) — The alerts now ask the tree too: the
+    alert loop is built, not yet committed or on the phone. The old
+    "is this still wanted" block is retired and deleted, at your
+    word. You decided one source does the translating; the plan is
+    in the handoff for the next session. A visitor has no buttons on
+    Daily, as every design document says. 496 Mac checks.
+
 229. #152-new (2026-12-05) — A Daily with no time had dropped off
     the Daily page; the tree now answers from the kind, so a Daily
-    is there every day. 515 Mac checks. TypeScript clean. Not on the
-    phone yet. The engine's four pieces are named in your words: the
+    is there every day. 515 Mac checks. TypeScript clean. Committed.
+    Not on the phone yet. The engine's four pieces are named in your words: the
     translator, the decision tree, the calendar code, and the
     scheduler. The index is now part of every opening read, and
     in-flight.md is the day's pad.
 
 228. #151-new (2026-12-05) — The decision tree's first piece and
     half of the second are built, and a Monthly moved by a holiday
-    now sees its Skip. Decided: each reminder has one live firing;
+    now sees its Skip. Committed. Decided: each reminder has one live firing;
     Done marks the one you tapped it on; Snooze follows the live
     firing, with no more "which is nearer"; a missed Daily gets its
     own red line, deleted to record it missed; a late Done, like an

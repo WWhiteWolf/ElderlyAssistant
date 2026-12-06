@@ -11,7 +11,6 @@ import { missablesDueOnDays } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
 import { alertInFront, onDailyToday, shownOnDate, skippedThisTimeOf, withDoneOnDaily, withWait } from '../shown-on-date.ts';
 import type { SnoozeTap } from '../shown-on-date.ts';
-import { translateReminderItems } from '../translators/translate.ts';
 import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -76,14 +75,17 @@ function shownDays(item: ReminderItem): number[] {
 }
 
 function alerts(item: ReminderItem, now: number): number[] {
-    return remindersFor(translateReminderItems([item], now), now, DEFAULT_CLOCK_TIMES)
+    return remindersFor([item], now, DEFAULT_CLOCK_TIMES)
         .map((one) => (one.trigger as { at: number }).at)
         .sort((a, b) => a - b);
 }
 
 export function runWaitTests(): void {
     test('Snooze is not there before the alert, and is there once it comes', () => {
-        for (const item of everyKind()) {
+        // Saved on the Monday, so last week's Wednesday is not a firing that
+        // hangs (#153-new: the button follows the live firing, not the
+        // nearer test).
+        for (const item of everyKind().map((one) => ({ ...one, timeSetAt: at(14, 9) }))) {
             assert(!canSnooze(item, at(16, 7, 59)), `${item.kind}: nothing to snooze a minute before`);
             assert(canSnooze(item, at(16, 8)), `${item.kind}: there at the moment it comes`);
             assert(canSnooze(item, at(16, 21)), `${item.kind}: still there that evening`);
@@ -92,9 +94,10 @@ export function runWaitTests(): void {
     });
 
     test('Snooze is not there two days ahead', () => {
-        for (const item of movable()) {
+        for (const item of movable().map((one) => ({ ...one, timeSetAt: at(13, 9) }))) {
             assert(!canSnooze(item, at(14, 9)), `${item.kind}: Monday is ahead of Wednesday`);
         }
+        assert(canSnooze(weekly(), at(14, 9)), 'weekly: last Wednesday, never dealt with, keeps its button while it hangs');
     });
 
     test('A half hour snooze comes up once, half an hour from the tap', () => {
@@ -329,7 +332,8 @@ export function runWaitTests(): void {
 
     test('A Weekly moved by a holiday is let go on the day it was moved to', () => {
         // Labor Day is Monday 7 September 2026, so this one falls on the 8th.
-        const monday = weekly({ day: 1, holidayMove: 'after' });
+        // Saved on the 1st, after the last Monday's alert.
+        const monday = weekly({ day: 1, holidayMove: 'after', timeSetAt: at(1) });
         assert(!canSnooze(monday, at(7, 23)), 'the holiday itself has no alert');
         const moved = snooze(monday, at(9, 9), DAY);
         assertSame(moved.snoozedUntil, at(10, 9), 'a day late, so the next day');
