@@ -53,6 +53,7 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
         doneActionCode: 'advanceDate',
         standsForGroupBit: false,
         isDoneBit: false,
+        doneOnDailyBit: false,
         leadTimeList: [NOTHING_BEFORE],
         ...changes,
     };

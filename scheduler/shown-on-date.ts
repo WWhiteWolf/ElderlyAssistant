@@ -7,15 +7,26 @@
 // does not. Nothing here touches storage or the phone.
 
 //
-// Each answer here asks the decision tree in tree.ts (#151-new). Stage one
-// there writes the word from the saved item; the tree gives the answer.
+// Each answer here asks the decision tree in tree.ts (#151-new). Each one
+// translates the saved item once, at the real time, and hands that down;
+// stage one there writes the word from it, and the tree gives the answer
+// (#154-new).
 
 import { sameCalendarDay } from './leadmoments.ts';
 import { alertWordOf, controlWordOn, decide, type SnoozeTap } from './tree.ts';
+import { translateReminderItem } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 
-export { isDateOf, type SnoozeTap } from './tree.ts';
+export type { SnoozeTap } from './tree.ts';
+
+/** True when the item's saved year, month and day are that calendar day. */
+export function isDateOf(item: ReminderItem, when: Date): boolean {
+    if (typeof item.year !== 'number' || typeof item.month !== 'number' || typeof item.day !== 'number') {
+        return false;
+    }
+    return item.year === when.getFullYear() && item.month === when.getMonth() && item.day === when.getDate();
+}
 
 /**
  * True when this item belongs on Daily on `when`.
@@ -29,8 +40,7 @@ export { isDateOf, type SnoozeTap } from './tree.ts';
  * The tree's belongsOnDaily answers it.
  */
 export function shownOnDate(item: ReminderItem, when: Date): boolean {
-    const word = controlWordOn(item, when, when.getTime());
-    return word !== null && decide(word).belongsOnDaily;
+    return decide(controlWordOn(translateReminderItem(item), when, when.getTime())).belongsOnDaily;
 }
 
 /**
@@ -45,8 +55,7 @@ export function shownOnDate(item: ReminderItem, when: Date): boolean {
  * tree's showsOnDaily answers it.
  */
 export function onDailyToday(item: ReminderItem, now: number): boolean {
-    const word = controlWordOn(item, new Date(now), now);
-    return word !== null && decide(word).showsOnDaily;
+    return decide(controlWordOn(translateReminderItem(item), new Date(now), now)).showsOnDaily;
 }
 
 /**
@@ -89,8 +98,7 @@ export interface AlertInFront {
  * The row's button, the list's Snooze and the alert's delay all ask this.
  */
 export function alertInFront(item: ReminderItem, now: number, tap: SnoozeTap): AlertInFront | null {
-    const asked = alertWordOf(item, now, tap);
-    if (asked === null) return null;
+    const asked = alertWordOf(translateReminderItem(item), now, tap);
     return decide(asked.word).hasSnoozeButton ? { fire: asked.fire } : null;
 }
 
@@ -137,6 +145,5 @@ export function skippedThisTimeOf(item: ReminderItem, now: number): boolean {
  * the one the Skip covered, holiday move included.
  */
 export function skippedOnDate(item: ReminderItem, when: Date): boolean {
-    const word = controlWordOn(item, when, when.getTime());
-    return word !== null && word.day.skipCoversThisDay;
+    return controlWordOn(translateReminderItem(item), when, when.getTime()).day.skipCoversThisDay;
 }

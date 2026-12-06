@@ -25,7 +25,7 @@ import type { ClockTimes } from './leadmoments.ts';
 import { armDepthFor } from './armdepth.ts';
 import type { ShapedItem } from './inputshape.ts';
 import { answerOn } from './tree.ts';
-import { translateReminderItems } from './translators/translate.ts';
+import { translateReminderItem } from './translators/translate.ts';
 import { makeKey } from './types.ts';
 import type { WantedReminder } from './types.ts';
 import { dayStamp } from './readers/occurrences.ts';
@@ -45,20 +45,20 @@ export function remindersFor(
 ): WantedReminder[] {
     const wanted: WantedReminder[] = [];
     for (const item of saved) {
-        const shaped = translateReminderItems([item], now)[0];
-        if (!shaped) continue;
+        // Translated once, and every day the loop asks about reads it.
+        const shaped = translateReminderItem(item);
 
         // The snooze alert, asked on its own day. A promised snooze stands
         // even when the time was cleared.
         const waitedTo = shaped.pushedBackToStamp;
-        if (waitedTo !== undefined && waitedTo > now && answerOn(item, shaped, waitedTo, now).setsSnoozeAlert) {
+        if (waitedTo !== undefined && waitedTo > now && answerOn(shaped, waitedTo, now).setsSnoozeAlert) {
             wanted.push(pushBackReminder(shaped, waitedTo));
         }
 
         if (shaped.repeatUnitCode === undefined) {
-            wanted.push(...oneOffAlert(item, shaped, now, clockTimes));
+            wanted.push(...oneOffAlert(shaped, now, clockTimes));
         } else {
-            wanted.push(...repeatingAlert(item, shaped, now, clockTimes));
+            wanted.push(...repeatingAlert(shaped, now, clockTimes));
         }
     }
     return wanted;
@@ -69,14 +69,15 @@ export function remindersFor(
  * appointment's several lead times: the soonest still ahead stands. When it
  * has fired, the next run arms the next.
  */
-function oneOffAlert(item: ReminderItem, shaped: ShapedItem, now: number, clockTimes: ClockTimes): WantedReminder[] {
+function oneOffAlert(shaped: ShapedItem, now: number, clockTimes: ClockTimes): WantedReminder[] {
     const base = baseMoment(shaped, now);
     if (base === null) return [];
     // The saved date is the due day, as the tree reads it.
-    const day = typeof item.year === 'number' && typeof item.month === 'number' && typeof item.day === 'number'
-        ? new Date(item.year, item.month, item.day, 12).getTime()
+    const saved = shaped.savedDate;
+    const day = saved !== undefined
+        ? new Date(saved.yearNumber, saved.monthNumber, saved.dayNumber, 12).getTime()
         : base.moment;
-    if (!answerOn(item, shaped, day, now).setsUsualAlert) return [];
+    if (!answerOn(shaped, day, now).setsUsualAlert) return [];
     const leads: { at: number; part: string }[] = [];
     shaped.leadTimeList.forEach((lead, index) => {
         const at = leadMomentsOf(shaped, base.moment, clockTimes)[index];
@@ -91,10 +92,10 @@ function oneOffAlert(item: ReminderItem, shaped: ShapedItem, now: number, clockT
  * sets the usual alert on is armed, from its lead times still ahead. A due
  * fire whose leads have all passed arms nothing that run.
  */
-function repeatingAlert(item: ReminderItem, shaped: ShapedItem, now: number, clockTimes: ClockTimes): WantedReminder[] {
+function repeatingAlert(shaped: ShapedItem, now: number, clockTimes: ClockTimes): WantedReminder[] {
     let due = baseAfter(shaped, now);
     for (let step = 0; step < MOST_STEPS && due !== null; step++) {
-        if (answerOn(item, shaped, due.moment, now).setsUsualAlert) {
+        if (answerOn(shaped, due.moment, now).setsUsualAlert) {
             const shifted = due.shiftedForMissingDayBit;
             return leadMomentsOf(shaped, due.moment, clockTimes)
                 .filter((at) => at > now)

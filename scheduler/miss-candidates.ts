@@ -17,7 +17,7 @@ import { shownOnDate } from './shown-on-date.ts';
 import { controlWordOn, decide } from './tree.ts';
 import type { MissableItem } from './health.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { doneActionCodeOf } from './translators/translate.ts';
+import { doneActionCodeOf, translateReminderItem } from './translators/translate.ts';
 
 /**
  * The days whose occurrences have not yet been written as misses.
@@ -57,10 +57,11 @@ export function missableOf(item: ReminderItem): MissableItem {
  */
 export function missablesDueOnDays(items: ReminderItem[], days: Date[]): MissableItem[] {
     return items
-        .filter((item) => days.some((day) => {
-            const word = controlWordOn(item, day, morningAfter(day));
-            return word !== null && decide(word).calledMissed;
-        }))
+        .filter((item) => {
+            // Translated once; each day is asked about the same translation.
+            const shaped = translateReminderItem(item);
+            return days.some((day) => decide(controlWordOn(shaped, day, morningAfter(day))).calledMissed);
+        })
         .map(missableOf);
 }
 

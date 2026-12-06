@@ -61,6 +61,13 @@ export interface RepeatWeekday {
     weekdayOrdinalCount?: number;
 }
 
+/** A saved calendar date, as saved. The month counts from 0. */
+export interface SavedDate {
+    yearNumber: number;
+    monthNumber: number;
+    dayNumber: number;
+}
+
 /** The units an offset lead time is counted in. */
 export type LeadUnitCode = 'minutes' | 'hours' | 'days';
 
@@ -363,8 +370,29 @@ export interface ShapedItem {
 
     // ---- state: what has actually happened to this occurrence ----
 
-    /** Done right now. */
+    /** The Done tick, as saved. */
     isDoneBit: boolean;
+    /**
+     * Done was tapped while the reminder was showing on Daily, from its own
+     * page or its alert. Saved with Done, because Done clears a wait and
+     * moves a dated item on, and either one hides which day it showed on.
+     */
+    doneOnDailyBit: boolean;
+    /**
+     * When the time or day was last set, or nothing.
+     *
+     * A time saved after its moment had gone by has not spoken yet, and a
+     * Skip from before the change belongs to the old time.
+     */
+    timeSetAtStamp?: number;
+    /**
+     * The saved year, month and day, as saved, or nothing.
+     *
+     * Written only when all three are there. A Weekly's saved day is its
+     * weekday and has no year or month, so it has none. The month counts
+     * from 0, as saved.
+     */
+    savedDate?: SavedDate;
     /**
      * The one moment this occurrence is pushed back to, or nothing.
      *

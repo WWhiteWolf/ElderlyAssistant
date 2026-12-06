@@ -29,13 +29,15 @@ reminder to the alert on the phone:
 Before #152-new this file said the scheduler is the engine. It is one
 of the four.
 
-**One source translates (Patrick, #153-new). Decided, not built.** The
+**One source translates (Patrick, #153-new; built #154-new).** The
 translator runs once for a reminder and hands the tree everything it
 needs. The tree reads only what the translator hands it, never the saved
-reminder, and never translates for itself. Today it does both: each way
-into the tree translates again, not always at the same moment, and the
-tree reads the Done tick, the Done time, whether Done was tapped on
-Daily, and the save time straight from the saved reminder.
+reminder, and never translates for itself. Each way into the tree
+translates once, at the real time, and hands that down. What the
+translator hands over does not depend on the time: the Done tick, the
+Done time, whether Done was tapped on Daily, the save time and the saved
+date come across as saved. Which year a Birthday falls in next is the
+calendar code's work, walked from its saved year.
 
 ## The path
 

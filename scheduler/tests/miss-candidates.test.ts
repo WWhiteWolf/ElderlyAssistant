@@ -160,6 +160,34 @@ export function runMissCandidateTests(): void {
         assert(!shownOnDate(birthdays, THURSDAY), 'expected Birthdays off the next day');
     });
 
+    // One source translates (#154-new): the item is translated once, at the
+    // real time, and a past day is asked about that one translation. The
+    // calendar code walks from the saved year, so a past birthday is not
+    // pointed at next year's.
+    test('A Birthday on a past day is called missed the morning after', () => {
+        const birthdays = item({ kind: 'birthdays', year: 2026, month: 8, day: 2, hour: 9, minute: 0 });
+        assertSame(missablesDueOnDays([birthdays], [WEDNESDAY]).length, 1, 'missed on its day');
+        assertSame(missablesDueOnDays([birthdays], [THURSDAY]).length, 0, 'not on the day after');
+        const done = { ...advanceDatedItem(birthdays, new Date(2026, 8, 2, 10, 0).getTime()), completed: true };
+        assertSame(done.year, 2027, 'Done moved it to next year');
+        assertSame(missablesDueOnDays([done], [WEDNESDAY]).length, 0, 'done is not missed');
+    });
+
+    test('A Birthday on the last day of the year is missed on the first', () => {
+        const eve = item({ kind: 'birthdays', year: 2026, month: 11, day: 31, hour: 9, minute: 0 });
+        const days = unprocessedDays(new Date(2026, 11, 31, 12).toLocaleDateString(), new Date(2027, 0, 1, 8));
+        assertSame(missablesDueOnDays([eve], days).length, 1, 'missed across the new year');
+    });
+
+    test('A Birthday whose saved year has gone by still finds its day', () => {
+        const old = item({ kind: 'birthdays', year: 2019, month: 8, day: 2, hour: 9, minute: 0 });
+        assert(shownOnDate(old, WEDNESDAY), 'on its day this year');
+        assert(!shownOnDate(old, THURSDAY), 'off the next day');
+        assertSame(missablesDueOnDays([old], [WEDNESDAY]).length, 1, 'missed on its day this year');
+        const leap = item({ kind: 'birthdays', month: 1, day: 29, hour: 9, minute: 0 });
+        assert(shownOnDate(leap, new Date(2028, 1, 29, 12)), 'with no saved year, a 29 February keeps its day');
+    });
+
     test('A first-Thursday Monthly item is due that Thursday and not the Wednesday before', () => {
         const monthly = item({
             kind: 'monthly',

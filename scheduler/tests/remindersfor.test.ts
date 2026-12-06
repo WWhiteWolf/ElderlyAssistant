@@ -6,6 +6,7 @@
 import { withWait } from '../shown-on-date.ts';
 import { remindersFor } from '../remindersfor.ts';
 import { controlWordOn } from '../tree.ts';
+import { translateReminderItem } from '../translators/translate.ts';
 import type { ClockTimes } from '../leadmoments.ts';
 import type { LeadReminder, ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -843,8 +844,8 @@ export function runRemindersForTests(): void {
         const monday = new Date(2026, 5, 1, 9, 0, 0, 0).getTime();
         const skipped = bins({ skippedCycleStamp: tuesday });
         const wanted = remindersFor([skipped], monday, CLOCK);
-        const word = controlWordOn(skipped, new Date(tuesday), monday);
-        assert(word !== null && word.day.skipCoversThisDay, 'the fact is what the loop reads');
+        const word = controlWordOn(translateReminderItem(skipped), new Date(tuesday), monday);
+        assert(word.day.skipCoversThisDay, 'the fact is what the loop reads');
         assertSame(
             readable((wanted.filter((r) => r.source === 'weekly')[0].trigger as { at: number }).at),
             '2026-6-9 18:00',

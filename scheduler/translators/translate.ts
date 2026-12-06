@@ -22,8 +22,11 @@
 // are what this app trades for.
 //
 // It reads nothing, writes nothing, and knows nothing about the phone — so
-// Node can check it in a fraction of a second. `now` is handed in rather than
-// read from the clock, so a test can say what time it is.
+// Node can check it in a fraction of a second. What it hands over does not
+// depend on the time (#154-new): the same saved item translates the same at
+// any moment, so translating once, at the real time, serves every day the
+// tree is asked about. Which year a Birthday falls in next is the calendar
+// code's work, walked from the saved year.
 
 import type {
     BannerButtonsCode,
@@ -39,11 +42,9 @@ import type {
 import { MONTHLY_WEEKDAY_EXCLUSIVE_GROUP, quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
 import type { ReminderListSourceCode } from '../sources.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import { weeklyDoneHoldsUntil } from '../leadmoments.ts';
 import {
     birthdayReminderLine,
     birthdayRowName,
-    nextBirthdayYear,
     withDerivedBirthdaySetting,
 } from '../../modules/birth-year.ts';
 import {
@@ -168,7 +169,7 @@ export interface ScreenRules {
     nameOf: (saved: ReminderItem) => string;
     isDoneOf: (saved: ReminderItem) => boolean;
     pushedBackStampOf: (saved: ReminderItem) => number | undefined;
-    dueOf: (saved: ReminderItem, now: number) => DueFields;
+    dueOf: (saved: ReminderItem) => DueFields;
     leadTimesOf: (saved: ReminderItem) => LeadTime[];
     bannerTitleTextOf: (saved: ReminderItem) => string;
     bannerBodyTextOf: (saved: ReminderItem) => string;
@@ -181,8 +182,8 @@ export interface ScreenRules {
 /**
  * Turn one saved reminder into the common shape the engine reads.
  */
-function translateOne(rules: ScreenRules, saved: ReminderItem, now: number): ShapedItem {
-    const due = rules.dueOf(saved, now);
+function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
+    const due = rules.dueOf(saved);
     const pushedBackToStamp = rules.pushedBackStampOf(saved);
     const weekdayNumber = rules.weekdayNumberOf?.(saved);
     // The weekday list is written only when the weekly item has a complete
@@ -243,6 +244,15 @@ function translateOne(rules: ScreenRules, saved: ReminderItem, now: number): Sha
         // ---- state: what has actually happened to this occurrence ----
 
         isDoneBit: rules.isDoneOf(saved),
+        doneOnDailyBit: saved.doneOnDaily === true,
+        ...(typeof saved.timeSetAt === 'number'
+            ? { timeSetAtStamp: saved.timeSetAt }
+            : {}),
+        ...(typeof saved.year === 'number'
+            && typeof saved.month === 'number'
+            && typeof saved.day === 'number'
+            ? { savedDate: { yearNumber: saved.year, monthNumber: saved.month, dayNumber: saved.day } }
+            : {}),
         // Carried through exactly as saved, a stamp already in the past
         // included. Whether a stamp has been spent is a judgment, and
         // the decision tree already makes it; making it twice, in two places,
@@ -376,7 +386,7 @@ const dailyCadenceRules: ScreenRules = {
     nameOf: (item) => item.label,
     isDoneOf: (item) => !!item.completed,
     pushedBackStampOf: (item) => item.snoozedUntil,
-    dueOf: (item, _now) =>
+    dueOf: (item) =>
         typeof item.hour === 'number' && typeof item.minute === 'number'
             ? { hasDueTimeBit: true, dueHour: item.hour, dueMinute: item.minute }
             : { hasDueTimeBit: false },
@@ -404,7 +414,7 @@ const weeklyCadenceRules: ScreenRules = {
     pushedBackStampOf: (item) => item.snoozedUntil,
     weekdayNumberOf: (item) =>
         typeof item.day === 'number' ? item.day : undefined,
-    dueOf: (item, _now) =>
+    dueOf: (item) =>
         typeof item.day === 'number'
             && typeof item.hour === 'number'
             && typeof item.minute === 'number'
@@ -439,7 +449,7 @@ const datedCadenceRules: ScreenRules = {
     nameOf: (item) => item.label,
     isDoneOf: (item) => !!item.completed,
     pushedBackStampOf: (item) => item.snoozedUntil,
-    dueOf: (item, _now) => {
+    dueOf: (item) => {
         const hour = typeof item.hour === 'number' ? item.hour : undefined;
         const minute = typeof item.minute === 'number' ? item.minute : undefined;
         return datedDueOf(item, hour, minute);
@@ -485,7 +495,7 @@ const appointmentsCadenceRules: ScreenRules = {
     nameOf: (item) => item.label,
     isDoneOf: (item) => !!item.completed,
     pushedBackStampOf: () => undefined,
-    dueOf: (item, _now) => {
+    dueOf: (item) => {
         if (typeof item.year === 'number'
             && typeof item.month === 'number'
             && typeof item.day === 'number') {
@@ -524,6 +534,9 @@ const appointmentsCadenceRules: ScreenRules = {
     },
 };
 
+/** The seed year for a Birthday saved with no year. A leap year. */
+const BIRTHDAY_SEED_YEAR = 2000;
+
 const birthdaysCadenceRules: ScreenRules = {
     repeatUnitCode: 'year',
     repeatIntervalCount: 1,
@@ -544,18 +557,16 @@ const birthdaysCadenceRules: ScreenRules = {
     nameOf: (item) => birthdayRowName(item, new Date().getFullYear()),
     isDoneOf: (item) => !!item.completed,
     pushedBackStampOf: () => undefined,
-    dueOf: (item, now) => {
+    // The saved year is the seed, as saved; the calendar code walks on from
+    // it to the next birthday after whatever moment it is asked about, so a
+    // past day still finds its own. Done moves the saved year on. With no
+    // saved year, a leap year seeds it, so a 29 February keeps its day.
+    dueOf: (item) => {
         if (typeof item.month !== 'number' || typeof item.day !== 'number') {
             return { hasDueTimeBit: false };
         }
-        const hour = item.hour ?? 12;
-        const minute = item.minute ?? 0;
-        const nowYear = new Date(now).getFullYear();
-        const year =
-            typeof item.year === 'number' && item.year >= nowYear
-                ? item.year
-                : nextBirthdayYear(item.month, item.day, hour, minute, now, !!item.completed);
-        return datedDueOf({ ...item, year }, hour, minute);
+        const year = typeof item.year === 'number' ? item.year : BIRTHDAY_SEED_YEAR;
+        return datedDueOf({ ...item, year }, item.hour ?? 12, item.minute ?? 0);
     },
     // The set time itself, then any reminders-before chips. An empty chip
     // list still speaks at the birthday.
@@ -575,7 +586,7 @@ const oneTimeCadenceRules: ScreenRules = {
     allowedOptionCaseCodes: ['timezone'],
     keepsLeadChipsBit: true,
     pushedBackStampOf: (item) => item.snoozedUntil,
-    dueOf: (item, _now) => {
+    dueOf: (item) => {
         if (typeof item.year !== 'number'
             || typeof item.month !== 'number'
             || typeof item.day !== 'number'
@@ -679,31 +690,20 @@ export function sanitizeCurrentReminderItems(
     return out;
 }
 
-/** Turn the one saved list into shaped items, in the order given. */
-export function translateReminderItems(items: ReminderItem[], now: number): ShapedItem[] {
-    const shaped: ShapedItem[] = [];
-    for (const one of items) {
-        const rules = rulesByKind[one.kind];
-        shaped.push(withWeeklySpentCycle(
-            withSavedOptions(rules, one, translateOne(rules, one, now)),
-            now,
-        ));
-    }
-    return shaped;
+/** Turn one saved item into the shape the engine reads. */
+export function translateReminderItem(item: ReminderItem): ShapedItem {
+    const rules = rulesByKind[item.kind];
+    return withSavedOptions(rules, item, translateOne(rules, item));
 }
 
 /**
- * Weekly's spent cycle lives on the Done stamp, not on the visible check.
- * After the morning roll takes the check off, this week is still spent
- * until the next speaking time.
+ * Turn the one saved list into shaped items, in the order given.
+ *
+ * The time is no longer read (#154-new). It stays a parameter only so the
+ * callers that still hand one need not change.
  */
-function withWeeklySpentCycle(item: ShapedItem, now: number): ShapedItem {
-    if (item.isDoneBit) return item;
-    if (item.repeatUnitCode !== 'week') return item;
-    if (typeof item.doneAtStamp !== 'number') return item;
-    const hold = weeklyDoneHoldsUntil(item, item.doneAtStamp);
-    if (hold === null || now >= hold) return item;
-    return { ...item, isDoneBit: true };
+export function translateReminderItems(items: ReminderItem[], _now?: number): ShapedItem[] {
+    return items.map(translateReminderItem);
 }
 
 /**

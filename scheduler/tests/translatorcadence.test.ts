@@ -228,16 +228,20 @@ export function runTranslatorCadenceTests(): void {
         assert(shaped.isDoneBit, 'the tick comes across so still-wanted can judge it');
     });
 
-    test('A Weekly spent cycle with no check is still this week spent', () => {
+    test('A Weekly Done time with no check comes across as saved', () => {
+        // The tree reads which fire the Done time covers (#154-new). The
+        // translator hands over the tick and the time as saved, whatever
+        // the time it is asked at.
+        const doneAt = new Date(2026, 5, 1, 8, 5, 0, 0).getTime();
         const shaped = shapeOf(item({
             kind: 'weekly',
             day: 1,
             hour: 8,
             minute: 0,
             completed: false,
-            doneAt: new Date(2026, 5, 1, 8, 5, 0, 0).getTime(),
+            doneAt,
         }));
-        assert(shaped.isDoneBit, 'the Done stamp spends this week after the check has come off');
+        assertSame([shaped.isDoneBit, shaped.doneAtStamp], [false, doneAt], 'the tick and the Done time as saved');
     });
 
     test('A saved skip stamp reaches the common shape', () => {

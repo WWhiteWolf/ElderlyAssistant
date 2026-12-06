@@ -36,9 +36,8 @@ WHAT'S NEXT
    with no time had gone from the Daily page; that is fixed, and
    needs a new iPhone build to see. The alert loop, the second half
    of piece 2, is built (#153-new): the alerts now ask the tree too.
-   Not yet committed. Next session: one source translating, from the
-   plan in the handoff. Whether that goes on the phone with the loop
-   or after your phone try is yours to say. Your idea for out of the ordinary things: use code
+   Committed. One source translating is built (#154-new), not yet
+   committed. It goes on your phone together with the loop. Your idea for out of the ordinary things: use code
    words and bits, the same way the kinds of reminder were done.
    When something out of the ordinary is going on, there is a list
    of solutions, hardwired in. Not a patch, and not a list of things
@@ -52,7 +51,7 @@ WHAT'S NEXT
    through with you, kind by kind (#149-new). The last questions were
    settled at #150-new and #151-new. The build sheet is
    docs-ref/build-sheets/build-sheet-decision-tree.md: six pieces,
-   one go each. Decided at #153-new, not built, next: one source does the
+   one go each. Decided at #153-new, built at #154-new: one source does the
    translating. The translator runs once and hands the tree all it
    needs; the tree never reads the saved reminder or translates for
    itself. Checked at #153-new: a visitor has no buttons on Daily,
@@ -159,7 +158,7 @@ renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
 230. #153-new (2026-12-05) — The alerts now ask the tree too: the
-    alert loop is built, not yet committed or on the phone. The old
+    alert loop is built and committed, not yet on the phone. The old
     "is this still wanted" block is retired and deleted, at your
     word. You decided one source does the translating; the plan is
     in the handoff for the next session. A visitor has no buttons on

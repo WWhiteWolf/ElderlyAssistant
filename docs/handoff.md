@@ -183,13 +183,19 @@ finished task.
 
 ## What is open in front of it
 
-**One source translates (Patrick, #153-new). Decided, not built. The
-next session builds it, from the plan below.** The words are under the
-engine's four pieces in `docs/reminder-shape.md`. Whether it goes on the
-phone together with the alert loop, or after the phone try, is not
-decided; ask Patrick. Effort: high is enough.
+**One source translates (Patrick, #153-new). Built (#154-new).** Not
+yet committed, not yet on the phone. The words are under the engine's
+four pieces in `docs/reminder-shape.md`. It goes on the phone together
+with the alert loop, so the phone gets working code after this piece
+(Patrick, #154-new). TypeScript clean, 499 Mac checks. What differed from
+the plan below is on the pad, `docs/in-flight.md`. The translator still
+takes a time and ignores it, so `modules/reminder-items.ts` and
+`app/_layout.tsx` did not change. The calendar's skip ahead from an old
+year also gives a Yearly saved more than eight years back its alert.
+Found by reading: the old code could lose a missed Birthday whose saved
+year had gone by, at noon or earlier.
 
-The plan, from #153-new's read of `scheduler/translators/translate.ts`,
+The plan as it was built, from #153-new's read of `scheduler/translators/translate.ts`,
 `scheduler/inputshape.ts`, `scheduler/tree.ts` and its callers:
 
 1. The translator hands over what the tree now reads from the saved
@@ -287,7 +293,7 @@ holidays are not designed and not started.
 1. Done. The finished snooze work is build 129, version 1.2.0, on Expo 54,
    and it is on his phone.
 2. The decision tree, below. Pieces 1 and 2 are built (#151-new to
-   #153-new); one source translating is next (#153-new); the rest comes
+   #153-new); one source translating is built (#154-new); the rest comes
    before the Expo steps (Patrick, #148-new). It takes over the Skip
    and visitor change without undoing it.
 3. Expo goes up one version at a time, 55, 56, 57, 58. He tries each one
@@ -314,7 +320,7 @@ comparison chips work. **The tree is decided (Patrick, #147-new,
 not yet on the phone. The story is in `docs/handoff-history.md`.
 
 **The alert loop, the second half of piece 2, is built (#153-new,
-2026-12-05).** Not yet committed, not yet on the phone. `remindersFor`
+2026-12-05).** Committed, not yet on the phone. `remindersFor`
 takes the saved reminders and arms the first due day the tree says yes
 to (`answerOn` in `scheduler/tree.ts`). `isStillWanted` is retired and
 deleted. TypeScript clean, 496 Mac checks. The details and the

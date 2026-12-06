@@ -418,6 +418,8 @@ function nextWeekly(item: ShapedItem, now: number, calendar: CivilCalendar): Bas
  *
  * The seed day comes from `dueMoment` when it is present, otherwise from
  * `now`'s date. Year also takes the month, and the year, from that same seed.
+ * A Birthday's next year is found here, walked from its saved year, not by
+ * the translator (#154-new).
  * Done moves that date; walking from now's year would still pick today's
  * still-ahead time after the date had already moved. Monthly already starts
  * from the saved date. A several-month step (quarterly) takes that month too,
@@ -441,6 +443,13 @@ function nextByMonthDay(
     const step = intervalOf(item);
     if (yearly) {
         let year = seed.year;
+        // A seed years back, such as a Birthday whose saved year has gone
+        // by, starts at last year, in step. Every year before that is
+        // already behind `now`, so the walk finds the same fire.
+        const lastYear = calendar.partsOf(now).year - 1;
+        if (year < lastYear) {
+            year += Math.floor((lastYear - year) / step) * step;
+        }
         for (let n = 0; n < 8; n++) {
             const candidate = civilAt(calendar, year, seedMonth, seedDay, item.dueHour, item.dueMinute);
             if (candidate.moment > now) {
