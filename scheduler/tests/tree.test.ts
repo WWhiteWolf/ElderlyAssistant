@@ -252,7 +252,8 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
         return 'a Snooze button where Snooze waits';
     }
     if (a.tickShows && !d.doneCoversThisDay) return 'a tick without Done';
-    if (a.belongsOnDaily && (d.snoozedAwayFromThisDay || !(d.fallsOnThisDay || d.snoozedToThisDay))) {
+    const itsDay = d.fallsOnThisDay || d.snoozedToThisDay || w.reminder.kind === 'daily';
+    if (a.belongsOnDaily && (d.snoozedAwayFromThisDay || !itsDay)) {
         return 'belongs on a day that is not its own';
     }
     if (a.belongsOnDaily && d.doneCoversThisDay && !w.reminder.livesOnDaily) return 'a visitor belongs after Done';
@@ -398,6 +399,14 @@ export function runTreeTests(printRows = false): void {
     test('A listing with no time carries no warning', () => {
         const a = ask(reminderOf('oneTime', { hasTime: false }), dayOf('past'), NO_ALERT);
         assert(!a.carriesNotDoneWarning && !a.showsOnDaily, 'expected no warning and not on Daily');
+    });
+
+    test('A Daily with no time stays on Daily every day', () => {
+        // The calendar finds no day for it, so stage one writes that it does not fall on today.
+        const r = reminderOf('daily', { hasTime: false });
+        const a = ask(r, dayOf('today', { fallsOnThisDay: false }), NO_ALERT);
+        assert(a.belongsOnDaily && a.showsOnDaily, 'expected on Daily');
+        assert(!a.setsUsualAlert && !a.calledMissed, 'expected no alert and not missed');
     });
 
     // Visitors.

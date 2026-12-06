@@ -17,6 +17,46 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #152-new (2026-12-05): a Daily with no time fixed; the engine's four pieces named; the record put in order
+
+**Found on the phone, and fixed.** With #151-new on the phone, every
+Daily with no time had gone from the Daily page. Stage one finds a
+Daily's day from its alert time, and with no time there is none, so the
+tree said it was not that Daily's day. The old code put every Daily on
+Daily by its kind. `belongsOnDaily` in `scheduler/tree.ts` now answers a
+Daily from its kind, every day; the day a snooze left stays quiet.
+Patrick: that is why the kind was made available to the tree. The
+check's rule that nothing belongs on a day not its own counts every day
+as a Daily's own. Two new checks, one in `tree.test.ts` and one through
+the saved item in `wait.test.ts`. TypeScript clean, 515 Mac checks.
+Not on the phone yet. Bucket List was asked about: it is never on
+Daily, has no time or date, and is untouched; it is there for fun.
+
+**Named (Patrick).** The engine is four pieces: the translator, the
+decision tree, the calendar code, and the scheduler. The tree is the
+engine's one place for deciding, not a replacement for the engine.
+Every decision belongs in the tree; the calendar's arithmetic and the
+scheduler's work on the phone do not. Written at the top of
+`docs/reminder-shape.md`, in place of "the scheduler is the engine".
+
+**The record (Patrick).** The opening read is the handoff, then the
+index. Each index line gives only the file's name, what goes in, and
+what comes out, with no history; the index was rewritten that way. He
+has asked for that many times. `docs/in-flight.md` is the day's pad: a
+line as each thing happens that the next session would need, cleared at
+the close. Written down means what the next session would go wrong
+without, not every step. Claude reads back what it writes rather than
+asking Patrick to check. `pending.txt` is Claude's, kept current as
+things happen; `pending.docx` is made from it at the close.
+`pending.txt` is back in his order: pending, then put off, then the
+history under What is done, where a session stops reading. All in the
+project's `CLAUDE.md`.
+
+**Decided (Patrick).** The alert loop is built before the phone try,
+and the first half of piece 2, the Daily fix, and the loop go on the
+phone together. Stopped before the loop for a fresh session, after its
+three files were read.
+
 ## #151-new (2026-12-05): the tree's piece 1 and half of piece 2, and the live firing
 
 **Built.** Piece 1: `scheduler/tree.ts`, the word and the one tree, and

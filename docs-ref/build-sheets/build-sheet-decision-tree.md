@@ -7,7 +7,8 @@ file in `scheduler` and `scheduler/tests`.
 **Where it stands (#151-new, 2026-12-05).** Piece 1 is built. The
 first half of Piece 2 is built. Neither is tried on the phone yet. The
 second half of Piece 2, the alert loop, is next, and its section below
-says what it has to carry. TypeScript is clean and 513 Mac checks pass.
+says what it has to carry. A Daily with no time was fixed at #152-new.
+TypeScript is clean and 515 Mac checks pass.
 
 ## How to use this sheet
 
@@ -20,7 +21,7 @@ Build one piece per go, in the order below. After each piece:
 TypeScript is clean (`npx tsc`), and every Mac check passes
 (`node --experimental-strip-types scheduler/tests/run-all.ts`). The
 count before the tree was 490; after the first half of Piece 2 it is
-513. Patrick tries each piece on his phone before the next.
+513, and 515 after the #152-new fix. Patrick tries each piece on his phone before the next.
 
 Three kinds of statement are in this sheet, and they are marked:
 
@@ -499,6 +500,17 @@ with the design: after a Skip on a dated kind, Snooze stays away until
 the next one (before, it came back the day after); a One Time done and
 then a gap is no longer called missed; a One Time snoozed past midnight
 shows on the new day.
+
+**Fixed at #152-new.** On the phone, a Daily with no time had gone from
+the Daily page: `fallsOnThisDay` comes from the calendar, which finds no
+day without a time. `belongsOnDaily` in `scheduler/tree.ts` now answers
+a Daily from its kind, every day, before it asks whether this is its
+day; the day a snooze left is still quiet. The check's rule that nothing
+belongs on a day not its own counts every day as a Daily's own. New
+checks: "A Daily with no time stays on Daily every day" in
+`tree.test.ts`, and "A saved Daily with no time is on Daily every day,
+done or not" in `wait.test.ts`. TypeScript is clean and 515 Mac checks
+pass.
 
 **Second half, next: the alert loop.** It is built on the one live
 firing (Decided at #151-new, items 5 and 8). What it has to carry:

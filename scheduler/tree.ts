@@ -48,7 +48,8 @@ export type DoneAction = 'ends' | 'movesDate' | 'thisTimeOnly';
  *  stage one writes no. */
 export interface ReminderFacts {
     // The kind is here so the check's table can name each row, and for a
-    // decision no fact answers: how long the warning and the tick last.
+    // decision no fact answers: how long the warning and the tick last, and
+    // that a Daily belongs on Daily every day.
     kind: ReminderKind;
     // Daily and One Time live on the Daily page. Their row there is their
     // own page, so they keep their place on their day, done or not.
@@ -219,9 +220,13 @@ function hasSnoozeButton(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean
 
 // Its day by its own schedule or a snooze. The day a snooze left is quiet.
 // Done takes it off, except on Daily's own kinds, which keep their place.
+// A Daily's day is every day, by its kind, with or without a time. The
+// calendar finds no day for a Daily with no time, because it works from the
+// alert time (Patrick, #152-new).
 function belongsOnDaily(r: ReminderFacts, d: DayFacts): boolean {
-    if (!isItsDay(d)) return false;
     if (d.snoozedAwayFromThisDay) return false;
+    if (r.kind === 'daily') return true;
+    if (!isItsDay(d)) return false;
     if (r.livesOnDaily) return true;
     return !d.doneCoversThisDay;
 }

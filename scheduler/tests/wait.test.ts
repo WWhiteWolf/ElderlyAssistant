@@ -250,6 +250,14 @@ export function runWaitTests(): void {
         }
     });
 
+    test('A saved Daily with no time is on Daily every day, done or not', () => {
+        const noTime = daily({ hour: undefined, minute: undefined });
+        assert(onDailyToday(noTime, at(16, 10)), 'on Daily today');
+        assert(onDailyToday(noTime, at(17, 10)), 'on Daily the next day');
+        assert(onDailyToday({ ...noTime, completed: true }, at(16, 10)), 'still on Daily after Done');
+        assertSame(alerts(noTime, at(16, 10)).length, 0, 'it sets no alert');
+    });
+
     test('A visitor done ahead of its day does not come onto Daily', () => {
         const appointment: ReminderItem = {
             id: 'a', label: 'Doctor', kind: 'appointments', year: 2026, month: 8, day: 16, hour: 8, minute: 0,

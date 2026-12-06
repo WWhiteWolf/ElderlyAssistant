@@ -4,9 +4,30 @@ Brought current at #142-new, 2026-10-16. This is the live engine
 detail. The designed implementation is the vocabulary for the whole
 app, and each kind's buttons, form, and list behavior live there.
 
-The heart of the app is the reminders. The scheduler is the engine.
-What follows is the machinery that engine runs, written once against
-one shape.
+The heart of the app is the reminders. What follows is the machinery
+the engine runs, written once against one shape.
+
+## The engine's four pieces (Patrick, #152-new)
+
+These are the names Patrick uses when he talks about the engine. A
+session uses the same names. The engine is all four, from a saved
+reminder to the alert on the phone:
+
+- **The translator** turns a saved reminder into what it is: its kind,
+  its bits, and its facts.
+- **The decision tree** decides every yes or no about a reminder on a
+  day, such as whether it shows on Daily, sets an alert, is missed, or
+  has a Snooze button. It is the engine's one place for deciding, not
+  a second system beside it.
+- **The calendar code** works out the dates and times: the next due
+  day, holiday moves, the last day of a month, and lead times. It does
+  arithmetic and decides nothing.
+- **The scheduler** acts on the phone. It arms the alerts, fits them
+  into the phone's 64 places, and saves what Done, Skip, and Snooze
+  change.
+
+Before #152-new this file said the scheduler is the engine. It is one
+of the four.
 
 ## The path
 

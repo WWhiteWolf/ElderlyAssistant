@@ -1,99 +1,90 @@
 # Where the Memory documents live
 
-One line per file, live or history, so a session can tell whether a
-document exists and which file is the home. Written at #30-new.
+One line per file: its name, what goes into it, and what comes out of
+it. No history. A file added, retired, or renamed changes its line at
+the same time. If there is no home here for a thing, ask Patrick. Do
+not invent one.
 
-**`docs` is the live desk.** History lives in `docs-ref`. The build
-sheets are in `docs-ref/build-sheets`. If the index has no file
-for a thing, ask Patrick. Do not invent a home.
+The opening read is `handoff.md`, then this file. Before anything is
+written into `docs`, find its home here. `pending.txt` is read down to
+**What is done** and no further.
 
-**This file is not a reading order.** The opening read is `handoff.md`
-only, per rule 2 of this project's `CLAUDE.md`. Nothing here is opened
-just because it is listed.
-
-**Keep it true or delete it.** A stale index is worse than none.
+`docs` is the live desk. `docs-ref` holds history, including the build
+sheets.
 
 ## The desk — in `docs`
 
-- **`handoff.md`** — the opening read. Where the work stands and what is open.
-- **`user-guide.md`** — Settings User's Guide and Helper pop-ups. On the Settings page and in Helper. Options, Delete, Save, Done, Snooze, Banners, and Log are in. Letters and Page are in Settings. Page names are marked in the first two sections. Settings tile names are marked the same way. There is no Reset All Data. The same-week move is not in the Guide (#119-new).
-- **`in-flight.md`** — this session's desk. Replaced every time, never added to.
-- **`pending.txt`** — Patrick's list, and the source of the Word copy. Brought up to date at every update.
-- **`pending.docx`** — the copy Patrick reads. Generated from the txt, never hand-edited.
-- **`make-pending-docx.py`** — makes the Word copy. `python3 docs/make-pending-docx.py`
-- **`check-docs.py`** — checks the record. Changes nothing. `python3 docs/check-docs.py`
-- **`Memory features.docx`** — the inventory of what the app is and does, not the sell. Home of the substance for the store description (#47-new).
-- **`rfc-eval.md`** — #52-new evaluation of the app against RFC 5545 and RFC 8984. Live for this sitting.
-- **`clock-places.md`** — #52-new. Where the live app still asks the real clock. Written for a different idea than dating items near today.
-- **`testing.md`** — what testing has covered and will cover. Written at #124-new. A during-build sitting is thrown away. A run is not kept.
-- **`testing.docx`** — the Word copy of that file. Arial at 14 point, headings in bold. Generated when Patrick asks. Never hand-edited.
+- **`handoff.md`** — In: where the work stands, what is open, and the standing rulings. Out: the opening read for every session.
+- **`in-flight.md`** — In: a line or two as each thing happens in a sitting. Out: what moves to the handoff, the designs, and the history at the close; then it is cleared.
+- **`pending.txt`** — In: Patrick's plain-language list, kept up to date by Claude as things happen: what is pending, what is put off till later, then what is done. Out: `pending.docx`.
+- **`pending.docx`** — In: made from `pending.txt` at the close, never hand-edited. Out: the copy Patrick reads.
+- **`make-pending-docx.py`** — In: `pending.txt`. Out: `pending.docx`. Run `python3 docs/make-pending-docx.py`.
+- **`check-docs.py`** — In: the docs. Out: a report on the record. It changes nothing. Run `python3 docs/check-docs.py`.
+- **`user-guide.md`** — In: the words of the Settings User's Guide and the Helper pop-ups. Out: the in-app copies, which agree with it.
+- **`Memory features.docx`** — In: what the app is and does. Out: the substance of the store description.
+- **`testing.md`** — In: what testing has covered and will cover. Out: `testing.docx`.
+- **`testing.docx`** — In: made from `testing.md` when Patrick asks, Arial at 14 point, headings in bold, never hand-edited. Out: the copy Patrick reads.
+- **`rfc-eval.md`** — In: the app weighed against RFC 5545 and RFC 8984. Out: reference for calendar-standard questions.
+- **`clock-places.md`** — In: where the live app asks the real clock. Out: reference when a change touches the clock.
 
 ## Live design — in `docs`
 
-- **`reminder-shape.md`** — the live engine design. Wins where others disagree. Saved Done state owns queued and delivered cleanup while preserving the next legitimate cycle (#118-new).
-- **`designed-implementation.md`** — the whole-app guide. A sitting builds from it and does not ask Patrick a design question.
-- **`spec-pages.md`** — the live spec for the reminder pages.
+- **`reminder-shape.md`** — In: the engine's design: its four pieces, the decision tree, and how each kind behaves. Out: what engine work is built from. It wins where documents disagree.
+- **`designed-implementation.md`** — In: the whole app's design and its vocabulary. Out: what a sitting builds from without asking Patrick a design question.
+- **`spec-pages.md`** — In: the spec for the reminder pages. Out: what page work is built from.
 
-## History still in `docs`
+## History — in `docs`
 
-- **`automated-test-load.md`** — settled design of the temporary test load. Built, then removed from the app at #45-new.
-- **`test-load-sitting.md`** — Patrick's follow-along for that load. History.
-
-## Tracing — in `docs`
-
-- **`handoff-history.md`** — the archive of the handoff. Newest sittings at the top. Headings are its index. Never read whole.
-- **`outside-review.md`** — Grok's #17-new reading of the reminder code, marked later true or not.
-- **`grok-review-2026-09-05.md`** — Grok 4.6 High read-only review of the live app, September 2026.
+- **`handoff-history.md`** — In: one entry per sitting, written at its close, newest on top. Out: the trace when something finished needs looking into. Never read whole; its headings are its index.
+- **`automated-test-load.md`** — In: the design of the temporary test load, no longer in the app. Out: tracing only.
+- **`test-load-sitting.md`** — In: Patrick's follow-along for that load. Out: tracing only.
+- **`outside-review.md`** — In: Grok's reading of the reminder code, each point marked true or not. Out: tracing only.
+- **`grok-review-2026-09-05.md`** — In: Grok 4.6 High's read-only review of the live app. Out: tracing only.
 
 ## Quiet — in `docs`
 
-- **`parked-items.md`** — the deferred backlog. Last touched at #66.
-- **`publishing.md`** — pointer to App-Docs, and Memory's publishing picture from #46-new and #47-new. Patrick's EAS steps are at the end.
-- **`connect-submit.md`** — beginning-to-end App Store Connect journey. Written at #82-new. Use it instead of Apple’s missing-items list.
-- **`expo-awards.md`** — the 2026 Expo App Awards. The form, the words for it, and what has to be true first. Written at #136-new.
-- **`reminder-shape.png`** — not in this folder. The picture of the reminder path, beside the drawing at `Projects/Reminder Engine/docs-ref/reminder-shape.png`. Exported at #136-new after Siri was removed.
-- **`roadmap.md`** — step-back milestones. Rewritten at #68.
+Opened only when needed.
 
-## Retired — in `docs-ref`
+- **`parked-items.md`** — In: the deferred backlog. Out: items brought back when Patrick asks.
+- **`publishing.md`** — In: the pointer to App-Docs and Memory's publishing picture. Out: Patrick's EAS build steps, at the end.
+- **`connect-submit.md`** — In: the App Store Connect journey, beginning to end. Out: what to follow instead of Apple's missing-items list.
+- **`expo-awards.md`** — In: the Expo App Awards form and its words. Out: reference only.
+- **`roadmap.md`** — In: step-back milestones. Out: reference only.
 
-- **`easiest-and-best.md`** — #95-new sitting brief for the #99-new look. Retired at #101-new. Not needed.
-- **`pending.rtf`** — old reading copy. Not kept current. Do not edit.
+## Reference and retired — in `docs-ref`
 
-## Reference — in `docs-ref`
-
-- **`chalendar.md`** — the RFC note and the calendar page picture, and the ref for `build-sheet-chalendar.md`.
+- **`chalendar.md`** — In: the RFC note and the calendar page picture. Out: reference for `build-sheet-chalendar.md`.
+- **`easiest-and-best.md`** — In: a retired sitting brief. Out: nothing; not needed.
+- **`pending.rtf`** — In: an old reading copy, not kept current. Out: nothing; do not edit.
 
 ## Build sheets — in `docs-ref/build-sheets`
 
-History, not the road. Record of what was built and why.
+In: one piece of work each, carrying its own answers. Out: the record of what was built and why. History, not the road, except where a line says a session starts there.
 
-- **`build-sheet.md`** — standing description of the three shape files. Not level with the #24-new reorder.
-- **`build-sheet-daily.md`** — Daily, and the one list. Built at #33-new.
-- **`build-sheet-pages.md`** — Weekly through Options, and + Add. Built at #34-new.
-- **`build-sheet-automated-load.md`** — the test-load job sheet. Built at #44-new.
-- **`build-sheet-translator-myday.md`** — Super-1-new. Built at #24-new.
-- **`build-sheet-translator-pets.md`** — Super-1-new. Built at #25-new.
-- **`build-sheet-translator-table.md`** — Super-2-new. The one translator and its table.
-- **`build-sheet-translator-myweek.md`** — withdrawn at Super-2-new. Never sent. Evidence only.
-- **`build-sheet-lead-moments.md`** — Super-3-new. Lead moments.
-- **`build-sheet-optional-date.md`** — Super-4-new / #27-new. A To-Do with no date and no time.
-- **`build-sheet-input-page.md`** — #29-new. The one Input page. Plan dropped. Page came out at #35-new.
-- **`build-sheet-chalendar.md`** — #48-new. The calendar page. Built at #49-new.
-- **`build-sheet-where-helper.md`** — #57-new. The Where? helper from Home and the calendar. Built at #58-new.
-- **`build-sheet-calendar-fire-time.md`** — #59-new. 24-hour fire time on the calendar day list. Built at #59-new.
-- **`build-sheet-notification-names.md`** — #61-new. Current source and category names through the live notification road. Built at #62-new.
-- **`build-sheet-cleanup.md`** — leftover cleanup. Written at #68-new. Built at #69-new.
-- **`build-sheet-one-door.md`** — Grok Phase 2. One apply-then-schedule door. Written and built at #73-new.
-- **`build-sheet-birthdays.md`** — #81-new. Birthdays page. Written and built at #81-new.
-- **`build-sheet-banner-housing.md`** — #85-new. Banner housing onto the bits. Two pieces. Built at #87-new.
-- **`build-sheet-table-doors.md`** — #91-new. Four sittings: Done as the three-word code, exclusive groups as one group, the Quarterly step on the table, then the row and banner read the button set. All four pieces built at #91-new. Not on the phone.
-- **`build-sheet-save-form.md`** — #92-new. The save form writes from the table. Two pieces. Both built at #92-new. Not on the phone.
-- **`build-sheet-designed-machine.md`** — #107-new. Three jobs: one banner-action machine and One Time Delay; one opening sequence for the missed-reminder popup; then the remaining Options, Weekly Done, and saved-list boundaries. Written, not built.
-- **`build-sheet-decision-tree.md`** — 2026-12-05, the sitting after #150-new. The decision tree: the design carried whole, where today's answers live by file and line, and six pieces in order. Piece 1 and the first half of piece 2 built at #151-new. A session building the tree starts here instead of the full reads.
+- **`build-sheet.md`** — the three shape files.
+- **`build-sheet-daily.md`** — Daily, and the one list.
+- **`build-sheet-pages.md`** — Weekly through Options, and + Add.
+- **`build-sheet-automated-load.md`** — the test-load job.
+- **`build-sheet-translator-myday.md`** — the My Day translator.
+- **`build-sheet-translator-pets.md`** — the Pets translator.
+- **`build-sheet-translator-table.md`** — the one translator and its table.
+- **`build-sheet-translator-myweek.md`** — a withdrawn sheet, kept as evidence only.
+- **`build-sheet-lead-moments.md`** — lead moments.
+- **`build-sheet-optional-date.md`** — a To-Do with no date and no time.
+- **`build-sheet-input-page.md`** — the one Input page, a plan that was dropped.
+- **`build-sheet-chalendar.md`** — the calendar page.
+- **`build-sheet-where-helper.md`** — the Where? helper from Home and the calendar.
+- **`build-sheet-calendar-fire-time.md`** — 24-hour fire time on the calendar day list.
+- **`build-sheet-notification-names.md`** — current source and category names through the notification road.
+- **`build-sheet-cleanup.md`** — leftover cleanup.
+- **`build-sheet-one-door.md`** — one apply-then-schedule door.
+- **`build-sheet-birthdays.md`** — the Birthdays page.
+- **`build-sheet-banner-housing.md`** — banner housing onto the bits.
+- **`build-sheet-table-doors.md`** — Done as the three-word code, exclusive groups as one group, the Quarterly step on the table, and the row and banner reading the button set.
+- **`build-sheet-save-form.md`** — the save form writing from the table.
+- **`build-sheet-designed-machine.md`** — one banner-action machine and One Time Delay; one opening sequence for the missed-reminder popup; the Options, Weekly Done, and saved-list boundaries.
+- **`build-sheet-decision-tree.md`** — the decision tree: the design carried whole, where today's answers live by file and line, and six pieces in order. Out: a session building the tree starts here instead of the full reads.
 
-## Not here any more
+## Elsewhere
 
-- **`reminder-shape.drawio`** — at `Projects/Reminder Engine/docs-ref/reminder-shape.drawio`.
-- **`reminder-rebuild.md`** — deleted at #142-new. It was the account of #15-new through #18-new.
-- **`ElderlyAssistant-notification-findings.md`** — deleted at #142-new. It was the 19 August 2026 review of the old notification faults.
-- **`make-pending-rtf.py`** — deleted at #142-new. It made `pending.rtf`.
+- **`reminder-shape.drawio`** and **`reminder-shape.png`** — the drawing and the picture of the reminder path. They live at `Projects/Reminder Engine/docs-ref/`.

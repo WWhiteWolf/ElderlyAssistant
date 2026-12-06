@@ -32,9 +32,12 @@ WHAT'S NEXT
    (#148-new). The tree itself and the first half of piece 2 are
    built (#151-new): Daily's list, the missed notice, the Snooze
    button and Skipped now ask the tree, and a Monthly moved by a
-   holiday now sees its Skip. Not yet tried on your phone. Next
-   session builds the alert loop, the second half of piece 2, from
-   the build sheet. Your idea for out of the ordinary things: use code
+   holiday now sees its Skip. On your phone (#152-new), every Daily
+   with no time had gone from the Daily page; that is fixed, and
+   needs a new iPhone build to see. Next comes the alert loop, the
+   second half of piece 2, from the build sheet, in a fresh session.
+   It is built before you try the phone, and everything goes on
+   together. Your idea for out of the ordinary things: use code
    words and bits, the same way the kinds of reminder were done.
    When something out of the ordinary is going on, there is a list
    of solutions, hardwired in. Not a patch, and not a list of things
@@ -87,12 +90,76 @@ Things waiting on something — mostly on a build.
    moved by more than one day (#150-new).
 
 
+DECISIONS TO MAKE WHEN YOU'RE READY
+------------------------------------------------------------------
+1. The dark startup flash (moved here from Parked, #1-new).
+
+
+NICE-TO-HAVE LATER
+------------------------------------------------------------------
+1. Whole-file backup encryption — moved here in #69 (was a #68
+   roadmap item). Today only the Vault's part of a backup is
+   encrypted; the rest is readable. You still want the whole file
+   encrypted someday; talk-through first when you take it up.
+2. Watch List overhaul — its own session, talk-through first (moved
+   from What's Next, your call #55). The night-and-time-a-TV-show-
+   airs idea folds into it.
+3. HELP A USER CHECK WHY A REMINDER IS NOT WORKING, and a
+   background task that is not a check (Patrick, #67-new). Not
+   being done now. Do not raise in reports.
+
+   The run record on Scheduled Reminders. The last run is already
+   written down, and a failure already speaks in the opening
+   pop-up. That pop-up can be tapped away, and it only talks
+   about the newest run. Scheduled Reminders only shows what the
+   phone is holding now. This would put the record on that screen
+   so you can look later at whether the last run went well or
+   failed, including the quieter faults the pop-up never raises.
+   Held back at #15-new and never built.
+
+   Check My Reminders. The pop-up knows when the app itself
+   failed, or when permission is off. It does not know why a
+   banner still never appeared: permission granted quietly,
+   alerts or sound or the lock screen off, Focus, a scheduled
+   summary. A Settings row you tap on purpose: it checks those
+   things, and it can send one test reminder so you can see
+   whether the phone will actually speak. Never built.
+
+   A background task to top the queue. This is not a check. It
+   tries to keep the queue topped up on days the app is not
+   opened. It does not explain a silence. None of it is
+   installed. The phone gives it least to an unused app, and none
+   if the app has been swiped away, so it can only ever sit on
+   top of arming ahead, never underneath.
+
+
+PARKED ON PURPOSE
+------------------------------------------------------------------
+1. Voice control through Siri. Taken out of what a person can see
+   (#83-new). Keep in the back of the design. Do not raise. Research
+   where Apple is headed is later.
+2. Import files/documents into the Vault — PARKED (#69). Travels with
+   Vault to stray apps (#75-new). Not to be re-raised in Memory.
+3. The Android icon pictures and the splash (startup) image still
+   carry the old placeholder art — deliberately left for later when
+   the main icon got the new face (#65). (Moved here from
+   Nice-to-have, #1-new.)
+
+
 WHAT IS DONE, NEWEST FIRST
 ------------------------------------------------------------------
 Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+229. #152-new (2026-12-05) — A Daily with no time had dropped off
+    the Daily page; the tree now answers from the kind, so a Daily
+    is there every day. 515 Mac checks. TypeScript clean. Not on the
+    phone yet. The engine's four pieces are named in your words: the
+    translator, the decision tree, the calendar code, and the
+    scheduler. The index is now part of every opening read, and
+    in-flight.md is the day's pad.
 
 228. #151-new (2026-12-05) — The decision tree's first piece and
     half of the second are built, and a Monthly moved by a holiday
@@ -993,62 +1060,6 @@ docs/handoff-history.md.
     module owns every reminder and no screen arms its own.
 1. #4-new — the first notification fixes. Real, and kept, but not
     the whole story.
-
-
-DECISIONS TO MAKE WHEN YOU'RE READY
-------------------------------------------------------------------
-1. The dark startup flash (moved here from Parked, #1-new).
-
-
-NICE-TO-HAVE LATER
-------------------------------------------------------------------
-1. Whole-file backup encryption — moved here in #69 (was a #68
-   roadmap item). Today only the Vault's part of a backup is
-   encrypted; the rest is readable. You still want the whole file
-   encrypted someday; talk-through first when you take it up.
-2. Watch List overhaul — its own session, talk-through first (moved
-   from What's Next, your call #55). The night-and-time-a-TV-show-
-   airs idea folds into it.
-3. HELP A USER CHECK WHY A REMINDER IS NOT WORKING, and a
-   background task that is not a check (Patrick, #67-new). Not
-   being done now. Do not raise in reports.
-
-   The run record on Scheduled Reminders. The last run is already
-   written down, and a failure already speaks in the opening
-   pop-up. That pop-up can be tapped away, and it only talks
-   about the newest run. Scheduled Reminders only shows what the
-   phone is holding now. This would put the record on that screen
-   so you can look later at whether the last run went well or
-   failed, including the quieter faults the pop-up never raises.
-   Held back at #15-new and never built.
-
-   Check My Reminders. The pop-up knows when the app itself
-   failed, or when permission is off. It does not know why a
-   banner still never appeared: permission granted quietly,
-   alerts or sound or the lock screen off, Focus, a scheduled
-   summary. A Settings row you tap on purpose: it checks those
-   things, and it can send one test reminder so you can see
-   whether the phone will actually speak. Never built.
-
-   A background task to top the queue. This is not a check. It
-   tries to keep the queue topped up on days the app is not
-   opened. It does not explain a silence. None of it is
-   installed. The phone gives it least to an unused app, and none
-   if the app has been swiped away, so it can only ever sit on
-   top of arming ahead, never underneath.
-
-
-PARKED ON PURPOSE
-------------------------------------------------------------------
-1. Voice control through Siri. Taken out of what a person can see
-   (#83-new). Keep in the back of the design. Do not raise. Research
-   where Apple is headed is later.
-2. Import files/documents into the Vault — PARKED (#69). Travels with
-   Vault to stray apps (#75-new). Not to be re-raised in Memory.
-3. The Android icon pictures and the splash (startup) image still
-   carry the old placeholder art — deliberately left for later when
-   the main icon got the new face (#65). (Moved here from
-   Nice-to-have, #1-new.)
 
 
 RESTORE MERGE

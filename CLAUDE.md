@@ -12,26 +12,41 @@
    This file arrives on its own too, whenever this project's
    folder is connected.
 
-2. This project's opening read is `docs/handoff.md`, and only
-   that. `docs/pending.txt` is Patrick's plain-language list
+2. This project's opening read is `docs/handoff.md`, then
+   `docs/index.md`, so every session knows what goes where before
+   it writes anything (Patrick, #152-new). `docs/pending.txt` is Patrick's plain-language list
    and **is brought up to date at every update from now on**
    (his instruction, #31-new) — it is how he tracks the work,
-   so it is never left for a later pass.
+   so it is never left for a later pass. `pending.txt` runs in
+   Patrick's order: what is pending, then what is put off till
+   later, then the history under **What is done**. A session
+   reads down to that heading and stops; it reads only the top
+   of the Done list when it adds a line (Patrick, #152-new).
    `docs/handoff-history.md` is opened only when something
    finished needs tracing.
 
    `docs/index.md` says what every file in `docs` and in
    `docs-ref` holds, and whether it is live or history. `docs`
-   is the live desk. History, including the eleven build sheets,
-   lives in `docs-ref`. It is **not** part of the opening read
-   and adds nothing to it — it is there for the moment a session
-   needs to know whether a document about some particular thing
-   exists, instead of searching or guessing (#30-new). A stale
-   index is worse than none, so a file added, retired or renamed
-   changes its line at the same refresh.
+   is the live desk. History, including the build sheets,
+   lives in `docs-ref`. **Each line of the index says only the
+   file's name, what goes into it, and what comes out of it. It
+   carries no history** — not when a file was written, built,
+   touched or retired (Patrick, #152-new; he has asked for this
+   many times). A stale index is worse than none, so a file
+   added, retired or renamed changes its line at the same
+   refresh.
 
    **Before anything is written into `docs`, read the index for
    its home.**
+
+   **`docs/in-flight.md` is the day's pad** (Patrick, #152-new).
+   A line or two goes in as soon as something happens that the
+   next session would go wrong without: a decision, a change
+   built, a fault found, or something left open. Not the talk
+   along the way. It is saved as it is written, so a sitting that
+   ends suddenly loses nothing. At the close, what still matters
+   moves to the handoff, the designs and the history, and the pad
+   is cleared for the next sitting.
 
    `docs/reminder-shape.md` is the live engine detail. The
    designed implementation is the vocabulary for the whole app.
@@ -45,11 +60,11 @@
    #31-new at his word. `docs-ref/pending.rtf` is history and
    is not kept current.
 
-   **The Word copy is generated when Patrick asks for it, and
-   not on any schedule** (his ruling, #31-new: regenerating a
-   file whose source has not moved is useless work, and a rule
-   that says do it every time is a ceremony rather than a
-   condition). `docs/check-docs.py` reports whether it differs
+   **The txt is Claude's and is kept up to date as things
+   happen. The Word copy is Patrick's, made from the txt at the
+   close of a session** (Patrick, #152-new, in place of his
+   #31-new ruling that it was made only when he asked).
+   `docs/check-docs.py` reports whether it differs
    from the txt, so a stale copy is visible rather than silent.
    That watching is the point: the first Word copy went missing
    unnoticed because this rule said there was none, and nothing

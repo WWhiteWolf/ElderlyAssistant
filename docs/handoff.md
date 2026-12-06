@@ -131,8 +131,13 @@ finished task.
   not yet hand that name to the phone. Do not poke the notification
   library to make it work early.
 - **Anything deleted for good asks first** (Patrick, #148-new).
-- **`pending.txt` is brought up to date at the end of a session, or when
-  Patrick asks** (Patrick, #149-new). Not after every change.
+- **`pending.txt` is Claude's, and is kept up to date as things happen.
+  `pending.docx` is Patrick's, made from it at the close** (Patrick,
+  #152-new, in place of #149-new).
+- **Missing history is not rebuilt** (Patrick, #152-new). Sessions
+  #129, #131, #133, #135, #140 and #143 to #146 have no entry in
+  `handoff-history.md`, and they stay that way. `check-docs.py` no
+  longer reports them.
 - **There is no password to open the app.** The phone being open is
   enough. Do not add another.
 - **The Android name is `com.molliedog.ElderlyAssistant`.** It is the
@@ -271,10 +276,23 @@ the tree, and the Monthly holiday Skip fault is fixed. Neither is tried
 on the phone yet. TypeScript is clean and 513 Mac checks pass. Patrick
 has not yet committed this work.
 
+**Fixed at #152-new, 2026-12-05.** On the phone, every Daily with no
+time had gone from the Daily page. The tree found a Daily's day from its
+alert time, and with no time there is none. The tree now answers from
+the kind: a Daily belongs on Daily every day, time or not (Patrick: that
+is why the kind was made available to the tree). It still sets no alert
+and is never called missed. Two Mac checks hold it. TypeScript is clean
+and 515 Mac checks pass. Not yet on the phone; it needs a new iPhone
+build. The engine's four pieces, in Patrick's names, are now at the top
+of `docs/reminder-shape.md`.
+
 **The next session builds the second half of piece 2, the alert loop,
 from `docs-ref/build-sheets/build-sheet-decision-tree.md`.** Its piece 2
 section says what the loop has to carry and what to read first. Read
-only what it names.
+only what it names. **It is built before the phone try** (Patrick,
+#152-new): the first half of piece 2, the Daily fix, and the loop go on
+the phone together. At the start, ask Patrick whether #151-new and
+#152-new are committed.
 
 Decided at #151-new, and written in both design documents and the
 sheet: one live firing per reminder, and Done, Snooze, Skip and the
