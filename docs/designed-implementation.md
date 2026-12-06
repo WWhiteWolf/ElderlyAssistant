@@ -362,15 +362,13 @@ Done is a code, `doneActionCode`. The three words are:
 - **thisCycle** — this occurrence is done. The item comes round again.
   A second tap the same day asks whether to mark it not done. Cancel
   leaves the tick. Mark not done takes the tick off. The tick lasts that
-  day on Daily. On Weekly it lasts three days on a no, and on a yes until
-  its next one comes due (Patrick, #149-new and #150-new; not built).
+  day on Daily. On Weekly it lasts three days (Patrick, #159-new).
   Daily and Weekly. Weekly also
   keeps a spent-cycle stamp until the next speaking time, so this week's
   reminder does not fire again after the check is gone.
 - **advanceDate** — this cycle is done, and the saved date moves to the
-  next occurrence. The tick lasts a week on Monthly, Quarterly, Yearly,
-  and Birthdays on a no, and on a yes until its next one comes due
-  (Patrick, #149-new and #150-new; not built). A second tap while
+  next occurrence. On Monthly, Quarterly, Yearly, and Birthdays the
+  tick lasts a week (Patrick, #159-new). A second tap while
   the tick is showing is un-check: this cycle was not done. The tick
   comes off, and the saved date is the cycle that had been due, not the
   next one. It is not Done for the newly armed cycle. Monthly,
@@ -457,10 +455,8 @@ It is not an Appointment. 30 min.,
 always written. Noon if missing. Done is thisCycle. The mark applies
 to the speaking time nearest the moment it is pressed. The next
 speaking time is put on the phone then, and
-stays while this week is spent. The visible check lasts three days on a no, and on a yes until its
-next one comes due (Patrick, #149-new and #150-new; not built).
-Adding a Weekly asks Fixed or flexible, at Save, with the
-still-needs-doing question (Patrick, #157-new). Fixed stays on its
+stays while this week is spent. The visible check lasts three days (Patrick, #159-new).
+Adding a Weekly asks Fixed or flexible, at Save, with the missed-reminder question (Patrick, #157-new). Fixed stays on its
 weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
 laundry (Patrick, #149-new; not built). Not marked done, the next one
@@ -592,55 +588,82 @@ row. A visitor carries the warning only, with no buttons, as every
 visitor does. Its own page keeps its buttons: Done, and Snooze or the
 day, week and month delays. Done marks the missed one, not the next.
 Once a button is tapped, its words take over, Done or the snoozed line,
-and the warning goes, on Daily as well. How long the warning stays:
+and the warning goes, on Daily as well. How long the warning stays is the reminder's answer under **Keep or clear** below. What else holds, kind by kind:
 
 - Daily (Patrick, #151-new, in place of the no-warning ruling of
   #149-new): a missed Daily gets its own line on the Daily page, marked
   with the day it was from and the red warning. The line has no
   buttons. It tells that a dose was missed; it is not a way to take it
-  late. It goes when it is deleted, which takes away only that notice,
-  not the Daily itself, and the log keeps that day as missed. Each
-  missed day gets its own line, and each stays until it is deleted.
-  Today's row stands beside it as usual.
-- One Time: until it is dealt with. It is Daily's own, not a visitor, so
-  its buttons stay on its row on Daily.
-- Appointments: until dealt with. They do not repeat; a yearly physical
-  goes on Yearly.
-- Weekly, Monthly, Quarterly, and Yearly ask, when one is added: If
-  missed, does it still need doing? A yes keeps the warning on Daily
-  until it is done or skipped, like an unpaid bill. A no keeps it three
-  days on Weekly and a week on Monthly, Quarterly, and Yearly (Yearly
-  added by Patrick, #150-new). Weekly also asks Fixed or flexible.
-  How they are asked (Patrick, #157-new): on New, neither question has
-  an answer picked, and each must be answered. Save asks whatever is
-  still unanswered, in the one pop-up that already asks to check AM or
-  PM. Edit of a reminder saved before the questions asks them the same
-  way at Save. Weekly's + Add has no pop-up of its own.
-  On Yearly, a yes keeps the warning on Daily and on its own page, up
-  to its next year; on its own page Snooze and Done sit with the
-  warning, and on Daily it has no buttons. On a fixed Weekly the
-  warning stays three days and is then dropped, and Done in those three
-  days marks the missed one. On a flexible Weekly, Done goes with the
-  one that was active, because the next one is set from Done (Patrick,
-  2026-12-05).
-- Birthdays: a week. They always pass, so they do not ask.
+  late. Deleting it takes away only that notice, not the Daily itself,
+  and the log keeps that day as missed. Each missed day gets its own
+  line. Today's row stands beside it as usual.
+- One Time: it belongs to the Daily page, not a visitor, so its buttons
+  stay on its row there.
+- Appointments: they do not repeat; a yearly physical goes on Yearly.
+- Weekly, Monthly, Quarterly, and Yearly: Weekly also asks Fixed or
+  flexible. Fixed stays on its day, like the garbage; flexible moves
+  around, like the laundry or the yard work. How the questions are
+  asked (Patrick, #157-new): on New, no question has an answer picked,
+  and each must be answered. Save asks whatever is still unanswered, in
+  the one pop-up that already asks to check AM or PM. Edit of a
+  reminder saved before the questions asks them the same way at Save.
+  Weekly's + Add has no pop-up of its own. On Yearly, a warning still
+  up shows on Daily and on its own page; on its own page Snooze and
+  Done sit with the warning, and on Daily it has no buttons. On a fixed
+  Weekly, Done while the warning is up marks the missed one. On a
+  flexible Weekly, Done goes with the one that was active, because the
+  next one is set from Done (Patrick, 2026-12-05).
+- Birthdays: they always pass, and they are asked like every kind with
+  a day.
 - Bucket List: never. It has no day.
 
-When a reminder that still needs doing is still hanging and its next one
-comes due, the new one takes over (Patrick, #150-new).
+**Keep or clear** (Patrick, #158-new and #159-new; not built). How long
+a missed reminder stays is one question, the same on every kind that has
+a day, and never a Setting. It is worded by what it does, not by what
+kind it is, so it also covers cases nobody has thought of. The tree
+answers it from the answer, not from the kind. Its three answers, in
+Patrick's words:
 
-A Monthly that does not still need doing, once its week is over: the
-warning goes, and the next one takes over (Patrick, #150-new).
+- **Hold it until I delete it.** For things that matter, like pills.
+  The missed one stays, with its warning, until it is deleted. On a kind
+  that comes round again, each missed time keeps its own line, as a
+  missed Daily does, and the next one comes on as usual.
+- **Hold it until the next time it comes up, then let it go with the new
+  one.** For things in between, like feeding the dog, and for bills: a
+  bill shows through until the next one comes, then the new one takes
+  over, because the company bills for both anyway. On a Daily the next
+  time is the next day's time.
+- **Drop it if it is missed.** For things that do not matter if missed,
+  like the daily text to the family. It goes straight away.
+
+A reminder with no time never reminds, so it is never missed and the
+question is not asked (Patrick, #159-new). Bucket List has no day and is
+not asked. One Time and Appointments never come round again, so they are
+offered only the first and last answers. An Appointment has no recovery:
+the only answer to a miss is to make a new one, and whether to leave it
+hanging is the person's choice. The question replaces *If missed, does
+it still need doing?*, built in piece 4; an answer already given carries
+over, a yes as the middle answer. It is asked the way piece 4's
+questions are: nothing picked on New, and Save asks it when it is
+unanswered. The words on the form are not yet decided. The Done
+tick does not follow these answers (#159-new).
+
+**Ahead-of-time reminders** (Patrick, #159-new; not built). On
+Appointments, Birthdays and One Time, the kinds with ahead-of-time
+reminders, an ahead-of-time reminder that has gone off stays highlighted
+into the next day, as a further reminder that it is coming up and that
+the person wanted to be reminded at that time. It never hangs as
+missed. It is one rule for every ahead-of-time reminder, so no kind has
+to be remembered on its own. Where and how it is highlighted is not yet
+worked out.
 
 A listing with no time is not a reminder and does not fire, so it
 carries no warning and is never called missed (Patrick, #151-new).
-A missed One Time keeps its warning until it is dealt with. A week was
-weighed and turned down: nothing comes after a One Time, so it would
-vanish undone (Patrick, #151-new). A missed one snoozed to another day
+A week was weighed for a missed One Time and turned down: nothing comes
+after a One Time, so it would vanish undone (Patrick, #151-new). A missed one snoozed to another day
 shows the snoozed line on Daily for the rest of the day it was snoozed,
-then nothing until its new day (Patrick, #151-new). A Weekly, Monthly,
-Quarterly, or Yearly saved before the still-needs-doing question reads
-as no until Patrick sets it himself (Patrick, #151-new).
+then nothing until its new day (Patrick, #151-new). An answer already given to the old still-needs-doing question carries
+over under **Keep or clear** (#159-new).
 
 **Done marks the one you tapped it on** (Patrick, #151-new; not
 built). On every kind, so that anyone can predict it. A banner belongs
@@ -686,11 +709,13 @@ next one stands. It is not called missed.
 
 **How long the Done tick stays** (Patrick, #149-new; built #156-new, the
 lengths on a yes wait for piece 4's question). On its
-own page the tick stays as long as the warning would, always (Patrick,
-#150-new: there is no use for one without the other): Daily and One Time
-that day; on a no, Weekly three days, and Monthly, Quarterly, Yearly, and
-Birthdays a week; on a yes, until its next one comes due. Appointments
-and Bucket List stay finished until deleted. A visitor marked done stays
+own page the tick shows that it was done, for a length set by kind:
+Daily and One Time that day; Weekly three days; Monthly, Quarterly,
+Yearly, and Birthdays a week. Appointments and Bucket List stay
+finished until deleted. The tick does not follow the missed-reminder
+answer: Done is only a matter of its being done, and what matters by
+priority is a miss (Patrick, #159-new, in place of #150-new's tick
+lasting as long as the warning). A visitor marked done stays
 on Daily with the word Done until the end of that day only. This
 replaces the one-day tick of #127-new. The length counts from the day it
 was due, not the day Done was tapped (Patrick, #156-new). Nothing wipes
@@ -1005,13 +1030,6 @@ The writing size is the phone's text size. Memory reads it when the app
 becomes active, and the first writing uses that size. It is not a
 Setting. A restore or a new download follows that same open (#128-new).
 
-It holds **Missed reminders on Daily**, with **Keep until I delete
-them** and **Clear when the next one comes**. It says how long a missed
-line stays on Daily, for a missed Daily and for an old snooze the new
-one won over. It starts on Clear, the nearer to the app before it
-(Patrick, #157-new; not built; piece 5c). The words are under **The new
-one wins** in `docs/reminder-shape.md`.
-
 It holds the three named times of day: morning,
 midday, and evening. Those times are the clock for Morning of, Day
 Before, and Night Before. A tap opens the time with the same
@@ -1049,8 +1067,7 @@ off the missed-reminder notes. Merge keeps what is here and adds from
 the backup only what is not already here. A backup reminder is already
 here when it has the same identity the app wrote into the backup file.
 The person's name, the app theme, the popup colors, Letters and Page for Light and for Dark,
-the morning, midday, and evening reminder times, and Missed reminders on
-Daily (#157-new) are saved. Replace
+the morning, midday, and evening reminder times are saved. Replace
 writes those from the file when the file has them. Merge does not take
 them. The name is not a special case. The home arrangement is the home
 page's own order, not one of those Settings. Export asks the home page

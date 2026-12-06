@@ -17,6 +17,25 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #159-new (2026-12-06): the record corrected; two decisions made
+
+**Commit.** Patrick said #158-new had nothing to commit; it was
+abandoned, which is why it has no entry here.
+
+**The record corrected.** The Settings switch for missed lines on Daily
+came out of the build sheet, both design documents, the handoff and the
+pending list.
+
+**Piece 5a's build sheet.** A closer look at the code found three more
+things to build as part of 5a and four files missing from its reading
+list. They are written into the build sheet.
+
+**Decided (Patrick).** How long a missed reminder stays: one question,
+the same on every kind, replacing "does it still need doing?"; and what
+an ahead-of-time reminder does once it has gone off; the Done tick stands
+by kind alone. The words are in both design documents. Placed: piece 4b,
+the new question, comes before 5a; the highlight goes in piece 6.
+
 ## #157-new (2026-12-06): piece 4 built, the two new questions; Holidays off Weekly; rule 28 retired
 
 **Commit.** Patrick confirmed #156-new was committed. The chat was named

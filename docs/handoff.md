@@ -81,8 +81,7 @@ finished task.
 
 - **These Settings go in the backup** (Patrick, #116-new): the name,
   the app theme, the popup colors, Letters and Page for Light and for Dark, the morning,
-  midday, and evening reminder times, and Missed reminders on Daily
-  (Patrick, #157-new; not built, piece 5c). Export saves them. Replace
+  midday, and evening reminder times. Export saves them. Replace
   writes them from the file. Merge does not take them. The name is
   not a special case.
 - **The home arrangement is the home page's own order** (Patrick,
@@ -139,7 +138,7 @@ finished task.
   `pending.docx` is Patrick's, made from it at the close** (Patrick,
   #152-new, in place of #149-new).
 - **Missing history is not rebuilt** (Patrick, #152-new). Sessions
-  #129, #131, #133, #135, #140 and #143 to #146 have no entry in
+  #129, #131, #133, #135, #140, #143 to #146 and #158 have no entry in
   `handoff-history.md`, and they stay that way. `check-docs.py` no
   longer reports them.
 - **There is no password to open the app.** The phone being open is
@@ -187,9 +186,12 @@ finished task.
 
 ## What is open in front of it
 
+**The record is corrected, and what a closer look found for piece 5a
+is in its build sheet (#159-new).**
+
 **The decision tree is being built** (decided #147-new; the build sheet
-is `docs-ref/build-sheets/build-sheet-decision-tree.md`, seven pieces, one
-go each). It comes before the Expo steps, and takes over the Skip and
+is `docs-ref/build-sheets/build-sheet-decision-tree.md`, its pieces in
+order, one go each). It comes before the Expo steps, and takes over the Skip and
 visitor change without undoing it. Pieces 1 and 2, the Daily-with-no-time
 fix and one source translating are committed and on Patrick's phone. The
 snoozed line asking the tree (#155-new) is committed, not on the phone.
@@ -200,7 +202,7 @@ Nothing wipes the ticks: every Done saves its time, the row's ✓ asks the
 tree, and `runCycleReset` clears a tick and its notes once the tree says
 it no longer shows. The details are in the history under #156-new.
 
-**Piece 4 is built (#157-new).** Not committed, not on the phone.
+**Piece 4 is built (#157-new).** Committed, not on the phone.
 TypeScript clean, 514 Mac checks. "If missed, does it still need doing?"
 on Weekly, Monthly, Quarterly and Yearly, and Fixed or flexible on
 Weekly, start with nothing picked; Save asks whatever is unanswered in
@@ -216,13 +218,12 @@ weekday, not the one it now comes on.
 build, when he chooses; the Mac checks carry the testing in between. The
 build sheet's line about trying each piece on the phone is his to handle.
 
-**Next: piece 5a.** Piece 5 is split into three parts, one go each,
+**Next: piece 4b, then 5a** (#159-new). Both are in the build sheet.
+Piece 5 is split into three parts, one go each,
 small enough to be done right with room left for the paperwork
 (Patrick, #157-new): 5a, missed lines on Daily; 5b, Done, Skip and the
-alert under the tree; 5c, the new one wins and the Settings choice. Each
-has its own Read first list in the build sheet. For 5c, Patrick decided
-the choice's words, that it starts on Clear when the next one comes, and
-that it goes in the backup.
+alert under the tree; 5c, the new one wins. Each has its own Read first
+list in the build sheet.
 
 **Piece 5 as a whole**, not done after its day. It takes the alert handler's
 check of which buttons a reminder has (`itemCarriesBannerCategory` in
@@ -236,9 +237,9 @@ what hour a visitor comes onto Daily on its day (seen at noon only).
 the start of the next due day, a snooze still waiting from the time
 before never goes off, whatever day or time it would speak. The new one
 takes over, on Daily, and is the only one that alerts. The old one is a
-missed line on Daily with no buttons, logged as missed. A Settings choice
-keeps these lines, and the missed Daily lines, until deleted, or clears
-them when a new one comes in. The words are under **The new one wins** in
+missed line on Daily with no buttons, logged as missed. How long the
+line stays is the reminder's own keep-or-clear answer (#158-new). The
+words are under **The new one wins** in
 `docs/reminder-shape.md`. Today a month delay can leave two alerts two
 days apart, and a snooze landing on the next due day quiets that day's
 usual alert; both go.

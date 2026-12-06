@@ -26,22 +26,28 @@ WHAT'S NEXT
 ------------------------------------------------------------------
 1. THE DECISION TREE, being built, before the Expo steps
    (#148-new). Pieces 1 and 2 are on your phone. Piece 3 is built
-   and committed (#156-new). Piece 4 is built (#157-new), not
-   committed. Neither is on the phone. Several pieces go on the phone in one
+   and committed (#156-new). Piece 4 is built and committed
+   (#157-new). Neither is on the phone. Several pieces go on the phone in one
    build, when you choose. The build sheet is
    docs-ref/build-sheets/build-sheet-decision-tree.md.
 
    What's left, in order:
+   - Piece 4b, next: the missed-reminder question, one question on
+     every reminder that has a time, in place of "does it still need
+     doing?" (#159-new). The words on the form are yours to settle
+     first.
    - Piece 5, not done after its day, in three parts (#157-new),
-     one go each: 5a, next, missed lines on Daily; 5b, Done, Skip
-     and the alert under the tree; 5c, the new one wins and a
-     Settings choice, "Missed reminders on Daily": Keep until I
-     delete them, or Clear when the next one comes. It starts on
-     Clear and goes in the backup. The new one wins (#155-new):
+     one go each: 5a, missed lines on Daily; 5b, Done, Skip
+     and the alert under the tree; 5c, the new one wins (#155-new):
      when the next due day comes, a snooze still waiting from the
      time before never goes off; the old one stays on Daily as a
-     missed line with no buttons, and a choice in Settings keeps
-     those lines or clears them. Also the alert's check before it
+     missed line with no buttons. How long missed lines stay is
+     one question on every reminder that has a time, not in
+     Settings (#158-new, #159-new): hold it until you delete it, hold
+     it until the next time it comes up, or drop it if it is missed.
+     It replaces "does it still need doing?". An ahead-of-time reminder that has gone
+     off stays highlighted into the next day, on Appointments,
+     Birthdays and One Time (#159-new); piece 6 builds it. Also the alert's check before it
      takes Done, Skip or Snooze, which time an alert's Skip marks,
      and the morning roll's misses.
    - Piece 6, Birthday Snooze and the OK-only early alert.

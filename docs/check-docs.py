@@ -50,8 +50,9 @@ HANDOFF_LINE_LIMIT = 400
 # grew thin, and were not committed. All four gaps are recorded in
 # `handoff-history.md`, so they are not reported again.
 # #129, #131, #133, #135, #140 and #143 to #146 have no entry, and are not
-# rebuilt (Patrick, #152-new).
-KNOWN_GAPS = {14, 15, 86, 99, 129, 131, 133, 135, 140, 143, 144, 145, 146}
+# rebuilt (Patrick, #152-new). #158-new was abandoned with nothing done,
+# and has no entry (Patrick, #159-new).
+KNOWN_GAPS = {14, 15, 86, 99, 129, 131, 133, 135, 140, 143, 144, 145, 146, 158}
 
 
 def handoff_size() -> tuple[bool, str]:
