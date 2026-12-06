@@ -6,6 +6,7 @@
 //   - whether the usual alert is set, and whether the snooze alert is set,
 //   - whether it is called missed,
 //   - whether it has a Snooze button,
+//   - whether the snoozed line shows under its row,
 //   - whether it carries the not-done warning,
 //   - and whether its Done tick shows.
 // Daily, the alerts, the missed notice and the Snooze button all ask it, so
@@ -103,7 +104,7 @@ export interface DayFacts {
     nearEnoughToAlert: boolean;
 }
 
-/** What is true at this moment. Read for the Snooze button only. */
+/** What is true at this moment. Read for the Snooze button and the snoozed line only. */
 export interface MomentFacts {
     alertHasCome: boolean;
     snoozeWaiting: boolean;
@@ -128,6 +129,9 @@ export interface TreeAnswer {
     setsSnoozeAlert: boolean;
     calledMissed: boolean;
     hasSnoozeButton: boolean;
+    // The line under a row that says where a waiting snooze will speak:
+    // "Snoozed till" today, "Snoozed to" another day (#155-new).
+    showsSnoozedLine: boolean;
     carriesNotDoneWarning: boolean;
     tickShows: boolean;
 }
@@ -149,6 +153,7 @@ export function decide(word: ControlWord): TreeAnswer {
         setsSnoozeAlert: setsSnoozeAlert(r, d),
         calledMissed: calledMissed(r, d),
         hasSnoozeButton: hasSnoozeButton(r, d, m),
+        showsSnoozedLine: showsSnoozedLine(r, m),
         carriesNotDoneWarning: warning,
         tickShows: tickShows(r, d),
     };
@@ -225,6 +230,15 @@ function hasSnoozeButton(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean
     if (dealtWith(d)) return false;
     if (!m.alertHasCome) return false;
     return !m.snoozeWaiting;
+}
+
+// The snoozed line shows while a snooze waits on a reminder that can be
+// snoozed. The moment fact already says whether the snooze still speaks:
+// when the usual day comes round under a long delay, the new alert takes
+// over and the snooze waits no longer (#155-new).
+function showsSnoozedLine(r: ReminderFacts, m: MomentFacts): boolean {
+    if (!r.canBeSnoozed) return false;
+    return m.snoozeWaiting;
 }
 
 // Its day by its own schedule or a snooze. The day a snooze left is quiet.

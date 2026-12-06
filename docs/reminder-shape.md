@@ -89,7 +89,8 @@ Flexible sets the next one a week from when it is marked done, like
 laundry (Patrick, #149-new; not built). A Weekly saved before this starts
 as fixed, and Edit offers the same choice. A flexible Weekly does not
 move for a holiday. When a fixed Weekly's snooze runs into its next due
-day, the new one takes over and the snooze goes. The clean-up that drops
+day, the new one takes over and the snooze goes (on every kind since
+#155-new: The new one wins, under the decision tree). The clean-up that drops
 an old snooze asks the tree when the next one is due, holiday move
 included, not the plain weekday (Patrick, #149-new; not built).
 
@@ -270,6 +271,31 @@ guard against a fault. The question is about the due day. An early
 reminder that sounds the day before is worked out afterwards, from the
 lead times.
 
+**The new one wins (Patrick, #155-new; not built).** At the start of the
+next due day, a snooze still waiting from the time before never goes off,
+whether it would speak later that day, earlier that day, or on a later
+day. The new one takes over at the start of its day: it goes on Daily,
+and it is the only one that alerts, at its usual time. This holds on
+every kind, Daily included. It takes the place of a snooze that lands on
+the next due day speaking for that day and quieting its usual alert.
+
+The old one is treated as missed. It gets its own line on Daily, saying
+what it is and the day it came from, with the warning and no buttons,
+the way a missed Daily does. The log records it as missed; the person can
+delete that entry or clear the log.
+
+A choice in Settings says how long these lines stay, for the old snooze
+lines and the missed Daily lines alike: kept until each is deleted, or
+cleared once a new one comes in.
+
+Example: a Monthly due 16 September at 8, snoozed a month on the 18th to
+18 October. Up to the 15th the row says Snoozed to Sun Oct 18. From the
+start of 16 October, October's is on Daily and alerts at 8; September's
+is a warning line with no buttons, logged as missed, and nothing sounds
+on the 18th. A Daily at 11 PM snoozed to midnight does not sound at
+midnight; it becomes the warning line. The snoozed line already goes on
+the new day (#155-new).
+
 **What stays outside it.** The calendar, holiday moves, the
 last-day-of-month rule and time zones. Lead times. Fitting into the
 phone's 64 places. The saves for Done, Skip, and Snooze, and the
@@ -294,7 +320,9 @@ How long the warning stays:
   buttons. It tells that a dose was missed; it is not a way to take it
   late. It goes when it is deleted, which takes away only that notice,
   not the Daily itself, and the log keeps that day as missed. Each
-  missed day gets its own line, and each stays until it is deleted.
+  missed day gets its own line, and each stays until it is deleted,
+  or until a new one comes in when Settings says so (#155-new, under The
+  new one wins).
   Today's row stands beside it as usual.
 - One Time: until it is dealt with. It belongs to the Daily page, so its
   buttons stay on its row there.
@@ -442,11 +470,15 @@ time the same day, and not done, is still called missed. One snoozed to
 another day is not called missed on the day it left (Patrick, #149-new).
 
 Daily's tick comes off, and a Daily snooze that has already fired
-comes off. One still waiting stays, so a snooze past midnight is not
-lost (Patrick, #149-new; not built). The visible
+comes off. One still waiting comes off too: the new one wins at the
+start of its day, and the old one becomes a missed line (Patrick,
+#155-new, in place of #149-new's one still waiting stays). The visible
 check also comes off One Time. On Weekly and the dated kinds it comes
 off when its time is up: three days or a week, or on a yes when its
-next one comes due (Patrick, #149-new and #150-new; not built).
+next one comes due (Patrick, #149-new and #150-new; not built). Nothing
+wipes the ticks: the row asks the tree whether its tick shows, and a
+Daily's Done saves its time so the tree can tell (Patrick, #155-new; not
+built).
 Appointments and Bucket List stay finished. A Weekly snooze stays.
 The Weekly spent-week stamp stays until the next speaking time.
 

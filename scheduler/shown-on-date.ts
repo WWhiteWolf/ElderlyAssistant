@@ -103,6 +103,15 @@ export function alertInFront(item: ReminderItem, now: number, tap: SnoozeTap): A
 }
 
 /**
+ * True when the row carries the snoozed line: a snooze is waiting and still
+ * speaks. The tree's showsSnoozedLine answers it, from the same moment facts
+ * as the Snooze button (#155-new). The words of the line are the row's.
+ */
+export function snoozedLineShows(item: ReminderItem, now: number): boolean {
+    return decide(alertWordOf(translateReminderItem(item), now, 'list').word).showsSnoozedLine;
+}
+
+/**
  * The saved item with this Snooze written on it, or the item as it was when
  * there is no alert to snooze. The list and the alert both save through here.
  *

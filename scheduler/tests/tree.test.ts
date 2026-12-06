@@ -88,6 +88,7 @@ const ANSWER_FIELDS: (keyof TreeAnswer)[] = [
     'setsSnoozeAlert',
     'calledMissed',
     'hasSnoozeButton',
+    'showsSnoozedLine',
     'carriesNotDoneWarning',
     'tickShows',
 ];
@@ -212,11 +213,11 @@ function walkDays(
                 }
                 const broken = brokenClaim(word, a);
                 if (broken) problems.push(`${tally.name}: ${broken} for ${JSON.stringify(word)}`);
-                // Everything but the Snooze button is the same for every moment.
+                // Everything but the Snooze button and the snoozed line is the same for every moment.
                 if (dayAnswer === null) dayAnswer = a;
                 else {
                     for (const f of ANSWER_FIELDS) {
-                        if (f !== 'hasSnoozeButton' && a[f] !== dayAnswer[f]) {
+                        if (f !== 'hasSnoozeButton' && f !== 'showsSnoozedLine' && a[f] !== dayAnswer[f]) {
                             problems.push(`${tally.name}: ${f} changed with the moment for ${JSON.stringify(word)}`);
                         }
                     }
@@ -251,6 +252,7 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
     if (a.hasSnoozeButton && (dealt || !w.moment.alertHasCome || w.moment.snoozeWaiting)) {
         return 'a Snooze button where Snooze waits';
     }
+    if (a.showsSnoozedLine && !w.moment.snoozeWaiting) return 'a snoozed line with no snooze waiting';
     if (a.tickShows && !d.doneCoversThisDay) return 'a tick without Done';
     const itsDay = d.fallsOnThisDay || d.snoozedToThisDay || w.reminder.kind === 'daily';
     if (a.belongsOnDaily && (d.snoozedAwayFromThisDay || !itsDay)) {

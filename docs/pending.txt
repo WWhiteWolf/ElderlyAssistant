@@ -29,15 +29,45 @@ WHAT'S NEXT
    your phone (#150-new). What shows right away works. Whether the
    rows clear the next morning is still to be seen.
 2. THE DECISION TREE, being built, before the Expo steps
-   (#148-new). The tree itself and the first half of piece 2 are
-   built (#151-new): Daily's list, the missed notice, the Snooze
-   button and Skipped now ask the tree, and a Monthly moved by a
-   holiday now sees its Skip. On your phone (#152-new), every Daily
-   with no time had gone from the Daily page; that is fixed, and
-   needs a new iPhone build to see. The alert loop, the second half
-   of piece 2, is built (#153-new): the alerts now ask the tree too.
-   Committed. One source translating is built (#154-new), not yet
-   committed. It goes on your phone together with the loop. Your idea for out of the ordinary things: use code
+   (#148-new).
+
+   Where it stands. Piece 1, the tree itself, and all of piece 2 are
+   built: Daily's list, the missed notice, the Snooze button, Skipped
+   and the alerts all ask the tree. One source translating is built
+   too (#154-new): the item is translated once and the tree reads
+   only that. The Daily-with-no-time fix (#152-new) is built. All of
+   it is committed, and it is on your phone (#155-new). The Dailies
+   with no time came back.
+
+   Found at #154-new, by reading the code: the older version could
+   lose a missed Birthday from an earlier year when its time was noon
+   or earlier. The fix is now on your phone.
+
+   What's next:
+   - Three places still decide a yes or no for themselves instead of
+     asking the tree: the alert's check before it takes Done, Skip or
+     Snooze; which time a Skip from the alert marks; and whether the
+     snoozed line shows under a row. You decided they come under the
+     tree (#155-new). The snoozed line is done now; the other two go
+     into piece 5, which reworks the same code.
+   - The new one wins (#155-new). When the next due day comes, a
+     snooze still waiting from the time before never goes off,
+     whatever day or time it was set for. The new one goes on Daily
+     from the start of its day and is the only one that goes off.
+     The old one stays on Daily as a missed line with no buttons, and
+     the log records it as missed. A choice in Settings keeps those
+     lines, and the missed Daily lines, until you delete them, or
+     clears them when a new one comes in. Decided, not built.
+   - Piece 3 of the build sheet, rewritten (#155-new): the rows ask
+     the tree whether the ✓ shows, a Daily's Done saves its time, and
+     the overnight wiping of ticks goes away. Then pieces 4, 5, 6 and
+     the new 7.
+   - The sweep (#155-new) found eleven places that decide outside the
+     tree. Each is now in the build sheet: piece 3, piece 5, or the
+     new piece 7, where the kind names become facts the translator
+     hands over.
+
+   Background. Your idea for out of the ordinary things: use code
    words and bits, the same way the kinds of reminder were done.
    When something out of the ordinary is going on, there is a list
    of solutions, hardwired in. Not a patch, and not a list of things
@@ -50,12 +80,9 @@ WHAT'S NEXT
    check runs every word through it to prove none was left out. Talked
    through with you, kind by kind (#149-new). The last questions were
    settled at #150-new and #151-new. The build sheet is
-   docs-ref/build-sheets/build-sheet-decision-tree.md: six pieces,
-   one go each. Decided at #153-new, built at #154-new: one source does the
-   translating. The translator runs once and hands the tree all it
-   needs; the tree never reads the saved reminder or translates for
-   itself. Checked at #153-new: a visitor has no buttons on Daily,
-   as every design document says; a tap opens its own page.
+   docs-ref/build-sheets/build-sheet-decision-tree.md: seven pieces,
+   one go each. Checked at #153-new: a visitor has no buttons on
+   Daily, as every design document says; a tap opens its own page.
 3. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -157,6 +184,17 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+232. #155-new (2026-12-05) — The snoozed line now asks the tree (not
+    committed, not on the phone; 501 Mac checks). You decided the new
+    one wins: a snooze still waiting when the next due day starts never
+    goes off and becomes a missed line. Piece 3 rewritten so nothing
+    wipes the ticks. Eleven places that decide outside the tree are
+    placed in the build sheet, with a new piece 7.
+231. #154-new (2026-12-05) — One source translates: the item is
+    translated once, and the tree reads only that. A Birthday's next
+    year now comes from the calendar code, so a missed Birthday from an
+    earlier year is no longer lost. You decided it goes on the phone
+    together with the alert loop. 499 Mac checks. Committed.
 230. #153-new (2026-12-05) — The alerts now ask the tree too: the
     alert loop is built and committed, not yet on the phone. The old
     "is this still wanted" block is retired and deleted, at your

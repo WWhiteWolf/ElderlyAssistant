@@ -23,7 +23,7 @@ import {
 } from '../scheduler/translators/translate';
 export { doneActionCodeOf, exclusiveGroupBitsOf, itemNameOf, keepsBirthYearOf };
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertInFront, isDateOf, onDailyToday, skippedThisTimeOf, withDoneOnDaily, withWait, withoutWait } from '../scheduler/shown-on-date';
+import { alertInFront, isDateOf, onDailyToday, skippedThisTimeOf, snoozedLineShows, withDoneOnDaily, withWait, withoutWait } from '../scheduler/shown-on-date';
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { advanceDatedItem } from './advance-dated-item';
 import {
@@ -395,20 +395,19 @@ export function formatItemWhen(item: ReminderItem): string {
 
 /** The short line under a row's name: Skipped, or the time it is snoozed till. */
 export function snoozeLineOf(item: ReminderItem): string | null {
-    if (skippedThisTimeOf(item, Date.now())) return 'Skipped';
-    const shaped = translateReminderItems([item], Date.now())[0];
-    if (!shaped?.canBePushedBackBit) return null;
-    if (item.snoozedUntil == null || item.snoozedUntil <= Date.now()) return null;
+    const now = Date.now();
+    if (skippedThisTimeOf(item, now)) return 'Skipped';
+    if (!snoozedLineShows(item, now) || item.snoozedUntil == null) return null;
     const when = new Date(item.snoozedUntil);
     const time = format12Hour(when.getHours(), when.getMinutes());
-    const now = new Date();
+    const today = new Date(now);
     const sameDay =
-        when.getFullYear() === now.getFullYear()
-        && when.getMonth() === now.getMonth()
-        && when.getDate() === now.getDate();
+        when.getFullYear() === today.getFullYear()
+        && when.getMonth() === today.getMonth()
+        && when.getDate() === today.getDate();
     if (sameDay) return `Snoozed till: ${time}`;
     const day = `${DAY_NAMES[when.getDay()]} ${MONTH_NAMES[when.getMonth()]} ${when.getDate()}`;
-    const withYear = when.getFullYear() === now.getFullYear()
+    const withYear = when.getFullYear() === today.getFullYear()
         ? day
         : `${day}, ${when.getFullYear()}`;
     return `Snoozed to ${withYear} at ${time}`;

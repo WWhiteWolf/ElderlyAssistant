@@ -250,8 +250,9 @@ plain weekday.
   still called missed. One snoozed to another day is not called missed
   on the day it left.
 - Daily's tick comes off, and a Daily snooze that has already fired
-  comes off. **One still waiting stays**, so a snooze past midnight is
-  not lost.
+  comes off. **One still waiting comes off too** (Patrick, #155-new, in
+  place of "one still waiting stays"): the new one wins at the start of
+  its day, and the old one becomes a missed line (piece 5).
 - The visible check comes off One Time overnight. On Weekly and the
   dated kinds it comes off when its time is up: three days or a week,
   or on a yes when its next one comes due. Appointments and Bucket List
@@ -437,7 +438,8 @@ that changes the behavior, and say so in the report.
 - `scheduler/tests/wait.test.ts` line 316, "An early reminder on a One
   Time is an alert that can be snoozed" — the design now says it is not.
 - `scheduler/tests/dailyreset.test.ts` line 36, "A new day takes
-  yesterday's snooze off with it" — a snooze still waiting now stays.
+  yesterday's snooze off with it" — stands as it is since #155-new; the
+  missed line for that snooze comes with piece 5.
 - `scheduler/tests/dailyreset.test.ts` line 73, the overnight tick
   test — the dated and Weekly ticks now last three days, a week, or
   until the next one comes due.
@@ -567,14 +569,35 @@ app does, except the two fixes below.
 
 ### Piece 3 — The morning roll and how long ticks last
 
-- The tick lengths of Part 1 replace `clearOvernightRepeatingTicks` and
-  `clearStartingOccurrenceTicks`, so the unreachable step goes.
-- A Daily snooze still waiting at the roll stays (`resetForNewDay`).
+**Rewritten (Patrick, #155-new).** Nothing wipes the ticks. The tree
+already answers, for any day, whether the tick shows (`tickShows`, from
+the lengths in Part 1), and every kind saves what it needs to answer it.
+
+- **The rows ask the tree for the ✓.** Today the ✓ is the saved
+  `completed` (`components/ReminderItemRow.tsx`), and `tickShows` is used
+  by nothing but its checks.
+- **A Daily's Done saves its time**, as Weekly, Appointments and Bucket
+  List already do. Today a Daily's tick has no time, so the tree takes it
+  as covering whatever today is (`tickCoversDay`), and only the overnight
+  clear keeps yesterday's Done from counting today.
+- **The overnight clearing of ticks goes away**: `resetForNewDay` and
+  `clearOvernightRepeatingTicks` (`scheduler/dailyreset.ts`) and
+  `clearStartingOccurrenceTicks` (`scheduler/miss-candidates.ts`, the
+  dated ticks and the `prior…` fields). A Daily snooze still waiting at
+  the roll still comes off, as `resetForNewDay` does today (Patrick,
+  #155-new, in place of "stays"); its missed line comes with piece 5.
+- **What a row shows after Done asks the tree too**: the word Done on a
+  visitor on Daily (`visitorDone` in `components/CadenceListPage.tsx`,
+  from the saved `completed`), and Skipped giving way to Done (`if
+  (item.completed) return false` in `skippedThisTimeOf`,
+  `scheduler/shown-on-date.ts`).
 - The Weekly snooze clean-up (`resetForNewCycle`, line 85, and
   `runWeeklyReset`) asks the tree for the next due day, holiday move
   included.
 - The `prior…` fields and `doneAt` are dropped when the tick's time is
-  up, so the advanceDate un-check still works while the tick shows.
+  up, so the advanceDate un-check still works while the tick shows. Open
+  since #155-new: with nothing wiping, the build proposes where that
+  happens, and Patrick decides.
 - **Read first**: `modules/advance-dated-item.ts` (the un-check reads
   `prior…`).
 - Note: tick lengths that depend on "still needs doing" use **no** for
@@ -621,6 +644,25 @@ app does, except the two fixes below.
   time; a row the firing it shows; the log shows that one with the tap
   time (Patrick, #151-new). The banner's Done lands in the alert handler in
   `app/_layout.tsx`; the row's in the Done save.
+- **Added (Patrick, #155-new).** Two places still decide outside the tree
+  and come under it here: the alert handler's check before it takes Done,
+  Skip or Snooze (`itemCarriesBannerCategory` in `app/_layout.tsx`, which
+  reads the button set), and which time an alert's Skip marks
+  (`thisCycleDueStamp` in `modules/reminder-items.ts`, which works out the
+  Daily and Weekly due time itself, not through the calendar code).
+- **Added (Patrick, #155-new): the new one wins.** At the start of the
+  next due day, a snooze still waiting from the time before never goes
+  off; the old one becomes a missed line with no buttons, logged as
+  missed. A Settings choice keeps these lines and the missed Daily lines
+  until deleted, or clears them when a new one comes in. The words are
+  under **The new one wins** in `docs/reminder-shape.md`. It rides on
+  this piece's missed lines.
+- **Added (Patrick, #155-new): missed at the morning roll.**
+  `missesForRollover` in `scheduler/health.ts` decides again after the
+  tree's `calledMissed`: no time is not missed, Done is not missed, and
+  after a gap of more than a day every item is missed whatever its Done.
+  The gap rule may call a done reminder missed (read, not run). The
+  morning roll's misses ask the tree only.
 - **Read first**: `components/CadenceListPage.tsx`,
   `components/ReminderItemRow.tsx`, `modules/daily-row.ts`, and the
   Done and Skip saves wherever a search for `withDoneOnDaily` and
@@ -640,6 +682,22 @@ app does, except the two fixes below.
   for the moment itself.
 - **Read first**: `app/_layout.tsx` (the alert handler),
   `components/SnoozeSelector.tsx`, `modules/daily-snooze.ts`.
+
+### Piece 7 — Kind names become facts (Patrick, #155-new)
+
+What a reminder is comes from the translator, not from its kind's name.
+These are not about a day, so they are facts, not the tree's answers.
+
+- Whether a reminder is a visitor on Daily, and with it which Daily rows
+  have buttons and which open their own page: `isVisitor` and the
+  `withButtons` and `onTap` tests in `components/CadenceListPage.tsx`.
+  The fact `livesOnDaily` is already in the tree's facts.
+- Which reminders get the short-minute snooze choices: `asksShortMinutes`
+  in `components/CadenceListPage.tsx`.
+- Which reminders the calendar leaves out: Daily and Bucket List by name
+  in `app/calendar.tsx`.
+- **Read first**: `components/CadenceListPage.tsx` and the translator's
+  table in `scheduler/translators/translate.ts`.
 
 ---
 

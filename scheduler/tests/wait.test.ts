@@ -9,7 +9,7 @@ import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
 import { clearOvernightRepeatingTicks } from '../dailyreset.ts';
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
-import { alertInFront, onDailyToday, shownOnDate, skippedThisTimeOf, withDoneOnDaily, withWait } from '../shown-on-date.ts';
+import { alertInFront, onDailyToday, shownOnDate, skippedThisTimeOf, snoozedLineShows, withDoneOnDaily, withWait } from '../shown-on-date.ts';
 import type { SnoozeTap } from '../shown-on-date.ts';
 import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
@@ -172,6 +172,26 @@ export function runWaitTests(): void {
         assertSame(late.snoozedUntil, at(18, 9, 0, 9), 'waiting until 18 October');
         assert(!canSnooze(late, at(1, 9, 0, 9)), 'nothing has come yet');
         assert(canSnooze(late, at(16, 9, 0, 9)), '16 October came up on its usual day');
+    });
+
+    test('The snoozed line shows while a snooze waits, and goes when it fires', () => {
+        const now = at(16, 9);
+        for (const item of everyKind()) {
+            assert(!snoozedLineShows(item, now), `${item.kind}: no line before a snooze`);
+            const later = snooze(item, now, HALF_HOUR);
+            assert(snoozedLineShows(later, at(16, 9, 29)), `${item.kind}: the line while it waits`);
+            assert(!snoozedLineShows(later, at(16, 9, 30)), `${item.kind}: gone once it fires`);
+        }
+        for (const item of movable()) {
+            const moved = snooze(item, now, DAY);
+            assert(snoozedLineShows(moved, at(16, 21)), `${item.kind}: the line the rest of the day it left`);
+        }
+    });
+
+    test('Under a long delay, the snoozed line goes when its usual day comes round', () => {
+        const late = snooze(dated('monthly'), at(18, 9), MONTH);
+        assert(snoozedLineShows(late, at(1, 9, 0, 9)), 'the line while the month delay waits');
+        assert(!snoozedLineShows(late, at(16, 9, 0, 9)), '16 October: the new alert takes over');
     });
 
     test('Once it is done, Snooze does nothing to it', () => {

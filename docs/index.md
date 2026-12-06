@@ -83,7 +83,7 @@ In: one piece of work each, carrying its own answers. Out: the record of what wa
 - **`build-sheet-table-doors.md`** — Done as the three-word code, exclusive groups as one group, the Quarterly step on the table, and the row and banner reading the button set.
 - **`build-sheet-save-form.md`** — the save form writing from the table.
 - **`build-sheet-designed-machine.md`** — one banner-action machine and One Time Delay; one opening sequence for the missed-reminder popup; the Options, Weekly Done, and saved-list boundaries.
-- **`build-sheet-decision-tree.md`** — the decision tree: the design carried whole, where today's answers live by file and line, and six pieces in order. Out: a session building the tree starts here instead of the full reads.
+- **`build-sheet-decision-tree.md`** — the decision tree: the design carried whole, where today's answers live by file and line, and seven pieces in order. Out: a session building the tree starts here instead of the full reads.
 
 ## Elsewhere
 

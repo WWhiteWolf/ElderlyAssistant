@@ -183,11 +183,10 @@ finished task.
 
 ## What is open in front of it
 
-**One source translates (Patrick, #153-new). Built (#154-new).** Not
-yet committed, not yet on the phone. The words are under the engine's
-four pieces in `docs/reminder-shape.md`. It goes on the phone together
-with the alert loop, so the phone gets working code after this piece
-(Patrick, #154-new). TypeScript clean, 499 Mac checks. What differed from
+**One source translates (Patrick, #153-new). Built (#154-new).**
+Committed, and on Patrick's phone (#155-new). The words are under the
+engine's four pieces in `docs/reminder-shape.md`. It went on the phone
+together with the alert loop (Patrick, #154-new). TypeScript clean, 499 Mac checks. What differed from
 the plan below is on the pad, `docs/in-flight.md`. The translator still
 takes a time and ignores it, so `modules/reminder-items.ts` and
 `app/_layout.tsx` did not change. The calendar's skip ahead from an old
@@ -221,9 +220,37 @@ The plan as it was built, from #153-new's read of `scheduler/translators/transla
 
 TypeScript clean and every Mac check passing, 496 before. Left out on
 purpose (#153-new): `modules/reminder-items.ts` and `app/_layout.tsx`
-translate for themselves too. After the tree piece, a light read sorts
-what there is wording from what decides a yes or no; what decides comes
-under the one translator.
+translate for themselves too. The light read is done (#155-new); the
+sorting is on the pad. **Decided (Patrick, #155-new): the three that
+decide outside the tree come under it** — the alert handler's check of
+which buttons a reminder has, before it takes Done, Skip or Snooze
+(`itemCarriesBannerCategory` in `app/_layout.tsx`); which time an
+alert's Skip marks (`thisCycleDueStamp` in `modules/reminder-items.ts`);
+and whether the snoozed line shows under a row (`snoozeLineOf`, same
+file). **The order (Patrick, #155-new):** the snoozed line is built now;
+the alert check and the alert's Skip time go into piece 5 of the build
+sheet, which reworks that same code, so it is reworked only once. The
+snoozed line is built (#155-new), not committed, not on the phone.
+
+**The new one wins. Decided (Patrick, #155-new), not built.** At the
+start of the next due day, a snooze still waiting from the time before
+never goes off, whatever day or time it would speak. The new one takes
+over, on Daily, and is the only one that alerts. The old one is a missed
+line on Daily with no buttons, logged as missed. A Settings choice keeps
+these lines, and the missed Daily lines, until deleted, or clears them
+when a new one comes in. The words are under **The new one wins** in
+`docs/reminder-shape.md`. Today a month delay can leave two alerts two
+days apart, and a snooze landing on the next due day quiets that day's
+usual alert; both go.
+
+**Eleven places decide outside the tree (sweep, #155-new).** Each is now
+in the build sheet (Patrick): piece 3 is rewritten so nothing wipes the
+ticks (the rows ask the tree, a Daily's Done saves its time) and takes
+the row's words after Done; piece 5 takes the alert check, the alert's
+Skip time and the morning roll's misses (`missesForRollover`, which may
+call a done reminder missed after a gap; read, not run); a new piece 7
+turns kind names into translator facts. The full list is on the pad. Check at what hour a visitor
+comes onto Daily on its day (seen at noon only).
 
 **A visitor has no buttons on Daily** (checked #153-new). Every design
 document says so; a tap opens its own page. `doneOnDaily` means Done was
@@ -317,16 +344,16 @@ comparison chips work. **The tree is decided (Patrick, #147-new,
 
 **The tree is being built.** Piece 1 and the first half of piece 2
 (#151-new) and the Daily-with-no-time fix (#152-new) are committed, and
-not yet on the phone. The story is in `docs/handoff-history.md`.
+on Patrick's phone (#155-new). The Dailies with no time came back. The story is in `docs/handoff-history.md`.
 
 **The alert loop, the second half of piece 2, is built (#153-new,
-2026-12-05).** Committed, not yet on the phone. `remindersFor`
+2026-12-05).** Committed, and on Patrick's phone (#155-new). `remindersFor`
 takes the saved reminders and arms the first due day the tree says yes
 to (`answerOn` in `scheduler/tree.ts`). `isStillWanted` is retired and
 deleted. TypeScript clean, 496 Mac checks. The details and the
-differences are in `docs/handoff-history.md` under #153-new. **Then the
-phone try** (Patrick, #152-new): the first half of piece 2, the Daily
-fix, and the loop go on the phone together.
+differences are in `docs/handoff-history.md` under #153-new. The first
+half of piece 2, the Daily fix, the loop and one source translating went
+on the phone together (#155-new).
 
 Decided at #151-new, and written in both design documents and the
 sheet: one live firing per reminder, and Done, Snooze, Skip and the

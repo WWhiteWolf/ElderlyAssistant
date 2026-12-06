@@ -17,6 +17,82 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #155-new (2026-12-05): finishing piece 2; the snoozed line asks the tree; the new one wins; eleven deciders placed
+
+**Commit and phone.** Patrick confirmed #154-new was committed, and put
+the tree work so far on his phone: piece 1, piece 2, the Daily fix and one
+source translating. The Dailies with no time came back. He said there is
+little on the phone to test this work with, and builds are limited each
+month; when a build goes on the phone is his to decide.
+
+**The light read** of the two places that still translated for
+themselves (`modules/reminder-items.ts`, `app/_layout.tsx`). With the
+translator no longer reading the time, their translating agrees with the
+one source; what was left is where they decide outside the tree.
+
+**The time in the tree.** Patrick asked why the tree does not look at the
+time. It does; the translator does not. Checked in `scheduler/tree.ts`:
+the reminder's facts are timeless, the day's facts are worked out at the
+time handed in, and `decide` reads no clock. Judged the best way: one
+moment for a whole pass, and every Mac check can set its own time.
+
+**Built: the snoozed line asks the tree.** New answer `showsSnoozedLine`
+in `scheduler/tree.ts`, `snoozedLineShows` in
+`scheduler/shown-on-date.ts`, and `snoozeLineOf` asks it. Two checks in
+`wait.test.ts`; the tree's check table carries the new answer. TypeScript
+clean, 501 Mac checks (499 before). Not committed, not on the phone. One
+difference: a Monthly delayed a month runs into its next usual day; on
+that day the line goes, because the tree counts the usual alert as new.
+
+**Decided: the new one wins** (written in `reminder-shape.md`). Found by
+running the month-delay example: two alerts two days apart. Patrick
+weighed a warning on each Snooze tap that would carry it past the next
+due day, then chose: at the start of the next due day a snooze still
+waiting from the time before never goes off, same day or not, whatever
+the time. The old one becomes a missed line on Daily, no buttons, logged
+as missed. A Settings choice keeps those lines and the missed Daily lines
+until deleted, or clears them when a new one comes in. A Daily snoozed
+past midnight does not sound; this replaces #149-new's "one still
+waiting stays". Goes in with piece 5.
+
+**Piece 3 rewritten.** Patrick asked why the overnight should ask how
+long a tick lasts. Found: no row asks the tree for its tick; the ✓ is the
+saved `completed`, and `tickShows` is unused outside its checks. Only a
+Daily's Done lacks what the tree needs (its time). Decided: rows ask the
+tree, a Daily's Done saves its time, the overnight wiping of ticks goes.
+
+**The sweep.** Eleven places decide about a reminder outside the tree.
+Seven belong in the tree, one in the calendar code, three as translator
+facts. Placed in the build sheet at Patrick's word: piece 3 (rows, the
+three overnight clearings, the Weekly clean-up, the words after Done),
+piece 5 (the alert check, the alert's Skip time, the morning roll's
+misses, which may call a done reminder missed after a gap; read, not
+run), and a new piece 7 (kind names become facts). Left open in piece 3:
+where the `prior…` fields and `doneAt` are dropped, now nothing wipes.
+
+## #154-new (2026-12-05): one source translates
+
+**Commit.** Patrick confirmed the #153-new alert loop was committed.
+
+**Decided (Patrick):** one source translating goes on the phone together
+with the alert loop.
+
+**Built: one source translates.** The translator hands over
+`doneOnDailyBit`, `timeSetAtStamp` and `savedDate` (new on the shape; the
+Done tick is `isDoneBit`, the Done time `doneAtStamp`). It no longer reads
+the time: the weekly spent-cycle step is gone, and a Birthday's saved year
+seeds the calendar code, which now skips ahead from a year long gone
+(`nextByMonthDay` in `leadmoments.ts`). The tree takes only the translated
+reminder; each way in translates once with the new
+`translateReminderItem`. `isDateOf` moved to `shown-on-date.ts` for its
+wording caller. TypeScript clean, 499 Mac checks (496 before, three new
+Birthday checks).
+
+**Found by reading, not by running:** the old code lost a missed Birthday
+whose saved year had gone by, when its time was noon or earlier. The new
+check for a saved year gone by covers it. (Entry written at #155-new from
+the pad, which #154-new left uncleared.)
+
 ## #153-new (2026-12-05): the alert loop built; isStillWanted retired; one source translates, decided
 
 **Commit.** Patrick confirmed #151-new and #152-new were committed.
