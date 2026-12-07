@@ -83,10 +83,6 @@ export interface DayFacts {
     snoozedToThisDay: boolean;
     // The day a snooze moved it away from, to another day.
     snoozedAwayFromThisDay: boolean;
-    // A snooze still to come moved it to this day from another day. That
-    // snooze speaks for this day, so the usual alert here stays quiet. Only
-    // with snoozedToThisDay.
-    snoozeFromAnotherDayWaits: boolean;
     // Done covers this day.
     doneCoversThisDay: boolean;
     // That Done was tapped today. Only with Done.
@@ -101,7 +97,9 @@ export interface DayFacts {
     pastAtMostThreeDays: boolean;
     // For a past day: today is no more than seven days after it.
     pastAtMostAWeek: boolean;
-    // For a past day on a repeating reminder: its next one has come due.
+    // For a past day on a repeating reminder: its next one has come due. A
+    // snooze that ran into the next one's day gave way at the start of that
+    // day, and the next one has come due from then (piece 5c).
     nextOneHasComeDue: boolean;
     // For a past day: it is on the reminder's saved missed days. The morning
     // roll writes it when the tree calls the day missed; deleting its line
@@ -209,16 +207,15 @@ function calledMissed(r: ReminderFacts, d: DayFacts): boolean {
 }
 
 // The usual alert, on a day it normally falls on. Where a snooze moved it
-// away from is quiet, and so is a day a waiting snooze moved it to from
-// another day: that snooze speaks for it. Done and Skip quiet the day. A
-// kind that waits sets nothing until the day is near.
+// away from is quiet. Done and Skip quiet the day. A kind that waits sets
+// nothing until the day is near. A snooze never speaks for the next one's
+// day: the new one wins (Patrick, #155-new; piece 5c).
 function setsUsualAlert(r: ReminderFacts, d: DayFacts): boolean {
     if (!r.hasTime) return false;
     if (r.waitsUntilNear && !d.nearEnoughToAlert) return false;
     if (!d.fallsOnThisDay) return false;
     if (d.place === 'past') return false;
     if (d.snoozedAwayFromThisDay) return false;
-    if (d.snoozeFromAnotherDayWaits) return false;
     return !dealtWith(d);
 }
 
@@ -410,8 +407,6 @@ export function dayImpossible(r: ReminderFacts, d: DayFacts): string | null {
     const snoozed = d.snoozedToThisDay || d.snoozedAwayFromThisDay;
     if (r.kind === 'bucketlist' && (d.fallsOnThisDay || snoozed)) return 'Bucket List has no day';
     if (d.snoozedToThisDay && d.snoozedAwayFromThisDay) return 'a snooze that stays on this day has not left it';
-    if (d.snoozeFromAnotherDayWaits && !d.snoozedToThisDay) return 'a waiting snooze is on the day it moved to';
-    if (d.snoozeFromAnotherDayWaits && d.place === 'past') return 'a snooze still to come is not on a past day';
     if (snoozed && !r.canBeSnoozed) return 'it cannot be snoozed';
     if (snoozed && !r.hasTime) return 'with no time there is no alert to snooze';
     if (d.doneCoversThisDay && !r.canBeDone) return 'it cannot be done';
@@ -500,14 +495,16 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
 
     const fallsOnThisDay = repeats ? occursOn(shaped, day) : isSavedDateOf(shaped, day);
 
-    const waitedTo = shaped.pushedBackToStamp;
-    const left = shaped.leftCycleStamp;
-    const snoozedToThisDay = waitedTo !== undefined && sameCalendarDay(waitedTo, stamp);
+    // A snooze that runs into the next one's day never speaks; once that day
+    // has started it is gone, and the time it moved is missed (piece 5c).
+    const overruns = snoozeOverruns(shaped);
+    const givenWayFire = givenWayFireOf(shaped, now);
+    const waitedTo = givenWayFire !== null ? undefined : shaped.pushedBackToStamp;
+    const left = givenWayFire !== null ? undefined : shaped.leftCycleStamp;
+    const snoozedToThisDay = !overruns && waitedTo !== undefined && sameCalendarDay(waitedTo, stamp);
     const snoozedAwayFromThisDay = !snoozedToThisDay && waitedTo !== undefined
         && left !== undefined && sameCalendarDay(left, stamp);
-
-    const snoozeFromAnotherDayWaits = snoozedToThisDay && waitedTo !== undefined && waitedTo > now
-        && left !== undefined && !sameCalendarDay(left, waitedTo);
+    const gaveWayHere = givenWayFire !== null && sameCalendarDay(givenWayFire, stamp);
 
     const doneAction = shaped.doneActionCode;
     const ticked = shaped.isDoneBit;
@@ -530,12 +527,17 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
     const missedOnRecord = place === 'past'
         && (shaped.missedDayStampList ?? []).some((one) => sameCalendarDay(one, stamp));
     const actedAt = shaped.doneOrSnoozedAtStamp;
-    const doneOrSnoozedSince = place === 'past' && actedAt !== undefined
-        && actedAt >= startOfDay(dayStart + 36 * 3_600_000);
+    // The snooze that gave way was tapped before the new one's day; it does
+    // not count as the new one snoozed.
+    const actedFrom = Math.max(
+        startOfDay(dayStart + 36 * 3_600_000),
+        gaveWayHere ? snoozeGivesWayAt(shaped) ?? -Infinity : -Infinity,
+    );
+    const doneOrSnoozedSince = place === 'past' && actedAt !== undefined && actedAt >= actedFrom;
     let nextOneHasComeDue = false;
     if (place === 'past' && repeats) {
         const next = fireAfter(shaped, startOfDay(dayStart + 36 * 3_600_000) - 1);
-        nextOneHasComeDue = next !== null && next <= now;
+        nextOneHasComeDue = (next !== null && next <= now) || gaveWayHere;
     }
 
     let nearEnoughToAlert = true;
@@ -550,7 +552,6 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
         fallsOnThisDay,
         snoozedToThisDay,
         snoozedAwayFromThisDay,
-        snoozeFromAnotherDayWaits,
         doneCoversThisDay,
         doneTappedToday,
         doneWhileOnDaily,
@@ -659,7 +660,9 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
         fire,
     });
 
-    const waitedTo = shaped.pushedBackToStamp;
+    // A snooze that gave way to the new one's day is gone (piece 5c).
+    const givenWay = givenWayFireOf(shaped, now) !== null;
+    const waitedTo = givenWay ? undefined : shaped.pushedBackToStamp;
     const waiting = waitedTo !== undefined && waitedTo > now;
     // A time saved after its moment had gone by has not spoken yet. An alert
     // is its own proof that it came.
@@ -685,16 +688,16 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
     }
 
     const reached = fireBefore(shaped, now + 1);
-    const usual = reached !== null && reached > setAt ? reached : null;
-    const left = shaped.leftCycleStamp ?? null;
+    let usual = reached !== null && reached > setAt ? reached : null;
+    // The old one gave way at the start of the new one's day. Until the new
+    // one speaks, there is no alert in front (piece 5c).
+    const givesWay = snoozeGivesWayAt(shaped);
+    if (givenWay && usual !== null && givesWay !== null && usual < givesWay) usual = null;
+    const left = givenWay ? null : shaped.leftCycleStamp ?? null;
 
-    if (waiting) {
-        // The usual day can come round while a long delay is still waiting.
-        // That is a new alert, unless the delay already speaks for that day.
-        const isNew = usual !== null && (left === null || usual > left) && !sameCalendarDay(usual, waitedTo);
-        if (isNew) return asked(usual, { alertHasCome: true, snoozeWaiting: false }, usual);
-        return asked(waitedTo, { alertHasCome: true, snoozeWaiting: true }, null);
-    }
+    // A waiting snooze always speaks before the next one's day starts, or it
+    // has given way, so no usual alert comes round while it waits.
+    if (waiting) return asked(waitedTo, { alertHasCome: true, snoozeWaiting: true }, null);
 
     let fire = usual;
     let spokeAt = usual;
@@ -720,6 +723,59 @@ function skippedFire(shaped: ShapedItem): number | null {
     if (before === null) return after;
     if (after === null) return before;
     return stamp - before <= after - stamp ? before : after;
+}
+
+// ---------------------------------------------------------------------------
+// The new one wins (Patrick, #155-new; piece 5c)
+// ---------------------------------------------------------------------------
+// At the start of the next due day, a snooze still waiting from the time
+// before never goes off, whether it would speak later that day, earlier, or
+// on a later day. The new one takes over at the start of its day, and the old
+// one is missed. Every kind that repeats, Daily included.
+
+/**
+ * The time a saved snooze moved: the one it left, or, where none was written
+ * (a snooze on its own day, or a Daily's), the alert in front when it was
+ * tapped.
+ */
+function snoozeLeftFire(shaped: ShapedItem): number | null {
+    const waitedTo = shaped.pushedBackToStamp;
+    if (waitedTo === undefined || shaped.repeatUnitCode === undefined) return null;
+    if (shaped.leftCycleStamp !== undefined) return shaped.leftCycleStamp;
+    const tapped = shaped.doneOrSnoozedAtStamp;
+    if (tapped !== undefined && tapped <= waitedTo) {
+        const inFront = fireBefore(shaped, tapped + 1);
+        if (inFront !== null) return inFront;
+    }
+    return fireOnCalendarDay(shaped, waitedTo) ?? fireBefore(shaped, waitedTo + 1);
+}
+
+/** Midnight starting the day the next one is due after the time a snooze
+ *  moved, or nothing. */
+export function snoozeGivesWayAt(shaped: ShapedItem): number | null {
+    const left = snoozeLeftFire(shaped);
+    if (left === null) return null;
+    const next = fireAfter(shaped, left);
+    return next === null ? null : startOfDay(next);
+}
+
+/** True when a saved snooze would speak on or after the day its next one is
+ *  due. It never sounds. */
+function snoozeOverruns(shaped: ShapedItem): boolean {
+    const waitedTo = shaped.pushedBackToStamp;
+    const givesWay = snoozeGivesWayAt(shaped);
+    return waitedTo !== undefined && givesWay !== null && waitedTo >= givesWay;
+}
+
+/**
+ * The time whose snooze has given way to the new one at `now`, or nothing.
+ * That time is missed, and the snooze is gone (piece 5c).
+ */
+export function givenWayFireOf(shaped: ShapedItem, now: number): number | null {
+    if (!snoozeOverruns(shaped)) return null;
+    const givesWay = snoozeGivesWayAt(shaped);
+    if (givesWay === null || now < givesWay) return null;
+    return snoozeLeftFire(shaped);
 }
 
 /** The moments a Daily item has today. */
@@ -766,6 +822,7 @@ function weeklyDoneFire(shaped: ShapedItem): number | null {
 function snoozedFireAt(shaped: ShapedItem, at: number): number | null {
     const waitedTo = shaped.pushedBackToStamp;
     if (waitedTo === undefined) return null;
+    if (givenWayFireOf(shaped, at) !== null) return null;
     const left = shaped.leftCycleStamp;
     const fire = left ?? fireOnCalendarDay(shaped, waitedTo) ?? fireBefore(shaped, waitedTo + 1);
     if (fire === null) return null;

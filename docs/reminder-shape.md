@@ -278,7 +278,7 @@ guard against a fault. The question is about the due day. An early
 reminder that sounds the day before is worked out afterwards, from the
 lead times.
 
-**The new one wins (Patrick, #155-new; not built).** At the start of the
+**The new one wins (Patrick, #155-new; built 168-new).** At the start of the
 next due day, a snooze still waiting from the time before never goes off,
 whether it would speak later that day, earlier that day, or on a later
 day. The new one takes over at the start of its day: it goes on Daily,

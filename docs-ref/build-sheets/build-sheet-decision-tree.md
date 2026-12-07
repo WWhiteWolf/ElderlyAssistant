@@ -941,6 +941,17 @@ the day tapped, with `due` when the marked day differs (`doneLogDays` in
 
 #### Piece 5c — The new one wins
 
+**Built (168-new), not committed.** In `scheduler/tree.ts`, `snoozeGivesWayAt`
+is midnight starting the next one's day after the time a snooze moved, and
+`givenWayFireOf` names that time once the day has started over a snooze that
+runs into it. Such a snooze sets no alert and has no day of its own; from that
+midnight its old time is past its next one, live no longer, and called missed.
+The fact `snoozeFromAnotherDayWaits` is gone. The morning roll adds the old
+time through `missablesGivenWay` and `joinMissables`
+(`scheduler/miss-candidates.ts`); `clearGivenWaySnoozes`
+(`scheduler/dailyreset.ts`) takes the snooze and its tap time off once the new
+one has come due. Checks in `scheduler/tests/newonewins.test.ts`; 573 pass.
+
 - **The new one wins (Patrick, #155-new).** At the start of the
   next due day, a snooze still waiting from the time before never goes
   off; the old one becomes a missed line with no buttons, logged as

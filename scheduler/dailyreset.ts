@@ -11,8 +11,10 @@
 // Nothing in this file touches storage, the phone, React Native or Expo.
 
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { missedDaysShowing, tickShowsNow } from './shown-on-date.ts';
-import { flexibleCountsFrom } from './translators/translate.ts';
+import { missedDaysShowing, tickShowsNow, withoutWait } from './shown-on-date.ts';
+import { givenWayFireOf, snoozeGivesWayAt } from './tree.ts';
+import { fireAfter } from './leadmoments.ts';
+import { flexibleCountsFrom, translateReminderItem } from './translators/translate.ts';
 
 /** What the new day needs of a Daily item. */
 export interface ResettableItem {
@@ -103,5 +105,30 @@ export function clearSpentMisses<T extends ReminderItem>(items: T[], now: number
         const { missedDays: _missedDays, ...rest } = item;
         void _missedDays;
         return (showing.length > 0 ? { ...rest, missedDays: showing } : rest) as T;
+    });
+}
+
+/**
+ * The list with every snooze that gave way to the new one taken off, once the
+ * new one has come due (piece 5c). The morning roll has already written the
+ * old time as missed. The notes stay until the new one's time, so the old one
+ * has no buttons from the start of the new one's day. The snooze's tap time
+ * goes with it: it was the old one's, not the new one snoozed. An item with
+ * nothing to take off is handed back exactly as it was.
+ */
+export function clearGivenWaySnoozes<T extends ReminderItem>(items: T[], now: number): T[] {
+    return items.map((item) => {
+        if (item.snoozedUntil === undefined) return item;
+        const shaped = translateReminderItem(item);
+        const fire = givenWayFireOf(shaped, now);
+        if (fire === null) return item;
+        const next = fireAfter(shaped, fire);
+        if (next === null || next > now) return item;
+        const rest = withoutWait(item) as T;
+        const givesWay = snoozeGivesWayAt(shaped);
+        if (rest.doneOrSnoozedAt === undefined || givesWay === null || rest.doneOrSnoozedAt >= givesWay) return rest;
+        const { doneOrSnoozedAt: _doneOrSnoozedAt, ...plain } = rest;
+        void _doneOrSnoozedAt;
+        return plain as T;
     });
 }

@@ -63,7 +63,6 @@ const DAY_FIELDS = [
     'fallsOnThisDay',
     'snoozedToThisDay',
     'snoozedAwayFromThisDay',
-    'snoozeFromAnotherDayWaits',
     'doneCoversThisDay',
     'doneTappedToday',
     'doneWhileOnDaily',
@@ -252,7 +251,6 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
     if (a.calledMissed && d.snoozedAwayFromThisDay) return 'missed on the day a snooze left';
     if (a.setsSnoozeAlert && !d.snoozedToThisDay) return 'a snooze alert off the snooze day';
     if (a.setsUsualAlert && (dealt || d.snoozedAwayFromThisDay)) return 'a usual alert on a quieted day';
-    if (a.setsUsualAlert && d.snoozeFromAnotherDayWaits) return 'a usual alert where a waiting snooze speaks';
     if (a.hasSnoozeButton && (dealt || !w.moment.alertHasCome || w.moment.snoozeWaiting)) {
         return 'a Snooze button where Snooze waits';
     }
@@ -291,7 +289,6 @@ function dayOf(place: DayPlace, over: Partial<DayFacts> = {}): DayFacts {
         fallsOnThisDay: true,
         snoozedToThisDay: false,
         snoozedAwayFromThisDay: false,
-        snoozeFromAnotherDayWaits: false,
         doneCoversThisDay: false,
         doneTappedToday: false,
         doneWhileOnDaily: false,
@@ -508,8 +505,6 @@ export function runTreeTests(printRows = false): void {
         assert(moved.setsSnoozeAlert && !moved.setsUsualAlert, 'the new day sets the snooze alert');
         const done = ask(r, dayOf('ahead', { fallsOnThisDay: false, snoozedToThisDay: true, doneCoversThisDay: true }), NO_ALERT);
         assert(!done.setsSnoozeAlert, 'Done cancels the snooze alert');
-        const alsoItsDay = ask(r, dayOf('ahead', { snoozedToThisDay: true, snoozeFromAnotherDayWaits: true }), NO_ALERT);
-        assert(alsoItsDay.setsSnoozeAlert && !alsoItsDay.setsUsualAlert, 'on its own day too, the waiting snooze speaks for it');
     });
 
     test('A kind that waits sets no alert until the day is near', () => {

@@ -329,19 +329,18 @@ export function runRemindersForTests(): void {
         assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires on the day it was moved to');
     });
 
-    test('A wait that lands on the next usual day speaks once that day', () => {
+    test('A wait that lands on the next usual day never sounds; that day sounds as usual', () => {
         const at = new Date(2026, 8, 1, 19, 0, 0, 0).getTime();
         const wanted = weekWanted(waitedTo(weekly(), at, AFTER_ALERT), AFTER_ALERT);
-        // The loop passes over the Tuesday the snooze speaks for and arms the
-        // one after (#153-new). Before the loop, nothing usual was armed.
+        // The new one wins (Patrick, #155-new; piece 5c): the snooze gives way
+        // at the start of next Tuesday, and next Tuesday speaks at six.
         assertSame(
             wanted.filter((reminder) => reminder.source === 'weekly')
                 .map((one) => readable((one.trigger as { at: number }).at)),
-            ['2026-9-8 18:00'],
-            'the postpone is the only speech for next Tuesday; the usual one is the Tuesday after',
+            ['2026-9-1 18:00'],
+            'next Tuesday sounds at its usual time',
         );
-        const moved = wanted.find((reminder) => reminder.source === 'weeklysnooze')!;
-        assertSame(moved.trigger, { kind: 'date', at }, 'the postpone fires at its own moment');
+        assert(!wanted.some((reminder) => reminder.source === 'weeklysnooze'), 'the snooze is never put on the phone');
     });
 
     // ---- Monthly, Quarterly and Yearly dated cadences ----

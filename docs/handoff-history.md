@@ -17,6 +17,51 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 168-new (2026-12-07): piece 5c, the new one wins, built
+
+**Commit.** Patrick said 167-new was committed, 5b's screens included.
+
+**The goal.** Piece 5c, the new one wins (#155-new), from the build sheet.
+
+**Decided.** Nothing new. The design under **The new one wins** in
+`docs/reminder-shape.md` was built as written. Patrick was told one result
+of it before the go: a Daily snoozed late at night past midnight never
+sounds, and that day counts as missed.
+
+**Built.** Not yet committed; not on the phone. TypeScript clean, 573 Mac
+checks (565 before; seven new in `scheduler/tests/newonewins.test.ts`, one
+old check rewritten).
+
+- A snooze gives way at midnight starting the next one's day, counted from
+  the time the snooze moved (`snoozeGivesWayAt`, `givenWayFireOf` in
+  `scheduler/tree.ts`). A snooze that would speak on or after that midnight
+  is never put on the phone, so it cannot sound even if the app is not
+  opened. The next one sounds at its usual time.
+- Until that midnight the row still says where it is snoozed to. From then,
+  the old time is past its next one, live no longer, with no buttons, and
+  called missed. The morning roll writes it on the reminder and logs it as
+  missed (`missablesGivenWay`, `joinMissables` in
+  `scheduler/miss-candidates.ts`). Its line lasts by "If it is missed": held
+  until deleted stays; held until the next stays until the new one is done
+  or snoozed, the old snooze's own tap not counting; drop has no line.
+- The snooze and its tap time are taken off once the new one has come due
+  (`clearGivenWaySnoozes` in `scheduler/dailyreset.ts`, run in the cycle
+  reset). They stay until then so the old one has no buttons in between.
+- Retired: a snooze landing on the next due day speaking for it
+  (`snoozeFromAnotherDayWaits` in the tree, and the matching branch in
+  `alertWordOf`). The Weekly check that expected it was rewritten.
+
+**Found.** A Monthly not marked done keeps its saved date, so its own row is
+still about the missed time after the new one comes; that is the existing
+design for the dated kinds, not 5c's.
+
+**Feedback.** Patrick asked for one question at a time, the "anything to say
+first?" check counting as one, and for plans before a go in the same plain
+shape as reports: what is true today, what will be built, one thing worth
+knowing, then the question. Both saved in Claude's memory.
+
+**Next.** Pieces 6 and 7.
+
 ## 167-new (2026-12-07): 5b's screens built; Done and Skip logged on the day tapped; piece 6's highlight settled
 
 **Commit.** Patrick said 166-new was committed, 5b's engine half included.

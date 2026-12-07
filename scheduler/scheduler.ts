@@ -15,12 +15,12 @@ import { SchedulableTriggerInputTypes } from 'expo-notifications';
 
 import { reconcile, unreadSourcesFor } from './reconcile.ts';
 import type { Plan, QueueEntry } from './reconcile.ts';
-import { clearSpentMisses, clearSpentTicks, isNewDay, resetForNewDay } from './dailyreset.ts';
+import { clearGivenWaySnoozes, clearSpentMisses, clearSpentTicks, isNewDay, resetForNewDay } from './dailyreset.ts';
 import { resetForNewCycle } from './weeklyreset.ts';
 import type { ResettableChore } from './weeklyreset.ts';
 import { HEALTH_KEY, MISSES_KEY, addRun, faultSignature, mergeMisses, missesForRollover } from './health.ts';
 import type { Miss, MissableItem, RunFault, RunRecord } from './health.ts';
-import { missablesDueOnDays, unprocessedDays } from './miss-candidates.ts';
+import { joinMissables, missablesDueOnDays, missablesGivenWay, unprocessedDays } from './miss-candidates.ts';
 import type { WantedReminder, WantedTrigger } from './types.ts';
 
 import {
@@ -139,6 +139,11 @@ async function rollTheDayOver(): Promise<RunFault[]> {
             if (savedDate) {
                 const days = unprocessedDays(savedDate, now);
                 missed = missablesDueOnDays(items, days);
+            }
+            // A snooze that ran into the new one's day gave way at its start:
+            // the time it moved is missed, the same as any other (piece 5c).
+            missed = joinMissables(missed, missablesGivenWay(items, now.getTime()));
+            if (missed.length > 0) {
                 await recordMisses(missed, 'reminder_items');
                 const byMissed = new Map(missed.map((one) => [one.id, one.missedDays]));
                 next = items.map((one) => withMissedDays(one, byMissed.get(one.id) ?? []));
@@ -214,7 +219,7 @@ export async function runCycleReset(): Promise<void> {
     try {
         await changeSavedReminderItems((items) => {
             const now = Date.now();
-            const ticked = clearSpentMisses(clearSpentTicks(items, now), now);
+            const ticked = clearSpentMisses(clearSpentTicks(clearGivenWaySnoozes(items, now), now), now);
 
             const weekly = ticked.filter((one) => usesWeeklyCycleStampOf(one.kind));
             if (weekly.length === 0) return ticked;

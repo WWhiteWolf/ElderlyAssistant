@@ -13,7 +13,7 @@
 // (#154-new).
 
 import { fireAfter, sameCalendarDay } from './leadmoments.ts';
-import { alertFireOf, alertWordOf, controlWordOn, decide, fireDealtWith, missedFireOf, reminderFactsOf, rowFireOf, tickShowsAt, type SnoozeTap } from './tree.ts';
+import { alertFireOf, alertWordOf, controlWordOn, decide, fireDealtWith, givenWayFireOf, missedFireOf, reminderFactsOf, rowFireOf, tickShowsAt, type SnoozeTap } from './tree.ts';
 import { translateReminderItem } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
@@ -278,7 +278,8 @@ export function alertActionApplies(item: ReminderItem, effect: AlertEffect, fire
 
 /**
  * True while this time is still the live one: its next one has not come due
- * (Patrick, #160-new). A Done on a time that is no longer live is a late
+ * (Patrick, #160-new). A time whose snooze gave way to the new one's day is
+ * live no longer from the start of that day (piece 5c). A Done on a time that is no longer live is a late
  * Done: it takes back the miss, and the newer time stays as it was.
  */
 export function fireIsLive(item: ReminderItem, fire: number, now: number): boolean {
@@ -287,6 +288,8 @@ export function fireIsLive(item: ReminderItem, fire: number, now: number): boole
 
 function shapedFireIsLive(shaped: ShapedItem, fire: number, now: number): boolean {
     if (shaped.repeatUnitCode === undefined) return true;
+    const gaveWay = givenWayFireOf(shaped, now);
+    if (gaveWay !== null && sameCalendarDay(gaveWay, fire)) return false;
     const next = fireAfter(shaped, fire);
     return next === null || next > now;
 }

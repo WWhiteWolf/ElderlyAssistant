@@ -41,6 +41,7 @@ import { runQuestionTests } from './questions.test.ts';
 import { runOneTimeTurnTests } from './onetimeturn.test.ts';
 import { runMissedLineTests } from './missedlines.test.ts';
 import { runDoneMarkTests, runMissedLineButtonTests } from './donemarks.test.ts';
+import { runNewOneWinsTests } from './newonewins.test.ts';
 
 async function runAll(): Promise<void> {
     console.log('\nReconcile');
@@ -137,6 +138,9 @@ runWaitTests();
 
     console.log('\nThe live missed line and the day a Done is logged (piece 5b)');
     runMissedLineButtonTests();
+
+    console.log('\nThe new one wins (piece 5c)');
+    runNewOneWinsTests();
 
     report();
 }

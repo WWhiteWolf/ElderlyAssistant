@@ -160,14 +160,14 @@ finished task.
 is `docs-ref/build-sheets/build-sheet-decision-tree.md`, one go per piece.
 It comes before the Expo steps. Pieces 1 and 2 are on Patrick's phone.
 Pieces 3, 4 and 4b, One Time out of Daily, all of 5a, and all of 5b are
-built and not on the phone. All of them are committed, 5a's screens included (166-new). Each is in `docs/handoff-history.md`.
+built and not on the phone. All of them are committed, 5b's screens included (168-new). Each is in `docs/handoff-history.md`.
 
 **5b is in two halves (Patrick, 166-new).** The first half, the engine, is
 built and committed (166-new): Done marks the time it was tapped
 on, a late Done is taken, Siri's Done goes the same way, and the alert's
 checks ask the tree. TypeScript is clean and 551 Mac checks pass.
 
-**The second half, the screens, is built and not yet committed (167-new),**
+**The second half, the screens, is built and committed (167-new),**
 with the log rulings below. TypeScript is clean and 565 Mac checks pass.
 - On a reminder's own page, a missed line still live (its next one not yet
   due) carries Done, and Snooze once its alert has come. Done marks that
@@ -190,9 +190,14 @@ dates show it went by first, so nothing is lost. Built (167-new): the log
 line reads `12/07 | 09:15 | Trash | Due 12/05`, the first date the day it
 was tapped. A Done ahead of time shows its due day too.
 
-**Next: 5c, then pieces 6 and 7**, as the build sheet lays out. The
-new one wins (#155-new) is 5c, in a fresh session; its alert loop in
-`scheduler/scheduler.ts` was not read at 167-new.
+**5c, the new one wins, is built and not yet committed (168-new).** When the
+next one's day starts, a snooze still waiting never sounds; the next one
+sounds at its usual time; the old one is recorded and logged as missed, with
+no buttons, and its line lasts by its "If it is missed" answer. A Daily
+snoozed past midnight never sounds, and that day is missed. The old rule that
+a snooze landing on the next due day spoke for it is gone. TypeScript is
+clean and 573 Mac checks pass. **Next: pieces 6 and 7**, as the build sheet
+lays out.
 
 **Piece 6's open question is settled (Patrick, 167-new).** An early
 reminder on Appointments or Birthdays that has gone off without an OK shows

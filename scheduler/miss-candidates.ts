@@ -14,7 +14,8 @@
 //
 // Nothing here touches storage or the phone.
 
-import { controlWordOn, decide } from './tree.ts';
+import { sameCalendarDay } from './leadmoments.ts';
+import { controlWordOn, decide, givenWayFireOf } from './tree.ts';
 import type { MissableItem } from './health.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { translateReminderItem } from './translators/translate.ts';
@@ -58,6 +59,41 @@ export function missablesDueOnDays(items: ReminderItem[], days: Date[]): Missabl
         if (on.length > 0) missed.push({ id: item.id, label: item.label, missedDays: on });
     }
     return missed;
+}
+
+/**
+ * The items whose snooze has given way to the new one at `now`, each with the
+ * day of the time the snooze moved (piece 5c). At the start of the next due
+ * day a snooze still waiting never goes off, and the old one is missed
+ * (Patrick, #155-new). The tree's calledMissed answers it, as for any day.
+ */
+export function missablesGivenWay(items: ReminderItem[], now: number): MissableItem[] {
+    const missed: MissableItem[] = [];
+    for (const item of items) {
+        const shaped = translateReminderItem(item);
+        const fire = givenWayFireOf(shaped, now);
+        if (fire === null) continue;
+        if (!decide(controlWordOn(shaped, new Date(fire), now)).calledMissed) continue;
+        missed.push({ id: item.id, label: item.label, missedDays: [fire] });
+    }
+    return missed;
+}
+
+/** Two lists of misses as one: each item once, each day once, oldest first. */
+export function joinMissables(first: MissableItem[], second: MissableItem[]): MissableItem[] {
+    const joined = first.map((one) => ({ ...one, missedDays: one.missedDays.slice() }));
+    for (const one of second) {
+        const same = joined.find((candidate) => candidate.id === one.id);
+        if (same === undefined) {
+            joined.push({ ...one, missedDays: one.missedDays.slice() });
+            continue;
+        }
+        for (const day of one.missedDays) {
+            if (!same.missedDays.some((kept) => sameCalendarDay(kept, day))) same.missedDays.push(day);
+        }
+        same.missedDays.sort((a, b) => a - b);
+    }
+    return joined;
 }
 
 /** The start of the day after this one. */
