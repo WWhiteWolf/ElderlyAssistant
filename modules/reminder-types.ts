@@ -81,6 +81,16 @@ export interface ReminderItem {
     // A flexible Weekly's last Done, kept when the tick and its Done time are
     // cleared, so the week goes on counting from it (#157-new).
     flexibleFrom?: number;
+    // The days this reminder was missed, each a moment at noon on that day
+    // (piece 5a). The morning roll writes a day when the tree calls it
+    // missed; deleting its missed line takes it off; a day whose warning no
+    // longer shows is cleared. Each reminder keeps its own, so it goes with
+    // the reminder, and travels in a backup.
+    missedDays?: number[];
+    // When Done or Snooze was last tapped, on any line or alert (piece 5a).
+    // It is not cleared with the tick. A missed line held until the next
+    // one comes goes once the new one is marked Done or snoozed.
+    doneOrSnoozedAt?: number;
     // Options written from + OPT (#37-new). Time zone, holidays, a second
     // Thursday and a Wednesday after the 6th are read by the translator.
     // Extra tap is Then or Next Day on a shifted banner, not a field.

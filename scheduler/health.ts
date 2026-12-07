@@ -205,44 +205,32 @@ export function missSentence(miss: Miss, yesterday: string): string {
     return `${miss.label} from ${when} is hanging!`;
 }
 
-/** One item, as much of it as working out a miss needs. */
+/** One item the tree called missed, with the days it was missed. */
 export interface MissableItem {
     id: string;
     label: string;
-    hour: number | null;
-    minute: number | null;
-    completed: boolean;
+    /** The missed days, each a moment on that day, oldest first. */
+    missedDays: number[];
 }
 
 /**
- * What was missed, worked out at the moment the day rolls over.
+ * What the notice says was missed, worked out as the day rolls over.
  *
- * That moment is the only one where the truth can still be seen: the rollover
- * wipes the checkmarks, and afterwards yesterday's undone item and today's
- * not-yet-done item look exactly alike.
+ * The tree has already decided which items were missed, from each one's saved
+ * Done time (piece 5a). Nothing here decides again: no tick, and no rule for a
+ * stretch away. An item with no missed day is not a miss.
  *
- * An item with no time of day raises no reminder at all, so it can miss
- * nothing and is never counted here.
- *
- * `hadGap` says the app went unopened for at least a whole day. In that case
- * the checkmarks say nothing useful — they are the marks of the last day the
- * app was open, and every item's occurrence yesterday came and went with
- * nobody there to mark it — so every reminding item is a miss. Without a gap,
- * only the ones actually left undone are.
- *
- * Every miss is dated yesterday either way: with a gap, yesterday is simply the
+ * Every miss is dated yesterday: after a stretch away, yesterday is simply the
  * most recent of the days that went by, and one miss per item is the rule.
  */
 export function missesForRollover(
     items: MissableItem[],
     listKey: string,
     yesterday: string,
-    hadGap: boolean,
 ): Miss[] {
     const misses: Miss[] = [];
     for (const item of items) {
-        if (item.hour == null || item.minute == null) continue;
-        if (!hadGap && item.completed) continue;
+        if (item.missedDays.length === 0) continue;
         misses.push({ itemId: item.id, label: item.label, listKey, forDay: yesterday });
     }
     return misses;

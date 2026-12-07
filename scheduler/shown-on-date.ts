@@ -121,7 +121,9 @@ export function snoozedLineShows(item: ReminderItem, now: number): boolean {
 export function withWait(item: ReminderItem, destination: number, now: number, tap: SnoozeTap): ReminderItem {
     const alert = alertInFront(item, now, tap);
     if (alert === null) return item;
-    const waited = { ...withoutWait(item), snoozedUntil: destination };
+    // The tap time is kept: a missed line held until the next one comes goes
+    // once the new one is snoozed (piece 5a).
+    const waited = { ...withoutWait(item), snoozedUntil: destination, doneOrSnoozedAt: now };
     if (alert.fire === null || sameCalendarDay(alert.fire, destination)) return waited;
     return { ...waited, leftCycleStamp: alert.fire };
 }
@@ -176,4 +178,39 @@ export function doneOnDate(item: ReminderItem, when: Date): boolean {
  */
 export function tickShowsNow(item: ReminderItem, now: number): boolean {
     return tickShowsAt(translateReminderItem(item), now);
+}
+
+/**
+ * The saved missed days whose warning still shows at `now`, oldest first
+ * (piece 5a). Each is a missed line. A day leaves when the tree says its
+ * warning is gone: Done or Skip took it, a snooze moved it, the answer to
+ * "If it is missed" let it go, or the time or day it was missed on no longer
+ * has a time. Deleting a line takes its day off the record instead.
+ */
+export function missedDaysShowing(item: ReminderItem, now: number): number[] {
+    const days = item.missedDays;
+    if (!Array.isArray(days) || days.length === 0) return [];
+    const shaped = translateReminderItem(item);
+    const showing: number[] = [];
+    for (const day of shaped.missedDayStampList ?? []) {
+        if (decide(controlWordOn(shaped, new Date(day), now)).carriesNotDoneWarning) showing.push(day);
+    }
+    return showing.sort((a, b) => a - b);
+}
+
+/**
+ * The item with these missed days added to its record, one per calendar day,
+ * each kept as noon on that day, oldest first (piece 5a). The morning roll
+ * writes through here.
+ */
+export function withMissedDays(item: ReminderItem, days: number[]): ReminderItem {
+    if (days.length === 0) return item;
+    const kept = Array.isArray(item.missedDays) ? item.missedDays.slice() : [];
+    for (const day of days) {
+        const when = new Date(day);
+        const noon = new Date(when.getFullYear(), when.getMonth(), when.getDate(), 12).getTime();
+        if (!kept.some((one) => sameCalendarDay(one, noon))) kept.push(noon);
+    }
+    if (kept.length === (item.missedDays?.length ?? 0)) return item;
+    return { ...item, missedDays: kept.sort((a, b) => a - b) };
 }

@@ -71,6 +71,8 @@ const DAY_FIELDS = [
     'pastAtMostThreeDays',
     'pastAtMostAWeek',
     'nextOneHasComeDue',
+    'missedOnRecord',
+    'doneOrSnoozedSince',
     'nearEnoughToAlert',
 ] as const;
 
@@ -244,6 +246,7 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
     const dealt = d.doneCoversThisDay || d.skipCoversThisDay;
     if (a.carriesNotDoneWarning && !a.showsOnDaily) return 'a warning that is not on Daily';
     if (a.carriesNotDoneWarning && dealt) return 'a warning after Done or Skip';
+    if (a.carriesNotDoneWarning && !d.missedOnRecord) return 'a warning with no missed day on record';
     if (a.calledMissed && d.place !== 'past') return 'missed before its day was over';
     if (a.calledMissed && dealt) return 'missed after Done or Skip';
     if (a.calledMissed && d.snoozedAwayFromThisDay) return 'missed on the day a snooze left';
@@ -297,6 +300,10 @@ function dayOf(place: DayPlace, over: Partial<DayFacts> = {}): DayFacts {
         pastAtMostThreeDays: false,
         pastAtMostAWeek: false,
         nextOneHasComeDue: false,
+        // A past day in these checks is one the morning roll wrote as missed,
+        // unless a check says otherwise.
+        missedOnRecord: place === 'past',
+        doneOrSnoozedSince: false,
         nearEnoughToAlert: true,
         ...over,
     };
@@ -360,13 +367,33 @@ export function runTreeTests(printRows = false): void {
     });
 
     // "If it is missed" (#160-new): the answer decides, not the kind.
-    test('Hold until the next: the warning stays until its next one comes due', () => {
-        const yearly = reminderOf('yearly', { whenMissed: 'holdUntilNext' });
-        assert(ask(yearly, dayOf('past')).carriesNotDoneWarning, 'months later: still up');
-        assert(!ask(yearly, dayOf('past', { nextOneHasComeDue: true })).carriesNotDoneWarning, 'next year: gone');
-        const daily = reminderOf('daily', { whenMissed: 'holdUntilNext' });
-        assert(ask(daily, dayOf('past')).carriesNotDoneWarning, 'a Daily: up until the next day\'s time');
-        assert(!ask(daily, dayOf('past', { nextOneHasComeDue: true })).carriesNotDoneWarning, 'a Daily: gone at it');
+    // Piece 5a: the middle answer lasts until the new one is marked Done or snoozed.
+    test('Hold until the next: the warning stays past the next one, until it is done or snoozed', () => {
+        for (const kind of ['daily', 'weekly', 'yearly', 'birthdays'] as const) {
+            const held = reminderOf(kind, { whenMissed: 'holdUntilNext' });
+            assert(ask(held, dayOf('past')).carriesNotDoneWarning, `${kind}: up before the next`);
+            assert(
+                ask(held, dayOf('past', { nextOneHasComeDue: true })).carriesNotDoneWarning,
+                `${kind}: still up once the next one comes due`,
+            );
+            const acted = ask(held, dayOf('past', { nextOneHasComeDue: true, doneOrSnoozedSince: true }));
+            assert(!acted.carriesNotDoneWarning, `${kind}: gone once the new one is done or snoozed`);
+            assert(acted.calledMissed, `${kind}: still missed`);
+        }
+    });
+
+    test('Done or Snooze since does not take away a line held until deleted', () => {
+        const held = reminderOf('daily', { whenMissed: 'holdUntilDeleted' });
+        const a = ask(held, dayOf('past', { nextOneHasComeDue: true, doneOrSnoozedSince: true }));
+        assert(a.carriesNotDoneWarning, 'expected the line to stay until it is deleted');
+    });
+
+    test('A past day not on the missed record carries no warning: its line was deleted', () => {
+        for (const whenMissed of ['holdUntilDeleted', 'holdUntilNext', 'unanswered'] as const) {
+            const a = ask(reminderOf('weekly', { whenMissed }), dayOf('past', { missedOnRecord: false, ...THREE_DAYS_PAST }));
+            assert(!a.carriesNotDoneWarning && !a.showsOnDaily, `${whenMissed}: expected no warning`);
+            assert(a.calledMissed, `${whenMissed}: still missed`);
+        }
     });
 
     test('Hold until deleted: the warning stays, even after the next one comes', () => {
@@ -379,13 +406,19 @@ export function runTreeTests(printRows = false): void {
     });
 
     test('Drop it: the warning stays until the next one comes due, then goes', () => {
-        for (const kind of ['daily', 'weekly', 'yearly', 'birthdays'] as const) {
+        for (const kind of ['weekly', 'yearly', 'birthdays'] as const) {
             const dropped = reminderOf(kind, { whenMissed: 'drop' });
             assert(ask(dropped, dayOf('past')).carriesNotDoneWarning, `${kind}: up before the next`);
             const a = ask(dropped, dayOf('past', { nextOneHasComeDue: true }));
             assert(!a.carriesNotDoneWarning, `${kind}: gone at the next`);
             assert(a.calledMissed, `${kind}: still missed`);
         }
+    });
+
+    test('Drop it on a Daily: no line at all, only the missed notice', () => {
+        const a = ask(reminderOf('daily', { whenMissed: 'drop' }), dayOf('past'));
+        assert(!a.carriesNotDoneWarning && !a.showsOnDaily, 'expected no line');
+        assert(a.calledMissed, 'expected the notice to name it');
     });
 
     test('Who is asked: only a reminder that repeats, and only with a time', () => {
@@ -424,12 +457,12 @@ export function runTreeTests(printRows = false): void {
     });
 
     test('A reminder with no time is never called missed', () => {
-        const a = ask(reminderOf('appointments', { hasTime: false }), dayOf('past'), NO_ALERT);
+        const a = ask(reminderOf('appointments', { hasTime: false }), dayOf('past', { missedOnRecord: false }), NO_ALERT);
         assert(!a.calledMissed, 'expected not missed');
     });
 
     test('A listing with no time carries no warning', () => {
-        const a = ask(reminderOf('appointments', { hasTime: false }), dayOf('past'), NO_ALERT);
+        const a = ask(reminderOf('appointments', { hasTime: false }), dayOf('past', { missedOnRecord: false }), NO_ALERT);
         assert(!a.carriesNotDoneWarning && !a.showsOnDaily, 'expected no warning and not on Daily');
     });
 

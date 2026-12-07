@@ -15,7 +15,7 @@ import { SchedulableTriggerInputTypes } from 'expo-notifications';
 
 import { reconcile, unreadSourcesFor } from './reconcile.ts';
 import type { Plan, QueueEntry } from './reconcile.ts';
-import { clearSpentTicks, isNewDay, resetForNewDay } from './dailyreset.ts';
+import { clearSpentMisses, clearSpentTicks, isNewDay, resetForNewDay } from './dailyreset.ts';
 import { resetForNewCycle } from './weeklyreset.ts';
 import type { ResettableChore } from './weeklyreset.ts';
 import { HEALTH_KEY, MISSES_KEY, addRun, faultSignature, mergeMisses, missesForRollover } from './health.ts';
@@ -30,10 +30,11 @@ import {
 import { remindersFor } from './remindersfor.ts';
 import { DEFAULT_CLOCK_TIMES } from './clocktimes.ts';
 import { fireBefore } from './leadmoments.ts';
-import { withoutWait } from './shown-on-date.ts';
+import { withMissedDays, withoutWait } from './shown-on-date.ts';
 import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
+import { historyKeyFor, writeHistoryLines, type HistoryLine } from '../modules/history-log.ts';
 import {
     changeSavedReminderItems,
     readSavedReminderItems,
@@ -80,10 +81,12 @@ export const OWNED_SOURCES = OWNED_REMINDER_LIST_SOURCE_CODES.slice();
  * module runs — on launch, on every return to the front, and after any save.
  *
  * Misses for every kind that has a day are written first; the tree says, from
- * each item's saved Done time, whether Done covered the day. Then a Daily
- * snooze still waiting comes off. Nothing wipes the ticks (#156-new): the
- * cycle reset that follows clears a tick once the tree says it no longer
- * shows.
+ * each item's saved Done time, whether Done covered the day. Each missed day
+ * is written on the item itself and as a line on its own log, dated that day
+ * (piece 5a). Then a Daily snooze still waiting comes off, and a missed day
+ * whose warning does not show is taken off again. Nothing wipes the ticks
+ * (#156-new): the cycle reset that follows clears a tick once the tree says
+ * it no longer shows.
  *
  * It is safe to call at any time: on a day that has already been rolled over it
  * reads the date and does nothing else.
@@ -125,23 +128,31 @@ async function rollTheDayOver(): Promise<RunFault[]> {
         const savedDate = await AsyncStorage.getItem('reminder_last_date');
         if (!isNewDay(savedDate, today)) return [];
 
+        let missed: MissableItem[] = [];
+        let rolled: ReminderItem[] = [];
         await changeSavedReminderItems(async (items) => {
             // Daily, Weekly, Monthly, Quarterly, Yearly and Appointments: anything
             // that fell on an unprocessed day is written as a miss from this
             // same pre-clear snapshot. Bucket List has no day and is not in this
             // set.
+            let next = items;
             if (savedDate) {
                 const days = unprocessedDays(savedDate, now);
-                await recordMisses(missablesDueOnDays(items, days), 'reminder_items', savedDate);
+                missed = missablesDueOnDays(items, days);
+                await recordMisses(missed, 'reminder_items');
+                const byMissed = new Map(missed.map((one) => [one.id, one.missedDays]));
+                next = items.map((one) => withMissedDays(one, byMissed.get(one.id) ?? []));
             }
 
-            if (items.length === 0) return items;
-            const daily = items.filter((one) => one.kind === 'daily');
+            if (next.length === 0) return next;
+            const daily = next.filter((one) => one.kind === 'daily');
             const resetDaily = resetForNewDay(daily);
             const byId = new Map(resetDaily.map((one) => [one.id, one]));
-            return items.map((one) => byId.get(one.id) ?? one);
+            rolled = clearSpentMisses(next.map((one) => byId.get(one.id) ?? one), now.getTime());
+            return rolled;
         });
         await AsyncStorage.setItem('reminder_last_date', today);
+        await logMisses(missed, rolled);
     } catch {
         faults.push({ kind: 'reset', listKey: 'reminder_items' });
     }
@@ -150,10 +161,43 @@ async function rollTheDayOver(): Promise<RunFault[]> {
 }
 
 /**
+ * Write each missed day as a line on the reminder's own log, dated the day
+ * it was missed, with the time it was due (piece 5a). A visitor's miss goes on
+ * its own page's log only, the same as a Skip from its alert. A failure is
+ * quiet: the missed days are already saved on the items.
+ */
+async function logMisses(missed: MissableItem[], items: ReminderItem[]): Promise<void> {
+    try {
+        const byKey = new Map<string, HistoryLine[]>();
+        for (const one of missed) {
+            const item = items.find((candidate) => candidate.id === one.id);
+            if (!item) continue;
+            const key = historyKeyFor(item.kind);
+            if (!key) continue;
+            const clockTime = typeof item.hour === 'number' && typeof item.minute === 'number'
+                ? `${item.hour}:${String(item.minute).padStart(2, '0')}`
+                : '';
+            const lines = byKey.get(key) ?? [];
+            for (const day of one.missedDays) {
+                lines.push({ clockTime, sched: item.label, what: 'Missed', on: new Date(day) });
+            }
+            byKey.set(key, lines);
+        }
+        for (const [key, lines] of byKey) {
+            lines.sort((a, b) => a.on.getTime() - b.on.getTime());
+            await writeHistoryLines(key, lines);
+        }
+    } catch {
+        // Quiet: the record on each item stands.
+    }
+}
+
+/**
  * Clear what has run its time, item by item.
  *
  * A Done tick is cleared, with its notes, once the tree says it no longer
- * shows (Patrick, #156-new). A Weekly postpone from a cycle that has come
+ * shows (Patrick, #156-new). A saved missed day is taken off once the tree
+ * says its warning no longer shows (piece 5a). A Weekly postpone from a cycle that has come
  * round again is dropped, against the real latest fire, holiday move
  * included. Neither turns on midnight, so there is no saved date here and no
  * guard like `isNewDay`: the items themselves carry what is needed.
@@ -170,7 +214,7 @@ export async function runCycleReset(): Promise<void> {
     try {
         await changeSavedReminderItems((items) => {
             const now = Date.now();
-            const ticked = clearSpentTicks(items, now);
+            const ticked = clearSpentMisses(clearSpentTicks(items, now), now);
 
             const weekly = ticked.filter((one) => usesWeeklyCycleStampOf(one.kind));
             if (weekly.length === 0) return ticked;
@@ -213,24 +257,18 @@ function yesterdaysDate(): string {
 }
 
 /**
- * Write down the reminders that never reached Patrick, as the day rolls over.
- *
- * `savedDate` is the last day this screen rolled over. When that is the day
- * before today, the app was open yesterday and the checkmarks mean what they
- * say. When it is older, the app went unopened for at least a whole day and
- * every reminding item missed yesterday whatever its checkmark shows. When
- * there is none at all, this screen has never rolled over and there is nothing
- * to claim was missed.
+ * Write down the reminders that never reached Patrick, as the day rolls over,
+ * for the notice. The tree has already said which were missed, after a
+ * stretch away as on an ordinary morning (piece 5a). The roll calls this only
+ * when the screen has rolled over before, so there is something to claim.
  */
 async function recordMisses(
     items: MissableItem[],
     listKey: string,
-    savedDate: string | null,
 ): Promise<void> {
     try {
-        if (!savedDate) return;
         const yesterday = yesterdaysDate();
-        const fresh = missesForRollover(items, listKey, yesterday, savedDate !== yesterday);
+        const fresh = missesForRollover(items, listKey, yesterday);
         if (fresh.length === 0) return;
 
         const raw = await AsyncStorage.getItem(MISSES_KEY);

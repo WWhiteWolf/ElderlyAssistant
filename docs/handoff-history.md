@@ -17,6 +17,61 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #164-new (2026-12-06): piece 5a's first half, the engine; two decisions; the handoff trimmed
+
+**Commit.** Patrick said #163-new was committed.
+
+**The goal.** Piece 5a. After the reading, Claude proposed splitting it in
+two, the engine and then the screens, and Patrick agreed. The first half
+was built.
+
+**Built (5a, first half).** Not yet committed; not on the phone.
+TypeScript clean, 532 Mac checks (523 before).
+
+- Each reminder keeps its own record of the days it was missed,
+  `missedDays`, noon of each day. Patrick asked whether one record per
+  reminder was best; the other ways were one shared list, which loses
+  entries and leaves them behind, and none at all, which cannot remember a
+  deleted line. He agreed to one per reminder.
+- `doneOrSnoozedAt`, the last Done or Snooze tap, is saved apart from the
+  tick by the Done save and the Snooze save. Siri's Done does not write it
+  yet; 5b brings Siri onto the same save.
+- The tree has two new day facts, `missedOnRecord` and
+  `doneOrSnoozedSince`. A warning needs the day on the record. Hold until
+  the next lasts until the new one is marked Done or snoozed. Drop on a
+  reminder that lives on Daily is never a line.
+- The morning roll writes the missed days, and writes "Missed" on the
+  reminder's own log under each day's date, with the time it was due. The
+  log writer moved to `modules/history-log.ts` so the roll can reach it.
+- The missed notice goes by the tree alone. The old rule that called every
+  reminder missed after a day away, done or not, is gone.
+- `clearSpentMisses` takes off a day whose warning no longer shows, at the
+  roll and on every open. A late Done that covers a missed day clears it.
+- Checks changed on purpose: Hold until the next now lasts past the next
+  one; Drop on a Daily has no line; one Monthly check saved a Done without
+  moving the date, which a real Done never does, and now saves it as the
+  app does. Six new checks cover the record.
+
+**Decided (Patrick).**
+
+- Undo after Done does not bring back missed lines that Done let go: the
+  person undoing it has already seen the miss.
+- A week of lines, then one. Every missed day stays on the record. Up to a
+  week each keeps its own line; older days fold into one bold red line,
+  such as "Missed 7 more days, Nov 30 to Dec 6", whose swipe asks first and
+  deletes them all. Patrick wanted held misses to sit there, with a
+  reasonable amount shown; storage was not the concern.
+
+**The record.** The handoff was trimmed from 402 to 220 lines, at Patrick's
+word: finished work and duplicates came out, store-page details moved to
+`docs/connect-submit.md`, the Awards closing to `docs/expo-awards.md`, and
+5a's Read first no longer names `modules/daily-row.ts`. The design's Keep or
+clear section was brought current with the engine design.
+
+**Open.** 5a's second half, the screens: the lines on Daily and on a
+reminder's own page, the folded line, the bold red, the two delete
+messages, and keeping missed lines out of reordering.
+
 ## #163-new (2026-12-06): everything before piece 5a settled; no code changed
 
 **Commit.** Patrick said #162-new, One Time out of Daily, was committed. It

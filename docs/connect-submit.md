@@ -63,6 +63,27 @@ that layer. In Preview, File, then Export, format JPEG. That JPEG
 went on. The marks on the row “10:00 AM 1st Text” are there on
 purpose.
 
+### What is on the store page now
+
+Moved here from the handoff at #164-new.
+
+- Six light-theme page pictures that say Daily Reminders are on the
+  version page, in the iPhone with Dynamic Island large-display slot,
+  1320 × 2868.
+- Promotional Text: It is a free one month trial period. Then it is
+  $9.99 once.
+- The in-app purchase id stays `com.molliedog.ElderlyAssistant.full`.
+  Its display name and reference name are Daily Reminders. The picture
+  under its Review Information is the saved screen of the notice with
+  Daily Reminders. People who download the app never see that picture.
+- Before 1.1 the store showed 1.0, build 100, and Apple would not take
+  the in-app purchase on that revision.
+- The Paid Applications Schedule was accepted on 2026-10-17.
+- Build numbers: 125 is what the project had reached before the 1.1
+  load. 126 was a fix Patrick did not put on the phone. 127 was a
+  mistake. 128 is 1.1.0 on the store. 129 is 1.2.0, on the iPhone from
+  TestFlight, and stays off the store.
+
 ### Leave 1.0 where it is
 
 1.0 says Ready for Distribution. Do not remove it from review. Do

@@ -11,7 +11,7 @@
 // Nothing in this file touches storage, the phone, React Native or Expo.
 
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { tickShowsNow } from './shown-on-date.ts';
+import { missedDaysShowing, tickShowsNow } from './shown-on-date.ts';
 import { flexibleCountsFrom } from './translators/translate.ts';
 
 /** What the new day needs of a Daily item. */
@@ -81,5 +81,25 @@ export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number)
         const countsFrom = flexibleCountsFrom(item);
         if (countsFrom !== undefined) return { ...rest, flexibleFrom: countsFrom } as T;
         return rest as T;
+    });
+}
+
+/**
+ * The list with every saved missed day whose warning no longer shows taken
+ * off (piece 5a). The tree decides, from the answer to "If it is missed": a
+ * line held until deleted stays; one held until the next goes once the new
+ * one is marked Done or snoozed; a dropped one goes when the next comes due,
+ * or at once on Daily. An item with nothing to take off is handed back
+ * exactly as it was.
+ */
+export function clearSpentMisses<T extends ReminderItem>(items: T[], now: number): T[] {
+    return items.map((item) => {
+        const days = item.missedDays;
+        if (days === undefined) return item;
+        const showing = missedDaysShowing(item, now);
+        if (Array.isArray(days) && showing.length === days.length) return item;
+        const { missedDays: _missedDays, ...rest } = item;
+        void _missedDays;
+        return (showing.length > 0 ? { ...rest, missedDays: showing } : rest) as T;
     });
 }

@@ -103,6 +103,13 @@ export interface DayFacts {
     pastAtMostAWeek: boolean;
     // For a past day on a repeating reminder: its next one has come due.
     nextOneHasComeDue: boolean;
+    // For a past day: it is on the reminder's saved missed days. The morning
+    // roll writes it when the tree calls the day missed; deleting its line
+    // takes it off (piece 5a).
+    missedOnRecord: boolean;
+    // For a past day: Done or Snooze was tapped after the day ended, so a
+    // new one has been marked Done or snoozed (piece 5a).
+    doneOrSnoozedSince: boolean;
     // Near enough to set an alert. Always yes on a kind that does not wait,
     // and on a day that is today or past.
     nearEnoughToAlert: boolean;
@@ -176,11 +183,14 @@ function dealtWith(d: DayFacts): boolean {
 // A day past without Done carries a bold red warning, for the length its
 // answer to "If it is missed" sets. Snooze, Done or Skip takes it away. A listing with no time is not
 // a reminder and does not fire, so it carries none (Patrick, #151-new).
+// Only a day on the saved missed days carries it: the morning roll wrote it
+// there from calledMissed, on its day, so the record says it was its day, and
+// a missed line deleted is gone (piece 5a).
 function carriesNotDoneWarning(r: ReminderFacts, d: DayFacts): boolean {
     if (!r.canBeDone) return false;
     if (!r.hasTime) return false;
     if (d.place !== 'past') return false;
-    if (!isItsDay(d)) return false;
+    if (!d.missedOnRecord) return false;
     if (d.snoozedAwayFromThisDay) return false;
     if (dealtWith(d)) return false;
     return lastsTill(warningLasts(r), d);
@@ -292,7 +302,8 @@ export type HowLong =
     | 'untilDeleted'
     | 'threeDays'
     | 'aWeek'
-    | 'untilNextComesDue';
+    | 'untilNextComesDue'
+    | 'untilNewOneDoneOrSnoozed';
 
 /** How long the not-done warning lasts after the day. The answer to "If it
  *  is missed" decides, not the kind (Patrick, #159-new). An unanswered one
@@ -303,11 +314,15 @@ export function warningLasts(r: ReminderFacts): HowLong {
         case 'holdUntilDeleted':
             return 'untilDeleted';
         case 'holdUntilNext':
-            return 'untilNextComesDue';
+            // It stays as a line beside the new one, and goes once the new
+            // one is marked Done or snoozed (Patrick, #160-new; piece 5a).
+            return 'untilNewOneDoneOrSnoozed';
         case 'drop':
             // Live until the next one comes due, then gone (Patrick,
-            // #160-new). The middle answer's line outlasts that in piece 5a.
-            return 'untilNextComesDue';
+            // #160-new). A reminder that lives on Daily is live only on its
+            // alert, so a missed one gets no line at all: the missed notice
+            // names it, and that is all.
+            return r.livesOnDaily ? 'never' : 'untilNextComesDue';
         case 'unanswered':
             return unansweredWarningLasts(r.kind);
     }
@@ -370,6 +385,8 @@ function lastsTill(lasts: HowLong, d: DayFacts): boolean {
             return d.pastAtMostAWeek && !d.nextOneHasComeDue;
         case 'untilNextComesDue':
             return !d.nextOneHasComeDue;
+        case 'untilNewOneDoneOrSnoozed':
+            return !d.doneOrSnoozedSince;
     }
 }
 
@@ -401,6 +418,10 @@ export function dayImpossible(r: ReminderFacts, d: DayFacts): string | null {
     if (d.place !== 'past' && (d.pastAtMostThreeDays || d.pastAtMostAWeek || d.nextOneHasComeDue)) {
         return 'only a past day can be days past';
     }
+    if (d.place !== 'past' && (d.missedOnRecord || d.doneOrSnoozedSince)) {
+        return 'only a past day is missed, or acted on since';
+    }
+    if (d.missedOnRecord && (!r.hasTime || !r.canBeDone)) return 'only a reminder with a time is missed';
     if (d.pastAtMostThreeDays && !d.pastAtMostAWeek) return 'three days past is within a week';
     if (d.nextOneHasComeDue && !r.repeats) return 'it does not repeat';
     if (!d.nearEnoughToAlert && (!r.waitsUntilNear || d.place !== 'ahead')) {
@@ -504,6 +525,11 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
     const skipCoversThisDay = !doneCoversThisDay && coversDay(skippedFire(shaped), stamp);
 
     const daysPast = place === 'past' ? Math.round((today - dayStart) / 86_400_000) : 0;
+    const missedOnRecord = place === 'past'
+        && (shaped.missedDayStampList ?? []).some((one) => sameCalendarDay(one, stamp));
+    const actedAt = shaped.doneOrSnoozedAtStamp;
+    const doneOrSnoozedSince = place === 'past' && actedAt !== undefined
+        && actedAt >= startOfDay(dayStart + 36 * 3_600_000);
     let nextOneHasComeDue = false;
     if (place === 'past' && repeats) {
         const next = fireAfter(shaped, startOfDay(dayStart + 36 * 3_600_000) - 1);
@@ -531,6 +557,8 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
         pastAtMostThreeDays: place === 'past' && daysPast <= 3,
         pastAtMostAWeek: place === 'past' && daysPast <= 7,
         nextOneHasComeDue,
+        missedOnRecord,
+        doneOrSnoozedSince,
         nearEnoughToAlert,
     };
 }

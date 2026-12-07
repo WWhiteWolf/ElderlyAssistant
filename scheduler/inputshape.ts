@@ -468,6 +468,18 @@ export interface ShapedItem {
      * the tick's length counts from it.
      */
     priorSavedDate?: SavedDate;
+    /**
+     * The days this reminder was missed, as saved: each a moment on that day
+     * (piece 5a). The morning roll writes them; the tree reads whether a past
+     * day is on it. Left off when there are none.
+     */
+    missedDayStampList?: number[];
+    /**
+     * When Done or Snooze was last tapped, or nothing (piece 5a). Not cleared
+     * with the tick, so a missed line held until the next one comes can tell
+     * that the new one was marked Done or snoozed.
+     */
+    doneOrSnoozedAtStamp?: number;
 
     // ---- how far ahead to speak ----
 

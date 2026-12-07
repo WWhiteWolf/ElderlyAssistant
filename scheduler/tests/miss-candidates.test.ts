@@ -30,8 +30,8 @@ function item(changes: Partial<ReminderItem> & Pick<ReminderItem, 'kind'>): Remi
     };
 }
 
-function missesOn(items: ReminderItem[], days: Date[], hadGap: boolean) {
-    return missesForRollover(missablesDueOnDays(items, days), 'reminder_items', YESTERDAY, hadGap);
+function missesOn(items: ReminderItem[], days: Date[]) {
+    return missesForRollover(missablesDueOnDays(items, days), 'reminder_items', YESTERDAY);
 }
 
 export function runMissCandidateTests(): void {
@@ -251,15 +251,14 @@ export function runMissCandidateTests(): void {
     });
 
     test('A Daily item left undone yesterday is still a miss', () => {
-        const misses = missesOn([item({ kind: 'daily', label: 'Sit Daily' })], [WEDNESDAY], false);
+        const misses = missesOn([item({ kind: 'daily', label: 'Sit Daily' })], [WEDNESDAY]);
         assertSame(misses.map((m) => m.label), ['Sit Daily'], 'expected the Daily miss');
     });
 
     test('A Weekly item for yesterday left undone is a miss', () => {
         const misses = missesOn(
             [item({ kind: 'weekly', day: WEDNESDAY.getDay(), label: 'Sit Weekly' })],
-            [WEDNESDAY],
-            false,
+            [WEDNESDAY]
         );
         assertSame(misses.map((m) => m.label), ['Sit Weekly'], 'expected the Weekly miss');
     });
@@ -271,8 +270,7 @@ export function runMissCandidateTests(): void {
                 new Date(2026, 8, 3, 8, 0, 0, 0).getTime(),
                 WEDNESDAY.getTime(),
             )],
-            [WEDNESDAY],
-            false,
+            [WEDNESDAY]
         );
         assert(misses.length === 0, 'expected no miss for a day the wait left');
     });
@@ -284,8 +282,7 @@ export function runMissCandidateTests(): void {
                 THURSDAY.getTime(),
                 WEDNESDAY.getTime(),
             )],
-            [THURSDAY],
-            false,
+            [THURSDAY]
         );
         assertSame(misses.map((m) => m.label), ['Sit Weekly'], 'expected the moved day to count when left undone');
     });
@@ -293,8 +290,7 @@ export function runMissCandidateTests(): void {
     test('A Weekly item for a different day is not a miss', () => {
         const misses = missesOn(
             [item({ kind: 'weekly', day: THURSDAY.getDay(), label: 'Sit Thursday' })],
-            [WEDNESDAY],
-            false,
+            [WEDNESDAY]
         );
         assert(misses.length === 0, 'expected no miss for a Thursday weekly on Wednesday');
     });
@@ -308,25 +304,27 @@ export function runMissCandidateTests(): void {
                 day: WEDNESDAY.getDate(),
                 label: 'Sit Monthly',
             })],
-            [WEDNESDAY],
-            false,
+            [WEDNESDAY]
         );
         assertSame(misses.map((m) => m.label), ['Sit Monthly'], 'expected the Monthly miss');
     });
 
     test('A Monthly item for yesterday that was done is not a miss', () => {
-        const misses = missesOn(
-            [item({
-                kind: 'monthly',
-                year: WEDNESDAY.getFullYear(),
-                month: WEDNESDAY.getMonth(),
-                day: WEDNESDAY.getDate(),
-                completed: true,
-                label: 'Sit Monthly',
-            })],
-            [WEDNESDAY],
-            false,
-        );
+        // Done moves a dated reminder on and keeps the old date, as the real
+        // Done does; the tree alone reads it (piece 5a).
+        const due = item({
+            kind: 'monthly',
+            year: WEDNESDAY.getFullYear(),
+            month: WEDNESDAY.getMonth(),
+            day: WEDNESDAY.getDate(),
+            label: 'Sit Monthly',
+        });
+        const done = {
+            ...advanceDatedItem({ ...due, priorYear: due.year, priorMonth: due.month, priorDay: due.day }, WEDNESDAY.getTime()),
+            completed: true,
+            doneAt: WEDNESDAY.getTime(),
+        };
+        const misses = missesOn([done], [WEDNESDAY]);
         assert(misses.length === 0, 'expected no miss after Done');
     });
 
@@ -339,8 +337,7 @@ export function runMissCandidateTests(): void {
                 day: WEDNESDAY.getDate(),
                 label: 'Sit Quarterly',
             })],
-            [WEDNESDAY],
-            false,
+            [WEDNESDAY]
         );
         assertSame(misses.map((m) => m.label), ['Sit Quarterly'], 'expected the Quarterly miss');
     });
@@ -354,8 +351,7 @@ export function runMissCandidateTests(): void {
                 day: WEDNESDAY.getDate(),
                 label: 'Sit Yearly',
             })],
-            [WEDNESDAY],
-            false,
+            [WEDNESDAY]
         );
         assertSame(misses.map((m) => m.label), ['Sit Yearly'], 'expected the Yearly miss');
     });
@@ -369,14 +365,13 @@ export function runMissCandidateTests(): void {
                 day: WEDNESDAY.getDate(),
                 label: 'Sit Appointments',
             })],
-            [WEDNESDAY],
-            false,
+            [WEDNESDAY]
         );
         assertSame(misses.map((m) => m.label), ['Sit Appointments'], 'expected the Appointments miss');
     });
 
     test('A Bucket List item is never a miss', () => {
-        const misses = missesOn([item({ kind: 'bucketlist', hour: 8, minute: 0 })], [WEDNESDAY], false);
+        const misses = missesOn([item({ kind: 'bucketlist', hour: 8, minute: 0 })], [WEDNESDAY]);
         assert(misses.length === 0, 'expected Bucket List to stay out');
     });
 
@@ -388,19 +383,17 @@ export function runMissCandidateTests(): void {
                 ordinalWeekday: 4,
                 label: 'Sit first Thursday',
             })],
-            [WEDNESDAY],
-            false,
+            [WEDNESDAY]
         );
         assert(misses.length === 0, 'expected no miss the day before it falls');
     });
 
-    test('A Weekly miss from a stretch away is still one line, dated yesterday', () => {
+    test('A Weekly miss from a stretch away is still one notice line, dated yesterday', () => {
         const monday = new Date(2026, 7, 31, 12, 0, 0, 0);
         const days = unprocessedDays(monday.toLocaleDateString(), THURSDAY);
         const misses = missesOn(
             [item({ kind: 'weekly', day: monday.getDay(), label: 'Sit Monday' })],
-            days,
-            true,
+            days
         );
         assertSame(
             misses.map((m) => [m.label, m.forDay]),
@@ -416,5 +409,27 @@ export function runMissCandidateTests(): void {
         assertSame(missablesDueOnDays([doneTuesday], [WEDNESDAY]).length, 1, 'expected Wednesday missed');
         const doneWednesday = item({ kind: 'daily', completed: true, doneAt: WEDNESDAY.getTime() });
         assertSame(missablesDueOnDays([doneWednesday], [WEDNESDAY]).length, 0, 'expected Wednesday not missed');
+    });
+
+    // Piece 5a: the tree alone decides, after a stretch away as on an ordinary morning.
+    test('After a stretch away, a day that was done is not missed, and each missed day is kept', () => {
+        const monday = new Date(2026, 7, 31, 12, 0, 0, 0);
+        const days = unprocessedDays(monday.toLocaleDateString(), THURSDAY);
+        const doneMonday = item({ kind: 'daily', completed: true, doneAt: new Date(2026, 7, 31, 9).getTime() });
+        const missed = missablesDueOnDays([doneMonday], days);
+        assertSame(
+            missed.map((one) => one.missedDays.map((day) => new Date(day).getDate())),
+            [[1, 2]],
+            'expected Tuesday and Wednesday, not Monday',
+        );
+    });
+
+    test('A Weekly done on its day is not missed after a stretch away', () => {
+        const monday = new Date(2026, 7, 31, 12, 0, 0, 0);
+        const days = unprocessedDays(monday.toLocaleDateString(), THURSDAY);
+        const undone = item({ kind: 'weekly', day: monday.getDay() });
+        assertSame(missablesDueOnDays([undone], days).length, 1, 'expected Monday missed when not done');
+        const done = { ...undone, completed: true, doneAt: new Date(2026, 7, 31, 9).getTime() };
+        assertSame(missablesDueOnDays([done], days).length, 0, 'expected no miss once done on Monday');
     });
 }

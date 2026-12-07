@@ -1,5 +1,4 @@
 import { PAGE_LABELS } from '../constants/page-names';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as AppGroup from './app-group';
 import {
     runDailyReset,
@@ -25,6 +24,7 @@ import { shadedDaysInMonth } from '../scheduler/leadmoments';
 import { alertInFront, doneOnDate, isDateOf, onDailyToday, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withWait, withoutWait } from '../scheduler/shown-on-date';
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { advanceDatedItem } from './advance-dated-item';
+import { historyKeyFor, writeHistoryEntry } from './history-log';
 import {
     changeSavedReminderItems,
     readSavedReminderItems,
@@ -166,50 +166,9 @@ export async function snoozeReminder(
     return changed === undefined ? null : { items, item: changed };
 }
 
-// Which log this kind writes.
-export function historyKeyFor(kind: ReminderKind): string | null {
-    if (kind === 'daily') return 'daily_history';
-    if (kind === 'weekly') return 'weekly_history';
-    if (kind === 'monthly') return 'monthly_history';
-    if (kind === 'quarterly') return 'quarterly_history';
-    if (kind === 'yearly') return 'yearly_history';
-    if (kind === 'appointments') return 'appointments_history';
-    if (kind === 'birthdays') return 'birthdays_history';
-    if (kind === 'bucketlist') return 'bucket_list_history';
-    return null;
-}
-
-interface HistoryEntry {
-    id: string;
-    date: string;
-    sched: string;
-    actual: string;
-    what?: string;
-    note?: string;
-}
-
-// One line on this log, Done unless `what` says otherwise. The caller
-// passes the clock time so a page can write now and a banner can write the
-// fire time. Cap 50. The label is the line's sched, as the list already
-// writes it. A Skip writes Skipped in `what`, the line's note.
-export async function writeHistoryEntry(
-    historyKey: string,
-    clockTime: string,
-    sched: string,
-    what = '',
-): Promise<void> {
-    const saved = await AsyncStorage.getItem(historyKey);
-    const existing: HistoryEntry[] = saved ? JSON.parse(saved) : [];
-    const entry: HistoryEntry = {
-        id: Date.now().toString(),
-        date: new Date().toLocaleDateString([], { month: '2-digit', day: '2-digit' }),
-        sched,
-        actual: clockTime,
-        what,
-        note: '',
-    };
-    await AsyncStorage.setItem(historyKey, JSON.stringify([entry, ...existing].slice(0, 50)));
-}
+// The logs live in their own file, so the morning roll can write a missed
+// day (piece 5a). The pages still reach them here.
+export { historyKeyFor, writeHistoryEntry };
 
 // Mark this item done the way the list already does, and write the log.
 // The history key is the caller's, so Daily still logs a visitor on Daily.
@@ -246,13 +205,17 @@ function markedDone(one: ReminderItem): ReminderItem {
             && typeof one.day === 'number'
                 ? { priorYear: one.year, priorMonth: one.month, priorDay: one.day }
                 : {};
-        return { ...advanceDatedItem({ ...one, ...prior }), completed: true, doneAt: Date.now() };
+        const at = Date.now();
+        return { ...advanceDatedItem({ ...one, ...prior }), completed: true, doneAt: at, doneOrSnoozedAt: at };
     }
     // Every kind saves the Done time. Nothing wipes the ticks: the tree
     // reads this time to say how long the tick shows (#156-new). On a
     // Weekly it also says which fire the Done covers, and a visitor done
-    // today stays on Daily (#148-new).
-    return { ...withoutWait(one), completed: true, doneAt: Date.now() };
+    // today stays on Daily (#148-new). The tap time is also kept apart from
+    // the tick: a missed line held until the next one comes goes once the
+    // new one is marked Done (piece 5a).
+    const at = Date.now();
+    return { ...withoutWait(one), completed: true, doneAt: at, doneOrSnoozedAt: at };
 }
 
 export function isTodayDate(item: ReminderItem) {

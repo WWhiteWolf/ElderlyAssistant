@@ -388,6 +388,31 @@ that the whole reminder will be gone, not only the missed time. A
 Hold-until-the-next-one line also goes on its own once the new one is
 marked Done or snoozed (Patrick, #163-new).
 
+**A week of lines, then one** (Patrick, #164-new). Every missed day
+stays on the reminder's record until it is deleted; nothing drops off. Up
+to a week, each missed day keeps its own line. Older days fold into one
+line in the same bold red, such as "Missed 7 more days, Nov 30 to Dec 6".
+Swiping that line asks first, then deletes every day in it; a single
+line still deletes its own day only. It is how the page draws the
+record, not a limit on it.
+
+**Undo after Done** (Patrick, #164-new). Undoing a Done does not bring
+back missed lines that Done let go: the person undoing it has already
+seen the miss.
+
+**The record of missed days** (built #164-new, the engine half of 5a).
+Each reminder keeps its own list of the days it was missed, saved on the
+reminder as `missedDays`, noon of each day, so it goes with the reminder
+and travels in a backup. The morning roll writes a day when the tree's
+calledMissed says so, after a stretch away as on an ordinary morning, and
+writes "Missed" on the reminder's own log under that day's date. The tree
+gives a warning only for a day on the list (`missedOnRecord`). The middle
+answer reads `doneOrSnoozedAt`, the last Done or Snooze tap, which is not
+cleared with the tick (`doneOrSnoozedSince`). A day whose warning no longer
+shows is taken off by `clearSpentMisses`, at the roll and on every open.
+The missed notice names what the tree called missed and decides nothing
+again.
+
 **The answer decides, never the kind, the page or the day** (Patrick,
 #160-new). Each answer works the same way on every kind, as on Daily, so
 the app does not decide for the person what is important and what is

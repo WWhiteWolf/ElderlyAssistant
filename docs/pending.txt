@@ -27,11 +27,10 @@ WHAT'S NEXT
 1. THE DECISION TREE, being built, before the Expo steps
    (#148-new). Pieces 1 and 2 are on your phone. Piece 3 is built
    and committed (#156-new). Piece 4 is built and committed
-   (#157-new). Piece 4b is built (#160-new) and committed. It still
-   needs one change: with the answer "Hold it until the next one
-   comes", a missed reminder should stay until the new one is marked
-   Done or snoozed, not go when the new one comes due. That is the
-   first step of 5a. None of 3, 4 or 4b is on the phone. Several pieces go on the phone in one
+   (#157-new). Piece 4b is built (#160-new) and committed. Its one
+   change left over is now built (#164-new): with the answer "Hold it
+   until the next one comes", a missed reminder stays until the new one
+   is marked Done or snoozed. None of 3, 4, 4b or 5a is on the phone. Several pieces go on the phone in one
    build, when you choose. The build sheet is
    docs-ref/build-sheets/build-sheet-decision-tree.md.
 
@@ -70,8 +69,15 @@ WHAT'S NEXT
      - The build sheet is
        docs-ref/build-sheets/build-sheet-one-time.md. The guide
        wording waits in docs/guide-changes.md.
-   - Piece 5, not done after its day, in three parts (#157-new),
-     starting with 5a in the next sitting. Everything before 5a is
+   - Piece 5, not done after its day, in three parts (#157-new).
+     5a is in two halves (#164-new). The first half, the engine, is
+     built, not yet committed: each reminder keeps its own list of the
+     days it was missed, the morning roll writes them and logs each one
+     under its own date, and the missed notice now goes by the tree
+     alone. The second half, the screens, is next: the missed lines on
+     Daily and on a reminder's own page, a week of lines and then one
+     folded line for older days, the red colour, the two delete
+     messages, and keeping missed lines out of reordering. Everything before 5a is
      settled (#163-new): the warning reads "Missed Mon Dec 7" in bold
      red where the snoozed line goes; on its own page a missed one
      gets its own line beside the current one, and any line can be
@@ -160,6 +166,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+238. #164-new (2026-12-06) — Piece 5a, first half, the engine: each
+    reminder keeps its own list of missed days; the morning roll writes
+    them, logs each under its own date, and asks the tree alone; "Hold it
+    until the next one comes" lasts until the new one is Done or snoozed;
+    Drop on a Daily gets no line. Not yet committed; 532 Mac checks.
+    Decided: Undo after Done does not bring missed lines back; past a
+    week, older missed lines fold into one. The handoff trimmed to 220
+    lines.
 237. #163-new (2026-12-06) — Everything before piece 5a settled: the
     missed warning's words, where a visitor's missed line is deleted,
     and the hour a visitor comes onto Daily (midnight). Out-of-date

@@ -1,7 +1,7 @@
 // Tests for the daily reset, and the clean-up of ticks whose time is up.
 
-import { clearSpentTicks, isNewDay, resetForNewDay } from '../dailyreset.ts';
-import { tickShowsNow } from '../shown-on-date.ts';
+import { clearSpentMisses, clearSpentTicks, isNewDay, resetForNewDay } from '../dailyreset.ts';
+import { missedDaysShowing, tickShowsNow, withMissedDays, withWait } from '../shown-on-date.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -159,5 +159,44 @@ export function runDailyResetTests(): void {
             { id: '1', label: 'Evening Feed', kind: 'daily', hour: 17, minute: 30 },
             'the item itself changed',
         );
+    });
+
+    // Piece 5a: the saved missed days.
+    test('The roll writes each missed day once, at noon, oldest first', () => {
+        const once = withMissedDays(daily(), [at(15, 8), at(14, 20)]);
+        assertSame(once.missedDays, [at(14, 12), at(15, 12)], 'expected noon on each day, in order');
+        const again = withMissedDays(once, [at(15, 9)]);
+        assert(again === once, 'the same day again changes nothing');
+    });
+
+    test('Hold until deleted: a missed Daily line stays, whatever is done with the new one', () => {
+        const held = daily({ whenMissed: 'holdUntilDeleted', missedDays: [at(14, 12), at(15, 12)], ...DONE_WEDNESDAY });
+        assertSame(missedDaysShowing(held, at(20)), [at(14, 12), at(15, 12)], 'expected both lines days later');
+        assert(clearSpentMisses([held], at(20))[0] === held, 'the clean-up leaves it as it was');
+    });
+
+    test('Hold until the next: the lines stay past the next one, and go when it is done', () => {
+        const held = daily({ whenMissed: 'holdUntilNext', missedDays: [at(14, 12), at(15, 12)] });
+        assertSame(missedDaysShowing(held, at(16, 10)), [at(14, 12), at(15, 12)], 'Wednesday, not yet done: both show');
+        const done = { ...held, ...DONE_WEDNESDAY, doneOrSnoozedAt: at(16, 9) };
+        assertSame(missedDaysShowing(done, at(16, 10)), [], 'Done on Wednesday takes both away');
+        assert(clearSpentMisses([done], at(16, 10))[0].missedDays === undefined, 'and the record is cleared');
+    });
+
+    test('Hold until the next: a Snooze on the new one takes the lines away too', () => {
+        const held = daily({ whenMissed: 'holdUntilNext', missedDays: [at(15, 12)] });
+        const snoozed = withWait(held, at(16, 8, 30), at(16, 8, 5), 'alert');
+        assert(snoozed.doneOrSnoozedAt === at(16, 8, 5), 'the Snooze keeps its tap time');
+        assertSame(missedDaysShowing(snoozed, at(16, 8, 10)), [], 'expected the line gone');
+    });
+
+    test('Drop it on a Daily: the record is cleared at once, with no line', () => {
+        const dropped = daily({ whenMissed: 'drop', missedDays: [at(15, 12)] });
+        assert(clearSpentMisses([dropped], at(16, 0, 5))[0].missedDays === undefined, 'expected no line');
+    });
+
+    test('A missed day taken back by a late Done is cleared from the record', () => {
+        const late = daily({ whenMissed: 'holdUntilDeleted', missedDays: [at(15, 12)], completed: true, doneAt: at(15, 23) });
+        assertSame(missedDaysShowing(late, at(16, 0, 30)), [], 'Done covers that day');
     });
 }

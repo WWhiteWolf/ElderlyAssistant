@@ -4,11 +4,12 @@ Written 2026-12-05, the sitting after #150-new, from a full read of
 `docs/reminder-shape.md`, `docs/designed-implementation.md`, and every
 file in `scheduler` and `scheduler/tests`.
 
-**Where it stands (#163-new, 2026-12-06).** Pieces 1 to 4b are built
+**Where it stands (#164-new, 2026-12-06).** Pieces 1 to 4b are built
 and committed. Pieces 1 and 2 are on Patrick's phone; the rest are not.
-One Time is out of Daily (#162-new), built and committed. TypeScript is
-clean and 523 Mac checks pass. Piece 5 is next, in three parts, 5a, 5b
-and 5c (#157-new). The Settings switch for missed lines came
+One Time is out of Daily (#162-new), built and committed. Piece 5 is in
+three parts, 5a, 5b and 5c (#157-new); 5a is in two halves (#164-new).
+5a's first half, the engine, is built: TypeScript is clean and 532 Mac
+checks pass. 5a's second half, the screens, is next. The Settings switch for missed lines came
 out at #159-new; how long missed lines stay is answered on the
 reminder, under **Keep or clear** in `docs/reminder-shape.md`. File and
 line numbers under Part 2 are as of 2026-12-05; the code has moved since, so search by name.
@@ -737,6 +738,26 @@ enough to be done right with room left for the paperwork. Build 5a, then
 
 #### Piece 5a — Missed lines on Daily
 
+**Split in two (Patrick, #164-new).** **First half, the engine, built
+#164-new.** Each reminder keeps `missedDays` (noon of each missed day) and
+`doneOrSnoozedAt` (the last Done or Snooze tap, written by `markedDone` in
+`modules/reminder-items.ts` and `withWait` in `scheduler/shown-on-date.ts`);
+the translator carries both. The tree's day facts `missedOnRecord` and
+`doneOrSnoozedSince`: a warning needs the day on the record, not the
+calendar's own day, so an Edit does not erase a held miss; Hold until the
+next lasts until the new one is Done or snoozed; Drop on a reminder that
+lives on Daily is never a line. The roll (`rollTheDayOver`) writes the days
+through `withMissedDays`, logs "Missed" under each day's date on the item's
+own log through `modules/history-log.ts`, and `missesForRollover` names
+what the tree called missed, with no tick or gap rule. `clearSpentMisses`
+in `scheduler/dailyreset.ts` runs in the roll and in `runCycleReset`;
+`missedDaysShowing` in `scheduler/shown-on-date.ts` is what the screens
+will draw. Siri's Done does not write `doneOrSnoozedAt` yet; 5b brings it
+onto `markReminderDone`. **Second half, the screens, next:** the lines on
+Daily and on a reminder's own page, a week of lines then one folded line,
+the bold red (a new theme colour), the two delete messages, and keeping
+missed lines out of reordering.
+
 - The bold red warning on Daily, for the lengths in Part 1. A visitor
   carries the warning only.
 - When the next one comes due, what happens to the missed one follows
@@ -787,6 +808,13 @@ enough to be done right with room left for the paperwork. Build 5a, then
   that the whole reminder will be gone, not only the missed time. A
   Hold-until-the-next-one line also goes on its own once the new one is
   marked Done or snoozed (Patrick, #163-new).
+- **Decided (Patrick, #164-new): a week of lines, then one.** Every
+  missed day stays on the record until deleted. Up to a week, each keeps
+  its own line; older days fold into one bold red line, such as "Missed 7
+  more days, Nov 30 to Dec 6". Swiping it asks first, then deletes every
+  day in it. Built with the screens, in 5a's second half.
+- **Decided (Patrick, #164-new): Undo after Done** does not bring back
+  missed lines that Done let go; the person has already seen the miss.
 - **Decided (Patrick, #163-new): the warning's words.** "Missed Mon Dec
   7", bold red, where the snoozed line goes, the same on every kind and
   page. A missed Daily line is its own label with that line under it,
@@ -824,7 +852,7 @@ enough to be done right with room left for the paperwork. Build 5a, then
   so a missed One Time, Appointment, or a visitor carrying its warning
   shows.
 - **Read first**: `components/CadenceListPage.tsx`,
-  `components/ReminderItemRow.tsx`, `modules/daily-row.ts`,
+  `components/ReminderItemRow.tsx`,
   `modules/reminder-items.ts` (`sortDailyVisible` and the log writer),
   `scheduler/scheduler.ts` (the morning roll, `rollTheDayOver` and
   `recordMisses`), `scheduler/shown-on-date.ts`, `scheduler/tree.ts`,

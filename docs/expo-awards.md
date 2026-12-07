@@ -107,3 +107,6 @@ public. Patrick fills the live form. Copy from here.
 - **Description:** the Words for the description section above,
   from “Daily Reminders is a personal…” through the Bucket List
   paragraph.
+
+The form closed October 31. Patrick heard nothing back and got nothing
+(noted in the handoff until #164-new).

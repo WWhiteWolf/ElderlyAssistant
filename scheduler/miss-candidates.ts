@@ -38,31 +38,26 @@ export function unprocessedDays(savedDate: string, today: Date, maxDays = 366): 
     return days;
 }
 
-export function missableOf(item: ReminderItem): MissableItem {
-    return {
-        id: item.id,
-        label: item.label,
-        hour: typeof item.hour === 'number' ? item.hour : null,
-        minute: typeof item.minute === 'number' ? item.minute : null,
-        completed: !!item.completed,
-    };
-}
-
 /**
- * The items that can be called missed on one of those days. The tree's
- * calledMissed answers it, each day seen from the morning after. A skip is
- * not a miss (Patrick, #147-new), and the notice says nothing about it. A
- * day it was due and not skipped still counts. `missesForRollover` still
- * reads the Daily tick, and every item after a gap.
+ * The items called missed on one of those days, each with the days it was
+ * missed, oldest first. The tree's calledMissed answers it, and nothing else
+ * does: each day is seen from the morning after, and the saved Done time says
+ * whether Done covered it, after a stretch away as on an ordinary morning
+ * (Patrick, #155-new; piece 5a). A skip is not a miss (Patrick, #147-new),
+ * and the notice says nothing about it. No time means no miss.
  */
 export function missablesDueOnDays(items: ReminderItem[], days: Date[]): MissableItem[] {
-    return items
-        .filter((item) => {
-            // Translated once; each day is asked about the same translation.
-            const shaped = translateReminderItem(item);
-            return days.some((day) => decide(controlWordOn(shaped, day, morningAfter(day))).calledMissed);
-        })
-        .map(missableOf);
+    const missed: MissableItem[] = [];
+    for (const item of items) {
+        // Translated once; each day is asked about the same translation.
+        const shaped = translateReminderItem(item);
+        const on = days
+            .filter((day) => decide(controlWordOn(shaped, day, morningAfter(day))).calledMissed)
+            .map((day) => day.getTime())
+            .sort((a, b) => a - b);
+        if (on.length > 0) missed.push({ id: item.id, label: item.label, missedDays: on });
+    }
+    return missed;
 }
 
 /** The start of the day after this one. */

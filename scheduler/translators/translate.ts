@@ -214,6 +214,11 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
     const quarterlyStep = rules.quarterlyStepOf?.(saved);
     const quarterlyDays = quarterlyStep !== undefined ? quarterlyStepDaysOf(quarterlyStep) : undefined;
     const whenMissed = whenMissedKept(saved);
+    // Only real stamps are carried; anything else on an older or hand-made
+    // save is passed over.
+    const missedDays = Array.isArray(saved.missedDays)
+        ? saved.missedDays.filter((one): one is number => typeof one === 'number' && Number.isFinite(one))
+        : [];
 
     return {
         // ---- what the item is ----
@@ -295,6 +300,10 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             && typeof saved.priorMonth === 'number'
             && typeof saved.priorDay === 'number'
             ? { priorSavedDate: { yearNumber: saved.priorYear, monthNumber: saved.priorMonth, dayNumber: saved.priorDay } }
+            : {}),
+        ...(missedDays.length > 0 ? { missedDayStampList: missedDays } : {}),
+        ...(typeof saved.doneOrSnoozedAt === 'number'
+            ? { doneOrSnoozedAtStamp: saved.doneOrSnoozedAt }
             : {}),
 
         // ---- how far ahead to speak ----
