@@ -17,6 +17,41 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #161-new (2026-12-06): One Time out of Daily, read and decided; build sheet written
+
+**Commit.** Patrick said #160-new was committed. Piece 4b still needs one
+change, the middle answer's last step, which is the first step of 5a.
+
+**No code changed.** The code was read for everything One Time touches:
+the Daily page, the Add page, the helper, Options, Settings (Scheduled
+Reminders, Backup, the User's Guide), Calendar, the log, alerts, Snooze,
+the morning roll, the tree, the translator and about a dozen Mac check
+files. What it found is in the build sheet under Where the code stands.
+
+**Decided (Patrick).** Something that happens once is an Appointment;
+Daily no longer offers One Time. An Appointment must have a time. Saved
+One Times become Appointments, keeping date and time; no time gets 12
+noon, no date gets the day it comes in, each with a warning line on the
+Appointments row (both if both were missing) that comes off when it is
+opened and saved. An Appointment already saved with no time gets the same.
+The "Time of" chip is dropped. One done today comes in finished; one from
+an earlier day has lost its Done (the tick is cleared after its day) and
+comes in like any past Appointment, to be deleted if it looks missed; the
+change runs once. A before reminder's alert has only OK. The alert at the
+Appointment's own time has Done, OK and Delay 15, 30 and 60. The
+Appointments row has Snooze, 1, 5, 10, 15, 30 or 60 minutes. Helper: "Is
+this for today?" goes; No to "Does this item repeat?" goes straight to
+Appointment or Bucket List; "Every day" becomes "Daily". Daily: New opens
+the Daily form straight away.
+
+**Written.** `docs-ref/build-sheets/build-sheet-one-time.md`, three steps
+in order (Appointments first; saved One Times become Appointments; remove
+One Time), every open question settled. Two checks are left in it for the
+builder: whether alerts already waiting under the One Time names are still
+cleared, and whether Restore keeps the two warning fields. The guide
+wording is gathered in the new `docs/guide-changes.md`, to be done
+together with other guide changes. Both are in `docs/index.md`.
+
 ## #160-new (2026-12-06): piece 4b built, "If it is missed"; missed reminders settled; One Time to leave Daily
 
 **Commit.** Patrick said #159-new was committed.

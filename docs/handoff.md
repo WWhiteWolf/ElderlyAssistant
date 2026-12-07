@@ -186,17 +186,15 @@ finished task.
 
 ## What is open in front of it
 
-**Next session: take One Time out of Daily (Patrick, #160-new). Decided,
-not built.** The Daily page no longer offers One Time reminders. Daily,
-like Weekly through Yearly, means it repeats; something that happens once
-and needs a reminder is an Appointment. It simplifies piece 5. It starts
-with a full look at the code, a heavy read with effort set high, to find
-everything One Time touches: the Daily page, the Add page, alerts,
-Snooze, the morning roll, backups and the guide. Three things to settle
-with Patrick after that look, one at a time: One Time reminders already
-saved on people's phones; One Time reminders with no time, which today
-are a to-do list on Daily; and Snooze, which One Time has and
-Appointments do not.
+**Next session: build step 1 of taking One Time out of Daily (Patrick,
+#160-new; settled #161-new). Decided, not built.** Something that happens
+once is an Appointment; Daily no longer offers One Time. The code has been
+read and every question settled. The build sheet is
+`docs-ref/build-sheets/build-sheet-one-time.md`: the decisions, where the
+code stands, and three steps in order, one go each — Appointments first;
+saved One Times become Appointments; remove One Time. A session building
+it starts there instead of the full reads. The guide wording waits in
+`docs/guide-changes.md`, to be done together with other guide changes.
 
 **The decision tree is being built** (decided #147-new; the build sheet
 is `docs-ref/build-sheets/build-sheet-decision-tree.md`, its pieces in
@@ -223,7 +221,7 @@ the history and the build sheet under #157-new. Open: the User's Guide
 may still give Weekly Holidays; Edit shows a flexible Weekly's picked
 weekday, not the one it now comes on.
 
-**Piece 4b is built (#160-new).** Not committed, not on the phone.
+**Piece 4b is built (#160-new).** Committed, not on the phone.
 TypeScript clean, 520 Mac checks. "If it is missed" replaces "does it
 still need doing?", with Patrick's words: Hold it until I delete it; Hold
 it until the next one comes, then let it go; Drop it. It is asked on every

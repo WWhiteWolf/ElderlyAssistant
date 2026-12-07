@@ -20,6 +20,7 @@ sheets.
 - **`pending.docx`** — In: made from `pending.txt` at the close, never hand-edited. Out: the copy Patrick reads.
 - **`make-pending-docx.py`** — In: `pending.txt`. Out: `pending.docx`. Run `python3 docs/make-pending-docx.py`.
 - **`check-docs.py`** — In: the docs. Out: a report on the record. It changes nothing. Run `python3 docs/check-docs.py`.
+- **`guide-changes.md`** — In: changes the User's Guide still needs, gathered as other changes are decided. Out: the guide edits, made together in `user-guide.md` and the in-app copy.
 - **`user-guide.md`** — In: the words of the Settings User's Guide and the Helper pop-ups. Out: the in-app copies, which agree with it.
 - **`Memory features.docx`** — In: what the app is and does. Out: the substance of the store description.
 - **`testing.md`** — In: what testing has covered and will cover. Out: `testing.docx`.
@@ -84,6 +85,7 @@ In: one piece of work each, carrying its own answers. Out: the record of what wa
 - **`build-sheet-save-form.md`** — the save form writing from the table.
 - **`build-sheet-designed-machine.md`** — one banner-action machine and One Time Delay; one opening sequence for the missed-reminder popup; the Options, Weekly Done, and saved-list boundaries.
 - **`build-sheet-decision-tree.md`** — the decision tree: the design carried whole, where today's answers live by file and line, and its pieces in order. Out: a session building the tree starts here instead of the full reads.
+- **`build-sheet-one-time.md`** — One Time coming out of Daily: the decisions, where the code stands, and its three steps in order. Out: a session building it starts here.
 
 ## Elsewhere
 

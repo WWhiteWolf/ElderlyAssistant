@@ -1,0 +1,36 @@
+# Guide changes still to make
+
+Changes the User's Guide needs, gathered as other changes are decided.
+They are made together, in `docs/user-guide.md` and in the in-app copy
+(`constants/user-guide.ts`), which agree with it.
+
+## One Time comes out of Daily (#161-new)
+
+- Take out every One Time passage. Found in `docs/user-guide.md`:
+  - Daily: "it also holds things that are only for today", the choice
+    of every day or One Time for today, and the "One Time only" line.
+  - The reminder chips: "A One Time for today has a shorter list".
+  - Options: "Daily and One Time for today have Time zone only."
+  - Done: "Daily, Weekly, and One Time for today: a second tap...".
+  - Skip: "One Time for today, Appointments, and Bucket List have no
+    next round".
+  - Snooze: the Daily and One Time minutes, the banner delays, and "A
+    One Time for today with no time has no Snooze button".
+  - Banner buttons: "One Time for today: Done, OK, Delay 15 min...".
+  - Tapping a banner: "A One Time for today opens Daily."
+  - Logs: "One Time for today uses Daily's log."
+- Helper: "Is this for today?" goes away. No to "Does this item
+  repeat?" goes straight to Appointment or Bucket List. "Every day" in
+  the how-often list becomes "Daily". Both the Helper section and the
+  Helper pop-ups words at the end.
+- Daily: New opens the Daily form straight away; there is no choice.
+- Appointments: a time is required. A before reminder's alert has only
+  OK. The alert at the Appointment's own time has Done, OK, Delay 15,
+  Delay 30 and Delay 60. Its row on the Appointments page has Snooze.
+  Saved One Times became Appointments, with a warning where the time
+  was set to 12 noon or the date to the day it came in.
+
+## Piece 4 (#157-new)
+
+- Check whether the guide still says Weekly has Holidays. Holidays came
+  off Weekly.

@@ -27,18 +27,39 @@ WHAT'S NEXT
 1. THE DECISION TREE, being built, before the Expo steps
    (#148-new). Pieces 1 and 2 are on your phone. Piece 3 is built
    and committed (#156-new). Piece 4 is built and committed
-   (#157-new). Piece 4b is built (#160-new), not committed; the middle
-   answer's last step is the first step of 5a. None of
-   3, 4 or 4b is on the phone. Several pieces go on the phone in one
+   (#157-new). Piece 4b is built (#160-new) and committed. It still
+   needs one change: with the answer "Hold it until the next one
+   comes", a missed reminder should stay until the new one is marked
+   Done or snoozed, not go when the new one comes due. That is the
+   first step of 5a. None of 3, 4 or 4b is on the phone. Several pieces go on the phone in one
    build, when you choose. The build sheet is
    docs-ref/build-sheets/build-sheet-decision-tree.md.
 
    What's left, in order:
-   - Next session: take One Time out of Daily (#160-new). Something
-     that happens once is made as an Appointment. It starts with a
-     full look at the code to see everything it touches. Then three
-     things to settle: One Time reminders already saved, One Time
-     reminders with no time, and Snooze.
+   - Now (#161-new): take One Time out of Daily. Something that
+     happens once is made as an Appointment. The code has been
+     looked through. Decided, not built:
+     - One Times already saved become Appointments, keeping their
+       date and time. One with no time gets 12 noon; one with no
+       date gets the day it comes in. Each gets a warning line on
+       its row on the Appointments page, both lines if both were
+       missing, which comes off once it is opened and saved. Its
+       "Time of" reminder is dropped. One done today comes in
+       finished; one from an earlier day comes in like any past
+       Appointment, to be deleted if it looks missed.
+     - An Appointment must have a time; one cannot be saved
+       without one.
+     - A before reminder's alert has only OK. The alert at the
+       Appointment's own time has Done, OK, and Delay 15, 30 and
+       60. Its row on the Appointments page has Snooze too,
+       offering 1, 5, 10, 15, 30 or 60 minutes.
+     - Helper: "Is this for today?" goes away. No to "Does this
+       item repeat?" goes straight to Appointment or Bucket List.
+       "Every day" becomes "Daily".
+     - Daily page: New opens the Daily form straight away.
+     - The build sheet is
+       docs-ref/build-sheets/build-sheet-one-time.md. The guide
+       wording waits in docs/guide-changes.md.
    - Piece 5, not done after its day, in three parts (#157-new),
      one go each: 5a, missed lines on Daily; 5b, Done, Skip
      and the alert under the tree; 5c, the new one wins (#155-new):
