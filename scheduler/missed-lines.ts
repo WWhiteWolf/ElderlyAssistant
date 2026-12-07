@@ -1,7 +1,7 @@
 // The missed lines a page draws from a reminder's missed days (piece 5a).
 //
-// Every missed day stays on the record until it is deleted. Up to a week of
-// them keep a line each; older days fold into one line in the same bold red,
+// Every missed day stays on the record until it is deleted. The newest seven
+// misses keep a line each; older days fold into one line in the same bold red,
 // such as "Missed 7 more days, Nov 30 to Dec 6" (Patrick, #164-new). This is
 // how the page draws the record, not a limit on it. Nothing here touches
 // storage or the phone.

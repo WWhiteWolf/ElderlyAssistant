@@ -283,6 +283,11 @@ export function weeklyDoneHoldsUntil(item: ShapedItem, doneAt: number): number |
     if (covered === null) {
         return null;
     }
+    return weeklyHoldsUntilAfter(item, covered);
+}
+
+/** The real fire after the one a Weekly Done covers: when its spent cycle ends. */
+export function weeklyHoldsUntilAfter(item: ShapedItem, covered: number): number | null {
     const next = baseMoment(item, covered);
     return next === null ? null : next.moment;
 }

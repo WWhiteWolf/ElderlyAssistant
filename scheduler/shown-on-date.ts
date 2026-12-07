@@ -12,8 +12,8 @@
 // stage one there writes the word from it, and the tree gives the answer
 // (#154-new).
 
-import { sameCalendarDay } from './leadmoments.ts';
-import { alertWordOf, controlWordOn, decide, tickShowsAt, type SnoozeTap } from './tree.ts';
+import { fireAfter, sameCalendarDay } from './leadmoments.ts';
+import { alertFireOf, alertWordOf, controlWordOn, decide, fireDealtWith, reminderFactsOf, rowFireOf, tickShowsAt, type SnoozeTap } from './tree.ts';
 import { translateReminderItem } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
@@ -228,4 +228,53 @@ export function withoutMissedDays(item: ReminderItem, days: number[]): ReminderI
     const { missedDays: _missedDays, ...rest } = item;
     void _missedDays;
     return rest;
+}
+
+/** What an alert's button does to the reminder: Done, Skip, or a delay. */
+export type AlertEffect = 'done' | 'skip' | 'delay';
+
+/**
+ * The time an alert that spoke at `firedAt` belongs to (piece 5b): the one
+ * its Done marks and its Skip finishes, whatever time it is tapped.
+ */
+export function alertFireOfItem(item: ReminderItem, firedAt: number): number | null {
+    return alertFireOf(translateReminderItem(item), firedAt);
+}
+
+/** The time a row's Done marks at `now`: the time the row shows (piece 5b). */
+export function rowFireOfItem(item: ReminderItem, now: number): number | null {
+    return rowFireOf(translateReminderItem(item), now);
+}
+
+/**
+ * True when an alert's button still acts on its reminder (piece 5b).
+ *
+ * The tree answers, in place of reading the alert's button set: the reminder
+ * can be done, skipped or snoozed, and the time the alert belongs to has not
+ * already been dealt with by Done or Skip. An old alert for a time already
+ * dealt with changes nothing. A delay also asks the Snooze button, as the
+ * row's Snooze does.
+ */
+export function alertActionApplies(item: ReminderItem, effect: AlertEffect, firedAt: number, now: number): boolean {
+    const shaped = translateReminderItem(item);
+    const r = reminderFactsOf(shaped);
+    if (effect === 'done' && !r.canBeDone) return false;
+    if (effect === 'skip' && !r.repeats) return false;
+    if (effect === 'delay' && !r.canBeSnoozed) return false;
+    const fire = alertFireOf(shaped, firedAt);
+    if (fire === null) return false;
+    // A reminder that Done ends, once done, is dealt with on every day.
+    return !fireDealtWith(shaped, fire, now);
+}
+
+/**
+ * True while this time is still the live one: its next one has not come due
+ * (Patrick, #160-new). A Done on a time that is no longer live is a late
+ * Done: it takes back the miss, and the newer time stays as it was.
+ */
+export function fireIsLive(item: ReminderItem, fire: number, now: number): boolean {
+    const shaped = translateReminderItem(item);
+    if (shaped.repeatUnitCode === undefined) return true;
+    const next = fireAfter(shaped, fire);
+    return next === null || next > now;
 }

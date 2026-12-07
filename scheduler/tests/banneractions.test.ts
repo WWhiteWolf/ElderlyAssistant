@@ -7,7 +7,6 @@ import {
     bannerActionOf,
     bannerActionsOf,
     bannerButtonsCodes,
-    bannerDoneApplies,
     pushBackActionsOf,
     pushBackChoicesOf,
     pushBackStampOf,
@@ -149,12 +148,4 @@ export function runBannerActionTests(): void {
         }
     });
 
-    test('A banner Done from today still marks today', () => {
-        assert(bannerDoneApplies(NOW, NOW), 'today’s banner belongs to today');
-    });
-
-    test('A banner Done from an earlier day is thrown away', () => {
-        const yesterday = new Date(2026, 0, 14, 10, 20, 0, 0).getTime();
-        assert(!bannerDoneApplies(yesterday, NOW), 'yesterday’s banner does not mark today');
-    });
 }

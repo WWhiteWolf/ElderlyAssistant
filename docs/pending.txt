@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -74,14 +74,19 @@ WHAT'S NEXT
      built and committed: each reminder keeps its own list of the
      days it was missed, the morning roll writes them and logs each one
      under its own date, and the missed notice now goes by the tree
-     alone. The second half, the screens, is built, not yet committed
+     alone. The second half, the screens, is built and committed
      (#165-new): the missed lines on Daily and on a reminder's own
-     page, a week of lines and then one folded line for older days,
+     page, seven misses and then one folded line for older days,
      the red colour, the two delete messages, and keeping missed lines
      out of reordering. A missed line that is still active gets its
      Done and Snooze with 5b, not before. The reminder's own row
      deletes the whole reminder, active or waiting; a missed line
-     deletes only that miss (#165-new). Next is 5b. Everything before 5a is
+     deletes only that miss (#165-new). 5b is in two halves (166-new). Its
+     first half, the engine, is built, not committed (166-new): Done marks
+     the time it was tapped on, a late Done counts as taken, Siri's Done
+     goes the same way, and the alert's checks ask the tree. Next is the
+     second half: Done and Snooze on a live missed line, and Skip in the
+     Snooze pop-up. Everything before 5a is
      settled (#163-new): the warning reads "Missed Mon Dec 7" in bold
      red where the snoozed line goes; on its own page a missed one
      gets its own line beside the current one, and any line can be
@@ -170,12 +175,18 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+240. 166-new (2026-12-07) — Seven misses, not a week; Skip becomes a
+    choice in the Snooze pop-up; piece 5b split in two. Its first half,
+    the engine, built: Done marks the time it was tapped on, a late Done
+    counts as taken and takes back the miss, Siri's Done goes the same
+    way, and the alert's checks ask the tree. Not yet committed; 551 Mac
+    checks.
 239. #165-new (2026-12-07) — Piece 5a, second half, the screens: missed
     lines in bold red on Daily and on each reminder's own page, the
     newest seven a line each and older ones folded into one, swiped away
     after asking (the reminder stays), the whole-reminder delete saying
     so plainly, and missed lines moving with their reminder when it is
-    dragged. Not yet committed; 541 Mac checks.
+    dragged. Committed; 541 Mac checks.
 238. #164-new (2026-12-06) — Piece 5a, first half, the engine: each
     reminder keeps its own list of missed days; the morning roll writes
     them, logs each under its own date, and asks the tree alone; "Hold it

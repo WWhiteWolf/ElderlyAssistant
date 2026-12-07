@@ -296,6 +296,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         ...(typeof saved.doneAt === 'number'
             ? { doneAtStamp: saved.doneAt }
             : {}),
+        ...(typeof saved.doneFor === 'number'
+            ? { doneForStamp: saved.doneFor }
+            : {}),
         ...(typeof saved.priorYear === 'number'
             && typeof saved.priorMonth === 'number'
             && typeof saved.priorDay === 'number'

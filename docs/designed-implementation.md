@@ -652,8 +652,8 @@ date. A warning shows only for a day on that list; deleting a missed line
 takes its day off. A day whose warning no longer shows is cleared from the
 list.
 
-**A week of lines, then one** (Patrick, #164-new). Up to a week, each
-missed day keeps its own line. Older days fold into one line in the same
+**Seven misses, then one** (Patrick, #164-new; named 166-new). The newest
+seven misses each keep their own line. Older days fold into one line in the same
 bold red, such as "Missed 7 more days, Nov 30 to Dec 6". Swiping it asks
 first, then deletes every day in it. Nothing drops off on its own.
 
@@ -690,8 +690,8 @@ after it, so it would vanish undone (Patrick, #151-new). A missed one snoozed to
 shows the snoozed line on Daily for the rest of the day it was snoozed,
 then nothing until its new day (Patrick, #151-new).
 
-**Done marks the one you tapped it on** (Patrick, #151-new; not
-built). On every kind, so that anyone can predict it. A banner belongs
+**Done marks the one you tapped it on** (Patrick, #151-new; the
+engine built 166-new, the missed line's Done to come in 5b's second half). On every kind, so that anyone can predict it. A banner belongs
 to its own day: Done on yesterday's banner marks yesterday's, whatever
 time it is tapped, 12:30 at night, 9 in the morning, or noon. A row
 shows one firing, and Done marks that one: on today's row, today's; on
@@ -718,7 +718,7 @@ length. Then the next one comes alive and its button waits for its own
 alert. This replaces the test of whether the next one is nearer than
 the last (Patrick, #151-new).
 
-**A late Done is taken, not missed** (Patrick, #151-new; not built).
+**A late Done is taken, not missed** (Patrick, #151-new; built 166-new).
 Done on last night's banner after midnight records that one as taken,
 at the time it was tapped, and no missed line stays. If the morning
 roll has already written it as missed, the Done takes that mark back,
@@ -728,8 +728,10 @@ dropped at midnight, because a late dose could not then be recorded.
 
 **Letting it go** (Patrick, #149-new; not built). A missed
 Appointment is let go by deleting it, which asks first. A repeating one
-gets a Skip button on its own page while the warning is up and it has
-not been snoozed. Skip finishes this time, the warning goes, and the
+has no Skip button on its own page. Skip is one of the choices in the
+Snooze pop-up, there wherever Snooze is: on an active missed line or the
+active current row. While a snooze waits there is no Snooze button, so no
+Skip either (Patrick, 166-new, in place of #149-new's Skip button). Skip finishes this time, the warning goes, and the
 next one stands. It is not called missed.
 
 **How long the Done tick stays** (Patrick, #149-new; built #156-new, the

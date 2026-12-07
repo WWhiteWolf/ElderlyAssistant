@@ -17,6 +17,63 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 166-new (2026-12-07): seven misses; Skip in the Snooze pop-up; 5b split, its engine built
+
+**Commit.** Patrick said #165-new was committed, 5a's screens included.
+
+**The goal.** Piece 5b, from the build sheet.
+
+**Decided.**
+
+- Seven misses, not a week (Patrick). Each of the newest seven misses keeps
+  its own line, and older ones fold. On a Weekly or a Monthly that reaches
+  back further than seven days, and that is fine: someone who has left seven
+  misses alone is not looking. The code already worked this way; the words
+  "a week of lines" became "seven misses" in the docs and two code comments.
+  Closes #165-new's open question.
+- Skip is in the Snooze pop-up, not a button (Patrick). It is there wherever
+  Snooze is: on an active missed line or the active current row. While a
+  snooze waits there is no Snooze button, so no Skip either. Replaces
+  #149-new's Skip button on the page, in both designs and the build sheet.
+- 5b goes in two halves (Patrick): the engine, then the screens.
+
+**Built (5b, first half, the engine).** Not yet committed; not on the
+phone. TypeScript clean, 551 Mac checks (541 before; two removed on
+purpose, twelve new in `scheduler/tests/donemarks.test.ts`).
+
+- Done saves `doneFor`, the time it marked, carried as `doneForStamp`. The
+  tree reads it (`weeklyDoneFire`, `tickCoversDay`, `doneDayOf`, the Weekly
+  hold in `alertWordOf`) in place of the nearest-time test. A Done saved
+  before has none and reads as before. A flexible Weekly still counts from
+  the Done itself. `clearSpentTicks` and Undo clear it with the tick.
+- `alertFireOf` and `rowFireOf` in `scheduler/tree.ts`: an alert is about
+  its own time (a snooze's, the time it moved; a Daily's, its day); a row
+  about today's time, the next once today's is dealt with, and the next
+  when a missed one has its own line. A flexible Weekly's row marks the
+  hanging one if it is not dealt with.
+- `markReminderDone` is the one door: the row, the alert and Siri. A late
+  Done takes the day off `missedDays` and its "Missed" line off the log
+  (`takeBackMissedLine` in `modules/history-log.ts`). On a time whose next
+  one has come due, or older than a saved Done, it does only that. The log
+  line carries the tap time, under the marked day when that day has gone by.
+- `bannerDoneApplies`, which threw away a Done from an earlier day's alert,
+  is gone with its two checks.
+- `alertActionApplies` in `scheduler/shown-on-date.ts` replaces
+  `itemCarriesBannerCategory` in `app/_layout.tsx`: the reminder can be done,
+  skipped or snoozed, and the alert's time is not already dealt with.
+  `thisCycleDueStamp` asks `alertFireOf`, so a flexible Weekly's Skip and a
+  Quarterly by days are stamped from the calendar.
+- Found by a new check and fixed: a Daily's tick showed whenever Done was
+  tapped today, so a late Done would have ticked today's row. The tick now
+  needs the marked day to be today.
+
+**Open.** Which day the log files a Done tapped ahead of time. Until the
+second half, a missed Weekly's own page has no Done for it. A late Done
+after the morning roll may still be named in that morning's missed notice.
+
+**Next.** 5b's second half, the screens, in a fresh session from the build
+sheet.
+
 ## #165-new (2026-12-07): piece 5a's second half, the screens; the delete confirmed
 
 **Commit.** Patrick said #164-new was committed.

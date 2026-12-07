@@ -53,19 +53,20 @@ export function resetForNewDay<T extends ResettableItem>(items: T[]): T[] {
  * The list with every tick whose time is up cleared, with its notes.
  *
  * The tick goes when the tree says it no longer shows on its own page, and
- * the notes that went with it go too: the Done time, the old date kept for
+ * the notes that went with it go too: the Done time, the time it marked, the old date kept for
  * Undo, and whether it was done on Daily. An item whose tick still shows,
  * or that has none, is handed back exactly as it was. A flexible Weekly
  * keeps its last Done as the moment its week counts from (#157-new).
  */
 export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number): T[] {
     return items.map((item) => {
-        const hasTick = item.completed === true || item.doneAt !== undefined
+        const hasTick = item.completed === true || item.doneAt !== undefined || item.doneFor !== undefined
             || item.priorYear !== undefined || item.doneOnDaily !== undefined;
         if (!hasTick || tickShowsNow(item, now)) return item;
         const {
             completed: _completed,
             doneAt: _doneAt,
+            doneFor: _doneFor,
             priorYear: _priorYear,
             priorMonth: _priorMonth,
             priorDay: _priorDay,
@@ -74,6 +75,7 @@ export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number)
         } = item;
         void _completed;
         void _doneAt;
+        void _doneFor;
         void _priorYear;
         void _priorMonth;
         void _priorDay;

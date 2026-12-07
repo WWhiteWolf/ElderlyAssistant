@@ -5,8 +5,8 @@ import {
     runScheduler,
     runCycleReset,
 } from '../scheduler/scheduler';
-import { lastOccurrence } from '../scheduler/weeklyreset';
-import { bannerDoneApplies, pushBackChoicesOf } from '../scheduler/banneractions';
+import { pushBackChoicesOf } from '../scheduler/banneractions';
+import { sameCalendarDay, startOfDay } from '../scheduler/leadmoments';
 import { warnIfFull } from '../scheduler/warn';
 import {
     quarterlyStepCodeOf,
@@ -21,13 +21,13 @@ import {
 } from '../scheduler/translators/translate';
 export { doneActionCodeOf, exclusiveGroupBitsOf, itemNameOf, keepsBirthYearOf };
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertInFront, doneOnDate, isDateOf, missedDaysShowing, onDailyToday, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withWait, withoutMissedDays, withoutWait } from '../scheduler/shown-on-date';
+import { alertFireOfItem, alertInFront, doneOnDate, fireIsLive, isDateOf, missedDaysShowing, onDailyToday, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withWait, withoutMissedDays, withoutWait } from '../scheduler/shown-on-date';
 import { missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
 export { withoutMissedDays };
 export type { MissedLine };
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { advanceDatedItem } from './advance-dated-item';
-import { historyKeyFor, writeHistoryEntry } from './history-log';
+import { historyKeyFor, takeBackMissedLine, writeHistoryEntry } from './history-log';
 import {
     changeSavedReminderItems,
     readSavedReminderItems,
@@ -84,29 +84,16 @@ export function snoozeChoicesOf(item: ReminderItem): SnoozeChoice[] {
     }));
 }
 
-/** The due moment of this cycle, which Skip stamps so the engine arms the next. */
-export function thisCycleDueStamp(item: ReminderItem, now: number = Date.now()): number | undefined {
-    const shaped = translateReminderItems([item], now)[0];
-    if (!shaped?.repeatUnitCode) return undefined;
-    if (shaped.repeatUnitCode === 'day') {
-        if (typeof shaped.dueHour !== 'number' || typeof shaped.dueMinute !== 'number') return undefined;
-        const due = new Date(now);
-        due.setHours(shaped.dueHour, shaped.dueMinute, 0, 0);
-        return due.getTime();
-    }
-    if (shaped.repeatUnitCode === 'week') {
-        const weekday = shaped.repeatWeekdayList?.[0]?.weekdayNumber;
-        if (
-            typeof weekday !== 'number'
-            || typeof shaped.dueHour !== 'number'
-            || typeof shaped.dueMinute !== 'number'
-        ) {
-            return undefined;
-        }
-        return lastOccurrence(weekday, shaped.dueHour, shaped.dueMinute, now);
-    }
-    if (typeof shaped.dueMoment === 'number') return shaped.dueMoment;
-    return undefined;
+/**
+ * The time an alert's Skip finishes, which Skip stamps so the engine arms the
+ * next: the time the alert that spoke at `firedAt` belongs to. The tree's
+ * calendar works it out, holiday moves and a flexible Weekly included
+ * (piece 5b). Only a reminder that repeats can be skipped.
+ */
+export function thisCycleDueStamp(item: ReminderItem, firedAt: number = Date.now()): number | undefined {
+    const shaped = translateReminderItems([item], firedAt)[0];
+    if (!shaped?.repeatUnitCode || !shaped.hasDueTimeBit) return undefined;
+    return alertFireOfItem(item, firedAt) ?? undefined;
 }
 
 // Roll the day and the week first, then preserve whether the one saved list
@@ -173,33 +160,71 @@ export async function snoozeReminder(
 // day (piece 5a). The pages still reach them here.
 export { historyKeyFor, writeHistoryEntry };
 
-// Mark this item done the way the list already does, and write the log.
-// The history key is the caller's, so Daily still logs a visitor on Daily.
-// If the item lives on another page, that page's log is written as well.
+/** Where Done was tapped: an alert, with when it spoke, or a row. Siri's Done is a row's. */
+export type DoneFrom = { alertFiredAt: number } | { row: true };
+
+/**
+ * The one door for Done: a row, an alert, and Siri all come here (piece 5b).
+ *
+ * Done marks the one it was tapped on (Patrick, #151-new): a row the time it
+ * shows, an alert its own time, whatever time it is tapped. A late Done is
+ * taken, not missed: the missed day comes off the record and its "Missed"
+ * line comes off the log. A Done on a time whose next one has already come
+ * due, or older than a Done already saved, only does that, and leaves the
+ * newer time as it was.
+ *
+ * The log line carries the time it was tapped, under the day of the time it
+ * marked when that day has gone by, and today's otherwise. The history key is
+ * the caller's, so Daily still logs a visitor on Daily. If the item lives on
+ * another page, that page's log is written as well.
+ */
 export async function markReminderDone(
     id: string,
     historyKey: string | null,
-    clockTime: string,
-    firedAt: number = Date.now(),
+    from: DoneFrom,
+    tappedAt: number = Date.now(),
 ): Promise<void> {
-    if (!bannerDoneApplies(firedAt, Date.now())) return;
     const items = await loadReminderItems();
     const item = items.find((one) => one.id === id);
     if (!item) return;
+    const marks = 'alertFiredAt' in from ? alertFireOfItem(item, from.alertFiredAt) : rowFireOfItem(item, tappedAt);
+    const tapped = new Date(tappedAt);
+    const clockTime = tapped.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: false });
+    const logDay = marks !== null && marks < startOfDay(tappedAt) ? new Date(marks) : tapped;
+    const wasMissed = marks !== null && (item.missedDays ?? []).some((day) => sameCalendarDay(day, marks));
     if (historyKey) {
-        await writeHistoryEntry(historyKey, clockTime, item.label);
+        await writeHistoryEntry(historyKey, clockTime, item.label, '', logDay);
     }
     const ownKey = historyKeyFor(item.kind);
     if (ownKey && ownKey !== historyKey) {
-        await writeHistoryEntry(ownKey, clockTime, item.label);
+        await writeHistoryEntry(ownKey, clockTime, item.label, '', logDay);
     }
-    await applyReminderChange((list) => list.map((one) =>
-        one.id === id ? withDoneOnDaily(one, markedDone(one), Date.now()) : one
-    ));
+    if (wasMissed && ownKey) {
+        await takeBackMissedLine(ownKey, item.label, new Date(marks));
+    }
+    await applyReminderChange((list) => list.map((one) => {
+        if (one.id !== id) return one;
+        const missTakenBack = marks === null ? one : withoutMissedDays(one, [marks]);
+        if (!doneTakesThisTime(one, marks, tappedAt)) return missTakenBack;
+        return withDoneOnDaily(missTakenBack, markedDone(missTakenBack, marks, tappedAt), tappedAt);
+    }));
+}
+
+/**
+ * True when Done saves its tick on this time. Not when the time's next one
+ * has come due, nor when a Done already saved marks a later time: then the
+ * newer one stays as it is, and only the miss is taken back.
+ */
+function doneTakesThisTime(one: ReminderItem, marks: number | null, now: number): boolean {
+    if (marks === null) return true;
+    if (doneActionCodeOf(one.kind) !== 'thisCycle') return true;
+    if (!fireIsLive(one, marks, now)) return false;
+    const saved = one.completed ? one.doneFor ?? one.doneAt : undefined;
+    return saved === undefined || saved <= marks || sameCalendarDay(saved, marks);
 }
 
 /** The item with Done applied, by its kind's Done word. */
-function markedDone(one: ReminderItem): ReminderItem {
+function markedDone(one: ReminderItem, marks: number | null, now: number): ReminderItem {
     const doneActionCode = doneActionCodeOf(one.kind);
     if (doneActionCode === 'advanceDate') {
         const prior =
@@ -208,17 +233,17 @@ function markedDone(one: ReminderItem): ReminderItem {
             && typeof one.day === 'number'
                 ? { priorYear: one.year, priorMonth: one.month, priorDay: one.day }
                 : {};
-        const at = Date.now();
-        return { ...advanceDatedItem({ ...one, ...prior }), completed: true, doneAt: at, doneOrSnoozedAt: at };
+        return { ...advanceDatedItem({ ...one, ...prior }), completed: true, doneAt: now, doneOrSnoozedAt: now };
     }
     // Every kind saves the Done time. Nothing wipes the ticks: the tree
     // reads this time to say how long the tick shows (#156-new). On a
     // Weekly it also says which fire the Done covers, and a visitor done
     // today stays on Daily (#148-new). The tap time is also kept apart from
     // the tick: a missed line held until the next one comes goes once the
-    // new one is marked Done (piece 5a).
-    const at = Date.now();
-    return { ...withoutWait(one), completed: true, doneAt: at, doneOrSnoozedAt: at };
+    // new one is marked Done (piece 5a). The time it marked is kept, so the
+    // tree reads which one Done was for rather than guessing (piece 5b).
+    const marked = marks === null ? {} : { doneFor: marks };
+    return { ...withoutWait(one), completed: true, doneAt: now, ...marked, doneOrSnoozedAt: now };
 }
 
 export function isTodayDate(item: ReminderItem) {
@@ -235,8 +260,8 @@ export function tickShowsOnRow(item: ReminderItem): boolean {
 }
 
 /**
- * The missed lines this reminder shows now, newest first, a week of them and
- * then one folded line (piece 5a). The tree says which days still show.
+ * The missed lines this reminder shows now, newest first, the newest seven
+ * misses and then one folded line (piece 5a). The tree says which days still show.
  */
 export function missedLinesNow(item: ReminderItem): MissedLine[] {
     const now = Date.now();

@@ -35,7 +35,7 @@ import {
     sameCalendarDay,
     startOfDay,
     weeklyDoneCovers,
-    weeklyDoneHoldsUntil,
+    weeklyHoldsUntilAfter,
 } from './leadmoments.ts';
 import type { DoneActionCode, ShapedItem, WhenMissedCode } from './inputshape.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
@@ -287,7 +287,9 @@ function tickShows(r: ReminderFacts, d: DayFacts): boolean {
     if (!r.canBeDone) return false;
     if (!d.doneCoversThisDay) return false;
     const lasts = tickLasts(r);
-    if (lasts === 'thatDay') return d.doneTappedToday;
+    // That day is the day Done marked, and it is today. A late Done tapped
+    // after midnight marks last night's, so today's row has no tick (piece 5b).
+    if (lasts === 'thatDay') return d.doneTappedToday && d.place !== 'past';
     return lastsTill(lasts, d);
 }
 
@@ -481,8 +483,8 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
  *
  * Done covers the right day, so the alert loop can arm the next one:
  * - a Daily's tick covers the day Done was pressed, and no other;
- * - a Weekly Done covers the fire it was for, through its Done time, and
- *   the day it was tapped while it was showing on Daily, while its tick is on;
+ * - a Weekly Done covers the time it marked (piece 5b), and the day it was
+ *   tapped while it was showing on Daily, while its tick is on;
  * - a dated Done (Monthly, Quarterly, Yearly, Birthdays) covers the days
  *   before its new saved date, not that date, because Done already moved it;
  * - a Done that ends the reminder covers every day.
@@ -514,7 +516,7 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
     // showing on Daily, from its own page or its alert, that day is covered
     // too, though a snooze had moved the fire there. A visitor has no
     // buttons on Daily.
-    const weeklyCovered = weeklyDone && (coversDay(weeklyDoneCovers(shaped, shaped.doneAtStamp!), stamp)
+    const weeklyCovered = weeklyDone && (coversDay(weeklyDoneFire(shaped), stamp)
         || (ticked && shaped.doneOnDailyBit && sameCalendarDay(shaped.doneAtStamp!, stamp)));
     const tickCovers = ticked && tickCoversDay(shaped, weeklyDone, dayStart, now);
     const doneCoversThisDay = tickCovers || weeklyCovered;
@@ -576,9 +578,10 @@ function tickCoversDay(
         // A Weekly's Done time says which fire it covers.
         if (weeklyDone) return false;
         if (shaped.repeatUnitCode !== 'day') return true;
-        // A Daily's Done covers the day it was pressed.
-        const doneAt = shaped.doneAtStamp;
-        return doneAt !== undefined && sameCalendarDay(doneAt, dayStart);
+        // A Daily's Done covers the day it marked: the alert's own day, or
+        // the day it was pressed on its row (piece 5b).
+        const marked = shaped.doneForStamp ?? shaped.doneAtStamp;
+        return marked !== undefined && sameCalendarDay(marked, dayStart);
     }
     // Done moved the date on. The days before the new date are covered.
     // With no saved date to move, the tick covers the days up to today.
@@ -621,7 +624,7 @@ function doneDayOf(shaped: ShapedItem, now: number): number | null {
         }
         case 'thisCycle':
             if (doneAt === undefined) return null;
-            return shaped.repeatUnitCode === 'week' ? weeklyDoneCovers(shaped, doneAt) : doneAt;
+            return shaped.repeatUnitCode === 'week' ? weeklyDoneFire(shaped) : shaped.doneForStamp ?? doneAt;
     }
 }
 
@@ -676,8 +679,8 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
 
     // A Weekly mark covers its fire until the next one.
     if (shaped.repeatUnitCode === 'week' && shaped.doneAtStamp !== undefined) {
-        const held = weeklyDoneHoldsUntil(shaped, shaped.doneAtStamp);
-        const covered = weeklyDoneCovers(shaped, shaped.doneAtStamp);
+        const covered = weeklyDoneFire(shaped);
+        const held = covered === null ? null : weeklyHoldsUntilAfter(shaped, covered);
         if (held !== null && held > now && covered !== null) return asked(covered, NO_MOMENT, covered);
     }
 
@@ -728,4 +731,105 @@ function momentsOfTheDay(shaped: ShapedItem, now: number): number[] {
 
 function coversDay(fire: number | null, stamp: number): boolean {
     return fire !== null && sameCalendarDay(fire, stamp);
+}
+
+// ---------------------------------------------------------------------------
+// Which time Done, Skip and the alert work on (piece 5b)
+// ---------------------------------------------------------------------------
+// Done marks the one it was tapped on (Patrick, #151-new). Nothing asks which
+// time is nearer. These say which time that is, from the calendar in
+// leadmoments.ts, and decide nothing else.
+
+/** True when this reminder is a flexible Weekly. */
+function isFlexibleWeekly(shaped: ShapedItem): boolean {
+    return shaped.repeatUnitCode === 'week' && shaped.weeklyTimingCode === 'flexible';
+}
+
+/**
+ * The fire a Weekly Done covers, or nothing.
+ *
+ * A fixed Weekly's Done covers the time it marked. A flexible Weekly sets its
+ * next one a week from Done, so its calendar starts again from the Done
+ * itself, and the Done covers that day's time (Patrick, 2026-12-05). A Done
+ * saved before piece 5b has no marked time and is read from when it was
+ * tapped, as before.
+ */
+function weeklyDoneFire(shaped: ShapedItem): number | null {
+    const doneAt = shaped.doneAtStamp;
+    if (doneAt === undefined) return null;
+    if (!isFlexibleWeekly(shaped) && shaped.doneForStamp !== undefined) return shaped.doneForStamp;
+    return weeklyDoneCovers(shaped, doneAt);
+}
+
+/** The time a waiting or spoken snooze belongs to, or nothing. A snooze from
+ *  a time whose next one has since come due belongs to nothing now. */
+function snoozedFireAt(shaped: ShapedItem, at: number): number | null {
+    const waitedTo = shaped.pushedBackToStamp;
+    if (waitedTo === undefined) return null;
+    const left = shaped.leftCycleStamp;
+    const fire = left ?? fireOnCalendarDay(shaped, waitedTo) ?? fireBefore(shaped, waitedTo + 1);
+    if (fire === null) return null;
+    const next = fireAfter(shaped, fire);
+    if (next !== null && next <= at) return null;
+    return fire;
+}
+
+/** The time on the saved date of a reminder that does not repeat, or that
+ *  Done moves on: the one its row and its alert are about. */
+function savedDateFire(shaped: ShapedItem): number | null {
+    const saved = shaped.savedDate;
+    if (saved === undefined) return shaped.dueMoment ?? null;
+    const noon = new Date(saved.yearNumber, saved.monthNumber, saved.dayNumber, 12).getTime();
+    return fireOnCalendarDay(shaped, noon) ?? shaped.dueMoment ?? noon;
+}
+
+/**
+ * The time an alert that spoke at `at` belongs to: the one its Done marks and
+ * its Skip finishes. A banner belongs to its own day, whatever time it is
+ * tapped (Patrick, #151-new). A snooze's alert belongs to the time it moved.
+ * A Daily's is its day.
+ */
+export function alertFireOf(shaped: ShapedItem, at: number): number | null {
+    if (shaped.doneActionCode === 'advanceDate' || shaped.repeatUnitCode === undefined) {
+        return savedDateFire(shaped);
+    }
+    if (shaped.sourceScreenCode === 'daily') return fireOnCalendarDay(shaped, at) ?? at;
+    const snoozed = snoozedFireAt(shaped, at);
+    if (snoozed !== null) return snoozed;
+    return fireBefore(shaped, at + 1) ?? fireAfter(shaped, at);
+}
+
+/**
+ * The time a row's Done marks at `now`: the time the row shows.
+ *
+ * On today's row, today's (Patrick, #151-new). A snoozed one is the time it
+ * moved. Once today's is dealt with, Done is ahead of time and marks the next
+ * (#127-new: Done ahead is allowed). A missed one has its own line, which
+ * marks its own time (#163-new), so the row waits for its next time. A
+ * flexible Weekly's Done goes with the one that was active, the hanging one
+ * if it has not been dealt with, because the next is set from Done
+ * (Patrick, 2026-12-05). A Daily's is today.
+ */
+export function rowFireOf(shaped: ShapedItem, now: number): number | null {
+    if (shaped.doneActionCode === 'advanceDate' || shaped.repeatUnitCode === undefined) {
+        return savedDateFire(shaped);
+    }
+    if (shaped.sourceScreenCode === 'daily') return fireOnCalendarDay(shaped, now) ?? now;
+    const snoozed = snoozedFireAt(shaped, now);
+    if (snoozed !== null) return snoozed;
+    if (isFlexibleWeekly(shaped)) {
+        const hanging = fireBefore(shaped, now + 1);
+        if (hanging !== null && !fireDealtWith(shaped, hanging, now)) return hanging;
+    }
+    let fire = fireAfter(shaped, startOfDay(now) - 1);
+    for (let step = 0; fire !== null && step < 10 && fireDealtWith(shaped, fire, now); step++) {
+        fire = fireAfter(shaped, fire);
+    }
+    return fire;
+}
+
+/** True when Done or Skip has already dealt with this time. */
+export function fireDealtWith(shaped: ShapedItem, fire: number, now: number): boolean {
+    const d = dayFactsOf(shaped, new Date(fire), now);
+    return dealtWith(d);
 }

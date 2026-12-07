@@ -461,6 +461,12 @@ export interface ShapedItem {
      */
     doneAtStamp?: number;
     /**
+     * The time Done marked, or nothing (piece 5b). A row's Done marks the
+     * time the row shows, and an alert's Done its own time. Absent on an
+     * older save; the tree then works it out from `doneAtStamp`.
+     */
+    doneForStamp?: number;
+    /**
      * The saved date as it was before Done moved it on, or nothing.
      *
      * Done on a dated kind moves the date to the next one and keeps the old

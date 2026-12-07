@@ -205,8 +205,10 @@ dropped at midnight, because a late dose could not then be recorded.
 ### Letting it go (#149-new)
 
 A missed One Time or Appointment is let go by deleting it, which asks
-first. A repeating one gets a Skip button on its own page while the
-warning is up and it has not been snoozed. Skip finishes this time, the
+first. A repeating one has no Skip button on its own page. Skip is one of the choices in the
+Snooze pop-up, there wherever Snooze is: on an active missed line or the
+active current row. While a snooze waits there is no Snooze button, so no
+Skip either (Patrick, 166-new, in place of #149-new's Skip button). Skip finishes this time, the
 warning goes, and the next one stands. It is not called missed.
 
 ### How long the Done tick stays (#149-new, #150-new)
@@ -755,7 +757,7 @@ in `scheduler/dailyreset.ts` runs in the roll and in `runCycleReset`;
 `missedDaysShowing` in `scheduler/shown-on-date.ts` is what the screens
 will draw. Siri's Done does not write `doneOrSnoozedAt` yet; 5b brings it
 onto `markReminderDone`. **Second half, the screens, built #165-new:** the lines on
-Daily and on a reminder's own page, a week of lines then one folded line,
+Daily and on a reminder's own page, seven misses then one folded line,
 the bold red (theme colour `missed`), the two delete messages, and keeping
 missed lines out of reordering. The lines come from `missedLinesOf` in
 `scheduler/missed-lines.ts`; `MissedLineRow` in
@@ -811,9 +813,9 @@ missed lines out of reordering. The lines come from `missedLinesOf` in
   that the whole reminder will be gone, not only the missed time. A
   Hold-until-the-next-one line also goes on its own once the new one is
   marked Done or snoozed (Patrick, #163-new).
-- **Decided (Patrick, #164-new): a week of lines, then one.** Every
-  missed day stays on the record until deleted. Up to a week, each keeps
-  its own line; older days fold into one bold red line, such as "Missed 7
+- **Decided (Patrick, #164-new; named 166-new): seven misses, then one.**
+  Every missed day stays on the record until deleted. The newest seven
+  misses each keep their own line; older days fold into one bold red line, such as "Missed 7
   more days, Nov 30 to Dec 6". Swiping it asks first, then deletes every
   day in it. Built with the screens, in 5a's second half.
 - **Decided (Patrick, #164-new): Undo after Done** does not bring back
@@ -863,6 +865,26 @@ missed lines out of reordering. The lines come from `missedLinesOf` in
 
 #### Piece 5b — Done, Skip and the alert under the tree
 
+**Split in two (Patrick, 166-new).** First half, the engine: Done saves
+which time it marks, a late Done is taken, Siri's Done comes onto
+`markReminderDone`, and the alert's Skip time and its check before acting
+come under the tree. Second half, the screens: Done and Snooze on a live
+missed line, and Skip in the Snooze pop-up.
+
+**First half built (166-new), not committed.** Done saves `doneFor`, the
+time it marked; the tree reads it (`weeklyDoneFire`, `tickCoversDay`,
+`doneDayOf`) in place of the nearest-time test, and a Done saved before it
+reads as before. A flexible Weekly still counts from the Done itself.
+`alertFireOf` and `rowFireOf` in `scheduler/tree.ts` say which time an alert
+and a row are about; `alertActionApplies` in `scheduler/shown-on-date.ts`
+replaces `itemCarriesBannerCategory`, and `thisCycleDueStamp` asks
+`alertFireOf`. `markReminderDone` takes where it was tapped, takes a late
+Done's day off `missedDays` and its "Missed" line off the log
+(`takeBackMissedLine`), and on a time no longer live, or older than a saved
+Done, does only that. `bannerDoneApplies` and its two checks are gone. Siri's
+Done comes through `markReminderDone`. A Daily's tick needs the marked day to
+be today. New checks in `scheduler/tests/donemarks.test.ts`; 551 pass.
+
 - **Added (#165-new).** A missed line that is still active, before the
   next one comes due, gets its Done and Snooze on its own line, as
   decided at #163-new. They were held out of 5a because Done then marked
@@ -889,8 +911,10 @@ missed lines out of reordering. The lines come from `missedLinesOf` in
 - Siri's "mark done" path in `app/_layout.tsx` writes its own Done.
   Bring it onto `markReminderDone` (Patrick, #157-new: "we will take
   care of it there").
-- Skip on the item's own page while the warning is up and it has not
-  been snoozed. Skip from the page saves the same stamp the alert's
+- **Decided (Patrick, 166-new): Skip is in the Snooze pop-up, not a
+  button.** It is there wherever Snooze is: on an active missed line or
+  the active current row. While a snooze waits there is no Snooze button,
+  so no Skip either. Skip from the page saves the same stamp the alert's
   Skip saves.
 - **Added (Patrick, #155-new).** Two places still decide outside the tree
   and come under it here: the alert handler's check before it takes Done,

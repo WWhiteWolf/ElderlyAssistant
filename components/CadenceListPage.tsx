@@ -231,13 +231,9 @@ export default function CadenceListPage({
         });
     };
 
+    // The row's Done marks the time the row shows (piece 5b).
     const markDone = (id: string) => {
-        const now = new Date().toLocaleTimeString([], {
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: false,
-        });
-        void markReminderDone(id, historyKey, now).then(() => refreshFromStorage());
+        void markReminderDone(id, historyKey, { row: true }).then(() => refreshFromStorage());
     };
 
     const undoDone = (id: string) => {
@@ -281,7 +277,7 @@ export default function CadenceListPage({
                                 completed: false,
                             };
                         }
-                        return { ...one, completed: false, doneAt: undefined };
+                        return { ...one, completed: false, doneAt: undefined, doneFor: undefined };
                     }));
                 },
             },

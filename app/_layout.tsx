@@ -25,7 +25,6 @@ import {
   bannerButtonsCodes,
   pushBackStampOf,
 } from '../scheduler/banneractions';
-import type { BannerButtonsCode } from '../scheduler/inputshape';
 import { showHealthNotice } from '../scheduler/notice';
 import {
   persistedResponseChecker,
@@ -33,8 +32,7 @@ import {
   rootOpeningCycle,
 } from '../scheduler/opening';
 import { runScheduler } from '../scheduler/scheduler';
-import { withWait, withoutWait } from '../scheduler/shown-on-date';
-import { translateReminderItems } from '../scheduler/translators/translate';
+import { alertActionApplies, withWait, withoutWait, type AlertEffect } from '../scheduler/shown-on-date';
 
 const LAST_BANNER_TAP_KEY = 'last_banner_tap';
 
@@ -50,15 +48,16 @@ function pageForKind(kind: ReminderKind): string | null {
   return null;
 }
 
-/** True when this item can currently carry this notification category. */
-function itemCarriesBannerCategory(
-  item: ReminderItem,
-  categoryCode: BannerButtonsCode,
-): boolean {
-  const shaped = translateReminderItems([item], Date.now())[0];
-  return shaped?.bannerButtonsCode === categoryCode
-    || shaped?.shiftedBannerButtonsCode === categoryCode
-    || shaped?.beforeBannerButtonsCode === categoryCode;
+/**
+ * When the alert spoke: the moment the scheduler set it for, which it carries,
+ * or else the moment the phone delivered it.
+ */
+function alertFiredAt(response: Notifications.NotificationResponse): number {
+  const fires = (response.notification.request.content.data as Record<string, unknown> | undefined)?.fires as
+    | { kind?: unknown; at?: unknown }
+    | undefined;
+  if (fires && fires.kind === 'date' && typeof fires.at === 'number') return fires.at;
+  return response.notification.date * 1000;
 }
 
 const LIST_PAGE = { headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false } as const;
@@ -208,43 +207,23 @@ function RootHousing() {
         }
 
         // Find the item: prefer the id Siri handed back, else match the label.
-        let target: { id: string; label: string } | undefined;
-        await applyReminderChange((items) => {
-          const daily = items.filter((one) => one.kind === 'daily');
-          let item = note.itemId ? items.find((i) => i.id === note.itemId) : undefined;
-          if (!item && note.label) {
-            const spoken = note.label.trim().toLowerCase();
-            item = daily.find((i) => i.label.trim().toLowerCase() === spoken);
-          }
-          if (!item) return items;
-          target = item;
-          const found = item;
-          // The Done time is when Siri ran, so the tree knows which day it covers.
-          const doneAt = typeof note.firedAt === 'number' ? note.firedAt : Date.now();
-          return items.map((i) =>
-            i.id === found.id ? { ...withoutWait(found), completed: true, doneAt } : i
-          );
-        });
+        const items = await loadReminderItems();
+        const daily = items.filter((one) => one.kind === 'daily');
+        let target = note.itemId ? items.find((i) => i.id === note.itemId) : undefined;
+        if (!target && note.label) {
+          const spoken = note.label.trim().toLowerCase();
+          target = daily.find((i) => i.label.trim().toLowerCase() === spoken);
+        }
         if (!target) {
           AppGroup.clearPendingNote();
           return;
         }
 
-        // Durable history entry, dated from when Siri ran (firedAt) — same shape,
-        // 50-cap, and fire-time dating as the banner-Done path, so an after-
-        // midnight "mark done" still files under the right day.
-        const fired = note.firedAt ? new Date(note.firedAt) : new Date();
-        const histRaw = await AsyncStorage.getItem('daily_history');
-        const hist = histRaw ? (JSON.parse(histRaw) as any[]) : [];
-        const newEntry = {
-          id: Date.now().toString(),
-          date: fired.toLocaleDateString([], { month: '2-digit', day: '2-digit' }),
-          sched: target.label,
-          actual: fired.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: false }),
-          what: '',
-          note: '',
-        };
-        await AsyncStorage.setItem('daily_history', JSON.stringify([newEntry, ...hist].slice(0, 50)));
+        // Siri's Done goes through the one door every Done uses (piece 5b), as
+        // a row's, at the moment Siri ran: the Daily log line, the time it
+        // marks, and a late Done taking back a miss all come with it.
+        const ranAt = typeof note.firedAt === 'number' ? note.firedAt : Date.now();
+        await markReminderDone(target.id, 'daily_history', { row: true }, ranAt);
 
         AppGroup.clearPendingNote();
         // Land on Daily so the checked tile is visible (same as a banner tap).
@@ -347,18 +326,21 @@ function RootHousing() {
       // category/action pair therefore changes nothing.
       const itemId = data?.itemId as string | undefined;
       if (!itemId) return;
+      // The tree answers whether the button still acts: the reminder can be
+      // done, skipped or snoozed, and the time this alert belongs to has not
+      // already been dealt with (piece 5b).
+      const firedAt = alertFiredAt(response);
+      const effect: AlertEffect = actionDefinition.effectCode === 'done' ? 'done'
+        : actionDefinition.effectCode === 'skip' ? 'skip'
+        : 'delay';
       const items = await loadReminderItems();
       const item = items.find((one) => one.id === itemId);
-      if (!item || !itemCarriesBannerCategory(item, categoryCode)) return;
+      if (!item || !alertActionApplies(item, effect, firedAt, Date.now())) return;
 
-      if (actionDefinition.effectCode === 'done') {
-        const fired = new Date(response.notification.date * 1000);
-        const clockTime = fired.toLocaleTimeString([], {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: false,
-        });
-        await markReminderDone(itemId, historyKeyFor(item.kind), clockTime, fired.getTime());
+      if (effect === 'done') {
+        // The alert's Done marks its own time, whatever time it is tapped: a
+        // late Done is taken, not missed (Patrick, #151-new).
+        await markReminderDone(itemId, historyKeyFor(item.kind), { alertFiredAt: firedAt });
         return;
       }
 
@@ -367,11 +349,11 @@ function RootHousing() {
         await applyReminderChange((currentItems) => currentItems.map((current) => {
           if (
             current.id !== itemId
-            || !itemCarriesBannerCategory(current, categoryCode)
+            || !alertActionApplies(current, 'skip', firedAt, Date.now())
           ) {
             return current;
           }
-          const stamp = thisCycleDueStamp(current);
+          const stamp = thisCycleDueStamp(current, firedAt);
           if (stamp === undefined) return current;
           skipped = current;
           return { ...withoutWait(current), skippedCycleStamp: stamp };
@@ -399,7 +381,7 @@ function RootHousing() {
       const startedAt = Date.now();
       await applyReminderChange((currentItems) => {
         const current = currentItems.find((one) => one.id === itemId);
-        if (!current || !itemCarriesBannerCategory(current, categoryCode)) {
+        if (!current || !alertActionApplies(current, 'delay', firedAt, startedAt)) {
           return currentItems;
         }
         return currentItems.map((one) =>

@@ -47,6 +47,12 @@ export interface ReminderItem {
     // (#156-new).
     completed?: boolean;
     doneAt?: number;
+    // The time Done marked, on a Daily or a Weekly (piece 5b). Done marks
+    // the one it was tapped on: a row the time it shows, an alert its own
+    // time (Patrick, #151-new). The tree reads this, not a guess from when
+    // Done was tapped. Cleared with the tick. Absent on an older save, and
+    // then the tree works it out from doneAt as before.
+    doneFor?: number;
     // A reminder from another page that was on Daily when Done was tapped.
     // It stays there the rest of that day with the word Done (#148-new).
     doneOnDaily?: boolean;

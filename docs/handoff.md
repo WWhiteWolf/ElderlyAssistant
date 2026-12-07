@@ -160,20 +160,25 @@ finished task.
 is `docs-ref/build-sheets/build-sheet-decision-tree.md`, one go per piece.
 It comes before the Expo steps. Pieces 1 and 2 are on Patrick's phone.
 Pieces 3, 4 and 4b, One Time out of Daily, and all of 5a are built and not
-on the phone; 5a's second half, the screens, is not yet committed
-(#165-new). Each is in `docs/handoff-history.md`.
+on the phone. All of them are committed, 5a's screens included (166-new). Each is in `docs/handoff-history.md`.
 
-**Now: 5b, Done, Skip and the alert under the tree.** Read and built in a
-fresh session from the build sheet's 5b, which now also carries Done and
-Snooze on a missed line that is still active (held out of 5a, #165-new).
+**5b is in two halves (Patrick, 166-new).** The first half, the engine, is
+built and not yet committed (166-new): Done marks the time it was tapped
+on, a late Done is taken, Siri's Done goes the same way, and the alert's
+checks ask the tree. TypeScript is clean and 551 Mac checks pass.
+
+**Now: 5b's second half, the screens,** in a fresh session from the build
+sheet's 5b: Done and Snooze on a missed line that is still live, and Skip
+as a choice in the Snooze pop-up (Patrick, 166-new). Until it is built, a
+missed Weekly's own page has no Done for it; its alert's Done works.
+
+**Open (166-new): which day the log files a Done tapped ahead of time.**
+The log line carries the time Done was tapped (#151-new). Claude files it
+under the day of the time it marked when that day has gone by, and under
+today otherwise. Patrick has not ruled on a Done ahead.
 
 **Then 5c, then pieces 6 and 7**, as the build sheet lays out. The
 new one wins (#155-new) is 5c.
-
-**Open (#165-new): what "a week of lines" counts.** Claude built it as the
-newest seven missed days each keeping a line, older ones folded. On a
-Daily that is the same as the last seven calendar days; on a Weekly or a
-Monthly it is not. Patrick has not ruled on it.
 
 **The User's Guide** still describes One Time, and may still give Weekly
 Holidays. Its new words wait in `docs/guide-changes.md`. Edit shows a
