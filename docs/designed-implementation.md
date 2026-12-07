@@ -234,6 +234,13 @@ translator and banner boundaries are:
 
 A code word is the right shape when the thing is a choice of names.
 
+**What a reminder is comes from the table, not its kind's name** (piece
+7, built 170-new). Whether it lives on Daily or visits there, whether its
+Snooze offers 1, 5 and 10 first, whether the calendar leaves it out, and
+whether it has no day are facts on the translator's table. The pages ask
+those, never the kind's name. The facts are listed in
+`docs/reminder-shape.md`.
+
 ### Option bits
 
 An option bit is a named yes-or-no. Several can be on at once. They are
@@ -353,7 +360,10 @@ time opens the 12-hour popup. Quiet popup on Save when the time was last
 set with the 12-hour spinner; no popup when it was last set with the
 24-hour box or the digit spinner. When the time box is tapped, the
 keypad goes away and the spinner sits at the bottom of the screen, so
-the form stays in view (Patrick, #150-new; not built).
+the form stays in view (Patrick, #150-new; built 170-new). The form
+behind is not darkened, and takes no taps while the spinner is open:
+Cancel or Done puts it away. Settings' times share the control, and the
+spinner sits at the bottom there too.
 
 ## What Done does
 
@@ -530,7 +540,8 @@ sounds, the birthday is missed at midnight, and the next day its missed
 line shows with its buttons for the length the design sets (Patrick,
 169-new). The Snooze is on the alert at the
 moment itself; a before-chip alert carries only OK (Patrick, #149-new;
-built 169-new, the row's Snooze not yet). Banner set appointmentactions:
+built 169-new; the row's Snooze 170-new, with Appointments' 1, 5, 10,
+15, 30 and 60 minutes). Banner set appointmentactions:
 Done, OK, Delay 15 / 30 / 60 min. A before-chip alert uses appointmentsok
 (Patrick, #149-new; built 169-new). Same Reminders before chips as Appointments. The
 form can have any and all on at once. The phone holds only the soonest
@@ -678,7 +689,7 @@ way piece 4's questions are: nothing picked on New, and Save asks it when
 it is unanswered. The Done tick does not follow these answers (#159-new).
 
 **Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; the
-engine built 169-new, the line on the screens not yet). On Appointments and Birthdays, the kinds with ahead-of-time
+engine built 169-new, the line on the screens 170-new). On Appointments and Birthdays, the kinds with ahead-of-time
 reminders, an ahead-of-time reminder that has gone off and has not been
 answered with OK is highlighted, as a further reminder that it is coming up
 and that the person wanted to be reminded at that time. Without an OK it
@@ -698,6 +709,14 @@ on its own.
   reminder in line goes off and takes its place, so only one shows; or the
   appointment or birthday itself arrives, when its own alert takes over.
   This replaces "into the next day" (#159-new).
+- **Where it is drawn** (built 170-new): first under the reminder's row,
+  before any missed lines, in the same bold red. It has no buttons and is
+  not swiped away; the OK on the alert clears it. On Daily a tap opens the
+  reminder's own page, as a visitor's missed line does. On Daily, a
+  reminder with no row today still shows it, under the list. The year is
+  added when the day is not in this year, as on the missed lines
+  (Patrick, 170-new). The page
+  reads Settings' morning, midday and evening each time it comes into view.
 
 A listing with no time is not a reminder and does not fire, so it
 carries no warning and is never called missed (Patrick, #151-new).
@@ -810,8 +829,9 @@ Appointment; Daily no longer offers One Time.
 **Same-day undo.** Done is thisCycle. A second tap asks whether to
 mark it not done.
 
-**Daily Snooze selector.** Daily, and an Appointment on its own page
-(#161-new), ask for 1, 5, 10, 15, 30, or 60 minutes. There is no minute
+**Daily Snooze selector.** Daily, an Appointment on its own page
+(#161-new), and a Birthday on its own page (170-new) ask for 1, 5, 10,
+15, 30, or 60 minutes. There is no minute
 wheel. The buttons are the same side-by-side buttons as the other snooze
 modals, on two rows: 1, 5, and 10, then 15, 30, and 60. The banner
 button sets keep 15, 30, and 60. The other reminder pages do not gain

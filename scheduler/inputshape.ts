@@ -399,6 +399,8 @@ export interface ShapedItem {
      * 169-new). Set from the table; Birthdays only.
      */
     snoozeStaysInItsDayBit?: boolean;
+    /** The reminder lives on Daily, not a visitor there. Set from the table (piece 7). */
+    livesOnDailyBit?: boolean;
 
     /**
      * The answer to "If it is missed" (#160-new). Left off while unanswered,

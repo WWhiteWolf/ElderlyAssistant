@@ -1,4 +1,5 @@
-// The missed lines a page draws from a reminder's missed days (piece 5a).
+// The missed lines a page draws from a reminder's missed days (piece 5a), and
+// the words of the "Coming up" line, which shows where they do (piece 6).
 //
 // Every missed day stays on the record until it is deleted. The newest seven
 // misses keep a line each; older days fold into one line in the same bold red,
@@ -55,4 +56,24 @@ export function missedLinesOf(days: number[], now: number): MissedLine[] {
         lines.push({ days: folded, words: `Missed ${folded.length} more days, ${first} to ${last}` });
     }
     return lines;
+}
+
+/** "2:00 PM". */
+function timeWords(when: Date): string {
+    const hour = when.getHours();
+    const twelve = hour % 12 === 0 ? 12 : hour % 12;
+    return `${twelve}:${when.getMinutes().toString().padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
+}
+
+/**
+ * The words of the "Coming up" line (piece 6): "Coming up Sat Dec 12, 2:00 PM",
+ * the day and time of the appointment or birthday itself, or "Coming up Sat
+ * Dec 12" when it has no time (Patrick, #159-new; settled 167-new). The year
+ * is added when it is not this year's, as on the missed lines (Patrick,
+ * 170-new).
+ */
+export function comingUpWordsOf(due: number, hasTime: boolean, now: number): string {
+    const when = new Date(due);
+    const day = dayWords(due, new Date(now));
+    return hasTime ? `Coming up ${day}, ${timeWords(when)}` : `Coming up ${day}`;
 }

@@ -5,6 +5,10 @@
 
 import {
     allowedOptionCaseCodesOf,
+    asksShortSnoozeMinutesOf,
+    hasNoDayOf,
+    leftOffCalendarOf,
+    livesOnDailyOf,
     translateReminderItems,
     doneActionCodeOf,
     exclusiveGroupBitsOf,
@@ -1056,5 +1060,33 @@ export function runTranslatorCadenceTests(): void {
             'Birthday Pat 78',
             'the table’s reminder names the age they turn',
         );
+    });
+
+    // Piece 7: what a reminder is comes from the table, not its kind's name.
+    const everyKind = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'] as const;
+    const kindsWhere = (fact: (kind: typeof everyKind[number]) => boolean) => everyKind.filter(fact);
+
+    test('Only Daily lives on Daily; every other kind is a visitor there (piece 7)', () => {
+        assertSame(kindsWhere(livesOnDailyOf), ['daily'], 'lives on Daily');
+    });
+
+    test('Daily, Appointments and Birthdays ask for the short minutes (piece 7)', () => {
+        assertSame(kindsWhere(asksShortSnoozeMinutesOf), ['daily', 'appointments', 'birthdays'], 'short minutes');
+    });
+
+    test('The calendar leaves out Daily and Bucket List (piece 7)', () => {
+        assertSame(kindsWhere(leftOffCalendarOf), ['daily', 'bucketlist'], 'left off the calendar');
+    });
+
+    test('Only Bucket List has no day, so Daily draws no missed line for it (piece 7)', () => {
+        assertSame(kindsWhere(hasNoDayOf), ['bucketlist'], 'has no day');
+    });
+
+    test('The shaped item carries lives-on-Daily for the tree (piece 7)', () => {
+        const shaped = translateReminderItems([
+            { id: 'd', kind: 'daily', label: 'Pills', hour: 8, minute: 0 },
+            { id: 'w', kind: 'weekly', label: 'Bins', hour: 8, minute: 0 },
+        ], new Date(2026, 11, 7, 9).getTime());
+        assertSame(shaped.map((one) => one.livesOnDailyBit === true), [true, false], 'Daily carries it, Weekly does not');
     });
 }

@@ -18,7 +18,7 @@ export function dailyShortSnoozeChoices(): {
     }));
 }
 
-/** Daily and Appointments ask for 1, 5, and 10, then the choices they already had. */
+/** Daily, Appointments and Birthdays ask for 1, 5, and 10, then the choices they already had. */
 export function dailyListSnoozeChoices<T extends { label: string }>(rest: T[]): (
     | { label: string; stampAt: (startsAt: number) => number }
     | T

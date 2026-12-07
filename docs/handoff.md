@@ -119,6 +119,10 @@ finished task.
   #129, #131, #133, #135, #140, #143 to #146 and #158 have no entry in
   `handoff-history.md`, and they stay that way. `check-docs.py` no
   longer reports them.
+- **The User's Guide gets a whole rewrite later** (Patrick, 170-new).
+  Every change it needs is handled then, not piecemeal. The gathered
+  changes wait in `docs/guide-changes.md`. It still describes One Time,
+  and may still give Weekly Holidays.
 - **The saved-list read warning stays out of the User's Guide.** It is on
   both phones.
 - **App Store release is manual.** The journey is `docs/connect-submit.md`.
@@ -162,44 +166,28 @@ finished task.
 
 ## What is open in front of it
 
-**The decision tree is being built** (decided #147-new). Its build sheet
-is `docs-ref/build-sheets/build-sheet-decision-tree.md`, one go per piece.
-It comes before the Expo steps. Pieces 1 and 2 are on Patrick's phone.
-Pieces 3, 4 and 4b, One Time out of Daily, and all of 5a, 5b and 5c are
-built, committed, and not on the phone. Each is in `docs/handoff-history.md`.
+**The decision tree is built** (decided #147-new). Its build sheet is
+`docs-ref/build-sheets/build-sheet-decision-tree.md`. Pieces 1 and 2 are on
+Patrick's phone. Pieces 3 to 6a are built, committed, and not on the phone.
+**6b, piece 7 and the time wheels are built at 170-new and not yet
+committed.** Each piece is in `docs/handoff-history.md`; the design is in
+both design documents. TypeScript is clean and 595 Mac checks pass.
 
-**Piece 6 is in two halves (Patrick, 169-new).** 6a, the engine, is built
-and not yet committed (169-new). TypeScript is clean and 588 Mac checks
-pass.
-- A Birthday at its own time has Done, OK and Delay 15, 30 and 60 minutes,
-  and can be snoozed, under the source "Birthdays — snoozed". Its early
-  alert has OK alone. A snooze that would go over midnight is not saved, so
-  the birthday is missed (the ruling is in both design documents).
-- The OK on an early alert is saved, even with the app closed, as
-  `okedEarlyAt`, the time that alert went off.
-- The engine says when the "Coming up" line shows:
-  `comingUpOf(item, now, clockTimes)` in `scheduler/shown-on-date.ts` gives
-  the day and time the line names, or nothing.
+**Left from the tree (170-new), not yet asked for:**
+- Two kind names are still read in `scheduler/tree.ts`: Daily in
+  `belongsOnDaily`, and Bucket List in `dayImpossible`.
+- A Birthday snooze that would go over midnight is not saved, as ruled
+  at 169-new, but the screen only closes the Snooze pop-up; nothing tells
+  the person it was not saved.
 
-**Next: 6b, the screens.** The bold red "Coming up Sat Dec 12, 2:00 PM"
-line, or "Coming up Sat Dec 12" with no time, on Daily and on the
-reminder's own page, where the missed line goes. Snooze on a Birthday's
-row, with the choices Appointments have. The screens hand in the Settings
-morning, midday and evening times from `readClockTimes` in
-`scheduler/scheduler.ts`. Then piece 7.
-
-**The User's Guide** still describes One Time, and may still give Weekly
-Holidays. Its new words wait in `docs/guide-changes.md`. Edit shows a
-flexible Weekly's picked weekday, not the one it now comes on.
+**The time wheels on add and edit (Patrick, #150-new), built 170-new, not
+on the phone.** The keypad goes away and the wheels sit at the bottom.
+Patrick is to watch whether a time box low on the page is hidden by them.
+The two time boxes, one for AM and PM and one for 24-hour time, are easy
+to mix up; that is not touched.
 
 **Builds cost Patrick** (#156-new). Several pieces go on the phone in one
 build, when he chooses; the Mac checks carry the testing in between.
-
-**Time on the add and edit pages (Patrick, #150-new). Decided, not
-built.** When the time box is tapped, the keypad goes away and the wheels
-sit at the bottom of the screen, so the page stays in view. Today the
-wheels cover the page and the keypad stays up. The two time boxes, one
-for AM and PM and one for 24-hour time, are easy to mix up.
 
 **Noted, not yet looked at (#150-new).** After Snooze, neither Skip nor OK
 is offered. Where that happens is still to be found. Patrick wants to be
@@ -212,7 +200,7 @@ the page with no row named to outline.
 
 **The order is decided (Patrick, 2026-12-04).**
 
-1. The decision tree, above.
+1. The decision tree, above: built. Next is 2.
 2. Expo goes up one version at a time, 55, 56, 57, 58. Expo matches the
    Xcode to each. He tries each one on his phone before the next.
 3. The user decides which holidays Options uses. Now it is the US

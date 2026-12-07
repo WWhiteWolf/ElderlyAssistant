@@ -24,7 +24,7 @@ own.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. THE DECISION TREE, being built, before the Expo steps
+1. THE DECISION TREE, built (170-new), before the Expo steps
    (#148-new). Pieces 1 and 2 are on your phone. Piece 3 is built
    and committed (#156-new). Piece 4 is built and committed
    (#157-new). Piece 4b is built (#160-new) and committed. Its one
@@ -45,7 +45,9 @@ WHAT'S NEXT
      is gone from Daily, the Add page and the Helper. All three
      steps are built and committed (#163-new). The User's Guide
      still describes One Time; its new words wait in
-     docs/guide-changes.md. What was decided:
+     docs/guide-changes.md. The guide gets a whole rewrite later,
+     and every change it needs is handled then (170-new, your
+     word). What was decided:
      - Built (#162-new): One Times already saved become
        Appointments, keeping their
        date and time. One with no time gets 12 noon; one with no
@@ -116,12 +118,14 @@ WHAT'S NEXT
      question is settled (167-new): an early reminder not answered with
      OK shows on Daily and its own page in bold red, "Coming up Sat Dec
      12, 2:00 PM", until OK, the next early reminder, or the day itself.
-     Piece 6 is in two halves (169-new). 6a, the engine, is built, not
+     Piece 6 is in two halves (169-new). 6a, the engine, is built and
      committed: a Birthday at its own time has Done, OK and Delay 15, 30
      and 60 minutes, and its early alert has OK alone; the OK on an early
      alert is now saved, even with the app closed; and the engine says
-     when the Coming up line shows. 6b, the screens, is next: the bold red
-     line on Daily and on its own page, and Snooze on a Birthday's row.
+     when the Coming up line shows. 6b, the screens, is built (170-new),
+     not yet committed: the bold red line on Daily and on its own page,
+     and a Birthday's Snooze with the 1, 5 and 10 minutes Appointments
+     have.
      Also built (169-new, your ruling): a Snooze button hangs on only as
      long as its missed line would, then goes; before, a Yearly or a
      Birthday never answered kept its Snooze all year.
@@ -129,10 +133,18 @@ WHAT'S NEXT
      your ruling): it never sounds, the birthday is missed, and the next
      day its missed line shows with its buttons for the designed length.
    - Piece 7, the kind names become facts the translator hands
-     over.
+     over. Built (170-new), not yet committed: the table now says which
+     reminders live on Daily, which get the 1, 5 and 10 minutes, which
+     the calendar leaves out, and which have no day. Daily, the other
+     pages, the calendar and the engine ask the table, not the kind's
+     name.
    - Still to look at from piece 4: the User's Guide may still say
-     Weekly has Holidays, and Edit shows a flexible Weekly's first
+     Weekly has Holidays (left for the whole rewrite), and Edit shows a flexible Weekly's first
      weekday, not the one it now comes on.
+   - Left from the tree (170-new), not yet asked for: two kind names
+     still read in the engine, Daily in one place and Bucket List in
+     another; and a Birthday snooze over midnight is not saved, but
+     nothing tells the person so.
 2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -148,7 +160,9 @@ WHAT'S NEXT
    waits.
 5. THE TIME WHEELS ON ADD AND EDIT (#150-new). When you tap the
    time, the keypad goes away and the wheels sit at the bottom of the
-   screen, so you can still see the page. Decided, not built.
+   screen, so you can still see the page. Built (170-new), not yet
+   committed or on the phone. The page behind is no longer darkened.
+   Settings' times use the same wheels, so they changed too.
 6. A TAPPED VISITOR IS OUTLINED ON ITS PAGE (#162-new). When a
    visitor on Daily is tapped and its own page opens, that row is
    outlined, the same as when an alert is tapped. Today the page
@@ -204,11 +218,17 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+244. 170-new (2026-12-07) — 6b built: the bold red Coming up line on
+    Daily and its own page, and a Birthday's Snooze with 1, 5 and 10
+    minutes. Piece 7 built: the pages ask the table what a reminder is,
+    not its kind's name. The time wheels sit at the bottom and the keypad
+    goes away. The User's Guide waits for a whole rewrite. Not yet
+    committed; 595 Mac checks.
 243. 169-new (2026-12-07) — Piece 6 split in two; 6a, the engine, built:
     Birthday Snooze, OK alone on early alerts, the OK saved, and when the
     Coming up line shows. A Snooze button lasts only as long as its missed
-    line; a Birthday snooze over midnight becomes a miss. Not yet
-    committed; 588 Mac checks.
+    line; a Birthday snooze over midnight becomes a miss. Committed;
+    588 Mac checks.
 242. 168-new (2026-12-07) — Piece 5c, the new one wins: when the next
     one's day starts, a snooze still waiting never sounds, the next one
     sounds as usual, and the old one is missed and logged. Committed;

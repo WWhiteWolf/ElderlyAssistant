@@ -492,7 +492,7 @@ function isSavedDateOf(shaped: ShapedItem, when: Date): boolean {
 export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
     return {
         kind: shaped.sourceScreenCode,
-        livesOnDaily: shaped.sourceScreenCode === 'daily',
+        livesOnDaily: shaped.livesOnDailyBit === true,
         canBeDone: shaped.canBeDoneBit,
         canBeSnoozed: shaped.canBePushedBackBit,
         repeats: shaped.repeatUnitCode !== undefined,
@@ -936,7 +936,7 @@ export function alertFireOf(shaped: ShapedItem, at: number): number | null {
     if (shaped.doneActionCode === 'advanceDate' || shaped.repeatUnitCode === undefined) {
         return savedDateFire(shaped);
     }
-    if (shaped.sourceScreenCode === 'daily') return fireOnCalendarDay(shaped, at) ?? at;
+    if (shaped.livesOnDailyBit === true) return fireOnCalendarDay(shaped, at) ?? at;
     const snoozed = snoozedFireAt(shaped, at);
     if (snoozed !== null) return snoozed;
     return fireBefore(shaped, at + 1) ?? fireAfter(shaped, at);
@@ -957,7 +957,7 @@ export function rowFireOf(shaped: ShapedItem, now: number): number | null {
     if (shaped.doneActionCode === 'advanceDate' || shaped.repeatUnitCode === undefined) {
         return savedDateFire(shaped);
     }
-    if (shaped.sourceScreenCode === 'daily') return fireOnCalendarDay(shaped, now) ?? now;
+    if (shaped.livesOnDailyBit === true) return fireOnCalendarDay(shaped, now) ?? now;
     const snoozed = snoozedFireAt(shaped, now);
     if (snoozed !== null) return snoozed;
     if (isFlexibleWeekly(shaped)) {

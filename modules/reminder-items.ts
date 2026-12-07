@@ -18,11 +18,16 @@ import {
     exclusiveGroupBitsOf,
     itemNameOf,
     keepsBirthYearOf,
+    asksShortSnoozeMinutesOf,
+    hasNoDayOf,
+    leftOffCalendarOf,
+    livesOnDailyOf,
 } from '../scheduler/translators/translate';
-export { doneActionCodeOf, exclusiveGroupBitsOf, itemNameOf, keepsBirthYearOf };
+export { asksShortSnoozeMinutesOf, doneActionCodeOf, exclusiveGroupBitsOf, hasNoDayOf, itemNameOf, keepsBirthYearOf, leftOffCalendarOf, livesOnDailyOf };
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertActionApplies, alertFireOfItem, alertInFront, doneOnDate, fireIsLive, isDateOf, liveMissedDay, missedDaysShowing, missedFireOfItem, onDailyToday, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withEarlyOk, withWait, withoutMissedDays, withoutWait, withSkip } from '../scheduler/shown-on-date';
-import { missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
+import { alertActionApplies, alertFireOfItem, alertInFront, comingUpOf, doneOnDate, fireIsLive, isDateOf, liveMissedDay, missedDaysShowing, missedFireOfItem, onDailyToday, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withEarlyOk, withWait, withoutMissedDays, withoutWait, withSkip } from '../scheduler/shown-on-date';
+import { comingUpWordsOf, missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
+import type { ClockTimes } from '../scheduler/leadmoments';
 export { withoutMissedDays };
 export type { MissedLine };
 import type { ReminderItem, ReminderKind } from './reminder-types';
@@ -49,7 +54,8 @@ export type { QuarterlyStepCode } from '../scheduler/inputshape';
 export const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export const FROM_PAGE: Record<Exclude<ReminderKind, 'daily' | 'bucketlist'>, string> = {
+/** The tag on a visitor's Daily label. A kind with none is never tagged. */
+export const FROM_PAGE: Partial<Record<ReminderKind, string>> = {
     weekly: `from ${PAGE_LABELS.weekly}`,
     monthly: `from ${PAGE_LABELS.monthly}`,
     quarterly: `from ${PAGE_LABELS.quarterly}`,
@@ -348,6 +354,19 @@ export function tickShowsOnRow(item: ReminderItem): boolean {
 export function missedLinesNow(item: ReminderItem): MissedLine[] {
     const now = Date.now();
     return missedLinesOf(missedDaysShowing(item, now), now);
+}
+
+/**
+ * The words of the "Coming up" line this reminder shows now, or nothing
+ * (piece 6). The tree says whether it shows; the clock times are Settings'
+ * morning, midday and evening, which place an early reminder with no time.
+ */
+export function comingUpLineNow(item: ReminderItem, clockTimes: ClockTimes): string | null {
+    const now = Date.now();
+    const due = comingUpOf(item, now, clockTimes);
+    if (due === null) return null;
+    const hasTime = typeof item.hour === 'number' && typeof item.minute === 'number';
+    return comingUpWordsOf(due, hasTime, now);
 }
 
 /** Done covers today: the word Done on a visitor on Daily (#156-new). */

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Cover } from './Cover';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Theme, useTheme } from '../constants/Themes';
 
 // Shared date/time control (#58). One control for every page's date and
@@ -36,6 +37,10 @@ import { Theme, useTheme } from '../constants/Themes';
 //   the box is emptied. The two halves sleep independently, so a task can
 //   have a date and no time, or neither. Built for To-Do, where a task
 //   left blank on purpose was having today's date written onto it.
+// - Patrick, #150-new, built 170-new: when the time box is tapped, the keypad
+//   goes away and the wheels sit at the bottom of the screen, so the page
+//   stays in view. The page lets a tap on a button through without closing
+//   the keypad, so opening the wheels closes it here.
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -132,6 +137,7 @@ export default function DateTimeControl({
 }: Props) {
     const theme = useTheme();
     const styles = makeStyles(theme);
+    const insets = useSafeAreaInsets();
 
     // Asleep = the page says this half is optional and none is set right now.
     // The two halves sleep independently: a task may have a date and no time,
@@ -260,6 +266,7 @@ export default function DateTimeControl({
 
     const open12hSpinner = () => {
         if (Date.now() < ignoreOpenUntil.current) return;
+        Keyboard.dismiss();
         spinnerSnap.current = { date: new Date(value), wasAsleep: timeAsleep };
         if (timeAsleep) onChange(new Date(value), 'time', '12h');
         setShowTime12h(true);
@@ -267,6 +274,7 @@ export default function DateTimeControl({
 
     const open24hSpinner = () => {
         if (Date.now() < ignoreOpenUntil.current) return;
+        Keyboard.dismiss();
         spinnerSnap.current = { date: new Date(value), wasAsleep: timeAsleep };
         if (timeAsleep) onChange(new Date(value), 'time', '24h');
         setShowTime24h(true);
@@ -295,6 +303,7 @@ export default function DateTimeControl({
     useEffect(() => {
         if (!startWith12h || didAutoOpen12h.current) return;
         didAutoOpen12h.current = true;
+        Keyboard.dismiss();
         spinnerSnap.current = { date: new Date(value), wasAsleep: timeAsleep };
         setShowTime12h(true);
     }, [startWith12h, value, timeAsleep]);
@@ -442,7 +451,7 @@ export default function DateTimeControl({
                         </TouchableOpacity>
                     ) : null}
                     <Cover visible={showTime12h}>
-                        <View style={styles.modalOverlay}>
+                        <View style={[styles.modalOverlay, { paddingBottom: 12 + insets.bottom }]}>
                             <View style={styles.pickerModal}>
                                 <Text style={styles.modalTitle}>{timeLabel}</Text>
                                 <View style={styles.timeRow}>
@@ -466,7 +475,7 @@ export default function DateTimeControl({
                         </View>
                     </Cover>
                     <Cover visible={showTime24h}>
-                        <View style={styles.modalOverlay}>
+                        <View style={[styles.modalOverlay, { paddingBottom: 12 + insets.bottom }]}>
                             <View style={styles.pickerModal}>
                                 <Text style={styles.modalTitle}>{timeLabel}</Text>
                                 <View style={styles.digitRow}>
@@ -566,20 +575,28 @@ const makeStyles = (t: Theme) => StyleSheet.create({
         marginBottom: 8,
     },
     noTimeBtnText: { fontSize: 13, color: t.cardTitle },
+    // The wheels sit at the bottom of the screen, and the page above them is
+    // left in plain view, not darkened (#150-new). The page still takes no
+    // taps while they are open: Cancel or Done puts them away.
     modalOverlay: {
         flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.4)',
-        justifyContent: 'center',
+        justifyContent: 'flex-end',
         alignItems: 'center',
-        padding: 20,
+        paddingHorizontal: 12,
     },
     pickerModal: {
         backgroundColor: t.card,
         borderRadius: 12,
         padding: 16,
-        borderWidth: 0.5,
+        borderWidth: 1,
         borderColor: t.cardBorder,
         width: '100%',
+        // A shadow sets the wheels apart now the page behind is not darkened.
+        shadowColor: '#000',
+        shadowOpacity: 0.25,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: -2 },
+        elevation: 12,
     },
     modalTitle: { fontSize: 18, fontWeight: '600', color: t.cardTitle, marginBottom: 10 },
     digitRow: {

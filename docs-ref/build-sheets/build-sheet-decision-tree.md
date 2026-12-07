@@ -4,10 +4,10 @@ Written 2026-12-05, the sitting after #150-new, from a full read of
 `docs/reminder-shape.md`, `docs/designed-implementation.md`, and every
 file in `scheduler` and `scheduler/tests`.
 
-**Where it stands (169-new, 2026-12-07).** Pieces 1 to 5c are built
-and committed. Pieces 1 and 2 are on Patrick's phone; the rest are not.
-Piece 6 is in two halves (169-new): 6a, the engine, is built, with
-TypeScript clean and 588 Mac checks passing; 6b, the screens, is next. How
+**Where it stands (170-new, 2026-12-07).** Every piece is built. Pieces 1
+to 6a are committed; 6b and 7 were built at 170-new, with TypeScript clean
+and 595 Mac checks passing. Pieces 1 and 2 are on Patrick's phone; the
+rest are not. How
 long missed lines stay is answered on the reminder, under **Keep or
 clear** in `docs/reminder-shape.md`. File and line numbers under Part 2 are
 as of 2026-12-05; the code has moved since, so search by name.

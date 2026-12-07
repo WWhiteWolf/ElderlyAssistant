@@ -17,6 +17,56 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 170-new (2026-12-07): 6b, piece 7 and the time wheels built; the User's Guide waits for a rewrite
+
+**Commit.** Patrick said 169-new was committed, 6a included.
+
+**The goal.** Piece 6b, the screens: the "Coming up" line and a
+Birthday's Snooze on its row. Piece 7 and the time wheels followed, each
+on its own go.
+
+**Decided.**
+- The User's Guide gets a whole rewrite later; every change it needs is
+  handled then (Patrick, 170-new). Now a standing ruling.
+- The four kind names left on the list page and in the engine after
+  piece 7 were to be changed too (Patrick, 170-new).
+
+**Built.** Not yet committed; not on the phone. TypeScript clean, 595 Mac
+checks (588 before).
+
+- 6b. The "Coming up" line is drawn as a missed line is
+  (`MissedLineRow`), first under the row, on Daily and on the reminder's
+  own page; no buttons, no swipe; on Daily a tap opens its page, and a
+  reminder with no row today shows it under the list. The words come from
+  `comingUpWordsOf` in `scheduler/missed-lines.ts`, the year added when not
+  this year's, as on the missed lines (Patrick, 170-new).
+  `comingUpLineNow` in `modules/reminder-items.ts`. The page reads
+  `readClockTimes` on each refresh. A Birthday's row Snooze already showed
+  from 6a; Birthdays now also get the 1, 5 and 10 minutes. Checks in
+  `scheduler/tests/comingup.test.ts`.
+- Piece 7. Table facts in `scheduler/translators/translate.ts`:
+  `livesOnDailyBit` (Daily), `asksShortSnoozeMinutesBit` (Daily,
+  Appointments, Birthdays), `leftOffCalendarBit` (Daily, Bucket List) and
+  `hasNoDayBit` (Bucket List), each with a reader by kind. `livesOnDailyBit`
+  rides on the shape; the tree's `livesOnDaily`, `alertFireOf` and
+  `rowFireOf` read it. `components/CadenceListPage.tsx` (visitors, the
+  short minutes, the missed-line owners on Daily, the "from" tag) and
+  `app/calendar.tsx` ask the table. `FROM_PAGE` is now a partial record.
+  Checks in `scheduler/tests/translatorcadence.test.ts`.
+- The time wheels (#150-new), in `components/DateTimeControl.tsx`. The
+  edit page's scroll lets a button tap through without closing the
+  keypad, so opening either set of wheels now closes it. The wheels sit
+  at the bottom, above the phone's bottom edge, with a shadow; the page
+  behind is no longer darkened but still takes no taps. Settings shares
+  the control, so its times changed too. Only the phone can show it.
+
+**Left open.** Two kind names in `scheduler/tree.ts` (`belongsOnDaily`,
+`dayImpossible`). A Birthday snooze over midnight closes the pop-up and
+nothing says it was not saved. Whether the wheels hide a time box low on
+the page.
+
+**Next.** The decided order's step 2: Expo, one version at a time.
+
 ## 169-new (2026-12-07): piece 6 split; 6a, the engine, built; two Snooze rulings
 
 **Commit.** Patrick said 168-new was committed, 5c included.

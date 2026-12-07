@@ -155,6 +155,27 @@ export interface ScreenRules {
      * 169-new). Birthdays only. Left off, a snooze may go to another day.
      */
     snoozeStaysInItsDayBit?: boolean;
+    /**
+     * The reminder lives on Daily: its row there has buttons and opens Edit.
+     * Left off, it is a visitor on Daily, with no buttons, and a tap opens its
+     * own page (piece 7). Daily only.
+     */
+    livesOnDailyBit?: boolean;
+    /**
+     * The Snooze pop-up from the row offers 1, 5 and 10 minutes first, then
+     * the alert's own delays (piece 7). Daily, Appointments and Birthdays.
+     */
+    asksShortSnoozeMinutesBit?: boolean;
+    /**
+     * The calendar page leaves it out (piece 7). Daily, which is every day,
+     * and Bucket List, which has no day.
+     */
+    leftOffCalendarBit?: boolean;
+    /**
+     * The reminder has no day: it never comes due, so Daily never draws a
+     * missed line for it (piece 7). Bucket List only.
+     */
+    hasNoDayBit?: boolean;
     /** Which registered button set the banner carries. */
     bannerButtonsCode?: BannerButtonsCode;
     /**
@@ -267,6 +288,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         canBeDoneBit: rules.canBeDoneBit,
         canBePushedBackBit: rules.canBePushedBackBit,
         ...(rules.snoozeStaysInItsDayBit ? { snoozeStaysInItsDayBit: true } : {}),
+        ...(rules.livesOnDailyBit ? { livesOnDailyBit: true } : {}),
         ...(rules.pushBackSourceCode !== undefined
             ? { pushBackSourceCode: rules.pushBackSourceCode }
             : {}),
@@ -428,6 +450,9 @@ const dailyCadenceRules: ScreenRules = {
     canBeDoneBit: true,
     canBePushedBackBit: true,
     pushBackSourceCode: 'dailysnooze',
+    livesOnDailyBit: true,
+    asksShortSnoozeMinutesBit: true,
+    leftOffCalendarBit: true,
     doneActionCode: 'thisCycle',
     dateWriteCode: 'none',
     timeWriteCode: 'ifPendingTime',
@@ -555,6 +580,8 @@ const appointmentsCadenceRules: ScreenRules = {
     canBeDoneBit: true,
     canBePushedBackBit: true,
     pushBackSourceCode: 'appointmentssnooze',
+    // The same 1 to 60 minutes as Daily (#161-new).
+    asksShortSnoozeMinutesBit: true,
     doneActionCode: 'endItem',
     dateWriteCode: 'required',
     // An Appointment must have a time (Patrick, #161-new).
@@ -619,6 +646,8 @@ const birthdaysCadenceRules: ScreenRules = {
     canBeDoneBit: true,
     canBePushedBackBit: true,
     pushBackSourceCode: 'birthdayssnooze',
+    // The same choices as Appointments (170-new).
+    asksShortSnoozeMinutesBit: true,
     // By minutes, to later the same day, never by days (#149-new). Over
     // midnight it is not saved, and the birthday is missed (169-new).
     snoozeStaysInItsDayBit: true,
@@ -660,6 +689,8 @@ const birthdaysCadenceRules: ScreenRules = {
 const bucketlistCadenceRules: ScreenRules = {
     canBeDoneBit: true,
     canBePushedBackBit: false,
+    leftOffCalendarBit: true,
+    hasNoDayBit: true,
     doneActionCode: 'endItem',
     dateWriteCode: 'none',
     timeWriteCode: 'none',
@@ -880,6 +911,26 @@ export function keepsLeadChipsOf(kind: ReminderItem['kind']): boolean {
 /** True when the birthdate is identity and the next fire is derived from it. */
 export function keepsBirthYearOf(kind: ReminderItem['kind']): boolean {
     return rulesByKind[kind].keepsBirthYearBit === true;
+}
+
+/** True when the reminder lives on Daily; otherwise it is a visitor there (piece 7). */
+export function livesOnDailyOf(kind: ReminderItem['kind']): boolean {
+    return rulesByKind[kind].livesOnDailyBit === true;
+}
+
+/** True when the row's Snooze offers 1, 5 and 10 minutes first (piece 7). */
+export function asksShortSnoozeMinutesOf(kind: ReminderItem['kind']): boolean {
+    return rulesByKind[kind].asksShortSnoozeMinutesBit === true;
+}
+
+/** True when the reminder has no day, so Daily draws no missed line for it (piece 7). */
+export function hasNoDayOf(kind: ReminderItem['kind']): boolean {
+    return rulesByKind[kind].hasNoDayBit === true;
+}
+
+/** True when the calendar page leaves the reminder out (piece 7). */
+export function leftOffCalendarOf(kind: ReminderItem['kind']): boolean {
+    return rulesByKind[kind].leftOffCalendarBit === true;
 }
 
 /** The visible name from the translator's table. */

@@ -11,6 +11,7 @@ import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { PAGE_NAMES } from '../queueview.ts';
 import { remindersFor } from '../remindersfor.ts';
+import { comingUpWordsOf } from '../missed-lines.ts';
 import { alertInFront, comingUpOf, liveMissedDay, withEarlyOk, withMissedDays, withWait } from '../shown-on-date.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -179,5 +180,20 @@ export function runComingUpTests(): void {
         const monthly: ReminderItem = { id: 'm1', kind: 'monthly', label: 'Filter', year: 2026, month: 11, day: 12, hour: 8, minute: 0 };
         assert(withEarlyOk(monthly, at(12, 8), 'appointmentsok') === monthly, 'a kind with no early reminders');
         assertSame(comingUp(monthly, at(12, 7)), null, 'and it never shows Coming up');
+    });
+
+    test('The words of the Coming up line (6b)', () => {
+        assertSame(comingUpWordsOf(at(12, 14), true, at(10, 15)), 'Coming up Sat Dec 12, 2:00 PM', 'with a time');
+        assertSame(comingUpWordsOf(at(12, 8), false, at(10, 15)), 'Coming up Sat Dec 12', 'with no time');
+        assertSame(comingUpWordsOf(at(12, 0, 5), true, at(10, 15)), 'Coming up Sat Dec 12, 12:05 AM', 'just after midnight');
+        assertSame(comingUpWordsOf(at(12, 12), true, at(10, 15)), 'Coming up Sat Dec 12, 12:00 PM', 'noon');
+        const january = new Date(2027, 0, 2, 9).getTime();
+        assertSame(comingUpWordsOf(january, true, at(30, 15)), 'Coming up Sat Jan 2, 2027, 9:00 AM', 'next year names its year');
+    });
+
+    test('The line names the day itself, from the engine (6b)', () => {
+        const due = comingUpOf(birthday(), at(10, 15), DEFAULT_CLOCK_TIMES);
+        assert(due !== null, 'the early alert went off without an OK');
+        assertSame(comingUpWordsOf(due as number, true, at(10, 15)), 'Coming up Sat Dec 12, 2:00 PM', 'the birthday itself');
     });
 }

@@ -183,6 +183,19 @@ moved for a holiday.
 is not allowed. `doneActionCode`, the three words. `waitsUntilNearDays`,
 left off when the kind does not wait. `standsForGroupBit` is still on
 the shape, and every kind leaves it clear. There is no group banner.
+`livesOnDailyBit`, Daily only, rides on the shape: the tree's
+`livesOnDaily` and the time a Daily's Done and alert mark read it.
+
+**What the screens ask the table** (piece 7, built 170-new). What a
+reminder is comes from the table, not from its kind's name. Each is true
+where it holds and left off elsewhere, with a reader by kind:
+`livesOnDailyOf` (Daily; every other kind is a visitor on Daily, with no
+buttons, and a tap opens its own page), `asksShortSnoozeMinutesOf`
+(Daily, Appointments and Birthdays: the row's Snooze offers 1, 5 and 10
+first), `leftOffCalendarOf` (Daily and Bucket List), and `hasNoDayOf`
+(Bucket List: Daily draws no missed line for it). Two kind names are
+still read in `scheduler/tree.ts`: Daily in `belongsOnDaily`, and Bucket
+List in `dayImpossible`.
 
 **What has happened.** `isDoneBit` is done right now.
 `pushedBackToStamp` is the one moment a push-back was set to.
@@ -441,7 +454,7 @@ it until the next one comes, then let it go.**, and **Drop it.** The Done
 tick does not follow these answers (#159-new).
 
 **Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; the
-engine built 169-new, the line on the screens not yet). On Appointments and Birthdays, the kinds with ahead-of-time
+engine built 169-new, the line on the screens 170-new). On Appointments and Birthdays, the kinds with ahead-of-time
 reminders, an ahead-of-time reminder that has gone off and has not been
 answered with OK is highlighted, as a further reminder that it is coming up
 and that the person wanted to be reminded at that time. Without an OK it
@@ -461,6 +474,14 @@ on its own.
   reminder in line goes off and takes its place, so only one shows; or the
   appointment or birthday itself arrives, when its own alert takes over.
   This replaces "into the next day" (#159-new).
+- **Where it is drawn** (built 170-new): first under the reminder's row,
+  before any missed lines, in the same bold red. It has no buttons and is
+  not swiped away; the OK on the alert clears it. On Daily a tap opens the
+  reminder's own page, as a visitor's missed line does. On Daily, a
+  reminder with no row today still shows it, under the list. The year is
+  added when the day is not in this year, as on the missed lines
+  (Patrick, 170-new). The page
+  reads Settings' morning, midday and evening each time it comes into view.
 
 A listing with no time is not a reminder and does not fire, so it
 carries no warning and is never called missed (Patrick, #151-new).
