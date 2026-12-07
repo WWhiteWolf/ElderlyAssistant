@@ -71,13 +71,17 @@ WHAT'S NEXT
        wording waits in docs/guide-changes.md.
    - Piece 5, not done after its day, in three parts (#157-new).
      5a is in two halves (#164-new). The first half, the engine, is
-     built, not yet committed: each reminder keeps its own list of the
+     built and committed: each reminder keeps its own list of the
      days it was missed, the morning roll writes them and logs each one
      under its own date, and the missed notice now goes by the tree
-     alone. The second half, the screens, is next: the missed lines on
-     Daily and on a reminder's own page, a week of lines and then one
-     folded line for older days, the red colour, the two delete
-     messages, and keeping missed lines out of reordering. Everything before 5a is
+     alone. The second half, the screens, is built, not yet committed
+     (#165-new): the missed lines on Daily and on a reminder's own
+     page, a week of lines and then one folded line for older days,
+     the red colour, the two delete messages, and keeping missed lines
+     out of reordering. A missed line that is still active gets its
+     Done and Snooze with 5b, not before. The reminder's own row
+     deletes the whole reminder, active or waiting; a missed line
+     deletes only that miss (#165-new). Next is 5b. Everything before 5a is
      settled (#163-new): the warning reads "Missed Mon Dec 7" in bold
      red where the snoozed line goes; on its own page a missed one
      gets its own line beside the current one, and any line can be
@@ -166,11 +170,17 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+239. #165-new (2026-12-07) — Piece 5a, second half, the screens: missed
+    lines in bold red on Daily and on each reminder's own page, the
+    newest seven a line each and older ones folded into one, swiped away
+    after asking (the reminder stays), the whole-reminder delete saying
+    so plainly, and missed lines moving with their reminder when it is
+    dragged. Not yet committed; 541 Mac checks.
 238. #164-new (2026-12-06) — Piece 5a, first half, the engine: each
     reminder keeps its own list of missed days; the morning roll writes
     them, logs each under its own date, and asks the tree alone; "Hold it
     until the next one comes" lasts until the new one is Done or snoozed;
-    Drop on a Daily gets no line. Not yet committed; 532 Mac checks.
+    Drop on a Daily gets no line. Committed; 532 Mac checks.
     Decided: Undo after Done does not bring missed lines back; past a
     week, older missed lines fold into one. The handoff trimmed to 220
     lines.

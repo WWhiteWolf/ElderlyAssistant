@@ -159,19 +159,21 @@ finished task.
 **The decision tree is being built** (decided #147-new). Its build sheet
 is `docs-ref/build-sheets/build-sheet-decision-tree.md`, one go per piece.
 It comes before the Expo steps. Pieces 1 and 2 are on Patrick's phone.
-Pieces 3, 4 and 4b, One Time out of Daily, and 5a's first half are built
-and not on the phone. Each is in `docs/handoff-history.md`.
+Pieces 3, 4 and 4b, One Time out of Daily, and all of 5a are built and not
+on the phone; 5a's second half, the screens, is not yet committed
+(#165-new). Each is in `docs/handoff-history.md`.
 
-**Now: 5a's second half, the screens** (#164-new). The engine half is
-built: each reminder keeps its own missed days, and the tree decides which
-still show. Still to build: the missed lines on Daily and on a reminder's
-own page, a week of lines and then one folded line, the bold red warning
-(the theme has no warning colour yet), the two delete messages, and
-keeping missed lines out of reordering. The decisions are under **Keep or
-clear** in `docs/reminder-shape.md` and in the build sheet's 5a.
+**Now: 5b, Done, Skip and the alert under the tree.** Read and built in a
+fresh session from the build sheet's 5b, which now also carries Done and
+Snooze on a missed line that is still active (held out of 5a, #165-new).
 
-**Then 5b and 5c, then pieces 6 and 7**, as the build sheet lays out. The
+**Then 5c, then pieces 6 and 7**, as the build sheet lays out. The
 new one wins (#155-new) is 5c.
+
+**Open (#165-new): what "a week of lines" counts.** Claude built it as the
+newest seven missed days each keeping a line, older ones folded. On a
+Daily that is the same as the last seven calendar days; on a Weekly or a
+Monthly it is not. Patrick has not ruled on it.
 
 **The User's Guide** still describes One Time, and may still give Weekly
 Holidays. Its new words wait in `docs/guide-changes.md`. Edit shows a

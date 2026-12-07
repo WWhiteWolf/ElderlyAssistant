@@ -386,7 +386,10 @@ line deletes that line only, and it goes from Daily as well. Swiping the
 current row deletes the whole reminder, and the ask-first says plainly
 that the whole reminder will be gone, not only the missed time. A
 Hold-until-the-next-one line also goes on its own once the new one is
-marked Done or snoozed (Patrick, #163-new).
+marked Done or snoozed (Patrick, #163-new). The reminder's own row deletes
+the whole reminder whether it is active or waiting for its next time; a
+missed line deletes only that miss whether it is active or inactive. The
+whole reminder is never deleted from a missed line (Patrick, #165-new).
 
 **A week of lines, then one** (Patrick, #164-new). Every missed day
 stays on the reminder's record until it is deleted; nothing drops off. Up

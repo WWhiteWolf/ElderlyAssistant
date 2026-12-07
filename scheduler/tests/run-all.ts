@@ -39,6 +39,7 @@ import { runWaitTests } from './wait.test.ts';
 import { runTreeTests } from './tree.test.ts';
 import { runQuestionTests } from './questions.test.ts';
 import { runOneTimeTurnTests } from './onetimeturn.test.ts';
+import { runMissedLineTests } from './missedlines.test.ts';
 
 async function runAll(): Promise<void> {
     console.log('\nReconcile');
@@ -126,6 +127,9 @@ runWaitTests();
 
     console.log('\nThe decision tree');
     runTreeTests();
+
+    console.log('\nMissed lines (piece 5a)');
+    runMissedLineTests();
 
     report();
 }

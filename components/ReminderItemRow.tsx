@@ -4,8 +4,12 @@
 // other pages still pass the when-line as the subtitle. Buttons, swipe, and
 // hold-to-reorder live here so a later change cannot land on one list and miss
 // the other.
+//
+// A reminder's missed lines (piece 5a) are handed in as `below` and drawn under
+// its row, inside the same moving block: a dragged reminder takes them with it,
+// and they are never places of their own in the order.
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
@@ -32,6 +36,7 @@ export function ReminderItemRow({
     onDone,
     onDelete,
     withButtons = true,
+    below,
 }: {
     item: ReminderItem;
     highlighted: boolean;
@@ -54,6 +59,8 @@ export function ReminderItemRow({
     onDone: () => void;
     onDelete: () => void;
     withButtons?: boolean;
+    /** The reminder's missed lines, drawn under the row and moved with it. */
+    below?: ReactNode;
 }) {
     const theme = useTheme();
     const styles = makeStyles(theme);
@@ -155,7 +162,53 @@ export function ReminderItemRow({
                     {row}
                 </Swipeable>
             ) : row}
+            {below}
         </Animated.View>
+    );
+}
+
+/**
+ * One missed line (piece 5a): the reminder's name, and under it the bold red
+ * "Missed Mon Dec 7", or the folded line's words. It has no buttons. When
+ * `onDelete` is given it can be swiped away; the page asks first.
+ */
+export function MissedLineRow({
+    label,
+    words,
+    onTap,
+    onDelete,
+}: {
+    label: string;
+    words: string;
+    onTap?: () => void;
+    onDelete?: () => void;
+}) {
+    const theme = useTheme();
+    const styles = makeStyles(theme);
+    const line = (
+        <TouchableOpacity
+            style={styles.row}
+            activeOpacity={onTap ? 0.6 : 1}
+            disabled={!onTap}
+            onPress={onTap}
+        >
+            <View style={styles.labelArea}>
+                <Text style={styles.itemLabel}>{label}</Text>
+                <Text style={styles.missedNote}>{words}</Text>
+            </View>
+        </TouchableOpacity>
+    );
+    if (!onDelete) return line;
+    return (
+        <Swipeable
+            renderRightActions={() => (
+                <TouchableOpacity style={styles.swipeDelete} onPress={onDelete}>
+                    <Text style={styles.swipeDeleteText}>Delete</Text>
+                </TouchableOpacity>
+            )}
+        >
+            {line}
+        </Swipeable>
     );
 }
 
@@ -182,6 +235,7 @@ const makeStyles = (t: Theme) =>
             borderRadius: 8,
         },
         snoozedNote: { fontSize: 12, color: t.delay, fontWeight: '600', marginTop: 1 },
+        missedNote: { fontSize: 13, color: t.missed, fontWeight: '700', marginTop: 1 },
         snoozeRowBtn: {
             backgroundColor: t.delay,
             paddingVertical: 5,

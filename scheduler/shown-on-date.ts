@@ -214,3 +214,18 @@ export function withMissedDays(item: ReminderItem, days: number[]): ReminderItem
     if (kept.length === (item.missedDays?.length ?? 0)) return item;
     return { ...item, missedDays: kept.sort((a, b) => a - b) };
 }
+
+/**
+ * The item with these missed days taken off its record (piece 5a). Deleting a
+ * missed line does this, and only this: the reminder stays, and its log keeps
+ * the day as missed. A folded line takes every day in it.
+ */
+export function withoutMissedDays(item: ReminderItem, days: number[]): ReminderItem {
+    if (!Array.isArray(item.missedDays) || days.length === 0) return item;
+    const kept = item.missedDays.filter((one) => !days.some((gone) => sameCalendarDay(one, gone)));
+    if (kept.length === item.missedDays.length) return item;
+    if (kept.length > 0) return { ...item, missedDays: kept };
+    const { missedDays: _missedDays, ...rest } = item;
+    void _missedDays;
+    return rest;
+}

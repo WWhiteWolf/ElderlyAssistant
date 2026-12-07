@@ -14,7 +14,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { HeaderButton, PageFrame } from './PageFrame';
-import { ReminderItemRow } from './ReminderItemRow';
+import { MissedLineRow, ReminderItemRow } from './ReminderItemRow';
 import SnoozeSelector from './SnoozeSelector';
 import { PAGE_LABELS, pageLabelFor } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
@@ -34,6 +34,7 @@ import {
     historyKeyFor,
     itemNameOf,
     markReminderDone,
+    missedLinesNow,
     doneActionCodeOf,
     readReminderItems,
     snoozeChoicesOf,
@@ -41,11 +42,23 @@ import {
     snoozeReminder,
     sortDailyVisible,
     tickShowsOnRow,
+    withoutMissedDays,
+    type MissedLine,
     type ReminderItem,
     type ReminderKind,
 } from '../modules/reminder-items';
 
 type SnoozeLook = Record<string, { canSnooze: boolean; line: string | null; ticked: boolean }>;
+type MissedLook = Record<string, MissedLine[]>;
+
+/**
+ * The reminders whose missed lines this page draws: on Daily every reminder
+ * with a day, visitors included; on another page that page's own (piece 5a).
+ */
+function missedOwnersFor(kind: ReminderKind, items: ReminderItem[]): ReminderItem[] {
+    if (kind === 'daily') return items.filter((one) => one.kind !== 'bucketlist');
+    return items.filter((one) => one.kind === kind);
+}
 
 function visibleFor(kind: ReminderKind, items: ReminderItem[]): ReminderItem[] {
     if (kind === 'daily') return sortDailyVisible(items);
@@ -177,6 +190,9 @@ export default function CadenceListPage({
     // rows are handed the answers, and the page draws again only when one of
     // them changes.
     const [snoozeLook, setSnoozeLook] = useState<SnoozeLook>({});
+    // The missed lines can change while the page is open too: the next one
+    // comes due, or a Done or Snooze lets them go.
+    const [missedLook, setMissedLook] = useState<MissedLook>({});
     useFocusEffect(
         useCallback(() => {
             const look = () => {
@@ -192,6 +208,14 @@ export default function CadenceListPage({
                 }
                 setSnoozeLook((before) =>
                     JSON.stringify(before) === JSON.stringify(next) ? before : next
+                );
+                const missed: MissedLook = {};
+                for (const one of missedOwnersFor(kind, items)) {
+                    const lines = missedLinesNow(one);
+                    if (lines.length > 0) missed[one.id] = lines;
+                }
+                setMissedLook((before) =>
+                    JSON.stringify(before) === JSON.stringify(missed) ? before : missed
                 );
             };
             look();
@@ -362,8 +386,17 @@ export default function CadenceListPage({
         });
     };
 
+    // Swiping a reminder's own row deletes the whole reminder, and says so
+    // plainly when it has missed lines, so no one takes it for a missed time
+    // only (Patrick, #163-new).
     const confirmDelete = (id: string) => {
-        Alert.alert('Delete', 'Remove this entry?', [
+        const item = items.find((one) => one.id === id);
+        const name = item ? itemNameOf(item) : '';
+        const hasMissedLines = (missedLook[id]?.length ?? 0) > 0;
+        const message = hasMissedLines
+            ? `"${name}" will be gone, the whole reminder, not only its missed times.`
+            : 'Remove this entry?';
+        Alert.alert('Delete', message, [
             { text: 'Cancel', style: 'cancel' },
             {
                 text: 'Delete',
@@ -372,6 +405,58 @@ export default function CadenceListPage({
             },
         ]);
     };
+
+    // Swiping a missed line deletes that missed time only, after asking. The
+    // reminder stays, and its log still shows the day as missed (Patrick,
+    // #151-new, #163-new). A folded line takes every day in it (#164-new).
+    const deleteMissed = (id: string, line: MissedLine) => {
+        void addingAndChangingWaits().then((waits) => {
+            if (waits) return;
+            const item = items.find((one) => one.id === id);
+            const name = item ? itemNameOf(item) : '';
+            const which = line.days.length === 1
+                ? 'Only this missed time is deleted.'
+                : `These ${line.days.length} missed times are deleted.`;
+            Alert.alert(
+                'Delete missed time',
+                `"${name}"\n${line.words}\n\n${which} The reminder stays, and its log still shows it as missed.`,
+                [
+                    { text: 'Cancel', style: 'cancel' },
+                    {
+                        text: 'Delete',
+                        style: 'destructive',
+                        onPress: () => writeItems((list) => list.map((one) =>
+                            one.id === id ? withoutMissedDays(one, line.days) : one
+                        )),
+                    },
+                ],
+            );
+        });
+    };
+
+    // A reminder's missed lines, as this page draws them. On its own page each
+    // can be swiped away. On Daily only a Daily's own can be; a visitor's are
+    // deleted on its own page (Patrick, #163-new), and a tap goes there.
+    const missedLinesFor = (item: ReminderItem): ReactNode => {
+        const lines = missedLook[item.id];
+        if (!lines || lines.length === 0) return null;
+        const label = kind === 'daily' ? dailyRowLabel(item) : itemNameOf(item);
+        const ownPage = item.kind === kind;
+        return lines.map((line) => (
+            <MissedLineRow
+                key={`${item.id}-missed-${line.days[0]}`}
+                label={label}
+                words={line.words}
+                onTap={ownPage ? undefined : () => router.push({ pathname: `/${item.kind}` } as Href)}
+                onDelete={ownPage ? () => deleteMissed(item.id, line) : undefined}
+            />
+        ));
+    };
+
+    // On Daily, a reminder with missed lines that has no row today still shows
+    // them, under the list and outside the order.
+    const visibleIds = new Set(visible.map((one) => one.id));
+    const missedWithoutRow = items.filter((one) => !visibleIds.has(one.id) && (missedLook[one.id]?.length ?? 0) > 0);
 
     return (
         <GestureHandlerRootView style={styles.container}>
@@ -510,8 +595,12 @@ export default function CadenceListPage({
                                         onSnooze={() => setSnoozeItemId(item.id)}
                                         onDone={() => snoozeLook[item.id]?.ticked ? undoDone(item.id) : markDone(item.id)}
                                         onDelete={() => deleteEntry(item.id)}
+                                        below={missedLinesFor(item)}
                                     />
                                 </MeasuredRow>
+                            ))}
+                            {missedWithoutRow.map((item) => (
+                                <View key={`${item.id}-missed`}>{missedLinesFor(item)}</View>
                             ))}
                         </>
                     )}

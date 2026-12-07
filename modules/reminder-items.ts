@@ -21,7 +21,10 @@ import {
 } from '../scheduler/translators/translate';
 export { doneActionCodeOf, exclusiveGroupBitsOf, itemNameOf, keepsBirthYearOf };
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertInFront, doneOnDate, isDateOf, onDailyToday, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withWait, withoutWait } from '../scheduler/shown-on-date';
+import { alertInFront, doneOnDate, isDateOf, missedDaysShowing, onDailyToday, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withWait, withoutMissedDays, withoutWait } from '../scheduler/shown-on-date';
+import { missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
+export { withoutMissedDays };
+export type { MissedLine };
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { advanceDatedItem } from './advance-dated-item';
 import { historyKeyFor, writeHistoryEntry } from './history-log';
@@ -229,6 +232,15 @@ export function shownOnDaily(item: ReminderItem) {
 /** The row's ✓: the tree says whether the Done tick still shows (#156-new). */
 export function tickShowsOnRow(item: ReminderItem): boolean {
     return tickShowsNow(item, Date.now());
+}
+
+/**
+ * The missed lines this reminder shows now, newest first, a week of them and
+ * then one folded line (piece 5a). The tree says which days still show.
+ */
+export function missedLinesNow(item: ReminderItem): MissedLine[] {
+    const now = Date.now();
+    return missedLinesOf(missedDaysShowing(item, now), now);
 }
 
 /** Done covers today: the word Done on a visitor on Daily (#156-new). */

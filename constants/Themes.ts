@@ -74,6 +74,9 @@ export interface Theme {
     // (bright fill = dark text, same rule as the gold buttons).
     delay: string;                // Delay buttons + "▶ Delayed …" tile line
     delayText: string;            // text on a solid delay button
+    // The bold red "Missed Mon Dec 7" line (piece 5a). Red in both themes,
+    // lighter on dark so it reads on the brown card.
+    missed: string;
     timeStepper: string;          // New/Edit Entry time-spinner ▲▼ circles (light: solid blue; dark: outlined gold —
     timeStepperBorder: string;    // a quiet adjust control, so Save stays the only solid-orange action in that popup)
     timeStepperText: string;
@@ -146,6 +149,7 @@ export const Themes: Record<ThemeName, Theme> = {
         progressTrack: '#e0e0e0',
         delay: '#FF9500',
         delayText: '#ffffff',
+        missed: '#d0021b',
         timeStepper: '#1a6e8a',
         timeStepperBorder: '#1a6e8a',
         timeStepperText: '#ffffff',
@@ -210,6 +214,7 @@ export const Themes: Record<ThemeName, Theme> = {
         progressTrack: '#5c5044',
         delay: '#FF9500',
         delayText: '#4a1f0c',
+        missed: '#ff6b5e',
         timeStepper: '#4a3e30',
         timeStepperBorder: '#f0a83a',
         timeStepperText: '#f0a83a',

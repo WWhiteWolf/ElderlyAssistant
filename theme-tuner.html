@@ -92,6 +92,7 @@ body{font-family:Georgia,serif;background:#efeae2;color:#33291a;padding:16px;}
 #app .item-label{font-size:16px;color:var(--bodyText);font-weight:500;}
 #app .item-sub{font-size:13px;color:var(--mutedText);margin-top:1px;}
 #app .snooze-note{font-size:12px;color:var(--delay);font-weight:600;margin-top:1px;}
+#app .missed-note{font-size:13px;color:var(--missed);font-weight:700;margin-top:1px;}
 #app .snooze-btn{
   background:var(--delay);color:var(--delayText);font-size:13px;font-weight:600;
   padding:5px 8px;border-radius:8px;margin-right:6px;border:none;
@@ -224,6 +225,7 @@ const PALETTE = [
  { name:'rowReminderBorder',  lbl:'Reminder outline', where:'the ring on the row a banner belonged to', light:'#6dc6e3', dark:'#f0a83a' },
  { name:'delay',              lbl:'Delay',            where:'Snooze and the delayed line', light:'#FF9500', dark:'#FF9500' },
  { name:'delayText',          lbl:'Delay lettering',  where:'the word on a Snooze button', light:'#ffffff', dark:'#4a1f0c' },
+ { name:'missed',             lbl:'Missed',           where:'the bold red Missed line', light:'#d0021b', dark:'#ff6b5e' },
  { name:'buttonDone',         lbl:'Done tick',        where:'the green Done once it is checked', light:'#27ae60', dark:'#27ae60' },
  { name:'buttonDoneText',     lbl:'Done lettering',   where:'the tick on that button', light:'#ffffff', dark:'#ffffff' },
  { name:'buttonDelete',       lbl:'Delete',           where:'the swipe-delete fill', light:'#e74c3c', dark:'#e74c3c' },
@@ -325,6 +327,7 @@ function buildSample(){
   h += '<button class="snooze-btn">Snooze</button><button class="done-btn">Done?</button></div>';
   h += '<div class="item-row sel"><div><div class="item-label">Call the dentist</div><div class="item-sub">2:30 PM</div></div>';
   h += '<button class="done-btn on">✓</button></div>';
+  h += '<div class="item-row"><div><div class="item-label">8:00 PM Evening pills</div><div class="missed-note">Missed Mon Dec 7</div></div></div>';
   h += '<div class="row-with-del"><div class="item-row" style="flex:1;margin:0"><div class="item-label">Walk</div></div>';
   h += '<div class="swipe-del">Delete</div></div>';
   h += '<div class="log-line">Take pills — done this morning</div>';

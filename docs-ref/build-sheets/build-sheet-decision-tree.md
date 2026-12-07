@@ -4,12 +4,13 @@ Written 2026-12-05, the sitting after #150-new, from a full read of
 `docs/reminder-shape.md`, `docs/designed-implementation.md`, and every
 file in `scheduler` and `scheduler/tests`.
 
-**Where it stands (#164-new, 2026-12-06).** Pieces 1 to 4b are built
+**Where it stands (#165-new, 2026-12-07).** Pieces 1 to 4b are built
 and committed. Pieces 1 and 2 are on Patrick's phone; the rest are not.
 One Time is out of Daily (#162-new), built and committed. Piece 5 is in
 three parts, 5a, 5b and 5c (#157-new); 5a is in two halves (#164-new).
-5a's first half, the engine, is built: TypeScript is clean and 532 Mac
-checks pass. 5a's second half, the screens, is next. The Settings switch for missed lines came
+5a's first half, the engine, is built and committed. Its second half, the
+screens, is built (#165-new): TypeScript is clean and 541 Mac checks
+pass. 5b is next. The Settings switch for missed lines came
 out at #159-new; how long missed lines stay is answered on the
 reminder, under **Keep or clear** in `docs/reminder-shape.md`. File and
 line numbers under Part 2 are as of 2026-12-05; the code has moved since, so search by name.
@@ -753,10 +754,12 @@ what the tree called missed, with no tick or gap rule. `clearSpentMisses`
 in `scheduler/dailyreset.ts` runs in the roll and in `runCycleReset`;
 `missedDaysShowing` in `scheduler/shown-on-date.ts` is what the screens
 will draw. Siri's Done does not write `doneOrSnoozedAt` yet; 5b brings it
-onto `markReminderDone`. **Second half, the screens, next:** the lines on
+onto `markReminderDone`. **Second half, the screens, built #165-new:** the lines on
 Daily and on a reminder's own page, a week of lines then one folded line,
-the bold red (a new theme colour), the two delete messages, and keeping
-missed lines out of reordering.
+the bold red (theme colour `missed`), the two delete messages, and keeping
+missed lines out of reordering. The lines come from `missedLinesOf` in
+`scheduler/missed-lines.ts`; `MissedLineRow` in
+`components/ReminderItemRow.tsx` draws them, with no buttons yet.
 
 - The bold red warning on Daily, for the lengths in Part 1. A visitor
   carries the warning only.
@@ -859,6 +862,13 @@ missed lines out of reordering.
   `scheduler/health.ts`, and Part 1's "Not done, after its day".
 
 #### Piece 5b — Done, Skip and the alert under the tree
+
+- **Added (#165-new).** A missed line that is still active, before the
+  next one comes due, gets its Done and Snooze on its own line, as
+  decided at #163-new. They were held out of 5a because Done then marked
+  the next one, not the missed one. Today `MissedLineRow` in
+  `components/ReminderItemRow.tsx` has no buttons, and
+  `components/CadenceListPage.tsx` draws it.
 
 - **Done marks the missed one, not the next.** A fixed Weekly's warning lasted three days, so the missed fire was still
   the nearest, and `weeklyDoneCovers` marks it. The three days are gone.

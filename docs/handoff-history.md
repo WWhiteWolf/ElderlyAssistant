@@ -17,6 +17,59 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #165-new (2026-12-07): piece 5a's second half, the screens; the delete confirmed
+
+**Commit.** Patrick said #164-new was committed.
+
+**The goal.** Piece 5a's second half, the screens.
+
+**Built (5a, second half).** Not yet committed; not on the phone.
+TypeScript clean, 541 Mac checks (532 before; nine new in
+`scheduler/tests/missedlines.test.ts`).
+
+- `scheduler/missed-lines.ts`: `missedLinesOf` turns the missed days that
+  still show into lines, newest first. The newest seven keep a line each,
+  "Missed Mon Dec 7", with the year when it is not this year's; older ones
+  fold into one line, "Missed 7 more days, Nov 30 to Dec 6", or "Missed 1
+  more day, Dec 1".
+- `withoutMissedDays` in `scheduler/shown-on-date.ts` takes a deleted
+  line's days off the record, and nothing else. `missedLinesNow` in
+  `modules/reminder-items.ts` is the pages' door to the lines.
+- `components/ReminderItemRow.tsx`: `MissedLineRow` draws the reminder's
+  name with the bold red line under it, and no buttons. The row takes its
+  missed lines as `below`, inside the same moving block, so a dragged
+  reminder takes them with it and they are never places in the order.
+- `components/CadenceListPage.tsx`: on Daily, every reminder with a day
+  shows its missed lines under its row; one with no row today shows them
+  under the list. On a reminder's own page, the lines sit under its row.
+  Swiping a missed line asks first and deletes that miss only, saying the
+  reminder stays and its log still shows it as missed; a folded line
+  deletes every day in it. On Daily only a Daily's own lines can be
+  swiped; a visitor's line opens its own page when tapped. Swiping a
+  reminder's own row with missed lines says the whole reminder will be
+  gone, not only its missed times; one with none still says "Remove this
+  entry?".
+- A new theme colour, `missed`: light `#d0021b`, dark `#ff6b5e`, in
+  `constants/Themes.ts` and `theme-tuner.html`, with a sample row in the
+  tuner. `constants/Themes-fallback.ts`, an old snapshot the app does not
+  use, was left alone.
+
+**Decided.**
+
+- Patrick left it to Claude: a missed line that is still active gets no
+  Done or Snooze in 5a. Today's Done would mark the next one, not the
+  missed one; the buttons come with 5b.
+- The delete (Patrick, confirmed): the reminder's own row deletes the
+  whole reminder, whether it is active or waiting for its next time. A
+  missed line deletes only that miss, whether active or inactive. The
+  build already worked this way.
+
+**Open.** Claude read "a week of lines" as the newest seven missed days,
+not the last seven calendar days. The two agree on a Daily and differ on a
+Weekly or Monthly; Patrick has not ruled on it.
+
+**Next.** 5b, read and built in a fresh session from the build sheet.
+
 ## #164-new (2026-12-06): piece 5a's first half, the engine; two decisions; the handoff trimmed
 
 **Commit.** Patrick said #163-new was committed.
