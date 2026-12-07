@@ -189,8 +189,8 @@ finished task.
 **Next session: piece 5 (Patrick, #162-new).** It starts with what is
 under **Still to settle before piece 5**, below, then 5a.
 
-**One Time is out of Daily (decided #161-new, built #162-new).** Not
-committed, not on the phone. TypeScript clean, 523 Mac checks. Something
+**One Time is out of Daily (decided #161-new, built #162-new).**
+Committed, not on the phone. TypeScript clean, 523 Mac checks. Something
 that happens once is an Appointment. Appointments now need a time, open
 at 12 noon today, can be snoozed, and have Done and the delays on the
 alert at their own time; a before alert has OK only. Saved One Times
@@ -251,19 +251,38 @@ lets it go. The morning roll writes a missed Daily's day on the item, and
 deleting the line takes it off. A missed One Time or Appointment stays,
 not active, with no Done or Snooze, until it is deleted.
 
-**Still to settle before piece 5 (#160-new).** Where a missed Weekly's or
-Monthly's line is deleted, since a visitor's line on Daily has no
-buttons. Out-of-date wording: the build sheet's Part 1 still says an old
-yes carries over and names the still-needs-doing question; 5a still says
-"a yes" and "a no", has a garbled sentence, and says One Time keeps its
-buttons on Daily; 5b still says the three-day Weekly needs looking at
-again; **One live firing** in `docs/reminder-shape.md` still says a
-hanging one ends by its warning length. And the code check of the hour a
-visitor comes onto Daily.
+**Decided (Patrick, #163-new): where a visitor's missed line is
+deleted.** On its own page, a missed one gets a line of its own as soon as it is
+missed, beside the current reminder's row, which waits for its next time.
+A single line on its own page is always the current one. While the missed
+one is still live, before the next one comes due, its Done and Snooze are
+on its own line. Once the next one comes due, the missed line is not
+active. It carries "Missed Mon Dec 7". Every line can be swiped away, and
+a swipe deletes what that line is, after asking first. Swiping a missed
+line deletes that line only, and it goes from Daily as well. Swiping the
+current row deletes the whole reminder, and the ask-first says plainly
+that the whole reminder will be gone, not only the missed time. A
+Hold-until-the-next-one line also goes on its own once the new one is
+marked Done or snoozed (Patrick, #163-new). The warning reads "Missed Mon Dec 7", bold red, where
+the snoozed line goes. The words are under **Keep or clear** in
+`docs/reminder-shape.md` and in the build sheet's 5a.
+
+**Nothing is left to settle before 5a (#163-new).** The out-of-date wording
+in the build sheet and `docs/reminder-shape.md` was brought current. The
+code check is done: a visitor comes onto Daily from midnight at the start
+of its day. It goes by calendar day, not the alert time
+(`fallsOnThisDay` in `scheduler/tree.ts`), and a holiday move or a snooze
+onto another day counts the same way. One small gap: a Daily page left open
+on screen through midnight may not show the new visitor until the page
+draws again; leaving and coming back brings it in.
 
 **Builds cost Patrick** (#156-new). Several pieces go on the phone in one
 build, when he chooses; the Mac checks carry the testing in between. The
 build sheet's line about trying each piece on the phone is his to handle.
+
+**For 5a, found at #163-new.** The theme has no warning colour (#162-new
+used the snoozed line's look), so the bold red needs one. 5a's Read first
+still names `modules/daily-row.ts`, which #162-new removed.
 
 **Then 5a** (#160-new). One Time is out of Daily (#162-new). It is in the
 build sheet. Piece 5 is split into three parts, one go each,
@@ -277,8 +296,7 @@ check of which buttons a reminder has (`itemCarriesBannerCategory` in
 `app/_layout.tsx`), which time an alert's Skip marks (`thisCycleDueStamp`
 in `modules/reminder-items.ts`), and the morning roll's misses
 (`missesForRollover`, which still reads the saved tick; it stays right
-because the clean-up runs on every open). Then pieces 6 and 7. Check at
-what hour a visitor comes onto Daily on its day (seen at noon only).
+because the clean-up runs on every open). Then pieces 6 and 7.
 
 **The new one wins. Decided (Patrick, #155-new), not built; piece 5.** At
 the start of the next due day, a snooze still waiting from the time

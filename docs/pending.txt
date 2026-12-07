@@ -44,7 +44,7 @@ WHAT'S NEXT
      built (#162-new): saved One Times become Appointments, on
      opening and on Restore. Step 3 is built (#162-new): One Time
      is gone from Daily, the Add page and the Helper. All three
-     steps are built and not yet committed. The User's Guide
+     steps are built and committed (#163-new). The User's Guide
      still describes One Time; its new words wait in
      docs/guide-changes.md. What was decided:
      - Built (#162-new): One Times already saved become
@@ -71,6 +71,13 @@ WHAT'S NEXT
        docs-ref/build-sheets/build-sheet-one-time.md. The guide
        wording waits in docs/guide-changes.md.
    - Piece 5, not done after its day, in three parts (#157-new),
+     starting with 5a in the next sitting. Everything before 5a is
+     settled (#163-new): the warning reads "Missed Mon Dec 7" in bold
+     red where the snoozed line goes; on its own page a missed one
+     gets its own line beside the current one, and any line can be
+     swiped away, asking first (a missed line only that line; the
+     current row the whole reminder, and the ask says so plainly);
+     a visitor comes onto Daily from midnight of its day. Piece 5 is
      one go each: 5a, missed lines on Daily; 5b, Done, Skip
      and the alert under the tree; 5c, the new one wins (#155-new):
      when the next due day comes, a snooze still waiting from the
@@ -153,12 +160,18 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+237. #163-new (2026-12-06) — Everything before piece 5a settled: the
+    missed warning's words, where a visitor's missed line is deleted,
+    and the hour a visitor comes onto Daily (midnight). Out-of-date
+    wording in the build sheet and reminder-shape.md brought current.
+    The master handoff's Memory entry cut to one status line. One Time
+    marked committed. No code changed.
 236. #162-new (2026-12-06) — One Time is out of Daily: something
     that happens once is an Appointment. Appointments need a time,
     open at 12 noon today, can be snoozed, and have Done and the
     delays on the alert at their own time; a before alert has OK
     only. Saved One Times become Appointments, with a warning line
-    where a time or date was filled in. Not committed, not on the
+    where a time or date was filled in. Committed, not on the
     phone; 523 Mac checks.
 235. #160-new (2026-12-06) — Piece 4b built: "If it is missed" with
     three answers, Hold it until I delete it, Hold it until the next

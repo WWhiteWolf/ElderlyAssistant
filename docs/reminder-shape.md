@@ -327,8 +327,8 @@ How long the warning stays is the reminder's answer under **Keep or clear** belo
   late. Deleting it takes away only that notice, not the Daily itself,
   and the log keeps that day as missed. Each missed day gets its own
   line. Today's row stands beside it as usual.
-- One Time: it belongs to the Daily page, not a visitor, so its buttons
-  stay on its row there.
+- One Time: gone from Daily (Patrick, #161-new; built #162-new).
+  Something that happens once is an Appointment.
 - Appointments: they do not repeat; a yearly physical goes on Yearly.
 - Weekly, Monthly, Quarterly, and Yearly: Weekly also asks Fixed or
   flexible. Fixed stays on its day, like the garbage; flexible moves
@@ -373,6 +373,20 @@ decided, and a missed Daily's line never has buttons.
   like the daily text to the family. When the new one comes due, the
   missed one goes. A missed Daily is named in the missed notice when the
   app opens, and that is all; it gets no line.
+
+**Where a visitor's missed line is deleted** (Patrick, #163-new).
+On its own page, a missed one gets a line of its own as soon as it is
+missed, beside the current reminder's row, which waits for its next time.
+A single line on its own page is always the current one. While the missed
+one is still live, before the next one comes due, its Done and Snooze are
+on its own line. Once the next one comes due, the missed line is not
+active. It carries "Missed Mon Dec 7". Every line can be swiped away, and
+a swipe deletes what that line is, after asking first. Swiping a missed
+line deletes that line only, and it goes from Daily as well. Swiping the
+current row deletes the whole reminder, and the ask-first says plainly
+that the whole reminder will be gone, not only the missed time. A
+Hold-until-the-next-one line also goes on its own once the new one is
+marked Done or snoozed (Patrick, #163-new).
 
 **The answer decides, never the kind, the page or the day** (Patrick,
 #160-new). Each answer works the same way on every kind, as on Daily, so
@@ -433,12 +447,13 @@ alert all work on that one. A past one still hanging is the live one;
 once it is done, the next one comes alive. Nothing asks which one is
 nearer or which comes next; that holds even when the hanging one has
 been snoozed to the day before the next one is due. A hanging one that
-is never done is ended by its warning length. On Daily, today's is the
+is never done stays live until the next one comes due; then the new one
+is the live one (Patrick, #160-new). On Daily, today's is the
 one that fires, and a missed day hangs only as its line. The Snooze
 button belongs to the live firing: it comes when that firing's alert
 comes, is gone while a snooze waits, stays while the firing hangs
-undone, and goes when it is done, skipped, or ended by its warning
-length. Then the next one comes alive and its button waits for its own
+undone, and goes when it is done, skipped, or the next one comes
+due. Then the next one comes alive and its button waits for its own
 alert. This replaces the test of whether the next one is nearer than
 the last (Patrick, #151-new).
 
@@ -460,8 +475,8 @@ gets a Skip button on its own page while the warning is up and it has
 not been snoozed. Skip finishes this time, the warning goes, and the
 next one stands. It is not called missed.
 
-**How long the Done tick stays** (Patrick, #149-new; built #156-new, the
-lengths on a yes wait for piece 4's question). On its
+**How long the Done tick stays** (Patrick, #149-new; built #156-new, by
+kind alone since #160-new). On its
 own page the tick shows that it was done, for a length set by kind:
 Daily and One Time that day; Weekly three days; Monthly, Quarterly,
 Yearly, and Birthdays a week. Appointments and Bucket List stay

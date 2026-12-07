@@ -17,6 +17,47 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #163-new (2026-12-06): everything before piece 5a settled; no code changed
+
+**Commit.** Patrick said #162-new, One Time out of Daily, was committed. It
+was marked so in the handoff and `pending.txt`.
+
+**The goal.** Piece 5. The sitting settled what stood before 5a; 5a starts
+fresh in the next session, from the build sheet.
+
+**Decided (Patrick).**
+
+- The master handoff holds one status line for Memory and points to the
+  project's handoff. The detail does not belong in two places.
+- The warning reads "Missed Mon Dec 7", bold red, where the snoozed line
+  goes, the same on every kind and page. A missed Daily line is its own
+  label with that line under it, and no buttons.
+- On its own page a missed one gets a line of its own as soon as it is
+  missed, beside the current row waiting for its next time; one line
+  alone is always the current one. The missed line has Done and Snooze
+  while live, and is not active once the next one comes due. Any line
+  can be swiped away, asking first: a missed line deletes that line only,
+  and it goes from Daily too; the current row deletes the whole reminder,
+  and the ask-first says plainly that it will all be gone. A
+  Hold-until-the-next-one line can also be swiped away early. Claude's
+  first wording had one row before the next one came due; Patrick
+  corrected it.
+
+**Checked in the code.** A visitor comes onto Daily from midnight at the
+start of its day: `fallsOnThisDay` in `scheduler/tree.ts` asks the
+calendar by date, not by alert time. A Daily page left open on screen
+through midnight may not show it until the page draws again.
+
+**Brought current.** The build sheet and `docs/reminder-shape.md`: an old
+yes or no is dropped, not carried over; One Time is gone from Daily; a
+hanging one stays live until the next one comes due; 5b's Weekly line;
+the sheet's Where it stands; item 1 under Decided at #151-new.
+
+**Open for 5a.** The theme has no warning colour (#162-new used the
+snoozed line's look), so the bold red needs one. 5a's Read first still
+names `modules/daily-row.ts`, which #162-new removed. Piece 6 still
+mentions an early alert on a One Time.
+
 ## #162-new (2026-12-06): One Time out of Daily, built in three steps
 
 **Commit.** Patrick said #161-new was committed.

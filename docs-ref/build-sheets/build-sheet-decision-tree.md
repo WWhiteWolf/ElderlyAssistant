@@ -4,12 +4,11 @@ Written 2026-12-05, the sitting after #150-new, from a full read of
 `docs/reminder-shape.md`, `docs/designed-implementation.md`, and every
 file in `scheduler` and `scheduler/tests`.
 
-**Where it stands (#157-new, 2026-12-06).** Pieces 1 to 4 are built.
-Pieces 1, 2 and 3 are committed; piece 4 is not yet. Pieces 1 and 2 are
-on Patrick's phone; 3 and 4 are not. Piece 5 is next. TypeScript is
-clean and 514 Mac checks pass. Piece 5 is in three parts, 5a, 5b and
-5c (#157-new). Piece 4b, the missed-reminder question, comes next
-(#159-new), then 5a. The Settings switch for missed lines came
+**Where it stands (#163-new, 2026-12-06).** Pieces 1 to 4b are built
+and committed. Pieces 1 and 2 are on Patrick's phone; the rest are not.
+One Time is out of Daily (#162-new), built and committed. TypeScript is
+clean and 523 Mac checks pass. Piece 5 is next, in three parts, 5a, 5b
+and 5c (#157-new). The Settings switch for missed lines came
 out at #159-new; how long missed lines stay is answered on the
 reminder, under **Keep or clear** in `docs/reminder-shape.md`. File and
 line numbers under Part 2 are as of 2026-12-05; the code has moved since, so search by name.
@@ -139,8 +138,8 @@ under **Keep or clear** in `docs/reminder-shape.md`. What else holds:
   to take it late. Deleting it takes away only that notice, not the
   Daily itself, and the log keeps that day as missed. Each missed day
   gets its own line. Today's row stands beside it as usual.
-- **One Time**: it is Daily's own, not a visitor, so its buttons stay on
-  its row on Daily.
+- **One Time**: gone from Daily (Patrick, #161-new; built #162-new).
+  Something that happens once is an Appointment.
 - **Appointments**: no recovery; the answer to a miss is a new one.
 - **Weekly, Monthly, Quarterly, and Yearly**:
   - **How the questions are asked** (Patrick, #157-new): on New, no
@@ -161,8 +160,8 @@ carries no warning and is never called missed (Patrick, #151-new).
 A week was weighed for a missed One Time and turned down: nothing comes
 after a One Time, so it would vanish undone (Patrick, #151-new). A missed one snoozed to another day
 shows the snoozed line on Daily for the rest of the day it was snoozed,
-then nothing until its new day (Patrick, #151-new). An answer already given to the old still-needs-doing question carries
-over under **Keep or clear** (#159-new).
+then nothing until its new day (Patrick, #151-new). An answer already given to the old still-needs-doing question is
+not carried over; it is dropped at the next Save or Restore (Patrick, #160-new).
 
 **Done marks the one you tapped it on** (Patrick, #151-new; not
 built). On every kind, so that anyone can predict it. A banner belongs
@@ -183,12 +182,13 @@ alert all work on that one. A past one still hanging is the live one;
 once it is done, the next one comes alive. Nothing asks which one is
 nearer or which comes next; that holds even when the hanging one has
 been snoozed to the day before the next one is due. A hanging one that
-is never done is ended by its warning length. On Daily, today's is the
+is never done stays live until the next one comes due; then the new one
+is the live one (Patrick, #160-new). On Daily, today's is the
 one that fires, and a missed day hangs only as its line. The Snooze
 button belongs to the live firing: it comes when that firing's alert
 comes, is gone while a snooze waits, stays while the firing hangs
-undone, and goes when it is done, skipped, or ended by its warning
-length. Then the next one comes alive and its button waits for its own
+undone, and goes when it is done, skipped, or the next one comes
+due. Then the next one comes alive and its button waits for its own
 alert. This replaces the test of whether the next one is nearer than
 the last (Patrick, #151-new).
 
@@ -224,7 +224,7 @@ This replaces the one-day tick of #127-new.
 ### Weekly: Fixed or flexible (#149-new)
 
 Adding a Weekly asks Fixed or flexible, at Save, with the
-still-needs-doing question; Weekly's + Add has no pop-up of its own
+"If it is missed" question; Weekly's + Add has no pop-up of its own
 (Patrick, #157-new). Fixed stays on its weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
 laundry. Not marked done, the next one comes a week after the one it
@@ -738,9 +738,9 @@ enough to be done right with room left for the paperwork. Build 5a, then
 #### Piece 5a — Missed lines on Daily
 
 - The bold red warning on Daily, for the lengths in Part 1. A visitor
-  carries the warning only. One Time keeps its buttons on Daily.
-- When the next one comes due on a yes, the new one takes over; on a
-  no, the warning goes when its time is up.
+  carries the warning only.
+- When the next one comes due, what happens to the missed one follows
+  its answer to "If it is missed", as set out below.
 - A missed Daily gets its own line per missed day, with the warning
   and no buttons, gone when deleted, and logged as missed (Patrick,
   #151-new). **Found**: the roll takes the Daily tick off, and the
@@ -773,6 +773,24 @@ enough to be done right with room left for the paperwork. Build 5a, then
   still gives `untilNextComesDue`, which lets the missed one go when the
   next one comes due; it must last until the new one is marked Done or
   snoozed.
+- **Decided (Patrick, #163-new): where a visitor's missed line is
+  deleted.**
+  On its own page, a missed one gets a line of its own as soon as it is
+  missed, beside the current reminder's row, which waits for its next time.
+  A single line on its own page is always the current one. While the missed
+  one is still live, before the next one comes due, its Done and Snooze are
+  on its own line. Once the next one comes due, the missed line is not
+  active. It carries "Missed Mon Dec 7". Every line can be swiped away, and
+  a swipe deletes what that line is, after asking first. Swiping a missed
+  line deletes that line only, and it goes from Daily as well. Swiping the
+  current row deletes the whole reminder, and the ask-first says plainly
+  that the whole reminder will be gone, not only the missed time. A
+  Hold-until-the-next-one line also goes on its own once the new one is
+  marked Done or snoozed (Patrick, #163-new).
+- **Decided (Patrick, #163-new): the warning's words.** "Missed Mon Dec
+  7", bold red, where the snoozed line goes, the same on every kind and
+  page. A missed Daily line is its own label with that line under it,
+  and no buttons.
 - One Time and Appointments stay on Daily after their day until dealt
   with (`shownOnDate` keeps them on their date only today).
 - **Missed at the morning roll (Patrick, #155-new).**
@@ -785,15 +803,15 @@ enough to be done right with room left for the paperwork. Build 5a, then
   reminder stays is one question on every kind with a day, worded by
   what it does: hold it until I delete it; hold it until the next time,
   then let it go with the new one; drop it if it is missed. It replaces
-  the still-needs-doing question; a yes carries over as the middle
-  answer. The tree answers from the answer, not the kind. The words are
-  under **Keep or clear** in `docs/reminder-shape.md`. The Done tick does not follow
-  the answer (#159-new). **Found**: `tickLasts` in `scheduler/tree.ts`
-  reads the old answer today, through `warningLasts`; it must stand on
-  the kind alone. Which piece adds the question to Add and Edit is not
-  goes in piece 4b.
-- Open check, not a design question: at what hour a visitor comes onto
-  Daily on its day (seen at noon only).
+  the still-needs-doing question; an old yes or no is dropped, not
+  carried over (Patrick, #160-new). The tree answers from the answer,
+  not the kind. The words are under **Keep or clear** in
+  `docs/reminder-shape.md`. The Done tick does not follow the answer
+  (#159-new); `tickLasts` stands on the kind alone, built in piece 4b.
+- **Checked (#163-new)**: a visitor comes onto Daily from midnight at
+  the start of its day, by calendar day, not alert time (`fallsOnThisDay`
+  in `scheduler/tree.ts`). A Daily page left open through midnight may
+  not show it until the page draws again.
 - **Found on a closer look (#159-new).** Three more things are built as
   part of 5a. A saved record of which Daily days were missed: today the
   only record is the notice's list, wiped when its OK is tapped. The
@@ -815,9 +833,10 @@ enough to be done right with room left for the paperwork. Build 5a, then
 #### Piece 5b — Done, Skip and the alert under the tree
 
 - **Done marks the missed one, not the next.** A fixed Weekly's warning lasted three days, so the missed fire was still
-  the nearest, and `weeklyDoneCovers` marks it. **Found (#159-new)**: the
-  three days are gone; a fixed Weekly's warning now lasts by its answer
-  under **Keep or clear**, so this needs looking at again in 5b. A flexible Weekly's Done goes
+  the nearest, and `weeklyDoneCovers` marks it. The three days are gone.
+  **Decided (Patrick, #160-new)**: on every answer the missed one stays
+  live until the next one comes due, and Done on its own page marks it;
+  5b makes `weeklyDoneCovers` follow that, not a nearness test. A flexible Weekly's Done goes
   with the one that was active, and the next is set from Done (Patrick,
   2026-12-05). **Found (#157-new)**: piece 4 sets a flexible Weekly's
   weekday from its last Done, so once Done is tapped, the day it missed
@@ -908,9 +927,9 @@ These are not about a day, so they are facts, not the tree's answers.
 The answers below are also written under **Not done, after its day**
 in Part 1 and in both design documents.
 
-1. A Weekly, Monthly, Quarterly, or Yearly saved before the new
-   question reads as no until Patrick sets it himself. It needs no
-   rule of its own.
+1. A reminder saved before the "If it is missed" question keeps the
+   length its kind had before until it is answered (Patrick, #160-new,
+   in place of #151-new's reading it as no).
 2. A listing with no time gets no warning. The tree's warning asks for
    a time, as the missed notice does. Built in Piece 1.
 3. A missed one snoozed to another day shows the snoozed line on Daily
