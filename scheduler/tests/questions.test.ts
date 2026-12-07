@@ -1,6 +1,6 @@
-// Tests for piece 4 of the decision tree (#157-new): the two new questions,
-// "If missed, does it still need doing?" and Fixed or flexible, and a
-// flexible Weekly's timing.
+// Tests for pieces 4 and 4b of the decision tree: "If it is missed"
+// (#160-new, in place of #157-new's "If missed, does it still need doing?"),
+// Fixed or flexible (#157-new), and a flexible Weekly's timing.
 
 import { assembleFormItem, type AssembleFormParts } from '../../modules/assemble-form-item.ts';
 import { emptyOptionSettings } from '../../modules/option-cases.ts';
@@ -9,11 +9,14 @@ import { clearSpentTicks } from '../dailyreset.ts';
 import { fireAfter } from '../leadmoments.ts';
 import { reminderFactsOf, tickLasts } from '../tree.ts';
 import {
-    asksStillNeedsDoingOf,
     asksWeeklyTimingOf,
     sanitizeCurrentReminderItems,
     translateReminderItem,
+    whenMissedChoicesOf,
 } from '../translators/translate.ts';
+
+/** A leftover yes or no of the old question, which is not carried over. */
+type OldAnswer = { stillNeedsDoing?: unknown };
 import { assert, assertSame, test } from './runner.ts';
 
 /** A moment in September 2026. The 1st is a Tuesday and the 3rd a Thursday. */
@@ -58,33 +61,52 @@ export function runQuestionTests(): void {
 
     // ---- who asks ----
 
-    test('Only Weekly, Monthly, Quarterly and Yearly ask whether it still needs doing', () => {
+    test('Every kind that repeats asks if it is missed; One Time, Appointments and Bucket List do not', () => {
         const all: ReminderKind[] = ['daily', 'oneTime', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'];
-        assertSame(all.filter(asksStillNeedsDoingOf), ['weekly', 'monthly', 'quarterly', 'yearly'], 'the four that ask');
+        const three = ['holdUntilDeleted', 'holdUntilNext', 'drop'];
+        assertSame(all.map((kind) => [...whenMissedChoicesOf(kind)]), [
+            three, [], three, three, three, three, [], three, [],
+        ], 'the answers each kind offers');
         assertSame(all.filter(asksWeeklyTimingOf), ['weekly'], 'only Weekly asks Fixed or flexible');
     });
 
-    // ---- still needs doing, to the tree ----
+    // ---- if it is missed, to the tree ----
 
-    test('A yes reaches the tree, and the tick lasts until the next one comes due', () => {
-        const facts = reminderFactsOf(translateReminderItem(monthly({ stillNeedsDoing: true })));
-        assert(facts.stillNeedsDoing, 'the tree reads yes');
-        assertSame(tickLasts(facts), 'untilNextComesDue', 'a yes holds until the next one');
+    test('An answer reaches the tree, and the tick stays by its kind', () => {
+        const facts = reminderFactsOf(translateReminderItem(monthly({ whenMissed: 'holdUntilNext' })));
+        assertSame(facts.whenMissed, 'holdUntilNext', 'the tree reads the answer');
+        assertSame(tickLasts(facts), 'aWeek', 'a Monthly tick is a week, whatever the answer');
+        const daily: ReminderItem = { id: 'd', label: 'Pill', kind: 'daily', hour: 8, minute: 0, whenMissed: 'holdUntilDeleted' };
+        assertSame(reminderFactsOf(translateReminderItem(daily)).whenMissed, 'holdUntilDeleted', 'Daily asks now');
     });
 
-    test('A no, or no answer yet, reads no', () => {
-        for (const saved of [monthly({ stillNeedsDoing: false }), monthly()]) {
-            const facts = reminderFactsOf(translateReminderItem(saved));
-            assert(!facts.stillNeedsDoing, 'the tree reads no');
-            assertSame(tickLasts(facts), 'aWeek', 'a Monthly no is a week');
+    test('No answer yet reads unanswered, and keeps the length its kind had', () => {
+        const facts = reminderFactsOf(translateReminderItem(monthly()));
+        assertSame(facts.whenMissed, 'unanswered', 'unanswered');
+        assertSame(tickLasts(facts), 'aWeek', 'a Monthly is a week');
+        assertSame(tickLasts(reminderFactsOf(translateReminderItem(weekly()))), 'threeDays', 'a Weekly is three days');
+    });
+
+    test('An old yes or no is not carried over; it reads unanswered', () => {
+        for (const old of [true, false]) {
+            const saved = { ...monthly(), stillNeedsDoing: old } as ReminderItem;
+            assertSame(reminderFactsOf(translateReminderItem(saved)).whenMissed, 'unanswered', `old ${old}`);
         }
-        const weeklyFacts = reminderFactsOf(translateReminderItem(weekly()));
-        assertSame(tickLasts(weeklyFacts), 'threeDays', 'a Weekly no is three days');
     });
 
-    test('An answer on a kind that does not ask is not carried', () => {
-        const daily: ReminderItem = { id: 'd', label: 'Pill', kind: 'daily', hour: 8, minute: 0, stillNeedsDoing: true };
-        assertSame(translateReminderItem(daily).stillNeedsDoingBit, undefined, 'Daily does not ask');
+    test('An answer where it is not asked is not carried', () => {
+        const noTime: ReminderItem = { id: 'd', label: 'Stretch', kind: 'daily', whenMissed: 'drop' };
+        assertSame(translateReminderItem(noTime).whenMissedCode, undefined, 'a Daily with no time is not asked');
+        const bucket: ReminderItem = { id: 'b', label: 'Paris', kind: 'bucketlist', whenMissed: 'drop' };
+        assertSame(translateReminderItem(bucket).whenMissedCode, undefined, 'Bucket List is not asked');
+        const oneTime: ReminderItem = {
+            id: 'o', label: 'Call', kind: 'oneTime', year: 2026, month: 8, day: 3, hour: 9, minute: 0, whenMissed: 'holdUntilNext',
+        };
+        for (const whenMissed of ['holdUntilDeleted', 'holdUntilNext', 'drop'] as const) {
+            assertSame(translateReminderItem({ ...oneTime, whenMissed }).whenMissedCode, undefined, `One Time: ${whenMissed}`);
+        }
+        const appointment: ReminderItem = { ...oneTime, id: 'a', kind: 'appointments', whenMissed: 'drop' };
+        assertSame(translateReminderItem(appointment).whenMissedCode, undefined, 'Appointments are not asked');
     });
 
     // ---- fixed or flexible ----
@@ -137,17 +159,21 @@ export function runQuestionTests(): void {
 
     test('Restore keeps real answers and drops the rest', () => {
         const restored = sanitizeCurrentReminderItems([
-            { id: 'd', label: 'Pill', kind: 'daily', hour: 8, minute: 0, stillNeedsDoing: true },
-            weekly({ id: 'w1', weeklyTiming: 'sometimes' as unknown as 'fixed', stillNeedsDoing: 'yes' as unknown as boolean }),
-            monthly({ weeklyTiming: 'flexible', stillNeedsDoing: true }),
+            { id: 'd', label: 'Pill', kind: 'daily', hour: 8, minute: 0, whenMissed: 'holdUntilDeleted' },
+            weekly({ id: 'w1', weeklyTiming: 'sometimes' as unknown as 'fixed', whenMissed: 'often' as unknown as 'drop' }),
+            monthly({ weeklyTiming: 'flexible', whenMissed: 'holdUntilNext' }),
             weekly({ id: 'w2', weeklyTiming: 'fixed', flexibleFrom: at(8) }),
             weekly({ id: 'w3', weeklyTiming: 'flexible', flexibleFrom: at(8), holidayMove: 'after' }),
+            { ...monthly({ id: 'm2' }), stillNeedsDoing: true } as ReminderItem,
+            { id: 'd2', label: 'Stretch', kind: 'daily', whenMissed: 'drop' },
         ]);
         assert(restored !== null, 'the list loads');
-        const [daily, odd, rent, fixed, flexible] = restored!;
-        assertSame(daily.stillNeedsDoing, undefined, 'Daily does not ask');
-        assertSame([odd.weeklyTiming, odd.stillNeedsDoing], [undefined, undefined], 'not real answers');
-        assertSame([rent.weeklyTiming, rent.stillNeedsDoing], [undefined, true], 'Monthly keeps only its own question');
+        const [daily, odd, rent, fixed, flexible, oldYes, noTime] = restored!;
+        assertSame(daily.whenMissed, 'holdUntilDeleted', 'Daily keeps its answer');
+        assertSame([odd.weeklyTiming, odd.whenMissed], [undefined, undefined], 'not real answers');
+        assertSame([rent.weeklyTiming, rent.whenMissed], [undefined, 'holdUntilNext'], 'Monthly keeps only its own questions');
+        assertSame([(oldYes as OldAnswer).stillNeedsDoing, oldYes.whenMissed], [undefined, undefined], 'an old yes is dropped, not carried');
+        assertSame(noTime.whenMissed, undefined, 'a Daily with no time keeps no answer');
         assertSame(fixed.flexibleFrom, undefined, 'a fixed Weekly keeps no Done to count from');
         assertSame(flexible.flexibleFrom, at(8), 'a flexible one does');
         assertSame(flexible.holidayMove, undefined, 'Weekly has no Holidays');
@@ -155,28 +181,36 @@ export function runQuestionTests(): void {
 
     // ---- save ----
 
-    test('Save writes both answers on a Weekly, and none on a Daily', () => {
-        const saved = assembleFormItem(weeklyParts({ stillNeedsDoing: false, weeklyTiming: 'flexible' }));
-        assertSame([saved.stillNeedsDoing, saved.weeklyTiming], [false, 'flexible'], 'both written');
+    test('Save writes both answers on a Weekly, and on a Daily only if it is missed', () => {
+        const saved = assembleFormItem(weeklyParts({ whenMissed: 'drop', weeklyTiming: 'flexible' }));
+        assertSame([saved.whenMissed, saved.weeklyTiming], ['drop', 'flexible'], 'both written');
         const daily = assembleFormItem(weeklyParts({
             editKind: 'daily',
-            stillNeedsDoing: true,
+            whenMissed: 'holdUntilNext',
             weeklyTiming: 'flexible',
         }));
-        assertSame([daily.stillNeedsDoing, daily.weeklyTiming], [undefined, undefined], 'Daily asks neither');
+        assertSame([daily.whenMissed, daily.weeklyTiming], ['holdUntilNext', undefined], 'Daily asks only if it is missed');
+        const noTime = assembleFormItem(weeklyParts({ editKind: 'daily', pendingTime: null, whenMissed: 'drop' }));
+        assertSame(noTime.whenMissed, undefined, 'a Daily with no time is not asked');
+    });
+
+    test('Save drops an old yes or no', () => {
+        const existing = { ...monthly(), stillNeedsDoing: true } as ReminderItem;
+        const saved = assembleFormItem(weeklyParts({ existing, whenMissed: 'drop', weeklyTiming: 'fixed' }));
+        assertSame((saved as OldAnswer).stillNeedsDoing, undefined, 'the old answer is gone');
     });
 
     test('Changing fixed to flexible starts the schedule again', () => {
-        const existing = weekly({ weeklyTiming: 'fixed', stillNeedsDoing: false, flexibleFrom: at(1, 9) });
-        const saved = assembleFormItem(weeklyParts({ existing, stillNeedsDoing: false, weeklyTiming: 'flexible' }));
+        const existing = weekly({ weeklyTiming: 'fixed', whenMissed: 'drop', flexibleFrom: at(1, 9) });
+        const saved = assembleFormItem(weeklyParts({ existing, whenMissed: 'drop', weeklyTiming: 'flexible' }));
         assertSame(saved.timeSetAt, at(2, 12), 'the set time is now');
         assertSame(saved.flexibleFrom, undefined, 'no older Done to count from');
     });
 
     test('An older Weekly answered fixed is not a change of schedule', () => {
         const existing = weekly();
-        const saved = assembleFormItem(weeklyParts({ existing, stillNeedsDoing: true, weeklyTiming: 'fixed' }));
+        const saved = assembleFormItem(weeklyParts({ existing, whenMissed: 'holdUntilNext', weeklyTiming: 'fixed' }));
         assertSame(saved.timeSetAt, at(1, 7), 'it already read as fixed');
-        assertSame([saved.stillNeedsDoing, saved.weeklyTiming], [true, 'fixed'], 'the answers are saved');
+        assertSame([saved.whenMissed, saved.weeklyTiming], ['holdUntilNext', 'fixed'], 'the answers are saved');
     });
 }

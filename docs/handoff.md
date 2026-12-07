@@ -186,8 +186,17 @@ finished task.
 
 ## What is open in front of it
 
-**The record is corrected, and what a closer look found for piece 5a
-is in its build sheet (#159-new).**
+**Next session: take One Time out of Daily (Patrick, #160-new). Decided,
+not built.** The Daily page no longer offers One Time reminders. Daily,
+like Weekly through Yearly, means it repeats; something that happens once
+and needs a reminder is an Appointment. It simplifies piece 5. It starts
+with a full look at the code, a heavy read with effort set high, to find
+everything One Time touches: the Daily page, the Add page, alerts,
+Snooze, the morning roll, backups and the guide. Three things to settle
+with Patrick after that look, one at a time: One Time reminders already
+saved on people's phones; One Time reminders with no time, which today
+are a to-do list on Daily; and Snooze, which One Time has and
+Appointments do not.
 
 **The decision tree is being built** (decided #147-new; the build sheet
 is `docs-ref/build-sheets/build-sheet-decision-tree.md`, its pieces in
@@ -214,12 +223,46 @@ the history and the build sheet under #157-new. Open: the User's Guide
 may still give Weekly Holidays; Edit shows a flexible Weekly's picked
 weekday, not the one it now comes on.
 
+**Piece 4b is built (#160-new).** Not committed, not on the phone.
+TypeScript clean, 520 Mac checks. "If it is missed" replaces "does it
+still need doing?", with Patrick's words: Hold it until I delete it; Hold
+it until the next one comes, then let it go; Drop it. It is asked on every
+kind that repeats, when the reminder has a time; One Time, Appointments
+and Bucket List are not asked. An old yes or no is dropped, not carried
+over, and a reminder not yet answered keeps its kind's old length. The
+tick goes by kind alone. **Left for 5a, its first step:** the middle
+answer still lets a missed one go when the next one comes due; it must
+last until the new one is marked Done or snoozed, which needs a new fact
+in the tree. The details are in the history under #160-new.
+
+**Decided at #160-new (Patrick); the words are under Keep or clear in
+`docs/reminder-shape.md` and in the build sheet's 5a.** The answer
+decides, never the kind, the page or the day, so the app does not decide
+for the person what is important. On every answer a missed one stays live
+until the next one comes due; then it is live no longer, and there is
+only ever one live one. Then Hold keeps it until deleted; the middle
+answer keeps it as a line alongside the new one until the new one is
+marked Done or snoozed, missed ones piling up and going together; Drop
+lets it go. The morning roll writes a missed Daily's day on the item, and
+deleting the line takes it off. A missed One Time or Appointment stays,
+not active, with no Done or Snooze, until it is deleted.
+
+**Still to settle before piece 5 (#160-new).** Where a missed Weekly's or
+Monthly's line is deleted, since a visitor's line on Daily has no
+buttons. Out-of-date wording: the build sheet's Part 1 still says an old
+yes carries over and names the still-needs-doing question; 5a still says
+"a yes" and "a no", has a garbled sentence, and says One Time keeps its
+buttons on Daily; 5b still says the three-day Weekly needs looking at
+again; **One live firing** in `docs/reminder-shape.md` still says a
+hanging one ends by its warning length. And the code check of the hour a
+visitor comes onto Daily.
+
 **Builds cost Patrick** (#156-new). Several pieces go on the phone in one
 build, when he chooses; the Mac checks carry the testing in between. The
 build sheet's line about trying each piece on the phone is his to handle.
 
-**Next: piece 4b, then 5a** (#159-new). Both are in the build sheet.
-Piece 5 is split into three parts, one go each,
+**Then 5a** (#160-new), after One Time comes out of Daily. It is in the
+build sheet. Piece 5 is split into three parts, one go each,
 small enough to be done right with room left for the paperwork
 (Patrick, #157-new): 5a, missed lines on Daily; 5b, Done, Skip and the
 alert under the tree; 5c, the new one wins. Each has its own Read first

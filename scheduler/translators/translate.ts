@@ -39,6 +39,7 @@ import type {
     ShapedItem,
     TimeWriteCode,
     WeeklyTimingCode,
+    WhenMissedCode,
 } from '../inputshape.ts';
 import { MONTHLY_WEEKDAY_EXCLUSIVE_GROUP, quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
 import type { ReminderListSourceCode } from '../sources.ts';
@@ -164,10 +165,12 @@ export interface ScreenRules {
      */
     quarterlyStepOf?: (saved: ReminderItem) => QuarterlyStepCode;
     /**
-     * True when this kind asks "If missed, does it still need doing?"
-     * (#157-new). Left off, it does not ask, and no answer is kept.
+     * True when this kind asks "If it is missed" (#160-new): every kind that
+     * repeats. One Time and Appointments happen once and are not asked; a
+     * missed one stays until it is deleted. A reminder with no time is not
+     * asked either. Left off, it does not ask, and no answer is kept.
      */
-    asksStillNeedsDoingBit?: boolean;
+    asksWhenMissedBit?: boolean;
     /** True when this kind asks Fixed or flexible (#157-new). Weekly only. */
     asksWeeklyTimingBit?: boolean;
 
@@ -202,6 +205,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : undefined;
     const quarterlyStep = rules.quarterlyStepOf?.(saved);
     const quarterlyDays = quarterlyStep !== undefined ? quarterlyStepDaysOf(quarterlyStep) : undefined;
+    const whenMissed = whenMissedKept(saved);
 
     return {
         // ---- what the item is ----
@@ -248,9 +252,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : {}),
         doneActionCode: rules.doneActionCode,
         standsForGroupBit: rules.standsForGroupBit,
-        ...(rules.asksStillNeedsDoingBit && saved.stillNeedsDoing === true
-            ? { stillNeedsDoingBit: true }
-            : {}),
+        ...(whenMissed !== undefined ? { whenMissedCode: whenMissed } : {}),
         ...(rules.waitsUntilNearDays !== undefined
             ? { waitsUntilNearDays: rules.waitsUntilNearDays }
             : {}),
@@ -399,6 +401,7 @@ const dailyCadenceRules: ScreenRules = {
     allowedOptionCaseCodes: ['timezone'],
     keepsLeadChipsBit: false,
     standsForGroupBit: false,
+    asksWhenMissedBit: true,
     bannerTitleTextOf: () => 'Daily Routine',
     bannerButtonsCode: 'routineactions',
     idOf: (item) => item.id,
@@ -427,7 +430,7 @@ const weeklyCadenceRules: ScreenRules = {
     allowedOptionCaseCodes: ['timezone'],
     keepsLeadChipsBit: false,
     standsForGroupBit: false,
-    asksStillNeedsDoingBit: true,
+    asksWhenMissedBit: true,
     asksWeeklyTimingBit: true,
     bannerTitleTextOf: () => 'Weekly Chore',
     bannerButtonsCode: 'weeklyactions',
@@ -471,7 +474,7 @@ const datedCadenceRules: ScreenRules = {
     exclusiveGroupBits: MONTHLY_WEEKDAY_EXCLUSIVE_GROUP,
     standsForGroupBit: false,
     // Quarterly and Yearly are built from this row and ask it too.
-    asksStillNeedsDoingBit: true,
+    asksWhenMissedBit: true,
     waitsUntilNearDays: 30,
     bannerTitleTextOf: () => 'Monthly',
     bannerButtonsCode: 'cadenceactions',
@@ -581,6 +584,7 @@ const birthdaysCadenceRules: ScreenRules = {
     keepsBirthYearBit: true,
     dateLabelText: 'Birthdate',
     standsForGroupBit: false,
+    asksWhenMissedBit: true,
     waitsUntilNearDays: 60,
     bannerButtonsCode: 'appointmentsok',
     shiftedBannerButtonsCode: 'shifteddayactions',
@@ -883,9 +887,29 @@ export function waitsUntilNearDaysOf(kind: ReminderItem['kind']): number | undef
     return rulesByKind[kind].waitsUntilNearDays;
 }
 
-/** True when this kind asks "If missed, does it still need doing?" (#157-new). */
-export function asksStillNeedsDoingOf(kind: ReminderItem['kind']): boolean {
-    return rulesByKind[kind].asksStillNeedsDoingBit === true;
+const ALL_WHEN_MISSED: readonly WhenMissedCode[] = ['holdUntilDeleted', 'holdUntilNext', 'drop'];
+
+/**
+ * The answers "If it is missed" offers on this kind, in the form's order, or
+ * none when it is not asked (#160-new).
+ */
+export function whenMissedChoicesOf(kind: ReminderItem['kind']): readonly WhenMissedCode[] {
+    return rulesByKind[kind].asksWhenMissedBit === true ? ALL_WHEN_MISSED : [];
+}
+
+/** True when this kind asks "If it is missed" (#160-new). */
+export function asksWhenMissedOf(kind: ReminderItem['kind']): boolean {
+    return whenMissedChoicesOf(kind).length > 0;
+}
+
+/**
+ * The saved answer, when it is one this reminder is asked: a choice its kind
+ * offers, on a reminder with a time. Otherwise nothing.
+ */
+function whenMissedKept(item: ReminderItem): WhenMissedCode | undefined {
+    const answer = item.whenMissed;
+    if (answer === undefined || !whenMissedChoicesOf(item.kind).includes(answer)) return undefined;
+    return rulesByKind[item.kind].dueOf(item).hasDueTimeBit ? answer : undefined;
 }
 
 /** True when this kind asks Fixed or flexible (#157-new). */
@@ -917,13 +941,17 @@ export function flexibleCountsFrom(item: ReminderItem): number | undefined {
 }
 
 /**
- * Keep only the answers this kind asks, and only real answers (#157-new).
- * A flexible Weekly's kept Done goes when it is no longer flexible.
+ * Keep only the answers this reminder is asked, and only real answers
+ * (#157-new, #160-new). A flexible Weekly's kept Done goes when it is no
+ * longer flexible. The yes or no of the old "If missed, does it still need
+ * doing?" is not carried over; it is dropped, and the reminder reads as
+ * unanswered (Patrick, #160-new).
  */
 export function keepAnswersForKind(item: ReminderItem): ReminderItem {
-    const out = { ...item };
-    if (!asksStillNeedsDoingOf(out.kind) || typeof out.stillNeedsDoing !== 'boolean') {
-        delete out.stillNeedsDoing;
+    const out: ReminderItem & { stillNeedsDoing?: unknown } = { ...item };
+    delete out.stillNeedsDoing;
+    if (whenMissedKept(out) === undefined) {
+        delete out.whenMissed;
     }
     if (
         !asksWeeklyTimingOf(out.kind)

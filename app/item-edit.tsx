@@ -36,13 +36,13 @@ import { assembleFormItem } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import {
     allowedOptionCaseCodesOf,
-    asksStillNeedsDoingOf,
     asksWeeklyTimingOf,
     dateLabelTextOf,
     keepsBirthYearOf,
     timeWriteCodeOf,
+    whenMissedChoicesOf,
 } from '../scheduler/translators/translate';
-import type { WeeklyTimingCode } from '../scheduler/inputshape';
+import type { WeeklyTimingCode, WhenMissedCode } from '../scheduler/inputshape';
 import {
     optionCasesForCodes,
     emptyOptionSettings,
@@ -182,27 +182,42 @@ function TimingChoices({ value, onChange, styles }: {
     );
 }
 
-/** Yes or No, with neither picked until it is tapped (#157-new). */
-function YesNoChoices({ value, onChange, styles }: {
-    value: boolean | undefined;
-    onChange: (next: boolean) => void;
+/** The words of each answer to "If it is missed" (Patrick, #160-new). */
+const WHEN_MISSED_WORDS: Record<WhenMissedCode, string> = {
+    holdUntilDeleted: 'Hold it until I delete it.',
+    holdUntilNext: 'Hold it until the next one comes, then let it go.',
+    drop: 'Drop it.',
+};
+
+/** "If it is missed", with nothing picked until it is tapped (#160-new). */
+function WhenMissedChoices({ choices, value, onChange, styles }: {
+    choices: readonly WhenMissedCode[];
+    value: WhenMissedCode | undefined;
+    onChange: (next: WhenMissedCode) => void;
     styles: EditStyles;
 }) {
     return (
-        <View style={styles.answerChips}>
-            {[true, false].map((answer) => (
+        <View style={styles.answerList}>
+            {choices.map((code) => (
                 <TouchableOpacity
-                    key={answer ? 'yes' : 'no'}
-                    style={[styles.recurBtn, value === answer && styles.recurBtnActive]}
-                    onPress={() => onChange(answer)}
+                    key={code}
+                    style={[styles.answerRow, value === code && styles.recurBtnActive]}
+                    onPress={() => onChange(code)}
                 >
-                    <Text style={[styles.recurBtnText, value === answer && styles.recurBtnTextActive]}>
-                        {answer ? 'Yes' : 'No'}
+                    <Text style={[styles.recurBtnText, value === code && styles.recurBtnTextActive]}>
+                        {WHEN_MISSED_WORDS[code]}
                     </Text>
                 </TouchableOpacity>
             ))}
         </View>
     );
+}
+
+/** True when a kind that asks "If it is missed" will be saved with a time.
+ *  Of those, only a Daily can have none, and with none it never reminds
+ *  (#160-new). A Birthday with no time entered comes at noon. */
+function formWillHaveTime(editKind: ReminderKind, pendingTime: Date | null): boolean {
+    return editKind !== 'daily' || pendingTime !== null;
 }
 
 export default function ItemEditScreen() {
@@ -261,13 +276,13 @@ export default function ItemEditScreen() {
     const [optionsStartId, setOptionsStartId] = useState<string | null>(null);
     const [optionSettings, setOptionSettings] = useState<OptionSettings>(emptyOptionSettings);
     const [note, setNote] = useState('');
-    // The two questions (#157-new). Neither starts with an answer picked.
-    const [stillNeedsDoing, setStillNeedsDoing] = useState<boolean | undefined>(undefined);
+    // The questions (#157-new, #160-new). None starts with an answer picked.
+    const [whenMissed, setWhenMissed] = useState<WhenMissedCode | undefined>(undefined);
     const [weeklyTiming, setWeeklyTiming] = useState<WeeklyTimingCode | undefined>(undefined);
     const [showSaveCheck, setShowSaveCheck] = useState(false);
     // Which questions the Save pop-up opened with, so each stays in view
     // once it is answered there.
-    const [askedInCheck, setAskedInCheck] = useState({ still: false, timing: false });
+    const [askedInCheck, setAskedInCheck] = useState({ missed: false, timing: false });
     const optionSettingsRef = useRef(optionSettings);
     optionSettingsRef.current = optionSettings;
     const noteRef = useRef(note);
@@ -375,7 +390,7 @@ export default function ItemEditScreen() {
                         setTimeSet(typeof found.hour === 'number');
                     }
                     setNote(found.notes ?? '');
-                    setStillNeedsDoing(found.stillNeedsDoing);
+                    setWhenMissed(found.whenMissed);
                     setWeeklyTiming(found.weeklyTiming);
                 }
             } else {
@@ -383,7 +398,7 @@ export default function ItemEditScreen() {
                 setEditKind(nextKind);
                 setOptionSettings(emptyOptionSettings());
                 setNote('');
-                setStillNeedsDoing(undefined);
+                setWhenMissed(undefined);
                 setWeeklyTiming(undefined);
                 setQuarterlyStep('none');
                 if (nextKind === 'oneTime') {
@@ -472,7 +487,7 @@ export default function ItemEditScreen() {
             quarterlyStep,
             optionSettings: optionSettingsRef.current,
             note: noteRef.current,
-            stillNeedsDoing,
+            whenMissed,
             weeklyTiming,
         });
 
@@ -488,17 +503,21 @@ export default function ItemEditScreen() {
         }
     };
 
-    const asksStill = asksStillNeedsDoingOf(editKind);
+    // "If it is missed" is asked only of a reminder with a time (#160-new).
+    const missedChoices = formWillHaveTime(editKind, pendingTime) ? whenMissedChoicesOf(editKind) : [];
+    const asksMissed = missedChoices.length > 0;
+    // An answer this kind does not offer shows nothing picked and is asked.
+    const missedPicked = whenMissed !== undefined && missedChoices.includes(whenMissed) ? whenMissed : undefined;
     const asksTiming = asksWeeklyTimingOf(editKind);
     const checkAmPm = formHasTimeSet(editKind, pendingTime, timeSet) && !timeVia24h;
-    const stillUnanswered = asksStill && stillNeedsDoing === undefined;
+    const missedUnanswered = asksMissed && missedPicked === undefined;
     const timingUnanswered = asksTiming && weeklyTiming === undefined;
 
-    // One pop-up at Save: the AM or PM check, and whichever of the two
-    // questions is still unanswered, on New and on Edit (#157-new).
+    // One pop-up at Save: the AM or PM check, and whichever question is
+    // still unanswered, on New and on Edit (#157-new, #160-new).
     const finishSave = () => {
-        if (checkAmPm || stillUnanswered || timingUnanswered) {
-            setAskedInCheck({ still: stillUnanswered, timing: timingUnanswered });
+        if (checkAmPm || missedUnanswered || timingUnanswered) {
+            setAskedInCheck({ missed: missedUnanswered, timing: timingUnanswered });
             setShowSaveCheck(true);
             return;
         }
@@ -738,10 +757,10 @@ export default function ItemEditScreen() {
                     </>
                 )}
 
-                {asksStill && (
+                {asksMissed && (
                     <>
-                        <Text style={styles.inputLabel}>If missed, does it still need doing?</Text>
-                        <YesNoChoices value={stillNeedsDoing} onChange={setStillNeedsDoing} styles={styles} />
+                        <Text style={styles.inputLabel}>If it is missed</Text>
+                        <WhenMissedChoices choices={missedChoices} value={missedPicked} onChange={setWhenMissed} styles={styles} />
                     </>
                 )}
 
@@ -837,10 +856,10 @@ export default function ItemEditScreen() {
                                 <TimingChoices value={weeklyTiming} onChange={setWeeklyTiming} styles={styles} />
                             </>
                         )}
-                        {asksStill && askedInCheck.still && (
+                        {asksMissed && askedInCheck.missed && (
                             <>
-                                <Text style={styles.inputLabel}>If missed, does it still need doing?</Text>
-                                <YesNoChoices value={stillNeedsDoing} onChange={setStillNeedsDoing} styles={styles} />
+                                <Text style={styles.inputLabel}>If it is missed</Text>
+                                <WhenMissedChoices choices={missedChoices} value={missedPicked} onChange={setWhenMissed} styles={styles} />
                             </>
                         )}
                         <View style={styles.checkBtns}>
@@ -848,8 +867,8 @@ export default function ItemEditScreen() {
                                 <Text style={styles.cancelBtnText}>Go Back</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
-                                style={[styles.confirmBtn, (stillUnanswered || timingUnanswered) && styles.chipAsleep]}
-                                disabled={stillUnanswered || timingUnanswered}
+                                style={[styles.confirmBtn, (missedUnanswered || timingUnanswered) && styles.chipAsleep]}
+                                disabled={missedUnanswered || timingUnanswered}
                                 onPress={() => {
                                     setShowSaveCheck(false);
                                     void persist(true);
@@ -914,7 +933,6 @@ const makeStyles = (t: Theme) =>
         recurBtnText: { fontSize: 13, color: t.cardTitle },
         recurBtnTextActive: { color: t.buttonPrimaryText },
         chipAsleep: { opacity: 0.4 },
-        answerChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
         answerList: { gap: 8, marginBottom: 8 },
         answerRow: {
             paddingVertical: 8,

@@ -76,6 +76,17 @@ export interface SavedDate {
  */
 export type WeeklyTimingCode = 'fixed' | 'flexible';
 
+/**
+ * The answer to "If it is missed" (Patrick, #158-new to #160-new). Only one
+ * of the three words is in force.
+ *
+ * holdUntilDeleted — "Hold it until I delete it."
+ * holdUntilNext — "Hold it until the next one comes, then let it go."
+ *   Offered only on a kind that comes round again.
+ * drop — "Drop it."
+ */
+export type WhenMissedCode = 'holdUntilDeleted' | 'holdUntilNext' | 'drop';
+
 /** The units an offset lead time is counted in. */
 export type LeadUnitCode = 'minutes' | 'hours' | 'days';
 
@@ -385,11 +396,11 @@ export interface ShapedItem {
     waitsUntilNearDays?: number;
 
     /**
-     * "If missed, does it still need doing?" was answered yes (#157-new).
-     *
-     * Left off is no: unanswered, answered no, or a kind that does not ask.
+     * The answer to "If it is missed" (#160-new). Left off while unanswered,
+     * and on a kind or a reminder that is not asked; the tree then keeps
+     * the length the kind had before the question.
      */
-    stillNeedsDoingBit?: boolean;
+    whenMissedCode?: WhenMissedCode;
 
     // ---- state: what has actually happened to this occurrence ----
 

@@ -66,10 +66,10 @@ export interface ReminderItem {
     // Skip: the due moment of the cycle that was skipped. The engine drops
     // that cycle and arms the next. Not Done.
     skippedCycleStamp?: number;
-    // "If missed, does it still need doing?" on Weekly, Monthly, Quarterly and
-    // Yearly (#157-new). Left off until it is answered, and then it reads as
-    // no; Save asks it when it is still unanswered.
-    stillNeedsDoing?: boolean;
+    // "If it is missed" (#160-new): on every kind with a day but Bucket List,
+    // and only when it has a time. Left off until it is answered; Save asks
+    // it then. Unanswered, it keeps the length its kind had before.
+    whenMissed?: 'holdUntilDeleted' | 'holdUntilNext' | 'drop';
     // Weekly only: fixed stays on its weekday; flexible counts a week from
     // Done (#157-new). Left off until it is answered, and then it reads as
     // fixed.

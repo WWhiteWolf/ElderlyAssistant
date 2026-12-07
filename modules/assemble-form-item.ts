@@ -5,7 +5,6 @@
 
 import {
     allowedOptionCaseCodesOf,
-    asksStillNeedsDoingOf,
     asksWeeklyTimingOf,
     dateWriteCodeOf,
     exclusiveGroupBitsOf,
@@ -17,7 +16,7 @@ import {
     weeklyTimingOf,
 } from '../scheduler/translators/translate.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
-import type { QuarterlyStepCode, WeeklyTimingCode } from '../scheduler/inputshape.ts';
+import type { QuarterlyStepCode, WeeklyTimingCode, WhenMissedCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
 import {
     applyConnectedOptions,
@@ -84,9 +83,9 @@ export type AssembleFormParts = {
     quarterlyStep: QuarterlyStepCode;
     optionSettings: OptionSettings;
     note: string;
-    // The two questions (#157-new). Left off while unanswered; Save asks them
-    // before it gets here.
-    stillNeedsDoing?: boolean;
+    // The questions (#157-new, #160-new). Left off while unanswered; Save
+    // asks them before it gets here.
+    whenMissed?: WhenMissedCode;
     weeklyTiming?: WeeklyTimingCode;
     nowMs?: number;
 };
@@ -205,10 +204,12 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
         next = applyExclusiveGroupToItem(next, parts.optionSettings);
     }
 
-    if (asksStillNeedsDoingOf(kind) && typeof parts.stillNeedsDoing === 'boolean') {
-        next.stillNeedsDoing = parts.stillNeedsDoing;
+    // Kept only where this reminder is asked: keepAnswersForKind below drops
+    // it on a kind that does not ask, or with no time.
+    if (parts.whenMissed !== undefined) {
+        next.whenMissed = parts.whenMissed;
     } else {
-        delete next.stillNeedsDoing;
+        delete next.whenMissed;
     }
     if (asksWeeklyTimingOf(kind) && parts.weeklyTiming !== undefined) {
         next.weeklyTiming = parts.weeklyTiming;

@@ -27,6 +27,7 @@ import {
     type MomentFacts,
     type ReminderFacts,
     type TreeAnswer,
+    type WhenMissed,
 } from '../tree.ts';
 import type { ReminderKind } from '../../modules/reminder-types.ts';
 import { alertInFront, skippedOnDate } from '../shown-on-date.ts';
@@ -56,6 +57,7 @@ const KINDS: KindRow[] = [
 ];
 
 const YES_NO = [false, true];
+const WHEN_MISSED: WhenMissed[] = ['unanswered', 'holdUntilDeleted', 'holdUntilNext', 'drop'];
 const PLACES: DayPlace[] = ['past', 'today', 'ahead'];
 
 const DAY_FIELDS = [
@@ -144,7 +146,7 @@ function walk(wantRows: boolean): WalkResult {
         for (const canBeSnoozed of YES_NO) {
             for (const hasTime of YES_NO) {
                 for (const waitsUntilNear of YES_NO) {
-                    for (const stillNeedsDoing of YES_NO) {
+                    for (const whenMissed of WHEN_MISSED) {
                         const r: ReminderFacts = {
                             kind: k.kind,
                             livesOnDaily: k.livesOnDaily,
@@ -154,7 +156,7 @@ function walk(wantRows: boolean): WalkResult {
                             doneAction: k.doneAction,
                             hasTime,
                             waitsUntilNear,
-                            stillNeedsDoing,
+                            whenMissed,
                         };
                         tally.words += wordsPerReminder;
                         const rWhy = reminderImpossible(r);
@@ -163,7 +165,7 @@ function walk(wantRows: boolean): WalkResult {
                             count(rWhy, wordsPerReminder);
                             continue;
                         }
-                        const head = `snooze ${yn(canBeSnoozed)} time ${yn(hasTime)} waits ${yn(waitsUntilNear)} still ${yn(stillNeedsDoing)}`;
+                        const head = `snooze ${yn(canBeSnoozed)} time ${yn(hasTime)} waits ${yn(waitsUntilNear)} missed ${whenMissed.padEnd(16)}`;
                         walkDays(r, head, tally, count, problems, wantRows ? rows : null);
                     }
                 }
@@ -277,7 +279,7 @@ function reminderOf(kind: ReminderKind, over: Partial<ReminderFacts> = {}): Remi
         doneAction: k.doneAction,
         hasTime: true,
         waitsUntilNear: false,
-        stillNeedsDoing: false,
+        whenMissed: 'unanswered',
         ...over,
     };
 }
@@ -350,22 +352,60 @@ export function runTreeTests(printRows = false): void {
         assert(ask(reminderOf('appointments'), dayOf('past')).carriesNotDoneWarning, 'expected the warning');
     });
 
-    test('A Weekly on a no keeps its warning three days, then drops it', () => {
+    test('A Weekly with no answer keeps its warning three days, then drops it', () => {
         assert(ask(reminderOf('weekly'), dayOf('past', THREE_DAYS_PAST)).carriesNotDoneWarning, 'day three: warning');
         assert(!ask(reminderOf('weekly'), dayOf('past', A_WEEK_PAST)).carriesNotDoneWarning, 'day four: none');
     });
 
-    test('A Monthly, Quarterly or Yearly on a no keeps its warning a week', () => {
+    test('A Monthly, Quarterly or Yearly with no answer keeps its warning a week', () => {
         for (const kind of ['monthly', 'quarterly', 'yearly'] as const) {
             assert(ask(reminderOf(kind), dayOf('past', A_WEEK_PAST)).carriesNotDoneWarning, `${kind}: within a week`);
             assert(!ask(reminderOf(kind), dayOf('past')).carriesNotDoneWarning, `${kind}: after a week`);
         }
     });
 
-    test('On a yes the warning stays until its next one comes due', () => {
-        const yearly = reminderOf('yearly', { stillNeedsDoing: true });
+    // "If it is missed" (#160-new): the answer decides, not the kind.
+    test('Hold until the next: the warning stays until its next one comes due', () => {
+        const yearly = reminderOf('yearly', { whenMissed: 'holdUntilNext' });
         assert(ask(yearly, dayOf('past')).carriesNotDoneWarning, 'months later: still up');
         assert(!ask(yearly, dayOf('past', { nextOneHasComeDue: true })).carriesNotDoneWarning, 'next year: gone');
+        const daily = reminderOf('daily', { whenMissed: 'holdUntilNext' });
+        assert(ask(daily, dayOf('past')).carriesNotDoneWarning, 'a Daily: up until the next day\'s time');
+        assert(!ask(daily, dayOf('past', { nextOneHasComeDue: true })).carriesNotDoneWarning, 'a Daily: gone at it');
+    });
+
+    test('Hold until deleted: the warning stays, even after the next one comes', () => {
+        for (const kind of ['daily', 'weekly', 'monthly', 'birthdays'] as const) {
+            const held = reminderOf(kind, { whenMissed: 'holdUntilDeleted' });
+            assert(ask(held, dayOf('past', { nextOneHasComeDue: true })).carriesNotDoneWarning, `${kind}: still up`);
+        }
+        const done = ask(reminderOf('weekly', { whenMissed: 'holdUntilDeleted' }), dayOf('past', { doneCoversThisDay: true }));
+        assert(!done.carriesNotDoneWarning, 'Done still takes it away');
+    });
+
+    test('Drop it: the warning stays until the next one comes due, then goes', () => {
+        for (const kind of ['daily', 'weekly', 'yearly', 'birthdays'] as const) {
+            const dropped = reminderOf(kind, { whenMissed: 'drop' });
+            assert(ask(dropped, dayOf('past')).carriesNotDoneWarning, `${kind}: up before the next`);
+            const a = ask(dropped, dayOf('past', { nextOneHasComeDue: true }));
+            assert(!a.carriesNotDoneWarning, `${kind}: gone at the next`);
+            assert(a.calledMissed, `${kind}: still missed`);
+        }
+    });
+
+    test('Who is asked: only a reminder that repeats, and only with a time', () => {
+        for (const kind of ['oneTime', 'appointments', 'bucketlist'] as const) {
+            assert(reminderImpossible(reminderOf(kind, { whenMissed: 'holdUntilDeleted' })) !== null, `${kind}: not asked`);
+            assert(reminderImpossible(reminderOf(kind)) === null, `${kind}: unanswered`);
+        }
+        assert(reminderImpossible(reminderOf('daily', { whenMissed: 'drop', hasTime: false })) !== null, 'no time');
+        assert(reminderImpossible(reminderOf('birthdays', { whenMissed: 'holdUntilNext' })) === null, 'Birthdays: next');
+    });
+
+    test('A missed One Time or Appointment stays until it is dealt with', () => {
+        for (const kind of ['oneTime', 'appointments'] as const) {
+            assert(ask(reminderOf(kind), dayOf('past')).carriesNotDoneWarning, `${kind}: still up weeks later`);
+        }
     });
 
     test('A Birthday keeps its warning a week', () => {
@@ -471,7 +511,7 @@ export function runTreeTests(printRows = false): void {
     });
 
     // The Done tick.
-    test('The Done tick lasts as long as the warning would', () => {
+    test('The Done tick lasts as long as its kind says, whatever the answer', () => {
         const tapped = { doneCoversThisDay: true, doneTappedToday: true };
         const done = { doneCoversThisDay: true };
         assert(ask(reminderOf('daily'), dayOf('today', tapped)).tickShows, 'Daily: that day');
@@ -479,9 +519,12 @@ export function runTreeTests(printRows = false): void {
         assert(ask(reminderOf('appointments'), dayOf('past', done)).tickShows, 'Appointments: until deleted');
         assert(ask(reminderOf('weekly'), dayOf('past', { ...done, ...THREE_DAYS_PAST })).tickShows, 'Weekly: day three');
         assert(!ask(reminderOf('weekly'), dayOf('past', { ...done, ...A_WEEK_PAST })).tickShows, 'Weekly: day four');
-        const yes = reminderOf('monthly', { stillNeedsDoing: true });
-        assert(ask(yes, dayOf('past', done)).tickShows, 'on a yes: until the next');
-        assert(!ask(yes, dayOf('past', { ...done, nextOneHasComeDue: true })).tickShows, 'on a yes: gone at the next');
+        for (const whenMissed of WHEN_MISSED) {
+            const monthly = reminderOf('monthly', { whenMissed });
+            assert(ask(monthly, dayOf('past', { ...done, ...A_WEEK_PAST })).tickShows, `Monthly, ${whenMissed}: within a week`);
+            assert(!ask(monthly, dayOf('past', done)).tickShows, `Monthly, ${whenMissed}: gone after a week`);
+        }
+        assert(ask(reminderOf('birthdays'), dayOf('past', { ...done, ...A_WEEK_PAST })).tickShows, 'Birthdays: within a week');
     });
 
     // Stage one on a real saved item.

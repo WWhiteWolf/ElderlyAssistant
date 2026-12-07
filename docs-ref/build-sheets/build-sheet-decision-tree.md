@@ -129,8 +129,8 @@ How long the warning stays is one question, the same on every kind
 that has a day, worded by what it does (Patrick, #158-new and #159-new):
 hold it until I delete it; hold it until the next time it comes up, then
 let it go with the new one; drop it if it is missed. With no time there
-is no question. One Time and Appointments are offered the first and last
-only. It replaces *If missed, does it still need doing?*. The words are
+is no question. One Time and Appointments are not asked; a missed one
+stays, not active, until it is deleted (Patrick, #160-new). It replaces *If missed, does it still need doing?*. The words are
 under **Keep or clear** in `docs/reminder-shape.md`. What else holds:
 
 - **Daily** (Patrick, #151-new): a missed Daily gets its own line on the
@@ -745,9 +745,34 @@ enough to be done right with room left for the paperwork. Build 5a, then
   and no buttons, gone when deleted, and logged as missed (Patrick,
   #151-new). **Found**: the roll takes the Daily tick off, and the
   misses list is cleared when the notice's OK is tapped, so nothing
-  saved today says a Daily was missed. Proposal: the roll writes the
-  missed day on the item, and a delete of the line takes it off. A
-  delete asks first (standing ruling, #148-new).
+  saved today says a Daily was missed. **Decided (Patrick, confirmed
+  #160-new)**: the roll writes the missed day on the item, and a delete
+  of the line takes it off. A delete asks first (standing ruling,
+  #148-new). How long the line stays follows the answer to "If it is
+  missed" (Patrick, #160-new), and the answer decides, never the kind,
+  the page or the day, so the app does not decide for the person what is
+  important. On every answer a missed one stays live until the next one
+  comes due, and Done on its own page marks it; then the new one is the
+  live one and the missed one is live no longer. There is only ever one
+  live one, which settles **One live firing**. On Daily the live time is
+  the late Done on last night's alert, and a missed Daily's line never
+  has buttons. When the new one comes due:
+  - Hold it until I delete it: the missed one stays, not live, until it
+    is deleted, whatever is done with the new one.
+  - Hold it until the next one comes: the missed one stays, not live, as
+    a missed line alongside the new one, and goes once the new one is
+    marked Done or snoozed. Missed ones pile up, each with its own line:
+    Monday and Tuesday missed, Wednesday shows both missed lines and
+    Wednesday's usual line, and Done or Snooze on Wednesday's line takes
+    both missed lines away.
+  - Drop it: the missed one goes. A missed Daily is named in the missed
+    notice when the app opens, and that is all, with no line.
+  Built at #160-new: Drop it lasts until the next one comes due, and One
+  Time and Appointments are not asked; a missed one stays, not active,
+  until it is deleted. Left for 5a: the middle answer in `warningLasts`
+  still gives `untilNextComesDue`, which lets the missed one go when the
+  next one comes due; it must last until the new one is marked Done or
+  snoozed.
 - One Time and Appointments stay on Daily after their day until dealt
   with (`shownOnDate` keeps them on their date only today).
 - **Missed at the morning roll (Patrick, #155-new).**

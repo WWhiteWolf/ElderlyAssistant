@@ -17,6 +17,48 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #160-new (2026-12-06): piece 4b built, "If it is missed"; missed reminders settled; One Time to leave Daily
+
+**Commit.** Patrick said #159-new was committed.
+
+**Piece 4b built.** Not committed, not on the phone. TypeScript clean,
+520 Mac checks (514 before). The words on the form are Patrick's: the
+heading "If it is missed", and Hold it until I delete it; Hold it until
+the next one comes, then let it go; Drop it. The saved field is
+`whenMissed`, the translator carries `whenMissedCode`, and the tree reads
+`whenMissed`, written "unanswered" when not given. `whenMissedChoicesOf`
+in the translator says which kinds ask: every kind that repeats. The form
+shows the question on Daily only once a time is set. `keepAnswersForKind`
+drops an answer where it is not asked and always drops the old
+`stillNeedsDoing`. `warningLasts` follows the answer: Hold, until
+deleted; the middle answer and Drop it, until the next one comes due; an
+unanswered one keeps its kind's old length. `tickLasts` stands on the
+kind alone. The Before Saving pop-up asks the question when it is
+unanswered, as it does Fixed or flexible.
+
+**Decided (Patrick).** No carry-over of the old yes or no: nobody had
+answered it, since piece 4 never reached the phone. An unanswered
+reminder keeps its kind's old length. The answer decides, never the kind,
+the page or the day, "so we don't decide for the user what is important
+and what isn't." A missed one stays live until the next one comes due,
+then is live no longer: Hold keeps it until deleted; the middle answer
+keeps it beside the new one until the new one is marked Done or snoozed,
+missed ones piling up; Drop lets it go. The morning roll writes a missed
+Daily's day on the item (the build sheet's proposal, confirmed). One Time
+and Appointments are not asked; a missed one stays, not active, with no
+Done or Snooze, until deleted. One Time comes out of Daily: what happens
+once is an Appointment. That is the next session, after a full look at
+the code.
+
+**Left for 5a.** The middle answer must last until the new one is marked
+Done or snoozed; today it lets go when the next comes due.
+
+**Patrick's corrections.** Claude told him to look at the new question
+in the app on his Mac; he cannot see it until it is in a phone build.
+Several replies used shorthand or ran a question into a list so he could
+not tell which it was; he asked for plain words and a question on its
+own.
+
 ## #159-new (2026-12-06): the record corrected; two decisions made
 
 **Commit.** Patrick said #158-new had nothing to commit; it was

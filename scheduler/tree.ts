@@ -37,7 +37,7 @@ import {
     weeklyDoneCovers,
     weeklyDoneHoldsUntil,
 } from './leadmoments.ts';
-import type { DoneActionCode, ShapedItem } from './inputshape.ts';
+import type { DoneActionCode, ShapedItem, WhenMissedCode } from './inputshape.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
 
 // ---------------------------------------------------------------------------
@@ -47,13 +47,17 @@ import type { ReminderKind } from '../modules/reminder-types.ts';
 /** What Done does to the reminder. Carried for the table; no branch reads it yet. */
 export type DoneAction = 'ends' | 'movesDate' | 'thisTimeOnly';
 
+/** The answer to "If it is missed" as the tree reads it: one of the three,
+ *  or unanswered (#160-new). */
+export type WhenMissed = WhenMissedCode | 'unanswered';
+
 /** What the reminder is, from the translator's table and the saved answer to
- *  "If missed, does it still need doing?" (piece 4, #157-new). An unanswered
- *  one reads no. */
+ *  "If it is missed" (piece 4b, #160-new). */
 export interface ReminderFacts {
-    // The kind is here so the check's table can name each row, and for a
-    // decision no fact answers: how long the warning and the tick last, and
-    // that a Daily belongs on Daily every day.
+    // The kind is here so the check's table can name each row, and for
+    // decisions no fact answers: how long the tick lasts, how long an
+    // unanswered reminder's warning lasts, and that a Daily belongs on Daily
+    // every day.
     kind: ReminderKind;
     // Daily and One Time live on the Daily page. Their row there is their
     // own page, so they keep their place on their day, done or not.
@@ -64,7 +68,7 @@ export interface ReminderFacts {
     doneAction: DoneAction;
     hasTime: boolean;
     waitsUntilNear: boolean;
-    stillNeedsDoing: boolean;
+    whenMissed: WhenMissed;
 }
 
 /** Where the due day sits against today. */
@@ -169,8 +173,8 @@ function dealtWith(d: DayFacts): boolean {
     return d.doneCoversThisDay || d.skipCoversThisDay;
 }
 
-// A day past without Done carries a bold red warning, for a length set by
-// kind. Snooze, Done or Skip takes it away. A listing with no time is not
+// A day past without Done carries a bold red warning, for the length its
+// answer to "If it is missed" sets. Snooze, Done or Skip takes it away. A listing with no time is not
 // a reminder and does not fire, so it carries none (Patrick, #151-new).
 function carriesNotDoneWarning(r: ReminderFacts, d: DayFacts): boolean {
     if (!r.canBeDone) return false;
@@ -267,7 +271,7 @@ function showsOnDaily(r: ReminderFacts, d: DayFacts, warning: boolean): boolean 
     return d.snoozedAwayFromThisDay && !d.doneCoversThisDay;
 }
 
-// The Done tick on its own page lasts as long as the warning would.
+// The Done tick on its own page lasts as long as its kind says (#159-new).
 // Daily and One Time: that day. Appointments and Bucket List: until deleted.
 function tickShows(r: ReminderFacts, d: DayFacts): boolean {
     if (!r.canBeDone) return false;
@@ -278,7 +282,7 @@ function tickShows(r: ReminderFacts, d: DayFacts): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// How long, by kind. The one decision no fact answers.
+// How long: the warning by the answer, the tick by the kind.
 // ---------------------------------------------------------------------------
 
 export type HowLong =
@@ -290,40 +294,64 @@ export type HowLong =
     | 'aWeek'
     | 'untilNextComesDue';
 
-/** How long the not-done warning lasts after the day. */
+/** How long the not-done warning lasts after the day. The answer to "If it
+ *  is missed" decides, not the kind (Patrick, #159-new). An unanswered one
+ *  keeps the length its kind had before the question (Patrick, #160-new). */
 export function warningLasts(r: ReminderFacts): HowLong {
     if (!r.canBeDone) return 'never';
-    switch (r.kind) {
+    switch (r.whenMissed) {
+        case 'holdUntilDeleted':
+            return 'untilDeleted';
+        case 'holdUntilNext':
+            return 'untilNextComesDue';
+        case 'drop':
+            // Live until the next one comes due, then gone (Patrick,
+            // #160-new). The middle answer's line outlasts that in piece 5a.
+            return 'untilNextComesDue';
+        case 'unanswered':
+            return unansweredWarningLasts(r.kind);
+    }
+}
+
+/** The warning's length by kind, as it was before the question. */
+function unansweredWarningLasts(kind: ReminderKind): HowLong {
+    switch (kind) {
         case 'daily':
             return 'never'; // It comes round again the next day.
         case 'bucketlist':
             return 'never'; // It has no day.
         case 'oneTime':
         case 'appointments':
-            return 'untilDealtWith';
-        case 'birthdays':
-            return 'aWeek';
+            return 'untilDealtWith'; // Not asked; it stays until it is deleted.
         case 'weekly':
-            return r.stillNeedsDoing ? 'untilNextComesDue' : 'threeDays';
+            return 'threeDays';
         case 'monthly':
         case 'quarterly':
         case 'yearly':
-            return r.stillNeedsDoing ? 'untilNextComesDue' : 'aWeek';
+        case 'birthdays':
+            return 'aWeek';
     }
 }
 
-/** How long the Done tick on its own page lasts. */
+/** How long the Done tick on its own page lasts. It stands on the kind
+ *  alone; it does not follow the answer to "If it is missed" (Patrick,
+ *  #159-new). */
 export function tickLasts(r: ReminderFacts): HowLong {
     if (!r.canBeDone) return 'never';
     switch (r.kind) {
         case 'daily':
         case 'oneTime':
             return 'thatDay';
+        case 'weekly':
+            return 'threeDays';
+        case 'monthly':
+        case 'quarterly':
+        case 'yearly':
+        case 'birthdays':
+            return 'aWeek';
         case 'appointments':
         case 'bucketlist':
             return 'untilDeleted';
-        default:
-            return warningLasts(r);
     }
 }
 
@@ -352,13 +380,11 @@ function lastsTill(lasts: HowLong, d: DayFacts): boolean {
 // ---------------------------------------------------------------------------
 // Stage one never writes these. The check lists them so they are seen.
 
-const ASKS_STILL_NEEDS_DOING: readonly ReminderKind[] = ['weekly', 'monthly', 'quarterly', 'yearly'];
-
 /** Why the reminder's facts cannot happen, or null. */
 export function reminderImpossible(r: ReminderFacts): string | null {
-    if (r.stillNeedsDoing && !ASKS_STILL_NEEDS_DOING.includes(r.kind)) {
-        return 'only Weekly, Monthly, Quarterly and Yearly ask whether it still needs doing';
-    }
+    if (r.whenMissed === 'unanswered') return null;
+    if (!r.repeats) return 'only a reminder that repeats is asked if it is missed';
+    if (!r.hasTime) return 'a reminder with no time is not asked if it is missed';
     return null;
 }
 
@@ -425,8 +451,9 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
         doneAction: DONE_ACTION[shaped.doneActionCode],
         hasTime: shaped.hasDueTimeBit,
         waitsUntilNear: shaped.waitsUntilNearDays !== undefined,
-        // The saved answer (#157-new). Unanswered, or a kind that does not ask, is no.
-        stillNeedsDoing: shaped.stillNeedsDoingBit === true,
+        // The saved answer (#160-new). The translator leaves it off where it
+        // is not asked.
+        whenMissed: shaped.whenMissedCode ?? 'unanswered',
     };
 }
 

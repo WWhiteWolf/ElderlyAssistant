@@ -347,35 +347,55 @@ How long the warning stays is the reminder's answer under **Keep or clear** belo
   a day.
 - Bucket List: never. It has no day.
 
-**Keep or clear** (Patrick, #158-new and #159-new; not built). How long
-a missed reminder stays is one question, the same on every kind that has
-a day, and never a Setting. It is worded by what it does, not by what
+**Keep or clear** (Patrick, #158-new to #160-new; built #160-new). How long
+a missed reminder stays is one question, the same on every kind that
+repeats (Patrick, #160-new), and never a Setting. It is worded by what it does, not by what
 kind it is, so it also covers cases nobody has thought of. The tree
 answers it from the answer, not from the kind. Its three answers, in
-Patrick's words:
+Patrick's words, and what each does (Patrick, #160-new). On every
+answer, a missed one stays live until the next one comes due: Done on its
+own page marks the missed one. Then the new one is the live one, and the
+missed one is live no longer; there is only ever one live one. On Daily
+the live time is the late Done on last night's alert, as already
+decided, and a missed Daily's line never has buttons.
 
 - **Hold it until I delete it.** For things that matter, like pills.
-  The missed one stays, with its warning, until it is deleted. On a kind
-  that comes round again, each missed time keeps its own line, as a
-  missed Daily does, and the next one comes on as usual.
+  When the new one comes due, the missed one stays, not live, with its
+  warning, until it is deleted. Each missed time keeps its own line.
 - **Hold it until the next time it comes up, then let it go with the new
   one.** For things in between, like feeding the dog, and for bills: a
   bill shows through until the next one comes, then the new one takes
-  over, because the company bills for both anyway. On a Daily the next
-  time is the next day's time.
+  over, because the company bills for both anyway. When the new one
+  comes due, the missed one stays, not live, as a missed line alongside
+  the new one, and goes once the new one is marked Done or snoozed.
+  Missed times pile up, one line each, and all go together.
 - **Drop it if it is missed.** For things that do not matter if missed,
-  like the daily text to the family. It goes straight away.
+  like the daily text to the family. When the new one comes due, the
+  missed one goes. A missed Daily is named in the missed notice when the
+  app opens, and that is all; it gets no line.
+
+**The answer decides, never the kind, the page or the day** (Patrick,
+#160-new). Each answer works the same way on every kind, as on Daily, so
+the app does not decide for the person what is important and what is
+not.
 
 A reminder with no time never reminds, so it is never missed and the
 question is not asked (Patrick, #159-new). Bucket List has no day and is
-not asked. One Time and Appointments never come round again, so they are
-offered only the first and last answers. An Appointment has no recovery:
+not asked. One Time and Appointments happen once and are not asked: a
+missed one simply stays, not active, until it is deleted, because there
+is no use in bringing it up again (Patrick, #160-new). An Appointment has no recovery:
 the only answer to a miss is to make a new one, and whether to leave it
 hanging is the person's choice. The question replaces *If missed, does
-it still need doing?*, built in piece 4; an answer already given carries
-over, a yes as the middle answer. It is asked the way piece 4's
+it still need doing?*, built in piece 4. An old yes or no is not carried
+over; it is dropped at the next Save or Restore (Patrick, #160-new). A
+reminder made before the question, until it is answered, keeps the
+length its kind had before: Daily goes at once, One Time and Appointments
+stay until dealt with, Weekly three days, and Monthly, Quarterly, Yearly
+and Birthdays a week (Patrick, #160-new). It is asked the way piece 4's
 questions are: nothing picked on New, and Save asks it when it is
-unanswered. The words on the form are not yet decided. The Done
+unanswered. The words on the form (Patrick, #160-new): the heading
+**If it is missed**, and under it **Hold it until I delete it.**, **Hold
+it until the next one comes, then let it go.**, and **Drop it.** The Done
 tick does not follow these answers (#159-new).
 
 **Ahead-of-time reminders** (Patrick, #159-new; not built). On
@@ -392,8 +412,7 @@ carries no warning and is never called missed (Patrick, #151-new).
 A week was weighed for a missed One Time and turned down: nothing comes
 after a One Time, so it would vanish undone (Patrick, #151-new). A missed one snoozed to another day
 shows the snoozed line on Daily for the rest of the day it was snoozed,
-then nothing until its new day (Patrick, #151-new). An answer already given to the old still-needs-doing question carries
-over under **Keep or clear** (#159-new).
+then nothing until its new day (Patrick, #151-new).
 
 **Done marks the one you tapped it on** (Patrick, #151-new; not
 built). On every kind, so that anyone can predict it. A banner belongs
