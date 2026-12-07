@@ -22,6 +22,7 @@ export function ReminderItemRow({
     subtitle,
     canSnooze,
     snoozeLine,
+    warningLines = [],
     ticked,
     onTap,
     onDragStart,
@@ -41,6 +42,8 @@ export function ReminderItemRow({
     /** The alert has come and is there to snooze. The page keeps this current. */
     canSnooze: boolean;
     snoozeLine: string | null;
+    /** Lines saying a time or date was filled in for it (#161-new). */
+    warningLines?: string[];
     /** The Done tick shows. The tree says so, and the page keeps this current. */
     ticked: boolean;
     onTap: () => void;
@@ -116,6 +119,9 @@ export function ReminderItemRow({
                     {snoozeLine != null && (
                         <Text style={styles.snoozedNote}>{snoozeLine}</Text>
                     )}
+                    {warningLines.map((line) => (
+                        <Text key={line} style={styles.snoozedNote}>{line}</Text>
+                    ))}
                 </View>
             </GestureDetector>
             {withButtons && canSnooze ? (

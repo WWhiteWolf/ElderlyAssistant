@@ -59,8 +59,8 @@ export interface ReminderFacts {
     // unanswered reminder's warning lasts, and that a Daily belongs on Daily
     // every day.
     kind: ReminderKind;
-    // Daily and One Time live on the Daily page. Their row there is their
-    // own page, so they keep their place on their day, done or not.
+    // Daily lives on the Daily page. Its row there is its own page, so it
+    // keeps its place on its day, done or not.
     livesOnDaily: boolean;
     canBeDone: boolean;
     canBeSnoozed: boolean;
@@ -272,7 +272,7 @@ function showsOnDaily(r: ReminderFacts, d: DayFacts, warning: boolean): boolean 
 }
 
 // The Done tick on its own page lasts as long as its kind says (#159-new).
-// Daily and One Time: that day. Appointments and Bucket List: until deleted.
+// Daily: that day. Appointments and Bucket List: until deleted.
 function tickShows(r: ReminderFacts, d: DayFacts): boolean {
     if (!r.canBeDone) return false;
     if (!d.doneCoversThisDay) return false;
@@ -320,7 +320,6 @@ function unansweredWarningLasts(kind: ReminderKind): HowLong {
             return 'never'; // It comes round again the next day.
         case 'bucketlist':
             return 'never'; // It has no day.
-        case 'oneTime':
         case 'appointments':
             return 'untilDealtWith'; // Not asked; it stays until it is deleted.
         case 'weekly':
@@ -340,7 +339,6 @@ export function tickLasts(r: ReminderFacts): HowLong {
     if (!r.canBeDone) return 'never';
     switch (r.kind) {
         case 'daily':
-        case 'oneTime':
             return 'thatDay';
         case 'weekly':
             return 'threeDays';
@@ -444,7 +442,7 @@ function isSavedDateOf(shaped: ShapedItem, when: Date): boolean {
 export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
     return {
         kind: shaped.sourceScreenCode,
-        livesOnDaily: shaped.sourceScreenCode === 'daily' || shaped.sourceScreenCode === 'oneTime',
+        livesOnDaily: shaped.sourceScreenCode === 'daily',
         canBeDone: shaped.canBeDoneBit,
         canBeSnoozed: shaped.canBePushedBackBit,
         repeats: shaped.repeatUnitCode !== undefined,
@@ -575,7 +573,7 @@ export function answerOn(shaped: ShapedItem, day: number, now: number): TreeAnsw
  * The day a Done tick is about, or nothing when there is no tick to place.
  *
  * Its length counts from this day, the day it was due, not the day Done was
- * pressed (Patrick, #156-new). A Daily or One Time: the day Done was pressed.
+ * pressed (Patrick, #156-new). A Daily: the day Done was pressed.
  * A Weekly: the fire its Done covers. A dated kind: the date Done moved it
  * from. Appointments and Bucket List are finished until deleted, so any day
  * will do.
@@ -636,7 +634,7 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
     // is its own proof that it came.
     const setAt = tap === 'list' && shaped.timeSetAtStamp !== undefined ? shaped.timeSetAtStamp : -Infinity;
 
-    // Daily and One Time have no day to leave, so no fire.
+    // Daily has no day to leave, so no fire.
     if (reminder.livesOnDaily) {
         const came = tap === 'alert'
             || (waitedTo !== undefined && waitedTo > setAt)
@@ -693,7 +691,7 @@ function skippedFire(shaped: ShapedItem): number | null {
     return stamp - before <= after - stamp ? before : after;
 }
 
-/** The moments a Daily item has today, or a One Time has in all, early reminders included. */
+/** The moments a Daily item has today. */
 function momentsOfTheDay(shaped: ShapedItem, now: number): number[] {
     if (shaped.repeatUnitCode === undefined) return momentsFor(shaped, 0, DEFAULT_CLOCK_TIMES);
     const today = fireOnCalendarDay(shaped, now);

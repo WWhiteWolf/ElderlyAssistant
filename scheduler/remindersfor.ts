@@ -137,6 +137,12 @@ function baseReminder(
     // reminder's own id.
     const part = partText
         ?? (item.repeatUnitCode === undefined ? 'base' : dayStamp(at));
+    // A reminder-before alert carries its own set where the kind names one;
+    // `base` is the moment itself (#161-new).
+    const isBefore = partText !== undefined && partText !== 'base';
+    const usualSet = isBefore && item.beforeBannerButtonsCode !== undefined
+        ? item.beforeBannerButtonsCode
+        : item.bannerButtonsCode;
     return {
         key: makeKey(source, item.itemIdText, part),
         source,
@@ -146,7 +152,7 @@ function baseReminder(
         body: item.bannerBodyText ?? '',
         categoryIdentifier: shiftedForMissingDayBit && item.shiftedBannerButtonsCode
             ? item.shiftedBannerButtonsCode
-            : item.bannerButtonsCode,
+            : usualSet,
         trigger: { kind: 'date', at },
         ...(shiftedForMissingDayBit ? { shiftedForMissingDayBit: true } : {}),
     };

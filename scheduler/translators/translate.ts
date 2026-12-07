@@ -158,6 +158,14 @@ export interface ScreenRules {
      */
     shiftedBannerButtonsCode?: BannerButtonsCode;
     /**
+     * Which registered button set a reminder-before alert carries, when it
+     * differs from the alert at the moment itself. Appointments only: a
+     * before alert has OK alone, and the alert at its own time has Done, OK
+     * and the delays (Patrick, #161-new). Left off, every alert carries
+     * the one set.
+     */
+    beforeBannerButtonsCode?: BannerButtonsCode;
+    /**
      * The Quarterly step, left off on every other kind.
      *
      * none is every three months. A day-count is that many days from the
@@ -166,7 +174,7 @@ export interface ScreenRules {
     quarterlyStepOf?: (saved: ReminderItem) => QuarterlyStepCode;
     /**
      * True when this kind asks "If it is missed" (#160-new): every kind that
-     * repeats. One Time and Appointments happen once and are not asked; a
+     * repeats. Appointments happen once and are not asked; a
      * missed one stays until it is deleted. A reminder with no time is not
      * asked either. Left off, it does not ask, and no answer is kept.
      */
@@ -292,8 +300,8 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         // ---- how far ahead to speak ----
 
         // Each kind states its own lead times. An empty list means nothing to
-        // say. The recurring kinds speak at the moment itself. One Time uses
-        // the reminders the person set, and Bucket List has none.
+        // say. The recurring kinds speak at the moment itself. Appointments
+        // add the reminders the person set, and Bucket List has none.
         leadTimeList: rules.leadTimesOf(saved),
 
         // ---- the banner's words ----
@@ -307,6 +315,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : {}),
         ...(rules.shiftedBannerButtonsCode !== undefined
             ? { shiftedBannerButtonsCode: rules.shiftedBannerButtonsCode }
+            : {}),
+        ...(rules.beforeBannerButtonsCode !== undefined
+            ? { beforeBannerButtonsCode: rules.beforeBannerButtonsCode }
             : {}),
     };
 }
@@ -515,20 +526,26 @@ const yearlyCadenceRules: ScreenRules = {
     exclusiveGroupBits: undefined,
 };
 
+// The alert at an Appointment's own time has Done, OK and the delays; a
+// reminder-before alert has OK alone. An Appointment can be snoozed, from its
+// alert and from its row (Patrick, #161-new).
 const appointmentsCadenceRules: ScreenRules = {
     canBeDoneBit: true,
-    canBePushedBackBit: false,
+    canBePushedBackBit: true,
+    pushBackSourceCode: 'appointmentssnooze',
     doneActionCode: 'endItem',
     dateWriteCode: 'required',
-    timeWriteCode: 'ifTimeSet',
+    // An Appointment must have a time (Patrick, #161-new).
+    timeWriteCode: 'alwaysPendingDate',
     allowedOptionCaseCodes: ['holidays', 'timezone'],
     keepsLeadChipsBit: true,
     standsForGroupBit: false,
-    bannerButtonsCode: 'appointmentsok',
+    bannerButtonsCode: 'appointmentactions',
+    beforeBannerButtonsCode: 'appointmentsok',
     idOf: (item) => item.id,
     nameOf: (item) => item.label,
     isDoneOf: (item) => !!item.completed,
-    pushedBackStampOf: () => undefined,
+    pushedBackStampOf: (item) => item.snoozedUntil,
     dueOf: (item) => {
         if (typeof item.year === 'number'
             && typeof item.month === 'number'
@@ -610,42 +627,6 @@ const birthdaysCadenceRules: ScreenRules = {
     bannerBodyTextOf: (item) => birthdayReminderLine(item, new Date().getFullYear()),
 };
 
-const oneTimeCadenceRules: ScreenRules = {
-    ...appointmentsCadenceRules,
-    bannerButtonsCode: 'onetimeactions',
-    canBePushedBackBit: true,
-    pushBackSourceCode: 'oneTimesnooze',
-    doneActionCode: 'thisCycle',
-    dateWriteCode: 'today',
-    timeWriteCode: 'ifTimeSet',
-    allowedOptionCaseCodes: ['timezone'],
-    keepsLeadChipsBit: true,
-    pushedBackStampOf: (item) => item.snoozedUntil,
-    dueOf: (item) => {
-        if (typeof item.year !== 'number'
-            || typeof item.month !== 'number'
-            || typeof item.day !== 'number'
-            || typeof item.hour !== 'number'
-            || typeof item.minute !== 'number') {
-            return { hasDueTimeBit: false };
-        }
-        return {
-            hasDueTimeBit: true,
-            dueMoment: new Date(
-                item.year,
-                item.month,
-                item.day,
-                item.hour,
-                item.minute,
-                0,
-                0,
-            ).getTime(),
-        };
-    },
-    bannerTitleTextOf: () => 'Daily Routine',
-    bannerBodyTextOf: (item) => `Time for ${item.label}!`,
-};
-
 const bucketlistCadenceRules: ScreenRules = {
     canBeDoneBit: true,
     canBePushedBackBit: false,
@@ -667,7 +648,6 @@ const bucketlistCadenceRules: ScreenRules = {
 
 const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
     daily: dailyCadenceRules,
-    oneTime: oneTimeCadenceRules,
     weekly: weeklyCadenceRules,
     monthly: datedCadenceRules,
     quarterly: quarterlyCadenceRules,

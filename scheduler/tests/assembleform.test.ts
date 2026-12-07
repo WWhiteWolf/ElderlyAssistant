@@ -235,19 +235,6 @@ export function runAssembleFormTests(): void {
         );
     });
 
-    test('One Time writes today’s date', () => {
-        const next = assembleFormItem(parts({
-            editKind: 'oneTime',
-            pendingDate: new Date(2020, 0, 1, 14, 0, 0, 0),
-        }));
-        const today = new Date();
-        assertSame(
-            [next.year, next.month, next.day],
-            [today.getFullYear(), today.getMonth(), today.getDate()],
-            'One Time is today, not the picker date',
-        );
-    });
-
     test('Appointments always write a date', () => {
         const next = assembleFormItem(parts({
             editKind: 'appointments',
@@ -257,6 +244,19 @@ export function runAssembleFormTests(): void {
             [next.year, next.month, next.day],
             [2026, 5, 10],
             'Appointments require a date',
+        );
+    });
+
+    test('Appointments always write a time', () => {
+        const next = assembleFormItem(parts({
+            editKind: 'appointments',
+            pendingDate: new Date(2026, 5, 10, 12, 0, 0, 0),
+            timeSet: false,
+        }));
+        assertSame(
+            [next.hour, next.minute, next.reminders?.length],
+            [12, 0, 1],
+            'an Appointment must have a time, and keeps its before chips (#161-new)',
         );
     });
 

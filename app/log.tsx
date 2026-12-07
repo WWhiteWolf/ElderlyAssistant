@@ -3,7 +3,7 @@ import ReminderLogPage from '../components/ReminderLogPage';
 import type { ReminderKind } from '../modules/reminder-items';
 
 const KINDS: ReminderKind[] = [
-    'daily', 'oneTime', 'weekly', 'monthly', 'quarterly', 'yearly',
+    'daily', 'weekly', 'monthly', 'quarterly', 'yearly',
     'appointments', 'birthdays', 'bucketlist',
 ];
 
@@ -19,6 +19,6 @@ export default function LogScreen() {
     }>();
     const page = asParam(kind);
     const named = page && KINDS.includes(page as ReminderKind) ? (page as ReminderKind) : 'daily';
-    const back = asParam(returnTo) || (named === 'oneTime' ? 'daily' : named);
+    const back = asParam(returnTo) || named;
     return <ReminderLogPage kind={named} returnTo={back} />;
 }

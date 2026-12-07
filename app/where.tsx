@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Theme, useTheme } from '../constants/Themes';
 
-type Stage = 'repeat' | 'every' | 'today' | 'kind';
+type Stage = 'repeat' | 'every' | 'kind';
 
 /** Helper — a transparent route so New can sit above it on the stack. */
 export default function WhereScreen() {
@@ -22,8 +22,7 @@ export default function WhereScreen() {
     const close = () => router.back();
 
     const cancel = () => {
-        if (stage === 'every' || stage === 'today') setStage('repeat');
-        else if (stage === 'kind') setStage('today');
+        if (stage === 'every' || stage === 'kind') setStage('repeat');
         else close();
     };
 
@@ -44,23 +43,17 @@ export default function WhereScreen() {
         title = 'Does this item repeat?';
         choices = [
             { label: 'Yes', onPress: () => setStage('every') },
-            { label: 'No', onPress: () => setStage('today') },
+            { label: 'No', onPress: () => setStage('kind') },
         ];
     } else if (stage === 'every') {
         title = 'How often does this come round?';
         choices = [
-            { label: 'Every day', onPress: () => openForm('daily') },
+            { label: 'Daily', onPress: () => openForm('daily') },
             { label: 'Weekly', onPress: () => openForm('weekly') },
             { label: 'Monthly', onPress: () => openForm('monthly') },
             { label: 'Quarterly', onPress: () => openForm('quarterly') },
             { label: 'Yearly', onPress: () => openForm('yearly') },
             { label: 'For a birthday reminder', onPress: () => openForm('birthdays') },
-        ];
-    } else if (stage === 'today') {
-        title = 'Is this for today?';
-        choices = [
-            { label: 'Yes', onPress: () => openForm('oneTime') },
-            { label: 'No', onPress: () => setStage('kind') },
         ];
     } else {
         title =

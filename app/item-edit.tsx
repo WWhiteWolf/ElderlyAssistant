@@ -69,14 +69,7 @@ function civilDate(year: number, month: number, day: number, hour: number, minut
     return new Date(year, month, Math.min(day, last), hour, minute, 0, 0);
 }
 
-const DAILY_ONE_TIME_PRESETS: ReminderPreset[] = [
-    { label: '30 min.', kind: 'offset', amount: 30, unit: 'minutes' },
-    { label: '1 hour', kind: 'offset', amount: 1, unit: 'hours' },
-    { label: '2 hours', kind: 'offset', amount: 2, unit: 'hours' },
-    { label: 'Time of', kind: 'offset', amount: 0, unit: 'minutes' },
-];
-
-const ONE_TIME_PRESETS: ReminderPreset[] = [
+const BEFORE_PRESETS: ReminderPreset[] = [
     { label: '30 min.', kind: 'offset', amount: 30, unit: 'minutes' },
     { label: '1 hour', kind: 'offset', amount: 1, unit: 'hours' },
     { label: '2 hours', kind: 'offset', amount: 2, unit: 'hours' },
@@ -88,7 +81,7 @@ const ONE_TIME_PRESETS: ReminderPreset[] = [
     { label: 'Month', kind: 'clock', daysBefore: 30, timeOfDay: 'evening' },
 ];
 
-const KINDS: ReminderKind[] = ['daily', 'oneTime', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'];
+const KINDS: ReminderKind[] = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'];
 
 function asParam(value: string | string[] | undefined): string | undefined {
     if (Array.isArray(value)) return value[0];
@@ -109,7 +102,8 @@ function formHasTimeSet(
     if (editKind === 'bucketlist') return false;
     if (editKind === 'daily') return pendingTime !== null;
     if (editKind === 'weekly') return true;
-    if (editKind === 'appointments' || editKind === 'birthdays' || editKind === 'oneTime') return timeSet;
+    if (editKind === 'appointments') return true;
+    if (editKind === 'birthdays') return timeSet;
     if (editKind === 'monthly' || editKind === 'quarterly' || editKind === 'yearly') return true;
     return false;
 }
@@ -373,7 +367,7 @@ export default function ItemEditScreen() {
                             ));
                         }
                     } else if (
-                        found.kind === 'monthly' || found.kind === 'quarterly' || found.kind === 'yearly' || found.kind === 'appointments' || found.kind === 'birthdays' || found.kind === 'oneTime'
+                        found.kind === 'monthly' || found.kind === 'quarterly' || found.kind === 'yearly' || found.kind === 'appointments' || found.kind === 'birthdays'
                     ) {
                         if (typeof found.year === 'number' && typeof found.month === 'number' && typeof found.day === 'number') {
                             const year =
@@ -383,7 +377,7 @@ export default function ItemEditScreen() {
                             setPendingDate(civilDate(year, found.month, found.day, 12, 0));
                         }
                     }
-                    if (found.kind === 'appointments' || found.kind === 'birthdays' || found.kind === 'oneTime') {
+                    if (found.kind === 'appointments' || found.kind === 'birthdays') {
                         setReminders(found.reminders ?? []);
                     }
                     if (found.kind === 'bucketlist' || found.kind === 'daily' || found.kind === 'weekly') {
@@ -401,12 +395,14 @@ export default function ItemEditScreen() {
                 setWhenMissed(undefined);
                 setWeeklyTiming(undefined);
                 setQuarterlyStep('none');
-                if (nextKind === 'oneTime') {
-                    const today = new Date();
-                    today.setHours(12, 0, 0, 0);
-                    setPendingDate(today);
-                    setTimeSet(false);
-                } else if (nextKind === 'monthly' || nextKind === 'quarterly' || nextKind === 'yearly') {
+                if (nextKind === 'monthly' || nextKind === 'quarterly' || nextKind === 'yearly') {
+                    const d = new Date();
+                    d.setHours(12, 0, 0, 0);
+                    setPendingDate(d);
+                    setTimeSet(true);
+                } else if (nextKind === 'appointments') {
+                    // A time is required, so it opens at 12 noon today, as
+                    // Monthly does (Patrick, #161-new).
                     const d = new Date();
                     d.setHours(12, 0, 0, 0);
                     setPendingDate(d);
@@ -432,7 +428,7 @@ export default function ItemEditScreen() {
         return () => { cancelled = true; };
     }, [editingId, kind, page]);
 
-    const presets = editKind === 'oneTime' ? DAILY_ONE_TIME_PRESETS : ONE_TIME_PRESETS;
+    const presets = BEFORE_PRESETS;
 
     const isPresetSelected = (p: ReminderPreset): boolean => {
         if (p.kind === 'clock') {
@@ -534,7 +530,7 @@ export default function ItemEditScreen() {
             Alert.alert('Check Date & Time', 'The typed date or time is not a real one. Fix the box outlined in red, then save.');
             return;
         }
-        const dateKinds: ReminderKind[] = ['monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'oneTime'];
+        const dateKinds: ReminderKind[] = ['monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'];
         if (dateKinds.includes(editKind) && !dateTimeValid) {
             Alert.alert('Check Date & Time', 'The typed date or time is not a real one. Fix the box outlined in red, then save.');
             return;
@@ -710,10 +706,10 @@ export default function ItemEditScreen() {
                     </View>
                 )}
 
-                {(editKind === 'appointments' || editKind === 'oneTime' || editKind === 'birthdays') && (
+                {(editKind === 'appointments' || editKind === 'birthdays') && (
                     <>
                         <DateTimeControl
-                            mode={editKind === 'oneTime' ? 'time' : 'datetime'}
+                            mode="datetime"
                             value={pendingDate}
                             onChange={(d, half, timeVia) => {
                                 setPendingDate(d);
@@ -723,8 +719,8 @@ export default function ItemEditScreen() {
                             onValidityChange={setDateTimeValid}
                             dateLabel={dateLabelTextOf(editKind)}
                             timeLabel="Time"
-                            optionalTime
-                            timeSet={timeSet}
+                            optionalTime={editKind !== 'appointments'}
+                            timeSet={editKind === 'appointments' ? true : timeSet}
                             onClearTime={() => {
                                 setTimeSet(false);
                                 setTimeVia24h(false);

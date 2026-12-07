@@ -186,15 +186,21 @@ finished task.
 
 ## What is open in front of it
 
-**Next session: build step 1 of taking One Time out of Daily (Patrick,
-#160-new; settled #161-new). Decided, not built.** Something that happens
-once is an Appointment; Daily no longer offers One Time. The code has been
-read and every question settled. The build sheet is
-`docs-ref/build-sheets/build-sheet-one-time.md`: the decisions, where the
-code stands, and three steps in order, one go each — Appointments first;
-saved One Times become Appointments; remove One Time. A session building
-it starts there instead of the full reads. The guide wording waits in
-`docs/guide-changes.md`, to be done together with other guide changes.
+**Next session: piece 5 (Patrick, #162-new).** It starts with what is
+under **Still to settle before piece 5**, below, then 5a.
+
+**One Time is out of Daily (decided #161-new, built #162-new).** Not
+committed, not on the phone. TypeScript clean, 523 Mac checks. Something
+that happens once is an Appointment. Appointments now need a time, open
+at 12 noon today, can be snoozed, and have Done and the delays on the
+alert at their own time; a before alert has OK only. Saved One Times
+become Appointments on opening and on Restore. The design is under
+**appointments** and **One Time came out of Daily** in
+`docs/designed-implementation.md`; the build sheet is
+`docs-ref/build-sheets/build-sheet-one-time.md`. The User's Guide, in
+the app and in `docs/user-guide.md`, still describes One Time; its new
+words wait in `docs/guide-changes.md`, to be done with other guide
+changes.
 
 **The decision tree is being built** (decided #147-new; the build sheet
 is `docs-ref/build-sheets/build-sheet-decision-tree.md`, its pieces in
@@ -259,7 +265,7 @@ visitor comes onto Daily.
 build, when he chooses; the Mac checks carry the testing in between. The
 build sheet's line about trying each piece on the phone is his to handle.
 
-**Then 5a** (#160-new), after One Time comes out of Daily. It is in the
+**Then 5a** (#160-new). One Time is out of Daily (#162-new). It is in the
 build sheet. Piece 5 is split into three parts, one go each,
 small enough to be done right with room left for the paperwork
 (Patrick, #157-new): 5a, missed lines on Daily; 5b, Done, Skip and the
@@ -305,6 +311,11 @@ to mix up.
 **Noted, not yet looked at (#150-new).** After Snooze, neither Skip
 nor OK is offered. Where that happens is still to be found. Patrick
 wants to be able to move a Weekly by more than one day.
+
+**Wanted, not started (Patrick, #162-new).** When a visitor on Daily is
+tapped and its own page opens, that row is outlined, the same as when an
+alert is tapped. Today the tap in `components/CadenceListPage.tsx` opens
+the page with no row named to outline.
 
 **The order is decided (Patrick, 2026-12-04).**
 

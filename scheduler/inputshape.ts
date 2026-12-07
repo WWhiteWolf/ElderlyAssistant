@@ -23,7 +23,6 @@ import type { ReminderListSourceCode } from './sources.ts';
 /** The current source carried from a saved kind into notification data. */
 export type SourceScreenCode =
     | 'daily'
-    | 'oneTime'
     | 'weekly'
     | 'monthly'
     | 'quarterly'
@@ -104,10 +103,10 @@ export type LeadNamedTimeCode = 'morning' | 'midday' | 'evening';
  */
 export type BannerButtonsCode =
     | 'routineactions'
-    | 'onetimeactions'
     | 'weeklyactions'
     | 'cadenceactions'
     | 'appointmentsok'
+    | 'appointmentactions'
     | 'shifteddayactions';
 
 /**
@@ -511,4 +510,12 @@ export interface ShapedItem {
      * exist. Then and Next Day live here, not as a saved Options choice.
      */
     shiftedBannerButtonsCode?: BannerButtonsCode;
+    /**
+     * Which registered button set a reminder-before alert carries, when it
+     * differs from the alert at the moment itself. Appointments only: a
+     * before alert has OK alone, and the alert at its own time has Done, OK
+     * and the delays (Patrick, #161-new). Left off, every alert carries
+     * the one set.
+     */
+    beforeBannerButtonsCode?: BannerButtonsCode;
 }

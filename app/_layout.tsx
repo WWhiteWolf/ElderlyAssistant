@@ -39,7 +39,7 @@ import { translateReminderItems } from '../scheduler/translators/translate';
 const LAST_BANNER_TAP_KEY = 'last_banner_tap';
 
 function pageForKind(kind: ReminderKind): string | null {
-  if (kind === 'daily' || kind === 'oneTime') return '/daily';
+  if (kind === 'daily') return '/daily';
   if (kind === 'weekly') return '/weekly';
   if (kind === 'monthly') return '/monthly';
   if (kind === 'quarterly') return '/quarterly';
@@ -57,7 +57,8 @@ function itemCarriesBannerCategory(
 ): boolean {
   const shaped = translateReminderItems([item], Date.now())[0];
   return shaped?.bannerButtonsCode === categoryCode
-    || shaped?.shiftedBannerButtonsCode === categoryCode;
+    || shaped?.shiftedBannerButtonsCode === categoryCode
+    || shaped?.beforeBannerButtonsCode === categoryCode;
 }
 
 const LIST_PAGE = { headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false } as const;

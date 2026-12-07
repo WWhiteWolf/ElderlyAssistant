@@ -22,6 +22,7 @@ import { homeArrangementFromBackup, writeHomeArrangement } from '../modules/home
 import { applyReminderChange, type ReminderItem } from '../modules/reminder-items';
 import { HEALTH_KEY, MISSES_KEY, NOTICE_SEEN_KEY } from '../scheduler/health.ts';
 import { sanitizeCurrentReminderItems } from '../scheduler/translators/translate.ts';
+import { oneTimesAsAppointmentsIn } from '../modules/one-time-to-appointment';
 
 const HEALTH_KEYS = [HEALTH_KEY, MISSES_KEY, NOTICE_SEEN_KEY];
 
@@ -34,7 +35,9 @@ function itemsFromBackup(raw: string | null | undefined): ReminderItem[] | null 
     if (raw == null) return [];
     if (typeof raw !== 'string' || !raw) return null;
     try {
-        return sanitizeCurrentReminderItems(JSON.parse(raw));
+        // A backup's One Times become Appointments first (#161-new).
+        const now = Date.now();
+        return sanitizeCurrentReminderItems(oneTimesAsAppointmentsIn(JSON.parse(raw), now), now);
     } catch {
         return null;
     }

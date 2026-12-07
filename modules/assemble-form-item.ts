@@ -98,6 +98,9 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
         label: parts.name,
     };
     let next: ReminderItem = { ...base, id: parts.id, kind, label: parts.name };
+    // Opened and saved: a filled-in time or date is the person's now (#161-new).
+    delete next.timeSetToNoon;
+    delete next.dateSetToToday;
 
     const dateCode = dateWriteCodeOf(kind);
     if (dateCode === 'none') {

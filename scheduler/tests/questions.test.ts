@@ -61,11 +61,11 @@ export function runQuestionTests(): void {
 
     // ---- who asks ----
 
-    test('Every kind that repeats asks if it is missed; One Time, Appointments and Bucket List do not', () => {
-        const all: ReminderKind[] = ['daily', 'oneTime', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'];
+    test('Every kind that repeats asks if it is missed; Appointments and Bucket List do not', () => {
+        const all: ReminderKind[] = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'];
         const three = ['holdUntilDeleted', 'holdUntilNext', 'drop'];
         assertSame(all.map((kind) => [...whenMissedChoicesOf(kind)]), [
-            three, [], three, three, three, three, [], three, [],
+            three, three, three, three, three, [], three, [],
         ], 'the answers each kind offers');
         assertSame(all.filter(asksWeeklyTimingOf), ['weekly'], 'only Weekly asks Fixed or flexible');
     });
@@ -99,14 +99,12 @@ export function runQuestionTests(): void {
         assertSame(translateReminderItem(noTime).whenMissedCode, undefined, 'a Daily with no time is not asked');
         const bucket: ReminderItem = { id: 'b', label: 'Paris', kind: 'bucketlist', whenMissed: 'drop' };
         assertSame(translateReminderItem(bucket).whenMissedCode, undefined, 'Bucket List is not asked');
-        const oneTime: ReminderItem = {
-            id: 'o', label: 'Call', kind: 'oneTime', year: 2026, month: 8, day: 3, hour: 9, minute: 0, whenMissed: 'holdUntilNext',
+        const appointment: ReminderItem = {
+            id: 'a', label: 'Call', kind: 'appointments', year: 2026, month: 8, day: 3, hour: 9, minute: 0,
         };
         for (const whenMissed of ['holdUntilDeleted', 'holdUntilNext', 'drop'] as const) {
-            assertSame(translateReminderItem({ ...oneTime, whenMissed }).whenMissedCode, undefined, `One Time: ${whenMissed}`);
+            assertSame(translateReminderItem({ ...appointment, whenMissed }).whenMissedCode, undefined, `Appointments: ${whenMissed}`);
         }
-        const appointment: ReminderItem = { ...oneTime, id: 'a', kind: 'appointments', whenMissed: 'drop' };
-        assertSame(translateReminderItem(appointment).whenMissedCode, undefined, 'Appointments are not asked');
     });
 
     // ---- fixed or flexible ----

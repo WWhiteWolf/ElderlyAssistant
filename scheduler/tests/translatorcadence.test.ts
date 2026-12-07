@@ -105,42 +105,10 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('A Daily one-shot carries its leads and opens Daily', () => {
-        const shaped = shapeOf(item({
-            kind: 'oneTime',
-            year: 2026,
-            month: 5,
-            day: 10,
-            hour: 14,
-            minute: 0,
-            reminders: [{ id: 'r1', amount: 30, unit: 'minutes', kind: 'offset' }],
-        }));
-        assertSame(
-            [shaped.sourceScreenCode, shaped.doneActionCode, shaped.leadTimeList.length, shaped.bannerButtonsCode, shaped.bannerTitleText],
-            ['oneTime', 'thisCycle', 2, 'onetimeactions', 'Daily Routine'],
-            'a Daily one-shot is a one-off that still belongs to Daily',
-        );
-    });
-
-    test('A Daily one-shot with no clock has no due time', () => {
-        const shaped = shapeOf(item({
-            kind: 'oneTime',
-            year: 2026,
-            month: 5,
-            day: 10,
-        }));
-        assertSame(
-            [shaped.hasDueTimeBit, shaped.dueMoment],
-            [false, undefined],
-            'no clock means no firing, which is the point of not setting the clock',
-        );
-    });
-
     test('Every kind that allows push-back names its source on the table', () => {
         assertSame(
             [
                 shapeOf(item({ kind: 'daily' })).pushBackSourceCode,
-                shapeOf(item({ kind: 'oneTime' })).pushBackSourceCode,
                 shapeOf(item({ kind: 'weekly' })).pushBackSourceCode,
                 shapeOf(item({ kind: 'monthly' })).pushBackSourceCode,
                 shapeOf(item({ kind: 'quarterly' })).pushBackSourceCode,
@@ -151,12 +119,11 @@ export function runTranslatorCadenceTests(): void {
             ],
             [
                 'dailysnooze',
-                'oneTimesnooze',
                 'weeklysnooze',
                 'monthlydelay',
                 'quarterlydelay',
                 'yearlydelay',
-                undefined,
+                'appointmentssnooze',
                 undefined,
                 undefined,
             ],
@@ -176,8 +143,13 @@ export function runTranslatorCadenceTests(): void {
         }));
         assertSame(
             [shaped.sourceScreenCode, shaped.doneActionCode, shaped.leadTimeList.length, shaped.bannerButtonsCode],
-            ['appointments', 'endItem', 2, 'appointmentsok'],
+            ['appointments', 'endItem', 2, 'appointmentactions'],
             'the set time is one lead, and each before-chip is another',
+        );
+        assertSame(
+            [shaped.beforeBannerButtonsCode, shaped.canBePushedBackBit],
+            ['appointmentsok', true],
+            'a before alert has OK alone, and an Appointment can be snoozed (#161-new)',
         );
     });
 
@@ -647,14 +619,6 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('One Time for today from Daily has only time zone', () => {
-        assertSame(
-            optionCaseIdsFor('oneTime'),
-            ['timezone'],
-            'Daily\'s One Time for today is time zone only',
-        );
-    });
-
     test('Appointments from its own page keeps holidays and time zone', () => {
         assertSame(
             optionCaseIdsFor('appointments'),
@@ -754,7 +718,6 @@ export function runTranslatorCadenceTests(): void {
             [
                 doneActionCodeOf('daily'),
                 doneActionCodeOf('weekly'),
-                doneActionCodeOf('oneTime'),
                 doneActionCodeOf('monthly'),
                 doneActionCodeOf('quarterly'),
                 doneActionCodeOf('yearly'),
@@ -763,7 +726,6 @@ export function runTranslatorCadenceTests(): void {
                 doneActionCodeOf('bucketlist'),
             ],
             [
-                'thisCycle',
                 'thisCycle',
                 'thisCycle',
                 'advanceDate',
@@ -781,7 +743,6 @@ export function runTranslatorCadenceTests(): void {
         assertSame(
             [
                 usesWeeklyCycleStampOf('daily'),
-                usesWeeklyCycleStampOf('oneTime'),
                 usesWeeklyCycleStampOf('weekly'),
                 usesWeeklyCycleStampOf('monthly'),
                 usesWeeklyCycleStampOf('quarterly'),
@@ -790,7 +751,7 @@ export function runTranslatorCadenceTests(): void {
                 usesWeeklyCycleStampOf('appointments'),
                 usesWeeklyCycleStampOf('bucketlist'),
             ],
-            [false, false, true, false, false, false, false, false, false],
+            [false, true, false, false, false, false, false, false],
             'thisCycle together with week is the shared answer; Daily does not gain a stamp',
         );
     });
@@ -813,7 +774,6 @@ export function runTranslatorCadenceTests(): void {
             [
                 waitsUntilNearDaysOf('daily'),
                 waitsUntilNearDaysOf('weekly'),
-                waitsUntilNearDaysOf('oneTime'),
                 waitsUntilNearDaysOf('monthly'),
                 waitsUntilNearDaysOf('quarterly'),
                 waitsUntilNearDaysOf('yearly'),
@@ -822,7 +782,6 @@ export function runTranslatorCadenceTests(): void {
                 waitsUntilNearDaysOf('bucketlist'),
             ],
             [
-                undefined,
                 undefined,
                 undefined,
                 30,
@@ -997,12 +956,11 @@ export function runTranslatorCadenceTests(): void {
                 dateWriteCodeOf('monthly'),
                 dateWriteCodeOf('quarterly'),
                 dateWriteCodeOf('yearly'),
-                dateWriteCodeOf('oneTime'),
                 dateWriteCodeOf('appointments'),
                 dateWriteCodeOf('birthdays'),
                 dateWriteCodeOf('bucketlist'),
             ],
-            ['none', 'weekday', 'calendar', 'calendar', 'calendar', 'today', 'required', 'required', 'none'],
+            ['none', 'weekday', 'calendar', 'calendar', 'calendar', 'required', 'required', 'none'],
             'Save asks the table what date fields belong',
         );
         assertSame(
@@ -1012,7 +970,6 @@ export function runTranslatorCadenceTests(): void {
                 timeWriteCodeOf('monthly'),
                 timeWriteCodeOf('quarterly'),
                 timeWriteCodeOf('yearly'),
-                timeWriteCodeOf('oneTime'),
                 timeWriteCodeOf('appointments'),
                 timeWriteCodeOf('birthdays'),
                 timeWriteCodeOf('bucketlist'),
@@ -1023,8 +980,7 @@ export function runTranslatorCadenceTests(): void {
                 'alwaysPendingDate',
                 'alwaysPendingDate',
                 'alwaysPendingDate',
-                'ifTimeSet',
-                'ifTimeSet',
+                'alwaysPendingDate',
                 'ifTimeSet',
                 'none',
             ],
@@ -1035,12 +991,11 @@ export function runTranslatorCadenceTests(): void {
                 keepsLeadChipsOf('daily'),
                 keepsLeadChipsOf('weekly'),
                 keepsLeadChipsOf('monthly'),
-                keepsLeadChipsOf('oneTime'),
                 keepsLeadChipsOf('appointments'),
                 keepsLeadChipsOf('birthdays'),
                 keepsLeadChipsOf('bucketlist'),
             ],
-            [false, false, false, true, true, true, false],
+            [false, false, false, true, true, false],
             'Save asks the table whether reminder chips belong',
         );
         assertSame(

@@ -227,76 +227,6 @@ export function runRemindersForTests(): void {
         );
     });
 
-    // ---- One Time, whose promised delay has its own source and buttons ----
-
-    function oneTime(changes: Partial<ReminderItem> = {}): ReminderItem {
-        return reminderItem({
-            kind: 'oneTime',
-            id: 'o1',
-            label: 'Call the pharmacy',
-            year: 2026,
-            month: 7,
-            day: 25,
-            hour: 8,
-            minute: 0,
-            reminders: [],
-            completed: false,
-            ...changes,
-        });
-    }
-
-    test('A future One Time delay reaches the phone', () => {
-        const at = NOW + 30 * MINUTE;
-        const delayed = wantedOf(oneTime({ snoozedUntil: at }))
-            .find((reminder) => reminder.source === 'oneTimesnooze');
-        assert(delayed != null, 'the promised One Time delay must not be dropped');
-        assertSame(
-            {
-                key: delayed!.key,
-                source: delayed!.source,
-                trigger: delayed!.trigger,
-                categoryIdentifier: delayed!.categoryIdentifier,
-            },
-            {
-                key: 'oneTimesnooze:o1:base',
-                source: 'oneTimesnooze',
-                trigger: { kind: 'date', at },
-                categoryIdentifier: 'onetimeactions',
-            },
-            'One Time has one stable delayed reminder with its own no-Skip set',
-        );
-    });
-
-    test('Changing a One Time delay moves one stable key', () => {
-        const firstAt = NOW + 15 * MINUTE;
-        const movedAt = NOW + 60 * MINUTE;
-        const first = wantedOf(oneTime({ snoozedUntil: firstAt }))
-            .filter((reminder) => reminder.source === 'oneTimesnooze');
-        const moved = wantedOf(oneTime({ snoozedUntil: movedAt }))
-            .filter((reminder) => reminder.source === 'oneTimesnooze');
-        assertSame(
-            [
-                first.map((reminder) => reminder.key),
-                moved.map((reminder) => reminder.key),
-                moved.map((reminder) => reminder.trigger),
-            ],
-            [
-                ['oneTimesnooze:o1:base'],
-                ['oneTimesnooze:o1:base'],
-                [{ kind: 'date', at: movedAt }],
-            ],
-            'a second delay moves the existing reminder instead of piling up',
-        );
-    });
-
-    test('A One Time with no clock gets no reminder at all', () => {
-        assertSame(
-            wantedOf(oneTime({ hour: undefined, minute: undefined })).length,
-            0,
-            'no clock means no firing',
-        );
-    });
-
     // ---- Weekly, and the tick can skip this week ----
 
     function weekly(changes: Partial<ReminderItem> = {}): ReminderItem {
@@ -720,6 +650,34 @@ export function runRemindersForTests(): void {
         );
     });
 
+    test('An Appointment before alert has OK alone; the alert at its time has Done and the delays', () => {
+        const early = appointmentWanted(appointment());
+        assertSame(
+            [early[0].key, early[0].categoryIdentifier],
+            ['appointments:t1:r1', 'appointmentsok'],
+            'thirty minutes before: OK alone (#161-new)',
+        );
+        const atItsTime = appointmentWanted(appointment(), new Date(2026, 5, 10, 13, 45, 0, 0).getTime());
+        assertSame(
+            [atItsTime[0].key, atItsTime[0].categoryIdentifier],
+            ['appointments:t1:base', 'appointmentactions'],
+            'at two o\'clock: Done, OK and the delays',
+        );
+    });
+
+    test('A snoozed Appointment reaches the phone under its own source', () => {
+        const now = new Date(2026, 5, 10, 14, 5, 0, 0).getTime();
+        const at = new Date(2026, 5, 10, 14, 35, 0, 0).getTime();
+        const snoozed = appointmentWanted(appointment({ snoozedUntil: at }), now)
+            .find((reminder) => reminder.source === 'appointmentssnooze');
+        assert(snoozed != null, 'the promised Appointment snooze must not be dropped');
+        assertSame(
+            [snoozed!.key, snoozed!.trigger, snoozed!.categoryIdentifier],
+            ['appointmentssnooze:t1:base', { kind: 'date', at }, 'appointmentactions'],
+            'the snooze alert has Done, OK and the delays again',
+        );
+    });
+
     // ---- the repeat group ----
 
     // Saved items now, since the alert loop asks the tree, and the tree reads
@@ -785,7 +743,7 @@ export function runRemindersForTests(): void {
         const due = new Date(2026, 5, 10, 14, 0, 0, 0).getTime();
         const wanted = remindersFor(
             [{
-                id: 'l1', kind: 'oneTime', label: 'Call', year: 2026, month: 5, day: 10, hour: 14, minute: 0,
+                id: 'l1', kind: 'appointments', label: 'Call', year: 2026, month: 5, day: 10, hour: 14, minute: 0,
                 skippedCycleStamp: new Date(2026, 5, 1, 18, 0, 0, 0).getTime(),
             }],
             now,
@@ -793,7 +751,7 @@ export function runRemindersForTests(): void {
         );
         assertSame(wanted.length, 1, 'skip does not apply to a one-off');
         assertSame(wanted[0].trigger, { kind: 'date', at: due }, 'the one-off still stands');
-        assertSame(wanted[0].key, 'oneTime:l1:base', 'named as a one-off, not as a skipped cycle');
+        assertSame(wanted[0].key, 'appointments:l1:base', 'named as a one-off, not as a skipped cycle');
     });
 
     test('Done still wins over a skip stamp, and arms the fire after the one it covers', () => {

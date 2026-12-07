@@ -153,10 +153,10 @@ export const BANNER_ACTION_CATALOG: Record<
     readonly BannerActionCode[]
 > = {
     routineactions: ['done', 'ok', 'skip', 'snooze15', 'snooze30', 'snooze60'],
-    onetimeactions: ['done', 'ok', 'snooze15', 'snooze30', 'snooze60'],
     weeklyactions: ['done', 'ok', 'skip', 'snooze15', 'snooze30', 'snooze60', 'delayday'],
     cadenceactions: ['done', 'delayday', 'delayweek', 'delaymonth'],
     appointmentsok: ['ok'],
+    appointmentactions: ['done', 'ok', 'snooze15', 'snooze30', 'snooze60'],
     shifteddayactions: ['then', 'nextday'],
 };
 

@@ -13,8 +13,8 @@ export type OptionCase = {
 export type HolidayMove = 'before' | 'after';
 
 // The values the Options case pages hold. Weekly's + OPT writes the
-// cases that apply onto the item. Daily's every-day item and One Time
-// for today get only time zone. Notes is a field on New and Edit, not
+// cases that apply onto the item. Daily's every-day item gets only
+// time zone. Notes is a field on New and Edit, not
 // an Options case. Then and Next Day are the missing-day banner, not
 // an Options case.
 export type OptionSettings = {

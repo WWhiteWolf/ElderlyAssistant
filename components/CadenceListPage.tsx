@@ -14,14 +14,13 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { HeaderButton, PageFrame } from './PageFrame';
-import { Cover } from './Cover';
 import { ReminderItemRow } from './ReminderItemRow';
 import SnoozeSelector from './SnoozeSelector';
 import { PAGE_LABELS, pageLabelFor } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { dayListLine } from '../modules/birth-year';
 import { DAILY_SHORT_SNOOZE_MINUTES, dailyListSnoozeChoices } from '../modules/daily-snooze';
-import { dailyRowSubtitleOf } from '../modules/daily-row';
+import { appointmentWarningLines } from '../modules/one-time-to-appointment';
 import { placeInList, rowUnderPlace } from '../modules/list-place';
 import {
     dragKindTo,
@@ -55,7 +54,7 @@ function visibleFor(kind: ReminderKind, items: ReminderItem[]): ReminderItem[] {
 
 /** A reminder from another page, shown on Daily without buttons. */
 function isVisitor(item: ReminderItem): boolean {
-    return item.kind !== 'daily' && item.kind !== 'oneTime';
+    return item.kind !== 'daily';
 }
 
 function neighborShift(index: number, from: number, to: number, height: number): number {
@@ -95,7 +94,7 @@ function dailyRowLabel(item: ReminderItem): string {
         return `${time}${dayListLine(item, new Date().getFullYear())}`;
     }
     const from =
-        item.kind !== 'daily' && item.kind !== 'oneTime' && item.kind !== 'bucketlist'
+        item.kind !== 'daily' && item.kind !== 'bucketlist'
             ? ` ${FROM_PAGE[item.kind]}`
             : '';
     return `${time}${item.label}${from}`;
@@ -114,7 +113,6 @@ export default function CadenceListPage({
     const insets = useSafeAreaInsets();
     const [items, setItems] = useState<ReminderItem[]>([]);
     const [listReadFailed, setListReadFailed] = useState(false);
-    const [showAddPopup, setShowAddPopup] = useState(false);
     const [highlightId, setHighlightId] = useState<string | null>(null);
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [dragFromIndex, setDragFromIndex] = useState<number | null>(null);
@@ -127,7 +125,9 @@ export default function CadenceListPage({
     const visible = visibleFor(kind, items);
     const snoozeTarget = snoozeItemId ? items.find((one) => one.id === snoozeItemId) : undefined;
     const snoozeRest = snoozeTarget ? snoozeChoicesOf(snoozeTarget) : [];
-    const asksShortMinutes = snoozeTarget?.kind === 'daily' || snoozeTarget?.kind === 'oneTime';
+    // Appointments offer the same 1 to 60 minutes as Daily (#161-new).
+    const asksShortMinutes = snoozeTarget?.kind === 'daily'
+        || snoozeTarget?.kind === 'appointments';
     const snoozeChoices = asksShortMinutes ? dailyListSnoozeChoices(snoozeRest) : snoozeRest;
     const visibleRef = useRef(visible);
     visibleRef.current = visible;
@@ -400,10 +400,6 @@ export default function CadenceListPage({
                                 onPress={() => {
                                     void addingAndChangingWaits().then((waits) => {
                                         if (waits) return;
-                                        if (kind === 'daily') {
-                                            setShowAddPopup(true);
-                                            return;
-                                        }
                                         router.push({ pathname: '/item-edit', params: { kind, returnTo } } as Href);
                                     });
                                 }}
@@ -488,29 +484,18 @@ export default function CadenceListPage({
                                                 : 0
                                         }
                                         label={kind === 'daily' ? dailyRowLabel(item) : itemNameOf(item)}
-                                        subtitle={
-                                            kind === 'daily'
-                                                ? dailyRowSubtitleOf(item)
-                                                : formatItemWhen(item)
-                                        }
+                                        subtitle={kind === 'daily' ? undefined : formatItemWhen(item)}
                                         canSnooze={snoozeLook[item.id]?.canSnooze ?? false}
                                         snoozeLine={snoozeLook[item.id]?.line ?? null}
+                                        warningLines={kind === 'appointments' ? appointmentWarningLines(item) : []}
                                         ticked={snoozeLook[item.id]?.ticked ?? false}
-                                        withButtons={
-                                            kind !== 'daily'
-                                            || item.kind === 'daily'
-                                            || item.kind === 'oneTime'
-                                        }
+                                        withButtons={kind !== 'daily' || item.kind === 'daily'}
                                         onTap={() => {
                                             if (highlightId === item.id) {
                                                 setHighlightId(null);
                                                 return;
                                             }
-                                            if (
-                                                kind === 'daily'
-                                                && item.kind !== 'daily'
-                                                && item.kind !== 'oneTime'
-                                            ) {
+                                            if (kind === 'daily' && item.kind !== 'daily') {
                                                 router.push({ pathname: `/${item.kind}` } as Href);
                                                 return;
                                             }
@@ -535,50 +520,6 @@ export default function CadenceListPage({
             </View>
             </PageFrame>
 
-            {showAddPopup && (
-                <Cover visible={showAddPopup}>
-                    <View style={styles.modalOverlay}>
-                        <View style={styles.pickerModal}>
-                            <Text style={styles.modalTitle}>New</Text>
-                            <TouchableOpacity
-                                style={styles.choiceBtn}
-                                onPress={() => {
-                                    void addingAndChangingWaits().then((waits) => {
-                                        if (waits) {
-                                            setShowAddPopup(false);
-                                            return;
-                                        }
-                                        setShowAddPopup(false);
-                                        router.push({ pathname: '/item-edit', params: { kind: 'daily', returnTo } } as Href);
-                                    });
-                                }}
-                            >
-                                <Text style={styles.choiceBtnText}>Every day</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={styles.choiceBtn}
-                                onPress={() => {
-                                    void addingAndChangingWaits().then((waits) => {
-                                        if (waits) {
-                                            setShowAddPopup(false);
-                                            return;
-                                        }
-                                        setShowAddPopup(false);
-                                        router.push({ pathname: '/item-edit', params: { kind: 'oneTime', returnTo } } as Href);
-                                    });
-                                }}
-                            >
-                                <Text style={styles.choiceBtnText}>One Time for today</Text>
-                            </TouchableOpacity>
-                            <View style={styles.modalBtns}>
-                                <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowAddPopup(false)}>
-                                    <Text style={styles.cancelBtnText}>Cancel</Text>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-                    </View>
-                </Cover>
-            )}
             <SnoozeSelector
                 visible={snoozeItemId !== null}
                 itemLabel={snoozeTarget?.label ?? ''}
@@ -651,40 +592,4 @@ const makeStyles = (t: Theme) =>
             fontSize: 16,
             fontWeight: '600',
         },
-        modalOverlay: {
-            flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 20,
-        },
-        pickerModal: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            padding: 16,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-            width: '100%',
-        },
-        modalTitle: { fontSize: 18, fontWeight: '600', color: t.cardTitle, marginBottom: 10 },
-        choiceBtn: {
-            backgroundColor: t.buttonPrimary,
-            paddingVertical: 14,
-            borderRadius: 8,
-            alignItems: 'center',
-            marginBottom: 8,
-        },
-        choiceBtnText: { color: t.buttonPrimaryText, fontWeight: '600', fontSize: 16 },
-        modalBtns: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-        cancelBtn: {
-            backgroundColor: t.buttonNeutral,
-            borderWidth: 1,
-            borderColor: t.buttonNeutralBorder,
-            padding: 12,
-            borderRadius: 8,
-            flex: 1,
-            alignItems: 'center',
-            marginRight: 8,
-        },
-        cancelBtnText: { color: t.buttonNeutralText, fontWeight: '600' },
     });

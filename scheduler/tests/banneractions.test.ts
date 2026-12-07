@@ -24,10 +24,10 @@ export function runBannerActionTests(): void {
             codes,
             [
                 'routineactions',
-                'onetimeactions',
                 'weeklyactions',
                 'cadenceactions',
                 'appointmentsok',
+                'appointmentactions',
                 'shifteddayactions',
             ],
             'all six complete sets are present',
@@ -46,11 +46,20 @@ export function runBannerActionTests(): void {
         }
     });
 
-    test('One Time has no Skip action', () => {
+    test('An Appointment has no Skip action', () => {
         assert(
-            !bannerActionsOf('onetimeactions').some((action) => action.actionCode === 'skip'),
+            !bannerActionsOf('appointmentactions').some((action) => action.actionCode === 'skip'),
             'a one-off has no next cycle to skip',
         );
+    });
+
+    test('An Appointment at its own time has Done, OK and the delays; before it, OK alone', () => {
+        assertSame(
+            BANNER_ACTION_CATALOG.appointmentactions,
+            ['done', 'ok', 'snooze15', 'snooze30', 'snooze60'],
+            'the alert at the moment itself (Patrick, #161-new)',
+        );
+        assertSame(BANNER_ACTION_CATALOG.appointmentsok, ['ok'], 'a reminder-before alert');
     });
 
     test('Daily and Weekly still have Skip', () => {
@@ -79,9 +88,9 @@ export function runBannerActionTests(): void {
 
     test('An action is accepted only from its notification category', () => {
         assertSame(
-            bannerActionOf('onetimeactions', 'skip'),
+            bannerActionOf('appointmentactions', 'skip'),
             undefined,
-            'a stale Daily Skip cannot act on One Time',
+            'a stale Daily Skip cannot act on an Appointment',
         );
         assertSame(
             bannerActionOf('shifteddayactions', 'nextday')?.effectCode,

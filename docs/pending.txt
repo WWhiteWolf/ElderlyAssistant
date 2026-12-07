@@ -37,9 +37,18 @@ WHAT'S NEXT
 
    What's left, in order:
    - Now (#161-new): take One Time out of Daily. Something that
-     happens once is made as an Appointment. The code has been
-     looked through. Decided, not built:
-     - One Times already saved become Appointments, keeping their
+     happens once is made as an Appointment. It goes in three
+     steps. Step 1, Appointments first, is built (#162-new): the
+     time is required, the alerts and Snooze below are in, and a
+     new Appointment opens at 12 noon on today's date. Step 2 is
+     built (#162-new): saved One Times become Appointments, on
+     opening and on Restore. Step 3 is built (#162-new): One Time
+     is gone from Daily, the Add page and the Helper. All three
+     steps are built and not yet committed. The User's Guide
+     still describes One Time; its new words wait in
+     docs/guide-changes.md. What was decided:
+     - Built (#162-new): One Times already saved become
+       Appointments, keeping their
        date and time. One with no time gets 12 noon; one with no
        date gets the day it comes in. Each gets a warning line on
        its row on the Appointments page, both lines if both were
@@ -47,16 +56,17 @@ WHAT'S NEXT
        "Time of" reminder is dropped. One done today comes in
        finished; one from an earlier day comes in like any past
        Appointment, to be deleted if it looks missed.
-     - An Appointment must have a time; one cannot be saved
-       without one.
-     - A before reminder's alert has only OK. The alert at the
+     - Built (#162-new): an Appointment must have a time; one
+       cannot be saved without one.
+     - Built (#162-new): a before reminder's alert has only OK. The alert at the
        Appointment's own time has Done, OK, and Delay 15, 30 and
        60. Its row on the Appointments page has Snooze too,
        offering 1, 5, 10, 15, 30 or 60 minutes.
-     - Helper: "Is this for today?" goes away. No to "Does this
+     - Built (#162-new): Helper: "Is this for today?" goes away. No to "Does this
        item repeat?" goes straight to Appointment or Bucket List.
        "Every day" becomes "Daily".
-     - Daily page: New opens the Daily form straight away.
+     - Built (#162-new): Daily page: New opens the Daily form
+       straight away.
      - The build sheet is
        docs-ref/build-sheets/build-sheet-one-time.md. The guide
        wording waits in docs/guide-changes.md.
@@ -94,6 +104,10 @@ WHAT'S NEXT
 5. THE TIME WHEELS ON ADD AND EDIT (#150-new). When you tap the
    time, the keypad goes away and the wheels sit at the bottom of the
    screen, so you can still see the page. Decided, not built.
+6. A TAPPED VISITOR IS OUTLINED ON ITS PAGE (#162-new). When a
+   visitor on Daily is tapped and its own page opens, that row is
+   outlined, the same as when an alert is tapped. Today the page
+   opens with nothing outlined. Wanted, not started.
 
 
 PENDING
@@ -139,6 +153,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+236. #162-new (2026-12-06) — One Time is out of Daily: something
+    that happens once is an Appointment. Appointments need a time,
+    open at 12 noon today, can be snoozed, and have Done and the
+    delays on the alert at their own time; a before alert has OK
+    only. Saved One Times become Appointments, with a warning line
+    where a time or date was filled in. Not committed, not on the
+    phone; 523 Mac checks.
 235. #160-new (2026-12-06) — Piece 4b built: "If it is missed" with
     three answers, Hold it until I delete it, Hold it until the next
     one comes, then let it go, and Drop it, on every repeating

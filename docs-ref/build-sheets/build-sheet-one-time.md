@@ -10,6 +10,9 @@ done together with other guide changes.
 - Daily means it repeats. Something that happens once is an Appointment.
   The Daily page no longer offers One Time.
 - An Appointment must have a time; one cannot be saved without one.
+- A new Appointment opens at 12 noon on today's date, the same as
+  Monthly, Quarterly and Yearly, and Save asks AM or PM (Patrick,
+  #162-new).
 - One Times already saved become Appointments. Each keeps its own date
   and time. One with no time gets 12 noon and a warning saying the time
   was set to 12 noon, change it if needed. One with no date gets the day
@@ -70,6 +73,10 @@ done together with other guide changes.
 
 ## Step 1 — Appointments first
 
+**Built #162-new.** The new set is `appointmentactions`; before alerts
+read `beforeBannerButtonsCode`; the snooze source is `appointmentssnooze`;
+the time is written as `alwaysPendingDate`.
+
 - Time required: `app/item-edit.tsx` — the Appointment form's time is no
   longer optional (`optionalTime`, `formHasTimeSet`, and the save check).
 - Two button sets for an Appointment: before-reminder alerts keep
@@ -84,6 +91,11 @@ done together with other guide changes.
 - Mac checks: the alert sets, the snooze source, and the row's Snooze.
 
 ## Step 2 — Saved One Times become Appointments
+
+**Built #162-new**, in `modules/one-time-to-appointment.ts`. It runs in
+`runDailyReset` before the day roll, and on Restore. The fields are
+`timeSetToNoon` and `dateSetToToday`. A filled-in time or date also
+writes `timeSetAt`.
 
 - One change of the saved list, on opening, before anything translates
   it: each `oneTime` becomes `appointments`, keeping id, label, notes,
@@ -110,6 +122,10 @@ done together with other guide changes.
 - Mac checks: each case, and a backup holding One Times.
 
 ## Step 3 — Remove One Time
+
+**Built #162-new.** `oneTime` and `oneTimesnooze` stay as retired sources
+the scheduler owns, so a waiting alert is cancelled.
+`modules/daily-row.ts` and its check are removed.
 
 - Daily page (`components/CadenceListPage.tsx`): New opens the Daily form
   directly; the pop-up, the "One Time for today" button, the One Time

@@ -33,6 +33,7 @@ import { fireBefore } from './leadmoments.ts';
 import { withoutWait } from './shown-on-date.ts';
 import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
+import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
 import {
     changeSavedReminderItems,
     readSavedReminderItems,
@@ -40,7 +41,7 @@ import {
 import { applyOpsFor } from './apply.ts';
 import { oneSchedulerRun } from './rungate.ts';
 import { oneDailyReset } from './resetgate.ts';
-import { REMINDER_LIST_SOURCE_CODES } from './sources.ts';
+import { OWNED_REMINDER_LIST_SOURCE_CODES } from './sources.ts';
 import {
     doneItemIdsOf,
     presentedIdentifiersToDismiss,
@@ -53,8 +54,10 @@ import {
  * cancelled and never re-created. It is simply left where it is and counted
  * against the room the phone has.
  *
- * Daily, One Time and Weekly each have a base source and a snoozed source.
+ * Daily, Weekly and Appointments each have a base source and a snoozed source.
  * Monthly, Quarterly and Yearly each have a base source and a delayed source.
+ * One Time's two old sources are retired but still owned, so an alert left
+ * waiting under them is cancelled (#161-new).
  * Every source names its current page directly, so the same word travels
  * through translation, reconciliation, the phone and a banner return.
  *
@@ -62,15 +65,12 @@ import {
  * scheduler can therefore answer for them like any other reminder and can
  * move one without leaving a duplicate behind.
  *
- * Appointments carry one current source and only the OK action. They cannot
- * be pushed back.
- *
  * Bucket List produces no reminder, so it has no owned notification source.
  *
  * This set is also the boundary used by reconciliation: anything outside it
  * is left untouched.
  */
-export const OWNED_SOURCES = REMINDER_LIST_SOURCE_CODES.slice();
+export const OWNED_SOURCES = OWNED_REMINDER_LIST_SOURCE_CODES.slice();
 
 /**
  * Roll the day over, if it has not been rolled yet.
@@ -95,7 +95,25 @@ export const OWNED_SOURCES = REMINDER_LIST_SOURCE_CODES.slice();
  * It answers with whatever went wrong, which is nothing on an ordinary day.
  */
 export async function runDailyReset(): Promise<RunFault[]> {
-    return oneDailyReset(rollTheDayOver);
+    return oneDailyReset(async () => {
+        await turnOneTimesIntoAppointments();
+        return rollTheDayOver();
+    });
+}
+
+/**
+ * Every One Time becomes an Appointment, before anything translates the list
+ * (Patrick, #161-new). Once none is left it reads and writes nothing. A
+ * failure is quiet; it tries again the next time the app opens.
+ */
+async function turnOneTimesIntoAppointments(): Promise<void> {
+    try {
+        const saved = await readSavedReminderItems();
+        if (saved.failed || !saved.items.some(needsAppointmentTurn)) return;
+        await changeSavedReminderItems((items) => oneTimesAsAppointments(items, Date.now()));
+    } catch {
+        // Quiet: it tries again the next time the app opens.
+    }
 }
 
 async function rollTheDayOver(): Promise<RunFault[]> {
@@ -108,7 +126,7 @@ async function rollTheDayOver(): Promise<RunFault[]> {
         if (!isNewDay(savedDate, today)) return [];
 
         await changeSavedReminderItems(async (items) => {
-            // Daily, Weekly, Monthly, Quarterly, Yearly and One Time: anything
+            // Daily, Weekly, Monthly, Quarterly, Yearly and Appointments: anything
             // that fell on an unprocessed day is written as a miss from this
             // same pre-clear snapshot. Bucket List has no day and is not in this
             // set.

@@ -3,7 +3,7 @@
 // Misses are worked out at the day-roll. The tree says, from each item's
 // saved Done time, whether Done covered the day. Daily items are due every
 // day, so the old loop could hand the whole Daily slice to
-// `missesForRollover`. Weekly, Monthly, Quarterly, Yearly and One Time are
+// `missesForRollover`. Weekly, Monthly, Quarterly, Yearly and Appointments are
 // due only on the day they fall, so the same loop has to pick the ones that
 // actually fell. Bucket List never falls; it has no day.
 //

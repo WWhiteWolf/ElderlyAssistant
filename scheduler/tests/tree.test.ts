@@ -46,7 +46,6 @@ interface KindRow {
 
 const KINDS: KindRow[] = [
     { kind: 'daily', name: 'Daily', repeats: true, doneAction: 'thisTimeOnly', livesOnDaily: true },
-    { kind: 'oneTime', name: 'One Time', repeats: false, doneAction: 'ends', livesOnDaily: true },
     { kind: 'weekly', name: 'Weekly', repeats: true, doneAction: 'thisTimeOnly', livesOnDaily: false },
     { kind: 'monthly', name: 'Monthly', repeats: true, doneAction: 'movesDate', livesOnDaily: false },
     { kind: 'quarterly', name: 'Quarterly', repeats: true, doneAction: 'movesDate', livesOnDaily: false },
@@ -341,15 +340,11 @@ export function runTreeTests(printRows = false): void {
         assert(!a.carriesNotDoneWarning, 'expected no warning');
     });
 
-    test('A One Time past and not done keeps its warning on Daily until it is dealt with', () => {
-        const a = ask(reminderOf('oneTime'), dayOf('past'));
+    test('An Appointment past and not done keeps its warning on Daily until it is dealt with', () => {
+        const a = ask(reminderOf('appointments'), dayOf('past'));
         assert(a.carriesNotDoneWarning && a.showsOnDaily, 'expected the warning on Daily weeks later');
-        const done = ask(reminderOf('oneTime'), dayOf('past', { doneCoversThisDay: true }));
+        const done = ask(reminderOf('appointments'), dayOf('past', { doneCoversThisDay: true }));
         assert(!done.carriesNotDoneWarning, 'Done takes the warning away');
-    });
-
-    test('An Appointment past and not done keeps its warning until it is dealt with', () => {
-        assert(ask(reminderOf('appointments'), dayOf('past')).carriesNotDoneWarning, 'expected the warning');
     });
 
     test('A Weekly with no answer keeps its warning three days, then drops it', () => {
@@ -394,18 +389,12 @@ export function runTreeTests(printRows = false): void {
     });
 
     test('Who is asked: only a reminder that repeats, and only with a time', () => {
-        for (const kind of ['oneTime', 'appointments', 'bucketlist'] as const) {
+        for (const kind of ['appointments', 'bucketlist'] as const) {
             assert(reminderImpossible(reminderOf(kind, { whenMissed: 'holdUntilDeleted' })) !== null, `${kind}: not asked`);
             assert(reminderImpossible(reminderOf(kind)) === null, `${kind}: unanswered`);
         }
         assert(reminderImpossible(reminderOf('daily', { whenMissed: 'drop', hasTime: false })) !== null, 'no time');
         assert(reminderImpossible(reminderOf('birthdays', { whenMissed: 'holdUntilNext' })) === null, 'Birthdays: next');
-    });
-
-    test('A missed One Time or Appointment stays until it is dealt with', () => {
-        for (const kind of ['oneTime', 'appointments'] as const) {
-            assert(ask(reminderOf(kind), dayOf('past')).carriesNotDoneWarning, `${kind}: still up weeks later`);
-        }
     });
 
     test('A Birthday keeps its warning a week', () => {
@@ -414,7 +403,7 @@ export function runTreeTests(printRows = false): void {
     });
 
     test('Snooze takes the warning away', () => {
-        const a = ask(reminderOf('oneTime'), dayOf('past', { snoozedAwayFromThisDay: true }));
+        const a = ask(reminderOf('appointments'), dayOf('past', { snoozedAwayFromThisDay: true }));
         assert(!a.carriesNotDoneWarning, 'expected no warning once snoozed to another day');
     });
 
@@ -435,12 +424,12 @@ export function runTreeTests(printRows = false): void {
     });
 
     test('A reminder with no time is never called missed', () => {
-        const a = ask(reminderOf('oneTime', { hasTime: false }), dayOf('past'), NO_ALERT);
+        const a = ask(reminderOf('appointments', { hasTime: false }), dayOf('past'), NO_ALERT);
         assert(!a.calledMissed, 'expected not missed');
     });
 
     test('A listing with no time carries no warning', () => {
-        const a = ask(reminderOf('oneTime', { hasTime: false }), dayOf('past'), NO_ALERT);
+        const a = ask(reminderOf('appointments', { hasTime: false }), dayOf('past'), NO_ALERT);
         assert(!a.carriesNotDoneWarning && !a.showsOnDaily, 'expected no warning and not on Daily');
     });
 
@@ -473,8 +462,8 @@ export function runTreeTests(printRows = false): void {
 
     test('A past one marked done from Daily today stays with the word Done that day only', () => {
         const done = { doneCoversThisDay: true, doneWhileOnDaily: true };
-        assert(ask(reminderOf('oneTime'), dayOf('past', { ...done, doneTappedToday: true })).showsOnDaily, 'today');
-        assert(!ask(reminderOf('oneTime'), dayOf('past', done)).showsOnDaily, 'not the next day');
+        assert(ask(reminderOf('appointments'), dayOf('past', { ...done, doneTappedToday: true })).showsOnDaily, 'today');
+        assert(!ask(reminderOf('appointments'), dayOf('past', done)).showsOnDaily, 'not the next day');
     });
 
     // Alerts.
@@ -515,7 +504,6 @@ export function runTreeTests(printRows = false): void {
         const tapped = { doneCoversThisDay: true, doneTappedToday: true };
         const done = { doneCoversThisDay: true };
         assert(ask(reminderOf('daily'), dayOf('today', tapped)).tickShows, 'Daily: that day');
-        assert(!ask(reminderOf('oneTime'), dayOf('past', done)).tickShows, 'One Time: not the next day');
         assert(ask(reminderOf('appointments'), dayOf('past', done)).tickShows, 'Appointments: until deleted');
         assert(ask(reminderOf('weekly'), dayOf('past', { ...done, ...THREE_DAYS_PAST })).tickShows, 'Weekly: day three');
         assert(!ask(reminderOf('weekly'), dayOf('past', { ...done, ...A_WEEK_PAST })).tickShows, 'Weekly: day four');

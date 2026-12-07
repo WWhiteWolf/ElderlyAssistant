@@ -33,8 +33,6 @@ import type { ReminderListSourceCode } from './sources.ts';
 export const PAGE_NAMES: Record<ReminderListSourceCode, string> = {
     daily: PAGE_LABELS.daily,
     dailysnooze: `${PAGE_LABELS.daily} — snoozed`,
-    oneTime: PAGE_LABELS.daily,
-    oneTimesnooze: `${PAGE_LABELS.daily} — snoozed`,
     weekly: PAGE_LABELS.weekly,
     weeklysnooze: `${PAGE_LABELS.weekly} — snoozed`,
     monthly: PAGE_LABELS.monthly,
@@ -44,6 +42,7 @@ export const PAGE_NAMES: Record<ReminderListSourceCode, string> = {
     yearly: PAGE_LABELS.yearly,
     yearlydelay: `${PAGE_LABELS.yearly} — delayed`,
     appointments: PAGE_LABELS.appointments,
+    appointmentssnooze: `${PAGE_LABELS.appointments} — snoozed`,
     birthdays: PAGE_LABELS.birthdays,
 };
 

@@ -17,6 +17,55 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## #162-new (2026-12-06): One Time out of Daily, built in three steps
+
+**Commit.** Patrick said #161-new was committed.
+
+**The goal.** The opener named piece 5. The handoff put One Time out of
+Daily first, and Patrick chose it; piece 5 waits for the next session.
+
+**Decided (Patrick).** A new Appointment opens at 12 noon on today's date,
+as Monthly, Quarterly and Yearly do, and Save asks AM or PM.
+
+**Built, not committed, not on the phone.** TypeScript clean, 523 Mac
+checks.
+
+- Step 1, Appointments first. A new button set, `appointmentactions`
+  (Done, OK, Delay 15, 30, 60), on the alert at an Appointment's own time
+  and its snooze alert; a before alert keeps `appointmentsok`, through a
+  new rules field, `beforeBannerButtonsCode`. Appointments can be
+  snoozed, with the source `appointmentssnooze`; the row's Snooze offers
+  1 to 60 minutes and comes once the alert at its own time has come. The
+  time is always written and cannot be cleared.
+- Step 2, saved One Times become Appointments, in
+  `modules/one-time-to-appointment.ts`, on opening (inside
+  `runDailyReset`, before the day roll) and on Restore. Warning fields
+  `timeSetToNoon` and `dateSetToToday` give the row's lines; Save clears
+  them. A filled-in time or date also writes `timeSetAt`, so a noon it
+  never had has no alert to snooze. The lines use the snoozed line's
+  look, since the theme has no warning colour.
+- Step 3, One Time removed from Daily, the Add page, the Helper, the
+  saved kinds, the rules, the tree, the button sets and the sources.
+  `oneTime` and `oneTimesnooze` stay as retired sources the scheduler
+  owns, so a waiting alert is cancelled. `modules/daily-row.ts` and its
+  check were removed; they only wrote "One Time only".
+
+**Found.** The Birthdays design named `onetimeactions` for piece 6; it now
+names `appointmentactions`, the same buttons.
+
+**Patrick's word on the record.** Saying "One Time is unchanged" after
+step 1 read as if One Time would stay; a status says plainly what is still
+there and when it goes.
+
+**Wanted, not started (Patrick).** A visitor tapped on Daily outlines its
+row on its own page, as a tapped alert does. In the handoff and in
+`pending.txt` as What's Next 6.
+
+**Open.** The User's Guide still describes One Time; its words wait in
+`docs/guide-changes.md`. The master handoff's status line had stood at
+#152-new; it was brought current. Patrick will name the master handoff in
+his opening note so it is read every session.
+
 ## #161-new (2026-12-06): One Time out of Daily, read and decided; build sheet written
 
 **Commit.** Patrick said #160-new was committed. Piece 4b still needs one

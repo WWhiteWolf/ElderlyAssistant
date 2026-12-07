@@ -12,7 +12,6 @@ export interface LeadReminder {
 
 export type ReminderKind =
     | 'daily'
-    | 'oneTime'
     | 'weekly'
     | 'monthly'
     | 'quarterly'
@@ -59,6 +58,11 @@ export interface ReminderItem {
     // When this day and time were saved. A moment before it never spoke, so
     // there is no alert there to snooze. Absent on an older save.
     timeSetAt?: number;
+    // A One Time turned into an Appointment, or an Appointment saved with no
+    // time, had its time set to 12 noon or its date set to the day it came
+    // in (#161-new). Its row says so until it is opened and saved.
+    timeSetToNoon?: boolean;
+    dateSetToToday?: boolean;
     snoozedUntil?: number;
     // The fire a wait moved off this time. Absent when the wait stays on
     // that fire's day. It is cleared with the wait, not on its own.

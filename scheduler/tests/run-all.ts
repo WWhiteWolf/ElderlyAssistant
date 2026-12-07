@@ -28,7 +28,6 @@ import { runRunGateTests } from './rungate.test.ts';
 import { runResetGateTests } from './resetgate.test.ts';
 import { runBannerActionTests } from './banneractions.test.ts';
 import { runDailySnoozeTests } from './dailysnooze.test.ts';
-import { runDailyRowTests } from './dailyrow.test.ts';
 import { runOpeningTests } from './opening.test.ts';
 import { runSavedListStorageTests } from './savedliststorage.test.ts';
 import { runBackupSettingsTests } from './backupsettings.test.ts';
@@ -39,6 +38,7 @@ import { runPurchaseStandingTests } from './purchasestanding.test.ts';
 import { runWaitTests } from './wait.test.ts';
 import { runTreeTests } from './tree.test.ts';
 import { runQuestionTests } from './questions.test.ts';
+import { runOneTimeTurnTests } from './onetimeturn.test.ts';
 
 async function runAll(): Promise<void> {
     console.log('\nReconcile');
@@ -59,9 +59,6 @@ async function runAll(): Promise<void> {
     console.log('\nDaily minute Snooze');
     runDailySnoozeTests();
 
-    console.log('\nDaily row words');
-    runDailyRowTests();
-
     console.log('\nRun health');
     runHealthTests();
 
@@ -77,6 +74,9 @@ runWaitTests();
 
     console.log('\nSave form');
     runAssembleFormTests();
+
+    console.log('\nOne Time becomes an Appointment');
+    runOneTimeTurnTests();
 
     console.log('\nThe two new questions (piece 4)');
     runQuestionTests();

@@ -97,15 +97,6 @@ export function runDailyResetTests(): void {
         assert(!tickShowsNow(daily({ completed: true }), at(16, 9)), 'nothing says which day it covers');
     });
 
-    test('A One Time tick shows the day it was done and is cleared the next', () => {
-        const done: ReminderItem = {
-            id: 'o', label: 'Call', kind: 'oneTime', year: 2026, month: 8, day: 16, hour: 8, minute: 0,
-            ...DONE_WEDNESDAY,
-        };
-        assert(tickShowsNow(done, at(16, 20)), 'expected the tick that day');
-        assertSame(noteFields(clearSpentTicks([done], at(17, 7))[0]), CLEARED, 'expected it cleared the next day');
-    });
-
     test('A Weekly tick shows three days past its day, then is cleared', () => {
         const done: ReminderItem = {
             id: 'w', label: 'Bins', kind: 'weekly', day: 3, hour: 8, minute: 0, ...DONE_WEDNESDAY,

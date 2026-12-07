@@ -45,7 +45,7 @@ export type { QuarterlyStepCode } from '../scheduler/inputshape';
 export const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export const FROM_PAGE: Record<Exclude<ReminderKind, 'daily' | 'oneTime' | 'bucketlist'>, string> = {
+export const FROM_PAGE: Record<Exclude<ReminderKind, 'daily' | 'bucketlist'>, string> = {
     weekly: `from ${PAGE_LABELS.weekly}`,
     monthly: `from ${PAGE_LABELS.monthly}`,
     quarterly: `from ${PAGE_LABELS.quarterly}`,
@@ -166,9 +166,9 @@ export async function snoozeReminder(
     return changed === undefined ? null : { items, item: changed };
 }
 
-// Which log this kind writes. One Time uses Daily's key.
+// Which log this kind writes.
 export function historyKeyFor(kind: ReminderKind): string | null {
-    if (kind === 'daily' || kind === 'oneTime') return 'daily_history';
+    if (kind === 'daily') return 'daily_history';
     if (kind === 'weekly') return 'weekly_history';
     if (kind === 'monthly') return 'monthly_history';
     if (kind === 'quarterly') return 'quarterly_history';
@@ -282,7 +282,6 @@ export function shadedDaysForItem(item: ReminderItem, year: number, month: numbe
 
 const DAILY_KIND_RANK: Record<ReminderKind, number> = {
     daily: 0,
-    oneTime: 1,
     weekly: 2,
     monthly: 3,
     quarterly: 4,
@@ -387,7 +386,7 @@ export function formatItemWhen(item: ReminderItem): string {
         return time ? `${day} after ${after} · ${time}` : `${day} after ${after}`;
     }
     if (
-        (item.kind === 'monthly' || item.kind === 'quarterly' || item.kind === 'yearly' || item.kind === 'appointments' || item.kind === 'birthdays' || item.kind === 'oneTime')
+        (item.kind === 'monthly' || item.kind === 'quarterly' || item.kind === 'yearly' || item.kind === 'appointments' || item.kind === 'birthdays')
         && typeof item.month === 'number'
         && typeof item.day === 'number'
         && typeof item.year === 'number'

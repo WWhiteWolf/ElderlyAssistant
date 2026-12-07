@@ -6,7 +6,11 @@
 import { CEILING, ROOM_FOR_OTHERS, nextFireTime, reconcile, unreadSourcesFor } from '../reconcile.ts';
 import type { QueueEntry } from '../reconcile.ts';
 import type { WantedReminder, WantedTrigger } from '../types.ts';
-import { REMINDER_LIST_SOURCE_CODES } from '../sources.ts';
+import {
+    OWNED_REMINDER_LIST_SOURCE_CODES,
+    REMINDER_LIST_SOURCE_CODES,
+    RETIRED_REMINDER_LIST_SOURCE_CODES,
+} from '../sources.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 // Monday the first of June 2026, at nine in the morning.
@@ -279,9 +283,20 @@ export function runReconcileTests(): void {
         const unread = unreadSourcesFor(['reminder_items']);
         assertSame(
             unread,
-            REMINDER_LIST_SOURCE_CODES,
-            'every held source from the unread reminder list must be kept',
+            [...REMINDER_LIST_SOURCE_CODES, ...RETIRED_REMINDER_LIST_SOURCE_CODES],
+            'every held source from the unread reminder list must be kept, retired ones too',
         );
+    });
+
+    test('An alert still waiting under One Time\'s old name is cancelled', () => {
+        const trigger: WantedTrigger = { kind: 'date', at: NOW + 60 * 60 * 1000 };
+        const plan = reconcile(
+            [],
+            [held('n1', 'oneTime:o1:base', trigger, 'oneTime')],
+            OWNED_REMINDER_LIST_SOURCE_CODES,
+            NOW,
+        );
+        assertSame(plan.cancel, ['n1'], 'One Time is gone (#161-new); its old alert does not go off');
     });
 
     test('Changing only the visible words replaces the held reminder', () => {

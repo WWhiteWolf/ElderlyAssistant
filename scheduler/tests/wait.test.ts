@@ -29,8 +29,12 @@ function daily(changes: Partial<ReminderItem> = {}): ReminderItem {
     return { id: 'p', label: 'Pill', kind: 'daily', hour: 8, minute: 0, ...changes };
 }
 
-function oneTime(changes: Partial<ReminderItem> = {}): ReminderItem {
-    return { id: 'o', label: 'Call', kind: 'oneTime', year: 2026, month: 8, day: 16, hour: 8, minute: 0, ...changes };
+function appointment(changes: Partial<ReminderItem> = {}): ReminderItem {
+    return {
+        id: 'a', label: 'Dentist', kind: 'appointments', year: 2026, month: 8, day: 16, hour: 8, minute: 0,
+        reminders: [{ id: 'r', amount: 30, unit: 'minutes', kind: 'offset' }],
+        ...changes,
+    };
 }
 
 function weekly(changes: Partial<ReminderItem> = {}): ReminderItem {
@@ -43,7 +47,7 @@ function dated(kind: 'monthly' | 'quarterly' | 'yearly', changes: Partial<Remind
 
 /** One of everything that can be snoozed, each due on Wednesday the 16th at eight. */
 function everyKind(): ReminderItem[] {
-    return [daily(), oneTime(), ...movable()];
+    return [daily(), appointment({ reminders: [] }), ...movable()];
 }
 
 function movable(): ReminderItem[] {
@@ -198,7 +202,7 @@ export function runWaitTests(): void {
         const now = at(16, 9);
         const finished = [
             daily({ completed: true, doneAt: now }),
-            oneTime({ completed: true, doneAt: now }),
+            appointment({ completed: true, doneAt: now }),
             weekly({ completed: true, doneAt: now }),
             weekly({ doneAt: now }),
             { ...advanceDatedItem(dated('monthly'), now), completed: true, doneAt: now },
@@ -348,12 +352,6 @@ export function runWaitTests(): void {
         assertSame(shownDays(moved), [21, 23, 30], 'the coming Wednesday is not the one delayed');
     });
 
-    test('An early reminder on a One Time is an alert that can be snoozed', () => {
-        const early = oneTime({ reminders: [{ id: 'r', amount: 30, unit: 'minutes', kind: 'offset' }] });
-        assert(!canSnooze(early, at(16, 7, 29)), 'not before it');
-        assert(canSnooze(early, at(16, 7, 30)), 'once it comes');
-    });
-
     test('A Weekly does not move for a holiday, even with an old holiday move saved', () => {
         // Labor Day is Monday 7 September 2026. Weekly has no Holidays
         // (Patrick, #157-new), so the Monday alert comes on the holiday itself.
@@ -361,5 +359,18 @@ export function runWaitTests(): void {
         assert(canSnooze(monday, at(7, 23)), 'the holiday itself alerts');
         const moved = snooze(monday, at(8, 9), DAY);
         assertSame(moved.leftCycleStamp, at(7), 'the Monday is the one it left');
+    });
+
+    test('An Appointment row has Snooze once the alert at its time comes, not before (#161-new)', () => {
+        const item = appointment();
+        assert(!canSnooze(item, at(16, 7, 45)), 'the early alert has OK alone, so nothing to snooze');
+        assert(canSnooze(item, at(16, 8)), 'there at the Appointment\'s own time');
+        const later = snooze(item, at(16, 8, 5), HALF_HOUR);
+        assertSame(later.snoozedUntil, at(16, 8, 35), 'snoozed half an hour from the tap');
+        assert(!canSnooze(later, at(16, 8, 20)), 'no Snooze while it waits');
+        assert(alerts(later, at(16, 8, 5)).includes(at(16, 8, 35)), 'the snooze alert is armed');
+        assert(canSnooze(later, at(16, 8, 35)), 'and it comes back when the snooze fires');
+        const done = { ...later, completed: true, doneAt: at(16, 8, 40) };
+        assert(!canSnooze(done, at(16, 8, 45)), 'once it is done, nothing to snooze');
     });
 }

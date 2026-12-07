@@ -31,8 +31,8 @@ export function isDateOf(item: ReminderItem, when: Date): boolean {
 /**
  * True when this item belongs on Daily on `when`.
  *
- * Daily items belong every day. One Time belongs on its saved date, and it
- * keeps its place after Done. Every other reminder belongs on the day its
+ * Daily items belong every day, and keep their place after Done. Every
+ * other reminder belongs on the day its
  * own schedule chose, including a holiday move and a day after the set day,
  * until it is marked done. A Weekly marked done ahead of its day stays off
  * that day. A wait onto another day shows on that day for this time only,
@@ -80,7 +80,7 @@ export function quietedByWait(shaped: ShapedItem): number | null {
     return typeof shaped.leftCycleStamp === 'number' ? shaped.leftCycleStamp : null;
 }
 
-/** The alert a Snooze is about. Daily and One Time have no day to leave, so no fire. */
+/** The alert a Snooze is about. Daily has no day to leave, so no fire. */
 export interface AlertInFront {
     fire: number | null;
 }
@@ -170,7 +170,7 @@ export function doneOnDate(item: ReminderItem, when: Date): boolean {
  * True when the Done tick shows on the item's own page at `now`.
  *
  * Nothing wipes the ticks (Patrick, #155-new). The tick lasts as long as the
- * warning would, counted from the day it was due: Daily and One Time that
+ * warning would, counted from the day it was due: Daily that
  * day, Weekly three days, the dated kinds a week, Appointments and Bucket
  * List until deleted. The tree's tickShows answers it.
  */
