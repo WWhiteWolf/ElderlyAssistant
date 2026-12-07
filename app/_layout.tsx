@@ -13,8 +13,7 @@ import {
     historyKeyFor,
     loadReminderItems,
     markReminderDone,
-    thisCycleDueStamp,
-    writeHistoryEntry,
+    skipReminder,
     type ReminderItem,
     type ReminderKind,
 } from '../modules/reminder-items';
@@ -32,7 +31,7 @@ import {
   rootOpeningCycle,
 } from '../scheduler/opening';
 import { runScheduler } from '../scheduler/scheduler';
-import { alertActionApplies, withWait, withoutWait, type AlertEffect } from '../scheduler/shown-on-date';
+import { alertActionApplies, withWait, type AlertEffect } from '../scheduler/shown-on-date';
 
 const LAST_BANNER_TAP_KEY = 'last_banner_tap';
 
@@ -345,34 +344,9 @@ function RootHousing() {
       }
 
       if (actionDefinition.effectCode === 'skip') {
-        let skipped: ReminderItem | null = null;
-        await applyReminderChange((currentItems) => currentItems.map((current) => {
-          if (
-            current.id !== itemId
-            || !alertActionApplies(current, 'skip', firedAt, Date.now())
-          ) {
-            return current;
-          }
-          const stamp = thisCycleDueStamp(current, firedAt);
-          if (stamp === undefined) return current;
-          skipped = current;
-          return { ...withoutWait(current), skippedCycleStamp: stamp };
-        }));
-        // A Skip is written on the reminder's own page log only, never on
-        // Daily's for a visitor (Patrick, #148-new). The time is the fire's,
-        // as Done from the alert writes.
-        // Set inside the change above, so it is read back through a cast.
-        const skippedItem = skipped as ReminderItem | null;
-        const ownKey = skippedItem ? historyKeyFor(skippedItem.kind) : null;
-        if (skippedItem && ownKey) {
-          const fired = new Date(response.notification.date * 1000);
-          const clockTime = fired.toLocaleTimeString([], {
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: false,
-          });
-          await writeHistoryEntry(ownKey, clockTime, skippedItem.label, 'Skipped');
-        }
+        // The one Skip door, which the Snooze pop-up uses too (piece 5b). It is
+        // logged like a Done, at the time it was tapped (Patrick, 167-new).
+        await skipReminder(itemId, firedAt);
         return;
       }
 

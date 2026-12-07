@@ -440,14 +440,27 @@ unanswered. The words on the form (Patrick, #160-new): the heading
 it until the next one comes, then let it go.**, and **Drop it.** The Done
 tick does not follow these answers (#159-new).
 
-**Ahead-of-time reminders** (Patrick, #159-new; not built). On
-Appointments, Birthdays and One Time, the kinds with ahead-of-time
-reminders, an ahead-of-time reminder that has gone off stays highlighted
-into the next day, as a further reminder that it is coming up and that
-the person wanted to be reminded at that time. It never hangs as
-missed. It is one rule for every ahead-of-time reminder, so no kind has
-to be remembered on its own. Where and how it is highlighted is not yet
-worked out.
+**Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; not
+built). On Appointments and Birthdays, the kinds with ahead-of-time
+reminders, an ahead-of-time reminder that has gone off and has not been
+answered with OK is highlighted, as a further reminder that it is coming up
+and that the person wanted to be reminded at that time. Without an OK it
+has in effect been missed, whatever it is called (Patrick, 167-new). It is
+one rule for every ahead-of-time reminder, so no kind has to be remembered
+on its own.
+
+- **The OK is recorded.** The app keeps that OK was tapped on that early
+  alert, and the OK clears the highlight. An early alert swiped away or
+  never seen stays highlighted.
+- **It shows the way a missed reminder does:** a line on Daily and on its
+  own page, bold red under the name.
+- **Its words:** "Coming up Sat Dec 12, 2:00 PM", the day and time of the
+  appointment or birthday itself; "Coming up Sat Dec 12" when it has no
+  time.
+- **It stays until whichever comes first:** OK is tapped; the next early
+  reminder in line goes off and takes its place, so only one shows; or the
+  appointment or birthday itself arrives, when its own alert takes over.
+  This replaces "into the next day" (#159-new).
 
 A listing with no time is not a reminder and does not fire, so it
 carries no warning and is never called missed (Patrick, #151-new).

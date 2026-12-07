@@ -169,34 +169,50 @@ export function ReminderItemRow({
 
 /**
  * One missed line (piece 5a): the reminder's name, and under it the bold red
- * "Missed Mon Dec 7", or the folded line's words. It has no buttons. When
- * `onDelete` is given it can be swiped away; the page asks first.
+ * "Missed Mon Dec 7", or the folded line's words. When `onDelete` is given it
+ * can be swiped away; the page asks first. On its own page, while the missed
+ * time is still live, it carries Done, and Snooze when the alert is there to
+ * snooze (piece 5b, #163-new); otherwise it has no buttons.
  */
 export function MissedLineRow({
     label,
     words,
     onTap,
     onDelete,
+    onDone,
+    onSnooze,
 }: {
     label: string;
     words: string;
     onTap?: () => void;
     onDelete?: () => void;
+    onDone?: () => void;
+    onSnooze?: () => void;
 }) {
     const theme = useTheme();
     const styles = makeStyles(theme);
     const line = (
-        <TouchableOpacity
-            style={styles.row}
-            activeOpacity={onTap ? 0.6 : 1}
-            disabled={!onTap}
-            onPress={onTap}
-        >
-            <View style={styles.labelArea}>
+        <View style={styles.row}>
+            <TouchableOpacity
+                style={styles.labelArea}
+                activeOpacity={onTap ? 0.6 : 1}
+                disabled={!onTap}
+                onPress={onTap}
+            >
                 <Text style={styles.itemLabel}>{label}</Text>
                 <Text style={styles.missedNote}>{words}</Text>
-            </View>
-        </TouchableOpacity>
+            </TouchableOpacity>
+            {onSnooze ? (
+                <TouchableOpacity style={styles.snoozeRowBtn} onPress={onSnooze}>
+                    <Text style={styles.snoozeRowBtnText}>Snooze</Text>
+                </TouchableOpacity>
+            ) : null}
+            {onDone ? (
+                <TouchableOpacity style={styles.doneBtn} onPress={onDone}>
+                    <Text style={styles.doneBtnText}>Done?</Text>
+                </TouchableOpacity>
+            ) : null}
+        </View>
     );
     if (!onDelete) return line;
     return (

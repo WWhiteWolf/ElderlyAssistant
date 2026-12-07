@@ -18,6 +18,7 @@ export default function SnoozeSelector({
     choices,
     firstRowCount,
     onChoose,
+    onSkip,
     onCancel,
 }: {
     visible: boolean;
@@ -25,6 +26,8 @@ export default function SnoozeSelector({
     choices: SnoozeSelection[];
     firstRowCount?: number;
     onChoose: (choice: SnoozeSelection) => void;
+    /** Skip sits here, wherever Snooze is, when there is a time to skip (Patrick, 166-new). */
+    onSkip?: () => void;
     onCancel: () => void;
 }) {
     const theme = useTheme();
@@ -67,6 +70,12 @@ export default function SnoozeSelector({
                             {buttons(choices)}
                         </View>
                     )}
+
+                    {onSkip ? (
+                        <TouchableOpacity style={styles.skipButton} onPress={onSkip}>
+                            <Text style={styles.skipButtonText}>Skip</Text>
+                        </TouchableOpacity>
+                    ) : null}
 
                     <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
                         <Text style={styles.cancelButtonText}>Cancel</Text>
@@ -128,6 +137,20 @@ const makeStyles = (t: Theme) =>
         },
         choiceText: {
             color: t.delayText,
+            fontSize: 16,
+            fontWeight: '600',
+        },
+        skipButton: {
+            alignItems: 'center',
+            backgroundColor: t.buttonNeutral,
+            borderColor: t.buttonNeutralBorder,
+            borderRadius: 8,
+            borderWidth: 1,
+            marginBottom: 10,
+            padding: 12,
+        },
+        skipButtonText: {
+            color: t.buttonNeutralText,
             fontSize: 16,
             fontWeight: '600',
         },

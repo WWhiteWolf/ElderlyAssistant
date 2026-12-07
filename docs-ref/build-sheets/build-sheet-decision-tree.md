@@ -871,7 +871,7 @@ which time it marks, a late Done is taken, Siri's Done comes onto
 come under the tree. Second half, the screens: Done and Snooze on a live
 missed line, and Skip in the Snooze pop-up.
 
-**First half built (166-new), not committed.** Done saves `doneFor`, the
+**First half built (166-new), committed.** Done saves `doneFor`, the
 time it marked; the tree reads it (`weeklyDoneFire`, `tickCoversDay`,
 `doneDayOf`) in place of the nearest-time test, and a Done saved before it
 reads as before. A flexible Weekly still counts from the Done itself.
@@ -884,6 +884,17 @@ Done's day off `missedDays` and its "Missed" line off the log
 Done, does only that. `bannerDoneApplies` and its two checks are gone. Siri's
 Done comes through `markReminderDone`. A Daily's tick needs the marked day to
 be today. New checks in `scheduler/tests/donemarks.test.ts`; 551 pass.
+
+**Second half built (167-new), not committed.** On its own page, a missed
+line still live carries Done, and Snooze once its alert has come:
+`liveMissedDay` in `scheduler/shown-on-date.ts` names it (never a Daily's,
+never one that does not repeat), and `missedFireOf` in `scheduler/tree.ts`
+gives the time its Done marks, through `markReminderDone` with
+`{ missedDay }`. While it is live the row has no Snooze. Skip is in
+`SnoozeSelector`, through one `skipReminder` door with the alert, saving
+`withSkip`, which also takes back the miss. Done and Skip are logged under
+the day tapped, with `due` when the marked day differs (`doneLogDays` in
+`scheduler/done-log.ts`; Patrick, 167-new). 565 Mac checks.
 
 - **Added (#165-new).** A missed line that is still active, before the
   next one comes due, gets its Done and Snooze on its own line, as
@@ -954,13 +965,21 @@ be today. New checks in `scheduler/tests/donemarks.test.ts`; 551 pass.
   moment itself the appointmentsok set.
 - `alertInFront`: an early reminder is not the alert; the Snooze waits
   for the moment itself.
-- **Ahead-of-time reminders (Patrick, #159-new).** On Appointments,
-  Birthdays and One Time, an ahead-of-time reminder that has gone off
-  stays highlighted into the next day, as a further reminder that it is
-  coming up. It never hangs as missed. One rule for every ahead-of-time
-  reminder. Where and how it is highlighted is worked out with Patrick
-  before building. The words are under **Ahead-of-time reminders** in
+- **Ahead-of-time reminders (Patrick, #159-new; settled 167-new).** On
+  Appointments and Birthdays, an ahead-of-time reminder that has gone off
+  and has not been answered with OK is highlighted. The app records the
+  OK, and the OK clears it; one swiped away or never seen stays. It shows
+  as a missed reminder does, a line on Daily and on its own page, bold red
+  under the name: "Coming up Sat Dec 12, 2:00 PM", or "Coming up Sat Dec
+  12" with no time. It stays until OK is tapped, the next early reminder in
+  line goes off and takes its place, or the appointment or birthday itself
+  arrives. The words are under **Ahead-of-time reminders** in
   `docs/reminder-shape.md`.
+  **Found (167-new), not yet checked**: whether the app hears about an OK
+  tap at all, or the alert simply closes; look first.
+  **Found (167-new)**: One Time is gone, and an Appointment's before
+  reminder already has only OK (#162-new), so piece 6's One Time lines
+  now come down to Birthdays.
 - **Read first**: `app/_layout.tsx` (the alert handler),
   `components/SnoozeSelector.tsx`, `modules/daily-snooze.ts`,
   `scheduler/remindersfor.ts` (the leads), and

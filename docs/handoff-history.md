@@ -17,6 +17,53 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 167-new (2026-12-07): 5b's screens built; Done and Skip logged on the day tapped; piece 6's highlight settled
+
+**Commit.** Patrick said 166-new was committed, 5b's engine half included.
+
+**The goal.** Piece 5b's second half, the screens, from the build sheet.
+
+**Decided.**
+
+- A Done is logged on the day it was tapped, early, on time or late
+  (Patrick). When the day it was due differs, the line shows the name, the
+  due day and the day done on one line, wrapping only when there is not
+  room. Closes 166-new's open question on a Done ahead, and moves a late
+  Done off the day it was due.
+- A Skip is logged exactly like a Done (Patrick): the day and time tapped,
+  its due day when that differs, and its "Missed" line taken back. The two
+  dates show it went by first, so nothing is lost.
+- Piece 6's highlight (Patrick). An early reminder that has gone off
+  without an OK is in effect missed; the app records the OK, and the OK
+  clears it. It shows like a missed reminder, on Daily and its own page in
+  bold red, "Coming up Sat Dec 12, 2:00 PM" ("Coming up Sat Dec 12" with no
+  time), until OK, the next early reminder in line, or the day itself.
+  Replaces "into the next day" (#159-new). Written into both designs and
+  the build sheet's piece 6.
+
+**Built (5b, second half, with the log rulings).** Not yet committed; not
+on the phone. TypeScript clean, 565 Mac checks (551 before, fourteen new in
+`scheduler/tests/donemarks.test.ts`).
+
+- On its own page, a missed line still live carries Done, and Snooze once
+  its alert has come; the row has no Snooze meanwhile. `liveMissedDay` and
+  `missedFireOfItem` in `scheduler/shown-on-date.ts`, `missedFireOf` in
+  `scheduler/tree.ts`, and `markReminderDone` with `{ missedDay }`. A missed
+  Daily, a missed Appointment and a visitor's missed line on Daily have no
+  buttons. `MissedLineRow` now lays its buttons beside the label.
+- Skip in `components/SnoozeSelector.tsx`, a gray "Skip" above Cancel when
+  the reminder repeats. One door, `skipReminder` in
+  `modules/reminder-items.ts`, for the alert and the pop-up; it saves
+  `withSkip`, which also takes the missed day off the record. The alert's
+  Skip now logs the time it was tapped, not the fire's.
+- The log line saves `due`; `doneLogDays` in the new `scheduler/done-log.ts`
+  decides both days; the log page shows `| Due 12/05` after the name.
+
+**Open.** Whether the app hears an OK tap on an early alert, for piece 6.
+5c's alert loop in `scheduler/scheduler.ts` was not read this session.
+
+**Next.** 5c, in a fresh session from the build sheet.
+
 ## 166-new (2026-12-07): seven misses; Skip in the Snooze pop-up; 5b split, its engine built
 
 **Commit.** Patrick said #165-new was committed, 5a's screens included.

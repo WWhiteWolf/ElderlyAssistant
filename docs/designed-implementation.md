@@ -674,14 +674,27 @@ until it is answered, keeps the length its kind had before. It is asked the
 way piece 4's questions are: nothing picked on New, and Save asks it when
 it is unanswered. The Done tick does not follow these answers (#159-new).
 
-**Ahead-of-time reminders** (Patrick, #159-new; not built). On
-Appointments and Birthdays, the kinds with ahead-of-time
-reminders, an ahead-of-time reminder that has gone off stays highlighted
-into the next day, as a further reminder that it is coming up and that
-the person wanted to be reminded at that time. It never hangs as
-missed. It is one rule for every ahead-of-time reminder, so no kind has
-to be remembered on its own. Where and how it is highlighted is not yet
-worked out.
+**Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; not
+built). On Appointments and Birthdays, the kinds with ahead-of-time
+reminders, an ahead-of-time reminder that has gone off and has not been
+answered with OK is highlighted, as a further reminder that it is coming up
+and that the person wanted to be reminded at that time. Without an OK it
+has in effect been missed, whatever it is called (Patrick, 167-new). It is
+one rule for every ahead-of-time reminder, so no kind has to be remembered
+on its own.
+
+- **The OK is recorded.** The app keeps that OK was tapped on that early
+  alert, and the OK clears the highlight. An early alert swiped away or
+  never seen stays highlighted.
+- **It shows the way a missed reminder does:** a line on Daily and on its
+  own page, bold red under the name.
+- **Its words:** "Coming up Sat Dec 12, 2:00 PM", the day and time of the
+  appointment or birthday itself; "Coming up Sat Dec 12" when it has no
+  time.
+- **It stays until whichever comes first:** OK is tapped; the next early
+  reminder in line goes off and takes its place, so only one shows; or the
+  appointment or birthday itself arrives, when its own alert takes over.
+  This replaces "into the next day" (#159-new).
 
 A listing with no time is not a reminder and does not fire, so it
 carries no warning and is never called missed (Patrick, #151-new).
@@ -691,13 +704,18 @@ shows the snoozed line on Daily for the rest of the day it was snoozed,
 then nothing until its new day (Patrick, #151-new).
 
 **Done marks the one you tapped it on** (Patrick, #151-new; the
-engine built 166-new, the missed line's Done to come in 5b's second half). On every kind, so that anyone can predict it. A banner belongs
+engine built 166-new, the missed line's Done 167-new). On every kind, so that anyone can predict it. A banner belongs
 to its own day: Done on yesterday's banner marks yesterday's, whatever
 time it is tapped, 12:30 at night, 9 in the morning, or noon. A row
 shows one firing, and Done marks that one: on today's row, today's; on
 a Weekly's own page while the hanging one shows with its warning, the
-hanging one. A missed Daily line has no Done; it is deleted. The log
-shows the one marked as done, with the time it was tapped. Done ahead
+hanging one. On its own page, while the missed one is still live (its
+next one not yet due), its Done and Snooze are on its own line, and the
+reminder's row has no Snooze; the row waits for its next time (built
+167-new). A missed Daily line has no Done; it is deleted, and neither a
+missed Appointment's line nor a visitor's missed line on Daily has
+buttons. The log shows the one marked as done, under the day it was
+tapped, with the time it was tapped (Patrick, 167-new; see **Log**). Done ahead
 of time is still allowed. It is a rule of its own in the machinery. No
 test of which one is nearer decides it. His example is a Daily at 11 PM
 for medication, often ticked off after midnight; with some
@@ -726,13 +744,18 @@ so the log never says both. Patrick's tap is the final word: Done means
 taken, and deleting the missed line means missed. The banner is not
 dropped at midnight, because a late dose could not then be recorded.
 
-**Letting it go** (Patrick, #149-new; not built). A missed
+**Letting it go** (Patrick, #149-new; Skip in the pop-up built 167-new). A missed
 Appointment is let go by deleting it, which asks first. A repeating one
 has no Skip button on its own page. Skip is one of the choices in the
 Snooze pop-up, there wherever Snooze is: on an active missed line or the
 active current row. While a snooze waits there is no Snooze button, so no
 Skip either (Patrick, 166-new, in place of #149-new's Skip button). Skip finishes this time, the warning goes, and the
-next one stands. It is not called missed.
+next one stands. It is not called missed: a missed day it finishes comes
+off the record, and its "Missed" log line comes off, as with a late Done
+(Patrick, 167-new). The pop-up's Skip is a gray button above Cancel,
+worded "Skip" as on the alert, shown when the reminder repeats. The alert
+and the pop-up save the same stamp through one door, `skipReminder` in
+`modules/reminder-items.ts`.
 
 **How long the Done tick stays** (Patrick, #149-new; built #156-new, the
 lengths on a yes wait for piece 4's question). On its
@@ -839,8 +862,9 @@ The log is one piece. Daily, the shared list, and the banner all write
 it. They do not each write their own. The list does not show it. Log in
 the header opens that page’s log only. Daily’s list writes a visitor on
 Daily’s log, and also on that other page’s log. A banner Done writes
-the item’s own log. A Skip from the alert writes Skipped on the item’s
-own log only, never on Daily’s for a visitor (Patrick, #148-new).
+the item’s own log. A Skip, from the alert or the Snooze pop-up, writes
+Skipped on the item’s own log only, never on Daily’s for a visitor
+(Patrick, #148-new).
 Deleting one line asks first: Remove this log entry? (Patrick, #148-new).
 Cap 50.
 
@@ -852,6 +876,17 @@ opens `app/log.tsx` for that page’s log only. There is not one log for
 everything. Back returns to the list. Clear All is in the header when
 there are entries. Swipe deletes one entry. A tap opens a note on that
 entry.
+
+**Done and Skip are logged on the day they were tapped** (Patrick,
+167-new; built 167-new), early, on time or late, with the time they were
+tapped. When the time it marked is on a different day, the line carries
+that day too, on the same line, wrapping to a second line only when there
+is not room: `12/07 | 09:15 | Trash | Due 12/05`, the first date the day
+it was tapped. A Done ahead of time shows its due day as well. The two
+dates show that a time went by before it was answered, so nothing is lost
+when the "Missed" line comes off. The due day is saved as `due` on the
+log line (`modules/history-log.ts`), and `doneLogDays` in
+`scheduler/done-log.ts` decides both days.
 
 ## New and Edit
 

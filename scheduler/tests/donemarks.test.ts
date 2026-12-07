@@ -9,9 +9,15 @@ import {
     alertFireOfItem,
     doneOnDate,
     fireIsLive,
+    liveMissedDay,
+    missedFireOfItem,
     rowFireOfItem,
+    missedDaysShowing,
+    skippedOnDate,
     tickShowsNow,
+    withSkip,
 } from '../shown-on-date.ts';
+import { doneLogDays } from '../done-log.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -99,5 +105,93 @@ export function runDoneMarkTests(): void {
         // Picked Monday, last done Wednesday December 2: it now comes on Wednesdays.
         const item = weekly({ weeklyTiming: 'flexible', flexibleFrom: dec(2, 10) });
         assertSame(alertFireOfItem(item, dec(9, 17)), dec(9, 17), 'Wednesday December 9 at 5 PM');
+    });
+}
+
+// Piece 5b, second half: the live missed line, and the day a Done is logged.
+export function runMissedLineButtonTests(): void {
+    test('A missed Monday\'s line is about that Monday\'s time', () => {
+        assertSame(missedFireOfItem(weekly(), dec(7)), dec(7, 17), 'Monday December 7 at 5 PM');
+    });
+
+    test('The day after, the missed line holds the live time', () => {
+        const item = weekly({ missedDays: [dec(7)] });
+        assertSame(liveMissedDay(item, dec(8, 9)), dec(7), 'its line carries Done and Snooze');
+        assertSame(alertFireOfItem(item, dec(8, 9)), dec(7, 17), 'Skip from its pop-up finishes that Monday');
+    });
+
+    test('Once the next one comes due, the missed line is not live', () => {
+        const item = weekly({ missedDays: [dec(7)] });
+        assertSame(liveMissedDay(item, dec(14, 18)), null, 'no buttons on it');
+    });
+
+    test('Of two missed Mondays, only the newest can be live', () => {
+        const item = weekly({ missedDays: [dec(30, 12, 0, 10), dec(7)] });
+        assertSame(liveMissedDay(item, dec(8, 9)), dec(7), 'December 7, not November 30');
+    });
+
+    test('A skipped missed time has no live line', () => {
+        const item = weekly({ missedDays: [dec(7)], skippedCycleStamp: dec(7, 17) });
+        assertSame(liveMissedDay(item, dec(8, 9)), null, 'Skip dealt with it');
+    });
+
+    test('A missed Daily\'s line never has buttons', () => {
+        const item = daily({ missedDays: [dec(7)] });
+        assertSame(liveMissedDay(item, dec(8, 9)), null, 'it is deleted, not taken late');
+    });
+
+    test('A missed Appointment\'s line has no buttons', () => {
+        const item: ReminderItem = {
+            id: 'a', label: 'Doctor', kind: 'appointments', year: 2026, month: 11, day: 7,
+            hour: 10, minute: 0, missedDays: [dec(7)],
+        };
+        assertSame(liveMissedDay(item, dec(8, 9)), null, 'it stays, not active, until deleted');
+    });
+
+    test('A Done on time is logged that day with no due day', () => {
+        const logged = doneLogDays(dec(7, 17), dec(7, 17, 20));
+        assertSame(logged.on, dec(7, 17, 20), 'the day it was tapped');
+        assertSame(logged.due, null, 'the same day, so no due day');
+    });
+
+    test('A late Done is logged on the day it was tapped, with its due day', () => {
+        const logged = doneLogDays(dec(5, 17), dec(7, 9));
+        assertSame(logged.on, dec(7, 9), 'Sunday December 7');
+        assertSame(logged.due, dec(5, 17), 'due Friday December 5');
+    });
+
+    test('A Done after midnight on last night\'s Daily carries last night as its due day', () => {
+        const logged = doneLogDays(dec(7, 23), dec(8, 0, 30));
+        assertSame(logged.on, dec(8, 0, 30), 'the morning it was tapped');
+        assertSame(logged.due, dec(7, 23), 'due the night before');
+    });
+
+    test('A Done ahead of time is logged today, with the day it is due', () => {
+        const logged = doneLogDays(dec(14, 17), dec(9, 10));
+        assertSame(logged.on, dec(9, 10), 'the day it was tapped');
+        assertSame(logged.due, dec(14, 17), 'due Monday December 14');
+    });
+
+    test('Skip on a missed line takes back the miss and finishes that time', () => {
+        const item = withSkip(weekly({ missedDays: [dec(7)] }), dec(7, 17));
+        assertSame(item.missedDays, undefined, 'the missed day is off the record');
+        assertSame(missedDaysShowing(item, dec(8, 9)).length, 0, 'no missed line');
+        assert(skippedOnDate(item, new Date(dec(7))), 'Monday December 7 is skipped');
+        assertSame(liveMissedDay(item, dec(8, 9)), null, 'nothing left to answer');
+    });
+
+    test('Skip takes off a waiting snooze and leaves other missed days', () => {
+        const item = withSkip(
+            weekly({ missedDays: [dec(30, 12, 0, 10), dec(7)], snoozedUntil: dec(8, 10), leftCycleStamp: dec(7, 17) }),
+            dec(7, 17),
+        );
+        assertSame(item.snoozedUntil, undefined, 'no wait');
+        assertSame(item.missedDays?.length, 1, 'November 30 stays');
+    });
+
+    test('A Skip after its day is logged that day, with its due day', () => {
+        const logged = doneLogDays(dec(7, 17), dec(9, 8));
+        assertSame(logged.on, dec(9, 8), 'the day it was tapped');
+        assertSame(logged.due, dec(7, 17), 'due Monday December 7');
     });
 }

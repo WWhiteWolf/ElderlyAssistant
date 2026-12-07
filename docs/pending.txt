@@ -82,11 +82,12 @@ WHAT'S NEXT
      Done and Snooze with 5b, not before. The reminder's own row
      deletes the whole reminder, active or waiting; a missed line
      deletes only that miss (#165-new). 5b is in two halves (166-new). Its
-     first half, the engine, is built, not committed (166-new): Done marks
+     first half, the engine, is built and committed (166-new): Done marks
      the time it was tapped on, a late Done counts as taken, Siri's Done
-     goes the same way, and the alert's checks ask the tree. Next is the
-     second half: Done and Snooze on a live missed line, and Skip in the
-     Snooze pop-up. Everything before 5a is
+     goes the same way, and the alert's checks ask the tree. The second
+     half, the screens, is built, not committed (167-new): Done and Snooze
+     on a missed line still live on its own page, and Skip in the Snooze
+     pop-up. Next is 5c. Everything before 5a is
      settled (#163-new): the warning reads "Missed Mon Dec 7" in bold
      red where the snoozed line goes; on its own page a missed one
      gets its own line beside the current one, and any line can be
@@ -104,7 +105,10 @@ WHAT'S NEXT
      Birthdays and One Time (#159-new); piece 6 builds it. Also the alert's check before it
      takes Done, Skip or Snooze, which time an alert's Skip marks,
      and the morning roll's misses.
-   - Piece 6, Birthday Snooze and the OK-only early alert.
+   - Piece 6, Birthday Snooze and the OK-only early alert. Its open
+     question is settled (167-new): an early reminder not answered with
+     OK shows on Daily and its own page in bold red, "Coming up Sat Dec
+     12, 2:00 PM", until OK, the next early reminder, or the day itself.
    - Piece 7, the kind names become facts the translator hands
      over.
    - Still to look at from piece 4: the User's Guide may still say
@@ -130,6 +134,12 @@ WHAT'S NEXT
    visitor on Daily is tapped and its own page opens, that row is
    outlined, the same as when an alert is tapped. Today the page
    opens with nothing outlined. Wanted, not started.
+7. A DONE IS LOGGED ON THE DAY YOU TAPPED IT (167-new). Early, on
+   time, or late. When the day it was due is a different day, the log
+   line shows the name, the day it was due, and the day it was done,
+   all on one line, running onto a second line only when there is not
+   room. A Skip is logged exactly the same way, and its "Missed" line
+   comes off the log too (167-new). Built, not committed (167-new).
 
 
 PENDING
@@ -175,11 +185,17 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+241. 167-new (2026-12-07) — Piece 5b, second half, the screens: Done and
+    Snooze on a missed line still live on its own page, the row's Snooze
+    waiting meanwhile, and Skip in the Snooze pop-up through one Skip door
+    with the alert. A Done or a Skip is logged on the day it was tapped,
+    with its due day when that differs; a Skip takes back the miss as Done
+    does. Not yet committed; 565 Mac checks.
 240. 166-new (2026-12-07) — Seven misses, not a week; Skip becomes a
     choice in the Snooze pop-up; piece 5b split in two. Its first half,
     the engine, built: Done marks the time it was tapped on, a late Done
     counts as taken and takes back the miss, Siri's Done goes the same
-    way, and the alert's checks ask the tree. Not yet committed; 551 Mac
+    way, and the alert's checks ask the tree. Committed; 551 Mac
     checks.
 239. #165-new (2026-12-07) — Piece 5a, second half, the screens: missed
     lines in bold red on Daily and on each reminder's own page, the

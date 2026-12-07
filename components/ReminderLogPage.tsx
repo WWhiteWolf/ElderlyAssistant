@@ -27,6 +27,8 @@ interface HistoryEntry {
     actual: string;
     what?: string;
     note?: string;
+    /** The day it was due, when a Done was tapped on another day (167-new). */
+    due?: string;
 }
 
 export default function ReminderLogPage({
@@ -149,7 +151,7 @@ export default function ReminderLogPage({
                                         }}
                                     >
                                         <Text style={styles.historyText}>
-                                            {l.date} | {l.actual} | {l.sched}{l.what ? ` | ${l.what}` : ''}
+                                            {l.date} | {l.actual} | {l.sched}{l.due ? ` | Due ${l.due}` : ''}{l.what ? ` | ${l.what}` : ''}
                                         </Text>
                                     </TouchableOpacity>
                                 </Swipeable>

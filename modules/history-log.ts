@@ -26,6 +26,8 @@ interface HistoryEntry {
     actual: string;
     what?: string;
     note?: string;
+    /** The day it was due, when a Done was tapped on another day (167-new). */
+    due?: string;
 }
 
 /** One line to add: the clock time, the label, what happened, and its day. */
@@ -35,6 +37,8 @@ export interface HistoryLine {
     what: string;
     /** The day the line is for. A missed day carries its own (piece 5a). */
     on: Date;
+    /** The day it was due, when a Done was tapped on another day (167-new). */
+    due?: Date;
 }
 
 const LINES_KEPT = 50;
@@ -57,6 +61,7 @@ export async function writeHistoryLines(historyKey: string, lines: HistoryLine[]
         actual: line.clockTime,
         what: line.what,
         note: '',
+        ...(line.due ? { due: logDate(line.due) } : {}),
     }));
     await AsyncStorage.setItem(
         historyKey,
@@ -74,8 +79,9 @@ export async function writeHistoryEntry(
     sched: string,
     what = '',
     on: Date = new Date(),
+    due?: Date,
 ): Promise<void> {
-    await writeHistoryLines(historyKey, [{ clockTime, sched, what, on }]);
+    await writeHistoryLines(historyKey, [{ clockTime, sched, what, on, due }]);
 }
 
 /**

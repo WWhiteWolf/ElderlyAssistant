@@ -159,26 +159,48 @@ finished task.
 **The decision tree is being built** (decided #147-new). Its build sheet
 is `docs-ref/build-sheets/build-sheet-decision-tree.md`, one go per piece.
 It comes before the Expo steps. Pieces 1 and 2 are on Patrick's phone.
-Pieces 3, 4 and 4b, One Time out of Daily, and all of 5a are built and not
-on the phone. All of them are committed, 5a's screens included (166-new). Each is in `docs/handoff-history.md`.
+Pieces 3, 4 and 4b, One Time out of Daily, all of 5a, and all of 5b are
+built and not on the phone. All of them are committed, 5a's screens included (166-new). Each is in `docs/handoff-history.md`.
 
 **5b is in two halves (Patrick, 166-new).** The first half, the engine, is
-built and not yet committed (166-new): Done marks the time it was tapped
+built and committed (166-new): Done marks the time it was tapped
 on, a late Done is taken, Siri's Done goes the same way, and the alert's
 checks ask the tree. TypeScript is clean and 551 Mac checks pass.
 
-**Now: 5b's second half, the screens,** in a fresh session from the build
-sheet's 5b: Done and Snooze on a missed line that is still live, and Skip
-as a choice in the Snooze pop-up (Patrick, 166-new). Until it is built, a
-missed Weekly's own page has no Done for it; its alert's Done works.
+**The second half, the screens, is built and not yet committed (167-new),**
+with the log rulings below. TypeScript is clean and 565 Mac checks pass.
+- On a reminder's own page, a missed line still live (its next one not yet
+  due) carries Done, and Snooze once its alert has come. Done marks that
+  missed time. A missed Daily, a missed Appointment, and a visitor's missed
+  line on Daily have no buttons.
+- While a missed line holds the live time, the reminder's own row has no
+  Snooze; it waits for its next time.
+- Skip is a gray button in the Snooze pop-up, above Cancel, worded "Skip"
+  as on the alert, when the reminder repeats. The alert and the pop-up save
+  it through one door, `skipReminder` in `modules/reminder-items.ts`.
 
-**Open (166-new): which day the log files a Done tapped ahead of time.**
-The log line carries the time Done was tapped (#151-new). Claude files it
-under the day of the time it marked when that day has gone by, and under
-today otherwise. Patrick has not ruled on a Done ahead.
+**A Done is logged on the day it was tapped (Patrick, 167-new).** This holds
+whether the Done is early, on time, or late. When the day it was due is a
+different day, the line shows the name, the day it was due, and the day it
+was done, all on one line, running onto a second line only when there is
+not room. **A Skip is logged the same way, exactly like a Done** (Patrick,
+167-new): under the day it was tapped, with the time it was tapped, its due
+day when that differs, and the "Missed" line comes off the log. The two
+dates show it went by first, so nothing is lost. Built (167-new): the log
+line reads `12/07 | 09:15 | Trash | Due 12/05`, the first date the day it
+was tapped. A Done ahead of time shows its due day too.
 
-**Then 5c, then pieces 6 and 7**, as the build sheet lays out. The
-new one wins (#155-new) is 5c.
+**Next: 5c, then pieces 6 and 7**, as the build sheet lays out. The
+new one wins (#155-new) is 5c, in a fresh session; its alert loop in
+`scheduler/scheduler.ts` was not read at 167-new.
+
+**Piece 6's open question is settled (Patrick, 167-new).** An early
+reminder on Appointments or Birthdays that has gone off without an OK shows
+as a missed one does, bold red "Coming up Sat Dec 12, 2:00 PM", until OK,
+the next early reminder in line, or the day itself. The app records the OK.
+The design is under **Ahead-of-time reminders** in both design documents
+and in the build sheet's piece 6. Not yet checked: whether the app hears an
+OK tap at all.
 
 **The User's Guide** still describes One Time, and may still give Weekly
 Holidays. Its new words wait in `docs/guide-changes.md`. Edit shows a

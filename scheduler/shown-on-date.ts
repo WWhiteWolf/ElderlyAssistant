@@ -13,7 +13,7 @@
 // (#154-new).
 
 import { fireAfter, sameCalendarDay } from './leadmoments.ts';
-import { alertFireOf, alertWordOf, controlWordOn, decide, fireDealtWith, reminderFactsOf, rowFireOf, tickShowsAt, type SnoozeTap } from './tree.ts';
+import { alertFireOf, alertWordOf, controlWordOn, decide, fireDealtWith, missedFireOf, reminderFactsOf, rowFireOf, tickShowsAt, type SnoozeTap } from './tree.ts';
 import { translateReminderItem } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
@@ -230,6 +230,15 @@ export function withoutMissedDays(item: ReminderItem, days: number[]): ReminderI
     return rest;
 }
 
+/**
+ * The saved item with Skip on this time (piece 5b): the stamp the engine
+ * reads, any wait taken off, and the day's miss taken back, since a skipped
+ * time is not missed (Patrick, 167-new). The alert and the page save this.
+ */
+export function withSkip(item: ReminderItem, stamp: number): ReminderItem {
+    return { ...withoutMissedDays(withoutWait(item), [stamp]), skippedCycleStamp: stamp };
+}
+
 /** What an alert's button does to the reminder: Done, Skip, or a delay. */
 export type AlertEffect = 'done' | 'skip' | 'delay';
 
@@ -273,8 +282,36 @@ export function alertActionApplies(item: ReminderItem, effect: AlertEffect, fire
  * Done: it takes back the miss, and the newer time stays as it was.
  */
 export function fireIsLive(item: ReminderItem, fire: number, now: number): boolean {
-    const shaped = translateReminderItem(item);
+    return shapedFireIsLive(translateReminderItem(item), fire, now);
+}
+
+function shapedFireIsLive(shaped: ShapedItem, fire: number, now: number): boolean {
     if (shaped.repeatUnitCode === undefined) return true;
     const next = fireAfter(shaped, fire);
     return next === null || next > now;
+}
+
+/** The time a missed day's line is about: the one its Done marks (piece 5b). */
+export function missedFireOfItem(item: ReminderItem, day: number): number | null {
+    return missedFireOf(translateReminderItem(item), day);
+}
+
+/**
+ * The missed day whose line carries Done and Snooze on the reminder's own
+ * page, or nothing (Patrick, #163-new). That is a missed time still live:
+ * its next one has not come due and nothing has dealt with it. The row then
+ * waits for its next time. A missed Daily's line never has buttons
+ * (#151-new), and neither does a reminder that does not repeat (#160-new).
+ */
+export function liveMissedDay(item: ReminderItem, now: number): number | null {
+    if (item.kind === 'daily') return null;
+    const shaped = translateReminderItem(item);
+    if (shaped.repeatUnitCode === undefined) return null;
+    const days = missedDaysShowing(item, now);
+    for (let i = days.length - 1; i >= 0; i--) {
+        const fire = missedFireOf(shaped, days[i]);
+        if (fire === null) continue;
+        if (shapedFireIsLive(shaped, fire, now) && !fireDealtWith(shaped, fire, now)) return days[i];
+    }
+    return null;
 }

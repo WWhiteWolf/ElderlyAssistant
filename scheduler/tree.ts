@@ -828,6 +828,20 @@ export function rowFireOf(shaped: ShapedItem, now: number): number | null {
     return fire;
 }
 
+/**
+ * The time a missed day's line is about, or nothing: the fire on that day,
+ * holiday moves included (piece 5b, second half). Its Done marks this one,
+ * not the next (#163-new). A dated kind that Done moves on is about its saved
+ * date, and only while that date is still the missed day.
+ */
+export function missedFireOf(shaped: ShapedItem, day: number): number | null {
+    if (shaped.doneActionCode === 'advanceDate' || shaped.repeatUnitCode === undefined) {
+        const saved = savedDateFire(shaped);
+        return saved !== null && sameCalendarDay(saved, day) ? saved : null;
+    }
+    return fireOnCalendarDay(shaped, day);
+}
+
 /** True when Done or Skip has already dealt with this time. */
 export function fireDealtWith(shaped: ShapedItem, fire: number, now: number): boolean {
     const d = dayFactsOf(shaped, new Date(fire), now);
