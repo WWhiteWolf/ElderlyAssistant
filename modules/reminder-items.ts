@@ -21,7 +21,7 @@ import {
 } from '../scheduler/translators/translate';
 export { doneActionCodeOf, exclusiveGroupBitsOf, itemNameOf, keepsBirthYearOf };
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertActionApplies, alertFireOfItem, alertInFront, doneOnDate, fireIsLive, isDateOf, liveMissedDay, missedDaysShowing, missedFireOfItem, onDailyToday, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withWait, withoutMissedDays, withoutWait, withSkip } from '../scheduler/shown-on-date';
+import { alertActionApplies, alertFireOfItem, alertInFront, doneOnDate, fireIsLive, isDateOf, liveMissedDay, missedDaysShowing, missedFireOfItem, onDailyToday, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withEarlyOk, withWait, withoutMissedDays, withoutWait, withSkip } from '../scheduler/shown-on-date';
 import { missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
 export { withoutMissedDays };
 export type { MissedLine };
@@ -269,6 +269,20 @@ export async function skipReminder(
 }
 
 /** True when Skip has a time to finish: Skip sits in the Snooze pop-up then. */
+/**
+ * Write down an OK tapped on an ahead-of-time alert (piece 6), so its "Coming
+ * up" line clears. The alert's own set says whether it was ahead of time; an
+ * OK on any other alert changes nothing and saves nothing. It works with the
+ * app left closed, as Skip does.
+ */
+export async function recordEarlyOk(id: string, firedAt: number, buttonsCode: string): Promise<void> {
+    const items = await loadReminderItems();
+    const item = items.find((one) => one.id === id);
+    if (!item || withEarlyOk(item, firedAt, buttonsCode) === item) return;
+    await applyReminderChange((list) => list.map((one) =>
+        one.id === id ? withEarlyOk(one, firedAt, buttonsCode) : one));
+}
+
 export function canSkipNow(item: ReminderItem): boolean {
     return thisCycleDueStamp(item, Date.now()) !== undefined;
 }

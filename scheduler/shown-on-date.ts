@@ -13,7 +13,8 @@
 // (#154-new).
 
 import { fireAfter, sameCalendarDay } from './leadmoments.ts';
-import { alertFireOf, alertWordOf, controlWordOn, decide, fireDealtWith, givenWayFireOf, missedFireOf, reminderFactsOf, rowFireOf, tickShowsAt, type SnoozeTap } from './tree.ts';
+import type { ClockTimes } from './leadmoments.ts';
+import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, fireDealtWith, givenWayFireOf, missedFireOf, reminderFactsOf, rowFireOf, tickShowsAt, type SnoozeTap } from './tree.ts';
 import { translateReminderItem } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
@@ -103,6 +104,32 @@ export function alertInFront(item: ReminderItem, now: number, tap: SnoozeTap): A
 }
 
 /**
+ * The due moment the "Coming up" line names, or nothing when the line does not
+ * show (piece 6). It shows on Appointments and Birthdays, the kinds with
+ * ahead-of-time reminders, while the latest one that went off has no OK: until
+ * OK is tapped, the next one in line goes off, or the day itself arrives
+ * (Patrick, #159-new; settled 167-new). The tree's showsComingUpLine answers
+ * it. The words are the row's: "Coming up Sat Dec 12, 2:00 PM".
+ */
+export function comingUpOf(item: ReminderItem, now: number, clockTimes: ClockTimes): number | null {
+    const asked = comingUpWordOf(translateReminderItem(item), now, clockTimes);
+    return decide(asked.word).showsComingUpLine ? asked.due : null;
+}
+
+/**
+ * The saved item with the OK on an ahead-of-time alert written down, or the
+ * item as it was (piece 6). The alert is ahead of time when it carries the
+ * kind's reminder-before button set. An OK on any other alert only
+ * acknowledges, as before.
+ */
+export function withEarlyOk(item: ReminderItem, firedAt: number, buttonsCode: string): ReminderItem {
+    const before = translateReminderItem(item).beforeBannerButtonsCode;
+    if (before === undefined || before !== buttonsCode) return item;
+    if (item.okedEarlyAt === firedAt) return item;
+    return { ...item, okedEarlyAt: firedAt };
+}
+
+/**
  * True when the row carries the snoozed line: a snooze is waiting and still
  * speaks. The tree's showsSnoozedLine answers it, from the same moment facts
  * as the Snooze button (#155-new). The words of the line are the row's.
@@ -121,6 +148,11 @@ export function snoozedLineShows(item: ReminderItem, now: number): boolean {
 export function withWait(item: ReminderItem, destination: number, now: number, tap: SnoozeTap): ReminderItem {
     const alert = alertInFront(item, now, tap);
     if (alert === null) return item;
+    // A Birthday snooze stays in the day it is tapped. One that would go over
+    // into the next day is not saved: it never sounds, the birthday is missed
+    // at midnight, and its missed line carries its buttons for the length the
+    // design sets (Patrick, 169-new).
+    if (translateReminderItem(item).snoozeStaysInItsDayBit && !sameCalendarDay(now, destination)) return item;
     // The tap time is kept: a missed line held until the next one comes goes
     // once the new one is snoozed (piece 5a).
     const waited = { ...withoutWait(item), snoozedUntil: destination, doneOrSnoozedAt: now };

@@ -124,7 +124,7 @@ export function runTranslatorCadenceTests(): void {
                 'quarterlydelay',
                 'yearlydelay',
                 'appointmentssnooze',
-                undefined,
+                'birthdayssnooze',
                 undefined,
             ],
             'the join reads table data and never reconstructs a source from kind',
@@ -165,7 +165,7 @@ export function runTranslatorCadenceTests(): void {
         }));
         assertSame(
             [shaped.sourceScreenCode, shaped.repeatUnitCode, shaped.repeatIntervalCount, shaped.doneActionCode, shaped.leadTimeList.length, shaped.bannerButtonsCode],
-            ['birthdays', 'year', 1, 'advanceDate', 2, 'appointmentsok'],
+            ['birthdays', 'year', 1, 'advanceDate', 2, 'appointmentactions'],
             'a birthday comes round every year and still speaks on the day and each chip',
         );
     });

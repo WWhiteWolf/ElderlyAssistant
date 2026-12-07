@@ -4,16 +4,13 @@ Written 2026-12-05, the sitting after #150-new, from a full read of
 `docs/reminder-shape.md`, `docs/designed-implementation.md`, and every
 file in `scheduler` and `scheduler/tests`.
 
-**Where it stands (#165-new, 2026-12-07).** Pieces 1 to 4b are built
+**Where it stands (169-new, 2026-12-07).** Pieces 1 to 5c are built
 and committed. Pieces 1 and 2 are on Patrick's phone; the rest are not.
-One Time is out of Daily (#162-new), built and committed. Piece 5 is in
-three parts, 5a, 5b and 5c (#157-new); 5a is in two halves (#164-new).
-5a's first half, the engine, is built and committed. Its second half, the
-screens, is built (#165-new): TypeScript is clean and 541 Mac checks
-pass. 5b is next. The Settings switch for missed lines came
-out at #159-new; how long missed lines stay is answered on the
-reminder, under **Keep or clear** in `docs/reminder-shape.md`. File and
-line numbers under Part 2 are as of 2026-12-05; the code has moved since, so search by name.
+Piece 6 is in two halves (169-new): 6a, the engine, is built, with
+TypeScript clean and 588 Mac checks passing; 6b, the screens, is next. How
+long missed lines stay is answered on the reminder, under **Keep or
+clear** in `docs/reminder-shape.md`. File and line numbers under Part 2 are
+as of 2026-12-05; the code has moved since, so search by name.
 
 ## How to use this sheet
 
@@ -247,7 +244,10 @@ the tree when the next one is due, not the plain weekday.
 
 - A Birthday alert at the moment itself gets a Snooze by minutes, to
   later that same day, never by days. Its banner set is
-  onetimeactions: Done, OK, Delay 15 / 30 / 60 min.
+  onetimeactions: Done, OK, Delay 15 / 30 / 60 min. A snooze that would
+  go over into the next day is not saved: it never sounds, the birthday
+  is missed at midnight, and the next day its missed line shows with its
+  buttons for the length the design sets (Patrick, 169-new).
 - A before-chip alert, on a Birthday or a One Time, carries only OK,
   from the appointmentsok set, with no Done and no Snooze. The row's
   Snooze waits for the alert at the moment itself.
@@ -995,6 +995,19 @@ one has come due. Checks in `scheduler/tests/newonewins.test.ts`; 573 pass.
   `components/SnoozeSelector.tsx`, `modules/daily-snooze.ts`,
   `scheduler/remindersfor.ts` (the leads), and
   `components/CadenceListPage.tsx`.
+- **Split in two (Patrick, 169-new).** **6a, the engine, is built
+  (169-new).** The OK does reach the alert handler with the app closed, by
+  Skip's road; it is now saved as `okedEarlyAt` through `recordEarlyOk`.
+  Birthdays: Snooze on, source `birthdayssnooze`, `appointmentactions` at
+  the birthday and `appointmentsok` before it; the alert loop now gives a
+  repeating kind's early alert its before set. The tree has the moment fact
+  `earlyAlertUnanswered` and the answer `showsComingUpLine`;
+  `comingUpOf(item, now, clockTimes)` gives the moment the line names. Two
+  rulings came with it: a Snooze button hangs on only as long as its missed
+  line would, and a Birthday snooze over midnight is not saved, so the
+  birthday is missed. **6b, the screens, is next**: the line on Daily and on
+  the reminder's own page, and Snooze on a Birthday's row, with the clock
+  times from `readClockTimes`.
 
 ### Piece 7 — Kind names become facts (Patrick, #155-new)
 

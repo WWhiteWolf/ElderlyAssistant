@@ -97,15 +97,23 @@ function repeatingAlert(shaped: ShapedItem, now: number, clockTimes: ClockTimes)
     for (let step = 0; step < MOST_STEPS && due !== null; step++) {
         if (answerOn(shaped, due.moment, now).setsUsualAlert) {
             const shifted = due.shiftedForMissingDayBit;
+            // Each fire keeps whether it is a reminder-before, so a Birthday's
+            // early alert carries OK alone (piece 6).
             return leadMomentsOf(shaped, due.moment, clockTimes)
-                .filter((at) => at > now)
-                .sort((a, b) => a - b)
+                .map((at, index) => ({ at, before: isBeforeLead(shaped.leadTimeList[index]?.leadPartText) }))
+                .filter((one) => one.at > now)
+                .sort((a, b) => a.at - b.at)
                 .slice(0, armDepthFor())
-                .map((at) => baseReminder(shaped, at, undefined, shifted));
+                .map((one) => baseReminder(shaped, one.at, undefined, shifted, one.before));
         }
         due = baseAfter(shaped, due.moment);
     }
     return [];
+}
+
+/** True when a lead is a reminder-before; the moment itself has no part, or `base`. */
+function isBeforeLead(partText: string | undefined): boolean {
+    return partText !== undefined && partText !== 'base';
 }
 
 function pushBackReminder(item: ShapedItem, at: number): WantedReminder {
@@ -130,6 +138,7 @@ function baseReminder(
     at: number,
     partText?: string,
     shiftedForMissingDayBit?: boolean,
+    beforeBit?: boolean,
 ): WantedReminder {
     const source = item.sourceScreenCode;
     // A repeating item is named for the day it falls on. A one-off with one
@@ -138,8 +147,9 @@ function baseReminder(
     const part = partText
         ?? (item.repeatUnitCode === undefined ? 'base' : dayStamp(at));
     // A reminder-before alert carries its own set where the kind names one;
-    // `base` is the moment itself (#161-new).
-    const isBefore = partText !== undefined && partText !== 'base';
+    // `base` is the moment itself (#161-new). A repeating kind names its
+    // fires by day, so it says itself whether this one is before (piece 6).
+    const isBefore = beforeBit ?? isBeforeLead(partText);
     const usualSet = isBefore && item.beforeBannerButtonsCode !== undefined
         ? item.beforeBannerButtonsCode
         : item.bannerButtonsCode;

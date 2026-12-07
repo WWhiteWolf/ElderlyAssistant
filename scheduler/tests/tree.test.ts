@@ -79,7 +79,9 @@ const DAY_FIELDS = [
 const MOMENTS: MomentFacts[] = [];
 for (const alertHasCome of YES_NO) {
     for (const snoozeWaiting of YES_NO) {
-        MOMENTS.push({ alertHasCome, snoozeWaiting });
+        for (const earlyAlertUnanswered of YES_NO) {
+            MOMENTS.push({ alertHasCome, snoozeWaiting, earlyAlertUnanswered });
+        }
     }
 }
 
@@ -92,6 +94,7 @@ const ANSWER_FIELDS: (keyof TreeAnswer)[] = [
     'hasSnoozeButton',
     'showsSnoozedLine',
     'carriesNotDoneWarning',
+    'showsComingUpLine',
     'tickShows',
 ];
 
@@ -219,7 +222,7 @@ function walkDays(
                 if (dayAnswer === null) dayAnswer = a;
                 else {
                     for (const f of ANSWER_FIELDS) {
-                        if (f !== 'hasSnoozeButton' && f !== 'showsSnoozedLine' && a[f] !== dayAnswer[f]) {
+                        if (f !== 'hasSnoozeButton' && f !== 'showsSnoozedLine' && f !== 'showsComingUpLine' && a[f] !== dayAnswer[f]) {
                             problems.push(`${tally.name}: ${f} changed with the moment for ${JSON.stringify(word)}`);
                         }
                     }
@@ -256,6 +259,9 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
     }
     if (a.showsSnoozedLine && !w.moment.snoozeWaiting) return 'a snoozed line with no snooze waiting';
     if (a.tickShows && !d.doneCoversThisDay) return 'a tick without Done';
+    if (a.showsComingUpLine && !w.moment.earlyAlertUnanswered) return 'a Coming up line with no early alert unanswered';
+    if (a.showsComingUpLine && d.place === 'past') return 'a Coming up line after its day';
+    if (a.showsComingUpLine && dealt) return 'a Coming up line after Done or Skip';
     const itsDay = d.fallsOnThisDay || d.snoozedToThisDay || w.reminder.kind === 'daily';
     if (a.belongsOnDaily && (d.snoozedAwayFromThisDay || !itsDay)) {
         return 'belongs on a day that is not its own';
@@ -306,8 +312,8 @@ function dayOf(place: DayPlace, over: Partial<DayFacts> = {}): DayFacts {
     };
 }
 
-const NO_ALERT: MomentFacts = { alertHasCome: false, snoozeWaiting: false };
-const ALERT_CAME: MomentFacts = { alertHasCome: true, snoozeWaiting: false };
+const NO_ALERT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, earlyAlertUnanswered: false };
+const ALERT_CAME: MomentFacts = { alertHasCome: true, snoozeWaiting: false, earlyAlertUnanswered: false };
 
 function ask(r: ReminderFacts, d: DayFacts, m: MomentFacts = ALERT_CAME): TreeAnswer {
     const word = { reminder: r, day: d, moment: m };
@@ -318,6 +324,11 @@ function ask(r: ReminderFacts, d: DayFacts, m: MomentFacts = ALERT_CAME): TreeAn
 
 const THREE_DAYS_PAST = { pastAtMostThreeDays: true, pastAtMostAWeek: true };
 const A_WEEK_PAST = { pastAtMostAWeek: true };
+
+/** True when the word has a Snooze button. */
+function snoozes(r: ReminderFacts, d: DayFacts): boolean {
+    return ask(r, d).hasSnoozeButton;
+}
 
 // ---------------------------------------------------------------------------
 // The checks
@@ -518,13 +529,34 @@ export function runTreeTests(printRows = false): void {
         const r = reminderOf('daily');
         assert(!ask(r, dayOf('today'), NO_ALERT).hasSnoozeButton, 'before the alert: none');
         assert(ask(r, dayOf('today'), ALERT_CAME).hasSnoozeButton, 'when it comes: there');
-        const waiting = { alertHasCome: true, snoozeWaiting: true };
+        const waiting = { alertHasCome: true, snoozeWaiting: true, earlyAlertUnanswered: false };
         assert(!ask(r, dayOf('today', { snoozedToThisDay: true }), waiting).hasSnoozeButton, 'while it waits: none');
         assert(ask(r, dayOf('today', { snoozedToThisDay: true }), ALERT_CAME).hasSnoozeButton, 'once it fires: back');
         const done = { doneCoversThisDay: true, doneTappedToday: true, doneWhileOnDaily: true };
         assert(!ask(r, dayOf('today', done)).hasSnoozeButton, 'once done: none');
         assert(!ask(r, dayOf('today', { skipCoversThisDay: true })).hasSnoozeButton, 'after Skip: none');
-        assert(ask(reminderOf('weekly'), dayOf('past')).hasSnoozeButton, 'undone, it keeps its button while it hangs');
+        assert(ask(reminderOf('weekly'), dayOf('past', THREE_DAYS_PAST)).hasSnoozeButton, 'undone, it keeps its button while it hangs');
+    });
+
+    test('A past Snooze hangs on as long as its missed line would, then goes (Patrick, 169-new)', () => {
+        const weekly = reminderOf('weekly');
+        assert(snoozes(weekly, dayOf('past', THREE_DAYS_PAST)), 'Weekly, unanswered: within three days');
+        assert(!snoozes(weekly, dayOf('past', A_WEEK_PAST)), 'Weekly, unanswered: gone after three days');
+        for (const kind of ['monthly', 'quarterly', 'yearly', 'birthdays'] as const) {
+            assert(snoozes(reminderOf(kind), dayOf('past', A_WEEK_PAST)), `${kind}, unanswered: within a week`);
+            assert(!snoozes(reminderOf(kind), dayOf('past')), `${kind}, unanswered: gone after a week`);
+        }
+        const kept = reminderOf('yearly', { whenMissed: 'holdUntilDeleted' });
+        assert(snoozes(kept, dayOf('past')), 'kept until deleted: it stays');
+        const next = reminderOf('yearly', { whenMissed: 'drop' });
+        assert(snoozes(next, dayOf('past')), 'let go when the next comes: it stays till then');
+        assert(!snoozes(next, dayOf('past', { nextOneHasComeDue: true })), 'and goes when the next comes due');
+        const beside = reminderOf('yearly', { whenMissed: 'holdUntilNext' });
+        assert(snoozes(beside, dayOf('past')), 'kept beside the new one: it stays');
+        assert(!snoozes(beside, dayOf('past', { doneOrSnoozedSince: true })), 'until the new one is done or snoozed');
+        const appointment = reminderOf('appointments');
+        assert(snoozes(appointment, dayOf('past')), 'an Appointment stays until it is dealt with');
+        assert(snoozes(weekly, dayOf('today')), 'on its own day the length does not count yet');
     });
 
     // The Done tick.

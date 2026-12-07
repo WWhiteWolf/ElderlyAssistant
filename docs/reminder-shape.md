@@ -440,8 +440,8 @@ unanswered. The words on the form (Patrick, #160-new): the heading
 it until the next one comes, then let it go.**, and **Drop it.** The Done
 tick does not follow these answers (#159-new).
 
-**Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; not
-built). On Appointments and Birthdays, the kinds with ahead-of-time
+**Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; the
+engine built 169-new, the line on the screens not yet). On Appointments and Birthdays, the kinds with ahead-of-time
 reminders, an ahead-of-time reminder that has gone off and has not been
 answered with OK is highlighted, as a further reminder that it is coming up
 and that the person wanted to be reminded at that time. Without an OK it
@@ -493,8 +493,11 @@ is the live one (Patrick, #160-new). On Daily, today's is the
 one that fires, and a missed day hangs only as its line. The Snooze
 button belongs to the live firing: it comes when that firing's alert
 comes, is gone while a snooze waits, stays while the firing hangs
-undone, and goes when it is done, skipped, or the next one comes
-due. Then the next one comes alive and its button waits for its own
+undone, and goes when it is done, skipped, or ended by its warning
+length: once its day is past, it hangs on only as long as its missed
+line would, by the answer to "If it is missed", and then goes. A delay
+tapped on that alert afterwards does nothing (Patrick, 169-new). Then
+the next one comes alive and its button waits for its own
 alert. This replaces the test of whether the next one is nearer than
 the last (Patrick, #151-new).
 
@@ -506,9 +509,12 @@ so the log never says both. Patrick's tap is the final word: Done means
 taken, and deleting the missed line means missed. The banner is not
 dropped at midnight, because a late dose could not then be recorded.
 
-**Birthday Snooze** (Patrick, #149-new; not built). A Birthday alert at
+**Birthday Snooze** (Patrick, #149-new; the engine built 169-new, the row's Snooze not yet). A Birthday alert at
 the moment itself gets a Snooze by minutes, to later that same day,
-never by days. A before-chip alert still carries only OK.
+never by days. A before-chip alert still carries only OK. A snooze that would go over into the next day is not saved: it never
+sounds, the birthday is missed at midnight, and the next day its missed
+line shows with its buttons for the length the design sets (Patrick,
+169-new).
 
 **Letting it go** (Patrick, #149-new; not built). A missed One Time or
 Appointment is let go by deleting it, which asks first. A repeating one

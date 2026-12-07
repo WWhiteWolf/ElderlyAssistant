@@ -1,0 +1,183 @@
+// Tests for piece 6: Birthday Snooze and the OK-only early alert, and the
+// "Coming up" line (Patrick, #149-new, #159-new; settled 167-new).
+//
+// A Birthday alert at the moment itself has Done, OK and the delays; an
+// ahead-of-time alert has OK alone. The row's Snooze waits for the alert at
+// the moment itself. An ahead-of-time reminder on Appointments and Birthdays
+// that has gone off without an OK shows "Coming up" until OK is tapped, the
+// next one in line goes off, or the day itself arrives.
+
+import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
+import { missablesDueOnDays } from '../miss-candidates.ts';
+import { PAGE_NAMES } from '../queueview.ts';
+import { remindersFor } from '../remindersfor.ts';
+import { alertInFront, comingUpOf, liveMissedDay, withEarlyOk, withMissedDays, withWait } from '../shown-on-date.ts';
+import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { assert, assertSame, test } from './runner.ts';
+
+// December 2026; months count from 0.
+function at(day: number, hour = 12, minute = 0): number {
+    return new Date(2026, 11, day, hour, minute, 0, 0).getTime();
+}
+
+/** Pat's birthday, 12 December at two, reminded two days and two hours before. Saved on the 1st. */
+function birthday(changes: Partial<ReminderItem> = {}): ReminderItem {
+    return {
+        id: 'b1',
+        kind: 'birthdays',
+        label: 'Pat',
+        year: 2026,
+        month: 11,
+        day: 12,
+        hour: 14,
+        minute: 0,
+        birthYear: 1948,
+        reminders: [
+            { id: 'r1', amount: 2, unit: 'days' },
+            { id: 'r2', amount: 2, unit: 'hours' },
+        ],
+        timeSetAt: at(1),
+        ...changes,
+    };
+}
+
+/** The dentist, 12 December at two, reminded a day before. Saved on the 1st. */
+function appointment(changes: Partial<ReminderItem> = {}): ReminderItem {
+    return {
+        id: 'a1',
+        kind: 'appointments',
+        label: 'Dentist',
+        year: 2026,
+        month: 11,
+        day: 12,
+        hour: 14,
+        minute: 0,
+        reminders: [{ id: 'r1', amount: 1, unit: 'days' }],
+        timeSetAt: at(1),
+        ...changes,
+    };
+}
+
+function armed(item: ReminderItem, now: number) {
+    return remindersFor([item], now, DEFAULT_CLOCK_TIMES);
+}
+
+function comingUp(item: ReminderItem, now: number): number | null {
+    return comingUpOf(item, now, DEFAULT_CLOCK_TIMES);
+}
+
+export function runComingUpTests(): void {
+    test('A Birthday before alert has OK alone; the alert at the birthday has Done, OK and the delays', () => {
+        const early = armed(birthday(), at(8));
+        assertSame(
+            [early[0].trigger, early[0].categoryIdentifier],
+            [{ kind: 'date', at: at(10, 14) }, 'appointmentsok'],
+            'two days before: OK alone',
+        );
+        const itself = armed(birthday(), at(12, 13));
+        assertSame(
+            [itself[0].trigger, itself[0].categoryIdentifier],
+            [{ kind: 'date', at: at(12, 14) }, 'appointmentactions'],
+            'at two o\'clock: Done, OK and the delays',
+        );
+    });
+
+    test('A Birthday\'s Snooze waits for the alert at the birthday itself', () => {
+        assert(alertInFront(birthday(), at(10, 15), 'list') === null, 'after the early alert: no Snooze');
+        assert(alertInFront(birthday(), at(12, 13), 'list') === null, 'an hour before: no Snooze');
+        assert(alertInFront(birthday(), at(12, 14, 5), 'list') !== null, 'once it has spoken: Snooze');
+    });
+
+    test('Last year\'s unanswered Birthday or Yearly does not keep a Snooze all year (Patrick, 169-new)', () => {
+        const old = birthday({ year: 2025, timeSetAt: new Date(2025, 0, 5).getTime() });
+        assert(alertInFront(old, new Date(2025, 11, 15, 9).getTime(), 'list') !== null, 'three days on: still there');
+        assert(alertInFront(old, at(1), 'list') === null, 'a year on: gone');
+        const yearly: ReminderItem = { ...old, kind: 'yearly' };
+        assert(alertInFront(yearly, at(1), 'list') === null, 'the same on a Yearly');
+    });
+
+    test('A snoozed Birthday reaches the phone under its own source', () => {
+        const now = at(12, 14, 5);
+        const snoozed = withWait(birthday(), at(12, 14, 20), now, 'alert');
+        assertSame(snoozed.snoozedUntil, at(12, 14, 20), 'the snooze is saved');
+        const wanted = armed(snoozed, now).find((one) => one.source === 'birthdayssnooze');
+        assert(wanted !== undefined, 'the snooze is armed');
+        assertSame(
+            [wanted!.key, wanted!.trigger, wanted!.categoryIdentifier],
+            ['birthdayssnooze:b1:base', { kind: 'date', at: at(12, 14, 20) }, 'appointmentactions'],
+            'a quarter past two, with Done, OK and the delays',
+        );
+        assertSame(PAGE_NAMES.birthdayssnooze, 'Birthdays — snoozed', 'its name in Scheduled Reminders');
+    });
+
+    test('A Birthday snooze later the same day is saved and sounds', () => {
+        const late = birthday({ hour: 23, minute: 30 });
+        const snoozed = withWait(late, at(12, 23, 50), at(12, 23, 35), 'alert');
+        assertSame(snoozed.snoozedUntil, at(12, 23, 50), 'ten to midnight is the same day');
+        assert(armed(snoozed, at(12, 23, 40)).some((one) => one.source === 'birthdayssnooze'), 'it is armed');
+    });
+
+    test('A Birthday snooze over midnight is not saved, and the birthday is missed (Patrick, 169-new)', () => {
+        const late = birthday({ hour: 23, minute: 30 });
+        const tapped = withWait(late, at(13, 0, 35), at(12, 23, 35), 'alert');
+        assert(tapped === late, 'half past midnight is the next day: nothing is saved');
+        assert(!armed(tapped, at(12, 23, 40)).some((one) => one.source === 'birthdayssnooze'), 'it never sounds');
+        const missed = missablesDueOnDays([tapped], [new Date(2026, 11, 12)]);
+        assertSame(missed.map((one) => one.missedDays.length), [1], 'the morning roll calls the 12th missed');
+        const rolled = withMissedDays(tapped, missed[0].missedDays);
+        assert(liveMissedDay(rolled, at(13, 9)) !== null, 'the 13th: the missed line carries its buttons');
+        assert(alertInFront(rolled, at(13, 9), 'list') !== null, 'and Snooze is there for it');
+        const fromLine = withWait(rolled, at(13, 9, 15), at(13, 9), 'list');
+        assertSame(fromLine.snoozedUntil, at(13, 9, 15), 'a snooze from the missed line, later that day, is saved');
+        assertSame(liveMissedDay(rolled, at(20, 9)), null, 'a week on: the buttons have gone with the line');
+        assertSame(alertInFront(rolled, at(20, 9), 'list'), null, 'and so has Snooze');
+    });
+
+    test('No Coming up line before an early reminder has gone off', () => {
+        assertSame(comingUp(birthday(), at(9)), null, 'the 9th: nothing has gone off');
+        assertSame(comingUp(appointment(), at(10)), null, 'the 10th: nothing has gone off');
+    });
+
+    test('An early reminder gone off without OK shows Coming up with the day itself', () => {
+        assertSame(comingUp(birthday(), at(10, 15)), at(12, 14), 'Birthday: coming up the 12th at two');
+        assertSame(comingUp(appointment(), at(11, 15)), at(12, 14), 'Appointment: coming up the 12th at two');
+    });
+
+    test('OK on that early alert clears the line', () => {
+        const oked = withEarlyOk(birthday(), at(10, 14), 'appointmentsok');
+        assertSame(oked.okedEarlyAt, at(10, 14), 'the OK is recorded');
+        assertSame(comingUp(oked, at(10, 15)), null, 'no line once OK is tapped');
+        const okedAppointment = withEarlyOk(appointment(), at(11, 14), 'appointmentsok');
+        assertSame(comingUp(okedAppointment, at(11, 15)), null, 'the same rule on an Appointment');
+    });
+
+    test('The next early reminder in line takes its place; its own OK clears it', () => {
+        const oked = withEarlyOk(birthday(), at(10, 14), 'appointmentsok');
+        assertSame(comingUp(oked, at(12, 12, 30)), at(12, 14), 'two hours before: the line is back');
+        const okedAgain = withEarlyOk(oked, at(12, 12), 'appointmentsok');
+        assertSame(comingUp(okedAgain, at(12, 12, 30)), null, 'its OK clears it');
+    });
+
+    test('The line ends when the day itself arrives', () => {
+        assertSame(comingUp(birthday(), at(12, 14)), null, 'Birthday at two: its own alert takes over');
+        assertSame(comingUp(appointment(), at(12, 14, 1)), null, 'Appointment just after two');
+    });
+
+    test('An early reminder that would have gone off before the save never spoke', () => {
+        const savedLate = birthday({ timeSetAt: at(11) });
+        assertSame(comingUp(savedLate, at(11, 9)), null, 'saved on the 11th: the 10th never spoke');
+    });
+
+    test('Done ahead takes the line away', () => {
+        const done = appointment({ completed: true, doneAt: at(11, 16) });
+        assertSame(comingUp(done, at(11, 17)), null, 'a done Appointment has no line');
+    });
+
+    test('An OK on any other alert is not written down', () => {
+        const item = birthday();
+        assert(withEarlyOk(item, at(12, 14), 'appointmentactions') === item, 'OK at the birthday itself');
+        const monthly: ReminderItem = { id: 'm1', kind: 'monthly', label: 'Filter', year: 2026, month: 11, day: 12, hour: 8, minute: 0 };
+        assert(withEarlyOk(monthly, at(12, 8), 'appointmentsok') === monthly, 'a kind with no early reminders');
+        assertSame(comingUp(monthly, at(12, 7)), null, 'and it never shows Coming up');
+    });
+}

@@ -87,7 +87,7 @@ WHAT'S NEXT
      goes the same way, and the alert's checks ask the tree. The second
      half, the screens, is built and committed (167-new): Done and Snooze
      on a missed line still live on its own page, and Skip in the Snooze
-     pop-up. 5c is built, not committed (168-new): see the line below.
+     pop-up. 5c is built and committed (168-new): see the line below.
     Everything before 5a is
      settled (#163-new): the warning reads "Missed Mon Dec 7" in bold
      red where the snoozed line goes; on its own page a missed one
@@ -106,7 +106,7 @@ WHAT'S NEXT
      Birthdays and One Time (#159-new); piece 6 builds it. Also the alert's check before it
      takes Done, Skip or Snooze, which time an alert's Skip marks,
      and the morning roll's misses.
-   - Piece 5c, the new one wins: built, not committed (168-new). When
+   - Piece 5c, the new one wins: built and committed (168-new). When
      the next one's day starts, a snooze still waiting is cancelled and
      never sounds. The next one sounds at its usual time. The old one shows
      as missed, with no buttons, and is logged as missed; how long it stays
@@ -116,6 +116,18 @@ WHAT'S NEXT
      question is settled (167-new): an early reminder not answered with
      OK shows on Daily and its own page in bold red, "Coming up Sat Dec
      12, 2:00 PM", until OK, the next early reminder, or the day itself.
+     Piece 6 is in two halves (169-new). 6a, the engine, is built, not
+     committed: a Birthday at its own time has Done, OK and Delay 15, 30
+     and 60 minutes, and its early alert has OK alone; the OK on an early
+     alert is now saved, even with the app closed; and the engine says
+     when the Coming up line shows. 6b, the screens, is next: the bold red
+     line on Daily and on its own page, and Snooze on a Birthday's row.
+     Also built (169-new, your ruling): a Snooze button hangs on only as
+     long as its missed line would, then goes; before, a Yearly or a
+     Birthday never answered kept its Snooze all year.
+     A Birthday snooze that would go over midnight is not saved (169-new,
+     your ruling): it never sounds, the birthday is missed, and the next
+     day its missed line shows with its buttons for the designed length.
    - Piece 7, the kind names become facts the translator hands
      over.
    - Still to look at from piece 4: the User's Guide may still say
@@ -192,10 +204,15 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+243. 169-new (2026-12-07) — Piece 6 split in two; 6a, the engine, built:
+    Birthday Snooze, OK alone on early alerts, the OK saved, and when the
+    Coming up line shows. A Snooze button lasts only as long as its missed
+    line; a Birthday snooze over midnight becomes a miss. Not yet
+    committed; 588 Mac checks.
 242. 168-new (2026-12-07) — Piece 5c, the new one wins: when the next
     one's day starts, a snooze still waiting never sounds, the next one
-    sounds as usual, and the old one is missed and logged. Not yet
-    committed; 573 Mac checks.
+    sounds as usual, and the old one is missed and logged. Committed;
+    573 Mac checks.
 241. 167-new (2026-12-07) — Piece 5b, second half, the screens: Done and
     Snooze on a missed line still live on its own page, the row's Snooze
     waiting meanwhile, and Skip in the Snooze pop-up through one Skip door

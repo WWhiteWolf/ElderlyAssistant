@@ -17,6 +17,63 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 169-new (2026-12-07): piece 6 split; 6a, the engine, built; two Snooze rulings
+
+**Commit.** Patrick said 168-new was committed, 5c included.
+
+**The goal.** Piece 6, Birthday Snooze and the OK-only early alert, from the
+build sheet.
+
+**Decided.**
+- Piece 6 is in two halves, as 5a and 5b were: 6a the engine, 6b the
+  screens.
+- A Snooze button hangs on as long as its missed line would, then goes
+  (Patrick, 169-new). Once the day is past, the answer to "If it is
+  missed", or the kind's usual length, ends the button as it ends the
+  line; an alert's Delay tapped after that does nothing. Before, a Yearly
+  or a Birthday never answered kept its Snooze all year. Now a standing
+  ruling in the handoff and in both design documents, which had disagreed:
+  the designed implementation already said it; `reminder-shape.md` said
+  "until the next one comes due", and the code followed that.
+- A Birthday snooze that would go over into the next day becomes a miss
+  (Patrick, 169-new): it never sounds, and the next day the missed line
+  shows with its buttons for the designed length. Patrick gave the go on
+  that understanding.
+
+**Built.** Not yet committed; not on the phone. TypeScript clean, 588 Mac
+checks (573 before; new checks in `scheduler/tests/comingup.test.ts` and
+`scheduler/tests/tree.test.ts`; five old checks rewritten, each pinning the
+old Birthday table or the year-long Snooze).
+
+- Looked first, as the build sheet asked: the OK tap does reach the alert
+  handler in `app/_layout.tsx` with the app closed, by the same road Skip
+  saves through. It was thrown away there.
+- Birthdays (`scheduler/translators/translate.ts`): can be snoozed, source
+  `birthdayssnooze` ("Birthdays — snoozed" in `scheduler/sources.ts` and
+  `scheduler/queueview.ts`), `appointmentactions` at the birthday itself,
+  `appointmentsok` before it. The alert loop (`scheduler/remindersfor.ts`)
+  now tells a repeating kind's early alert from the one at its time, which
+  it could not before.
+- The OK on an early alert is saved as `okedEarlyAt`, the time that alert
+  went off (`recordEarlyOk` in `modules/reminder-items.ts`, `withEarlyOk`
+  in `scheduler/shown-on-date.ts`). Only an alert carrying the kind's
+  before set counts.
+- The tree (`scheduler/tree.ts`): a new moment fact,
+  `earlyAlertUnanswered`, and a new answer, `showsComingUpLine`, from
+  `comingUpWordOf`. The latest early alert gone off counts; an OK answers
+  it when it falls after the one before in line, so the next one brings the
+  line back. One that would have gone off before the save never spoke.
+  `comingUpOf(item, now, clockTimes)` gives the moment the line names.
+- `hasSnoozeButton` asks the missed line's length for a past day.
+- A table fact, `snoozeStaysInItsDayBit`, on Birthdays only, read in
+  `withWait`: a snooze landing on a later day than the tap is not saved, so
+  the ordinary miss follows. The Daily give-way of 5c was not used, because
+  it takes the missed line's buttons away.
+
+**Next.** 6b, the screens: the "Coming up" line on Daily and on the
+reminder's own page, and Snooze on a Birthday's row, with the clock times
+from `readClockTimes`. Then piece 7.
+
 ## 168-new (2026-12-07): piece 5c, the new one wins, built
 
 **Commit.** Patrick said 167-new was committed, 5b's screens included.

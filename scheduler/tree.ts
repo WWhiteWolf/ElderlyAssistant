@@ -8,6 +8,7 @@
 //   - whether it has a Snooze button,
 //   - whether the snoozed line shows under its row,
 //   - whether it carries the not-done warning,
+//   - whether the "Coming up" line shows for an early alert not answered,
 //   - and whether its Done tick shows.
 // Daily, the alerts, the missed notice and the Snooze button all ask it, so
 // they cannot disagree.
@@ -27,9 +28,11 @@
 
 import { DEFAULT_CLOCK_TIMES } from './clocktimes.ts';
 import {
+    baseMoment,
     fireAfter,
     fireBefore,
     fireOnCalendarDay,
+    leadMomentsOf,
     momentsFor,
     occursOn,
     sameCalendarDay,
@@ -38,6 +41,7 @@ import {
     weeklyHoldsUntilAfter,
 } from './leadmoments.ts';
 import type { DoneActionCode, ShapedItem, WhenMissedCode } from './inputshape.ts';
+import type { ClockTimes } from './leadmoments.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
 
 // ---------------------------------------------------------------------------
@@ -113,10 +117,15 @@ export interface DayFacts {
     nearEnoughToAlert: boolean;
 }
 
-/** What is true at this moment. Read for the Snooze button and the snoozed line only. */
+/** What is true at this moment. Read for the Snooze button, the snoozed
+ *  line and the "Coming up" line only. */
 export interface MomentFacts {
     alertHasCome: boolean;
     snoozeWaiting: boolean;
+    // An ahead-of-time reminder for this day has gone off, and no OK was
+    // tapped on it (piece 6). Only the latest one gone off counts; the next
+    // in line takes its place.
+    earlyAlertUnanswered: boolean;
 }
 
 export interface ControlWord {
@@ -142,6 +151,9 @@ export interface TreeAnswer {
     // "Snoozed till" today, "Snoozed to" another day (#155-new).
     showsSnoozedLine: boolean;
     carriesNotDoneWarning: boolean;
+    // The bold red "Coming up" line under the row, for an ahead-of-time
+    // reminder that went off without an OK (Patrick, #159-new; 167-new).
+    showsComingUpLine: boolean;
     tickShows: boolean;
 }
 
@@ -164,6 +176,7 @@ export function decide(word: ControlWord): TreeAnswer {
         hasSnoozeButton: hasSnoozeButton(r, d, m),
         showsSnoozedLine: showsSnoozedLine(r, m),
         carriesNotDoneWarning: warning,
+        showsComingUpLine: showsComingUpLine(r, d, m),
         tickShows: tickShows(r, d),
     };
 }
@@ -232,13 +245,16 @@ function setsSnoozeAlert(r: ReminderFacts, d: DayFacts): boolean {
 // there is no button, and it comes back when the snooze fires. No Snooze
 // once done or after a Skip. The day asked is the live firing's, so an
 // undone reminder keeps its button while it hangs, until the next one
-// fires (#151-new, in place of the test of the next being nearer).
+// fires (#151-new, in place of the test of the next being nearer). Once its
+// day is past, it hangs on only as long as its missed line would, by the
+// answer to "If it is missed", and then goes (Patrick, 169-new).
 function hasSnoozeButton(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean {
     if (!r.canBeSnoozed) return false;
     if (!r.hasTime) return false;
     if (!isItsDay(d)) return false;
     if (d.snoozedAwayFromThisDay) return false;
     if (dealtWith(d)) return false;
+    if (d.place === 'past' && !lastsTill(warningLasts(r), d)) return false;
     if (!m.alertHasCome) return false;
     return !m.snoozeWaiting;
 }
@@ -250,6 +266,20 @@ function hasSnoozeButton(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean
 function showsSnoozedLine(r: ReminderFacts, m: MomentFacts): boolean {
     if (!r.canBeSnoozed) return false;
     return m.snoozeWaiting;
+}
+
+// An ahead-of-time reminder that went off without an OK shows as a missed one
+// does, until OK is tapped, the next early reminder takes its place, or the
+// day itself arrives (Patrick, #159-new; settled 167-new). One rule for every
+// ahead-of-time reminder: the moment fact says one went off unanswered. Done
+// or Skip ahead deals with the day, and a day a snooze left is not its day.
+function showsComingUpLine(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean {
+    if (!r.hasTime) return false;
+    if (d.place === 'past') return false;
+    if (!isItsDay(d)) return false;
+    if (d.snoozedAwayFromThisDay) return false;
+    if (dealtWith(d)) return false;
+    return m.earlyAlertUnanswered;
 }
 
 // Its day by its own schedule or a snooze. The day a snooze left is quiet.
@@ -432,6 +462,8 @@ export function momentImpossible(r: ReminderFacts, m: MomentFacts): string | nul
     if ((m.alertHasCome || m.snoozeWaiting) && !r.hasTime) return 'with no time there is no alert';
     if (m.snoozeWaiting && !r.canBeSnoozed) return 'it cannot be snoozed';
     if (m.snoozeWaiting && !m.alertHasCome) return 'a snooze waits only after its alert came';
+    if (m.earlyAlertUnanswered && !r.hasTime) return 'with no time there is no alert';
+    if (m.earlyAlertUnanswered && m.snoozeWaiting) return 'an early alert comes before its day, when no snooze waits';
     return null;
 }
 
@@ -447,7 +479,7 @@ const DONE_ACTION: Record<DoneActionCode, DoneAction> = {
     endItem: 'ends',
 };
 
-const NO_MOMENT: MomentFacts = { alertHasCome: false, snoozeWaiting: false };
+const NO_MOMENT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, earlyAlertUnanswered: false };
 
 /** True when the saved year, month and day are that calendar day. */
 function isSavedDateOf(shaped: ShapedItem, when: Date): boolean {
@@ -677,7 +709,7 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
         const itsDay = reminder.repeats || saved === undefined
             ? now
             : new Date(saved.yearNumber, saved.monthNumber, saved.dayNumber, 12).getTime();
-        return asked(itsDay, { alertHasCome: came, snoozeWaiting: waiting }, null);
+        return asked(itsDay, { ...NO_MOMENT, alertHasCome: came, snoozeWaiting: waiting }, null);
     }
 
     // A Weekly mark covers its fire until the next one.
@@ -697,7 +729,7 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
 
     // A waiting snooze always speaks before the next one's day starts, or it
     // has given way, so no usual alert comes round while it waits.
-    if (waiting) return asked(waitedTo, { alertHasCome: true, snoozeWaiting: true }, null);
+    if (waiting) return asked(waitedTo, { ...NO_MOMENT, alertHasCome: true, snoozeWaiting: true }, null);
 
     let fire = usual;
     let spokeAt = usual;
@@ -706,7 +738,61 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
         spokeAt = waitedTo;
     }
     if (spokeAt === null) return asked(now, NO_MOMENT, null);
-    return asked(spokeAt, { alertHasCome: true, snoozeWaiting: false }, fire);
+    return asked(spokeAt, { ...NO_MOMENT, alertHasCome: true }, fire);
+}
+
+// ---------------------------------------------------------------------------
+// Ahead-of-time reminders (piece 6)
+// ---------------------------------------------------------------------------
+
+/**
+ * The word for the "Coming up" line, with the due moment it is about.
+ *
+ * The day is the next due one still ahead. The moment fact says whether the
+ * latest ahead-of-time reminder for it has gone off without an OK. One that
+ * would have gone off before the day and time were saved never spoke. The OK
+ * recorded answers the early alert it was tapped on: it falls after the one
+ * before in line, so the next one going off is not answered by it. The clock
+ * times are the Settings morning, midday and evening, which place a clock
+ * reminder-before.
+ */
+export function comingUpWordOf(
+    shaped: ShapedItem,
+    now: number,
+    clockTimes: ClockTimes,
+): { word: ControlWord; due: number | null } {
+    const reminder = reminderFactsOf(shaped);
+    const due = shaped.repeatUnitCode === undefined
+        ? baseMoment(shaped, now)?.moment ?? null
+        : fireAfter(shaped, now);
+    if (due === null || due <= now) {
+        return { word: { reminder, day: dayFactsOf(shaped, new Date(now), now), moment: NO_MOMENT }, due: null };
+    }
+    const setAt = shaped.timeSetAtStamp ?? -Infinity;
+    const moments = leadMomentsOf(shaped, due, clockTimes);
+    const early = moments
+        .filter((at, index) => {
+            const part = shaped.leadTimeList[index]?.leadPartText;
+            return part !== undefined && part !== 'base' && at < due;
+        })
+        .sort((a, b) => a - b);
+    let unanswered = false;
+    const gone = early.filter((at) => at <= now && at > setAt);
+    if (gone.length > 0) {
+        const latest = gone[gone.length - 1];
+        const place = early.indexOf(latest);
+        const before = place > 0 ? early[place - 1] : -Infinity;
+        const oked = shaped.okedEarlyAtStamp;
+        unanswered = oked === undefined || oked <= before || oked >= due;
+    }
+    return {
+        word: {
+            reminder,
+            day: dayFactsOf(shaped, new Date(due), now),
+            moment: { ...NO_MOMENT, earlyAlertUnanswered: unanswered },
+        },
+        due,
+    };
 }
 
 /** The fire a Skip was for, or nothing. A Skip from before the day or time was changed belongs to the old time. */

@@ -393,6 +393,12 @@ export interface ShapedItem {
      * and measures from the due date. Left off means this kind does not wait.
      */
     waitsUntilNearDays?: number;
+    /**
+     * A snooze must land later the same day it is tapped; one that would go
+     * over into the next day is not saved, so the day is missed (Patrick,
+     * 169-new). Set from the table; Birthdays only.
+     */
+    snoozeStaysInItsDayBit?: boolean;
 
     /**
      * The answer to "If it is missed" (#160-new). Left off while unanswered,
@@ -486,6 +492,12 @@ export interface ShapedItem {
      * that the new one was marked Done or snoozed.
      */
     doneOrSnoozedAtStamp?: number;
+    /**
+     * The time the ahead-of-time alert went off that OK was last tapped on,
+     * or nothing (piece 6). The tree reads it to tell whether the early
+     * alert that has gone off was answered.
+     */
+    okedEarlyAtStamp?: number;
 
     // ---- how far ahead to speak ----
 
@@ -530,10 +542,10 @@ export interface ShapedItem {
     shiftedBannerButtonsCode?: BannerButtonsCode;
     /**
      * Which registered button set a reminder-before alert carries, when it
-     * differs from the alert at the moment itself. Appointments only: a
-     * before alert has OK alone, and the alert at its own time has Done, OK
-     * and the delays (Patrick, #161-new). Left off, every alert carries
-     * the one set.
+     * differs from the alert at the moment itself. Appointments and
+     * Birthdays: a before alert has OK alone, and the alert at its own time
+     * has Done, OK and the delays (Patrick, #161-new; piece 6). Left off,
+     * every alert carries the one set.
      */
     beforeBannerButtonsCode?: BannerButtonsCode;
 }

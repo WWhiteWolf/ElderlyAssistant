@@ -525,11 +525,14 @@ screen, and a yearly reminder on the one list. Date required. The date
 line is Birthdate. Time is optional. After a time is set, there is a
 way back to none. If no time is entered, 12:00 pm is the default. Done is advanceDate. It
 can be pushed back by minutes, to later that same day, never by days,
-so a busy moment does not lose it. The Snooze is on the alert at the
+so a busy moment does not lose it. A snooze that would go over into the next day is not saved: it never
+sounds, the birthday is missed at midnight, and the next day its missed
+line shows with its buttons for the length the design sets (Patrick,
+169-new). The Snooze is on the alert at the
 moment itself; a before-chip alert carries only OK (Patrick, #149-new;
-not built). Banner set appointmentactions: Done, OK, Delay 15 / 30 /
-60 min. A before-chip alert uses appointmentsok (Patrick, #149-new; not
-built). Same Reminders before chips as Appointments. The
+built 169-new, the row's Snooze not yet). Banner set appointmentactions:
+Done, OK, Delay 15 / 30 / 60 min. A before-chip alert uses appointmentsok
+(Patrick, #149-new; built 169-new). Same Reminders before chips as Appointments. The
 form can have any and all on at once. The phone holds only the soonest
 still ahead. Save does not ask again when none of them is on. A missing
 day uses shifteddayactions: Then, Next Day. An item on Birthdays is not
@@ -674,8 +677,8 @@ until it is answered, keeps the length its kind had before. It is asked the
 way piece 4's questions are: nothing picked on New, and Save asks it when
 it is unanswered. The Done tick does not follow these answers (#159-new).
 
-**Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; not
-built). On Appointments and Birthdays, the kinds with ahead-of-time
+**Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; the
+engine built 169-new, the line on the screens not yet). On Appointments and Birthdays, the kinds with ahead-of-time
 reminders, an ahead-of-time reminder that has gone off and has not been
 answered with OK is highlighted, as a further reminder that it is coming up
 and that the person wanted to be reminded at that time. Without an OK it
@@ -732,7 +735,10 @@ one that fires, and a missed day hangs only as its line. The Snooze
 button belongs to the live firing: it comes when that firing's alert
 comes, is gone while a snooze waits, stays while the firing hangs
 undone, and goes when it is done, skipped, or ended by its warning
-length. Then the next one comes alive and its button waits for its own
+length: once its day is past, it hangs on only as long as its missed
+line would, by the answer to "If it is missed", and then goes. A delay
+tapped on that alert afterwards does nothing (Patrick, 169-new). Then
+the next one comes alive and its button waits for its own
 alert. This replaces the test of whether the next one is nearer than
 the last (Patrick, #151-new).
 
@@ -835,7 +841,8 @@ replaces the early Snooze kept after build 106, where both alerts fired.
 - An undone reminder keeps its button while it hangs, and loses it when
   it is done, skipped, or ended by its warning length; then the next
   one comes alive (Patrick, #151-new, in place of the nearer-the-next
-  test).
+  test). The warning length is the missed line's: the same answer to
+  "If it is missed" ends both (Patrick, 169-new).
 - An early reminder on an Appointment is not the alert. It carries only
   OK, from the appointmentsok set, and the row's Snooze waits for the
   alert at the moment itself (Patrick, #149-new and #161-new; built

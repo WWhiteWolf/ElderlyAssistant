@@ -42,6 +42,7 @@ import { runOneTimeTurnTests } from './onetimeturn.test.ts';
 import { runMissedLineTests } from './missedlines.test.ts';
 import { runDoneMarkTests, runMissedLineButtonTests } from './donemarks.test.ts';
 import { runNewOneWinsTests } from './newonewins.test.ts';
+import { runComingUpTests } from './comingup.test.ts';
 
 async function runAll(): Promise<void> {
     console.log('\nReconcile');
@@ -141,6 +142,9 @@ runWaitTests();
 
     console.log('\nThe new one wins (piece 5c)');
     runNewOneWinsTests();
+
+    console.log('\nBirthday Snooze and the Coming up line (piece 6)');
+    runComingUpTests();
 
     report();
 }

@@ -19,6 +19,7 @@ export const REMINDER_LIST_SOURCE_CODES = [
     'appointments',
     'appointmentssnooze',
     'birthdays',
+    'birthdayssnooze',
 ] as const;
 
 export type ReminderListSourceCode = (typeof REMINDER_LIST_SOURCE_CODES)[number];

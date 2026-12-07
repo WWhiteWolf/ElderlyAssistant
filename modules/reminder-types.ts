@@ -97,6 +97,11 @@ export interface ReminderItem {
     // It is not cleared with the tick. A missed line held until the next
     // one comes goes once the new one is marked Done or snoozed.
     doneOrSnoozedAt?: number;
+    // The time the ahead-of-time alert went off that OK was last tapped on
+    // (piece 6). The OK is recorded so the "Coming up" line clears; an early
+    // alert swiped away or never seen leaves nothing here. An older value
+    // answers no later alert, so it is never cleared.
+    okedEarlyAt?: number;
     // Options written from + OPT (#37-new). Time zone, holidays, a second
     // Thursday and a Wednesday after the 6th are read by the translator.
     // Extra tap is Then or Next Day on a shifted banner, not a field.

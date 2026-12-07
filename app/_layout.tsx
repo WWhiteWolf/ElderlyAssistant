@@ -13,6 +13,7 @@ import {
     historyKeyFor,
     loadReminderItems,
     markReminderDone,
+    recordEarlyOk,
     skipReminder,
     type ReminderItem,
     type ReminderKind,
@@ -311,14 +312,15 @@ function RootHousing() {
 
       if (!categoryCode || !actionDefinition) return;
 
-      // OK only acknowledges. Then accepts the shifted last day. Neither
-      // action changes the saved item.
-      if (
-        actionDefinition.effectCode === 'acknowledge'
-        || actionDefinition.effectCode === 'keepShiftedDay'
-      ) {
+      // OK acknowledges. On an ahead-of-time alert it is also written down,
+      // so the "Coming up" line clears (piece 6). Then accepts the shifted
+      // last day and changes nothing.
+      if (actionDefinition.effectCode === 'acknowledge') {
+        const okItemId = data?.itemId as string | undefined;
+        if (okItemId) await recordEarlyOk(okItemId, alertFiredAt(response), categoryCode);
         return;
       }
+      if (actionDefinition.effectCode === 'keepShiftedDay') return;
 
       // A changing action first proves that its item still exists and still
       // carries the notification's actual category. An old or impossible

@@ -149,6 +149,12 @@ export interface ScreenRules {
      * measures from the due date, so a reminder-before can be armed.
      */
     waitsUntilNearDays?: number;
+    /**
+     * A snooze must land later the same day it is tapped. One that would go
+     * over into the next day is not saved, so the day is missed (Patrick,
+     * 169-new). Birthdays only. Left off, a snooze may go to another day.
+     */
+    snoozeStaysInItsDayBit?: boolean;
     /** Which registered button set the banner carries. */
     bannerButtonsCode?: BannerButtonsCode;
     /**
@@ -260,6 +266,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
 
         canBeDoneBit: rules.canBeDoneBit,
         canBePushedBackBit: rules.canBePushedBackBit,
+        ...(rules.snoozeStaysInItsDayBit ? { snoozeStaysInItsDayBit: true } : {}),
         ...(rules.pushBackSourceCode !== undefined
             ? { pushBackSourceCode: rules.pushBackSourceCode }
             : {}),
@@ -307,6 +314,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         ...(missedDays.length > 0 ? { missedDayStampList: missedDays } : {}),
         ...(typeof saved.doneOrSnoozedAt === 'number'
             ? { doneOrSnoozedAtStamp: saved.doneOrSnoozedAt }
+            : {}),
+        ...(typeof saved.okedEarlyAt === 'number'
+            ? { okedEarlyAtStamp: saved.okedEarlyAt }
             : {}),
 
         // ---- how far ahead to speak ----
@@ -600,11 +610,18 @@ const appointmentsCadenceRules: ScreenRules = {
 /** The seed year for a Birthday saved with no year. A leap year. */
 const BIRTHDAY_SEED_YEAR = 2000;
 
+// The alert at the birthday itself has Done, OK and the delays, by minutes
+// only; a reminder-before alert has OK alone, as on Appointments. The row's
+// Snooze waits for the alert at the birthday itself (piece 6, #149-new).
 const birthdaysCadenceRules: ScreenRules = {
     repeatUnitCode: 'year',
     repeatIntervalCount: 1,
     canBeDoneBit: true,
-    canBePushedBackBit: false,
+    canBePushedBackBit: true,
+    pushBackSourceCode: 'birthdayssnooze',
+    // By minutes, to later the same day, never by days (#149-new). Over
+    // midnight it is not saved, and the birthday is missed (169-new).
+    snoozeStaysInItsDayBit: true,
     doneActionCode: 'advanceDate',
     dateWriteCode: 'required',
     timeWriteCode: 'ifTimeSet',
@@ -615,12 +632,13 @@ const birthdaysCadenceRules: ScreenRules = {
     standsForGroupBit: false,
     asksWhenMissedBit: true,
     waitsUntilNearDays: 60,
-    bannerButtonsCode: 'appointmentsok',
+    bannerButtonsCode: 'appointmentactions',
+    beforeBannerButtonsCode: 'appointmentsok',
     shiftedBannerButtonsCode: 'shifteddayactions',
     idOf: (item) => item.id,
     nameOf: (item) => birthdayRowName(item, new Date().getFullYear()),
     isDoneOf: (item) => !!item.completed,
-    pushedBackStampOf: () => undefined,
+    pushedBackStampOf: (item) => item.snoozedUntil,
     // The saved year is the seed, as saved; the calendar code walks on from
     // it to the next birthday after whatever moment it is asked about, so a
     // past day still finds its own. Done moves the saved year on. With no

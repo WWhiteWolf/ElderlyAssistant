@@ -106,6 +106,12 @@ finished task.
   not yet hand that name to the phone. Do not poke the notification
   library to make it work early.
 - **Anything deleted for good asks first** (Patrick, #148-new).
+- **A Snooze button hangs on as long as its missed line would**
+  (Patrick, 169-new). Once the day is past, the answer to "If it is
+  missed", or the kind's usual length when unanswered, ends the button
+  as it ends the line. An alert's Delay tapped after that does nothing.
+  Before this, a Yearly or a Birthday never answered kept its Snooze all
+  year.
 - **`pending.txt` is Claude's, and is kept up to date as things happen.
   `pending.docx` is Patrick's, made from it at the close** (Patrick,
   #152-new, in place of #149-new).
@@ -159,53 +165,28 @@ finished task.
 **The decision tree is being built** (decided #147-new). Its build sheet
 is `docs-ref/build-sheets/build-sheet-decision-tree.md`, one go per piece.
 It comes before the Expo steps. Pieces 1 and 2 are on Patrick's phone.
-Pieces 3, 4 and 4b, One Time out of Daily, all of 5a, and all of 5b are
-built and not on the phone. All of them are committed, 5b's screens included (168-new). Each is in `docs/handoff-history.md`.
+Pieces 3, 4 and 4b, One Time out of Daily, and all of 5a, 5b and 5c are
+built, committed, and not on the phone. Each is in `docs/handoff-history.md`.
 
-**5b is in two halves (Patrick, 166-new).** The first half, the engine, is
-built and committed (166-new): Done marks the time it was tapped
-on, a late Done is taken, Siri's Done goes the same way, and the alert's
-checks ask the tree. TypeScript is clean and 551 Mac checks pass.
+**Piece 6 is in two halves (Patrick, 169-new).** 6a, the engine, is built
+and not yet committed (169-new). TypeScript is clean and 588 Mac checks
+pass.
+- A Birthday at its own time has Done, OK and Delay 15, 30 and 60 minutes,
+  and can be snoozed, under the source "Birthdays — snoozed". Its early
+  alert has OK alone. A snooze that would go over midnight is not saved, so
+  the birthday is missed (the ruling is in both design documents).
+- The OK on an early alert is saved, even with the app closed, as
+  `okedEarlyAt`, the time that alert went off.
+- The engine says when the "Coming up" line shows:
+  `comingUpOf(item, now, clockTimes)` in `scheduler/shown-on-date.ts` gives
+  the day and time the line names, or nothing.
 
-**The second half, the screens, is built and committed (167-new),**
-with the log rulings below. TypeScript is clean and 565 Mac checks pass.
-- On a reminder's own page, a missed line still live (its next one not yet
-  due) carries Done, and Snooze once its alert has come. Done marks that
-  missed time. A missed Daily, a missed Appointment, and a visitor's missed
-  line on Daily have no buttons.
-- While a missed line holds the live time, the reminder's own row has no
-  Snooze; it waits for its next time.
-- Skip is a gray button in the Snooze pop-up, above Cancel, worded "Skip"
-  as on the alert, when the reminder repeats. The alert and the pop-up save
-  it through one door, `skipReminder` in `modules/reminder-items.ts`.
-
-**A Done is logged on the day it was tapped (Patrick, 167-new).** This holds
-whether the Done is early, on time, or late. When the day it was due is a
-different day, the line shows the name, the day it was due, and the day it
-was done, all on one line, running onto a second line only when there is
-not room. **A Skip is logged the same way, exactly like a Done** (Patrick,
-167-new): under the day it was tapped, with the time it was tapped, its due
-day when that differs, and the "Missed" line comes off the log. The two
-dates show it went by first, so nothing is lost. Built (167-new): the log
-line reads `12/07 | 09:15 | Trash | Due 12/05`, the first date the day it
-was tapped. A Done ahead of time shows its due day too.
-
-**5c, the new one wins, is built and not yet committed (168-new).** When the
-next one's day starts, a snooze still waiting never sounds; the next one
-sounds at its usual time; the old one is recorded and logged as missed, with
-no buttons, and its line lasts by its "If it is missed" answer. A Daily
-snoozed past midnight never sounds, and that day is missed. The old rule that
-a snooze landing on the next due day spoke for it is gone. TypeScript is
-clean and 573 Mac checks pass. **Next: pieces 6 and 7**, as the build sheet
-lays out.
-
-**Piece 6's open question is settled (Patrick, 167-new).** An early
-reminder on Appointments or Birthdays that has gone off without an OK shows
-as a missed one does, bold red "Coming up Sat Dec 12, 2:00 PM", until OK,
-the next early reminder in line, or the day itself. The app records the OK.
-The design is under **Ahead-of-time reminders** in both design documents
-and in the build sheet's piece 6. Not yet checked: whether the app hears an
-OK tap at all.
+**Next: 6b, the screens.** The bold red "Coming up Sat Dec 12, 2:00 PM"
+line, or "Coming up Sat Dec 12" with no time, on Daily and on the
+reminder's own page, where the missed line goes. Snooze on a Birthday's
+row, with the choices Appointments have. The screens hand in the Settings
+morning, midday and evening times from `readClockTimes` in
+`scheduler/scheduler.ts`. Then piece 7.
 
 **The User's Guide** still describes One Time, and may still give Weekly
 Holidays. Its new words wait in `docs/guide-changes.md`. Edit shows a

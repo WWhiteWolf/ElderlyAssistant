@@ -101,7 +101,10 @@ export function runWaitTests(): void {
         for (const item of movable().map((one) => ({ ...one, timeSetAt: at(13, 9) }))) {
             assert(!canSnooze(item, at(14, 9)), `${item.kind}: Monday is ahead of Wednesday`);
         }
-        assert(canSnooze(weekly(), at(14, 9)), 'weekly: last Wednesday, never dealt with, keeps its button while it hangs');
+        // An undone one hangs on as long as its missed line would: a Weekly
+        // with no answer to "If it is missed", three days (Patrick, 169-new).
+        assert(canSnooze(weekly(), at(11, 9)), 'weekly: last Wednesday, two days on, keeps its button');
+        assert(!canSnooze(weekly(), at(14, 9)), 'weekly: five days on, its button has gone');
     });
 
     test('A half hour snooze comes up once, half an hour from the tap', () => {
@@ -348,8 +351,12 @@ export function runWaitTests(): void {
     });
 
     test('A delay on an alert answered days late belongs to the day that alerted', () => {
-        const moved = snooze(weekly(), at(20, 9), DAY, 'alert');
-        assertSame(shownDays(moved), [21, 23, 30], 'the coming Wednesday is not the one delayed');
+        const moved = snooze(weekly(), at(18, 9), DAY, 'alert');
+        assertSame(shownDays(moved), [19, 23, 30], 'the coming Wednesday is not the one delayed');
+        // Past the three days a Weekly's missed line lasts, the delay does
+        // nothing, as the row's Snooze is gone (Patrick, 169-new).
+        const late = snooze(weekly(), at(20, 9), DAY, 'alert');
+        assertSame(late.snoozedUntil, undefined, 'four days on, nothing is delayed');
     });
 
     test('A Weekly does not move for a holiday, even with an old holiday move saved', () => {

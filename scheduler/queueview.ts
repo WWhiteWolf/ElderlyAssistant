@@ -44,6 +44,7 @@ export const PAGE_NAMES: Record<ReminderListSourceCode, string> = {
     appointments: PAGE_LABELS.appointments,
     appointmentssnooze: `${PAGE_LABELS.appointments} — snoozed`,
     birthdays: PAGE_LABELS.birthdays,
+    birthdayssnooze: `${PAGE_LABELS.birthdays} — snoozed`,
 };
 
 /** The page name a queue row should show. */
