@@ -17,6 +17,11 @@ distribution**. The download is **free**. The $9.99 is a one-time
 buy inside the app, after the app has counted one month. A version can sit in Waiting
 for Review and still never appear on the store.
 
+**The App Store waits for the whole run** (Patrick, 173-new). Builds go
+to Patrick's phone and his testers through TestFlight. The App Store gets
+a new version only once the app is stable and the Expo moves are done up
+to 58, carrying all the fixes and all the Expo steps together.
+
 The left-side heading **Waiting for Review** is the App Store queue.
 It does not mean testers have the build, and straightening TestFlight
 does not change that heading.

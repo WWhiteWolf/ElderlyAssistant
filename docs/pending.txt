@@ -16,51 +16,51 @@ The session-by-session story is not kept here any more. It lives in
 docs/handoff-history.md, which is the archive to look at when you want
 to know why something was done the way it was.
 
-Timer Alerts, Vault, Shopping List, and Memory Test left Memory at
-#76-new. Copies stay in Projects/stray apps. Do not raise them as
-engine work. The shopping list is wanted later, with a backup of its
-own.
-
-
 WHAT'S NEXT
 ------------------------------------------------------------------
 THE ORDER (your word, 171-new), one at a time:
-   a. Expo, one version at a time (2 below).
-   b. Which holidays Options uses (3 below).
+   a. Expo, one version at a time (1 below).
+   b. Which holidays Options uses (2 below).
 
-1. LEFT FROM THE DECISION TREE:
-   - Edit shows a flexible Weekly's first weekday, not the one it now
-     comes on.
-   - The User's Guide still describes One Time, and may still say
-     Weekly has Holidays. Left for the whole rewrite (170-new); the
-     words wait in docs/guide-changes.md.
-2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
-   56, 57, then 58. 55 is in (173-new), not yet tried on your phone.
-   On the phone, look at the text size on a fresh open, and the pop-ups
-   following your light or dark choice. Starting April 2027, Apple
+1. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
+   56, 57, then 58. 55 is in and tried on your phone (173-new): the
+   text size and the pop-ups are right, and everything looks fine.
+   56 is next. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
-3. LET THE USER DECIDE WHICH HOLIDAYS OPTIONS USES. Now it is the US
+2. LET THE USER DECIDE WHICH HOLIDAYS OPTIONS USES. Now it is the US
    federal ones for everyone. Not designed and not started.
+3. A FLEXIBLE WEEKLY'S EDIT PAGE shows the weekday it was first set
+   to, not the one it now comes on. The reminder itself comes on the
+   right day.
+4. The User's Guide still describes One Time, and may still say
+   Weekly has Holidays. Left for the whole rewrite (170-new); the
+   words wait in docs/guide-changes.md.
 
 
 PENDING
 ------------------------------------------------------------------
 Things waiting on something — mostly on a build.
 
-1. The tester gets the copy already on Play. Send the join link.
-   A text is fine. They open it on the Android phone and install
-   from the Play Store. Do not build a separate file to email.
-   (#135-new)
-2. Noted, and not started. The name of the previous app in
-   the upper left is drawn wrong and does not respond. Two alerts
-   came, and Done on one made a copy of the other appear. From the
-   watch, Done opened and closed the app, and the missed notice
-   waited for another open. A Daily alert opened the Home page. An
-   old alert can still mark a reminder done. A way to cancel a wait.
-   Every so many weeks on Quarterly and Yearly. An automatic backup.
-   A backup offer after a delete.
+Nothing is waiting right now.
+
+
+NOTED, NOT STARTED
+------------------------------------------------------------------
+1. The name of the previous app in the upper left is drawn wrong and
+   does not respond.
+2. Two alerts came, and Done on one made a copy of the other appear.
+3. From the watch, Done opened and closed the app, and the missed
+   notice waited for another open.
+4. A Daily alert opened the Home page.
+5. An old alert can still mark a reminder done.
+6. A way to cancel a wait.
+7. Every so many weeks on Quarterly and Yearly.
+8. An automatic backup.
+9. A backup offer after a delete.
+10. The two time boxes on add and edit, one for AM and PM and one for
+    24-hour time, are easy to mix up.
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
@@ -82,6 +82,10 @@ PARKED ON PURPOSE
 4. The Galaxy free trial, and the public Android listing. On the back
    burner until you bring them up (172-new). Android number 5 is the
    internal test on your Galaxy, and the Play account is open.
+5. The Android tester gets the copy already on Play. Send the join
+   link; a text is fine. They open it on the Android phone and install
+   from the Play Store. Do not build a separate file to email.
+   (#135-new)
 
 
 WHAT IS DONE, NEWEST FIRST
@@ -94,8 +98,8 @@ docs/handoff-history.md.
 247. 173-new (2026-12-08) — Expo up one version, 54 to 55. The unused
     fingerprint package is out. npm stopped on a false conflict; a clean
     install, every check on, got past it. Three theme lines changed for
-    the newer React Native. Health check 20 of 20, 595 Mac checks. Not
-    on your phone.
+    the newer React Native. Health check 20 of 20, 595 Mac checks. On
+    your phone: the text size and the pop-ups are right.
 246. 172-new (2026-12-08) — The engine no longer goes by a reminder's
     kind name; it goes by facts, and how long the Done tick and the
     warning last are facts too. Nothing behaves differently. A visitor
@@ -1109,31 +1113,3 @@ docs/handoff-history.md.
     module owns every reminder and no screen arms its own.
 1. #4-new — the first notification fixes. Real, and kept, but not
     the whole story.
-
-
-RESTORE MERGE
-------------------------------------------------------------------
-The one store for this sitting's Restore decisions (#77-new). Done.
-Checked on the simulator. Merge checked on the phone at #81-new.
-
-1. Restore will get a Merge choice. Merge is no longer parked.
-2. Merge keeps what is already in the app, and adds from the backup
-   only what is not already there.
-3. A backup reminder is already in the app when it has the same
-   identity the app wrote into the backup file.
-4. People choose Merge or Replace before they pick a file.
-5. After they pick the file, the app still asks them to confirm
-   before it changes anything.
-6. Replace takes off the old health, miss, and already-told notes.
-   Merge leaves them.
-7. The person's name is saved and restored (Patrick, #112-new). Replace
-   writes the name from the file when the file has one. Merge keeps the
-   name already on the phone, and takes the backup's only when the phone
-   has none. The rest of Settings and page logs stay on the phone. The
-   backup does not carry those.
-8. There are no existing backup files. We are not keeping an older
-   backup shape.
-9. The Backup page says: Choose, replace, or merge to pick a file.
-10. Checked on the simulator (#77-new). Export a full file, delete three
-    items, export that, Merge with the first file: the three items came
-    back. Replace with the second file: those three items were gone.

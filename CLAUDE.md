@@ -92,13 +92,15 @@
      headline survives and the reasoning and the open questions
      behind it do not. Patrick cannot be expected to remember at
      the end of a day what he decided at the start of it, and
-     neither can a session. **Common work that still governs goes
-     into `docs/handoff.md` standing rulings. Design of the app goes
+     neither can a session. **A ruling needed every session goes
+     into `docs/handoff.md` standing rulings; one needed only when its
+     subject comes up goes into `docs/rulings.md`, under that subject.**
+     **Design of the app goes
      into `docs/designed-implementation.md`. A specific task that is
      already done does not stay in the live handoff** (Patrick,
      #116-new).
-   - **`handoff.md` holds live work, open questions, and common work
-     that still governs, and stays under 400 lines.** Over that it
+   - **`handoff.md` holds live work, open questions, and the rulings
+     needed every session, and stays under 400 lines.** Over that it
      stops being read whole and starts being skimmed, and what is
      being carried there is finished work.
    - **Nothing is deleted from `handoff.md` until it exists in
@@ -113,8 +115,9 @@
      handoff is already current.
    - **The test for a block being pruned**: a specific task already
      done goes to history for the sitting and to the designed
-     implementation for the design; common work that still governs
-     stays in the handoff's standing rulings; undone or unanswered
+     implementation for the design; a ruling that still governs
+     stays in the handoff if it is needed every session, and goes to
+     `docs/rulings.md` if not; undone or unanswered
      stays in where things stand and what is open. A block answering
      none of those is already gone.
    - **Write the condition, not the ceremony.** A rule that says

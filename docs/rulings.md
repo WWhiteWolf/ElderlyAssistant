@@ -1,0 +1,135 @@
+# Standing rulings — Daily Reminders
+
+Rulings Patrick has made that still govern, but are needed only when
+their subject comes up. They are not part of the opening read. Before
+working on a subject, check its heading here. A new ruling goes under
+its subject here; a ruling needed every session goes in `handoff.md`
+instead.
+
+## The reminders and the engine
+
+- **Reminders being rock solid is the top goal — but not the only one,
+  and consistency is another high priority.**
+- **"Rock solid is for when you use it."**
+- **When something has to give, the old reminder is thrown away and the
+  new one kept.**
+- **The reminders should follow established practice** rather than a
+  private arrangement that happens to work.
+- **A rule that has to be remembered at every place that might need it
+  is the wrong shape.** Build it into the machinery instead.
+- **Engine facts belong in the one description of each kind.** What the
+  add screen shows stays on the form. A special extra rule for one type
+  of item is the other thing.
+- **Exclusive groups cannot both be true.** Turning one on turns the
+  others off. There is no both-true case for the translator to handle.
+- **A Snooze button hangs on as long as its missed line would**
+  (Patrick, 169-new). Once the day is past, the answer to "If it is
+  missed", or the kind's usual length when unanswered, ends the button
+  as it ends the line. An alert's Delay tapped after that does nothing.
+- **Do not connect `floatDay`** unless Patrick says otherwise.
+
+## The app's design
+
+- **These Settings go in the backup** (Patrick, #116-new): the name,
+  the app theme, the popup colors, Letters and Page for Light and for Dark, the morning,
+  midday, and evening reminder times. Export saves them. Replace
+  writes them from the file. Merge does not take them. The name is
+  not a special case.
+- **The home arrangement is the home page's own order** (Patrick,
+  2026-10-06). It is not a Setting. Export asks the home page for it
+  and saves it. Replace writes it back when the file has it. Merge
+  leaves the arrangement on the phone. A backup made before this
+  does not contain it, and it still loads.
+- **Landscape is an optional view.** The allowed turns are 0°, 90°
+  counter-clockwise, and 270° counter-clockwise. 180° upside-down is
+  out.
+- **Android stays upright** (Patrick, #122-new). The phone does not
+  turn. That is verified on the Galaxy. The landscape ruling above is
+  the iPhone.
+- **Siri is out of sight.** Do not raise the later Siri.
+- **There is no password to open the app.** The phone being open is
+  enough. Do not add another.
+- **Anything deleted for good asks first** (Patrick, #148-new).
+- **The old-page scrub preserves nothing for backward compatibility.**
+  An old-named identifier still used by the current build is changed
+  through its whole live path. There is no old page data to clean up.
+- **The design description of the app is the designed implementation.**
+  A specific task that is already done belongs there, or in history,
+  not in this live handoff.
+- **The build sheets are the pattern for a new page** — each
+  self-contained, carrying the answers themselves rather than pointing
+  at other documents.
+
+## The User's Guide
+
+- **The User's Guide gets a whole rewrite later** (Patrick, 170-new).
+  Every change it needs is handled then, not piecemeal. The gathered
+  changes wait in `docs/guide-changes.md`. It still describes One Time,
+  and may still give Weekly Holidays.
+- **The saved-list read warning stays out of the User's Guide.** It is on
+  both phones.
+
+## Publishing and the App Store
+
+- **App Store release is manual.** The journey is `docs/connect-submit.md`.
+  What is already in App Store Connect stays there.
+- **Do not file a trademark on the name** (Patrick, #123-new). Use it.
+  The copyright line is his name and the year. File later only if
+  someone else starts using the same name on a similar app, or if he
+  asks. Apple would not take My Reminders (#139-new). The store name
+  is Daily Reminders.
+- **Do not take up Xcode Cloud** (Patrick, #123-new). Stay with the Expo
+  build steps.
+- **Do not re-enter banking or tax, and do not make a second in-app
+  purchase.** Apple's confirmation email lists them. They were already
+  done. There is one developer account. The free agreement and the
+  paid agreement are that same account.
+
+## Android and Google Play
+
+- **The Android name is `com.molliedog.ElderlyAssistant`.** It is the
+  same id as the iPhone (Patrick, #121-new).
+- **The Android path is Google Play** (Patrick, 2026-10-01). The
+  account is open (#128-new).
+- **Play Console and the phone use two different sign-ins** (Patrick,
+  #134-new). Play Console on the Mac is the Comcast account. The
+  Galaxy's Play Store is the iCloud account. The internal-test link
+  is opened on the phone only after the Play Store is on the iCloud
+  account.
+- **An internal tester is added by the Google email in the Play Store
+  on that Android phone** (Patrick, #134-new). A mailbox that receives
+  mail is not enough, and Play Console says that address does not
+  exist. The join-on-the-web link is emailed to them, or sent in a
+  text (Patrick, #135-new). Up to 100 can
+  join. Do not use the closed test.
+- **The Galaxy and Android items are on the back burner** (Patrick,
+  172-new). Do not offer them as open until he brings them up.
+- **Do not raise the closed-test count** (Patrick, #122-new).
+
+## Scrapped, not to be raised
+
+- **Scrapped, decided not to happen (Patrick, #156-new):** whole-file
+  backup encryption, the Watch List overhaul, and helping a user check
+  why a reminder is not working — the run record on Scheduled
+  Reminders, Check My Reminders, and the background task that tops the
+  queue. They are not considered for any part of the build, and not
+  raised.
+
+## The record
+
+- **`pending.txt` is Claude's, and is kept up to date as things happen.
+  `pending.docx` is Patrick's, made from it at the close** (Patrick,
+  #152-new, in place of #149-new).
+- **Missing history is not rebuilt** (Patrick, #152-new). Sessions
+  #129, #131, #133, #135, #140, #143 to #146 and #158 have no entry in
+  `handoff-history.md`, and they stay that way. `check-docs.py` no
+  longer reports them.
+- **What testing has covered and will cover lives in `docs/testing.md`**
+  (Patrick, #52-new; written #124-new). A during-build sitting is
+  thrown away. A run is not kept.
+- **Commit names and the session number are not one series.** Do not
+  try to line them up.
+- **The separate Reminder Engine folder is history at Reminder Engine
+  4.** Students-Assistant is going away, so Memory's own documents are
+  the one live engine design. Do not maintain a second current copy in
+  that folder.

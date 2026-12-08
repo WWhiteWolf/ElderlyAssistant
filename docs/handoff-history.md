@@ -46,8 +46,13 @@ development tools moved to their 55 versions. `newArchEnabled` and
 in both React Native 0.83 files on the fresh install.
 
 **Checks.** Expo's health check 20 of 20; TypeScript clean; 595 Mac checks.
-Not built, not on the phone. On the phone: the text size on a fresh open,
-and the pop-ups following the light or dark choice.
+On the phone (Patrick): the text size is right, including opening from
+banners in three or four other apps, and the pop-ups follow both Match
+App and Follow iPhone. Everything looks fine.
+
+**Standing rulings moved out of the handoff** (Patrick, 173-new). They
+were read at every opening for no reason. Thirty-seven rulings went to
+the new `docs/rulings.md`, sorted by subject; four stayed in the handoff.
 
 ## 172-new (2026-12-08): the tree reads no kind name; four open items settled; a visitor's row outlined
 

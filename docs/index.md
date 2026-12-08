@@ -14,7 +14,8 @@ sheets.
 
 ## The desk — in `docs`
 
-- **`handoff.md`** — In: where the work stands, what is open, and the standing rulings. Out: the opening read for every session.
+- **`handoff.md`** — In: where the work stands, what is open, and only the standing rulings needed every session. Out: the opening read for every session.
+- **`rulings.md`** — In: the standing rulings needed only when their subject comes up, sorted by subject; a new one goes under its subject. Out: checked before working on that subject.
 - **`in-flight.md`** — In: a line or two as each thing happens in a sitting. Out: what moves to the handoff, the designs, and the history at the close; then it is cleared.
 - **`pending.txt`** — In: Patrick's plain-language list, kept up to date by Claude as things happen: what is pending, what is put off till later, then what is done. Out: `pending.docx`.
 - **`pending.docx`** — In: made from `pending.txt` at the close, never hand-edited. Out: the copy Patrick reads.
