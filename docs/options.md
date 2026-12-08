@@ -43,12 +43,15 @@ Options decision.
   link or button to a detailed explanation of that option.
 - **State holidays: the person picks their state first**, then that
   state's holidays are shown (Patrick, 174-new).
-- **What the state list holds** (Patrick, 174-new). Federal holidays are
-  always in the federal list, so a state's list never repeats them. A
-  holiday every state shares stays in the common list. Inside the state
-  selection, shown only once a state is picked, are that state's own
-  holidays that are not federal, such as Lincoln's Birthday where a state
-  keeps it. Which holidays each state has comes from looking them up and
+- **What the state list holds** (Patrick, 174-new and 175-new). Federal
+  holidays are always in the federal list, so a state's list never
+  repeats them. A common day shows up only as common: a day on the
+  customary or religious list, such as the day after Thanksgiving or
+  Christmas Eve, is never repeated in a state's list. Washington, D.C.
+  and the five inhabited territories are picked like states. Inside the
+  state selection, shown only once a state is picked, are that state's
+  own holidays that are not federal, such as Lincoln's Birthday where a
+  state keeps it. Which holidays each state has comes from looking them up and
   using what is found.
 - **Select all on the state and federal lists**, with a tick box on each
   holiday so any one can still be unticked (Patrick, 174-new).
@@ -127,21 +130,8 @@ out), or table (follows the moon; dates stored year by year, and may be
 a day off).
 
 - Federal: the 11 now in the app, selected.
-- State, examples only: Patriots' Day, Massachusetts and Maine, third
-  Monday of April (fixed). Cesar Chavez Day, California, March 31
-  (fixed). Lincoln's Birthday, Connecticut, Illinois, Missouri, and New
-  York, February 12 (fixed). Mardi Gras, Louisiana (formula). Town
-  Meeting Day, Vermont; Seward's Day, Alaska; Texas Independence Day
-  (fixed).
-- Customary: Christmas Eve, New Year's Eve, the Friday after
-  Thanksgiving, Halloween, Valentine's Day, Mother's Day, Father's Day,
-  Election Day (fixed).
-- Christian: Good Friday, Easter, Ash Wednesday, Orthodox Easter
-  (formula). Orthodox Christmas, January 7 (fixed).
-- Jewish: Rosh Hashanah, Yom Kippur, Passover, Hanukkah (formula).
-- Muslim: start of Ramadan, Eid al-Fitr, Eid al-Adha (table).
-- Hindu and others: Diwali, Holi, Lunar New Year (table). Kwanzaa,
-  December 26 (fixed).
+- State, customary, and religious: in `docs/holidays.md`, each state
+  with its own holidays (175-new).
 
 ## Open
 

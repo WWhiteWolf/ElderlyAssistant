@@ -17,6 +17,50 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 175-new (2026-12-08): the holiday lists looked up; the Small Business Program line out; no code
+
+**Commit.** Patrick committed 174-new at the start of this sitting.
+
+**The Small Business Program** (Patrick). The handoff still said it
+waited on Apple. Patrick said it is not waiting: he went through every
+step months ago. The paragraph came out of the handoff whole, since a
+finished task does not stay there; its record is under #142-new. Patrick
+then looked in App Store Connect and found only Apple's standard "we'll
+get back to you" email, and let the matter rest.
+
+**The state lookup.** Each state's holidays that are not federal were
+looked up from its 2026 list for its own offices, or the law that sets
+them, and written into the new `docs/holidays.md`, each tagged fixed,
+formula, or table, with its source marked official or secondary. The
+customary and religious lists moved there from `options.md`, which now
+points to it; its line is in the index. Thirty-nine states rest on an
+official source. Montana was settled from the state's own list, which
+Patrick pasted in: General Election Day in even years.
+
+**The ruling** (Patrick): "If it's a common day, then it shows up as
+common. If it shows up only for that state, then it goes in for that
+state." He said it had been decided clearly; the first draft had
+repeated common days in the state lists and asked whether it should. So
+the day after Thanksgiving, Christmas Eve, New Year's Eve, Good Friday,
+and Election Day are on the common lists only, including where a state
+gives one its own name. Twenty-five states have no days of their own
+beyond the federal and common lists. Written into `options.md` under
+what the state list holds.
+
+**Washington, D.C. and the territories** (Patrick). D.C. had been left
+as an open question because the note said "each state"; Patrick asked
+why it was a question and had it looked up. It goes in like a state,
+with D.C. Emancipation Day, April 16, from the District's own 2026
+list. At his word, Puerto Rico, the U.S. Virgin Islands, Guam, the
+Northern Mariana Islands, and American Samoa were looked up and added
+the same way. Only Puerto Rico has an official check; the Northern
+Mariana Islands is thin.
+
+**Left open in `holidays.md`:** the secondary-only states and four
+territories can be checked against their own governments if wanted.
+
+**Next:** the build sheet for the Options redesign.
+
 ## 174-new (2026-12-08): the Options redesign and holidays designed; no code
 
 **Commit.** Patrick committed 173-new at the start of this sitting.

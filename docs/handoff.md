@@ -33,10 +33,6 @@ Patrick committed it. From April
 only the JSON: on an older set that app would build and then not open on
 iOS 27. Build 128 does not have to be replaced for it.
 
-**The Small Business Program** was submitted on 2026-10-17 and waits on
-Apple. Wait for Apple's email; do not send it again. The price stays
-$9.99.
-
 ## Standing rulings
 
 These are the rulings needed every session. The rest are in
@@ -65,17 +61,14 @@ These are the rulings needed every session. The rest are in
    built and checked on the Mac and goes on the phone with a later Expo
    step.
 
-   **The next session starts with the state lookup**, its own heavy
-   piece. Search each US state's holidays that are not federal, from
-   official state sources where they can be found. Put the results in a
-   new `docs/holidays.md`: each state with its own holidays, each tagged
-   fixed (a set date or set weekday), formula (moves each year but can be
-   worked out), or table (follows the moon; dates stored year by year).
-   Move the customary and religious candidate lists from `options.md`
-   into it, and leave `options.md` pointing to it. Add its line to
-   `docs/index.md`. Federal holidays are never repeated in a state's
-   list; a holiday every state shares stays in the common list. After
-   the lookup, a build sheet for the redesign.
+   The holiday lists are done (175-new): `docs/holidays.md` holds each
+   state's own holidays, Washington, D.C. and the five inhabited
+   territories as states, and the customary and religious lists. A common
+   day shows up only as common; a state's list holds only that state's
+   own days. **The next session writes the build sheet for the
+   redesign**, a heavy read: the Add and Edit forms, the Options code,
+   and the holiday code in `scheduler/leadmoments.ts`, against
+   `options.md` and `holidays.md`.
 2. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
    its own. Expo matches the Xcode to each. He tries each one on his
    phone before the next. 55 is in and tried on his phone (173-new):

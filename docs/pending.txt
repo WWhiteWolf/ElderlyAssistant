@@ -23,10 +23,11 @@ THE ORDER (your word, 174-new), one at a time:
    b. Expo, one version at a time (2 below).
 
 1. THE OPTIONS REDESIGN, HOLIDAYS INCLUDED. Designed at 174-new and
-   written in docs/options.md; nothing in it is open, and nothing is
-   built. Next session starts with looking up each state's own
-   holidays, into a new docs/holidays.md; then a build sheet. It is
-   checked on the Mac and goes on your phone with a later Expo build.
+   written in docs/options.md; nothing is built. Each state's own
+   holidays are looked up, in docs/holidays.md (175-new), with
+   Washington, D.C. and the five territories in like states. Next is a
+   build sheet. It is checked on the Mac and goes on your phone with a
+   later Expo build.
 2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. 55 is in and tried on your phone (173-new): the
    text size and the pop-ups are right, and everything looks fine.
@@ -98,13 +99,19 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+249. 175-new (2026-12-08) — Each state's own holidays looked up, in
+    docs/holidays.md, with Washington, D.C. and the five territories in
+    like states, and the customary and religious lists moved there. A
+    common day shows up only as common; a state's list holds only that
+    state's own days (your word). The stale Small Business
+    Program paragraph came out of the handoff. No code.
 248. 174-new (2026-12-08) — Options redesigned, holidays included, in
     docs/options.md. Options is reached only from Add and Edit; the
     questions on the form move into it, with defaults; what does not
     fit a kind is not shown. Holidays: federal selected by default,
     your state's own after you pick it, customary and religious lists,
     three custom days, Day before by default with a Day after button.
-    Holidays off Birthdays. No code.
+    Holidays off Birthdays. No code. Committed (you, 175-new).
 247. 173-new (2026-12-08) — Expo up one version, 54 to 55. The unused
     fingerprint package is out. npm stopped on a false conflict; a clean
     install, every check on, got past it. Three theme lines changed for

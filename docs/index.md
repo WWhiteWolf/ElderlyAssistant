@@ -35,6 +35,7 @@ sheets.
 - **`designed-implementation.md`** — In: the whole app's design and its vocabulary. Out: what a sitting builds from without asking Patrick a design question.
 - **`spec-pages.md`** — In: the spec for the reminder pages. Out: what page work is built from.
 - **`options.md`** — In: the Options redesign, its reason, what is decided, what is planned, and what is open, holidays included. Out: what Options work is built from.
+- **`holidays.md`** — In: each state's own holidays, and the customary and religious lists, each tagged fixed, formula, or table. Out: the lists Options chooses from.
 
 ## History — in `docs`
 
