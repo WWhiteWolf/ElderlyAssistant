@@ -35,7 +35,9 @@ THE ORDER (your word, 171-new), one at a time:
      Weekly has Holidays. Left for the whole rewrite (170-new); the
      words wait in docs/guide-changes.md.
 2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
-   56, 57, then 58. Starting April 2027, Apple
+   56, 57, then 58. 55 is in (173-new), not yet tried on your phone.
+   On the phone, look at the text size on a fresh open, and the pop-ups
+   following your light or dark choice. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
@@ -89,13 +91,18 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+247. 173-new (2026-12-08) — Expo up one version, 54 to 55. The unused
+    fingerprint package is out. npm stopped on a false conflict; a clean
+    install, every check on, got past it. Three theme lines changed for
+    the newer React Native. Health check 20 of 20, 595 Mac checks. Not
+    on your phone.
 246. 172-new (2026-12-08) — The engine no longer goes by a reminder's
     kind name; it goes by facts, and how long the Done tick and the
     warning last are facts too. Nothing behaves differently. A visitor
     tapped on Daily opens its own page with its row outlined. A
     Birthday snooze past midnight needs no message; the Snooze pop-up
     keeps Cancel and gets no OK; moving a Weekly more than a day is
-    parked. Not committed, not on your phone.
+    parked. Committed (you, 173-new); not on your phone.
 245. 171-new (2026-12-07) — Save puts the keyboard away first, and the
     missed question has your new words. The tree is finished: the engine
     asks the table, not a kind's name. The 170-new code is

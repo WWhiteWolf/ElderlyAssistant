@@ -24,12 +24,12 @@ Version 1.2.0, build 129, is on his iPhone from TestFlight and stays off
 the App Store. The App Store pages, pictures and build history are in
 `docs/connect-submit.md`.
 
-**Expo 54 has a deadline.** Build 128 was built with the iOS 26 tools,
-because the project is on Expo's 54 set. From April 2027 an upload has to
-be built with the iOS 27 tools, so the move to Expo's 58 set must be done
-before the first upload from then on. Do not switch only the JSON: on the
-54 set that app would build and then not open on iOS 27. Build 128 does
-not have to be replaced for it.
+**Expo has a deadline.** Build 128 was built with the iOS 26 tools, on
+Expo's 54 set. The project moved to Expo's 55 set at 173-new. From April
+2027 an upload has to be built with the iOS 27 tools, so the move to Expo's
+58 set must be done before the first upload from then on. Do not switch
+only the JSON: on an older set that app would build and then not open on
+iOS 27. Build 128 does not have to be replaced for it.
 
 **Android number 5** (1.0.0) is the internal test on the Galaxy, and it is
 working. The public Android listing still waits. The Galaxy free trial
@@ -158,6 +158,11 @@ finished task.
   is Daily Reminders.
 - **Do not take up Xcode Cloud** (Patrick, #123-new). Stay with the Expo
   build steps.
+- **Each Expo step is installed fresh, with every npm check on** (Patrick,
+  173-new). Delete `node_modules` and `package-lock.json`, then install.
+  Installing over the old set stopped on a false conflict that a clean
+  install does not have. Do not turn the checks off with
+  `legacy-peer-deps` or `--force`.
 - **What testing has covered and will cover lives in `docs/testing.md`**
   (Patrick, #52-new; written #124-new). A during-build sitting is
   thrown away. A run is not kept.
@@ -171,10 +176,10 @@ finished task.
 **The decision tree is built** (decided #147-new). Its build sheet is
 `docs-ref/build-sheets/build-sheet-decision-tree.md`. Every piece through 7,
 and the time wheels, is committed and on Patrick's phone. The 170-new,
-171-new and 172-new work goes in with the next commit. Each piece is in `docs/handoff-history.md`; the design is in
+171-new and 172-new work is committed (Patrick, 173-new). Each piece is in `docs/handoff-history.md`; the design is in
 both design documents. TypeScript is clean and 595 Mac checks pass.
 
-**Built, not committed, not on the phone (171-new and 172-new).** Nothing
+**Built and committed, not on the phone (171-new and 172-new).** Nothing
 behaves differently except the last two. TypeScript clean; 595 Mac checks.
 - The engine reads no kind name. The tree decides by facts: "lives on
   Daily", "has no day", and how long the Done tick and an unanswered
@@ -200,7 +205,10 @@ build, when he chooses; the Mac checks carry the testing in between.
 
 1. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
    its own. Expo matches the Xcode to each. He tries each one on his
-   phone before the next.
+   phone before the next. 55 is in (173-new): Expo's health check 20 of
+   20, TypeScript clean, 595 Mac checks. Patrick builds it and tries it
+   on his phone: the text size on a fresh open, and the pop-ups following
+   the light or dark choice. 56 comes after.
 2. The user decides which holidays Options uses; it can wait. Now it is
    the US federal ones, fixed in `scheduler/leadmoments.ts`. Not
    designed and not started; talk it through first.

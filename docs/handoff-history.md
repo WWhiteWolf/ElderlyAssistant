@@ -17,6 +17,38 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 173-new (2026-12-08): Expo up one version, 54 to 55; the fingerprint package out
+
+**Commit.** Patrick committed 172-new and its work at the start of this
+sitting.
+
+**The fingerprint package out** (Patrick). `expo-local-authentication` was
+installed but used only in switched-off code in `app/settings.tsx`; the
+package and that code are gone. The app has no password to open it.
+
+**Expo 55.** Expo's upgrade wrote the 55 versions, then npm stopped: the 55
+date picker names an optional Windows React Native, which we never install.
+Two ways round were set aside. A `.npmrc` turning the check off: Patrick
+asked for more looking first, since people should not have to go round their
+checks. An override in `package.json`: tried, npm still stopped, taken out.
+The cause was the old 54 tree on the Mac: the same list resolves cleanly,
+every check on, in an empty folder. So `node_modules` and `package-lock.json`
+were deleted and installed fresh; that is now a standing ruling for each Expo
+step. React Native 0.83.10, React 19.2.0, date picker 8.6.0; the two
+development tools moved to their 55 versions. `newArchEnabled` and
+`android.edgeToEdgeEnabled` came out of `app.json`; 55 no longer allows them.
+
+**A change the upgrade asked for.** React Native 0.83 wants
+`'unspecified'`, not `null`, for "follow the phone" in
+`Appearance.setColorScheme`: three places in `constants/Themes.ts`.
+
+**The text size patch** (`plugins/apply-phone-text-size.js`) found its place
+in both React Native 0.83 files on the fresh install.
+
+**Checks.** Expo's health check 20 of 20; TypeScript clean; 595 Mac checks.
+Not built, not on the phone. On the phone: the text size on a fresh open,
+and the pop-ups following the light or dark choice.
+
 ## 172-new (2026-12-08): the tree reads no kind name; four open items settled; a visitor's row outlined
 
 **Commit.** Patrick said 171-new was not committed. It goes in with this

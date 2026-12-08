@@ -74,8 +74,6 @@ export default function SettingsScreen() {
     const { themeName, setThemeName, popupStyle, setPopupStyle, letteringShift, setLetteringShift, pageShift, setPageShift } = useThemeControls();
     const [userName, setUserName] = useState('');
     const [newUserName, setNewUserName] = useState('');
-    const [biometricAvailable, setBiometricAvailable] = useState(false);
-    const [biometricEnabled, setBiometricEnabled] = useState(false);
     const [editingName, setEditingName] = useState(false);
     const [morningTime, setMorningTime] = useState('08:00');
     const [middayTime, setMiddayTime] = useState('12:00');
@@ -95,7 +93,6 @@ export default function SettingsScreen() {
 
     useEffect(() => {
         loadSettings();
-        //checkBiometric();
     }, []);
 
     useEffect(() => {
@@ -111,12 +108,10 @@ export default function SettingsScreen() {
     const loadSettings = async () => {
         try {
             const name = await AsyncStorage.getItem('user_name');
-            const biometric = await AsyncStorage.getItem('biometric_enabled');
             const morning = await AsyncStorage.getItem('reminder_morning_time');
             const midday = await AsyncStorage.getItem('reminder_midday_time');
             const evening = await AsyncStorage.getItem('reminder_evening_time');
             if (name) { setUserName(name); setNewUserName(name); }
-            if (biometric) setBiometricEnabled(biometric === 'true');
             if (morning) setMorningTime(morning);
             if (midday) setMiddayTime(midday);
             if (evening) setEveningTime(evening);
@@ -164,12 +159,6 @@ export default function SettingsScreen() {
         setShowTimeModal(false);
     };
 
-    //const checkBiometric = async () => {
-    //const available = await LocalAuthentication.hasHardwareAsync();
-    //const enrolled = await LocalAuthentication.isEnrolledAsync();
-    //setBiometricAvailable(available && enrolled);
-    //};
-
     const saveUserName = async () => {
         if (!newUserName.trim()) {
             Alert.alert('Missing Name', 'Please enter your name.');
@@ -180,23 +169,6 @@ export default function SettingsScreen() {
         setEditingName(false);
         Alert.alert('Saved', 'Your name has been updated.');
     };
-
-    /*const toggleBiometric = async (value: boolean) => {
-        if (value) {
-            const result = await LocalAuthentication.authenticateAsync({
-                promptMessage: 'Confirm your identity to enable biometric login',
-                fallbackLabel: 'Use PIN',
-            });
-            if (result.success) {
-                setBiometricEnabled(true);
-                await AsyncStorage.setItem('biometric_enabled', 'true');
-                Alert.alert('Enabled', 'Biometric login is now enabled.');
-            }
-        } else {
-            setBiometricEnabled(false);
-            await AsyncStorage.setItem('biometric_enabled', 'false');
-        }
-    };*/
 
     const openFeedback = () => {
         setWorked('');

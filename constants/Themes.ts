@@ -424,7 +424,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
                 console.error(e);
             } finally {
                 // Set before the health notice can run, so Alert styling is right.
-                Appearance.setColorScheme(loadedPopup === 'match' ? loadedTheme : null);
+                Appearance.setColorScheme(loadedPopup === 'match' ? loadedTheme : 'unspecified');
                 setPreferencesReady(true);
             }
         })();
@@ -432,9 +432,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     // Tell iOS which style its own pieces (Alert popups, share sheet,
     // file picker) should use: the app's theme, or the phone's setting
-    // (null = follow the phone, the pre-#48 behavior).
+    // ('unspecified' = follow the phone, the pre-#48 behavior).
     useEffect(() => {
-        Appearance.setColorScheme(popupStyle === 'match' ? themeName : null);
+        Appearance.setColorScheme(popupStyle === 'match' ? themeName : 'unspecified');
     }, [themeName, popupStyle]);
 
     const setThemeName = (name: ThemeName) => {
@@ -473,7 +473,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         } catch (e) {
             console.error(e);
         }
-        Appearance.setColorScheme(loadedPopup === 'match' ? loadedTheme : null);
+        Appearance.setColorScheme(loadedPopup === 'match' ? loadedTheme : 'unspecified');
     };
 
     return createElement(
