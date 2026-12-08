@@ -18,19 +18,22 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-THE ORDER (your word, 171-new), one at a time:
-   a. Expo, one version at a time (1 below).
-   b. Which holidays Options uses (2 below).
+THE ORDER (your word, 174-new), one at a time:
+   a. The Options redesign, holidays included (1 below).
+   b. Expo, one version at a time (2 below).
 
-1. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
+1. THE OPTIONS REDESIGN, HOLIDAYS INCLUDED. Designed at 174-new and
+   written in docs/options.md; nothing in it is open, and nothing is
+   built. Next session starts with looking up each state's own
+   holidays, into a new docs/holidays.md; then a build sheet. It is
+   checked on the Mac and goes on your phone with a later Expo build.
+2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. 55 is in and tried on your phone (173-new): the
    text size and the pop-ups are right, and everything looks fine.
    56 is next. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
-2. LET THE USER DECIDE WHICH HOLIDAYS OPTIONS USES. Now it is the US
-   federal ones for everyone. Not designed and not started.
 3. A FLEXIBLE WEEKLY'S EDIT PAGE shows the weekday it was first set
    to, not the one it now comes on. The reminder itself comes on the
    right day.
@@ -95,11 +98,19 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+248. 174-new (2026-12-08) — Options redesigned, holidays included, in
+    docs/options.md. Options is reached only from Add and Edit; the
+    questions on the form move into it, with defaults; what does not
+    fit a kind is not shown. Holidays: federal selected by default,
+    your state's own after you pick it, customary and religious lists,
+    three custom days, Day before by default with a Day after button.
+    Holidays off Birthdays. No code.
 247. 173-new (2026-12-08) — Expo up one version, 54 to 55. The unused
     fingerprint package is out. npm stopped on a false conflict; a clean
     install, every check on, got past it. Three theme lines changed for
     the newer React Native. Health check 20 of 20, 595 Mac checks. On
-    your phone: the text size and the pop-ups are right.
+    your phone: the text size and the pop-ups are right. Committed (you,
+    174-new).
 246. 172-new (2026-12-08) — The engine no longer goes by a reminder's
     kind name; it goes by facts, and how long the Done tick and the
     warning last are facts too. Nothing behaves differently. A visitor

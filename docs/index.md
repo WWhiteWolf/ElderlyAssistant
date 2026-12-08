@@ -34,6 +34,7 @@ sheets.
 - **`reminder-shape.md`** — In: the engine's design: its four pieces, the decision tree, and how each kind behaves. Out: what engine work is built from. It wins where documents disagree.
 - **`designed-implementation.md`** — In: the whole app's design and its vocabulary. Out: what a sitting builds from without asking Patrick a design question.
 - **`spec-pages.md`** — In: the spec for the reminder pages. Out: what page work is built from.
+- **`options.md`** — In: the Options redesign, its reason, what is decided, what is planned, and what is open, holidays included. Out: what Options work is built from.
 
 ## History — in `docs`
 

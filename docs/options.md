@@ -1,0 +1,149 @@
+# Options — the redesign
+
+This file holds the Options redesign while it is worked out: what is
+decided, what is a plan, and what is open. The Options that exist in the
+app now are described in `docs/designed-implementation.md`, which stays
+as it is until this design is built.
+
+## Why
+
+Simplify normal use (Patrick, 174-new). A person can go in, do the
+basics, and use the app that way without touching anything fancy. The
+extra features stay, but away from the everyday work: in Options,
+explained there, for whoever goes looking. This is the test for every
+Options decision.
+
+## Decided
+
+- **Options is reached only through the Options button on Add and Edit**
+  (Patrick, 174-new). It is not a page of its own and has no Home badge.
+  Opened from a kind's own Add or Edit, it knows which kind it serves,
+  so each kind's options are easy to enable and disable.
+- **Day before is the default; Day after stays a choice on each
+  reminder** (Patrick, 174-new). A reminder that lands on a holiday comes
+  before it, so the person can plan ahead. The person sees only a Day
+  after button, to switch a reminder to the day after, for things like
+  trash pickup that really do happen after the holiday.
+- **If the chosen move lands on another holiday the person selected, the
+  reminder goes the other way instead** (Patrick, 174-new). A Christmas
+  reminder on Day before, with Christmas Eve also selected, goes to
+  December 26. Nothing more elaborate: the person brings their own
+  judgment to anything odder.
+- **Holidays lasting several days** (Hanukkah, Passover, Ramadan) stay on
+  the list as their first day only. Any extra days are the person's own
+  custom days (Patrick, 174-new).
+- **A new Weekly starts as Fixed**, staying on its set day the way a
+  person expects. Flexible is turned on in Options (Patrick, 174-new).
+- **An option that does not work for a kind is not shown** (Patrick,
+  174-new).
+- **Where Options is explained** (Patrick, 174-new). The User's Guide
+  gives Options only a brief description and does not explain it. The
+  Options modal has its own Guide button, which explains Options in
+  general and does not go into any one option. Each option has its own
+  link or button to a detailed explanation of that option.
+- **State holidays: the person picks their state first**, then that
+  state's holidays are shown (Patrick, 174-new).
+- **What the state list holds** (Patrick, 174-new). Federal holidays are
+  always in the federal list, so a state's list never repeats them. A
+  holiday every state shares stays in the common list. Inside the state
+  selection, shown only once a state is picked, are that state's own
+  holidays that are not federal, such as Lincoln's Birthday where a state
+  keeps it. Which holidays each state has comes from looking them up and
+  using what is found.
+- **Select all on the state and federal lists**, with a tick box on each
+  holiday so any one can still be unticked (Patrick, 174-new).
+- **No separate cap on how many holidays are selected** (Patrick,
+  174-new). The list itself is the maximum, about 40 for any one person.
+  A holiday move shifts the reminder's own alert to another day and adds
+  none, so the number selected does not use the phone's places.
+- **Three custom days**, for a day that is not a holiday anywhere but
+  matters to the person (Patrick, 174-new). Each has a name and a date.
+  They go wherever Holidays is, and the page decides the kind of day,
+  with nobody asked: every year on Monthly, Quarterly, and Yearly; once
+  on an Appointment.
+- **Holidays comes off Birthdays** (Patrick, 174-new). A birthday stays
+  on its date.
+- **How a choice is stored** is a whole-engine rule, written in
+  `docs/designed-implementation.md` under "What a person chooses in
+  Options" and in `docs/reminder-shape.md`: a bit where it fits,
+  otherwise whatever suits the engine, settled when it is coded.
+
+## Add, Edit, and what moves into Options — decided
+
+All decided by Patrick, 174-new.
+
+- Add and Edit get simpler: one Options button, and the questions now on
+  the form move into Options, which has its own pop-ups.
+- **"Fixed or flexible"** (Weekly) moves into Options.
+- **"If it is missed"** moves into Options. Its three answers are Hold it
+  until I delete it, Hold it until the next one comes, then let it go,
+  and Drop it. Add and Edit default to the middle answer, Hold it until
+  the next one comes. This undoes #157-new and #160-new, where both
+  questions start with nothing picked and Save asks for whichever is
+  unanswered.
+- The User's Guide and the Options page itself say clearly which options
+  work for which kinds.
+- **Add shows only the Options button.** The list of the kind's options
+  at the bottom of Add, each with a short description, goes away. This
+  undoes #133-new.
+- **Edit shows the options already chosen as one quick list**, not the
+  separate rows it shows now. To change one, there is an edit button by
+  the list, or the Options button.
+- **Scheduled Reminders**, opened from Settings, shows the same quick
+  list in a reminder's details when it is tapped. That details view is
+  not yet read in the code.
+
+## How it is today (read in the code, 174-new)
+
+- `app/item-edit.tsx` has an Options button at the top of Add and Edit,
+  shown only when the kind has options. It opens the Options sheet.
+- On Add, the bottom of the form lists every option the kind may carry,
+  each with a short description; tapping one opens the sheet at it. On
+  Edit, the bottom lists only the options already set.
+- Each kind sees only its own options, from its row on the translator's
+  table. The ones that do not apply are left out, not greyed. Bucket
+  List has no Options button.
+- "Fixed or flexible" and "If it is missed" sit on the form itself, start
+  with nothing picked, and Save asks for whichever is unanswered.
+
+## Holidays
+
+**Today.** One fixed list of the 11 US federal holidays in
+`scheduler/leadmoments.ts`, with the Friday or Monday observed when a
+fixed-date one falls on a weekend. A reminder chooses only Day before or
+Day after. Holidays is on Monthly, Quarterly, Yearly, Appointments, and
+Birthdays; not on Weekly (#157-new). Which holidays count only changes
+which days are due days, so it sits outside the decision tree.
+
+**The idea (Patrick, 174-new).** Each reminder with Holidays gets a list
+to choose from. The 11 federal ones are selected by default and can be
+unselected. Other holidays are listed for the person to select, grouped
+so they are easy to find. It is only a list to select from.
+
+**Candidate list** (Patrick: a good starting place; nothing settled on
+which go on it). Each is marked by how the app finds its date: fixed (a
+set date or set weekday), formula (moves each year but can be worked
+out), or table (follows the moon; dates stored year by year, and may be
+a day off).
+
+- Federal: the 11 now in the app, selected.
+- State, examples only: Patriots' Day, Massachusetts and Maine, third
+  Monday of April (fixed). Cesar Chavez Day, California, March 31
+  (fixed). Lincoln's Birthday, Connecticut, Illinois, Missouri, and New
+  York, February 12 (fixed). Mardi Gras, Louisiana (formula). Town
+  Meeting Day, Vermont; Seward's Day, Alaska; Texas Independence Day
+  (fixed).
+- Customary: Christmas Eve, New Year's Eve, the Friday after
+  Thanksgiving, Halloween, Valentine's Day, Mother's Day, Father's Day,
+  Election Day (fixed).
+- Christian: Good Friday, Easter, Ash Wednesday, Orthodox Easter
+  (formula). Orthodox Christmas, January 7 (fixed).
+- Jewish: Rosh Hashanah, Yom Kippur, Passover, Hanukkah (formula).
+- Muslim: start of Ramadan, Eid al-Fitr, Eid al-Adha (table).
+- Hindu and others: Diwali, Holi, Lunar New Year (table). Kwanzaa,
+  December 26 (fixed).
+
+## Open
+
+Nothing is open. February 29 is never a holiday, so it is not an Options
+question; how a February 29 birthday is handled belongs to Birthdays.

@@ -178,6 +178,16 @@ before or after a US federal holiday, including the observed Friday
 or Monday. A missing-day shift is left as it is, and is not also
 moved for a holiday.
 
+**What a person chooses in Options** (Patrick, 174-new; not built).
+Each choice is stored as an on-or-off bit where it fits, and every
+option has a default, so the engine reads a plain value and never an
+unanswered one. Flexible is a bit, off for Fixed; each selected holiday
+is a bit. A choice with more than two answers, such as "If it is
+missed," is stored however suits the tree and the engine best: a code
+word, more than one bit, or a question in the tree, settled when it is
+coded. The fields above keep today's codes until then. The Options
+redesign is in `docs/options.md`.
+
 **What the kind is allowed to do.** `canBeDoneBit`.
 `canBePushedBackBit`. `pushBackSourceCode`, left off when a push-back
 is not allowed. `doneActionCode`, the three words. `waitsUntilNearDays`,

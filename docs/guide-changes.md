@@ -40,3 +40,11 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
 - Where the guide names the question "If it is missed", it now reads
   "Choose how long a Missed & Done message should persist afterwards."
   (Patrick). The three answers are unchanged.
+
+## Options is explained in Options (174-new)
+
+- The User's Guide gives Options only a brief description of what it is
+  and does not explain it (Patrick). The explanations live in the Options
+  modal: its own Guide button for Options in general, and a link or button
+  on each option for that option's detail. The Options redesign is in
+  `docs/options.md`; not built yet.

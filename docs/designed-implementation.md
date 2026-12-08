@@ -284,6 +284,17 @@ sheet turns the others off when you set the last pattern. The translator
 writes at most one. The saved calendar date is not one of those bits. It
 remains the cycle anchor whichever weekday bit is on.
 
+### What a person chooses in Options
+
+**Each Options choice is stored as an on-or-off bit where it fits**
+(Patrick, 174-new; not built). Every option has a default, so no
+reminder is left unanswered and the decision makers read a plain value.
+Flexible is one: off is Fixed. Each holiday a person selects is one. A
+choice with more than two answers, such as "If it is missed," is stored
+however suits the tree and the rest of the engine best: a code word,
+more than one bit, or a question in the tree. Which one is settled when
+it is coded. The Options redesign is in `docs/options.md`.
+
 ## What already stands
 
 Keep these. A build does not replace them.

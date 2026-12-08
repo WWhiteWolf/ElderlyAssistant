@@ -26,7 +26,8 @@ the App Store. The App Store pages, pictures and build history are in
 `docs/connect-submit.md`.
 
 **Expo has a deadline.** Build 128 was built with the iOS 26 tools, on
-Expo's 54 set. The project moved to Expo's 55 set at 173-new. From April
+Expo's 54 set. The project moved to Expo's 55 set at 173-new, and
+Patrick committed it. From April
 2027 an upload has to be built with the iOS 27 tools, so the move to Expo's
 58 set must be done before the first upload from then on. Do not switch
 only the JSON: on an older set that app would build and then not open on
@@ -56,19 +57,37 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**The order is decided (Patrick, 172-new).** One at a time.
+**The order is decided (Patrick, 174-new).** One at a time.
 
-1. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
+1. **The Options redesign, holidays included.** Designed at 174-new; the
+   whole design is in `docs/options.md`, nothing is open in it, and
+   nothing is built. Patrick does not want builds spent on it: it is
+   built and checked on the Mac and goes on the phone with a later Expo
+   step.
+
+   **The next session starts with the state lookup**, its own heavy
+   piece. Search each US state's holidays that are not federal, from
+   official state sources where they can be found. Put the results in a
+   new `docs/holidays.md`: each state with its own holidays, each tagged
+   fixed (a set date or set weekday), formula (moves each year but can be
+   worked out), or table (follows the moon; dates stored year by year).
+   Move the customary and religious candidate lists from `options.md`
+   into it, and leave `options.md` pointing to it. Add its line to
+   `docs/index.md`. Federal holidays are never repeated in a state's
+   list; a holiday every state shares stays in the common list. After
+   the lookup, a build sheet for the redesign.
+2. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
    its own. Expo matches the Xcode to each. He tries each one on his
    phone before the next. 55 is in and tried on his phone (173-new):
    the text size and the pop-ups are right. 56 is next.
-2. The user decides which holidays Options uses; it can wait. Now it is
-   the US federal ones, fixed in `scheduler/leadmoments.ts`. Not
-   designed and not started; talk it through first.
 
 **Also next:** a flexible Weekly's Edit page shows the weekday it was
 first set to, not the one it now comes on. The reminder itself comes on
 the right day.
+
+**Not yet read in the code:** the details view in Scheduled Reminders,
+which the redesign gives a quick list of a reminder's chosen options; and
+what the app does with a February 29 birthday, a Birthdays question.
 
 The other noted items, and the tester's join link, are on
 `docs/pending.txt`.

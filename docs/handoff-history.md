@@ -17,6 +17,53 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 174-new (2026-12-08): the Options redesign and holidays designed; no code
+
+**Commit.** Patrick committed 173-new at the start of this sitting.
+
+**The order changed** (Patrick). Holidays came ahead of Expo 56: Patrick
+does not want to spend builds, and this work is checked on the Mac and
+goes on the phone with a later Expo step. Talking it through grew into
+a redesign of Options as a whole. Everything decided is in the new
+`docs/options.md`; nothing was built.
+
+**Why** (Patrick). Simplify normal use: a person can do the basics
+without touching anything fancy. The extra features stay, but in Options,
+explained there, for whoever goes looking. This is the test for every
+Options decision.
+
+**Options.** Reached only through the Options button on Add and Edit, not
+a page of its own, so it always knows the kind it serves. "Fixed or
+flexible" and "If it is missed" move into Options; a new Weekly starts as
+Fixed and "If it is missed" defaults to the middle answer, undoing the
+nothing-picked-and-Save-asks of #157-new and #160-new. An option that does
+not work for a kind is not shown. Add shows only the Options button (its
+bottom list goes, undoing #133-new); Edit and the details in Scheduled
+Reminders show the chosen options as one quick list. The User's Guide
+gives Options a brief description only; the Options modal has its own
+Guide button, and each option a link to its detail (entry added to
+`docs/guide-changes.md`).
+
+**How choices are stored** (Patrick). An on-or-off bit where it fits,
+with every option defaulted; a choice with more answers stored however
+suits the engine, settled when coded. Written in
+`designed-implementation.md` and `reminder-shape.md`.
+
+**Holidays.** Read first: one fixed list of the 11 federal holidays in
+`scheduler/leadmoments.ts`, with the observed Friday or Monday; a
+reminder chooses only the direction. Decided: each reminder gets a list,
+federal selected by default, the rest grouped (state, customary, by
+faith). The person picks a state first; a state's list holds only its
+non-federal holidays. Select all on the state and federal lists. No cap:
+a move shifts the reminder's own alert and adds none, so the phone's
+places are not touched. Three custom days, wherever Holidays is; the page
+decides whether one repeats yearly or happens once. Holidays comes off
+Birthdays. Day before is the default, so people can plan ahead; only a
+Day after button is shown. A move landing on another selected holiday
+goes the other way. Several-day holidays count as their first day. A
+candidate list was gathered from a web search; each state's holidays come
+from a lookup, set up in the handoff as the next session's first piece.
+
 ## 173-new (2026-12-08): Expo up one version, 54 to 55; the fingerprint package out
 
 **Commit.** Patrick committed 172-new and its work at the start of this
