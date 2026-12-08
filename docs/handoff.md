@@ -148,6 +148,8 @@ finished task.
   join. Do not use the closed test.
 - **He makes the iPhone builds.** Android builds are started from the
   sitting. He does not start them (Patrick, #130-new).
+- **The Galaxy and Android items are on the back burner** (Patrick,
+  172-new). Do not offer them as open until he brings them up.
 - **Do not raise the closed-test count** (Patrick, #122-new).
 - **Do not file a trademark on the name** (Patrick, #123-new). Use it.
   The copyright line is his name and the year. File later only if
@@ -167,45 +169,44 @@ finished task.
 ## What is open in front of it
 
 **The decision tree is built** (decided #147-new). Its build sheet is
-`docs-ref/build-sheets/build-sheet-decision-tree.md`. Pieces 1 and 2 are on
-Patrick's phone. Pieces 3 to 6a are built, committed, and not on the phone.
-**6b, piece 7 and the time wheels are built at 170-new and not yet
-committed.** Each piece is in `docs/handoff-history.md`; the design is in
+`docs-ref/build-sheets/build-sheet-decision-tree.md`. Every piece through 7,
+and the time wheels, is committed and on Patrick's phone. The 170-new,
+171-new and 172-new work goes in with the next commit. Each piece is in `docs/handoff-history.md`; the design is in
 both design documents. TypeScript is clean and 595 Mac checks pass.
 
-**Left from the tree (170-new), not yet asked for:**
-- Two kind names are still read in `scheduler/tree.ts`: Daily in
-  `belongsOnDaily`, and Bucket List in `dayImpossible`.
-- A Birthday snooze that would go over midnight is not saved, as ruled
-  at 169-new, but the screen only closes the Snooze pop-up; nothing tells
-  the person it was not saved.
+**Built, not committed, not on the phone (171-new and 172-new).** Nothing
+behaves differently except the last two. TypeScript clean; 595 Mac checks.
+- The engine reads no kind name. The tree decides by facts: "lives on
+  Daily", "has no day", and how long the Done tick and an unanswered
+  warning last, all set in the kinds table. `liveMissedDay` and the
+  morning roll ask `livesOnDailyOf`.
+- Save in `app/item-edit.tsx` puts the keyboard away first. The missed
+  question reads "Choose how long a Missed & Done message should persist
+  afterwards." (Patrick).
+- A visitor tapped on Daily, or its missed line, opens its own page with
+  its row outlined.
 
-**The time wheels on add and edit (Patrick, #150-new), built 170-new, not
-on the phone.** The keypad goes away and the wheels sit at the bottom.
-Patrick is to watch whether a time box low on the page is hidden by them.
+**The time wheels on add and edit (Patrick, #150-new), built 170-new, on
+the phone.** The keypad goes away and the wheels sit at the bottom. They
+cover the bottom of the page, but a scroll brings a low time box up, and
+nothing Patrick needs is hidden (Patrick, 171-new).
 The two time boxes, one for AM and PM and one for 24-hour time, are easy
 to mix up; that is not touched.
 
 **Builds cost Patrick** (#156-new). Several pieces go on the phone in one
 build, when he chooses; the Mac checks carry the testing in between.
 
-**Noted, not yet looked at (#150-new).** After Snooze, neither Skip nor OK
-is offered. Where that happens is still to be found. Patrick wants to be
-able to move a Weekly by more than one day.
+**The order is decided (Patrick, 172-new).** One at a time.
 
-**Wanted, not started (Patrick, #162-new).** When a visitor on Daily is
-tapped and its own page opens, that row is outlined, the same as when an
-alert is tapped. Today the tap in `components/CadenceListPage.tsx` opens
-the page with no row named to outline.
+1. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
+   its own. Expo matches the Xcode to each. He tries each one on his
+   phone before the next.
+2. The user decides which holidays Options uses; it can wait. Now it is
+   the US federal ones, fixed in `scheduler/leadmoments.ts`. Not
+   designed and not started; talk it through first.
 
-**The order is decided (Patrick, 2026-12-04).**
-
-1. The decision tree, above: built. Next is 2.
-2. Expo goes up one version at a time, 55, 56, 57, 58. Expo matches the
-   Xcode to each. He tries each one on his phone before the next.
-3. The user decides which holidays Options uses. Now it is the US
-   federal ones, fixed in `scheduler/leadmoments.ts`. Not designed and
-   not started; talk it through first.
+Still open from the tree: for a flexible Weekly, Edit shows its first
+weekday, not the one it now comes on.
 
 The other noted items, and the tester's join link, are on
 `docs/pending.txt`.

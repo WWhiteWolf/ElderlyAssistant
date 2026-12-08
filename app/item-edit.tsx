@@ -2,6 +2,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     Alert,
+    Keyboard,
     KeyboardAvoidingView,
     Platform,
     ScrollView,
@@ -175,6 +176,9 @@ function TimingChoices({ value, onChange, styles }: {
         </View>
     );
 }
+
+/** The question "If it is missed" asks, in Patrick's words (171-new). */
+const WHEN_MISSED_LABEL = 'Choose how long a Missed & Done message should persist afterwards.';
 
 /** The words of each answer to "If it is missed" (Patrick, #160-new). */
 const WHEN_MISSED_WORDS: Record<WhenMissedCode, string> = {
@@ -521,6 +525,9 @@ export default function ItemEditScreen() {
     };
 
     const save = () => {
+        // The keyboard goes away first, so it cannot sit over the pop-up with
+        // its box hidden behind it (Patrick, 171-new).
+        Keyboard.dismiss();
         if (!tempName.trim()) {
             Alert.alert('Missing Name', 'Please enter a name.');
             return;
@@ -755,7 +762,7 @@ export default function ItemEditScreen() {
 
                 {asksMissed && (
                     <>
-                        <Text style={styles.inputLabel}>If it is missed</Text>
+                        <Text style={styles.inputLabel}>{WHEN_MISSED_LABEL}</Text>
                         <WhenMissedChoices choices={missedChoices} value={missedPicked} onChange={setWhenMissed} styles={styles} />
                     </>
                 )}
@@ -854,7 +861,7 @@ export default function ItemEditScreen() {
                         )}
                         {asksMissed && askedInCheck.missed && (
                             <>
-                                <Text style={styles.inputLabel}>If it is missed</Text>
+                                <Text style={styles.inputLabel}>{WHEN_MISSED_LABEL}</Text>
                                 <WhenMissedChoices choices={missedChoices} value={missedPicked} onChange={setWhenMissed} styles={styles} />
                             </>
                         )}

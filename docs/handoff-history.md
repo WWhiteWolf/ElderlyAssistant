@@ -17,6 +17,94 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 172-new (2026-12-08): the tree reads no kind name; four open items settled; a visitor's row outlined
+
+**Commit.** Patrick said 171-new was not committed. It goes in with this
+session's commit. 171-new began with the Network Solutions email and went
+on to Memory work in the same sitting; that is all "by mistake" meant
+(Patrick). Its code was checked and is all there. Its line that the tree's
+two spots "already read facts" was wrong: they read the kind names until
+this sitting.
+
+**The tree.** `belongsOnDaily` reads "lives on Daily" instead of the Daily
+name; `dayImpossible` reads "has no day", which the translator now hands
+over, instead of the Bucket List name. How long the Done tick lasts, and
+how long an unanswered warning lasts, are facts in the kinds table
+(`tickLastsCode`, `unansweredWarningLastsCode`) at Patrick's word ("should
+also be a fact"); the tree's two lookups by kind are gone. All eight kinds
+give the same answers as before. Patrick: no special rules; a solid
+decision tree within the solid engine.
+
+**The Daily page.** Its own two name checks in
+`components/CadenceListPage.tsx` stay: Daily is the one page that shows
+everything due that day, so that is the page doing its job, not an engine
+rule (Patrick). Written into the designed implementation.
+
+**Settled, nothing to build.** A Birthday snooze past midnight needs no
+message; after midnight it does not matter (Patrick). Skip is already in
+the Snooze pop-up; the pop-up keeps Cancel for backing out and gets no
+OK; OK stays on the banners, where on an early alert it means "I've seen
+it" (Patrick). Moving a Weekly by more than one day, with a More days
+button for 2 to 6, is parked: not a necessity (Patrick). The Galaxy and
+Android items are on the back burner until he brings them up.
+
+**Built.** A visitor tapped on Daily, or its missed line, opens its own
+page with its row outlined, through the same `highlight` the alert tap
+passes. TypeScript clean; 595 Mac checks. Not committed, not on the phone.
+
+**The pending list.** What's Next had filled with finished history; it
+was cut to live work. Patrick: `pending.txt` is his to read, not a place
+for sessions to track their work.
+
+**Open.** While this sitting ran, three 171-new sections appeared in the
+handoff that this sitting did not write. Whether another session was
+still writing was asked and not answered. The handoff was brought current
+over them at the close.
+
+**Next.** Expo, one version at a time, in a session of its own. Holidays
+wait.
+
+## 171-new (2026-12-07): a Network Solutions email checked; the keyboard on Save and the missed question's words
+
+**Commit.** Patrick said the 170-new code is committed and on his phone:
+every piece through 7, and the time wheels. The 170-new docs are not
+committed; they go in with this session's commit.
+
+**The time wheels.** They cover the bottom of the page, but a scroll
+brings a low time box up; nothing Patrick needs is hidden. The watch
+item is closed.
+
+**The email.** Network Solutions wrote that "Hosting Shared" had
+expired and the domain might be released in 30 days. The public
+registry shows elyfont.com registered with Network Solutions, paid
+through 2029-05-22, locked against transfer, and pointing at
+Cloudflare. The email is a renewal offer for the hosting cancelled at
+CTS; nothing to do. Domain.com and Network Solutions sign in to the
+same account (Patrick: two doors, one front room). Recorded in the
+master handoff's Clues Tracker Sheet entry.
+
+**Built.** Not committed; not on the phone. TypeScript clean, 595 Mac
+checks. Patrick fixed a name's spelling and tapped Save; the Before
+Saving pop-up asked "If it is missed", and the keyboard from the name
+box stayed over it with nothing to send it away. In `app/item-edit.tsx`,
+Save now calls `Keyboard.dismiss()` first. The question's label, on the
+form and in the pop-up, is now "Choose how long a Missed & Done message
+should persist afterwards." (Patrick), and the guide change is in
+`docs/guide-changes.md`.
+
+**The tree finished.** The two spots the 170-new note named in
+`scheduler/tree.ts` already read facts (`livesOnDaily`, `hasNoDay`). The
+last two engine reads of the Daily name, `liveMissedDay` in
+`scheduler/shown-on-date.ts` and the morning roll's reset in
+`scheduler/scheduler.ts`, now ask `livesOnDailyOf`. Not committed; not on
+the phone. TypeScript clean, 595 Mac checks.
+
+**The docs index.** `Publishing-Strategy.docx` (App-Docs) added to
+Elsewhere in `docs/index.md`, so both publishing files are named there.
+`App-Docs/Memory-index.md` turned out to be an old Memory subject
+index, not an index of App-Docs. Where an App-Docs pointer goes is
+still open.
+
 ## 170-new (2026-12-07): 6b, piece 7 and the time wheels built; the User's Guide waits for a rewrite
 
 **Commit.** Patrick said 169-new was committed, 6a included.

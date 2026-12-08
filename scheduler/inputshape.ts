@@ -119,6 +119,29 @@ export type BannerButtonsCode =
 export type DoneActionCode = 'thisCycle' | 'advanceDate' | 'endItem';
 
 /**
+ * How long a mark lasts after its due day: the Done tick on the reminder's
+ * own page, or the not-done warning when "If it is missed" is unanswered.
+ *
+ * never — not at all.
+ * thatDay — that day only.
+ * untilDealtWith — until it is done or deleted.
+ * untilDeleted — until the reminder is deleted.
+ * threeDays — three days.
+ * aWeek — a week.
+ * untilNextComesDue — until the next one comes due.
+ * untilNewOneDoneOrSnoozed — until the new one is marked Done or snoozed.
+ */
+export type HowLongCode =
+    | 'never'
+    | 'thatDay'
+    | 'untilDealtWith'
+    | 'untilDeleted'
+    | 'threeDays'
+    | 'aWeek'
+    | 'untilNextComesDue'
+    | 'untilNewOneDoneOrSnoozed';
+
+/**
  * What Save writes for year, month, and day.
  *
  * none — drop them.
@@ -401,6 +424,16 @@ export interface ShapedItem {
     snoozeStaysInItsDayBit?: boolean;
     /** The reminder lives on Daily, not a visitor there. Set from the table (piece 7). */
     livesOnDailyBit?: boolean;
+    /** The reminder has no day: it never comes due. Set from the table; Bucket List only. */
+    hasNoDayBit?: boolean;
+    /** How long the Done tick on its own page lasts. Set from the table. */
+    tickLastsCode: HowLongCode;
+    /**
+     * How long the not-done warning lasts when "If it is missed" is
+     * unanswered: the length the kind had before the question (#160-new).
+     * Set from the table.
+     */
+    unansweredWarningLastsCode: HowLongCode;
 
     /**
      * The answer to "If it is missed" (#160-new). Left off while unanswered,

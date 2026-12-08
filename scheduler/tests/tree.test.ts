@@ -24,6 +24,7 @@ import {
     type DayFacts,
     type DayPlace,
     type DoneAction,
+    type HowLong,
     type MomentFacts,
     type ReminderFacts,
     type TreeAnswer,
@@ -42,17 +43,44 @@ interface KindRow {
     repeats: boolean;
     doneAction: DoneAction;
     livesOnDaily: boolean;
+    hasNoDay: boolean;
+    tickLasts: HowLong;
+    unansweredWarningLasts: HowLong;
 }
 
 const KINDS: KindRow[] = [
-    { kind: 'daily', name: 'Daily', repeats: true, doneAction: 'thisTimeOnly', livesOnDaily: true },
-    { kind: 'weekly', name: 'Weekly', repeats: true, doneAction: 'thisTimeOnly', livesOnDaily: false },
-    { kind: 'monthly', name: 'Monthly', repeats: true, doneAction: 'movesDate', livesOnDaily: false },
-    { kind: 'quarterly', name: 'Quarterly', repeats: true, doneAction: 'movesDate', livesOnDaily: false },
-    { kind: 'yearly', name: 'Yearly', repeats: true, doneAction: 'movesDate', livesOnDaily: false },
-    { kind: 'appointments', name: 'Appointments', repeats: false, doneAction: 'ends', livesOnDaily: false },
-    { kind: 'birthdays', name: 'Birthdays', repeats: true, doneAction: 'movesDate', livesOnDaily: false },
-    { kind: 'bucketlist', name: 'Bucket List', repeats: false, doneAction: 'ends', livesOnDaily: false },
+    {
+        kind: 'daily', name: 'Daily', repeats: true, doneAction: 'thisTimeOnly', livesOnDaily: true,
+        hasNoDay: false, tickLasts: 'thatDay', unansweredWarningLasts: 'never',
+    },
+    {
+        kind: 'weekly', name: 'Weekly', repeats: true, doneAction: 'thisTimeOnly', livesOnDaily: false,
+        hasNoDay: false, tickLasts: 'threeDays', unansweredWarningLasts: 'threeDays',
+    },
+    {
+        kind: 'monthly', name: 'Monthly', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
+        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek',
+    },
+    {
+        kind: 'quarterly', name: 'Quarterly', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
+        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek',
+    },
+    {
+        kind: 'yearly', name: 'Yearly', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
+        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek',
+    },
+    {
+        kind: 'appointments', name: 'Appointments', repeats: false, doneAction: 'ends', livesOnDaily: false,
+        hasNoDay: false, tickLasts: 'untilDeleted', unansweredWarningLasts: 'untilDealtWith',
+    },
+    {
+        kind: 'birthdays', name: 'Birthdays', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
+        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek',
+    },
+    {
+        kind: 'bucketlist', name: 'Bucket List', repeats: false, doneAction: 'ends', livesOnDaily: false,
+        hasNoDay: true, tickLasts: 'untilDeleted', unansweredWarningLasts: 'never',
+    },
 ];
 
 const YES_NO = [false, true];
@@ -153,6 +181,9 @@ function walk(wantRows: boolean): WalkResult {
                         const r: ReminderFacts = {
                             kind: k.kind,
                             livesOnDaily: k.livesOnDaily,
+                            hasNoDay: k.hasNoDay,
+                            tickLasts: k.tickLasts,
+                            unansweredWarningLasts: k.unansweredWarningLasts,
                             canBeDone: true,
                             canBeSnoozed,
                             repeats: k.repeats,
@@ -262,7 +293,7 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
     if (a.showsComingUpLine && !w.moment.earlyAlertUnanswered) return 'a Coming up line with no early alert unanswered';
     if (a.showsComingUpLine && d.place === 'past') return 'a Coming up line after its day';
     if (a.showsComingUpLine && dealt) return 'a Coming up line after Done or Skip';
-    const itsDay = d.fallsOnThisDay || d.snoozedToThisDay || w.reminder.kind === 'daily';
+    const itsDay = d.fallsOnThisDay || d.snoozedToThisDay || w.reminder.livesOnDaily;
     if (a.belongsOnDaily && (d.snoozedAwayFromThisDay || !itsDay)) {
         return 'belongs on a day that is not its own';
     }
@@ -279,6 +310,9 @@ function reminderOf(kind: ReminderKind, over: Partial<ReminderFacts> = {}): Remi
     return {
         kind,
         livesOnDaily: k.livesOnDaily,
+        hasNoDay: k.hasNoDay,
+        tickLasts: k.tickLasts,
+        unansweredWarningLasts: k.unansweredWarningLasts,
         canBeDone: true,
         canBeSnoozed: true,
         repeats: k.repeats,

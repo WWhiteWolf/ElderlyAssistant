@@ -493,13 +493,19 @@ export default function CadenceListPage({
     // deleted on its own page (Patrick, #163-new), and a tap goes there. The
     // "Coming up" line has no buttons and is not swiped away: the OK on the
     // alert clears it (piece 6).
+    // A visitor tapped on Daily opens its own page with its row outlined, the
+    // same as a tapped alert does (Patrick, #162-new).
+    const openOwnPage = (item: ReminderItem) => {
+        router.push({ pathname: `/${item.kind}`, params: { highlight: item.id } } as Href);
+    };
+
     const linesBelowFor = (item: ReminderItem): ReactNode => {
         const lines = missedLook[item.id] ?? [];
         const coming = comingUpLook[item.id];
         if (lines.length === 0 && coming === undefined) return null;
         const label = kind === 'daily' ? dailyRowLabel(item) : itemNameOf(item);
         const ownPage = item.kind === kind;
-        const goToOwnPage = ownPage ? undefined : () => router.push({ pathname: `/${item.kind}` } as Href);
+        const goToOwnPage = ownPage ? undefined : () => openOwnPage(item);
         const liveDay = liveMissedLook[item.id];
         const comingLine = coming === undefined ? null : (
             <MissedLineRow
@@ -659,7 +665,7 @@ export default function CadenceListPage({
                                                 return;
                                             }
                                             if (kind === 'daily' && isVisitor(item)) {
-                                                router.push({ pathname: `/${item.kind}` } as Href);
+                                                openOwnPage(item);
                                                 return;
                                             }
                                             void addingAndChangingWaits().then((waits) => {

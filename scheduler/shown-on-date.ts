@@ -15,7 +15,7 @@
 import { fireAfter, sameCalendarDay } from './leadmoments.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, fireDealtWith, givenWayFireOf, missedFireOf, reminderFactsOf, rowFireOf, tickShowsAt, type SnoozeTap } from './tree.ts';
-import { translateReminderItem } from './translators/translate.ts';
+import { livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 
@@ -339,7 +339,7 @@ export function missedFireOfItem(item: ReminderItem, day: number): number | null
  * (#151-new), and neither does a reminder that does not repeat (#160-new).
  */
 export function liveMissedDay(item: ReminderItem, now: number): number | null {
-    if (item.kind === 'daily') return null;
+    if (livesOnDailyOf(item.kind)) return null;
     const shaped = translateReminderItem(item);
     if (shaped.repeatUnitCode === undefined) return null;
     const days = missedDaysShowing(item, now);

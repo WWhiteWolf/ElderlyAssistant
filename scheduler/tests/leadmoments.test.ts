@@ -51,6 +51,8 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
         canBeDoneBit: false,
         canBePushedBackBit: true,
         doneActionCode: 'advanceDate',
+        tickLastsCode: 'aWeek',
+        unansweredWarningLastsCode: 'aWeek',
         standsForGroupBit: false,
         isDoneBit: false,
         doneOnDailyBit: false,

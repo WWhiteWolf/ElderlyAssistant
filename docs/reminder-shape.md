@@ -193,9 +193,10 @@ where it holds and left off elsewhere, with a reader by kind:
 buttons, and a tap opens its own page), `asksShortSnoozeMinutesOf`
 (Daily, Appointments and Birthdays: the row's Snooze offers 1, 5 and 10
 first), `leftOffCalendarOf` (Daily and Bucket List), and `hasNoDayOf`
-(Bucket List: Daily draws no missed line for it). Two kind names are
-still read in `scheduler/tree.ts`: Daily in `belongsOnDaily`, and Bucket
-List in `dayImpossible`.
+(Bucket List: Daily draws no missed line for it). The tree reads no kind
+name; it decides by facts (172-new). `hasNoDayBit` rides on the shape for
+the tree's `hasNoDay`, and `tickLastsCode` and `unansweredWarningLastsCode`
+carry the two lengths below from the table to the tree.
 
 **What has happened.** `isDoneBit` is done right now.
 `pushedBackToStamp` is the one moment a push-back was set to.
@@ -446,7 +447,8 @@ over; it is dropped at the next Save or Restore (Patrick, #160-new). A
 reminder made before the question, until it is answered, keeps the
 length its kind had before: Daily goes at once, One Time and Appointments
 stay until dealt with, Weekly three days, and Monthly, Quarterly, Yearly
-and Birthdays a week (Patrick, #160-new). It is asked the way piece 4's
+and Birthdays a week (Patrick, #160-new). That length is a fact in the
+kinds table, `unansweredWarningLastsCode` (172-new). It is asked the way piece 4's
 questions are: nothing picked on New, and Save asks it when it is
 unanswered. The words on the form (Patrick, #160-new): the heading
 **If it is missed**, and under it **Hold it until I delete it.**, **Hold
@@ -550,7 +552,8 @@ kind alone since #160-new). On its
 own page the tick shows that it was done, for a length set by kind:
 Daily and One Time that day; Weekly three days; Monthly, Quarterly,
 Yearly, and Birthdays a week. Appointments and Bucket List stay
-finished until deleted. The tick does not follow the missed-reminder
+finished until deleted. That length is a fact in the kinds table,
+`tickLastsCode` (172-new). The tick does not follow the missed-reminder
 answer: Done is only a matter of its being done, and what matters by
 priority is a miss (Patrick, #159-new, in place of #150-new's tick
 lasting as long as the warning). A visitor marked done stays

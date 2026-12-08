@@ -24,6 +24,7 @@ import { joinMissables, missablesDueOnDays, missablesGivenWay, unprocessedDays }
 import type { WantedReminder, WantedTrigger } from './types.ts';
 
 import {
+    livesOnDailyOf,
     translateReminderItems,
     usesWeeklyCycleStampOf,
 } from './translators/translate.ts';
@@ -150,7 +151,7 @@ async function rollTheDayOver(): Promise<RunFault[]> {
             }
 
             if (next.length === 0) return next;
-            const daily = next.filter((one) => one.kind === 'daily');
+            const daily = next.filter((one) => livesOnDailyOf(one.kind));
             const resetDaily = resetForNewDay(daily);
             const byId = new Map(resetDaily.map((one) => [one.id, one]));
             rolled = clearSpentMisses(next.map((one) => byId.get(one.id) ?? one), now.getTime());

@@ -568,11 +568,23 @@ Daily is the shared list page with kind `daily`. It does not keep its
 own list, row, Done, Snooze, or log. What Daily has extra is designed
 here, not invented on the page.
 
+**Daily is the one page that shows everything due that day** (Patrick,
+172-new). Every other page shows only its own kind. So the page asks
+whether it is Daily in two places in `components/CadenceListPage.tsx`:
+which rows it shows, and whose missed lines and "Coming up" lines it
+draws. On Daily the missed and "Coming up" lines are drawn for every
+reminder with a day, visitors included; on another page, only for its own
+kind. That is the page's job, not a special
+rule in the engine, and it stays. The engine itself reads no kind name;
+it decides by facts.
+
 **Visitors.** This is one rule for every reminder that belongs to
 another page. It is not a special case for one weekly reminder.
 
 Daily only shows that reminder. It has no buttons there. A tap opens
-its own page, and the work happens there. It still lives on that page.
+its own page with its row outlined, the same as a tapped alert, and the
+work happens there (Patrick, #162-new). A tap on its missed line does the
+same. It still lives on that page.
 Showing it is a filter, not a second saved kind. It is not saved as
 Daily.
 

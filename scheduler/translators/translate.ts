@@ -32,6 +32,7 @@ import type {
     BannerButtonsCode,
     DateWriteCode,
     DoneActionCode,
+    HowLongCode,
     LeadTime,
     OptionCaseCode,
     QuarterlyStepCode,
@@ -176,6 +177,13 @@ export interface ScreenRules {
      * missed line for it (piece 7). Bucket List only.
      */
     hasNoDayBit?: boolean;
+    /** How long the Done tick on its own page lasts (#159-new). */
+    tickLastsCode: HowLongCode;
+    /**
+     * How long the not-done warning lasts when "If it is missed" is
+     * unanswered: the length the kind had before the question (#160-new).
+     */
+    unansweredWarningLastsCode: HowLongCode;
     /** Which registered button set the banner carries. */
     bannerButtonsCode?: BannerButtonsCode;
     /**
@@ -289,6 +297,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         canBePushedBackBit: rules.canBePushedBackBit,
         ...(rules.snoozeStaysInItsDayBit ? { snoozeStaysInItsDayBit: true } : {}),
         ...(rules.livesOnDailyBit ? { livesOnDailyBit: true } : {}),
+        ...(rules.hasNoDayBit ? { hasNoDayBit: true } : {}),
+        tickLastsCode: rules.tickLastsCode,
+        unansweredWarningLastsCode: rules.unansweredWarningLastsCode,
         ...(rules.pushBackSourceCode !== undefined
             ? { pushBackSourceCode: rules.pushBackSourceCode }
             : {}),
@@ -445,6 +456,9 @@ function leadTimesFromReminders(item: ReminderItem): LeadTime[] {
 }
 
 const dailyCadenceRules: ScreenRules = {
+    tickLastsCode: 'thatDay',
+    // It comes round again the next day.
+    unansweredWarningLastsCode: 'never',
     repeatUnitCode: 'day',
     repeatIntervalCount: 1,
     canBeDoneBit: true,
@@ -475,6 +489,8 @@ const dailyCadenceRules: ScreenRules = {
 };
 
 const weeklyCadenceRules: ScreenRules = {
+    tickLastsCode: 'threeDays',
+    unansweredWarningLastsCode: 'threeDays',
     repeatUnitCode: 'week',
     repeatIntervalCount: 1,
     canBeDoneBit: true,
@@ -519,6 +535,8 @@ const weeklyCadenceRules: ScreenRules = {
 };
 
 const datedCadenceRules: ScreenRules = {
+    tickLastsCode: 'aWeek',
+    unansweredWarningLastsCode: 'aWeek',
     repeatUnitCode: 'month',
     repeatIntervalCount: 1,
     canBeDoneBit: true,
@@ -577,6 +595,9 @@ const yearlyCadenceRules: ScreenRules = {
 // reminder-before alert has OK alone. An Appointment can be snoozed, from its
 // alert and from its row (Patrick, #161-new).
 const appointmentsCadenceRules: ScreenRules = {
+    tickLastsCode: 'untilDeleted',
+    // Not asked; it stays until it is deleted.
+    unansweredWarningLastsCode: 'untilDealtWith',
     canBeDoneBit: true,
     canBePushedBackBit: true,
     pushBackSourceCode: 'appointmentssnooze',
@@ -641,6 +662,8 @@ const BIRTHDAY_SEED_YEAR = 2000;
 // only; a reminder-before alert has OK alone, as on Appointments. The row's
 // Snooze waits for the alert at the birthday itself (piece 6, #149-new).
 const birthdaysCadenceRules: ScreenRules = {
+    tickLastsCode: 'aWeek',
+    unansweredWarningLastsCode: 'aWeek',
     repeatUnitCode: 'year',
     repeatIntervalCount: 1,
     canBeDoneBit: true,
@@ -687,6 +710,9 @@ const birthdaysCadenceRules: ScreenRules = {
 };
 
 const bucketlistCadenceRules: ScreenRules = {
+    tickLastsCode: 'untilDeleted',
+    // It has no day.
+    unansweredWarningLastsCode: 'never',
     canBeDoneBit: true,
     canBePushedBackBit: false,
     leftOffCalendarBit: true,

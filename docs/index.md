@@ -90,3 +90,4 @@ In: one piece of work each, carrying its own answers. Out: the record of what wa
 ## Elsewhere
 
 - **`reminder-shape.drawio`** and **`reminder-shape.png`** — the drawing and the picture of the reminder path. They live at `Projects/Reminder Engine/docs-ref/`.
+- **`Publishing-Strategy.docx`** — In: the publishing and business picture for all of Patrick's apps. Out: the north star for publishing sessions. It lives in `Projects/App-Docs/`.

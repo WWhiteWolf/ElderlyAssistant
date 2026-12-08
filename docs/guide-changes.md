@@ -34,3 +34,9 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
 
 - Check whether the guide still says Weekly has Holidays. Holidays came
   off Weekly.
+
+## The missed question's words (171-new)
+
+- Where the guide names the question "If it is missed", it now reads
+  "Choose how long a Missed & Done message should persist afterwards."
+  (Patrick). The three answers are unchanged.
