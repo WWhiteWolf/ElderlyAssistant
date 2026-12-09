@@ -85,12 +85,13 @@ the Monday after instead (December 26, 2026, kept on Monday the
   October 19, 2026).
 
 **Arizona** (official: the statute, A.R.S. 1-301)
-- Offices open: Native American Day (June 2, kept on the Sunday after),
-  American Family Day (first Sunday in August), Navajo Code Talkers Day
-  (August 14, kept on the Sunday after), Constitution Commemoration Day
-  (September 17, kept on the Sunday before). All fixed.
-- Weekend: not moved beyond what the statute itself says above. All
-  four are offices-open days. Not looked up further.
+- Offices open: Native American Day (June 2), American Family Day
+  (first Sunday in August), Navajo Code Talkers Day (August 14),
+  Constitution Commemoration Day (September 17). All fixed.
+- Weekend: the three set dates keep their date in a year they fall on
+  a weekday. In a weekend year they show question marks for the person
+  to type, since when the day is then kept is not known (Patrick,
+  180-new). American Family Day is always a Sunday.
 
 **California** (official: CalHR)
 - Cesar Chavez Day, March 31. Fixed.

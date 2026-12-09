@@ -72,3 +72,14 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   Daily. Its words come back to Patrick with the Options page words.
 - Wherever the guide lists the three answers or says what Drop it does,
   it is brought in line; the answers now live in Options.
+
+## The Options page's own words (180-new, drafts awaiting Patrick)
+
+- Built at Step 3 as drafts, all in `modules/option-cases.ts`: the
+  sheet's Guide (`OPTIONS_GUIDE_TEXT`), each option's short line and its
+  "More about" explanation (`OPTION_CASES`), and the answers to "If it is
+  missed" (`whenMissedWordsOf`). The short-while answer reads "The missed
+  line stays a short while: 3 days." on Weekly and "...: a week." on the
+  others.
+- Each is changed there once Patrick has read it; the User's Guide then
+  gives Options its brief description only.

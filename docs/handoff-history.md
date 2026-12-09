@@ -17,6 +17,58 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 180-new (2026-12-08): Arizona and Delaware ruled; Options Steps 3 and 4 built
+
+The chat was named 130-new; the docs call it 180-new, the number the
+hand-off expected.
+
+**Commit.** Claude did not ask at the start whether 179-new was
+committed.
+
+**Arizona and Delaware (Patrick).** Delaware's Return Day: the person
+types it in even years, and in odd years it is blank and does not come
+up. Arizona: Claude asked when its three set-date offices-open days are
+kept; Patrick pointed back to his 178-new ruling, that where the app
+knows a date it fills it in and where it does not the date is left for
+the person. So the three keep their date in a weekday year and show
+question marks in a weekend year. Built in `scheduler/holidays.ts`: the
+three use `weekdayYearsOnly`; Return Day is held only in even years,
+told by the new `holidayIsHeldIn`, and a date typed for an odd year is
+not kept. Written into `options.md`, `holidays.md`, and the build sheet.
+
+**Step 3, the Options sheet, built.** Time zone is one "Keep this zone"
+button. Flexible (Weekly) and "If it is missed" are cases on the sheet;
+nothing chosen reads as Fixed and as Drop it, and Daily is not offered
+the short-while answer. Holidays is rebuilt in
+`components/HolidaysCaseBody.tsx`: Day after; federal with Select all;
+the state picker (`modules/holiday-places.ts`, every state, D.C., and
+the five territories) and that state's own days with Select all;
+customary; religious; and up to three days of the person's own, once on
+an Appointment and every year elsewhere. A date the app does not know
+shows question marks and is typed there, saved at once as the app's one
+copy; the page shows this year's or next year's dates. Ticking anything
+turns Holidays on, Day before unless Day after is chosen; a new state
+unticks the old state's own days (`withHolidayChange`). The sheet has a
+Guide button and each case a "More about" link. The words are drafts in
+`modules/option-cases.ts`, listed in `guide-changes.md`; Patrick said
+the guide work comes after.
+
+**Step 4, Add and Edit, built.** The two questions are off the form and
+out of Save, whose pop-up is the AM or PM check alone. Add's option list
+is gone. Edit shows the chosen options as one short list with an Edit
+button, from `chosenOptionLines`, which Step 5 can reuse.
+
+**Editor problems.** VS Code showed two problems in `tsconfig.json`: it
+could not find `expo/tsconfig.base`, and the second error followed from
+the first. The file is there and the terminal's `tsc` finds it; Claude
+suggested restarting the editor's TypeScript server.
+
+**Checks.** 641 of 641 tests pass; `tsc` and lint clean. New test file
+`scheduler/tests/optionsheet.test.ts`.
+
+**The close.** Patrick closed after Step 4, at the stopping point Claude
+named, before Step 5's new read.
+
 ## 179-new (2026-12-08): Options Step 2 built; Drop it corrected and a fourth answer added
 
 **Commit.** Patrick committed 178-new at the start of this sitting.

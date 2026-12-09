@@ -10,7 +10,9 @@ import {
     holidayById,
     holidayDateIn,
     holidayDateIsEditableBit,
+    holidayIsHeldIn,
     keptDaysIn,
+    sanitizeEnteredHolidayDates,
 } from '../holidays.ts';
 import type { CivilDay } from '../holidays.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -82,7 +84,6 @@ export function runHolidayTests(): void {
         for (const id of [
             'in-primary-election-day',
             'wv-primary-election-day',
-            'de-return-day',
             'la-lundi-gras',
             'va-half-day-before-thanksgiving',
             'ramadan',
@@ -90,6 +91,39 @@ export function runHolidayTests(): void {
         ]) {
             assertSame(dateOf(id, 2027), null, `${id} has no date of its own`);
         }
+    });
+
+    test('Arizona\'s set days keep their date on a weekday and show question marks on a weekend', () => {
+        // June 2: a Tuesday in 2026, a Saturday in 2029, a Sunday in 2030.
+        assertSame(dateOf('az-native-american-day', 2026), day(2026, 5, 2), 'a weekday: its own date');
+        assertSame(dateOf('az-native-american-day', 2029), null, 'a Saturday: question marks');
+        assertSame(dateOf('az-native-american-day', 2030), null, 'a Sunday: question marks');
+        // August 14 is a Friday in 2026 and a Saturday in 2027.
+        assertSame(dateOf('az-navajo-code-talkers-day', 2026), day(2026, 7, 14), 'a weekday: its own date');
+        assertSame(dateOf('az-navajo-code-talkers-day', 2027), null, 'a Saturday: question marks');
+        // September 17 is a Thursday in 2026 and a Sunday in 2028.
+        assertSame(dateOf('az-constitution-commemoration-day', 2026), day(2026, 8, 17), 'a weekday: its own date');
+        assertSame(dateOf('az-constitution-commemoration-day', 2028), null, 'a Sunday: question marks');
+        const code = holidayById('az-navajo-code-talkers-day')!;
+        assertSame(keptDaysIn(code, 2026), [day(2026, 7, 14)], 'a weekday date is not moved');
+        const typed = [{ holidayIdText: code.holidayIdText, year: 2027, month: 7, day: 16 }];
+        assertSame(holidayDateIn(code, 2027, typed), day(2027, 7, 16), 'the person\'s typed day in a weekend year');
+        assertSame(dateOf('az-american-family-day', 2026), day(2026, 7, 2), 'American Family Day, the first Sunday in August');
+    });
+
+    test('Delaware\'s Return Day shows question marks in even years and does not come up in odd ones', () => {
+        const returnDay = holidayById('de-return-day')!;
+        assert(holidayIsHeldIn(returnDay, 2026), 'held in an even year');
+        assertSame(holidayDateIn(returnDay, 2026), null, 'an even year: question marks');
+        const typed = [
+            { holidayIdText: returnDay.holidayIdText, year: 2026, month: 10, day: 5 },
+            { holidayIdText: returnDay.holidayIdText, year: 2027, month: 10, day: 4 },
+        ];
+        assertSame(holidayDateIn(returnDay, 2026, typed), day(2026, 10, 5), 'the person\'s typed day in an even year');
+        assert(!holidayIsHeldIn(returnDay, 2027), 'not held in an odd year');
+        assertSame(keptDaysIn(returnDay, 2027, typed), [], 'an odd year counts on no day');
+        assertSame(sanitizeEnteredHolidayDates(typed).length, 1, 'a typed odd-year date is not kept');
+        assert(holidayIsHeldIn(holidayById('federal-christmas')!, 2027), 'every other day is held every year');
     });
 
     test('A typed date wins over a worked-out date, but never over a set one', () => {

@@ -45,9 +45,10 @@ import {
 } from '../scheduler/translators/translate';
 import type { WeeklyTimingCode, WhenMissedCode } from '../scheduler/inputshape';
 import {
-    optionCasesForCodes,
+    chosenOptionLines,
+    sheetCasesFor,
+    whenMissedAnswersOf,
     emptyOptionSettings,
-    appliedOptionRows,
     optionsFromItem,
     weekdayPatternComplete,
     withExclusiveGroup,
@@ -148,70 +149,6 @@ function pathFor(
     }
 }
 
-type EditStyles = ReturnType<typeof makeStyles>;
-
-/** Fixed or flexible, with neither picked until it is tapped (#157-new). */
-function TimingChoices({ value, onChange, styles }: {
-    value: WeeklyTimingCode | undefined;
-    onChange: (next: WeeklyTimingCode) => void;
-    styles: EditStyles;
-}) {
-    const choices: { code: WeeklyTimingCode; name: string; brief: string }[] = [
-        { code: 'fixed', name: 'Fixed', brief: 'Stays on its day, like trash day.' },
-        { code: 'flexible', name: 'Flexible', brief: 'A week after it is marked done, like laundry.' },
-    ];
-    return (
-        <View style={styles.answerList}>
-            {choices.map((one) => (
-                <TouchableOpacity
-                    key={one.code}
-                    style={[styles.answerRow, value === one.code && styles.recurBtnActive]}
-                    onPress={() => onChange(one.code)}
-                >
-                    <Text style={[styles.recurBtnText, value === one.code && styles.recurBtnTextActive]}>
-                        {one.name}: {one.brief}
-                    </Text>
-                </TouchableOpacity>
-            ))}
-        </View>
-    );
-}
-
-/** The question "If it is missed" asks, in Patrick's words (171-new). */
-const WHEN_MISSED_LABEL = 'Choose how long a Missed & Done message should persist afterwards.';
-
-/** The words of each answer to "If it is missed" (Patrick, #160-new). */
-const WHEN_MISSED_WORDS: Record<WhenMissedCode, string> = {
-    holdUntilDeleted: 'Hold it until I delete it.',
-    holdUntilNext: 'Hold it until the next one comes, then let it go.',
-    holdAWhile: 'The missed line stays a short while.',
-    drop: 'Drop it.',
-};
-
-/** "If it is missed", with nothing picked until it is tapped (#160-new). */
-function WhenMissedChoices({ choices, value, onChange, styles }: {
-    choices: readonly WhenMissedCode[];
-    value: WhenMissedCode | undefined;
-    onChange: (next: WhenMissedCode) => void;
-    styles: EditStyles;
-}) {
-    return (
-        <View style={styles.answerList}>
-            {choices.map((code) => (
-                <TouchableOpacity
-                    key={code}
-                    style={[styles.answerRow, value === code && styles.recurBtnActive]}
-                    onPress={() => onChange(code)}
-                >
-                    <Text style={[styles.recurBtnText, value === code && styles.recurBtnTextActive]}>
-                        {WHEN_MISSED_WORDS[code]}
-                    </Text>
-                </TouchableOpacity>
-            ))}
-        </View>
-    );
-}
-
 /** True when a kind that asks "If it is missed" will be saved with a time.
  *  Of those, only a Daily can have none, and with none it never reminds
  *  (#160-new). A Birthday with no time entered comes at noon. */
@@ -275,22 +212,15 @@ export default function ItemEditScreen() {
     const [optionsStartId, setOptionsStartId] = useState<string | null>(null);
     const [optionSettings, setOptionSettings] = useState<OptionSettings>(emptyOptionSettings);
     const [note, setNote] = useState('');
-    // The questions (#157-new, #160-new). None starts with an answer picked.
+    // The two questions, set in Options (Step 4). Unanswered reads as Fixed or Drop it.
     const [whenMissed, setWhenMissed] = useState<WhenMissedCode | undefined>(undefined);
     const [weeklyTiming, setWeeklyTiming] = useState<WeeklyTimingCode | undefined>(undefined);
     const [showSaveCheck, setShowSaveCheck] = useState(false);
-    // Which questions the Save pop-up opened with, so each stays in view
-    // once it is answered there.
-    const [askedInCheck, setAskedInCheck] = useState({ missed: false, timing: false });
     const optionSettingsRef = useRef(optionSettings);
     optionSettingsRef.current = optionSettings;
     const noteRef = useRef(note);
     noteRef.current = note;
     const allowedOptionCaseCodes = allowedOptionCaseCodesOf(editKind, quarterlyStep);
-    const kindOptions = optionCasesForCodes(allowedOptionCaseCodes);
-    const applied = appliedOptionRows(optionSettings).filter((one) =>
-        kindOptions.some((c) => c.id === one.id),
-    );
     const offsetChipsAsleep = timeWriteCodeOf(editKind) === 'ifTimeSet' && !timeSet;
 
     const goBack = () => {
@@ -507,18 +437,23 @@ export default function ItemEditScreen() {
     // "If it is missed" is asked only of a reminder with a time (#160-new).
     const missedChoices = formWillHaveTime(editKind, pendingTime) ? whenMissedChoicesOf(editKind) : [];
     const asksMissed = missedChoices.length > 0;
-    // An answer this kind does not offer shows nothing picked and is asked.
-    const missedPicked = whenMissed !== undefined && missedChoices.includes(whenMissed) ? whenMissed : undefined;
     const asksTiming = asksWeeklyTimingOf(editKind);
     const checkAmPm = formHasTimeSet(editKind, pendingTime, timeSet) && !timeVia24h;
-    const missedUnanswered = asksMissed && missedPicked === undefined;
-    const timingUnanswered = asksTiming && weeklyTiming === undefined;
+    // The sheet holds the kind's options and the two questions; Save asks
+    // neither, and an unanswered one reads as Fixed or Drop it (Options
+    // build sheet, Step 4).
+    const sheetCases = sheetCasesFor(allowedOptionCaseCodes, asksTiming, asksMissed);
+    const chosenLines = chosenOptionLines({
+        settings: optionSettings,
+        cases: sheetCases,
+        kind: editKind,
+        weeklyTiming,
+        whenMissed: whenMissed !== undefined && missedChoices.includes(whenMissed) ? whenMissed : undefined,
+    });
 
-    // One pop-up at Save: the AM or PM check, and whichever question is
-    // still unanswered, on New and on Edit (#157-new, #160-new).
+    // The one pop-up at Save is the AM or PM check.
     const finishSave = () => {
-        if (checkAmPm || missedUnanswered || timingUnanswered) {
-            setAskedInCheck({ missed: missedUnanswered, timing: timingUnanswered });
+        if (checkAmPm) {
             setShowSaveCheck(true);
             return;
         }
@@ -570,7 +505,7 @@ export default function ItemEditScreen() {
                             <Text style={styles.headerBtnText}>Back</Text>
                         </HeaderButton>
                         <Text style={styles.title}>{editingId ? 'Edit' : 'New'}</Text>
-                        {kindOptions.length > 0 ? (
+                        {sheetCases.length > 0 ? (
                             <HeaderButton
                                 onPress={() => {
                                     setOptionsStartId(null);
@@ -754,20 +689,6 @@ export default function ItemEditScreen() {
                     </>
                 )}
 
-                {asksTiming && (
-                    <>
-                        <Text style={styles.inputLabel}>Fixed or flexible</Text>
-                        <TimingChoices value={weeklyTiming} onChange={setWeeklyTiming} styles={styles} />
-                    </>
-                )}
-
-                {asksMissed && (
-                    <>
-                        <Text style={styles.inputLabel}>{WHEN_MISSED_LABEL}</Text>
-                        <WhenMissedChoices choices={missedChoices} value={missedPicked} onChange={setWhenMissed} styles={styles} />
-                    </>
-                )}
-
                 <Text style={[styles.inputLabel, editKind === 'daily' && styles.dailyNoteLabel]}>Note:</Text>
                 <TextInput
                     style={styles.input}
@@ -778,52 +699,24 @@ export default function ItemEditScreen() {
                     multiline
                 />
 
-                {!editingId && kindOptions.length > 0 && (
+                {editingId && chosenLines.length > 0 && (
                     <>
                         <Text style={styles.inputLabel}>Options</Text>
-                        <View style={styles.optionCard}>
-                            {kindOptions.map((one, i) => {
-                                const chosen = applied.find((row) => row.id === one.id);
-                                return (
-                                    <TouchableOpacity
-                                        key={one.id}
-                                        style={[styles.optionListRow, i > 0 && styles.optionRowBorder]}
-                                        onPress={() => {
-                                            setOptionsStartId(one.id);
-                                            setShowOptions(true);
-                                        }}
-                                    >
-                                        <Text style={styles.optionName}>{one.name}</Text>
-                                        <Text style={styles.optionBrief}>{one.body}</Text>
-                                        {chosen?.value ? (
-                                            <Text style={styles.optionChosen}>{chosen.value}</Text>
-                                        ) : null}
-                                    </TouchableOpacity>
-                                );
-                            })}
-                        </View>
-                    </>
-                )}
-
-                {editingId && kindOptions.length > 0 && applied.length > 0 && (
-                    <>
-                        <Text style={styles.inputLabel}>Options</Text>
-                        <View style={styles.optionCard}>
-                            {applied.map((one, i) => (
-                                <TouchableOpacity
-                                    key={one.id}
-                                    style={[styles.optionRow, i > 0 && styles.optionRowBorder]}
-                                    onPress={() => {
-                                        setOptionsStartId(one.id);
-                                        setShowOptions(true);
-                                    }}
-                                >
-                                    <Text style={styles.optionName}>{one.name}</Text>
-                                    {one.value ? (
-                                        <Text style={styles.optionValue} numberOfLines={1}>{one.value}</Text>
-                                    ) : null}
-                                </TouchableOpacity>
-                            ))}
+                        <View style={[styles.optionCard, styles.optionRow]}>
+                            <View style={styles.optionLines}>
+                                {chosenLines.map((line) => (
+                                    <Text key={line} style={styles.optionName}>{line}</Text>
+                                ))}
+                            </View>
+                            <TouchableOpacity
+                                style={styles.optionEditBtn}
+                                onPress={() => {
+                                    setOptionsStartId(null);
+                                    setShowOptions(true);
+                                }}
+                            >
+                                <Text style={styles.optionEditText}>Edit</Text>
+                            </TouchableOpacity>
                         </View>
                     </>
                 )}
@@ -832,8 +725,16 @@ export default function ItemEditScreen() {
             </PageFrame>
             <ScreenOptionsSheet
                 visible={showOptions}
-                cases={kindOptions}
+                cases={sheetCases}
                 settings={optionSettings}
+                answers={{
+                    kind: editKind,
+                    weeklyTiming,
+                    onWeeklyTiming: setWeeklyTiming,
+                    whenMissedAnswers: whenMissedAnswersOf(editKind, missedChoices),
+                    whenMissed,
+                    onWhenMissed: setWhenMissed,
+                }}
                 onChange={(next) => {
                     setOptionSettings(withExclusiveGroup(
                         optionSettings,
@@ -854,25 +755,12 @@ export default function ItemEditScreen() {
                                 Make sure the morning or evening setting is the one you mean.
                             </Text>
                         )}
-                        {asksTiming && askedInCheck.timing && (
-                            <>
-                                <Text style={styles.inputLabel}>Fixed or flexible</Text>
-                                <TimingChoices value={weeklyTiming} onChange={setWeeklyTiming} styles={styles} />
-                            </>
-                        )}
-                        {asksMissed && askedInCheck.missed && (
-                            <>
-                                <Text style={styles.inputLabel}>{WHEN_MISSED_LABEL}</Text>
-                                <WhenMissedChoices choices={missedChoices} value={missedPicked} onChange={setWhenMissed} styles={styles} />
-                            </>
-                        )}
                         <View style={styles.checkBtns}>
                             <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowSaveCheck(false)}>
                                 <Text style={styles.cancelBtnText}>Go Back</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
-                                style={[styles.confirmBtn, (missedUnanswered || timingUnanswered) && styles.chipAsleep]}
-                                disabled={missedUnanswered || timingUnanswered}
+                                style={styles.confirmBtn}
                                 onPress={() => {
                                     setShowSaveCheck(false);
                                     void persist(true);
@@ -937,15 +825,6 @@ const makeStyles = (t: Theme) =>
         recurBtnText: { fontSize: 13, color: t.cardTitle },
         recurBtnTextActive: { color: t.buttonPrimaryText },
         chipAsleep: { opacity: 0.4 },
-        answerList: { gap: 8, marginBottom: 8 },
-        answerRow: {
-            paddingVertical: 8,
-            paddingHorizontal: 12,
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: t.cardBorder,
-            backgroundColor: t.chip,
-        },
         modalOverlay: {
             flex: 1,
             backgroundColor: 'rgba(0,0,0,0.4)',
@@ -1003,20 +882,18 @@ const makeStyles = (t: Theme) =>
         optionRow: {
             flexDirection: 'row',
             alignItems: 'center',
-            paddingVertical: 6,
+            paddingVertical: 10,
             paddingHorizontal: 12,
             gap: 8,
         },
-        optionRowBorder: {
-            borderTopWidth: 0.5,
-            borderTopColor: t.cardBorder,
-        },
-        optionListRow: {
-            paddingVertical: 10,
-            paddingHorizontal: 12,
-        },
+        optionLines: { flex: 1, gap: 4 },
         optionName: { fontSize: 15, color: t.cardTitle },
-        optionBrief: { fontSize: 14, color: t.mutedText, marginTop: 2 },
-        optionChosen: { fontSize: 14, color: t.cardTitle, marginTop: 4 },
-        optionValue: { flex: 1, fontSize: 15, color: t.mutedText, textAlign: 'right' },
+        optionEditBtn: {
+            borderWidth: 1,
+            borderColor: t.headerButton,
+            borderRadius: 8,
+            paddingVertical: 6,
+            paddingHorizontal: 14,
+        },
+        optionEditText: { color: t.headerButton, fontSize: 15, fontWeight: '600' },
     });

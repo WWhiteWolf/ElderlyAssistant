@@ -63,24 +63,15 @@ These are the rulings needed every session. The rest are in
    phone with a later Expo step. The rule behind it (Patrick, 176-new):
    nothing is on until the person opts in, one reminder at a time.
 
-   **Steps 1 and 2 are built (178-new, 179-new).** The holiday lists are
-   in the engine, and each reminder saves its own state, ticked holidays,
-   and custom days; the typed dates are kept once for the app in
-   `modules/holiday-dates.ts`, carried in a backup, and read at launch.
-   631 of 631 tests pass. Patrick's rulings are in `options.md`. At
-   179-new: Drop it means the opening message names it, and then it is
-   gone; nothing chosen reads as Drop it; a fourth answer, "The missed
-   line stays a short while", keeps 3 days on Weekly and a week on the
-   others. Its words come back to Patrick with the Options page words.
+   **Next session (181-new): Step 5**, the chosen options in Scheduled
+   Reminders' details; then Steps 6 and 7, one per go, in the sheet's
+   order. Step 3's draft words wait for the guide work, which comes after
+   (Patrick, 180-new).
 
-   **Next session (180-new): Step 3**, the Options page itself. A heavy
-   read and build: start fresh. One step per go, in the sheet's order.
-
-   **Waiting on Patrick's word, small:** Arizona's four offices-open days
-   are on their set dates, because `holidays.md` does not make clear
-   whether "kept on the Sunday after" is every year or only on a weekend.
-   Delaware's Return Day is question marks every year, though in even
-   years it can be worked out, as Election Day is.
+   **Waiting on Patrick's word, small:** whether Daily leaves out "The
+   missed line stays a short while" (built that way, since on Daily it
+   keeps no line); and the Holidays page offering this year's or next
+   year's dates (built as a choice of the two). Both are in `options.md`.
 2. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
    its own. Expo matches the Xcode to each. He tries each one on his
    phone before the next. 55 is in and tried on his phone (173-new):

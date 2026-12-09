@@ -82,9 +82,17 @@ Options decision.
     2028, when they part.
   - Election Day, on the customary list: the federal date in even years;
     question marks in odd years.
-  - Indiana's and West Virginia's primary election days, Delaware's
-    Return Day, Louisiana's Lundi Gras, and Virginia's half day before
-    Thanksgiving: question marks.
+  - Indiana's and West Virginia's primary election days, Louisiana's
+    Lundi Gras, and Virginia's half day before Thanksgiving: question
+    marks.
+  - Arizona's Native American Day, Navajo Code Talkers Day, and
+    Constitution Commemoration Day: their set date in a year it falls on
+    a weekday; question marks in a weekend year, since when the day is
+    then kept is not known (Patrick, 180-new). American Family Day is
+    always the first Sunday in August.
+  - Delaware's Return Day: question marks in even years. In odd years
+    there is no Return Day, so it has no date, shows no question marks,
+    and never comes up in the New Year notice (Patrick, 180-new).
 - **The New Year notice** (Patrick, 176-new). It comes up at an opening
   whenever a holiday showing question marks for the current year is
   ticked on some reminder, naming only those: the moon holidays and the
@@ -202,5 +210,11 @@ out), or table (follows the moon; the person fills in its date each year,
 
 ## Open
 
-Nothing is open. The weekend lookup was done at 177-new. February 29 is never a holiday, so it is not an Options
+The weekend lookup was done at 177-new. February 29 is never a holiday, so it is not an Options
 question; how a February 29 birthday is handled belongs to Birthdays.
+
+Two small questions wait on Patrick's word (180-new):
+- Daily leaves out "The missed line stays a short while", since on Daily
+  it keeps no line and would do what Drop it does. Built that way.
+- The Holidays page shows dates for this year or next year, a choice of
+  the two, so dates can be typed ahead in December. Built that way.

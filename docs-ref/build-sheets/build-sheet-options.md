@@ -197,9 +197,12 @@ in `run-all.ts`. `npx tsc` checks the types. No git.
 **Built at 178-new.** `scheduler/holidays.ts` and `holidays.test.ts`;
 `applyHolidayMove` asks `chosenDaysOn`. The shaped item gained
 `chosenHolidayIdList`, `customHolidayDayList`, and
-`enteredHolidayDateList`. Arizona's four offices-open days use their set
-dates, not moved; Delaware's Return Day is question marks every year.
-Both wait on Patrick's word.
+`enteredHolidayDateList`. Changed at 180-new, at Patrick's word:
+Arizona's three set-date offices-open days keep their date in a weekday
+year and show question marks in a weekend year; Delaware's Return Day
+shows question marks in even years and is not held in odd ones. A day not
+held in a year is told by `holidayIsHeldIn`: the Options page and the New
+Year notice skip it in that year.
 
 - A new file, `scheduler/holidays.ts`, plain TypeScript like
   `leadmoments.ts`. It holds the catalogue from `docs/holidays.md`: each
@@ -270,6 +273,8 @@ tests pass.
 
 ## Step 3 — The Options sheet
 
+**Built at 180-new.**
+
 - Two new cases: "Flexible" on Weekly, and "If it is missed" on the kinds
   that ask it (a Daily only once it has a time), with its four answers.
   The words of the short-while answer come back to Patrick with the
@@ -290,6 +295,8 @@ tests pass.
   a date is in, that holiday moves no reminder.
 
 ## Step 4 — Add and Edit
+
+**Built at 180-new.**
 
 - Take `TimingChoices` and `WhenMissedChoices` off the form and out of
   the "Before Saving" pop-up. The AM or PM check stays.

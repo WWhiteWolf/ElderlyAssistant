@@ -85,6 +85,12 @@ export type HolidayRule =
           /** The date in the years the app knows it, otherwise null. */
           knownIn: (year: number) => CivilDay | null;
           weekendKeepCode: WeekendKeepCode;
+          /**
+           * The years the day is held at all. In any other year it has no
+           * date and no question marks, and never asks for one. Left out,
+           * the day is held every year.
+           */
+          heldIn?: (year: number) => boolean;
       };
 
 /** One holiday on the lists. */
@@ -122,6 +128,35 @@ const TABLE: HolidayRule = { ruleCode: 'table' };
 
 /** A day the sources cannot pin down in any year: always question marks. */
 const UNKNOWN: HolidayRule = { ruleCode: 'partial', knownIn: () => null, weekendKeepCode: 'notMoved' };
+
+/**
+ * A set date the app knows only in a year it falls on a weekday. In a
+ * weekend year it shows question marks until the person types the day it is
+ * kept (Patrick, 180-new: Arizona's offices-open days).
+ */
+function weekdayYearsOnly(month: number, day: number): HolidayRule {
+    return {
+        ruleCode: 'partial',
+        knownIn: (year) => {
+            const own = { year, month, day };
+            const weekdayNumber = weekdayOf(own);
+            return weekdayNumber === 0 || weekdayNumber === 6 ? null : own;
+        },
+        weekendKeepCode: 'notMoved',
+    };
+}
+
+/**
+ * Delaware's Return Day follows the general election, so it is held only in
+ * even years. Then it shows question marks until the person types it; in odd
+ * years it does not come up at all (Patrick, 180-new).
+ */
+const DE_RETURN_DAY: HolidayRule = {
+    ruleCode: 'partial',
+    knownIn: () => null,
+    weekendKeepCode: 'notMoved',
+    heldIn: (year) => year % 2 === 0,
+};
 
 const JAN = 0, FEB = 1, MAR = 2, APR = 3, MAY = 4, JUN = 5;
 const JUL = 6, AUG = 7, SEP = 8, OCT = 9, NOV = 10, DEC = 11;
@@ -204,10 +239,10 @@ export const HOLIDAYS: readonly Holiday[] = [
     place('AK', 'sewards-day', "Seward's Day", weekday(MAR, MON, -1)),
     place('AK', 'alaska-day', 'Alaska Day', date(OCT, 18, 'fridayOrMonday')),
 
-    place('AZ', 'native-american-day', 'Native American Day', date(JUN, 2)),
+    place('AZ', 'native-american-day', 'Native American Day', weekdayYearsOnly(JUN, 2)),
     place('AZ', 'american-family-day', 'American Family Day', weekday(AUG, SUN, 1)),
-    place('AZ', 'navajo-code-talkers-day', 'Navajo Code Talkers Day', date(AUG, 14)),
-    place('AZ', 'constitution-commemoration-day', 'Constitution Commemoration Day', date(SEP, 17)),
+    place('AZ', 'navajo-code-talkers-day', 'Navajo Code Talkers Day', weekdayYearsOnly(AUG, 14)),
+    place('AZ', 'constitution-commemoration-day', 'Constitution Commemoration Day', weekdayYearsOnly(SEP, 17)),
 
     place('CA', 'cesar-chavez-day', 'Cesar Chavez Day', date(MAR, 31, 'mondayOnly')),
     place('CA', 'genocide-remembrance-day', 'Genocide Remembrance Day', date(APR, 24)),
@@ -219,7 +254,7 @@ export const HOLIDAYS: readonly Holiday[] = [
 
     place('DC', 'emancipation-day', 'D.C. Emancipation Day', date(APR, 16, 'fridayOrMonday')),
 
-    place('DE', 'return-day', 'Return Day (Sussex County)', UNKNOWN),
+    place('DE', 'return-day', 'Return Day (Sussex County)', DE_RETURN_DAY),
 
     place('HI', 'kuhio-day', 'Prince Jonah Kūhiō Kalanianaʻole Day', date(MAR, 26, 'fridayOrMonday')),
     place('HI', 'kamehameha-day', 'King Kamehameha I Day', date(JUN, 11, 'fridayOrMonday')),
@@ -354,9 +389,18 @@ export function holidayDateIsEditableBit(holiday: Holiday): boolean {
 }
 
 /**
+ * False in a year the holiday is not held at all, as Delaware's Return Day
+ * in an odd year: no date, no question marks, and nothing to ask for.
+ */
+export function holidayIsHeldIn(holiday: Holiday, year: number): boolean {
+    const rule = holiday.rule;
+    return rule.ruleCode !== 'partial' || rule.heldIn === undefined || rule.heldIn(year);
+}
+
+/**
  * The holiday's date in a year, as the page shows it: the person's typed
  * date where the date is editable and one was typed, otherwise the app's
- * own. Null means question marks.
+ * own. Null means question marks, in a year the holiday is held.
  */
 export function holidayDateIn(
     holiday: Holiday,
@@ -372,7 +416,7 @@ function typedDateIn(
     year: number,
     enteredList: readonly EnteredHolidayDate[],
 ): CivilDay | null {
-    if (!holidayDateIsEditableBit(holiday)) {
+    if (!holidayDateIsEditableBit(holiday) || !holidayIsHeldIn(holiday, year)) {
         return null;
     }
     const entered = enteredList.find(
@@ -678,7 +722,7 @@ function isRealDay(year: number, month: number, day: number): boolean {
 
 /**
  * Keep only real typed dates: a holiday whose date is the person's to edit,
- * on a day that exists. One per holiday and year; the later one wins.
+ * in a year it is held, on a day that exists. One per holiday and year; the later one wins.
  */
 export function sanitizeEnteredHolidayDates(value: unknown): EnteredHolidayDate[] {
     if (!Array.isArray(value)) {
@@ -698,6 +742,7 @@ export function sanitizeEnteredHolidayDates(value: unknown): EnteredHolidayDate[
             holiday === undefined
             || !holidayDateIsEditableBit(holiday)
             || typeof year !== 'number'
+            || !holidayIsHeldIn(holiday, year)
             || typeof month !== 'number'
             || typeof day !== 'number'
             || !isRealDay(year, month, day)

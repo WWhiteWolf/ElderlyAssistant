@@ -1,12 +1,15 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import HolidaysCaseBody from './HolidaysCaseBody';
 import { Theme, useTheme } from '../constants/Themes';
 import { DAY_NAMES } from '../modules/reminder-items';
 import {
     phoneTimeZone,
-    type HolidayMove,
+    whenMissedWordsOf,
     type OptionCase,
     type OptionSettings,
 } from '../modules/option-cases';
+import type { ReminderKind } from '../modules/reminder-types';
+import type { WeeklyTimingCode, WhenMissedCode } from '../scheduler/inputshape';
 
 const ORDINALS: { value: number; label: string }[] = [
     { value: 1, label: '1st' },
@@ -16,46 +19,61 @@ const ORDINALS: { value: number; label: string }[] = [
     { value: -1, label: 'Last' },
 ];
 
+/** The two questions that moved into Options, held by the form. */
+export type SheetAnswers = {
+    kind: ReminderKind;
+    weeklyTiming: WeeklyTimingCode | undefined;
+    onWeeklyTiming: (next: WeeklyTimingCode) => void;
+    /** The answers offered, longest first; nothing picked reads as Drop it. */
+    whenMissedAnswers: readonly WhenMissedCode[];
+    whenMissed: WhenMissedCode | undefined;
+    onWhenMissed: (next: WhenMissedCode) => void;
+};
+
 export default function OptionCaseBody({
     openCase,
     settings,
     onChange,
+    answers,
+    onMore,
 }: {
     openCase: OptionCase;
     settings: OptionSettings;
     onChange: (next: OptionSettings) => void;
+    answers: SheetAnswers;
+    onMore: () => void;
 }) {
     const theme = useTheme();
     const styles = makeStyles(theme);
     const set = (part: Partial<OptionSettings>) => onChange({ ...settings, ...part });
+    // Nothing chosen reads as Drop it (Patrick, 179-new).
+    const missedShown: WhenMissedCode = answers.whenMissed !== undefined
+        && answers.whenMissedAnswers.includes(answers.whenMissed)
+        ? answers.whenMissed
+        : 'drop';
 
     return (
         <View style={styles.settingCard}>
             <View style={styles.caseBody}>
                 <Text style={styles.hint}>{openCase.body}</Text>
+                <TouchableOpacity onPress={onMore}>
+                    <Text style={styles.moreLink}>{`More about ${openCase.name}`}</Text>
+                </TouchableOpacity>
                 {openCase.id === 'holidays' && (
-                    <ChipRow
-                        styles={styles}
-                        options={[
-                            { id: 'before' as HolidayMove, label: 'Day before' },
-                            { id: 'after' as HolidayMove, label: 'Day after' },
-                        ]}
-                        value={settings.holidayMove}
-                        onChange={(holidayMove) => set({ holidayMove })}
+                    <HolidaysCaseBody
+                        settings={settings}
+                        onChange={onChange}
+                        ownDaysOnce={answers.kind === 'appointments'}
                     />
                 )}
                 {openCase.id === 'timezone' && (
                     <>
-                        <ChipRow
+                        <OneButton
                             styles={styles}
-                            options={[
-                                { id: 'float', label: 'Float with phone' },
-                                { id: 'keep', label: 'Keep this zone' },
-                            ]}
-                            value={settings.floatsWithPhone ? 'float' : 'keep'}
-                            onChange={(id) => {
-                                if (id == null) return;
-                                if (id === 'keep') {
+                            label="Keep this zone"
+                            on={!settings.floatsWithPhone}
+                            onPress={() => {
+                                if (settings.floatsWithPhone) {
                                     set({ floatsWithPhone: false, dueTimeZoneText: phoneTimeZone() });
                                 } else {
                                     set({ floatsWithPhone: true, dueTimeZoneText: undefined });
@@ -66,6 +84,32 @@ export default function OptionCaseBody({
                             <Text style={styles.zoneName}>{settings.dueTimeZoneText ?? phoneTimeZone()}</Text>
                         )}
                     </>
+                )}
+                {openCase.id === 'flexible' && (
+                    <OneButton
+                        styles={styles}
+                        label="Flexible"
+                        on={answers.weeklyTiming === 'flexible'}
+                        onPress={() => answers.onWeeklyTiming(answers.weeklyTiming === 'flexible' ? 'fixed' : 'flexible')}
+                    />
+                )}
+                {openCase.id === 'whenMissed' && (
+                    <View style={styles.answerList}>
+                        {answers.whenMissedAnswers.map((code) => {
+                            const on = missedShown === code;
+                            return (
+                                <TouchableOpacity
+                                    key={code}
+                                    style={[styles.answerRow, on && styles.chipOn]}
+                                    onPress={() => answers.onWhenMissed(on && code !== 'drop' ? 'drop' : code)}
+                                >
+                                    <Text style={[styles.answerText, on && styles.chipTextOn]}>
+                                        {whenMissedWordsOf(code, answers.kind)}
+                                    </Text>
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </View>
                 )}
                 {openCase.id === 'secondThursday' && (
                     <>
@@ -110,6 +154,27 @@ export default function OptionCaseBody({
                     </>
                 )}
             </View>
+        </View>
+    );
+}
+
+/** One button for the side a person opts into; tapped again, it is off. */
+function OneButton({
+    styles,
+    label,
+    on,
+    onPress,
+}: {
+    styles: ReturnType<typeof makeStyles>;
+    label: string;
+    on: boolean;
+    onPress: () => void;
+}) {
+    return (
+        <View style={styles.chipRow}>
+            <TouchableOpacity style={[styles.chip, styles.oneButton, on && styles.chipOn]} onPress={onPress}>
+                <Text style={[styles.oneButtonText, on && styles.chipTextOn]}>{`${on ? '☑' : '☐'}  ${label}`}</Text>
+            </TouchableOpacity>
         </View>
     );
 }
@@ -181,4 +246,17 @@ const makeStyles = (t: Theme) =>
         },
         stepBtnText: { fontSize: 18, color: t.headerButton, fontWeight: '600' },
         stepValue: { fontSize: 18, color: t.cardTitle, fontWeight: '600', minWidth: 24, textAlign: 'center' },
+        moreLink: { fontSize: 15, color: t.headerButton, fontWeight: '600', textDecorationLine: 'underline' },
+        oneButton: { paddingVertical: 10, paddingHorizontal: 16 },
+        oneButtonText: { fontSize: 16, color: t.cardTitle },
+        answerList: { gap: 8 },
+        answerRow: {
+            paddingVertical: 10,
+            paddingHorizontal: 12,
+            borderRadius: 10,
+            borderWidth: 1,
+            borderColor: t.cardBorder,
+            backgroundColor: t.chip,
+        },
+        answerText: { fontSize: 16, color: t.cardTitle },
     });
