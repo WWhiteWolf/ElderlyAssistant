@@ -1,0 +1,271 @@
+# Build sheet — the Options redesign, holidays included (176-new)
+
+Self-contained. It carries the decisions and where the code stands, so a
+sitting builds from it without the full reads. The steps go in order, one
+go each. Everything is built and checked on the Mac; it goes on the phone
+with a later Expo build, not a build of its own (Patrick, 174-new). The
+design behind it is `docs/options.md`, and the holiday lists are
+`docs/holidays.md`. Where this sheet and those disagree, those win, and
+this sheet is corrected.
+
+Its three open questions were settled with Patrick at 176-new and are in
+the decisions. Nothing is open; one lookup is waiting.
+
+## The decisions
+
+From 174-new, 175-new, and 176-new, all Patrick's.
+
+**Nothing is on by default.** A new reminder has no option on. Every
+option is opted into, one reminder at a time.
+
+**Each option shows only the side a person opts into.**
+- Time zone shows only "Keep this zone". Left alone, the reminder follows
+  the phone.
+- Weekly shows only "Flexible". Left alone, it is Fixed.
+- Holidays shows only "Day after". Left alone, it is Day before.
+
+**Where Options lives.** Options is reached only through the Options
+button on Add and Edit. It knows which kind it serves. An option that does
+not work for a kind is not shown.
+
+**Add and Edit get simpler.**
+- "Fixed or flexible" (Weekly) and "If it is missed" leave the form and
+  move into Options.
+- Add shows only the Options button. The list of the kind's options at
+  the bottom of Add goes away.
+- Edit shows the options already chosen as one quick list, with an edit
+  button by it, as well as the Options button.
+- Save no longer asks either question. The AM or PM check at Save stays.
+
+**"If it is missed."** Its answers are Hold it until I delete it; Hold it
+until the next one comes, then let it go; and Drop it. With nothing
+chosen, a missed reminder is dropped. The two Hold answers are opted
+into. Saved reminders with no answer are dropped too.
+
+**Holidays.**
+- Holidays is on Monthly, Quarterly, Yearly, and Appointments. It comes
+  off Birthdays; a birthday stays on its date. Weekly stays without it.
+- Everything is chosen per reminder: the state, the holidays ticked, and
+  the three custom days. Every holiday starts unticked, the 11 federal
+  ones included.
+- A reminder on a chosen holiday moves to the day before. Day after is
+  the person's choice, for things like trash pickup.
+- If the move lands on another holiday the person selected, the reminder
+  goes the other way instead. A Christmas reminder on Day before, with
+  Christmas Eve also selected, goes to December 26.
+- The lists: federal; the person's state, picked first, then that state's
+  own days; customary; religious. Washington, D.C. and the five
+  inhabited territories are picked like states. The state and federal
+  lists have Select all, with a tick box on each holiday.
+- A state's own day follows that state. Where the state keeps it on an
+  observed Friday or Monday, the reminder does too. Which states do this
+  is still being looked up (see "Waiting").
+- Holidays lasting several days are listed by their first day only.
+- Six holidays follow the moon: Ramadan, Eid al-Fitr, Eid al-Adha,
+  Diwali, Holi, and Lunar New Year. They stay on the list, and the person
+  fills in their dates. The app does not look them up. A date is entered
+  once for the whole app, and every reminder with that holiday ticked
+  uses it. Until a year's date is entered, that holiday moves no
+  reminder that year.
+- **The New Year notice.** It comes up at an opening whenever a moon
+  holiday is ticked on some reminder and has no date for the current
+  year; in practice, the first opening in January. It names only the
+  ticked ones: "It's a new year. Please enter this year's dates for:
+  Ramadan, Diwali." Two buttons: "Enter dates" opens a short page with a
+  date box for each; "Later" closes it, and it comes back at the next
+  opening. It stops once every ticked moon holiday has this year's date.
+  A person who enters next year's dates in December never sees it.
+- **Reminders saved before the redesign** that move for holidays, Day
+  before or Day after, get the 11 federal holidays ticked, so they keep
+  behaving the same.
+- Three custom days, each with a name and a date, for a day that matters
+  to the person. The page decides the kind of day, with nobody asked:
+  every year on Monthly, Quarterly, and Yearly; once on an Appointment.
+- No cap on how many are selected. A holiday move shifts the reminder's
+  own alert and adds none.
+
+**Where Options is explained.** The User's Guide gives Options a brief
+description only, and says which options work for which kinds. The
+Options page has its own Guide button, explaining Options in general. Each
+option has its own link to a detailed explanation of that option.
+
+**Scheduled Reminders**, opened from Settings, shows the same quick list
+of chosen options in a reminder's details.
+
+**How a choice is stored.** A bit where it fits, otherwise whatever suits
+the engine (`docs/designed-implementation.md`, "What a person chooses in
+Options").
+
+## Where the code stands (read 176-new)
+
+**The form.** `app/item-edit.tsx` is Add and Edit for every kind.
+- The Options button sits at the top right, shown only when the kind has
+  options. It opens `components/ScreenOptionsSheet.tsx`.
+- "Fixed or flexible" is `TimingChoices` and "If it is missed" is
+  `WhenMissedChoices`, both on the form. Both start with nothing picked
+  (`whenMissed` and `weeklyTiming` state). `finishSave` opens the
+  "Before Saving" pop-up with the AM or PM check and whichever question
+  is unanswered.
+- On Add, the bottom of the form lists every option of the kind with its
+  short description. On Edit, it lists only the options set, one row
+  each.
+- `assembleFormItem` in `modules/assemble-form-item.ts` builds the saved
+  item from the form.
+
+**The Options sheet.** `ScreenOptionsSheet.tsx` lists the kind's cases
+and opens one in `components/OptionCaseBody.tsx`.
+- Holidays is two chips, Day before and Day after. Either can be lit, or
+  neither.
+- Time zone is two chips, Float with phone and Keep this zone.
+- The two weekday patterns ("Same Day Nth Week", "Day of First Full
+  Week") stay as they are.
+
+**The cases and the saved fields.** `modules/option-cases.ts`.
+- `OPTION_CASES` holds each case's name, icon, and short description.
+- `OptionSettings` is what the sheet edits. `optionsFromItem`,
+  `applyConnectedOptions`, and `keepOptionsForCodes` move it to and from
+  the saved item.
+- `appliedOptionRows` makes the rows Edit shows; the new quick list can
+  be built from it.
+- The saved item's fields are in `modules/reminder-types.ts`. Holidays is
+  one field today, `holidayMove`, `'before'` or `'after'`.
+
+**The kinds' table.** `scheduler/translators/translate.ts`, `rulesByKind`.
+- `allowedOptionCaseCodes` per kind: Daily and Weekly have time zone
+  only; Monthly has holidays, time zone, and both weekday patterns;
+  Quarterly, Yearly, Appointments, and Birthdays have holidays and time
+  zone; Bucket List has none.
+- `asksWhenMissedBit` is on Daily, Weekly, Monthly (and so Quarterly and
+  Yearly), and Birthdays. Appointments are not asked; one stays until it
+  is deleted. A Daily with no time is not asked.
+- `asksWeeklyTimingBit` is on Weekly. `weeklyTimingOf` already reads a
+  missing answer as Fixed.
+- `withSavedOptions` writes `holidayMoveCode` onto the shaped item.
+
+**The engine.** `scheduler/leadmoments.ts`.
+- Every holiday question goes through one function, `applyHolidayMove`:
+  next fire, calendar shading, Weekly Done, and the day-after carry
+  (`carriedHolidayFire`). Changing that one function changes them all.
+- It asks `isUsFederalHoliday`: the 11 federal days, with the Friday or
+  Monday observed for a fixed-date one on a weekend. It does not check
+  whether the moved day is itself a holiday.
+- The file reads nothing and knows nothing of the phone, so Node tests it.
+
+**"If it is missed" in the tree.** `scheduler/tree.ts`.
+- `whenMissed: shaped.whenMissedCode ?? 'unanswered'`. An unanswered one
+  keeps the warning length its kind had before the question,
+  `unansweredWarningLastsCode` on each kind's row.
+- `drop` on a reminder that lives on Daily gives no line at all; on the
+  others the line lasts until the next one comes due.
+
+**Scheduled Reminders.** `app/reminders.tsx`. Tapping a row opens a
+details pop-up. Each row comes from `scheduler/queueview.ts` and carries
+`itemId`, so the details can load the saved reminder and show its quick
+list.
+
+**Opening.** `scheduler/opening.ts` holds the order of work at each
+opening: the scheduler first, then the health notice. The beginning-of-
+year notice would go in that order.
+
+**Checks.** `node --experimental-strip-types scheduler/tests/run-all.ts`
+runs every scheduler test in about a second; a new test file gets its line
+in `run-all.ts`. `npx tsc` checks the types. No git.
+
+## Step 1 — Holidays as a list, in the engine
+
+- A new file, `scheduler/holidays.ts`, plain TypeScript like
+  `leadmoments.ts`. It holds the catalogue from `docs/holidays.md`: each
+  holiday's id, name, list (federal, a state, customary, religious), and
+  how its date is found.
+  - fixed: a set date, or a set weekday such as the third Monday;
+  - formula: worked out each year. Easter and the days that hang on it
+    (Ash Wednesday, Mardi Gras, Holy Thursday, Good Friday, Easter
+    Monday), Orthodox Easter, and the four Jewish holidays from the
+    Hebrew calendar's own arithmetic;
+  - table: the six moon holidays, whose date is the one the person
+    entered.
+- Each state day carries whether the state keeps it on an observed Friday
+  or Monday. Until the lookup is done, none does.
+- `applyHolidayMove` asks the reminder's own chosen days in place of
+  `isUsFederalHoliday`, and keeps the federal observed days. When the
+  moved day is another chosen day, it goes the other way.
+- Tests: a new `holidays.test.ts` checks each formula against published
+  dates for several years; `leadmoments.test.ts` gains the other-way
+  case, a custom day, an entered moon date, and a reminder with nothing
+  ticked that never moves.
+
+## Step 2 — What is saved, and the translator
+
+- The saved item gains: whether Holidays is on and Day after; the state;
+  the ticked holiday ids; and up to three custom days (name and date). The
+  field names and shapes are settled when coded.
+- The entered moon dates are saved once for the whole app, by holiday and
+  year, not on each reminder. A backup must carry them.
+- `withSavedOptions` hands these to the shaped item. Birthdays loses
+  `holidays` from its row, and `keepOptionsForCodes` already strips a
+  field a kind does not allow.
+- Saved reminders with today's `holidayMove` get the 11 federal holidays
+  ticked, so they keep behaving the same.
+- "If it is missed": where the kind asks it and the reminder has no
+  answer, the translator writes `drop`. Kinds that are not asked keep
+  their own length, as now.
+- Restore from a backup goes through `sanitizeCurrentReminderItems`; the
+  new fields must survive it.
+- Tests: `translatorcadence.test.ts`, `assembleform.test.ts`, and
+  `questions.test.ts` cover the new fields, the carry-over, and Drop it
+  for an unanswered reminder.
+
+## Step 3 — The Options sheet
+
+- Two new cases: "Flexible" on Weekly, and "If it is missed" on the kinds
+  that ask it (a Daily only once it has a time).
+- Time zone becomes one button, "Keep this zone".
+- Holidays is rebuilt: a "Day after" button; the federal list with
+  Select all and tick boxes; the state picker, then that state's list
+  with Select all and tick boxes; customary; religious, where a ticked
+  moon holiday asks for its date; and the three custom days. A moon
+  date entered here is the app's one date for that holiday.
+- The sheet gets its Guide button. Each case gets its link to its own
+  explanation. The words are Patrick's to approve, and are gathered in
+  `docs/guide-changes.md` first.
+- The Holidays explanation must make clear (Patrick, 176-new): the six
+  moon holidays need their dates typed in by the person; a date is typed
+  once and every reminder with that holiday ticked uses it; a notice
+  comes up at the start of each year to ask for the new dates; and until
+  a date is in, that holiday moves no reminder.
+
+## Step 4 — Add and Edit
+
+- Take `TimingChoices` and `WhenMissedChoices` off the form and out of
+  the "Before Saving" pop-up. The AM or PM check stays.
+- Take away the option list at the bottom of Add.
+- On Edit, show the chosen options as one quick list, with an edit button
+  by it that opens the sheet.
+
+## Step 5 — Scheduled Reminders details
+
+- In `app/reminders.tsx`, the details pop-up loads the saved reminder by
+  `itemId` and shows the same quick list.
+
+## Step 6 — The beginning-of-year notice
+
+- At opening, after the health notice, the New Year notice as decided
+  above: shown while any ticked moon holiday has no date for the current
+  year, naming only those; "Enter dates" opens the short page of date
+  boxes, "Later" closes it until the next opening.
+- The condition is checked fresh at each opening; nothing is stored to
+  say the notice was seen.
+- Tests: `opening.test.ts` gains the order, and a new test checks the
+  condition: nothing ticked, ticked with this year's date, ticked
+  without it, and a date entered ahead for next year.
+
+## Step 7 — The User's Guide
+
+- The brief Options description and which options work for which kinds,
+  through `docs/guide-changes.md` with the rest of the guide rewrite.
+
+## Waiting
+
+- **Which states keep their own days on an observed Friday or Monday.** A
+  web lookup across the states and territories in `docs/holidays.md`.
+  Step 1 builds without it; the answers fill in each state day's flag.

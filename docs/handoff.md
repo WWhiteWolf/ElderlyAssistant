@@ -55,20 +55,31 @@ These are the rulings needed every session. The rest are in
 
 **The order is decided (Patrick, 174-new).** One at a time.
 
-1. **The Options redesign, holidays included.** Designed at 174-new; the
-   whole design is in `docs/options.md`, nothing is open in it, and
-   nothing is built. Patrick does not want builds spent on it: it is
-   built and checked on the Mac and goes on the phone with a later Expo
-   step.
+1. **The Options redesign, holidays included.** The design is in
+   `docs/options.md`, the holiday lists in `docs/holidays.md`, and the
+   build sheet is written (176-new):
+   `docs-ref/build-sheets/build-sheet-options.md`. Nothing is open in
+   it, and nothing is built. Patrick does not want builds spent on it:
+   it is built and checked on the Mac and goes on the phone with a later
+   Expo step. The rule behind it (Patrick, 176-new): nothing is on until
+   the person opts in, one reminder at a time.
 
-   The holiday lists are done (175-new): `docs/holidays.md` holds each
-   state's own holidays, Washington, D.C. and the five inhabited
-   territories as states, and the customary and religious lists. A common
-   day shows up only as common; a state's list holds only that state's
-   own days. **The next session writes the build sheet for the
-   redesign**, a heavy read: the Add and Edit forms, the Options code,
-   and the holiday code in `scheduler/leadmoments.ts`, against
-   `options.md` and `holidays.md`.
+   **Next session (177-new): the state lookup**, research only, no code,
+   a moderate load. For each fixed-date day of its own in
+   `docs/holidays.md` (a set date, not a set weekday, which never lands on
+   a weekend), find whether that state or territory keeps it on the
+   Friday before or the Monday after when it falls on a Saturday or
+   Sunday. About 35 days across about 20 places. North Carolina and
+   South Carolina are already known from 175-new. Each answer goes into
+   `docs/holidays.md` beside its day, with its source marked official or
+   secondary as the file already does. Build Step 1 reads those answers
+   later.
+
+   **The session after (178-new): start building**, at Step 1 of the
+   build sheet. The sheet carries the decisions and where the code
+   stands, so that session reads the sheet in place of the full code
+   reads. One step per go, in the sheet's order; Step 1 builds whether
+   or not the lookup has finished.
 2. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
    its own. Expo matches the Xcode to each. He tries each one on his
    phone before the next. 55 is in and tried on his phone (173-new):
@@ -78,9 +89,8 @@ These are the rulings needed every session. The rest are in
 first set to, not the one it now comes on. The reminder itself comes on
 the right day.
 
-**Not yet read in the code:** the details view in Scheduled Reminders,
-which the redesign gives a quick list of a reminder's chosen options; and
-what the app does with a February 29 birthday, a Birthdays question.
+**Not yet read in the code:** what the app does with a February 29
+birthday, a Birthdays question.
 
 The other noted items, and the tester's join link, are on
 `docs/pending.txt`.

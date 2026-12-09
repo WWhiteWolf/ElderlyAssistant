@@ -15,6 +15,13 @@ Options decision.
 
 ## Decided
 
+- **Nothing is on by default** (Patrick, 176-new). A new reminder has no
+  option on. Every option is opted into by the person, one reminder at a
+  time.
+- **Each option shows only the side a person opts into** (Patrick,
+  176-new). Time zone shows only "Keep this zone"; left alone, the
+  reminder follows the phone. Weekly shows only "Flexible"; left alone, it
+  is Fixed. Holidays shows only "Day after"; left alone, it is Day before.
 - **Options is reached only through the Options button on Add and Edit**
   (Patrick, 174-new). It is not a page of its own and has no Home badge.
   Opened from a kind's own Add or Edit, it knows which kind it serves,
@@ -43,6 +50,27 @@ Options decision.
   link or button to a detailed explanation of that option.
 - **State holidays: the person picks their state first**, then that
   state's holidays are shown (Patrick, 174-new).
+- **Holidays are chosen per reminder** (Patrick, 176-new): the state, the
+  holidays ticked, and the three custom days. Every holiday starts
+  unticked, the 11 federal ones included.
+- **A state's own day follows that state** (Patrick, 176-new). Where the
+  state keeps it on an observed Friday or Monday, the reminder does too.
+  Which states do this is still to be looked up.
+- **The six moon holidays stay on the list, and the person fills in their
+  dates** (Patrick, 176-new): Ramadan, Eid al-Fitr, Eid al-Adha, Diwali,
+  Holi, and Lunar New Year. The app does not look them up. A date is
+  typed once for the whole app, and every reminder with that holiday
+  ticked uses it. Until a year's date is in, that holiday moves no
+  reminder that year. The Holidays explanation makes all of this clear.
+- **The New Year notice** (Patrick, 176-new). It comes up at an opening
+  whenever a moon holiday is ticked on some reminder and has no date for
+  the current year, naming only those. "Enter dates" opens a short page of
+  date boxes; "Later" closes it until the next opening. It stops once
+  every ticked one has this year's date, so a person who enters next
+  year's dates in December never sees it.
+- **Reminders saved before the redesign** that move for holidays get the
+  11 federal holidays ticked, so they keep behaving the same (Patrick,
+  176-new).
 - **What the state list holds** (Patrick, 174-new and 175-new). Federal
   holidays are always in the federal list, so a state's list never
   repeats them. A common day shows up only as common: a day on the
@@ -80,8 +108,10 @@ All decided by Patrick, 174-new.
 - **"Fixed or flexible"** (Weekly) moves into Options.
 - **"If it is missed"** moves into Options. Its three answers are Hold it
   until I delete it, Hold it until the next one comes, then let it go,
-  and Drop it. Add and Edit default to the middle answer, Hold it until
-  the next one comes. This undoes #157-new and #160-new, where both
+  and Drop it. With nothing chosen, a missed reminder is dropped; the two
+  Hold answers are opted into (Patrick, 176-new, in place of the
+  middle-answer default decided at 174-new). Saved reminders with no
+  answer are dropped too. This undoes #157-new and #160-new, where both
   questions start with nothing picked and Save asks for whichever is
   unanswered.
 - The User's Guide and the Options page itself say clearly which options
@@ -119,21 +149,22 @@ Birthdays; not on Weekly (#157-new). Which holidays count only changes
 which days are due days, so it sits outside the decision tree.
 
 **The idea (Patrick, 174-new).** Each reminder with Holidays gets a list
-to choose from. The 11 federal ones are selected by default and can be
-unselected. Other holidays are listed for the person to select, grouped
+to choose from. Every holiday starts unticked, the 11 federal ones
+included (Patrick, 176-new). Other holidays are listed for the person to select, grouped
 so they are easy to find. It is only a list to select from.
 
 **Candidate list** (Patrick: a good starting place; nothing settled on
 which go on it). Each is marked by how the app finds its date: fixed (a
 set date or set weekday), formula (moves each year but can be worked
-out), or table (follows the moon; dates stored year by year, and may be
-a day off).
+out), or table (follows the moon; the person fills in its date each year,
+176-new).
 
-- Federal: the 11 now in the app, selected.
+- Federal: the 11 now in the app, unticked until chosen.
 - State, customary, and religious: in `docs/holidays.md`, each state
   with its own holidays (175-new).
 
 ## Open
 
-Nothing is open. February 29 is never a holiday, so it is not an Options
+One lookup: which states keep their own days on an observed Friday or
+Monday (176-new). Nothing else is open. February 29 is never a holiday, so it is not an Options
 question; how a February 29 birthday is handled belongs to Birthdays.

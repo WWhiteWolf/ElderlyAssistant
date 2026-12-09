@@ -89,6 +89,7 @@ In: one piece of work each, carrying its own answers. Out: the record of what wa
 - **`build-sheet-designed-machine.md`** — one banner-action machine and One Time Delay; one opening sequence for the missed-reminder popup; the Options, Weekly Done, and saved-list boundaries.
 - **`build-sheet-decision-tree.md`** — the decision tree: the design carried whole, where today's answers live by file and line, and its pieces in order. Out: a session building the tree starts here instead of the full reads.
 - **`build-sheet-one-time.md`** — One Time coming out of Daily: the decisions, where the code stands, and its three steps in order. Out: a session building it starts here.
+- **`build-sheet-options.md`** — the Options redesign, holidays included: the decisions, where the code stands, its steps in order, and its open questions. Out: a session building it starts here.
 
 ## Elsewhere
 

@@ -20,8 +20,8 @@ and religious lists, which moved here from `options.md` (175-new).
     April;
   - **formula:** moves each year but can be worked out, such as Easter
     and the days that hang on it;
-  - **table:** follows the moon; its dates are stored year by year and
-    may be a day off.
+  - **table:** follows the moon; the person fills in its date each year,
+    and the app does not look it up (Patrick, 176-new).
 - **Several-day holidays** are listed by their first day only (Patrick,
   174-new).
 

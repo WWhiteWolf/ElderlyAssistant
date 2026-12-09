@@ -17,6 +17,51 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 176-new (2026-12-08): the Options decisions settled and the build sheet written; no code
+
+**Commit.** Patrick committed 175-new at the start of this sitting.
+
+**The reads.** `options.md`, `holidays.md`, `app/item-edit.tsx`, the
+Options sheet and its body, `modules/option-cases.ts`, the kinds' table in
+`scheduler/translators/translate.ts`, the holiday code in
+`scheduler/leadmoments.ts`, the tree's unanswered missed choice, and the
+Scheduled Reminders details view, which carries each row's `itemId` and so
+can show a reminder's options.
+
+**The decisions** (Patrick), written into `options.md` and the sheet:
+- Nothing is on by default. Every option is opted into, per reminder.
+  Every holiday starts unticked, the 11 federal ones included; this
+  replaced "the 11 federal ones are selected by default."
+- Each option shows only the side a person opts into: "Keep this zone",
+  "Flexible", "Day after". Left alone, a reminder follows the phone, a
+  Weekly is Fixed, and a holiday move is Day before.
+- "If it is missed": no answer means Drop it, saved reminders with no
+  answer included. This replaced the 174-new middle-answer default.
+  Kinds not asked (Appointments, a Daily with no time) are unchanged.
+- A state's own day follows that state's observed Friday or Monday.
+  Which states do that is the next session's lookup.
+- The six moon holidays (Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi,
+  Lunar New Year) were first dropped, then kept with the dates fetched
+  from a yearly file on elyfont.com, and finally kept with the person
+  typing in the dates. Typed once for the whole app. A New Year notice
+  comes up at each opening while a ticked one has no date for the year;
+  "Later" brings it back; it stops once every date is in. The Holidays
+  explanation must make this clear.
+- Reminders saved before the redesign that move for holidays get the 11
+  federal ones ticked, so they keep behaving the same.
+
+**The build sheet.** `docs-ref/build-sheets/build-sheet-options.md`,
+seven steps: the engine's holiday list, what is saved, the Options sheet,
+Add and Edit, Scheduled Reminders details, the New Year notice, and the
+User's Guide. Its line is in the index. `holidays.md`'s "table" tag now
+says the person fills in the date.
+
+**Patrick's word on working** (saved to memory): when a piece is done
+and the next is known, ask for the go; do not report and sit.
+
+**Next:** 177-new, the state lookup; then 178-new starts building at
+Step 1.
+
 ## 175-new (2026-12-08): the holiday lists looked up; the Small Business Program line out; no code
 
 **Commit.** Patrick committed 174-new at the start of this sitting.

@@ -48,3 +48,16 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   modal: its own Guide button for Options in general, and a link or button
   on each option for that option's detail. The Options redesign is in
   `docs/options.md`; not built yet.
+
+## Holidays and the moon holidays (176-new)
+
+- The Holidays explanation must make clear (Patrick): the six moon
+  holidays (Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, Lunar New
+  Year) need their dates typed in by the person; a date is typed once
+  and every reminder with that holiday ticked uses it; a notice comes up
+  at the start of each year to ask for the new dates; and until a date
+  is in, that holiday moves no reminder.
+- Holidays comes off Birthdays. The guide gives Options a brief
+  description only, and says which options work for which kinds; the
+  details are in Options' own Guide button and each option's link
+  (174-new, in `docs/options.md`).

@@ -22,12 +22,18 @@ THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
    b. Expo, one version at a time (2 below).
 
-1. THE OPTIONS REDESIGN, HOLIDAYS INCLUDED. Designed at 174-new and
-   written in docs/options.md; nothing is built. Each state's own
-   holidays are looked up, in docs/holidays.md (175-new), with
-   Washington, D.C. and the five territories in like states. Next is a
-   build sheet. It is checked on the Mac and goes on your phone with a
-   later Expo build.
+1. THE OPTIONS REDESIGN, HOLIDAYS INCLUDED. Designed in
+   docs/options.md, with the holiday lists in docs/holidays.md; nothing
+   is built. Your rule (176-new): nothing is on until a person opts in,
+   one reminder at a time. The build sheet is written and nothing in it
+   is open: docs-ref/build-sheets/build-sheet-options.md. In order:
+   a. Next session (177-new): look up which states and territories keep
+      their own set-date days on a Friday or Monday when they fall on a
+      weekend. Research only, no code.
+   b. The session after (178-new): start building at Step 1 of the
+      build sheet.
+   It is checked on the Mac and goes on your phone with a later Expo
+   build.
 2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. 55 is in and tried on your phone (173-new): the
    text size and the pop-ups are right, and everything looks fine.
@@ -98,6 +104,12 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+250. 176-new (2026-12-08) — The Options decisions settled: nothing on
+    until opted in, everything per reminder, Drop it when "If it is
+    missed" has no answer, and the six moon holidays dated by the person
+    once for the app, with a New Year notice. Build sheet written, seven
+    steps. No code.
 
 249. 175-new (2026-12-08) — Each state's own holidays looked up, in
     docs/holidays.md, with Washington, D.C. and the five territories in
