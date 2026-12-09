@@ -74,11 +74,15 @@ function patchSurface(file) {
     text,
     `  // Can be accessed from the main thread only.
   RCTSurfaceView *_Nullable _view;
+#if !TARGET_OS_TV
   RCTSurfaceTouchHandler *_Nullable _touchHandler;
+#endif
 }`,
     `  // Can be accessed from the main thread only.
   RCTSurfaceView *_Nullable _view;
+#if !TARGET_OS_TV
   RCTSurfaceTouchHandler *_Nullable _touchHandler;
+#endif
 
   // ${MARK}. Keeps start from being scheduled twice.
   BOOL _didSchedulePhoneTextSizeStart;

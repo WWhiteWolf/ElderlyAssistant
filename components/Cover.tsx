@@ -47,7 +47,7 @@ export function Cover({ visible, children }: { visible: boolean; children: React
 const styles = StyleSheet.create({
     root: { flex: 1 },
     slot: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         zIndex: 100,
         elevation: 100,
     },

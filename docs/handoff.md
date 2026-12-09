@@ -27,7 +27,8 @@ the App Store. The App Store pages, pictures and build history are in
 
 **Expo has a deadline.** Build 128 was built with the iOS 26 tools, on
 Expo's 54 set. The project moved to Expo's 55 set at 173-new, and
-Patrick committed it. From April
+Patrick committed it. It moved to Expo's 56 set at 183-new, on the Mac
+only. From April
 2027 an upload has to be built with the iOS 27 tools, so the move to Expo's
 58 set must be done before the first upload from then on. Do not switch
 only the JSON: on an older set that app would build and then not open on
@@ -73,8 +74,11 @@ These are the rulings needed every session. The rest are in
 2. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
    its own. Expo matches the Xcode to each. He tries each one on his
    phone before the next. 55 is in and tried on his phone (173-new):
-   the text size and the pop-ups are right. **Next session (183-new):
-   Expo 56.**
+   the text size and the pop-ups are right. **The order follows Expo's
+   advice (Patrick, 183-new).** 56 is in on the Mac only and skips the
+   phone, because Expo advises 57 for 56's memory problem with Reanimated
+   and Worklets. **Next session (184-new): Expo 57, which goes on the
+   phone.** The text-size patch may need fitting again.
 
 **Also next:** a flexible Weekly's Edit page shows the weekday it was
 first set to, not the one it now comes on. The reminder itself comes on

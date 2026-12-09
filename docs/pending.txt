@@ -35,7 +35,10 @@ THE ORDER (your word, 174-new), one at a time:
 2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. 55 is in and tried on your phone (173-new): the
    text size and the pop-ups are right, and everything looks fine.
-   56 is next, in a session of its own. Starting April 2027, Apple
+   The order follows Expo's advice (your word, 183-new): 56 is in on
+   the Mac only and skips your phone, because Expo advises 57 for a
+   memory problem in 56. 57 is next, in a session of its own, and it
+   goes on your phone. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
@@ -103,6 +106,11 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+257. 183-new (2026-12-09) — Expo 56 is in on the Mac. Your ruling: it
+    skips your phone, because Expo advises 57 for a memory problem in 56.
+    The text-size patch was fitted to the new React Native, three unused
+    packages came out, and one style name changed. 652 of 652 tests
+    pass. 57 is next, and it goes on your phone.
 256. 182-new (2026-12-09) — Your ruling: a reminder cannot be saved
     while a ticked holiday has no date for this year; the warning says
     to pick its date or untick it. Built: that check, and Options Step 6,

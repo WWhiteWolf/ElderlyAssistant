@@ -17,6 +17,47 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 183-new (2026-12-09): Expo 56 in on the Mac; 57 is the one for the phone
+
+**Commit.** Patrick said 182-new is committed.
+
+**56 does not go on the phone (Patrick).** Expo's notes for 56 report a
+memory problem when an app uses Reanimated and Worklets, as this one does,
+and advise moving to 57. Claude reported that and then went on planning 56
+as before; Patrick caught it. His ruling: the one-at-a-time order came from
+Expo's advice to go one version at a time, and that advice has changed. So
+56 is installed and checked on the Mac only, 57 follows straight after, and
+57 is the one tried on the phone.
+
+**The upgrade.** `npx expo install expo@^56.0.0 --fix` wrote the 56
+versions: Expo 56.0.24, React Native 0.85.3, React 19.2.3, date picker
+9.1.0. It stopped when the text-size patch could not find its place.
+`node_modules` and `package-lock.json` were deleted and installed fresh,
+every check on, with no conflict.
+
+**The text-size patch fitted to 0.85.** In `RCTFabricSurface.mm` the
+touch-handler line now sits inside `#if !TARGET_OS_TV`. The patch's first
+place now includes those two lines. Its other three places, and
+`RCTUtils.mm`, matched unchanged.
+
+**Other changes 56 asked for.** The three React Navigation packages came
+out of `package.json`; 56's router does not work with them, and no code
+imported them. Expo's lint settings went to 56 and TypeScript to 6.0.3. In
+`components/Cover.tsx`, `StyleSheet.absoluteFillObject` became
+`absoluteFill`, the same five values, because 0.85 dropped the old name.
+
+**Looked at and clear.** No code copies or moves files, which changed in
+56. The Siri plugin asks for iOS 16.0, below 56's new floor of 16.4. The
+`ios` folder is generated, so Expo's native upgrade steps do not apply. 56
+drops the iPhone 6s, the iPhone 7 and the first SE.
+
+**Checks.** Expo's health check 21 of 22; the one left is the Hermes
+problem, which 57 fixes. TypeScript clean. 652 of 652 Mac checks pass.
+Nothing is on the phone.
+
+**Left.** `docs/testing.md` still says 428 checks. Next: Expo 57, in a
+session of its own, and it goes on the phone.
+
 ## 182-new (2026-12-09): Options Step 6 built; a ticked holiday needs its date before Save
 
 **Commit.** Patrick said 181-new is committed.
