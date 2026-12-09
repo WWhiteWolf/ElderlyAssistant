@@ -27,17 +27,15 @@ THE ORDER (your word, 174-new), one at a time:
    rule (176-new): nothing is on until a person opts in, one reminder
    at a time. The build sheet is
    docs-ref/build-sheets/build-sheet-options.md, six steps now.
-   Steps 1 to 5 are built. Next: Step 6, the New Year notice. It first
-   comes the first time the app is opened in January, and Later puts it
-   off until the first opening the next day. Step 7, the User's Guide,
-   goes with the User's Guide rewrite, a separate project; Step 3's
-   draft words wait for it.
+   Steps 1 to 6 are built. What is left: Step 7, the User's Guide, goes
+   with the User's Guide rewrite, a separate project; Step 3's draft
+   words wait for it.
    It is checked on the Mac and goes on your phone with a later Expo
    build.
 2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
    56, 57, then 58. 55 is in and tried on your phone (173-new): the
    text size and the pop-ups are right, and everything looks fine.
-   56 is next. Starting April 2027, Apple
+   56 is next, in a session of its own. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
@@ -105,6 +103,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+256. 182-new (2026-12-09) — Your ruling: a reminder cannot be saved
+    while a ticked holiday has no date for this year; the warning says
+    to pick its date or untick it. Built: that check, and Options Step 6,
+    the New Year notice: in January it names the ticked holidays needing
+    this year's date; Enter dates opens a short page of date boxes, and
+    Later waits until the next day. You approved both sets of words.
+    652 of 652 tests pass.
+
 255. 181-new (2026-12-09) — Your rulings: Daily offers all four
     answers to If it is missed, its short while being 3 days; the
     Holidays page shows this year's dates only; the New Year notice
@@ -112,7 +118,7 @@ docs/handoff-history.md.
     the next day; Step 7, the User's Guide, goes with the guide rewrite.
     Built: Options Step 5, your chosen options in Scheduled Reminders'
     details; Daily's 3 days; the Holidays page's one year. 644 of 644
-    tests pass.
+    tests pass. Committed (you, 182-new).
 
 254. 180-new (2026-12-08) — Your rulings: Arizona's three set-date
     days keep their date on a weekday and show question marks on a

@@ -63,17 +63,18 @@ These are the rulings needed every session. The rest are in
    phone with a later Expo step. The rule behind it (Patrick, 176-new):
    nothing is on until the person opts in, one reminder at a time.
 
-   **Next session (182-new): Step 6**, the New Year notice, as
-   `options.md` describes it: it first comes at the first opening in
-   January, and "Later" puts it off until the first opening on the
-   following day, so the app keeps when Later was tapped. Steps 1 to 5
-   are built. Step 7, the User's Guide, is not part of Options: it goes
-   with the User's Guide rewrite, a separate project (Patrick, 181-new).
-   Step 3's draft words wait for that guide work (Patrick, 180-new).
+   **Steps 1 to 6 are built** (178-new to 182-new), and nothing of it is
+   on the phone yet. A reminder cannot be saved while a ticked holiday
+   lacks this year's date, and the New Year notice asks for the new dates
+   in January (182-new). Step 7, the User's Guide, is not part of Options:
+   it goes with the User's Guide rewrite, a separate project (Patrick,
+   181-new). Step 3's draft words wait for that guide work (Patrick,
+   180-new).
 2. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
    its own. Expo matches the Xcode to each. He tries each one on his
    phone before the next. 55 is in and tried on his phone (173-new):
-   the text size and the pop-ups are right. 56 is next.
+   the text size and the pop-ups are right. **Next session (183-new):
+   Expo 56.**
 
 **Also next:** a flexible Weekly's Edit page shows the weekday it was
 first set to, not the one it now comes on. The reminder itself comes on

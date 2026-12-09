@@ -41,6 +41,7 @@ export async function runOpeningTests(): Promise<void> {
         // promise ineligible for the next banner response.
         await cycle.begin({
             runScheduler: async () => {},
+            showNewYearNotice: async () => {},
             showHealthNotice: async () => {},
         });
         cycle.prepareForNext();
@@ -57,6 +58,7 @@ export async function runOpeningTests(): Promise<void> {
                 order.push('scheduling');
                 await schedulerFinished.promise;
             },
+            showNewYearNotice: async () => {},
             showHealthNotice: async () => {
                 notices++;
                 order.push('notice');
@@ -100,6 +102,7 @@ export async function runOpeningTests(): Promise<void> {
 
         const opening = cycle.begin({
             runScheduler: async () => {},
+            showNewYearNotice: async () => {},
             showHealthNotice,
         });
         const destination = cycle.releaseAfterCurrent(() => {
@@ -121,6 +124,7 @@ export async function runOpeningTests(): Promise<void> {
             runScheduler: async () => {
                 order.push('scheduler');
             },
+            showNewYearNotice: async () => {},
             showHealthNotice: async () => {
                 order.push('nothing to say');
             },
@@ -134,6 +138,28 @@ export async function runOpeningTests(): Promise<void> {
             ['scheduler', 'nothing to say', 'destination'],
             'a quiet opening should have no extra stop',
         );
+    });
+
+    await asyncTest('The New Year notice comes after the health notice is closed', async () => {
+        const order: string[] = [];
+        const okay = deferred<void>();
+        const opening = rootOpeningCycle().begin({
+            runScheduler: async () => {
+                order.push('scheduling');
+            },
+            showHealthNotice: async () => {
+                order.push('health');
+                await okay.promise;
+            },
+            showNewYearNotice: async () => {
+                order.push('new year');
+            },
+        });
+        await nextTurn();
+        assertSame(order, ['scheduling', 'health'], 'the New Year notice waits for the health notice');
+        okay.resolve(undefined);
+        await opening;
+        assertSame(order, ['scheduling', 'health', 'new year'], 'then the New Year notice');
     });
 
     await asyncTest('Two notice callers share one presentation', async () => {

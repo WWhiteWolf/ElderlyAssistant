@@ -9,12 +9,15 @@ export interface OpeningWork {
     runScheduler: () => Promise<unknown>;
     /** Decides whether there is anything to say and waits for OK when there is. */
     showHealthNotice: () => Promise<void>;
+    /** Asks for this year's dates of the ticked holidays that lack one (Options, Step 6). */
+    showNewYearNotice: () => Promise<void>;
 }
 
 /** Finish all work belonging to one launch or foreground return. */
 export async function completeOpening(work: OpeningWork): Promise<void> {
     await work.runScheduler();
     await work.showHealthNotice();
+    await work.showNewYearNotice();
 }
 
 /** True when a banner response opens Memory and must wait for root readiness. */

@@ -410,6 +410,31 @@ export function holidayDateIn(
     return typedDateIn(holiday, year, enteredList) ?? appDateIn(holiday, year);
 }
 
+/**
+ * The ticked holidays whose date shows question marks in a year: held that
+ * year, with no date from the app and none typed. A reminder cannot be
+ * saved while it has one ticked (Patrick, 182-new), and the New Year notice
+ * names them. An id the lists do not hold is passed over.
+ */
+export function tickedHolidaysWithoutDate(
+    tickedIdList: readonly string[],
+    year: number,
+    enteredList: readonly EnteredHolidayDate[] = [],
+): Holiday[] {
+    const missing: Holiday[] = [];
+    for (const id of new Set(tickedIdList)) {
+        const holiday = BY_ID.get(id);
+        if (
+            holiday !== undefined
+            && holidayIsHeldIn(holiday, year)
+            && holidayDateIn(holiday, year, enteredList) === null
+        ) {
+            missing.push(holiday);
+        }
+    }
+    return missing;
+}
+
 /** The person's typed date for a year, where the date is editable. */
 function typedDateIn(
     holiday: Holiday,

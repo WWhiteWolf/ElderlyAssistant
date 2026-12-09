@@ -1,0 +1,74 @@
+// The New Year notice's pop-up (Options build sheet, Step 6).
+//
+// The thin phone half of `scheduler/newyear.ts`, where every rule about when
+// it speaks and what it says lives and is tested. This file only reads,
+// shows, and writes down.
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router, type Href } from 'expo-router';
+import { Alert } from 'react-native';
+
+import { enteredHolidayDates } from '../scheduler/holidays';
+import {
+    NEW_YEAR_LATER_KEY,
+    dayKeyOf,
+    newYearNoticeHolidays,
+    newYearNoticeText,
+} from '../scheduler/newyear';
+import { sharePresentation } from '../scheduler/opening';
+import { loadReminderItems } from './reminder-items';
+
+/**
+ * Show the notice when a ticked holiday lacks this year's date. "Later"
+ * writes today down; "Enter dates" lets the opening finish and then opens the
+ * page of date boxes. A notice closed any other way, as by the app being
+ * closed on it, comes back at the next opening.
+ */
+async function presentNewYearNotice(): Promise<void> {
+    try {
+        const now = new Date();
+        const todayKey = dayKeyOf(now);
+        const holidays = newYearNoticeHolidays({
+            items: await loadReminderItems(),
+            year: now.getFullYear(),
+            enteredList: enteredHolidayDates(),
+            todayKey,
+            laterDayKey: await AsyncStorage.getItem(NEW_YEAR_LATER_KEY),
+        });
+        if (holidays.length === 0) return;
+
+        const choice = await new Promise<'enter' | 'later'>((resolve) => {
+            Alert.alert(
+                'New Year',
+                newYearNoticeText(holidays.map((one) => one.nameText)),
+                [
+                    {
+                        text: 'Later',
+                        style: 'cancel',
+                        onPress: () => {
+                            // If the write fails the notice simply comes again,
+                            // which is the safe way round.
+                            AsyncStorage.setItem(NEW_YEAR_LATER_KEY, todayKey).then(
+                                () => resolve('later'),
+                                () => resolve('later'),
+                            );
+                        },
+                    },
+                    { text: 'Enter dates', onPress: () => resolve('enter') },
+                ],
+                { cancelable: false },
+            );
+        });
+
+        if (choice === 'enter') {
+            // After the opening has finished, so the page is not opened in the
+            // middle of it.
+            setTimeout(() => router.push('/holiday-dates' as Href), 0);
+        }
+    } catch {
+        // The notice failing is not worth a notice of its own.
+    }
+}
+
+/** One shared pop-up, resolved once it has nothing to say or a button is tapped. */
+export const showNewYearNotice = sharePresentation(presentNewYearNotice);

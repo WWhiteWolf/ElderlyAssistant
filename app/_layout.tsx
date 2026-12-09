@@ -9,6 +9,7 @@ import { CoverRoot } from '../components/Cover';
 import { PurchaseNotice } from '../components/PurchaseNotice';
 import * as AppGroup from '../modules/app-group';
 import { loadEnteredHolidayDates } from '../modules/holiday-dates';
+import { showNewYearNotice } from '../modules/new-year-notice';
 import {
     applyReminderChange,
     historyKeyFor,
@@ -173,7 +174,7 @@ function RootHousing() {
         appStateRef.current.match(/inactive|background/)
         && next === 'active'
       ) {
-        void openingCycle.begin({ runScheduler, showHealthNotice });
+        void openingCycle.begin({ runScheduler, showHealthNotice, showNewYearNotice });
       }
       appStateRef.current = next;
     });
@@ -184,6 +185,7 @@ function RootHousing() {
         runScheduler,
         // The existing permission alert already speaks on a denied first launch.
         showHealthNotice: firstNoticeEnabledRef.current ? showHealthNotice : async () => {},
+        showNewYearNotice,
       });
     }
 
@@ -388,6 +390,15 @@ function RootHousing() {
       <Stack.Screen name="user-guide" options={{ headerShown: false }} />
       <Stack.Screen name="reminders" options={{ headerShown: false }} />
       <Stack.Screen name="calendar" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="holiday-dates"
+        options={{
+          headerShown: false,
+          presentation: 'transparentModal',
+          contentStyle: { backgroundColor: 'transparent' },
+          animation: 'fade',
+        }}
+      />
       <Stack.Screen
         name="where"
         options={{

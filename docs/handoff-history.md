@@ -17,6 +17,66 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 182-new (2026-12-09): Options Step 6 built; a ticked holiday needs its date before Save
+
+**Commit.** Patrick said 181-new is committed.
+
+**The New Year notice in June (Patrick).** Asked what the notice should do
+when someone ticks a holiday partway through the year without its date,
+Patrick said a person ticking it is adding it, and can type the date then.
+Claude read that as a rule that the notice belongs only to the turn of the
+year, and was corrected twice. What he meant: the person should not be able
+to leave it without a date. **A reminder cannot be saved while a ticked
+holiday shows question marks for this year**; a warning says to pick its
+date or untick it. He said this should have been in the design from the
+start. The New Year notice is then the warning for January, when last
+year's typed dates stop counting, so it only ever speaks from January.
+
+**Thought through, not asked.** Claude raised two snags as questions, and
+Patrick asked that they be thought through instead. Both fell away: a
+holiday already gone by this year can still take this year's date, which
+is harmless, and next year's is the notice's job; and a Save on Edit is
+blocked too while the date is missing, which is the point of the check.
+
+**On pace (Patrick).** Claude was moving toward a go before thinking a
+change through. Patrick: he is retired, works alone, does this as a hobby,
+and has said not to rush; rushing only slows things down.
+
+**Built: the Save check.** `tickedHolidaysWithoutDate` in
+`scheduler/holidays.ts`. Save in `app/item-edit.tsx` checks it after the
+date and time checks and before the AM or PM check, only where the kind has
+Holidays and it is on. The warning, titled "Holiday Date Needed", names the
+holidays; its buttons are Go Back and Pick the Date (or Dates), which opens
+Options at the Holidays page. Patrick approved the words.
+
+**Built: the New Year notice.** The rule is `scheduler/newyear.ts`: the
+holidays ticked on any reminder whose kind has Holidays and has it on,
+missing this year's date, in the lists' order, each once. A reminder saved
+before the redesign has no list and moves for the federal days, so it asks
+nothing. "Later" stores the day under `new_year_later_day`, and the notice
+waits until the first opening on a later day. The pop-up is
+`modules/new-year-notice.ts`, titled "New Year", with the build sheet's
+words and the buttons Later and Enter dates; it comes third at each
+opening, after the health notice (`scheduler/opening.ts`). Enter dates
+lets the opening finish, then opens `app/holiday-dates.tsx`, a card over
+the screen titled "Holiday Dates for (year)", with a row and date box for
+each named holiday and a Done button; it reruns the scheduler after each
+date is saved. Patrick approved the words. Closing the app on the notice
+is not Later, so it comes back.
+
+**Found.** A date typed on the Holidays page inside a reminder moves the
+other reminders with that holiday at that reminder's Save, or at the next
+opening if it is not saved. Left as it is.
+
+**Documents.** `docs/options.md` and the build sheet's decisions and Step 6
+corrected and brought up to date. Tests: the missing-date rule, the
+notice's rule and Later, and the opening order. 652 of 652 pass; `npx tsc`
+is silent. Nothing is on the phone.
+
+**Left.** Options is built through Step 6. Step 7 goes with the User's
+Guide rewrite. It goes on the phone with a later Expo build. Next: Expo 56,
+in a session of its own.
+
 ## 181-new (2026-12-09): Options Step 5 built; Daily's short while and the Holidays year ruled and built
 
 **Commit.** Patrick said 180-new is committed.

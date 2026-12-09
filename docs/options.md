@@ -101,6 +101,14 @@ Options decision.
   page of date boxes; "Later" puts it off until the first opening on the
   following day, not the next opening (Patrick, 181-new). It stops once
   every ticked one has this year's date.
+- **A ticked holiday needs its date before Save** (Patrick, 182-new). A
+  reminder with a holiday ticked that shows question marks for this year
+  cannot be saved. A warning names the holiday and says to pick its date
+  or untick it, and offers to open the Holidays page. This holds even when
+  the holiday has already gone by this year, since typing this year's date
+  is harmless, and on every Save, an Edit included. So the date is there
+  from the moment of ticking, and the New Year notice is what asks for the
+  next year's dates in January.
 - **The Holidays page shows this year's dates only** (Patrick, 181-new),
   not a choice of this year or next.
 - **Reminders saved before the redesign** that move for holidays get the
@@ -231,5 +239,5 @@ is built, so the code changes:
 - The Holidays page shows this year's dates only. It was built as a
   choice of the two.
 - The New Year notice's "Later" puts it off until the first opening on
-  the following day. Not yet read: whether the notice is already built,
-  and so whether this is a code change.
+  the following day. Read at 182-new: the notice was not built, so this
+  is built with it.

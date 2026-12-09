@@ -90,10 +90,12 @@ Saved reminders with no answer are dropped too.
   moon holiday or not (Patrick, 178-new); in practice, the first opening
   in January. It names only the ticked ones: "It's a new year. Please
   enter this year's dates for: Ramadan, Lundi Gras." Two buttons: "Enter
-  dates" opens a short page with a date box for each; "Later" closes it,
-  and it comes back at the next opening. It stops once every ticked one
-  has this year's date.
-  A person who enters next year's dates in December never sees it.
+  dates" opens a short page with a date box for each; "Later" puts it off
+  until the first opening on the following day (Patrick, 181-new). It
+  stops once every ticked one has this year's date.
+- **A ticked holiday needs its date before Save** (Patrick, 182-new). Save
+  is stopped while a ticked holiday shows question marks for this year,
+  with a warning to pick its date or untick it.
 - **Reminders saved before the redesign** that move for holidays, Day
   before or Day after, get the 11 federal holidays ticked, so they keep
   behaving the same.
@@ -311,6 +313,11 @@ tests pass.
 
 ## Step 6 — The beginning-of-year notice
 
+**Built at 182-new.** The rule is `scheduler/newyear.ts`, tested in
+`newyear.test.ts`; the pop-up is `modules/new-year-notice.ts`, third in the
+opening after the health notice; the page of date boxes is
+`app/holiday-dates.tsx`, which runs the scheduler after each date is saved.
+
 **Corrected at 181-new, where `docs/options.md` wins:** the notice first
 comes at the first opening in January, and "Later" puts it off until the
 first opening on the following day, not the next opening, so something is
@@ -319,15 +326,21 @@ next year" goes, since the Holidays page takes this year's dates only.
 Before it, one piece builds Daily's 3-day short while and the Holidays
 page's this-year-only (Patrick, 181-new).
 
+**Added at 182-new (Patrick):** a reminder cannot be saved while a ticked
+holiday shows question marks for this year. So the notice only ever has
+something to say from January. Built first, as its own piece: the check is
+`tickedHolidaysWithoutDate` in `scheduler/holidays.ts`, used by Save in
+`app/item-edit.tsx`; its warning offers to open the Holidays page.
+
 - At opening, after the health notice, the New Year notice as decided
   above: shown while any ticked holiday shows question marks for the
-  current year, moon holiday or not, naming only those; "Enter dates" opens the short page of date
-  boxes, "Later" closes it until the next opening.
-- The condition is checked fresh at each opening; nothing is stored to
-  say the notice was seen.
+  current year, moon holiday or not, naming only those, from
+  `tickedHolidaysWithoutDate`; "Enter dates" opens the short page of date
+  boxes. "Later" stores the day it was tapped, and the notice waits until
+  the first opening on a later day.
 - Tests: `opening.test.ts` gains the order, and a new test checks the
   condition: nothing ticked, ticked with this year's date, ticked
-  without it, and a date entered ahead for next year.
+  without it, and Later tapped today and then tomorrow.
 
 ## Step 7 — The User's Guide
 

@@ -51,8 +51,10 @@ import {
     withExclusiveGroup,
     clearExclusiveGroupFields,
     keepOptionSettingsForCodes,
+    tickedHolidayIds,
     type OptionSettings,
 } from '../modules/option-cases';
+import { enteredHolidayDates, tickedHolidaysWithoutDate } from '../scheduler/holidays';
 
 type ReminderPreset = {
     label: string;
@@ -430,7 +432,7 @@ export default function ItemEditScreen() {
     // with a time (#160-new). The quick list comes from the same place as
     // Scheduled Reminders' details (Step 5).
     const optionParts = { kind: editKind, quarterlyStep, hasTime: pendingTime !== null };
-    const { missedChoices, cases: sheetCases } = sheetCasesOfReminder(optionParts);
+    const { allowedCodes, missedChoices, cases: sheetCases } = sheetCasesOfReminder(optionParts);
     const chosenLines = chosenOptionLinesFor({
         ...optionParts,
         settings: optionSettings,
@@ -463,6 +465,36 @@ export default function ItemEditScreen() {
         const dateKinds: ReminderKind[] = ['monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'];
         if (dateKinds.includes(editKind) && !dateTimeValid) {
             Alert.alert('Check Date & Time', 'The typed date or time is not a real one. Fix the box outlined in red, then save.');
+            return;
+        }
+        // A ticked holiday showing question marks for this year stops Save
+        // until its date is picked or it is unticked (Patrick, 182-new).
+        const year = new Date().getFullYear();
+        const missing = allowedCodes.includes('holidays') && optionSettings.holidayMove
+            ? tickedHolidaysWithoutDate(tickedHolidayIds(optionSettings), year, enteredHolidayDates())
+            : [];
+        if (missing.length > 0) {
+            const names = missing.map((one) => one.nameText);
+            const one = names.length === 1;
+            const listed = one
+                ? names[0]
+                : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+            Alert.alert(
+                'Holiday Date Needed',
+                one
+                    ? `${listed} has no date for ${year} yet. Pick its date on the Holidays page, or untick it, then save.`
+                    : `${listed} have no dates for ${year} yet. Pick their dates on the Holidays page, or untick them, then save.`,
+                [
+                    { text: 'Go Back', style: 'cancel' },
+                    {
+                        text: one ? 'Pick the Date' : 'Pick the Dates',
+                        onPress: () => {
+                            setOptionsStartId('holidays');
+                            setShowOptions(true);
+                        },
+                    },
+                ],
+            );
             return;
         }
         finishSave();

@@ -23,6 +23,7 @@ import { runAdvanceDatedTests } from './advancedated.test.ts';
 import { runBirthYearTests } from './birthyear.test.ts';
 import { runLeadMomentsTests } from './leadmoments.test.ts';
 import { runHolidayTests } from './holidays.test.ts';
+import { runNewYearTests } from './newyear.test.ts';
 import { runOptionSheetTests } from './optionsheet.test.ts';
 import { runRemindersForTests } from './remindersfor.test.ts';
 import { runApplyTests } from './apply.test.ts';
@@ -96,6 +97,9 @@ runWaitTests();
     console.log('\nHolidays as a list');
     runHolidayTests();
     runOptionSheetTests();
+
+    console.log('\nThe New Year notice');
+    runNewYearTests();
 
     console.log('\nLead moments');
     runLeadMomentsTests();

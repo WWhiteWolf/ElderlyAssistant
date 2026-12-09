@@ -13,6 +13,7 @@ import {
     holidayIsHeldIn,
     keptDaysIn,
     sanitizeEnteredHolidayDates,
+    tickedHolidaysWithoutDate,
 } from '../holidays.ts';
 import type { CivilDay } from '../holidays.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -146,6 +147,30 @@ export function runHolidayTests(): void {
             ['federal-new-years-day'],
             'the kept Friday crosses into the year before',
         );
+    });
+
+    test('A ticked holiday with question marks is the one that stops a Save', () => {
+        const idsOf = (list: readonly { holidayIdText: string }[]) => list.map((one) => one.holidayIdText);
+        assertSame(idsOf(tickedHolidaysWithoutDate([], 2026)), [], 'nothing ticked, nothing missing');
+        assertSame(
+            idsOf(tickedHolidaysWithoutDate(['federal-christmas', 'easter'], 2026)),
+            [],
+            'a set date and a worked-out date are never missing',
+        );
+        assertSame(
+            idsOf(tickedHolidaysWithoutDate(['ramadan', 'la-lundi-gras', 'federal-christmas'], 2026)),
+            ['ramadan', 'la-lundi-gras'],
+            'a moon holiday and a day the sources cannot pin down are missing until typed',
+        );
+        const typed = [{ holidayIdText: 'ramadan', year: 2026, month: 1, day: 18 }];
+        assertSame(idsOf(tickedHolidaysWithoutDate(['ramadan'], 2026, typed)), [], 'this year\'s typed date fills it');
+        assertSame(
+            idsOf(tickedHolidaysWithoutDate(['ramadan'], 2027, typed)),
+            ['ramadan'],
+            'last year\'s typed date does not carry into the new year',
+        );
+        assertSame(idsOf(tickedHolidaysWithoutDate(['de-return-day'], 2027)), [], 'Return Day is not held in an odd year');
+        assertSame(idsOf(tickedHolidaysWithoutDate(['de-return-day'], 2026)), ['de-return-day'], 'Return Day needs its date in an even year');
     });
 
     test('The lists hold 11 federal days, and every id is used once', () => {
