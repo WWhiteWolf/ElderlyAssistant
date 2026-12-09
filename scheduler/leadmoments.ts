@@ -13,6 +13,7 @@
 // time it is. The file reads nothing, writes nothing, and knows nothing about
 // the phone, so Node can check it in a fraction of a second.
 
+import { chosenDaysOn } from './holidays.ts';
 import type { LeadTime, RepeatWeekday, ShapedItem } from './inputshape.ts';
 
 /** A time of day, as Settings holds it. */
@@ -129,8 +130,11 @@ export function shadedDaysInMonth(item: ShapedItem, year: number, month: number)
 }
 
 /**
- * One calendar block: if this occurrence falls on a US federal holiday,
- * move it one day before or after. A missing-day shift is left as it is.
+ * One calendar block: if this occurrence falls on one of the reminder's
+ * chosen days, move it one day before or after. If that move lands on
+ * another chosen day, it goes the other way instead, and nothing more
+ * elaborate (Patrick, 174-new). The same holiday's kept Friday or Monday
+ * is not another day. A missing-day shift is left as it is.
  */
 function applyHolidayMove(
     found: BaseMoment,
@@ -143,13 +147,16 @@ function applyHolidayMove(
     if (found.shiftedForMissingDayBit) {
         return found;
     }
-    const parts = calendar.partsOf(found.moment);
-    if (!isUsFederalHoliday(parts.year, parts.month, parts.day)) {
+    const here = chosenDaysOn(calendar.partsOf(found.moment), item);
+    if (here.length === 0) {
         return found;
     }
     const step = item.holidayMoveCode === 'before' ? -1 : 1;
+    const moved = addCalendarDays(calendar, found.moment, step);
+    const there = chosenDaysOn(calendar.partsOf(moved), item);
+    const landsOnAnother = there.some((name) => !here.includes(name));
     return {
-        moment: addCalendarDays(calendar, found.moment, step),
+        moment: landsOnAnother ? addCalendarDays(calendar, found.moment, -step) : moved,
         shiftedForMissingDayBit: false,
     };
 }
@@ -583,82 +590,6 @@ function lastDayOfMonth(year: number, month: number): number {
 
 function weekdayOfCivilDate(year: number, month: number, day: number): number {
     return new Date(Date.UTC(year, month, day)).getUTCDay();
-}
-
-/**
- * The nationwide US federal holidays, including the Friday or Monday
- * observed when a fixed-date holiday falls on a weekend.
- *
- * The list is New Year's Day, Martin Luther King Jr. Day, Washington's
- * Birthday, Memorial Day, Juneteenth, Independence Day, Labor Day,
- * Columbus Day, Veterans Day, Thanksgiving, and Christmas. Inauguration
- * Day is not on it: that one is only for the DC area.
- */
-function isUsFederalHoliday(year: number, month: number, day: number): boolean {
-    if (isActualUsFederalHoliday(year, month, day)) {
-        return true;
-    }
-    const weekday = weekdayOfCivilDate(year, month, day);
-    if (weekday === 5) {
-        const next = addUtcDays(year, month, day, 1);
-        return isFixedDateUsFederalHoliday(next.year, next.month, next.day);
-    }
-    if (weekday === 1) {
-        const prev = addUtcDays(year, month, day, -1);
-        return isFixedDateUsFederalHoliday(prev.year, prev.month, prev.day);
-    }
-    return false;
-}
-
-function isActualUsFederalHoliday(year: number, month: number, day: number): boolean {
-    if (isFixedDateUsFederalHoliday(year, month, day)) {
-        return true;
-    }
-    if (month === 0 && day === nthWeekdayOfMonth(year, 0, 1, 3)) return true;
-    if (month === 1 && day === nthWeekdayOfMonth(year, 1, 1, 3)) return true;
-    if (month === 4 && day === nthWeekdayOfMonth(year, 4, 1, -1)) return true;
-    if (month === 8 && day === nthWeekdayOfMonth(year, 8, 1, 1)) return true;
-    if (month === 9 && day === nthWeekdayOfMonth(year, 9, 1, 2)) return true;
-    if (month === 10 && day === nthWeekdayOfMonth(year, 10, 4, 4)) return true;
-    return false;
-}
-
-function isFixedDateUsFederalHoliday(year: number, month: number, day: number): boolean {
-    void year;
-    if (month === 0 && day === 1) return true;
-    if (month === 5 && day === 19) return true;
-    if (month === 6 && day === 4) return true;
-    if (month === 10 && day === 11) return true;
-    if (month === 11 && day === 25) return true;
-    return false;
-}
-
-function nthWeekdayOfMonth(year: number, month: number, weekday: number, n: number): number {
-    const last = lastDayOfMonth(year, month);
-    const dates: number[] = [];
-    for (let day = 1; day <= last; day++) {
-        if (weekdayOfCivilDate(year, month, day) === weekday) {
-            dates.push(day);
-        }
-    }
-    if (dates.length === 0) {
-        return 0;
-    }
-    if (n === -1) {
-        return dates[dates.length - 1];
-    }
-    return dates[n - 1] ?? 0;
-}
-
-function addUtcDays(
-    year: number,
-    month: number,
-    day: number,
-    count: number,
-): { year: number; month: number; day: number } {
-    const noon = new Date(Date.UTC(year, month, day, 12, 0, 0));
-    noon.setUTCDate(noon.getUTCDate() + count);
-    return { year: noon.getUTCFullYear(), month: noon.getUTCMonth(), day: noon.getUTCDate() };
 }
 
 function addMonths(year: number, month: number, count: number): { year: number; month: number } {

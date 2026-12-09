@@ -8,7 +8,11 @@ import {
 } from '../leadmoments.ts';
 import type { ClockTimes } from '../leadmoments.ts';
 import type { LeadTime, ShapedItem } from '../inputshape.ts';
+import { FEDERAL_HOLIDAY_IDS } from '../holidays.ts';
 import { assertSame, test } from './runner.ts';
+
+/** The 11 federal holidays ticked, as a reminder saved before the redesign. */
+const FEDERAL = [...FEDERAL_HOLIDAY_IDS];
 
 // A fixed moment to test against: Monday the first of June 2026, at nine in
 // the morning. Every test says what time it is, so none of them depends on
@@ -598,6 +602,7 @@ export function runLeadMomentsTests(): void {
                 dueHour: 10,
                 dueMinute: 0,
                 holidayMoveCode: 'before',
+                chosenHolidayIdList: FEDERAL,
             }, at(2026, 6, 3, 9, 0)),
             [at(2026, 6, 3, 10, 0)],
             'the occurrence was the holiday, so it fires the day before',
@@ -613,6 +618,7 @@ export function runLeadMomentsTests(): void {
                 dueHour: 10,
                 dueMinute: 0,
                 holidayMoveCode: 'after',
+                chosenHolidayIdList: FEDERAL,
             }, at(2026, 6, 3, 9, 0)),
             [at(2026, 6, 5, 10, 0)],
             'the occurrence was the holiday, so it fires the day after',
@@ -659,6 +665,7 @@ export function runLeadMomentsTests(): void {
                 dueHour: 10,
                 dueMinute: 0,
                 holidayMoveCode: 'after',
+                chosenHolidayIdList: FEDERAL,
             }, at(2026, 6, 2, 9, 0)),
             [at(2026, 6, 4, 10, 0)],
             'the federal list includes the Friday or Monday when a fixed-date holiday falls on a weekend',
@@ -671,10 +678,156 @@ export function runLeadMomentsTests(): void {
                 sourceScreenCode: 'appointments',
                 dueMoment: at(2026, 10, 26, 9, 0),
                 holidayMoveCode: 'before',
+                chosenHolidayIdList: FEDERAL,
                 leadTimeList: [NOTHING_BEFORE],
             }, at(2026, 10, 1, 9, 0)),
             [at(2026, 10, 25, 9, 0)],
             'Thanksgiving is the fourth Thursday of November',
+        );
+    });
+
+    // ---- holidays as a list: the reminder's own chosen days (178-new) ----
+
+    /** An appointment at nine on a day, moving for the days given. */
+    function appointmentOn(
+        year: number,
+        month: number,
+        day: number,
+        changes: Partial<ShapedItem>,
+    ): number[] {
+        return momentsOf({
+            sourceScreenCode: 'appointments',
+            dueMoment: at(year, month, day, 9, 0),
+            leadTimeList: [NOTHING_BEFORE],
+            ...changes,
+        }, at(year, month, 1, 0, 0) - 86_400_000 * 7);
+    }
+
+    test('Christmas 2026 on Day before, with Christmas Eve also ticked, goes to the 26th', () => {
+        assertSame(
+            appointmentOn(2026, 11, 25, {
+                holidayMoveCode: 'before',
+                chosenHolidayIdList: [...FEDERAL, 'christmas-eve'],
+            }),
+            [at(2026, 11, 26, 9, 0)],
+            'the day before is another chosen day, so it goes the other way',
+        );
+    });
+
+    test('Christmas 2026 on Day before, with only the federal days ticked, goes to the 24th', () => {
+        assertSame(
+            appointmentOn(2026, 11, 25, { holidayMoveCode: 'before', chosenHolidayIdList: FEDERAL }),
+            [at(2026, 11, 24, 9, 0)],
+            'Christmas Eve is not ticked, so the day before is free',
+        );
+    });
+
+    test('A reminder with Day before and nothing ticked never moves', () => {
+        assertSame(
+            appointmentOn(2026, 11, 25, { holidayMoveCode: 'before', chosenHolidayIdList: [] }),
+            [at(2026, 11, 25, 9, 0)],
+            'every holiday starts unticked, the federal ones included',
+        );
+        assertSame(
+            appointmentOn(2026, 11, 25, { holidayMoveCode: 'before' }),
+            [at(2026, 11, 25, 9, 0)],
+            'no list at all is the same as nothing ticked',
+        );
+    });
+
+    test('A custom day with no year moves the reminder every year', () => {
+        const anniversary = { nameText: 'Anniversary', month: 5, day: 3 };
+        assertSame(
+            appointmentOn(2027, 5, 3, { holidayMoveCode: 'before', customHolidayDayList: [anniversary] }),
+            [at(2027, 5, 2, 9, 0)],
+            'the person\'s own day, 3 June, sends it to the 2nd',
+        );
+    });
+
+    test('A custom day with a year moves the reminder that year only', () => {
+        const once = { nameText: 'Open house', month: 5, day: 3, year: 2026 };
+        assertSame(
+            appointmentOn(2026, 5, 3, { holidayMoveCode: 'after', customHolidayDayList: [once] }),
+            [at(2026, 5, 4, 9, 0)],
+            'in its own year it moves',
+        );
+        assertSame(
+            appointmentOn(2027, 5, 3, { holidayMoveCode: 'after', customHolidayDayList: [once] }),
+            [at(2027, 5, 3, 9, 0)],
+            'a year later it does not',
+        );
+    });
+
+    test('A moon holiday moves a reminder only once its date is entered', () => {
+        const ticked = { holidayMoveCode: 'before' as const, chosenHolidayIdList: ['lunar-new-year'] };
+        assertSame(
+            appointmentOn(2027, 1, 6, ticked),
+            [at(2027, 1, 6, 9, 0)],
+            'no date entered for 2027, so the holiday moves nothing',
+        );
+        assertSame(
+            appointmentOn(2027, 1, 6, {
+                ...ticked,
+                enteredHolidayDateList: [{ holidayIdText: 'lunar-new-year', year: 2027, month: 1, day: 6 }],
+            }),
+            [at(2027, 1, 5, 9, 0)],
+            'with 6 February 2027 entered, it moves to the 5th',
+        );
+    });
+
+    // One state day of each weekend kind, on a Saturday and on a Sunday.
+
+    test('Friday or Monday: a Saturday Pioneer Day is kept on the Friday before', () => {
+        // 24 July 2027 is a Saturday, so Utah keeps Friday the 23rd.
+        assertSame(
+            appointmentOn(2027, 6, 23, { holidayMoveCode: 'before', chosenHolidayIdList: ['ut-pioneer-day'] }),
+            [at(2027, 6, 22, 9, 0)],
+            'the kept Friday moves to Thursday',
+        );
+    });
+
+    test('Friday or Monday: a Sunday Pioneer Day is kept on the Monday after', () => {
+        // 24 July 2022 was a Sunday, so Utah kept Monday the 25th.
+        assertSame(
+            appointmentOn(2022, 6, 25, { holidayMoveCode: 'after', chosenHolidayIdList: ['ut-pioneer-day'] }),
+            [at(2022, 6, 26, 9, 0)],
+            'the kept Monday moves to Tuesday',
+        );
+    });
+
+    test('Monday only: a Sunday Cesar Chavez Day is kept on the Monday after', () => {
+        // 31 March 2024 was a Sunday, so California kept Monday 1 April.
+        assertSame(
+            appointmentOn(2024, 3, 1, { holidayMoveCode: 'after', chosenHolidayIdList: ['ca-cesar-chavez-day'] }),
+            [at(2024, 3, 2, 9, 0)],
+            'the kept Monday moves to Tuesday',
+        );
+    });
+
+    test('Monday only: a Saturday Cesar Chavez Day keeps no Friday', () => {
+        // 31 March 2029 is a Saturday. California keeps no Friday for it.
+        assertSame(
+            appointmentOn(2029, 2, 30, { holidayMoveCode: 'before', chosenHolidayIdList: ['ca-cesar-chavez-day'] }),
+            [at(2029, 2, 30, 9, 0)],
+            'Friday the 30th is an ordinary day',
+        );
+    });
+
+    test('Not moved: a Sunday San Jacinto Day keeps no Monday', () => {
+        // 21 April 2024 was a Sunday. Texas keeps no Monday for it.
+        assertSame(
+            appointmentOn(2024, 3, 22, { holidayMoveCode: 'after', chosenHolidayIdList: ['tx-san-jacinto-day'] }),
+            [at(2024, 3, 22, 9, 0)],
+            'Monday the 22nd is an ordinary day',
+        );
+    });
+
+    test('Not moved: a Saturday San Jacinto Day keeps no Friday', () => {
+        // 21 April 2029 is a Saturday. Texas keeps no Friday for it.
+        assertSame(
+            appointmentOn(2029, 3, 20, { holidayMoveCode: 'before', chosenHolidayIdList: ['tx-san-jacinto-day'] }),
+            [at(2029, 3, 20, 9, 0)],
+            'Friday the 20th is an ordinary day',
         );
     });
 
@@ -756,6 +909,7 @@ export function runLeadMomentsTests(): void {
                 dueHour: 12,
                 dueMinute: 0,
                 holidayMoveCode: 'after',
+                chosenHolidayIdList: FEDERAL,
             }), 2026, 10),
             [5, 12, 19, 27],
             'Thanksgiving is Thursday the 26th, so that week shows Friday the 27th',
@@ -771,6 +925,7 @@ export function runLeadMomentsTests(): void {
                 dueHour: 12,
                 dueMinute: 0,
                 holidayMoveCode: 'after',
+                chosenHolidayIdList: FEDERAL,
             }, at(2026, 10, 26, 13, 0)),
             [at(2026, 10, 27, 12, 0)],
             'the set time has passed, and the moved speech on Friday has not',
@@ -786,6 +941,7 @@ export function runLeadMomentsTests(): void {
                 dueHour: 10,
                 dueMinute: 0,
                 holidayMoveCode: 'before',
+                chosenHolidayIdList: FEDERAL,
             }), 2026, 6),
             [3, 11, 18, 25],
             'Independence Day is Saturday the 4th, so the visible day is Friday the 3rd',
@@ -803,6 +959,7 @@ export function runLeadMomentsTests(): void {
             dueHour: 10,
             dueMinute: 0,
             holidayMoveCode: 'after',
+            chosenHolidayIdList: FEDERAL,
             dueMoment: undefined,
         });
         const doneAt = at(2026, 10, 27, 11, 0);

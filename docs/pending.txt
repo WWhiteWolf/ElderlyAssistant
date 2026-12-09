@@ -23,14 +23,14 @@ THE ORDER (your word, 174-new), one at a time:
    b. Expo, one version at a time (2 below).
 
 1. THE OPTIONS REDESIGN, HOLIDAYS INCLUDED. Designed in
-   docs/options.md, with the holiday lists in docs/holidays.md; nothing
-   is built. Your rule (176-new): nothing is on until a person opts in,
-   one reminder at a time. The build sheet is written and nothing in it
-   is open: docs-ref/build-sheets/build-sheet-options.md. In order:
-   a. Done (177-new): the weekend lookup. Each place's answer is in
-      docs/holidays.md.
-   b. Next session (178-new): start building at Step 1 of the build
-      sheet.
+   docs/options.md, with the holiday lists in docs/holidays.md. Your
+   rule (176-new): nothing is on until a person opts in, one reminder
+   at a time. The build sheet is
+   docs-ref/build-sheets/build-sheet-options.md, seven steps. In order:
+   a. Done (178-new): Step 1, the holiday lists in the engine.
+   b. Next session (179-new): Step 2, what is saved.
+   Two small things wait for your word: Arizona's four offices-open
+   days, and whether Delaware's Return Day gets a date in even years.
    It is checked on the Mac and goes on your phone with a later Expo
    build.
 2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
@@ -104,6 +104,12 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+252. 178-new (2026-12-08) — Options Step 1 built: every holiday on the
+    lists, with how its date is found, and a reminder moves only for the
+    days it has chosen. Saved reminders keep the 11 federal days. Your
+    rulings: any date that is not set is yours to edit, a missing date
+    shows question marks, and the New Year notice names every one of
+    them that is ticked. 622 of 622 tests pass.
 251. 177-new (2026-12-08) — The weekend lookup: what each state and
     territory does with its own set-date days on a Saturday or Sunday.
     Three kinds found: Friday or Monday, Monday only, and not moved.

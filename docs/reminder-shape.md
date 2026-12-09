@@ -174,8 +174,16 @@ leaves it off. `hasDueTimeBit` says the item has a time.
 dated item steps from. `floatsWithPhoneBit` is true when the time
 floats with the phone. When it is false, `dueTimeZoneText` is
 required, and the engine will not guess a zone. `holidayMoveCode` is
-before or after a US federal holiday, including the observed Friday
-or Monday. A missing-day shift is left as it is, and is not also
+before or after one of the reminder's own chosen days (178-new):
+`chosenHolidayIdList`, by id in `scheduler/holidays.ts`;
+`customHolidayDayList`, up to three days of the person's own; and
+`enteredHolidayDateList`, the dates the person typed, kept once for the
+whole app. A set-date holiday also counts on the Friday or Monday its
+place keeps for a weekend. With nothing chosen, nothing moves. If the
+move lands on another chosen day, it goes the other way instead; the
+same holiday's kept Friday or Monday is not another day. A saved
+reminder with a holiday move is handed the 11 federal days by the
+translator. A missing-day shift is left as it is, and is not also
 moved for a holiday.
 
 **What a person chooses in Options** (Patrick, 174-new; not built).

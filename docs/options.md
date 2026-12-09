@@ -67,9 +67,28 @@ Options decision.
   typed once for the whole app, and every reminder with that holiday
   ticked uses it. Until a year's date is in, that holiday moves no
   reminder that year. The Holidays explanation makes all of this clear.
+- **Any date that is not set, or that the sources cannot pin down, is
+  the person's to edit** (Patrick, 178-new). This takes in the worked-out
+  days, such as Easter and the Jewish holidays, as well as the unsettled
+  ones. Where the app knows the date, it fills it in, and the person can
+  change it. Where it does not, the date shows question marks until the
+  person types one, and until then that holiday moves no reminder. As
+  with the moon holidays, a date is typed once for the whole app.
+  **Every missing date shows question marks, the moon holidays included,
+  so a missing date looks the same wherever it is** (Patrick, 178-new:
+  be consistent). The cases known now:
+  - South Carolina's Confederate Memorial Day: May 10 in 2026 and 2027,
+    when May 10 and the second Monday in May agree; question marks from
+    2028, when they part.
+  - Election Day, on the customary list: the federal date in even years;
+    question marks in odd years.
+  - Indiana's and West Virginia's primary election days, Delaware's
+    Return Day, Louisiana's Lundi Gras, and Virginia's half day before
+    Thanksgiving: question marks.
 - **The New Year notice** (Patrick, 176-new). It comes up at an opening
-  whenever a moon holiday is ticked on some reminder and has no date for
-  the current year, naming only those. "Enter dates" opens a short page of
+  whenever a holiday showing question marks for the current year is
+  ticked on some reminder, naming only those: the moon holidays and the
+  question-mark days alike (Patrick, 178-new, for consistency). "Enter dates" opens a short page of
   date boxes; "Later" closes it until the next opening. It stops once
   every ticked one has this year's date, so a person who enters next
   year's dates in December never sees it.

@@ -31,6 +31,30 @@ export type SourceScreenCode =
     | 'birthdays'
     | 'bucketlist';
 
+/**
+ * A day of the person's own, for one reminder. Months count from 0 for
+ * January. With a year it comes once, as on an Appointment; without one it
+ * comes every year.
+ */
+export interface CustomHolidayDay {
+    nameText: string;
+    month: number;
+    day: number;
+    year?: number;
+}
+
+/**
+ * A date the person typed for a holiday whose date is not set: the moon
+ * holidays, the worked-out ones, and the ones the sources cannot pin down.
+ * One per holiday and year, for the whole app. Months count from 0.
+ */
+export interface EnteredHolidayDate {
+    holidayIdText: string;
+    year: number;
+    month: number;
+    day: number;
+}
+
 /** The named cases an Options sheet can offer. */
 export type OptionCaseCode =
     | 'holidays'
@@ -366,13 +390,25 @@ export interface ShapedItem {
      */
     dueTimeZoneText?: string;
     /**
-     * Move the occurrence to the day before or after a US federal holiday.
+     * Move the occurrence to the day before or after one of this reminder's
+     * chosen days.
      *
      * Left off when unused. The translator writes `before` or `after` from
      * the saved Options field. A missing day and a holiday move cannot both
-     * apply, so a shifted occurrence is left as it is.
+     * apply, so a shifted occurrence is left as it is. With nothing chosen
+     * in the three lists below, nothing moves.
      */
     holidayMoveCode?: 'before' | 'after';
+    /** The holidays this reminder moves for, by id in `scheduler/holidays.ts`. */
+    chosenHolidayIdList?: string[];
+    /** Up to three days of the person's own, for this reminder. */
+    customHolidayDayList?: CustomHolidayDay[];
+    /**
+     * The dates the person typed for holidays the app cannot pin down. They
+     * are kept once for the whole app; the translator hands them to every
+     * reminder.
+     */
+    enteredHolidayDateList?: EnteredHolidayDate[];
     /**
      * A Weekly's timing, left off on every other kind (#157-new).
      *

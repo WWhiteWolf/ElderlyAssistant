@@ -58,21 +58,29 @@ These are the rulings needed every session. The rest are in
 1. **The Options redesign, holidays included.** The design is in
    `docs/options.md`, the holiday lists in `docs/holidays.md`, and the
    build sheet is written (176-new):
-   `docs-ref/build-sheets/build-sheet-options.md`. Nothing is open in
-   it, and nothing is built. Patrick does not want builds spent on it:
-   it is built and checked on the Mac and goes on the phone with a later
-   Expo step. The rule behind it (Patrick, 176-new): nothing is on until
-   the person opts in, one reminder at a time.
+   `docs-ref/build-sheets/build-sheet-options.md`. Patrick does not want
+   builds spent on it: it is built and checked on the Mac and goes on the
+   phone with a later Expo step. The rule behind it (Patrick, 176-new):
+   nothing is on until the person opts in, one reminder at a time.
 
-   The weekend lookup is done (177-new). Each place's answer is the
-   Weekend line under it in `docs/holidays.md`, one of three kinds:
-   Friday or Monday, Monday only, or not moved. `options.md` and the
-   build sheet carry the three kinds.
+   **Step 1 is built (178-new)**: the holiday lists in
+   `scheduler/holidays.ts`, and the engine moving a reminder only for its
+   own chosen days. Step 2's carry-over is done too: the translator ticks
+   the 11 federal days on a saved reminder with a holiday move. 622 of
+   622 tests pass. Patrick's 178-new rulings are in `options.md`: any
+   date that is not set is the person's to edit, a missing date shows
+   question marks, and the New Year notice names every ticked
+   question-mark day.
 
-   **Next session (178-new): start building**, at Step 1 of the build
-   sheet. The sheet carries the decisions and where the code stands, so
-   that session reads the sheet in place of the full code reads. One
-   step per go, in the sheet's order.
+   **Next session (179-new): Step 2**, what is saved and the translator,
+   less the carry-over already done. One step per go, in the sheet's
+   order.
+
+   **Waiting on Patrick's word, small:** Arizona's four offices-open days
+   are on their set dates, because `holidays.md` does not make clear
+   whether "kept on the Sunday after" is every year or only on a weekend.
+   Delaware's Return Day is question marks every year, though in even
+   years it can be worked out, as Election Day is.
 2. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
    its own. Expo matches the Xcode to each. He tries each one on his
    phone before the next. 55 is in and tried on his phone (173-new):

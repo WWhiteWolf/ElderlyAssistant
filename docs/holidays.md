@@ -24,6 +24,11 @@ and religious lists, which moved here from `options.md` (175-new).
     and the app does not look it up (Patrick, 176-new).
 - **Several-day holidays** are listed by their first day only (Patrick,
   174-new).
+- **Any date that is not set, or that the sources below cannot pin
+  down, is the person's to edit** (Patrick, 178-new). The app fills in
+  the date where it knows it; where it does not, the date shows question
+  marks until the person types one. The rule and its cases are in
+  `docs/options.md`.
 
 ## Where the state lists came from
 
@@ -187,7 +192,9 @@ the Monday after instead (December 26, 2026, kept on Monday the
 **South Carolina** (official: state HR)
 - Confederate Memorial Day: May 10 in 2026 (kept on Monday, May 11).
   Fixed. One source says the rule is the second Monday in May instead;
-  the two agree in 2026.
+  the two agree in 2026 and 2027 and part from 2028, so from 2028 the
+  date shows question marks for the person to fill in (Patrick,
+  178-new).
 - Day after Christmas, December 26. Fixed.
 - Weekend: Friday or Monday (secondary: a Saturday, May 10, 2025, was
   kept on Friday the 9th; the state's own page gives Monday, May 11,
@@ -300,7 +307,8 @@ not fully agree)
 
 Moved from `options.md`. Christmas Eve, New Year's Eve, the Friday after
 Thanksgiving, Halloween, Valentine's Day, Mother's Day, Father's Day,
-Election Day (fixed).
+Election Day (fixed). Election Day is the federal date in even years
+and question marks in odd years (Patrick, 178-new).
 
 ## Religious
 

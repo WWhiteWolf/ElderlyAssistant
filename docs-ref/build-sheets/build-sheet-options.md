@@ -9,8 +9,10 @@ design behind it is `docs/options.md`, and the holiday lists are
 this sheet is corrected.
 
 Its three open questions were settled with Patrick at 176-new and are in
-the decisions. Nothing is open, and the weekend lookup was done at
-177-new.
+the decisions. The weekend lookup was done at 177-new. The editable
+dates, question marks for a missing date, and the New Year notice
+naming every ticked question-mark day were settled at 178-new. Nothing
+is open.
 
 ## The decisions
 
@@ -69,13 +71,25 @@ into. Saved reminders with no answer are dropped too.
   once for the whole app, and every reminder with that holiday ticked
   uses it. Until a year's date is entered, that holiday moves no
   reminder that year.
-- **The New Year notice.** It comes up at an opening whenever a moon
-  holiday is ticked on some reminder and has no date for the current
-  year; in practice, the first opening in January. It names only the
-  ticked ones: "It's a new year. Please enter this year's dates for:
-  Ramadan, Diwali." Two buttons: "Enter dates" opens a short page with a
-  date box for each; "Later" closes it, and it comes back at the next
-  opening. It stops once every ticked moon holiday has this year's date.
+- **Any date that is not set, or that the sources cannot pin down, is
+  the person's to edit** (Patrick, 178-new): the worked-out days and the
+  unsettled ones. Where the app knows the date it fills it in, and the
+  person can change it; where it does not, the date shows question marks,
+  and that holiday moves no reminder until a date is typed. A date is
+  typed once for the whole app. The cases known now are in
+  `docs/options.md`: South Carolina's Confederate Memorial Day from 2028,
+  Election Day in odd years, and the primaries, Return Day, Lundi Gras,
+  and Virginia's half day in every year.
+- **Every missing date shows question marks, the moon holidays
+  included** (Patrick, 178-new: be consistent).
+- **The New Year notice.** It comes up at an opening whenever a holiday
+  showing question marks for the current year is ticked on some reminder,
+  moon holiday or not (Patrick, 178-new); in practice, the first opening
+  in January. It names only the ticked ones: "It's a new year. Please
+  enter this year's dates for: Ramadan, Lundi Gras." Two buttons: "Enter
+  dates" opens a short page with a date box for each; "Later" closes it,
+  and it comes back at the next opening. It stops once every ticked one
+  has this year's date.
   A person who enters next year's dates in December never sees it.
 - **Reminders saved before the redesign** that move for holidays, Day
   before or Day after, get the 11 federal holidays ticked, so they keep
@@ -175,6 +189,13 @@ in `run-all.ts`. `npx tsc` checks the types. No git.
 
 ## Step 1 — Holidays as a list, in the engine
 
+**Built at 178-new.** `scheduler/holidays.ts` and `holidays.test.ts`;
+`applyHolidayMove` asks `chosenDaysOn`. The shaped item gained
+`chosenHolidayIdList`, `customHolidayDayList`, and
+`enteredHolidayDateList`. Arizona's four offices-open days use their set
+dates, not moved; Delaware's Return Day is question marks every year.
+Both wait on Patrick's word.
+
 - A new file, `scheduler/holidays.ts`, plain TypeScript like
   `leadmoments.ts`. It holds the catalogue from `docs/holidays.md`: each
   holiday's id, name, list (federal, a state, customary, religious), and
@@ -186,6 +207,12 @@ in `run-all.ts`. `npx tsc` checks the types. No git.
     Hebrew calendar's own arithmetic;
   - table: the six moon holidays, whose date is the one the person
     entered.
+  - A holiday lasting several days is the first day as calendars print
+    it, so Rosh Hashanah 2026 is September 12, not the evening before.
+  - Every date that is not set can be overridden by a date the person
+    typed, held once for the whole app by holiday and year. Where the
+    catalogue has no date for a year (the question-mark cases), only a
+    typed date moves a reminder.
 - Each state day with a set date carries how its state treats it on a
   weekend, one of three, taken from its place's Weekend line in
   `docs/holidays.md`:
@@ -214,7 +241,10 @@ in `run-all.ts`. `npx tsc` checks the types. No git.
   `holidays` from its row, and `keepOptionsForCodes` already strips a
   field a kind does not allow.
 - Saved reminders with today's `holidayMove` get the 11 federal holidays
-  ticked, so they keep behaving the same.
+  ticked, so they keep behaving the same. **Done at 178-new**, in
+  `withSavedOptions`, for every reminder with a holiday move. Once a
+  reminder saves its own ticked list, this becomes: only where none is
+  saved.
 - "If it is missed": where the kind asks it and the reminder has no
   answer, the translator writes `drop`. Kinds that are not asked keep
   their own length, as now.
@@ -259,8 +289,8 @@ in `run-all.ts`. `npx tsc` checks the types. No git.
 ## Step 6 — The beginning-of-year notice
 
 - At opening, after the health notice, the New Year notice as decided
-  above: shown while any ticked moon holiday has no date for the current
-  year, naming only those; "Enter dates" opens the short page of date
+  above: shown while any ticked holiday shows question marks for the
+  current year, moon holiday or not, naming only those; "Enter dates" opens the short page of date
   boxes, "Later" closes it until the next opening.
 - The condition is checked fresh at each opening; nothing is stored to
   say the notice was seen.

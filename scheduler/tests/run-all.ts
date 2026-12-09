@@ -22,6 +22,7 @@ import { runAssembleFormTests } from './assembleform.test.ts';
 import { runAdvanceDatedTests } from './advancedated.test.ts';
 import { runBirthYearTests } from './birthyear.test.ts';
 import { runLeadMomentsTests } from './leadmoments.test.ts';
+import { runHolidayTests } from './holidays.test.ts';
 import { runRemindersForTests } from './remindersfor.test.ts';
 import { runApplyTests } from './apply.test.ts';
 import { runRunGateTests } from './rungate.test.ts';
@@ -90,6 +91,9 @@ runWaitTests();
 
     console.log('\nDated Done');
     runAdvanceDatedTests();
+
+    console.log('\nHolidays as a list');
+    runHolidayTests();
 
     console.log('\nLead moments');
     runLeadMomentsTests();

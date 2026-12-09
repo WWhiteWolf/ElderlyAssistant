@@ -17,6 +17,62 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 178-new (2026-12-08): Options Step 1 built; editable dates and question marks ruled
+
+**Commit.** Patrick committed 177-new at the start of this sitting.
+
+**Rulings before the build.** Three questions came up reading Step 1.
+Two were already answered in `options.md` and should not have been
+asked: a several-day holiday is its first day (taken as the first day
+calendars print, so Rosh Hashanah 2026 is September 12), and when the
+move lands on another chosen day it goes the other way, nothing more
+elaborate. The third was new. Patrick ruled that any date that is not
+set, or that the sources cannot pin down, is the person's to edit; the
+app fills in the date where it knows it, and shows question marks where
+it does not. South Carolina's Confederate Memorial Day is May 10 through
+2027, when the two sources agree, and question marks from 2028. Election
+Day is the federal date in even years and question marks in odd ones.
+The primaries, Return Day, Lundi Gras, and Virginia's half day are
+question marks. Asked about blank boxes against question marks, he said
+be consistent, so every missing date shows question marks, the moon
+holidays included. Asked about the New Year notice, he told Claude to
+think and propose from his consistency ruling; the proposal, that the
+notice names every ticked question-mark day, moon or not, he took.
+Written into `options.md`, `holidays.md`, and the build sheet.
+
+**Step 1, built.** `scheduler/holidays.ts` holds 109 holidays: the 11
+federal, each state's and territory's own, the customary and the
+religious, each with its rule (a set date with its place's weekend
+kind, a set weekday, a formula, the person's typed date, or a date
+known only in some years). Easter by the Gregorian computus, Orthodox
+Easter by the Julian one carried over, and the Jewish holidays by the
+Hebrew calendar's elapsed-days arithmetic; all match published dates
+for 2024 through 2028. A typed date wins over a worked-out one, never
+over a set one. North Carolina's December 26 goes to the Monday when
+the Friday is Christmas. The shaped item gained `chosenHolidayIdList`,
+`customHolidayDayList`, and `enteredHolidayDateList`.
+`applyHolidayMove` in `leadmoments.ts` asks `chosenDaysOn` in place of
+the old fixed federal list, which was removed; a holiday's own kept
+Friday or Monday is not "another" day for the other-way rule. The
+existing holiday tests were given the 11 federal days; new tests cover
+the other way, nothing ticked, custom days with and without a year, an
+entered moon date, and the three weekend kinds on a Saturday and a
+Sunday.
+
+**Brought forward from Step 2.** The decision-tree test with a saved
+Monthly on Christmas failed once the engine asked chosen days, as
+expected. With Patrick's go, `withSavedOptions` now ticks the 11 federal
+days on any saved reminder with a holiday move. 622 of 622 tests pass;
+`tsc` silent.
+
+**Left for Patrick's word.** Arizona's four offices-open days use their
+set dates, since "kept on the Sunday after" is unclear. Delaware's
+Return Day is question marks every year, though it can be worked out in
+even years.
+
+**The close.** Patrick asked to stop and update the docs. Claude
+prepared the refresh and asked for a go, as at every session's close.
+
 ## 177-new (2026-12-08): the weekend lookup done; three kinds found; no code
 
 **Commit.** Patrick committed 176-new at the start of this sitting.

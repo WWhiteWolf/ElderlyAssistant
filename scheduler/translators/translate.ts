@@ -44,6 +44,7 @@ import type {
 } from '../inputshape.ts';
 import { MONTHLY_WEEKDAY_EXCLUSIVE_GROUP, quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
 import type { ReminderListSourceCode } from '../sources.ts';
+import { FEDERAL_HOLIDAY_IDS } from '../holidays.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import {
     birthdayReminderLine,
@@ -845,7 +846,13 @@ function withSavedOptions(
         allowed.has('holidays')
         && (saved.holidayMove === 'before' || saved.holidayMove === 'after')
     ) {
-        out = { ...out, holidayMoveCode: saved.holidayMove };
+        // A reminder saved before the redesign moves for the 11 federal
+        // holidays, so it keeps behaving the same (Patrick, 176-new).
+        out = {
+            ...out,
+            holidayMoveCode: saved.holidayMove,
+            chosenHolidayIdList: [...FEDERAL_HOLIDAY_IDS],
+        };
     }
     if (rules.exclusiveGroupBits && rules.exclusiveGroupBits.length > 0) {
         out = withMonthlyRepeat(rules, saved, out);
