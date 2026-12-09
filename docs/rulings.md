@@ -30,6 +30,8 @@ instead.
 
 ## The app's design
 
+- **Build modular.** Each piece goes in or comes out whole, with no
+  patchwork spread across the code.
 - **These Settings go in the backup** (Patrick, #116-new): the name,
   the app theme, the popup colors, Letters and Page for Light and for Dark, the morning,
   midday, and evening reminder times. Export saves them. Replace

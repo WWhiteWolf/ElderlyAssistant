@@ -44,6 +44,24 @@ THE ORDER (your word, 174-new), one at a time:
 4. The User's Guide still describes One Time, and may still say
    Weekly has Holidays. Left for the whole rewrite (170-new); the
    words wait in docs/guide-changes.md.
+5. MAKE OPTIONS PLUG-IN. Today each option is spread across about eight
+   places in the code, so adding or removing one is a careful pass
+   through all of them. The aim: each option in a file of its own, and
+   the engine's part one marked entry per option, so an option goes in
+   or comes out whole. You have one solid new option in mind and one
+   possible one, which is a reason to do this first. The solid one: a
+   second kind of log that does not clear as easily as the others, for
+   important things such as medicines taken, even monthly ones. What
+   brought it up: a heartworm pill due on the 9th of last month was
+   marked done ahead of giving it, and by the time you checked, the log
+   for that date had already been cleared. Its shape is not decided. About three
+   sittings: a build sheet, then the options moved one at a time with
+   the Mac checks after each, all on the Mac. Nothing you see changes.
+6. BACKUPS CARRY THE LOGS, AND A RESTORE BRINGS THEM BACK. Today a
+   backup holds the reminder list and settings, not the logs, so deleting
+   the app loses them for good. Open for when it is built: Replace would
+   put the backup's logs in place of the phone's; Merge needs a rule for
+   combining the two, not yet decided.
 
 
 PENDING
