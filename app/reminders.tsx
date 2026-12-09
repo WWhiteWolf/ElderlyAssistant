@@ -23,6 +23,8 @@ import {
 import { Cover } from '../components/Cover';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
 import { Theme, useTheme } from '../constants/Themes';
+import { chosenOptionLinesOfItem } from '../modules/chosen-options';
+import { loadReminderItems } from '../modules/reminder-items';
 import { CEILING } from '../scheduler/reconcile';
 import {
     describeTrigger,
@@ -51,6 +53,9 @@ export default function RemindersScreen() {
     const [buttons, setButtons] = useState<Record<string, string[]>>({});
     // The row whose detail pop-up is open, or nothing.
     const [chosen, setChosen] = useState<PendingReminder | null>(null);
+    // Each saved reminder's chosen options, by its id: the same quick list
+    // Edit shows (Options build sheet, Step 5).
+    const [optionLines, setOptionLines] = useState<Record<string, string[]>>({});
 
     const refresh = useCallback(async () => {
         try {
@@ -70,6 +75,11 @@ export default function RemindersScreen() {
                 titles[category.identifier] = category.actions.map((action) => action.buttonTitle);
             }
             setButtons(titles);
+
+            const items = await loadReminderItems();
+            const lines: Record<string, string[]> = {};
+            for (const item of items) lines[item.id] = chosenOptionLinesOfItem(item);
+            setOptionLines(lines);
         } catch {
             // A phone that will not answer leaves the list as it was rather
             // than emptying it, which would read as "everything has gone".
@@ -92,6 +102,7 @@ export default function RemindersScreen() {
     );
 
     const notShown = describeWhatIsNotShown(hidden);
+    const chosenOptions = chosen?.itemId ? optionLines[chosen.itemId] ?? [] : [];
     const now = Date.now();
 
     return (
@@ -216,6 +227,13 @@ export default function RemindersScreen() {
                                     ? buttons[chosen.categoryIdentifier].join(', ')
                                     : 'None. Press and hold shows nothing to tap.'}
                             </Text>
+
+                            {chosenOptions.length > 0 && (
+                                <>
+                                    <Text style={styles.detailLabel}>Options</Text>
+                                    <Text style={styles.detailValue}>{chosenOptions.join('\n')}</Text>
+                                </>
+                            )}
                         </ScrollView>
 
                         <TouchableOpacity style={styles.closeBtn} onPress={() => setChosen(null)}>

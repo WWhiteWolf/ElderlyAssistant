@@ -96,10 +96,13 @@ Options decision.
 - **The New Year notice** (Patrick, 176-new). It comes up at an opening
   whenever a holiday showing question marks for the current year is
   ticked on some reminder, naming only those: the moon holidays and the
-  question-mark days alike (Patrick, 178-new, for consistency). "Enter dates" opens a short page of
-  date boxes; "Later" closes it until the next opening. It stops once
-  every ticked one has this year's date, so a person who enters next
-  year's dates in December never sees it.
+  question-mark days alike (Patrick, 178-new, for consistency). It first
+  comes up at the first opening in January. "Enter dates" opens a short
+  page of date boxes; "Later" puts it off until the first opening on the
+  following day, not the next opening (Patrick, 181-new). It stops once
+  every ticked one has this year's date.
+- **The Holidays page shows this year's dates only** (Patrick, 181-new),
+  not a choice of this year or next.
 - **Reminders saved before the redesign** that move for holidays get the
   11 federal holidays ticked, so they keep behaving the same (Patrick,
   176-new).
@@ -152,13 +155,16 @@ All decided by Patrick, 174-new.
     is done or deleted.
   - Hold it until the next one comes, then let it go: as built.
   - The missed line stays a short while: 3 days on Weekly, a week on
-    Monthly, Quarterly, Yearly, and Birthdays, and none on Daily. These
-    are the lengths a reminder with no answer used to keep. The words on
+    Monthly, Quarterly, Yearly, and Birthdays, and 3 days on Daily
+    (Patrick, 181-new). These are the lengths a reminder with no answer used to keep. The words on
     the Options page come back to Patrick with the other page words.
   - Drop it: the opening message names it, as it does today, and then it
     is gone. No missed line on any kind, and so no late Snooze from one.
     Nothing chosen reads as this. Before 179-new the engine kept a
     dropped reminder's line until the next one came due; that was wrong.
+- **Daily offers all four answers** (Patrick, 181-new). On Daily, Hold
+  it until the next one comes is much the same as Drop it, and both stay
+  rather than make it more complicated.
 - The User's Guide and the Options page itself say clearly which options
   work for which kinds.
 - **Add shows only the Options button.** The list of the kind's options
@@ -213,8 +219,17 @@ out), or table (follows the moon; the person fills in its date each year,
 The weekend lookup was done at 177-new. February 29 is never a holiday, so it is not an Options
 question; how a February 29 birthday is handled belongs to Birthdays.
 
-Two small questions wait on Patrick's word (180-new):
-- Daily leaves out "The missed line stays a short while", since on Daily
-  it keeps no line and would do what Drop it does. Built that way.
-- The Holidays page shows dates for this year or next year, a choice of
-  the two, so dates can be typed ahead in December. Built that way.
+Patrick settled the two small questions at 181-new. Both differ from what
+is built, so the code changes:
+- Daily offers all four answers, the short while being 3 days. It was
+  built leaving the short while out, since on Daily the app keeps no
+  missed line. Found in the code (181-new): the 3-day length also ends
+  when the next one comes due, which on Daily is the next day, so Daily's
+  3 days must not stop there. Several missed lines on one reminder are
+  already handled: recent days keep a line each and older ones fold into
+  one line.
+- The Holidays page shows this year's dates only. It was built as a
+  choice of the two.
+- The New Year notice's "Later" puts it off until the first opening on
+  the following day. Not yet read: whether the notice is already built,
+  and so whether this is a code change.

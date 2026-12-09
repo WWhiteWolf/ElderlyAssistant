@@ -63,15 +63,13 @@ These are the rulings needed every session. The rest are in
    phone with a later Expo step. The rule behind it (Patrick, 176-new):
    nothing is on until the person opts in, one reminder at a time.
 
-   **Next session (181-new): Step 5**, the chosen options in Scheduled
-   Reminders' details; then Steps 6 and 7, one per go, in the sheet's
-   order. Step 3's draft words wait for the guide work, which comes after
-   (Patrick, 180-new).
-
-   **Waiting on Patrick's word, small:** whether Daily leaves out "The
-   missed line stays a short while" (built that way, since on Daily it
-   keeps no line); and the Holidays page offering this year's or next
-   year's dates (built as a choice of the two). Both are in `options.md`.
+   **Next session (182-new): Step 6**, the New Year notice, as
+   `options.md` describes it: it first comes at the first opening in
+   January, and "Later" puts it off until the first opening on the
+   following day, so the app keeps when Later was tapped. Steps 1 to 5
+   are built. Step 7, the User's Guide, is not part of Options: it goes
+   with the User's Guide rewrite, a separate project (Patrick, 181-new).
+   Step 3's draft words wait for that guide work (Patrick, 180-new).
 2. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
    its own. Expo matches the Xcode to each. He tries each one on his
    phone before the next. 55 is in and tried on his phone (173-new):

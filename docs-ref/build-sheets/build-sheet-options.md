@@ -311,6 +311,14 @@ tests pass.
 
 ## Step 6 — The beginning-of-year notice
 
+**Corrected at 181-new, where `docs/options.md` wins:** the notice first
+comes at the first opening in January, and "Later" puts it off until the
+first opening on the following day, not the next opening, so something is
+stored to say when Later was tapped. The test of "a date entered ahead for
+next year" goes, since the Holidays page takes this year's dates only.
+Before it, one piece builds Daily's 3-day short while and the Holidays
+page's this-year-only (Patrick, 181-new).
+
 - At opening, after the health notice, the New Year notice as decided
   above: shown while any ticked holiday shows question marks for the
   current year, moon holiday or not, naming only those; "Enter dates" opens the short page of date
@@ -322,6 +330,9 @@ tests pass.
   without it, and a date entered ahead for next year.
 
 ## Step 7 — The User's Guide
+
+**Moved out of Options (Patrick, 181-new):** it is done with the User's
+Guide rewrite, a separate project.
 
 - The brief Options description and which options work for which kinds,
   through `docs/guide-changes.md` with the rest of the guide rewrite.

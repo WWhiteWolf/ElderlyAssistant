@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -26,12 +26,12 @@ THE ORDER (your word, 174-new), one at a time:
    docs/options.md, with the holiday lists in docs/holidays.md. Your
    rule (176-new): nothing is on until a person opts in, one reminder
    at a time. The build sheet is
-   docs-ref/build-sheets/build-sheet-options.md, seven steps.
-   Steps 1 to 4 are built. Next: Step 5, your chosen options in
-   Scheduled Reminders' details. Step 3's draft words wait for the
-   guide work, which comes after. Two small things wait for your word:
-   whether Daily leaves out the short-while answer, and the Holidays
-   page offering this year's or next year's dates.
+   docs-ref/build-sheets/build-sheet-options.md, six steps now.
+   Steps 1 to 5 are built. Next: Step 6, the New Year notice. It first
+   comes the first time the app is opened in January, and Later puts it
+   off until the first opening the next day. Step 7, the User's Guide,
+   goes with the User's Guide rewrite, a separate project; Step 3's
+   draft words wait for it.
    It is checked on the Mac and goes on your phone with a later Expo
    build.
 2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
@@ -105,6 +105,15 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+255. 181-new (2026-12-09) — Your rulings: Daily offers all four
+    answers to If it is missed, its short while being 3 days; the
+    Holidays page shows this year's dates only; the New Year notice
+    first comes at the first opening in January, and Later waits until
+    the next day; Step 7, the User's Guide, goes with the guide rewrite.
+    Built: Options Step 5, your chosen options in Scheduled Reminders'
+    details; Daily's 3 days; the Holidays page's one year. 644 of 644
+    tests pass.
+
 254. 180-new (2026-12-08) — Your rulings: Arizona's three set-date
     days keep their date on a weekday and show question marks on a
     weekend; Delaware's Return Day shows question marks in even years and
@@ -112,7 +121,8 @@ docs/handoff-history.md.
     with Keep this zone, Flexible, If it is missed, the new Holidays page,
     a Guide button and a More about link on each. Step 4 built: the two
     questions are off the form and Save, and Edit shows a short list of
-    the options chosen. 641 of 641 tests pass.
+    the options chosen. 641 of 641 tests pass. Committed (you,
+    181-new).
 
 253. 179-new (2026-12-08) — Options Step 2 built: each reminder saves
     its own state, ticked holidays and custom days, and the dates you type

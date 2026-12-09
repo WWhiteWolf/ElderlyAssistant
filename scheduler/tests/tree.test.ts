@@ -455,7 +455,7 @@ export function runTreeTests(printRows = false): void {
         }
     });
 
-    test('A short while: three days on Weekly, a week on the others, none on Daily (Patrick, 179-new)', () => {
+    test('A short while: three days on Weekly, a week on the others (Patrick, 179-new)', () => {
         const weekly = reminderOf('weekly', { whenMissed: 'holdAWhile' });
         assert(ask(weekly, dayOf('past', THREE_DAYS_PAST)).carriesNotDoneWarning, 'Weekly: within three days');
         assert(!ask(weekly, dayOf('past', A_WEEK_PAST)).carriesNotDoneWarning, 'Weekly: gone after three days');
@@ -464,7 +464,16 @@ export function runTreeTests(printRows = false): void {
             assert(ask(held, dayOf('past', A_WEEK_PAST)).carriesNotDoneWarning, `${kind}: within a week`);
             assert(!ask(held, dayOf('past')).carriesNotDoneWarning, `${kind}: gone after a week`);
         }
-        assert(!ask(reminderOf('daily', { whenMissed: 'holdAWhile' }), dayOf('past')).carriesNotDoneWarning, 'Daily: none');
+    });
+
+    test('A short while on Daily: three days, even after the next day\'s one comes due (Patrick, 181-new)', () => {
+        const daily = reminderOf('daily', { whenMissed: 'holdAWhile', shortWhileLasts: 'threeDaysPastTheNext' });
+        const nextCame = { nextOneHasComeDue: true };
+        assert(ask(daily, dayOf('past', { ...THREE_DAYS_PAST, ...nextCame })).carriesNotDoneWarning, 'within three days, past the next one');
+        assert(!ask(daily, dayOf('past', { ...A_WEEK_PAST, ...nextCame })).carriesNotDoneWarning, 'gone after three days');
+        assert(!ask(daily, dayOf('past', { ...THREE_DAYS_PAST, doneCoversThisDay: true })).carriesNotDoneWarning, 'Done takes it away');
+        const weekly = reminderOf('weekly', { whenMissed: 'holdAWhile' });
+        assert(!ask(weekly, dayOf('past', { ...THREE_DAYS_PAST, ...nextCame })).carriesNotDoneWarning, 'Weekly still stops at the next one');
     });
 
     test('Drop it on a Daily: no line at all, only the missed notice', () => {

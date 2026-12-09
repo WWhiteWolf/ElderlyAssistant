@@ -17,6 +17,68 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 181-new (2026-12-09): Options Step 5 built; Daily's short while and the Holidays year ruled and built
+
+**Commit.** Patrick said 180-new is committed.
+
+**Daily's "If it is missed" (Patrick).** The handoff asked whether Daily
+leaves out "The missed line stays a short while". Patrick: Daily includes
+it. Asked how long, he said it should work the same as the others; Claude
+named the lengths (3 days on Weekly, a week on the rest) and asked again.
+He said Hold it until the next one comes is no different from Drop it on
+Daily and asked for a suggestion. Claude suggested 3 days, as on Weekly,
+and taking Hold it until the next one comes off Daily; he agreed, then
+changed his mind: leave both, do not make it more complicated. So Daily
+offers all four answers, the short while being 3 days.
+
+**Found in the code.** The 3-day length also ends when the next one comes
+due. On Weekly and the longer kinds the next one is always further off,
+so it never bites; on Daily it would end the line after one day. Several
+missed lines on one reminder are already handled: recent days keep a line
+each and older ones fold into one (`scheduler/missed-lines.ts`).
+
+**The Holidays page and the New Year notice (Patrick).** The page shows
+this year's dates only, not a choice of this year or next. That left
+`options.md` saying a person who types next year's dates in December
+never sees the notice. Patrick: the notice comes at the first opening in
+January, and "Later" puts it off until the first opening on the following
+day, not the next opening. The notice is not built yet (Step 6); its
+build-sheet step was corrected to match, and the test of dates entered
+ahead for next year goes.
+
+**The order (Patrick).** Step 7, the User's Guide, leaves Options for the
+User's Guide rewrite, a separate project. On Claude's suggestion: first
+Daily's 3 days and the Holidays page's one year as one piece, then Step 6
+with Later built in.
+
+**Step 5 built.** Scheduled Reminders' details pop-up shows the chosen
+options under an "Options" heading at its foot, shown only when something
+is chosen. The page loads the saved reminders at each refresh and reads
+each one's list by its id. The list comes from the new
+`modules/chosen-options.ts` (`sheetCasesOfReminder`,
+`chosenOptionLinesFor`, `chosenOptionLinesOfItem`), which Edit now uses
+too, so the two cannot disagree. It sits in its own file because the
+kinds' table imports `option-cases.ts`, and this code asks the table. One
+new test checks the details and Edit agree.
+
+**Daily's 3 days and the Holidays page built.** A new length,
+`threeDaysPastTheNext`, lasts three days without stopping when the next
+one comes due. Daily's table row carries it as `shortWhileLastsCode`; the
+tree's `warningLasts` uses it for the short while where a kind has one,
+else the kind's own length, so every other kind is unchanged. Daily's
+answers are all four, its words "3 days". The Holidays page's two year
+buttons became one line, "Dates shown are for (year).", which Patrick
+approved. The "More about" for If it is missed now says "3 days on Daily
+and Weekly", a draft waiting with the guide work. Tests: Daily's short
+while past the next one, Weekly still stopping there, and the table
+reaching the tree. 644 of 644 pass; `npx tsc` is silent. Nothing is on
+the phone.
+
+**Patrick's note for sessions.** A reply of "Oh" to a "Go?" is his "Go"
+misheard by dictation, and counts as a go.
+
+**Left.** Step 6, the New Year notice, next session.
+
 ## 180-new (2026-12-08): Arizona and Delaware ruled; Options Steps 3 and 4 built
 
 The chat was named 130-new; the docs call it 180-new, the number the

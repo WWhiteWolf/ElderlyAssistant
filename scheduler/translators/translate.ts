@@ -186,6 +186,12 @@ export interface ScreenRules {
      * that is not asked "If it is missed" (#160-new).
      */
     unansweredWarningLastsCode: HowLongCode;
+    /**
+     * The short while, where it differs from the length above: Daily keeps
+     * the line 3 days, though its next one comes the next day (Patrick,
+     * 181-new).
+     */
+    shortWhileLastsCode?: HowLongCode;
     /** Which registered button set the banner carries. */
     bannerButtonsCode?: BannerButtonsCode;
     /**
@@ -302,6 +308,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         ...(rules.hasNoDayBit ? { hasNoDayBit: true } : {}),
         tickLastsCode: rules.tickLastsCode,
         unansweredWarningLastsCode: rules.unansweredWarningLastsCode,
+        ...(rules.shortWhileLastsCode !== undefined
+            ? { shortWhileLastsCode: rules.shortWhileLastsCode }
+            : {}),
         ...(rules.pushBackSourceCode !== undefined
             ? { pushBackSourceCode: rules.pushBackSourceCode }
             : {}),
@@ -461,6 +470,8 @@ const dailyCadenceRules: ScreenRules = {
     tickLastsCode: 'thatDay',
     // It comes round again the next day.
     unansweredWarningLastsCode: 'never',
+    // The short while is 3 days, past the next day's one (Patrick, 181-new).
+    shortWhileLastsCode: 'threeDaysPastTheNext',
     repeatUnitCode: 'day',
     repeatIntervalCount: 1,
     canBeDoneBit: true,

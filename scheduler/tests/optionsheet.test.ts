@@ -8,8 +8,11 @@ import {
     sheetCasesFor,
     tickedHolidayIds,
     whenMissedAnswersOf,
+    whenMissedWordsOf,
     withHolidayChange,
 } from '../../modules/option-cases.ts';
+import { chosenOptionLinesFor, chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
+import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../holidays.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -22,9 +25,10 @@ export function runOptionSheetTests(): void {
         assertSame(sheetCasesFor([], false, false).length, 0, 'Bucket List has none');
     });
 
-    test('If it is missed offers four answers, longest first, and no short while on Daily', () => {
+    test('If it is missed offers four answers, longest first, on Daily too (Patrick, 181-new)', () => {
         assertSame(whenMissedAnswersOf('weekly', ALL_ANSWERS), [...ALL_ANSWERS], 'Weekly has all four');
-        assertSame(whenMissedAnswersOf('daily', ALL_ANSWERS), ['holdUntilDeleted', 'holdUntilNext', 'drop'], 'Daily');
+        assertSame(whenMissedAnswersOf('daily', ALL_ANSWERS), [...ALL_ANSWERS], 'Daily has all four');
+        assertSame(whenMissedWordsOf('holdAWhile', 'daily'), 'The missed line stays a short while: 3 days.', 'Daily\'s short while');
         assertSame(whenMissedAnswersOf('appointments', []), [], 'not asked');
     });
 
@@ -86,5 +90,33 @@ export function runOptionSheetTests(): void {
             ['Holidays: Day before · 2 days'],
             'Holidays with its count',
         );
+    });
+
+    test('Scheduled Reminders\' details show the same quick list as Edit', () => {
+        const weekly: ReminderItem = {
+            id: 'w', kind: 'weekly', label: 'Trash', hour: 7, minute: 0, day: 2,
+            weeklyTiming: 'flexible', whenMissed: 'holdAWhile', floatsWithPhone: false, dueTimeZoneText: 'America/New_York',
+        } as ReminderItem;
+        const fromItem = chosenOptionLinesOfItem(weekly);
+        assertSame(
+            fromItem,
+            chosenOptionLinesFor({
+                kind: 'weekly', quarterlyStep: 'none', hasTime: true,
+                settings: { ...emptyOptionSettings(), floatsWithPhone: false, dueTimeZoneText: 'America/New_York' },
+                weeklyTiming: 'flexible', whenMissed: 'holdAWhile',
+            }),
+            'the details and Edit agree',
+        );
+        assertSame(
+            fromItem,
+            ['Time zone: Keep this zone · America/New_York', 'Flexible', 'If it is missed: The missed line stays a short while: 3 days'],
+            'a Weekly with three chosen',
+        );
+        const plain: ReminderItem = { id: 'p', kind: 'weekly', label: 'Laundry', hour: 9, minute: 0, day: 1 } as ReminderItem;
+        assertSame(chosenOptionLinesOfItem(plain), [], 'nothing chosen shows nothing');
+        const noTime: ReminderItem = { id: 'd', kind: 'daily', label: 'Walk', whenMissed: 'holdUntilDeleted' } as ReminderItem;
+        assertSame(chosenOptionLinesOfItem(noTime), [], 'a Daily with no time is not asked if it is missed');
+        const daily: ReminderItem = { ...noTime, hour: 8, minute: 0 } as ReminderItem;
+        assertSame(chosenOptionLinesOfItem(daily), ['If it is missed: Hold it until I delete it'], 'a Daily with a time');
     });
 }

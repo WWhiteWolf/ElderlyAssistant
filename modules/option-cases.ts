@@ -81,7 +81,7 @@ export function whenMissedWordsOf(code: WhenMissedCode, kind: ReminderKind): str
         case 'holdUntilNext':
             return 'Hold it until the next one comes, then let it go.';
         case 'holdAWhile':
-            return kind === 'weekly'
+            return kind === 'weekly' || kind === 'daily'
                 ? 'The missed line stays a short while: 3 days.'
                 : 'The missed line stays a short while: a week.';
         case 'drop':
@@ -90,15 +90,16 @@ export function whenMissedWordsOf(code: WhenMissedCode, kind: ReminderKind): str
 }
 
 /**
- * The answers the sheet offers, longest first. A Daily keeps no short
- * while, so it is not offered there (Patrick to confirm, 180-new).
+ * The answers the sheet offers, longest first. Daily offers all four, its
+ * short while being 3 days (Patrick, 181-new).
  */
 export function whenMissedAnswersOf(
     kind: ReminderKind,
     offered: readonly WhenMissedCode[],
 ): WhenMissedCode[] {
     const order: WhenMissedCode[] = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'];
-    return order.filter((code) => offered.includes(code) && !(kind === 'daily' && code === 'holdAWhile'));
+    void kind;
+    return order.filter((code) => offered.includes(code));
 }
 
 export const OPTION_CASES: OptionCase[] = [
@@ -143,7 +144,7 @@ export const OPTION_CASES: OptionCase[] = [
             'When a reminder goes by without being marked done, the app tells you the next time it opens. These answers say what happens after that.',
             'Hold it until I delete it: the missed line stays until the reminder is done or deleted.',
             'Hold it until the next one comes, then let it go: the missed line stays until the next one is due.',
-            'The missed line stays a short while: 3 days on Weekly, and a week on Monthly, Quarterly, Yearly, and Birthdays.',
+            'The missed line stays a short while: 3 days on Daily and Weekly, and a week on Monthly, Quarterly, Yearly, and Birthdays.',
             'Drop it: the opening message names it, and then it is gone. With nothing chosen, a missed reminder is dropped.',
         ].join('\n\n'),
     },

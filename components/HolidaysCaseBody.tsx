@@ -43,8 +43,9 @@ export default function HolidaysCaseBody({
 }) {
     const theme = useTheme();
     const styles = makeStyles(theme);
+    // The page shows and takes this year's dates only (Patrick, 181-new).
     const thisYear = new Date().getFullYear();
-    const [year, setYear] = useState(thisYear);
+    const year = thisYear;
     const [pickingPlace, setPickingPlace] = useState(false);
     const [typingId, setTypingId] = useState<string | null>(null);
     const [typedDraft, setTypedDraft] = useState<Date>(() => noonOf(thisYear, 0, 1));
@@ -196,21 +197,7 @@ export default function HolidaysCaseBody({
             </View>
             <Text style={styles.hint}>Left alone, the reminder moves to the day before.</Text>
 
-            <View style={styles.yearRow}>
-                <Text style={styles.hint}>Dates shown for</Text>
-                {[thisYear, thisYear + 1].map((one) => (
-                    <TouchableOpacity
-                        key={one}
-                        style={[styles.chip, year === one && styles.chipOn]}
-                        onPress={() => {
-                            setYear(one);
-                            setTypingId(null);
-                        }}
-                    >
-                        <Text style={[styles.chipText, year === one && styles.chipTextOn]}>{one}</Text>
-                    </TouchableOpacity>
-                ))}
-            </View>
+            <Text style={[styles.hint, styles.yearLine]}>{`Dates shown are for ${year}.`}</Text>
 
             {list('Federal', federal, true)}
 
@@ -318,18 +305,7 @@ const makeStyles = (t: Theme) =>
         },
         plainBtnText: { color: t.headerButton, fontSize: 15, fontWeight: '600' },
         addBtn: { marginTop: 4 },
-        yearRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
-        chip: {
-            paddingVertical: 6,
-            paddingHorizontal: 12,
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: t.cardBorder,
-            backgroundColor: t.chip,
-        },
-        chipOn: { backgroundColor: t.buttonPrimary, borderColor: t.buttonPrimary },
-        chipText: { fontSize: 14, color: t.cardTitle },
-        chipTextOn: { color: t.buttonPrimaryText },
+        yearLine: { marginTop: 10 },
         ownDay: { padding: 12, gap: 8, marginTop: 6 },
         nameInput: {
             fontSize: 16,

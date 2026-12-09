@@ -155,7 +155,9 @@ export type DoneActionCode = 'thisCycle' | 'advanceDate' | 'endItem';
  * thatDay — that day only.
  * untilDealtWith — until it is done or deleted.
  * untilDeleted — until the reminder is deleted.
- * threeDays — three days.
+ * threeDays — three days, or until the next one comes due if sooner.
+ * threeDaysPastTheNext — three days, even after the next one comes due:
+ *   Daily's short while, where the next one comes the next day (181-new).
  * aWeek — a week.
  * untilNextComesDue — until the next one comes due.
  * untilNewOneDoneOrSnoozed — until the new one is marked Done or snoozed.
@@ -166,6 +168,7 @@ export type HowLongCode =
     | 'untilDealtWith'
     | 'untilDeleted'
     | 'threeDays'
+    | 'threeDaysPastTheNext'
     | 'aWeek'
     | 'untilNextComesDue'
     | 'untilNewOneDoneOrSnoozed';
@@ -475,6 +478,13 @@ export interface ShapedItem {
      * Set from the table.
      */
     unansweredWarningLastsCode: HowLongCode;
+
+    /**
+     * How long the missed line lasts for the answer "The missed line stays
+     * a short while", where it differs from the kind's own length: Daily's
+     * 3 days (Patrick, 181-new). Left off elsewhere. Set from the table.
+     */
+    shortWhileLastsCode?: HowLongCode;
 
     /**
      * The answer to "If it is missed" (#160-new). Left off while unanswered,

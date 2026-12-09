@@ -37,16 +37,13 @@ import { assembleFormItem } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import {
     allowedOptionCaseCodesOf,
-    asksWeeklyTimingOf,
     dateLabelTextOf,
     keepsBirthYearOf,
     timeWriteCodeOf,
-    whenMissedChoicesOf,
 } from '../scheduler/translators/translate';
 import type { WeeklyTimingCode, WhenMissedCode } from '../scheduler/inputshape';
+import { chosenOptionLinesFor, sheetCasesOfReminder } from '../modules/chosen-options';
 import {
-    chosenOptionLines,
-    sheetCasesFor,
     whenMissedAnswersOf,
     emptyOptionSettings,
     optionsFromItem,
@@ -149,13 +146,6 @@ function pathFor(
     }
 }
 
-/** True when a kind that asks "If it is missed" will be saved with a time.
- *  Of those, only a Daily can have none, and with none it never reminds
- *  (#160-new). A Birthday with no time entered comes at noon. */
-function formWillHaveTime(editKind: ReminderKind, pendingTime: Date | null): boolean {
-    return editKind !== 'daily' || pendingTime !== null;
-}
-
 export default function ItemEditScreen() {
     const router = useRouter();
     const theme = useTheme();
@@ -220,7 +210,6 @@ export default function ItemEditScreen() {
     optionSettingsRef.current = optionSettings;
     const noteRef = useRef(note);
     noteRef.current = note;
-    const allowedOptionCaseCodes = allowedOptionCaseCodesOf(editKind, quarterlyStep);
     const offsetChipsAsleep = timeWriteCodeOf(editKind) === 'ifTimeSet' && !timeSet;
 
     const goBack = () => {
@@ -434,21 +423,19 @@ export default function ItemEditScreen() {
         }
     };
 
-    // "If it is missed" is asked only of a reminder with a time (#160-new).
-    const missedChoices = formWillHaveTime(editKind, pendingTime) ? whenMissedChoicesOf(editKind) : [];
-    const asksMissed = missedChoices.length > 0;
-    const asksTiming = asksWeeklyTimingOf(editKind);
     const checkAmPm = formHasTimeSet(editKind, pendingTime, timeSet) && !timeVia24h;
     // The sheet holds the kind's options and the two questions; Save asks
     // neither, and an unanswered one reads as Fixed or Drop it (Options
-    // build sheet, Step 4).
-    const sheetCases = sheetCasesFor(allowedOptionCaseCodes, asksTiming, asksMissed);
-    const chosenLines = chosenOptionLines({
+    // build sheet, Step 4). "If it is missed" is asked only of a reminder
+    // with a time (#160-new). The quick list comes from the same place as
+    // Scheduled Reminders' details (Step 5).
+    const optionParts = { kind: editKind, quarterlyStep, hasTime: pendingTime !== null };
+    const { missedChoices, cases: sheetCases } = sheetCasesOfReminder(optionParts);
+    const chosenLines = chosenOptionLinesFor({
+        ...optionParts,
         settings: optionSettings,
-        cases: sheetCases,
-        kind: editKind,
         weeklyTiming,
-        whenMissed: whenMissed !== undefined && missedChoices.includes(whenMissed) ? whenMissed : undefined,
+        whenMissed,
     });
 
     // The one pop-up at Save is the AM or PM check.

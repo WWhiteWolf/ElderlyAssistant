@@ -72,6 +72,9 @@ export interface ReminderFacts {
     // missed line stays a short while", and the length where "If it is
     // missed" is not asked.
     unansweredWarningLasts: HowLong;
+    // The short while, where it differs from the length above: Daily's 3
+    // days (Patrick, 181-new). Left off, the short while is that length.
+    shortWhileLasts?: HowLong;
     canBeDone: boolean;
     canBeSnoozed: boolean;
     repeats: boolean;
@@ -345,8 +348,9 @@ export function warningLasts(r: ReminderFacts): HowLong {
             return 'untilNewOneDoneOrSnoozed';
         case 'holdAWhile':
             // The kind's own short length: 3 days on Weekly, a week on the
-            // others, none on Daily (Patrick, 179-new).
-            return r.unansweredWarningLasts;
+            // others (Patrick, 179-new), and 3 days on Daily, past the next
+            // day's one (Patrick, 181-new).
+            return r.shortWhileLasts ?? r.unansweredWarningLasts;
         case 'drop':
             // The opening message names it, and then it is gone: no missed
             // line on any kind (Patrick, 179-new).
@@ -377,6 +381,8 @@ function lastsTill(lasts: HowLong, d: DayFacts): boolean {
             return true;
         case 'threeDays':
             return d.pastAtMostThreeDays && !d.nextOneHasComeDue;
+        case 'threeDaysPastTheNext':
+            return d.pastAtMostThreeDays;
         case 'aWeek':
             return d.pastAtMostAWeek && !d.nextOneHasComeDue;
         case 'untilNextComesDue':
@@ -463,6 +469,7 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
         hasNoDay: shaped.hasNoDayBit === true,
         tickLasts: shaped.tickLastsCode,
         unansweredWarningLasts: shaped.unansweredWarningLastsCode,
+        ...(shaped.shortWhileLastsCode !== undefined ? { shortWhileLasts: shaped.shortWhileLastsCode } : {}),
         canBeDone: shaped.canBeDoneBit,
         canBeSnoozed: shaped.canBePushedBackBit,
         repeats: shaped.repeatUnitCode !== undefined,
