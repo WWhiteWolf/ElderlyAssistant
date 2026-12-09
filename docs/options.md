@@ -53,9 +53,14 @@ Options decision.
 - **Holidays are chosen per reminder** (Patrick, 176-new): the state, the
   holidays ticked, and the three custom days. Every holiday starts
   unticked, the 11 federal ones included.
-- **A state's own day follows that state** (Patrick, 176-new). Where the
-  state keeps it on an observed Friday or Monday, the reminder does too.
-  Which states do this is still to be looked up.
+- **A state's own day follows that state** (Patrick, 176-new). When a
+  set-date day falls on a weekend, the reminder treats it as the state
+  does, in one of three ways (looked up at 177-new; each place's answer
+  is its Weekend line in `docs/holidays.md`):
+  - Friday or Monday: Saturday is kept on the Friday before, Sunday on
+    the Monday after, as the federal days are;
+  - Monday only: Sunday is kept on the Monday after, and Saturday stays;
+  - not moved: the day stays where it falls.
 - **The six moon holidays stay on the list, and the person fills in their
   dates** (Patrick, 176-new): Ramadan, Eid al-Fitr, Eid al-Adha, Diwali,
   Holi, and Lunar New Year. The app does not look them up. A date is
@@ -165,6 +170,5 @@ out), or table (follows the moon; the person fills in its date each year,
 
 ## Open
 
-One lookup: which states keep their own days on an observed Friday or
-Monday (176-new). Nothing else is open. February 29 is never a holiday, so it is not an Options
+Nothing is open. The weekend lookup was done at 177-new. February 29 is never a holiday, so it is not an Options
 question; how a February 29 birthday is handled belongs to Birthdays.

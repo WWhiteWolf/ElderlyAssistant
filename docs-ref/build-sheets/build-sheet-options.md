@@ -9,7 +9,8 @@ design behind it is `docs/options.md`, and the holiday lists are
 this sheet is corrected.
 
 Its three open questions were settled with Patrick at 176-new and are in
-the decisions. Nothing is open; one lookup is waiting.
+the decisions. Nothing is open, and the weekend lookup was done at
+177-new.
 
 ## The decisions
 
@@ -58,8 +59,9 @@ into. Saved reminders with no answer are dropped too.
   inhabited territories are picked like states. The state and federal
   lists have Select all, with a tick box on each holiday.
 - A state's own day follows that state. Where the state keeps it on an
-  observed Friday or Monday, the reminder does too. Which states do this
-  is still being looked up (see "Waiting").
+  observed Friday or Monday, the reminder does too. There are three ways
+  a state treats a set-date day on a weekend (see Step 1), and each
+  place's answer is its Weekend line in `docs/holidays.md`.
 - Holidays lasting several days are listed by their first day only.
 - Six holidays follow the moon: Ramadan, Eid al-Fitr, Eid al-Adha,
   Diwali, Holi, and Lunar New Year. They stay on the list, and the person
@@ -184,15 +186,22 @@ in `run-all.ts`. `npx tsc` checks the types. No git.
     Hebrew calendar's own arithmetic;
   - table: the six moon holidays, whose date is the one the person
     entered.
-- Each state day carries whether the state keeps it on an observed Friday
-  or Monday. Until the lookup is done, none does.
+- Each state day with a set date carries how its state treats it on a
+  weekend, one of three, taken from its place's Weekend line in
+  `docs/holidays.md`:
+  - Friday or Monday: Saturday to the Friday before, Sunday to the
+    Monday after, as the federal days are;
+  - Monday only: Sunday to the Monday after; Saturday stays;
+  - not moved: it stays where it falls.
+  A day set on a weekday never falls on a weekend and carries none.
 - `applyHolidayMove` asks the reminder's own chosen days in place of
   `isUsFederalHoliday`, and keeps the federal observed days. When the
   moved day is another chosen day, it goes the other way.
 - Tests: a new `holidays.test.ts` checks each formula against published
   dates for several years; `leadmoments.test.ts` gains the other-way
   case, a custom day, an entered moon date, and a reminder with nothing
-  ticked that never moves.
+  ticked that never moves, and one state day of each of the three
+  weekend kinds on a Saturday and on a Sunday.
 
 ## Step 2 — What is saved, and the translator
 
@@ -263,9 +272,3 @@ in `run-all.ts`. `npx tsc` checks the types. No git.
 
 - The brief Options description and which options work for which kinds,
   through `docs/guide-changes.md` with the rest of the guide rewrite.
-
-## Waiting
-
-- **Which states keep their own days on an observed Friday or Monday.** A
-  web lookup across the states and territories in `docs/holidays.md`.
-  Step 1 builds without it; the answers fill in each state day's flag.

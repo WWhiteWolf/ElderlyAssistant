@@ -43,6 +43,25 @@ example, and Daisy Gatson Bates Day on Washington's Birthday is
 another. **Offices open** marks a day that is a legal holiday in the
 state's law, but state offices still work.
 
+## When a set-date day falls on a weekend
+
+Looked up at 177-new. A **Weekend** line under each place says what
+happens to its own set-date days when one lands on a Saturday or
+Sunday. A day set on a weekday, such as the third Monday in April,
+never lands on a weekend and needs no answer. The answers come in
+three kinds, not one:
+
+- **Friday or Monday:** a Saturday day is kept on the Friday before,
+  and a Sunday day on the Monday after, the way the federal days are.
+- **Monday only:** a Sunday day is kept on the Monday after; a
+  Saturday day stays on the Saturday.
+- **Not moved:** the day stays where it falls.
+
+Official and secondary mean the same here as above. Where the
+Friday before is itself a holiday, North Carolina keeps the day on
+the Monday after instead (December 26, 2026, kept on Monday the
+28th).
+
 ## The states
 
 **Alabama** (official: personnel.alabama.gov)
@@ -50,22 +69,33 @@ state's law, but state offices still work.
 - Confederate Memorial Day, fourth Monday in April. Fixed.
 - Jefferson Davis' Birthday, first Monday in June. Fixed.
 - Rosa Parks Day, December 1. Fixed. Commemoration only, offices open.
+- Weekend: not moved. A commemoration with offices open has no day
+  off to move. Not looked up further.
 
 **Alaska** (official: Division of Finance 2026 calendar)
 - Seward's Day, last Monday in March. Fixed.
 - Alaska Day, October 18. Fixed.
+- Weekend: Friday or Monday (official: 2 AAC 07.810, and the state
+  calendars, which kept it on Friday, October 17, 2025, and Monday,
+  October 19, 2026).
 
 **Arizona** (official: the statute, A.R.S. 1-301)
 - Offices open: Native American Day (June 2, kept on the Sunday after),
   American Family Day (first Sunday in August), Navajo Code Talkers Day
   (August 14, kept on the Sunday after), Constitution Commemoration Day
   (September 17, kept on the Sunday before). All fixed.
+- Weekend: not moved beyond what the statute itself says above. All
+  four are offices-open days. Not looked up further.
 
 **California** (official: CalHR)
 - Cesar Chavez Day, March 31. Fixed.
 - Taken in place of a personal holiday, offices open: Genocide
   Remembrance Day (April 24, fixed), Native American Day (fourth Friday
   in September, fixed).
+- Weekend: Monday only, for Cesar Chavez Day (official: Government
+  Code 6701 and CalHR; a Saturday day earns holiday credit, not a
+  Friday off). Genocide Remembrance Day is not in that law's list,
+  so it is not moved.
 
 **Colorado** (secondary; the state's schedule would not open)
 - Frances Xavier Cabrini Day, first Monday in October. Fixed. It takes
@@ -73,9 +103,12 @@ state's law, but state offices still work.
 
 **Connecticut** (official: DAS)
 - Lincoln's Birthday, February 12. Fixed.
+- Weekend: Friday or Monday (official: the statute and the DAS
+  notice; kept on Friday, February 11, in 2000 and 2022).
 
 **District of Columbia** (official: the District's 2026 holiday issuance)
 - D.C. Emancipation Day, April 16. Fixed.
+- Weekend: Friday or Monday (official: D.C. Code 28-2701).
 
 **Delaware** (official: DHR)
 - Return Day, the Thursday after the general election in even years,
@@ -85,9 +118,13 @@ state's law, but state offices still work.
 - Prince Jonah Kūhiō Kalanianaʻole Day, March 26. Fixed.
 - King Kamehameha I Day, June 11. Fixed.
 - Statehood Day, third Friday in August. Fixed.
+- Weekend: Friday or Monday, for the two set dates (official: HRS 8-2).
 
 **Illinois** (secondary, and the State Treasurer's list)
 - Lincoln's Birthday, February 12. Fixed.
+- Weekend: Monday only (5 ILCS 490/60, read in a compilation, not on
+  the state's own site). A 2021 bill to move a Saturday one to Monday
+  as well was not found enacted.
 
 **Indiana** (official: State Personnel Department)
 - Primary Election Day, early May in even years. Fixed.
@@ -105,6 +142,10 @@ state's law, but state offices still work.
 - Bunker Hill Day, June 17, Suffolk County only. Fixed.
 - Sources disagree on whether Suffolk County offices close on the
   last two.
+- Weekend: Monday only (official: General Laws chapter 4, section 7,
+  as the state's courts and HR give it). One secondary source says a
+  Saturday Evacuation Day also goes to Monday; the law does not say
+  so.
 
 **Mississippi** (official: Department of Finance and Administration)
 - Confederate Memorial Day, last Monday in April. Fixed.
@@ -112,6 +153,8 @@ state's law, but state offices still work.
 **Missouri** (official: Office of Administration)
 - Lincoln's Birthday, February 12. Fixed.
 - Truman Day, May 8. Fixed.
+- Weekend: Friday or Monday (official: 1 CSR 20-5.010, the state
+  personnel rule; the statute, RSMo 9.010, gives the Sunday half).
 
 **Nebraska** (secondary, and a state roads notice)
 - Arbor Day, last Friday in April. Fixed.
@@ -121,14 +164,22 @@ state's law, but state offices still work.
 
 **New Jersey** (a college's copy of the state list)
 - Offices open: Lincoln's Birthday, February 12. Fixed. Secondary only.
+- Weekend: not moved. N.J.S.A. 36:1-1 and 36:1-1.2 move other days,
+  but leave out the offices-open ones (the statute, read in a
+  compilation).
 
 **New York** (official: Department of Civil Service)
 - Offices open; a floating day off for some state workers: Lincoln's
   Birthday, February 12. Fixed.
+- Weekend: not moved. The state's Sunday-to-Monday rule is for its
+  closed days, and this one is a floating day off instead (official:
+  the Attendance and Leave Manual's holiday calendars).
 
 **North Carolina** (official: OSHR)
 - Day after Christmas, December 26. Fixed. In 2026 it was kept on
   Monday the 28th.
+- Weekend: Friday or Monday (official: OSHR's holiday policy, since
+  1987). Monday when the Friday before is Christmas.
 
 **Rhode Island** (official: the courts' state holiday list)
 - Victory Day, second Monday in August. Fixed.
@@ -138,6 +189,9 @@ state's law, but state offices still work.
   Fixed. One source says the rule is the second Monday in May instead;
   the two agree in 2026.
 - Day after Christmas, December 26. Fixed.
+- Weekend: Friday or Monday (secondary: a Saturday, May 10, 2025, was
+  kept on Friday the 9th; the state's own page gives Monday, May 11,
+  2026). The state rule itself was not read.
 
 **Texas** (official: the Comptroller)
 - Day after Christmas, December 26. Fixed.
@@ -146,13 +200,22 @@ state's law, but state offices still work.
   Day (August 27). All fixed.
 - Taken in place of a skeleton-crew day: Cesar Chavez Day, March 31.
   Fixed.
+- Weekend: not moved, any of them (official: the Comptroller's
+  schedule says offices do not close on another day when a holiday
+  falls on a weekend).
 
 **Utah** (official: state payroll calendar)
 - Pioneer Day, July 24. Fixed.
+- Weekend: Friday or Monday (official: Utah Admin. Code R477-7-2).
 
 **Vermont** (official: state HR schedule)
 - Town Meeting Day, first Tuesday in March. Fixed.
-- Offices open: Bennington Battle Day, August 16. Fixed.
+- Bennington Battle Day, August 16. Fixed. State offices close
+  (official: the Department of Labor's notice of state offices closed
+  on Friday, August 15, 2025, and the DMV's 2024 closing; corrected at
+  177-new from "offices open").
+- Weekend: Friday or Monday (official: 1 V.S.A. 371 for Sunday to
+  Monday, and the 2025 closing on the Friday before a Saturday).
 
 **Virginia** (official: DHRM)
 - Secondary sites give a half day before Thanksgiving; the state's own
@@ -161,6 +224,9 @@ state's law, but state offices still work.
 **West Virginia** (official: the statute, 2-2-1)
 - West Virginia Day, June 20. Fixed.
 - Primary Election Day, where an election is held. Fixed.
+- Weekend: Friday or Monday, for West Virginia Day (official: the
+  statute, 2-2-1, and the state personnel office; kept on Friday, June
+  19, 2026).
 
 **No days of their own beyond the federal and common lists:**
 - Arkansas (secondary).
@@ -186,6 +252,10 @@ court in San Juan closes on most of them in 2026)
 - Constitution Day, July 25. Fixed.
 - José Celso Barbosa's Birthday, July 27. Fixed.
 - Discovery of Puerto Rico, November 19. Fixed.
+- Weekend: Monday only (official: the government's holiday memos,
+  under Article 387 of the 1902 Political Code; July 27, 2025, a
+  Sunday, was kept on Monday the 28th). The governor may also move a
+  day by proclamation.
 
 **U.S. Virgin Islands** (Wikipedia only)
 - Three Kings Day, January 6. Fixed.
@@ -195,6 +265,9 @@ court in San Juan closes on most of them in 2026)
 - Emancipation Day, July 3. Fixed.
 - Liberty Day, November 1. Fixed.
 - Second Day of Christmas, December 26. Fixed.
+- Weekend: not moved by rule (1 V.I.C. 171, read in a 2019
+  compilation). The governor may give the Monday off by proclamation
+  when a day falls on a Sunday, year by year.
 
 **Guam** (Wikipedia only)
 - Guam History and Chamorro Heritage Day, early March. Fixed. The
@@ -202,10 +275,15 @@ court in San Juan closes on most of them in 2026)
 - Liberation Day, July 21. Fixed.
 - All Souls' Day, November 2. Fixed.
 - Lady of Camarin Day, December 8. Fixed.
+- Weekend: Friday or Monday (official: 1 GCA 1000(b), which follows the
+  federal practice). The same law gives the heritage day as the first
+  Monday in March, which settles the disagreement above.
 
 **Northern Mariana Islands** (the federal court there only; the
 government's own list would not load)
 - Covenant Day, March 24. Fixed.
+- Weekend: Friday or Monday (secondary: holiday calendars give Monday,
+  March 25, 2024, and Friday, March 23, 2029; no written rule found).
 - Thin: it likely has more days of its own that were not confirmed.
 
 **American Samoa** (Wikipedia and one holiday-listing site, which do
@@ -214,6 +292,9 @@ not fully agree)
 - Manu'a Cession Day, July 16. Fixed.
 - White Sunday, second Sunday in October. Fixed. One source only.
 - Swains Island Day, May 13. Fixed. One source only.
+- Weekend: Friday or Monday (secondary: holiday calendars give Friday,
+  July 15, 2022, and Monday, July 17, 2023; the governor declares each
+  year).
 
 ## Customary
 
@@ -241,3 +322,7 @@ Moved from `options.md`.
   if wanted: Arkansas, Colorado, Florida, Idaho, Illinois, Iowa,
   Minnesota, Nebraska, New Hampshire, New Jersey, Pennsylvania, South
   Dakota, and Wyoming.
+- **Weekend answers resting on secondary sources or a compilation**
+  can be checked against the place itself if wanted: South Carolina,
+  the Northern Mariana Islands, and American Samoa (secondary);
+  Illinois, New Jersey, and the U.S. Virgin Islands (compilation).

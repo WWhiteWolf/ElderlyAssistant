@@ -64,22 +64,15 @@ These are the rulings needed every session. The rest are in
    Expo step. The rule behind it (Patrick, 176-new): nothing is on until
    the person opts in, one reminder at a time.
 
-   **Next session (177-new): the state lookup**, research only, no code,
-   a moderate load. For each fixed-date day of its own in
-   `docs/holidays.md` (a set date, not a set weekday, which never lands on
-   a weekend), find whether that state or territory keeps it on the
-   Friday before or the Monday after when it falls on a Saturday or
-   Sunday. About 35 days across about 20 places. North Carolina and
-   South Carolina are already known from 175-new. Each answer goes into
-   `docs/holidays.md` beside its day, with its source marked official or
-   secondary as the file already does. Build Step 1 reads those answers
-   later.
+   The weekend lookup is done (177-new). Each place's answer is the
+   Weekend line under it in `docs/holidays.md`, one of three kinds:
+   Friday or Monday, Monday only, or not moved. `options.md` and the
+   build sheet carry the three kinds.
 
-   **The session after (178-new): start building**, at Step 1 of the
-   build sheet. The sheet carries the decisions and where the code
-   stands, so that session reads the sheet in place of the full code
-   reads. One step per go, in the sheet's order; Step 1 builds whether
-   or not the lookup has finished.
+   **Next session (178-new): start building**, at Step 1 of the build
+   sheet. The sheet carries the decisions and where the code stands, so
+   that session reads the sheet in place of the full code reads. One
+   step per go, in the sheet's order.
 2. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
    its own. Expo matches the Xcode to each. He tries each one on his
    phone before the next. 55 is in and tried on his phone (173-new):

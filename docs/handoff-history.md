@@ -17,6 +17,53 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 177-new (2026-12-08): the weekend lookup done; three kinds found; no code
+
+**Commit.** Patrick committed 176-new at the start of this sitting.
+
+**The lookup.** For each state's and territory's own set-date days in
+`holidays.md`, what happens when one falls on a Saturday or Sunday.
+Web searches, the state's own law or HR pages wherever they could be
+found. Each place now has a Weekend line in `holidays.md`, with its
+source marked official or secondary, and a new section near the top
+explains the kinds.
+
+**Three kinds, not one yes-or-no flag:**
+- Friday or Monday (Saturday to the Friday before, Sunday to the Monday
+  after): Alaska, Connecticut, D.C., Hawaii, Missouri, North Carolina,
+  South Carolina, Utah, Vermont, West Virginia, Guam, the Northern
+  Mariana Islands, American Samoa.
+- Monday only (Saturday stays): California, Illinois, Massachusetts,
+  Puerto Rico.
+- Not moved: Texas, New Jersey, New York, the Virgin Islands, and the
+  offices-open days in Alabama and Arizona.
+- North Carolina keeps a Saturday day on the Monday after when the
+  Friday before is Christmas; the design's "goes the other way" covers
+  it.
+
+**Patrick's word.** The three kinds follow from his 176-new rule that a
+state's own day follows that state, so no new decision was needed. He
+asked whether there should be a Saturday-to-Friday rule for the other
+states and confirmed that the Friday-or-Monday places already have it.
+`options.md` and the build sheet now carry the three kinds; the
+lookup lines and the sheet's Waiting section are gone, and Step 1's
+tests gain one state day of each kind on a Saturday and a Sunday.
+
+**A correction.** Vermont's Bennington Battle Day was listed at 175-new
+as an offices-open day. The Department of Labor's and the DMV's closing
+notices show state offices close for it, so the label is gone. The
+state HR schedule would not open (a 403), so it was not read.
+
+**Guam.** Its law (1 GCA 1000) gives the heritage day as the first
+Monday in March, settling the 175-new disagreement.
+
+**Still checkable, if wanted:** the weekend answers for South Carolina,
+the Northern Mariana Islands, and American Samoa rest on secondary
+sources; Illinois, New Jersey, and the Virgin Islands on copies of the
+law found off the state's own site. Listed under Open in `holidays.md`.
+
+**Next:** 178-new starts building at Step 1 of the build sheet.
+
 ## 176-new (2026-12-08): the Options decisions settled and the build sheet written; no code
 
 **Commit.** Patrick committed 175-new at the start of this sitting.
