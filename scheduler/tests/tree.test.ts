@@ -447,14 +447,24 @@ export function runTreeTests(printRows = false): void {
         assert(!done.carriesNotDoneWarning, 'Done still takes it away');
     });
 
-    test('Drop it: the warning stays until the next one comes due, then goes', () => {
-        for (const kind of ['weekly', 'yearly', 'birthdays'] as const) {
-            const dropped = reminderOf(kind, { whenMissed: 'drop' });
-            assert(ask(dropped, dayOf('past')).carriesNotDoneWarning, `${kind}: up before the next`);
-            const a = ask(dropped, dayOf('past', { nextOneHasComeDue: true }));
-            assert(!a.carriesNotDoneWarning, `${kind}: gone at the next`);
-            assert(a.calledMissed, `${kind}: still missed`);
+    test('Drop it: the opening message names it, and then it is gone, on every kind (Patrick, 179-new)', () => {
+        for (const kind of ['weekly', 'monthly', 'quarterly', 'yearly', 'birthdays'] as const) {
+            const a = ask(reminderOf(kind, { whenMissed: 'drop' }), dayOf('past'));
+            assert(!a.carriesNotDoneWarning, `${kind}: no missed line`);
+            assert(a.calledMissed, `${kind}: the opening message names it`);
         }
+    });
+
+    test('A short while: three days on Weekly, a week on the others, none on Daily (Patrick, 179-new)', () => {
+        const weekly = reminderOf('weekly', { whenMissed: 'holdAWhile' });
+        assert(ask(weekly, dayOf('past', THREE_DAYS_PAST)).carriesNotDoneWarning, 'Weekly: within three days');
+        assert(!ask(weekly, dayOf('past', A_WEEK_PAST)).carriesNotDoneWarning, 'Weekly: gone after three days');
+        for (const kind of ['monthly', 'quarterly', 'yearly', 'birthdays'] as const) {
+            const held = reminderOf(kind, { whenMissed: 'holdAWhile' });
+            assert(ask(held, dayOf('past', A_WEEK_PAST)).carriesNotDoneWarning, `${kind}: within a week`);
+            assert(!ask(held, dayOf('past')).carriesNotDoneWarning, `${kind}: gone after a week`);
+        }
+        assert(!ask(reminderOf('daily', { whenMissed: 'holdAWhile' }), dayOf('past')).carriesNotDoneWarning, 'Daily: none');
     });
 
     test('Drop it on a Daily: no line at all, only the missed notice', () => {
@@ -573,18 +583,18 @@ export function runTreeTests(printRows = false): void {
     });
 
     test('A past Snooze hangs on as long as its missed line would, then goes (Patrick, 169-new)', () => {
-        const weekly = reminderOf('weekly');
-        assert(snoozes(weekly, dayOf('past', THREE_DAYS_PAST)), 'Weekly, unanswered: within three days');
-        assert(!snoozes(weekly, dayOf('past', A_WEEK_PAST)), 'Weekly, unanswered: gone after three days');
+        const weekly = reminderOf('weekly', { whenMissed: 'holdAWhile' });
+        assert(snoozes(weekly, dayOf('past', THREE_DAYS_PAST)), 'Weekly, a short while: within three days');
+        assert(!snoozes(weekly, dayOf('past', A_WEEK_PAST)), 'Weekly, a short while: gone after three days');
         for (const kind of ['monthly', 'quarterly', 'yearly', 'birthdays'] as const) {
-            assert(snoozes(reminderOf(kind), dayOf('past', A_WEEK_PAST)), `${kind}, unanswered: within a week`);
-            assert(!snoozes(reminderOf(kind), dayOf('past')), `${kind}, unanswered: gone after a week`);
+            const held = reminderOf(kind, { whenMissed: 'holdAWhile' });
+            assert(snoozes(held, dayOf('past', A_WEEK_PAST)), `${kind}, a short while: within a week`);
+            assert(!snoozes(held, dayOf('past')), `${kind}, a short while: gone after a week`);
         }
         const kept = reminderOf('yearly', { whenMissed: 'holdUntilDeleted' });
         assert(snoozes(kept, dayOf('past')), 'kept until deleted: it stays');
-        const next = reminderOf('yearly', { whenMissed: 'drop' });
-        assert(snoozes(next, dayOf('past')), 'let go when the next comes: it stays till then');
-        assert(!snoozes(next, dayOf('past', { nextOneHasComeDue: true })), 'and goes when the next comes due');
+        const dropped = reminderOf('yearly', { whenMissed: 'drop' });
+        assert(!snoozes(dropped, dayOf('past', A_WEEK_PAST)), 'dropped: gone once its day is past (179-new)');
         const beside = reminderOf('yearly', { whenMissed: 'holdUntilNext' });
         assert(snoozes(beside, dayOf('past')), 'kept beside the new one: it stays');
         assert(!snoozes(beside, dayOf('past', { doneOrSnoozedSince: true })), 'until the new one is done or snoozed');

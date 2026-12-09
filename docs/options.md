@@ -138,6 +138,19 @@ All decided by Patrick, 174-new.
   answer are dropped too. This undoes #157-new and #160-new, where both
   questions start with nothing picked and Save asks for whichever is
   unanswered.
+- **What each answer does, and a fourth answer** (Patrick, 179-new).
+  Longest first:
+  - Hold it until I delete it: the missed line stays until the reminder
+    is done or deleted.
+  - Hold it until the next one comes, then let it go: as built.
+  - The missed line stays a short while: 3 days on Weekly, a week on
+    Monthly, Quarterly, Yearly, and Birthdays, and none on Daily. These
+    are the lengths a reminder with no answer used to keep. The words on
+    the Options page come back to Patrick with the other page words.
+  - Drop it: the opening message names it, as it does today, and then it
+    is gone. No missed line on any kind, and so no late Snooze from one.
+    Nothing chosen reads as this. Before 179-new the engine kept a
+    dropped reminder's line until the next one came due; that was wrong.
 - The User's Guide and the Options page itself say clearly which options
   work for which kinds.
 - **Add shows only the Options button.** The list of the kind's options

@@ -51,8 +51,8 @@ import type { ReminderKind } from '../modules/reminder-types.ts';
 /** What Done does to the reminder. Carried for the table; no branch reads it yet. */
 export type DoneAction = 'ends' | 'movesDate' | 'thisTimeOnly';
 
-/** The answer to "If it is missed" as the tree reads it: one of the three,
- *  or unanswered (#160-new). */
+/** The answer to "If it is missed" as the tree reads it: one of the four,
+ *  or unanswered where it is not asked (#160-new, 179-new). */
 export type WhenMissed = WhenMissedCode | 'unanswered';
 
 /** What the reminder is, from the translator's table and the saved answer to
@@ -68,8 +68,9 @@ export interface ReminderFacts {
     hasNoDay: boolean;
     // How long the Done tick on its own page lasts.
     tickLasts: HowLong;
-    // How long the not-done warning lasts when "If it is missed" is
-    // unanswered: the length the kind had before the question.
+    // The kind's own short length for the not-done warning: the answer "The
+    // missed line stays a short while", and the length where "If it is
+    // missed" is not asked.
     unansweredWarningLasts: HowLong;
     canBeDone: boolean;
     canBeSnoozed: boolean;
@@ -331,8 +332,8 @@ function tickShows(r: ReminderFacts, d: DayFacts): boolean {
 export type HowLong = HowLongCode;
 
 /** How long the not-done warning lasts after the day. The answer to "If it
- *  is missed" decides, not the kind (Patrick, #159-new). An unanswered one
- *  keeps the length its kind had before the question (Patrick, #160-new). */
+ *  is missed" decides, not the kind (Patrick, #159-new). Where it is not
+ *  asked, the kind keeps its own length (Patrick, #160-new). */
 export function warningLasts(r: ReminderFacts): HowLong {
     if (!r.canBeDone) return 'never';
     switch (r.whenMissed) {
@@ -342,13 +343,16 @@ export function warningLasts(r: ReminderFacts): HowLong {
             // It stays as a line beside the new one, and goes once the new
             // one is marked Done or snoozed (Patrick, #160-new; piece 5a).
             return 'untilNewOneDoneOrSnoozed';
+        case 'holdAWhile':
+            // The kind's own short length: 3 days on Weekly, a week on the
+            // others, none on Daily (Patrick, 179-new).
+            return r.unansweredWarningLasts;
         case 'drop':
-            // Live until the next one comes due, then gone (Patrick,
-            // #160-new). A reminder that lives on Daily is live only on its
-            // alert, so a missed one gets no line at all: the missed notice
-            // names it, and that is all.
-            return r.livesOnDaily ? 'never' : 'untilNextComesDue';
+            // The opening message names it, and then it is gone: no missed
+            // line on any kind (Patrick, 179-new).
+            return 'never';
         case 'unanswered':
+            // Only where "If it is missed" is not asked: the kind's own length.
             return r.unansweredWarningLasts;
     }
 }

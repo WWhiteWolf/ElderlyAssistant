@@ -383,9 +383,9 @@ How long the warning stays is the reminder's answer under **Keep or clear** belo
 a missed reminder stays is one question, the same on every kind that
 repeats (Patrick, #160-new), and never a Setting. It is worded by what it does, not by what
 kind it is, so it also covers cases nobody has thought of. The tree
-answers it from the answer, not from the kind. Its three answers, in
-Patrick's words, and what each does (Patrick, #160-new). On every
-answer, a missed one stays live until the next one comes due: Done on its
+answers it from the answer, not from the kind. Its four answers, in
+Patrick's words, and what each does (Patrick, #160-new and 179-new). On
+every answer but Drop it, a missed one stays live until the next one comes due: Done on its
 own page marks the missed one. Then the new one is the live one, and the
 missed one is live no longer; there is only ever one live one. On Daily
 the live time is the late Done on last night's alert, as already
@@ -401,10 +401,16 @@ decided, and a missed Daily's line never has buttons.
   comes due, the missed one stays, not live, as a missed line alongside
   the new one, and goes once the new one is marked Done or snoozed.
   Missed times pile up, one line each, and all go together.
+- **The missed line stays a short while.** Added at 179-new (Patrick). The
+  missed line keeps the kind's own short length: 3 days on Weekly, a week
+  on Monthly, Quarterly, Yearly and Birthdays, none on Daily. These are
+  the lengths a reminder with no answer kept before 179-new.
 - **Drop it if it is missed.** For things that do not matter if missed,
-  like the daily text to the family. When the new one comes due, the
-  missed one goes. A missed Daily is named in the missed notice when the
-  app opens, and that is all; it gets no line.
+  like the daily text to the family. The missed notice names it when the
+  app opens, and then it is gone: no missed line on any kind, and so no
+  late Snooze from one (Patrick, 179-new, correcting the earlier build,
+  where the line stayed until the next one came due). With nothing
+  chosen, a reminder reads as this (Patrick, 176-new).
 
 **Where a visitor's missed line is deleted** (Patrick, #163-new).
 On its own page, a missed one gets a line of its own as soon as it is
@@ -462,15 +468,21 @@ the only answer to a miss is to make a new one, and whether to leave it
 hanging is the person's choice. The question replaces *If missed, does
 it still need doing?*, built in piece 4. An old yes or no is not carried
 over; it is dropped at the next Save or Restore (Patrick, #160-new). A
-reminder made before the question, until it is answered, keeps the
+reminder made before the question, until it is answered, kept the
 length its kind had before: Daily goes at once, One Time and Appointments
 stay until dealt with, Weekly three days, and Monthly, Quarterly, Yearly
-and Birthdays a week (Patrick, #160-new). That length is a fact in the
-kinds table, `unansweredWarningLastsCode` (172-new). It is asked the way piece 4's
+and Birthdays a week (Patrick, #160-new). **Since 179-new** a reminder
+with nothing chosen reads as Drop it, and those lengths are the answer
+"The missed line stays a short while"; a kind that is not asked
+(Appointments, Bucket List, a reminder with no time) keeps its own. That
+length is a fact in the kinds table, `unansweredWarningLastsCode`
+(172-new). It is asked the way piece 4's
 questions are: nothing picked on New, and Save asks it when it is
 unanswered. The words on the form (Patrick, #160-new): the heading
 **If it is missed**, and under it **Hold it until I delete it.**, **Hold
-it until the next one comes, then let it go.**, and **Drop it.** The Done
+it until the next one comes, then let it go.**, **The missed line stays a
+short while.** (179-new; its words come back to Patrick with the Options
+page), and **Drop it.** The Done
 tick does not follow these answers (#159-new).
 
 **Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; the

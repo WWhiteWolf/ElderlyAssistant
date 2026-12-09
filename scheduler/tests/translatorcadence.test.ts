@@ -26,6 +26,8 @@ import {
 } from '../translators/translate.ts';
 import { MONTHLY_WEEKDAY_EXCLUSIVE_GROUP, QUARTERLY_STEP_CODES } from '../inputshape.ts';
 import { momentsFor } from '../leadmoments.ts';
+import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../holidays.ts';
+
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import {
     emptyOptionSettings,
@@ -631,11 +633,11 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('Birthdays keep the same Options as Appointments', () => {
+    test('Birthdays have Time zone only; a birthday stays on its date (174-new)', () => {
         assertSame(
             optionCaseIdsFor('birthdays'),
-            ['holidays', 'timezone'],
-            'Birthdays copy Appointments’ holidays and time zone, not Yearly’s extra cases',
+            ['timezone'],
+            'Holidays came off Birthdays',
         );
     });
 
@@ -1088,5 +1090,93 @@ export function runTranslatorCadenceTests(): void {
             { id: 'w', kind: 'weekly', label: 'Bins', hour: 8, minute: 0 },
         ], new Date(2026, 11, 7, 9).getTime());
         assertSame(shaped.map((one) => one.livesOnDailyBit === true), [true, false], 'Daily carries it, Weekly does not');
+    });
+
+    // ---- Holidays, saved per reminder (Options redesign, Step 2, 179-new) ----
+
+    test('Holidays on with a ticked list moves for those days only', () => {
+        const shaped = shapeOf(item({
+            kind: 'monthly', year: 2026, month: 11, day: 25, hour: 9, minute: 0,
+            holidayMove: 'after', holidayState: 'MA', holidayIds: ['christmas', 'christmas-eve'],
+        }));
+        assertSame(shaped.holidayMoveCode, 'after', 'Day after');
+        assertSame(shaped.chosenHolidayIdList, ['christmas', 'christmas-eve'], 'its own ticked list');
+    });
+
+    test('An empty ticked list moves for nothing, and is not taken for an old reminder', () => {
+        const shaped = shapeOf(item({
+            kind: 'monthly', year: 2026, month: 11, day: 25, hour: 9, minute: 0,
+            holidayMove: 'before', holidayIds: [],
+        }));
+        assertSame(shaped.chosenHolidayIdList, [], 'nothing ticked');
+    });
+
+    test('The 11 federal days only where Holidays is on and no list is saved (Patrick, 179-new)', () => {
+        const old = shapeOf(item({ kind: 'yearly', year: 2026, month: 6, day: 4, hour: 9, minute: 0, holidayMove: 'before' }));
+        assertSame(old.chosenHolidayIdList, [...FEDERAL_HOLIDAY_IDS], 'saved before the redesign: the federal days');
+        const off = shapeOf(item({ kind: 'yearly', year: 2026, month: 6, day: 4, hour: 9, minute: 0, holidayIds: ['christmas'] }));
+        assertSame([off.holidayMoveCode, off.chosenHolidayIdList], [undefined, undefined], 'Holidays off: nothing moves');
+    });
+
+    test('Custom days reach the engine; a Birthday carries no Holidays', () => {
+        const shaped = shapeOf(item({
+            kind: 'appointments', year: 2026, month: 9, day: 3, hour: 9, minute: 0, holidayMove: 'before',
+            holidayIds: [], customHolidays: [{ name: 'Reunion', month: 9, day: 3, year: 2026 }],
+        }));
+        assertSame(shaped.customHolidayDayList, [{ nameText: 'Reunion', month: 9, day: 3, year: 2026 }], 'once, on an Appointment');
+        const birthday = shapeOf(item({
+            kind: 'birthdays', year: 2026, month: 11, day: 25, hour: 9, minute: 0,
+            holidayMove: 'before', holidayIds: ['christmas'],
+        }));
+        assertSame([birthday.holidayMoveCode, birthday.chosenHolidayIdList], [undefined, undefined], 'a birthday stays on its date');
+    });
+
+    test('The typed dates are the app\'s one copy, handed to every reminder', () => {
+        setEnteredHolidayDates([
+            { holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 },
+            { holidayIdText: 'christmas', year: 2027, month: 11, day: 26 },
+            { holidayIdText: 'ramadan', year: 2027, month: 1, day: 30 },
+        ]);
+        try {
+            assertSame(
+                enteredHolidayDates(),
+                [{ holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 }],
+                'a set date is not typed over, and 30 February is passed over',
+            );
+            const a = shapeOf(item({ kind: 'monthly', year: 2027, month: 1, day: 8, hour: 9, minute: 0, holidayMove: 'before', holidayIds: ['ramadan'] }));
+            const b = shapeOf(item({ id: 'i2', kind: 'yearly', year: 2027, month: 1, day: 8, hour: 9, minute: 0, holidayMove: 'after', holidayIds: [] }));
+            assertSame([a.enteredHolidayDateList, b.enteredHolidayDateList], [enteredHolidayDates(), enteredHolidayDates()], 'both reminders');
+        } finally {
+            setEnteredHolidayDates([]);
+        }
+    });
+
+    test('A restore keeps the Holidays choices, in a shape the engine can read', () => {
+        const restored = sanitizeCurrentReminderItems([
+            item({
+                kind: 'quarterly', year: 2026, month: 0, day: 1, hour: 9, minute: 0, holidayMove: 'before',
+                holidayState: 'TX', holidayIds: ['christmas', 'christmas', 7 as unknown as string],
+                customHolidays: [
+                    { name: 'One', month: 2, day: 3 },
+                    { name: 'Bad', month: 1, day: 30 },
+                    { name: 'Two', month: 3, day: 4 },
+                    { name: 'Three', month: 4, day: 5 },
+                    { name: 'Four', month: 5, day: 6 },
+                ],
+            }),
+            item({ id: 'i2', kind: 'weekly', day: 3, hour: 9, minute: 0, holidayMove: 'before', holidayState: 'TX', holidayIds: ['christmas'] }),
+        ]);
+        assert(restored !== null, 'a current backup');
+        const [quarterly, weekly] = restored ?? [];
+        assertSame(
+            [quarterly?.holidayState, quarterly?.holidayIds, quarterly?.customHolidays?.map((one) => one.name)],
+            ['TX', ['christmas'], ['One', 'Two', 'Three']],
+            'one of each id, a real day, and three custom days at most',
+        );
+        assertSame(
+            [weekly?.holidayMove, weekly?.holidayState, weekly?.holidayIds],
+            [undefined, undefined, undefined],
+            'a kind without Holidays keeps none of it',
+        );
     });
 }

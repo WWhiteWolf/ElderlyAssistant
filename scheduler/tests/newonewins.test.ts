@@ -27,8 +27,14 @@ function at(day: number, hour = 8, minute = 0, month = 8): number {
     return new Date(2026, month, day, hour, minute, 0, 0).getTime();
 }
 
+// These tests are about Snooze. They were written when a reminder with no
+// answer kept the short stretch, so their reminders carry that answer now
+// (179-new): with nothing chosen, a reminder reads as Drop it.
 function monthly(changes: Partial<ReminderItem> = {}): ReminderItem {
-    return { id: 'm', label: 'Filter', kind: 'monthly', year: 2026, month: 8, day: 16, hour: 8, minute: 0, ...changes };
+    return {
+        id: 'm', label: 'Filter', kind: 'monthly', year: 2026, month: 8, day: 16, hour: 8, minute: 0,
+        whenMissed: 'holdAWhile', ...changes,
+    };
 }
 
 /** Due 16 September at eight, snoozed a month on the 18th, to 18 October. */
@@ -75,7 +81,8 @@ export function runNewOneWinsTests(): void {
     });
 
     test('A Weekly snoozed onto its next Wednesday: that Wednesday is the row\'s, and sounds at eight', () => {
-        const item: ReminderItem = { id: 'w', label: 'Bins', kind: 'weekly', day: 3, hour: 8, minute: 0 };
+        // Snoozed a day late, so it needs a missed line to snooze from.
+        const item: ReminderItem = { id: 'w', label: 'Bins', kind: 'weekly', day: 3, hour: 8, minute: 0, whenMissed: 'holdAWhile' };
         const snoozed = withWait(item, at(23, 9), at(17, 9), 'list');
         assert(alertInFront(snoozed, at(22, 12), 'list') === null, 'Tuesday: the snooze still waits');
         const now = at(23, 0, 30);

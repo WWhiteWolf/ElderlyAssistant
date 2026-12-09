@@ -10,6 +10,16 @@ export interface LeadReminder {
     timeOfDay?: 'morning' | 'midday' | 'evening';
 }
 
+// A day of the person's own on a reminder's Holidays. Months count from 0.
+// A year makes it once only, as on an Appointment; without one it comes
+// every year. The page decides which, with nobody asked.
+export interface SavedCustomHoliday {
+    name: string;
+    month: number;
+    day: number;
+    year?: number;
+}
+
 export type ReminderKind =
     | 'daily'
     | 'weekly'
@@ -77,9 +87,9 @@ export interface ReminderItem {
     // that cycle and arms the next. Not Done.
     skippedCycleStamp?: number;
     // "If it is missed" (#160-new): on every kind with a day but Bucket List,
-    // and only when it has a time. Left off until it is answered; Save asks
-    // it then. Unanswered, it keeps the length its kind had before.
-    whenMissed?: 'holdUntilDeleted' | 'holdUntilNext' | 'drop';
+    // and only when it has a time. Left off until it is answered. With
+    // nothing chosen it reads as Drop it (Patrick, 176-new and 179-new).
+    whenMissed?: 'holdUntilDeleted' | 'holdUntilNext' | 'holdAWhile' | 'drop';
     // Weekly only: fixed stays on its weekday; flexible counts a week from
     // Done (#157-new). Left off until it is answered, and then it reads as
     // fixed.
@@ -109,6 +119,16 @@ export interface ReminderItem {
     // The same-week move was dropped (#119-new). A leftover afterSetDay
     // bit on an older save is ignored and stripped on the next Save.
     holidayMove?: 'before' | 'after';
+    // Holidays, chosen per reminder (Options redesign, 176-new). Present
+    // `holidayMove` means Holidays is on, and `after` is Day after. The
+    // state picked, the holidays ticked by id in `scheduler/holidays.ts`,
+    // and up to three days of the person's own. A reminder set up on the
+    // new Options page always saves its ticked list, even an empty one; a
+    // reminder with a move and no list was saved before the redesign and
+    // moves for the 11 federal holidays.
+    holidayState?: string;
+    holidayIds?: string[];
+    customHolidays?: SavedCustomHoliday[];
     floatsWithPhone?: boolean;
     dueTimeZoneText?: string;
     shadeCalendar?: boolean;

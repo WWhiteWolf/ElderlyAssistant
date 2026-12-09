@@ -184,6 +184,7 @@ const WHEN_MISSED_LABEL = 'Choose how long a Missed & Done message should persis
 const WHEN_MISSED_WORDS: Record<WhenMissedCode, string> = {
     holdUntilDeleted: 'Hold it until I delete it.',
     holdUntilNext: 'Hold it until the next one comes, then let it go.',
+    holdAWhile: 'The missed line stays a short while.',
     drop: 'Drop it.',
 };
 

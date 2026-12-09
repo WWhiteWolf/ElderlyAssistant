@@ -44,7 +44,7 @@ import type {
 } from '../inputshape.ts';
 import { MONTHLY_WEEKDAY_EXCLUSIVE_GROUP, quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
 import type { ReminderListSourceCode } from '../sources.ts';
-import { FEDERAL_HOLIDAY_IDS } from '../holidays.ts';
+import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS } from '../holidays.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import {
     birthdayReminderLine,
@@ -181,8 +181,9 @@ export interface ScreenRules {
     /** How long the Done tick on its own page lasts (#159-new). */
     tickLastsCode: HowLongCode;
     /**
-     * How long the not-done warning lasts when "If it is missed" is
-     * unanswered: the length the kind had before the question (#160-new).
+     * The kind's own short length for the not-done warning: the answer "The
+     * missed line stays a short while" (179-new), and the length on a kind
+     * that is not asked "If it is missed" (#160-new).
      */
     unansweredWarningLastsCode: HowLongCode;
     /** Which registered button set the banner carries. */
@@ -249,7 +250,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : undefined;
     const quarterlyStep = rules.quarterlyStepOf?.(saved);
     const quarterlyDays = quarterlyStep !== undefined ? quarterlyStepDaysOf(quarterlyStep) : undefined;
-    const whenMissed = whenMissedKept(saved);
+    const whenMissed = whenMissedRead(saved);
     // Only real stamps are carried; anything else on an older or hand-made
     // save is passed over.
     const missedDays = Array.isArray(saved.missedDays)
@@ -678,7 +679,8 @@ const birthdaysCadenceRules: ScreenRules = {
     doneActionCode: 'advanceDate',
     dateWriteCode: 'required',
     timeWriteCode: 'ifTimeSet',
-    allowedOptionCaseCodes: ['holidays', 'timezone'],
+    // Holidays came off Birthdays: a birthday stays on its date (174-new).
+    allowedOptionCaseCodes: ['timezone'],
     keepsLeadChipsBit: true,
     keepsBirthYearBit: true,
     dateLabelText: 'Birthdate',
@@ -815,7 +817,8 @@ export function translateReminderItems(items: ReminderItem[], _now?: number): Sh
  * The kind's row decides which fields are allowed. A named zone is written
  * only as a complete pair. An incomplete pair is rejected: the item keeps
  * floating with the phone rather than silently producing no reminder.
- * Holidays are one code, absent when unused. A
+ * Holidays are absent when unused; when on, the move, the ticked list, the
+ * custom days, and the app's typed dates go across together. A
  * complete second Thursday or Wednesday after the 6th becomes the engine's
  * weekday entry; a half-entered pair is left off. Those two are one
  * exclusive group on the table: only one can be true. If both saved
@@ -846,13 +849,32 @@ function withSavedOptions(
         allowed.has('holidays')
         && (saved.holidayMove === 'before' || saved.holidayMove === 'after')
     ) {
-        // A reminder saved before the redesign moves for the 11 federal
-        // holidays, so it keeps behaving the same (Patrick, 176-new).
+        // Holidays is on. The reminder's own ticked list, saved even when
+        // empty; with no list saved, it was saved before the redesign and
+        // moves for the 11 federal holidays, so it keeps behaving the same
+        // (Patrick, 176-new and 179-new). The typed dates are the app's one
+        // copy, handed to every reminder.
+        const chosen = Array.isArray(saved.holidayIds)
+            ? saved.holidayIds.filter((id): id is string => typeof id === 'string')
+            : [...FEDERAL_HOLIDAY_IDS];
+        const custom = Array.isArray(saved.customHolidays)
+            ? saved.customHolidays.map((one) => ({
+                nameText: one.name,
+                month: one.month,
+                day: one.day,
+                ...(one.year !== undefined ? { year: one.year } : {}),
+            }))
+            : [];
         out = {
             ...out,
             holidayMoveCode: saved.holidayMove,
-            chosenHolidayIdList: [...FEDERAL_HOLIDAY_IDS],
+            chosenHolidayIdList: chosen,
+            ...(custom.length > 0 ? { customHolidayDayList: custom } : {}),
         };
+        const entered = enteredHolidayDates();
+        if (entered.length > 0) {
+            out = { ...out, enteredHolidayDateList: [...entered] };
+        }
     }
     if (rules.exclusiveGroupBits && rules.exclusiveGroupBits.length > 0) {
         out = withMonthlyRepeat(rules, saved, out);
@@ -981,7 +1003,7 @@ export function waitsUntilNearDaysOf(kind: ReminderItem['kind']): number | undef
     return rulesByKind[kind].waitsUntilNearDays;
 }
 
-const ALL_WHEN_MISSED: readonly WhenMissedCode[] = ['holdUntilDeleted', 'holdUntilNext', 'drop'];
+const ALL_WHEN_MISSED: readonly WhenMissedCode[] = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'];
 
 /**
  * The answers "If it is missed" offers on this kind, in the form's order, or
@@ -1004,6 +1026,19 @@ function whenMissedKept(item: ReminderItem): WhenMissedCode | undefined {
     const answer = item.whenMissed;
     if (answer === undefined || !whenMissedChoicesOf(item.kind).includes(answer)) return undefined;
     return rulesByKind[item.kind].dueOf(item).hasDueTimeBit ? answer : undefined;
+}
+
+/**
+ * How "If it is missed" reads for the engine. A saved answer where it is
+ * asked; where it is asked and nothing is chosen, Drop it (Patrick,
+ * 176-new). Where it is not asked, nothing, so the kind keeps its own
+ * length: Appointments, Bucket List, and a reminder with no time.
+ */
+function whenMissedRead(item: ReminderItem): WhenMissedCode | undefined {
+    const kept = whenMissedKept(item);
+    if (kept !== undefined) return kept;
+    if (!asksWhenMissedOf(item.kind)) return undefined;
+    return rulesByKind[item.kind].dueOf(item).hasDueTimeBit ? 'drop' : undefined;
 }
 
 /** True when this kind asks Fixed or flexible (#157-new). */

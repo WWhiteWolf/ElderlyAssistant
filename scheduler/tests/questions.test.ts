@@ -63,10 +63,10 @@ export function runQuestionTests(): void {
 
     test('Every kind that repeats asks if it is missed; Appointments and Bucket List do not', () => {
         const all: ReminderKind[] = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'];
-        const three = ['holdUntilDeleted', 'holdUntilNext', 'drop'];
+        const four = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'];
         assertSame(all.map((kind) => [...whenMissedChoicesOf(kind)]), [
-            three, three, three, three, three, [], three, [],
-        ], 'the answers each kind offers');
+            four, four, four, four, four, [], four, [],
+        ], 'the answers each kind offers, longest first (179-new)');
         assertSame(all.filter(asksWeeklyTimingOf), ['weekly'], 'only Weekly asks Fixed or flexible');
     });
 
@@ -80,17 +80,18 @@ export function runQuestionTests(): void {
         assertSame(reminderFactsOf(translateReminderItem(daily)).whenMissed, 'holdUntilDeleted', 'Daily asks now');
     });
 
-    test('No answer yet reads unanswered, and keeps the length its kind had', () => {
+    test('Nothing chosen reads as Drop it (Patrick, 176-new and 179-new)', () => {
         const facts = reminderFactsOf(translateReminderItem(monthly()));
-        assertSame(facts.whenMissed, 'unanswered', 'unanswered');
+        assertSame(facts.whenMissed, 'drop', 'nothing chosen');
+        assertSame(reminderFactsOf(translateReminderItem(weekly())).whenMissed, 'drop', 'a Weekly too');
         assertSame(tickLasts(facts), 'aWeek', 'a Monthly is a week');
         assertSame(tickLasts(reminderFactsOf(translateReminderItem(weekly()))), 'threeDays', 'a Weekly is three days');
     });
 
-    test('An old yes or no is not carried over; it reads unanswered', () => {
+    test('An old yes or no is not carried over; it reads as Drop it', () => {
         for (const old of [true, false]) {
             const saved = { ...monthly(), stillNeedsDoing: old } as ReminderItem;
-            assertSame(reminderFactsOf(translateReminderItem(saved)).whenMissed, 'unanswered', `old ${old}`);
+            assertSame(reminderFactsOf(translateReminderItem(saved)).whenMissed, 'drop', `old ${old}`);
         }
     });
 

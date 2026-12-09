@@ -8,6 +8,7 @@ import { AppOrientationProvider } from '../components/AppOrientation';
 import { CoverRoot } from '../components/Cover';
 import { PurchaseNotice } from '../components/PurchaseNotice';
 import * as AppGroup from '../modules/app-group';
+import { loadEnteredHolidayDates } from '../modules/holiday-dates';
 import {
     applyReminderChange,
     historyKeyFor,
@@ -136,6 +137,11 @@ function RootHousing() {
       } catch {
         // The four pages' keys may linger; reminders still need to arm.
       }
+      if (cancelled) return;
+
+      // The holiday dates the person typed, read once before the first
+      // scheduler run, so every reminder is armed with them.
+      await loadEnteredHolidayDates(AsyncStorage);
       if (cancelled) return;
 
       const { status } = await Notifications.requestPermissionsAsync();

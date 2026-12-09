@@ -37,12 +37,18 @@ function appointment(changes: Partial<ReminderItem> = {}): ReminderItem {
     };
 }
 
+// These tests are about Snooze. They were written when a reminder with no
+// answer kept the short stretch, so their reminders carry that answer now
+// (179-new): with nothing chosen, a reminder reads as Drop it.
 function weekly(changes: Partial<ReminderItem> = {}): ReminderItem {
-    return { id: 'w', label: 'Bins', kind: 'weekly', day: 3, hour: 8, minute: 0, ...changes };
+    return { id: 'w', label: 'Bins', kind: 'weekly', day: 3, hour: 8, minute: 0, whenMissed: 'holdAWhile', ...changes };
 }
 
 function dated(kind: 'monthly' | 'quarterly' | 'yearly', changes: Partial<ReminderItem> = {}): ReminderItem {
-    return { id: 'd', label: 'Filter', kind, year: 2026, month: 8, day: 16, hour: 8, minute: 0, ...changes };
+    return {
+        id: 'd', label: 'Filter', kind, year: 2026, month: 8, day: 16, hour: 8, minute: 0,
+        whenMissed: 'holdAWhile', ...changes,
+    };
 }
 
 /** One of everything that can be snoozed, each due on Wednesday the 16th at eight. */

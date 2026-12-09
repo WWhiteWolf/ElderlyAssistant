@@ -22,10 +22,14 @@ function at(day: number, hour = 12, minute = 0): number {
 }
 
 /** Pat's birthday, 12 December at two, reminded two days and two hours before. Saved on the 1st. */
+// These tests are about Snooze. They were written when a reminder with no
+// answer kept the short stretch, so their reminders carry that answer now
+// (179-new): with nothing chosen, a reminder reads as Drop it.
 function birthday(changes: Partial<ReminderItem> = {}): ReminderItem {
     return {
         id: 'b1',
         kind: 'birthdays',
+        whenMissed: 'holdAWhile',
         label: 'Pat',
         year: 2026,
         month: 11,

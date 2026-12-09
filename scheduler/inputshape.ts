@@ -100,15 +100,20 @@ export interface SavedDate {
 export type WeeklyTimingCode = 'fixed' | 'flexible';
 
 /**
- * The answer to "If it is missed" (Patrick, #158-new to #160-new). Only one
- * of the three words is in force.
+ * The answer to "If it is missed" (Patrick, #158-new to #160-new, and
+ * 179-new). Only one of the four is in force. Longest first:
  *
- * holdUntilDeleted — "Hold it until I delete it."
+ * holdUntilDeleted — "Hold it until I delete it." Until done or deleted.
  * holdUntilNext — "Hold it until the next one comes, then let it go."
  *   Offered only on a kind that comes round again.
- * drop — "Drop it."
+ * holdAWhile — "The missed line stays a short while." The kind's own short
+ *   length: 3 days on Weekly, a week on the others, none on Daily
+ *   (Patrick, 179-new).
+ * drop — "Drop it." The opening message names it, and then it is gone; no
+ *   missed line on any kind (Patrick, 179-new). Nothing chosen reads as
+ *   this (Patrick, 176-new).
  */
-export type WhenMissedCode = 'holdUntilDeleted' | 'holdUntilNext' | 'drop';
+export type WhenMissedCode = 'holdUntilDeleted' | 'holdUntilNext' | 'holdAWhile' | 'drop';
 
 /** The units an offset lead time is counted in. */
 export type LeadUnitCode = 'minutes' | 'hours' | 'days';

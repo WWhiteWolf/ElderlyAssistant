@@ -26,9 +26,8 @@ THE ORDER (your word, 174-new), one at a time:
    docs/options.md, with the holiday lists in docs/holidays.md. Your
    rule (176-new): nothing is on until a person opts in, one reminder
    at a time. The build sheet is
-   docs-ref/build-sheets/build-sheet-options.md, seven steps. In order:
-   a. Done (178-new): Step 1, the holiday lists in the engine.
-   b. Next session (179-new): Step 2, what is saved.
+   docs-ref/build-sheets/build-sheet-options.md, seven steps.
+   Next: Step 3, the Options page itself.
    Two small things wait for your word: Arizona's four offices-open
    days, and whether Delaware's Return Day gets a date in even years.
    It is checked on the Mac and goes on your phone with a later Expo
@@ -103,6 +102,13 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+253. 179-new (2026-12-08) — Options Step 2 built: each reminder saves
+    its own state, ticked holidays and custom days, and the dates you type
+    are kept once for the whole app and travel in a backup. Your rulings:
+    Drop it means the opening message names it and then it is gone, and
+    that is what nothing chosen means; a fourth answer, "The missed line
+    stays a short while", keeps the old lengths. 631 of 631 tests pass.
 
 252. 178-new (2026-12-08) — Options Step 1 built: every holiday on the
     lists, with how its date is found, and a reminder moves only for the

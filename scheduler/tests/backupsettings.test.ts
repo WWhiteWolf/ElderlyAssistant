@@ -4,6 +4,13 @@ import {
     writeReplacedBackupSettings,
     type KeyValueStorage,
 } from '../../modules/backup-settings.ts';
+import {
+    clearEnteredHolidayDate,
+    HOLIDAY_DATES_KEY,
+    loadEnteredHolidayDates,
+    saveEnteredHolidayDate,
+} from '../../modules/holiday-dates.ts';
+import { enteredHolidayDates, setEnteredHolidayDates } from '../holidays.ts';
 import { assert, assertSame, asyncTest } from './runner.ts';
 
 function memorySettings(
@@ -75,5 +82,31 @@ export async function runBackupSettingsTests(): Promise<void> {
         });
         assert(!('user_name' in store), 'an empty name is removed');
         assert(!('app_theme' in store), 'a null theme is removed');
+    });
+
+    await asyncTest('A typed date is saved to storage and the app\'s copy together, and a backup carries it', async () => {
+        const kept = new Map<string, string>();
+        const storage = {
+            getItem: async (key: string) => kept.get(key) ?? null,
+            setItem: async (key: string, value: string) => { kept.set(key, value); },
+        };
+        try {
+            await saveEnteredHolidayDate(storage, { holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 });
+            await saveEnteredHolidayDate(storage, { holidayIdText: 'diwali', year: 2027, month: 9, day: 29 });
+            await saveEnteredHolidayDate(storage, { holidayIdText: 'ramadan', year: 2027, month: 1, day: 9 });
+            const want = [
+                { holidayIdText: 'ramadan', year: 2027, month: 1, day: 9 },
+                { holidayIdText: 'diwali', year: 2027, month: 9, day: 29 },
+            ];
+            assertSame(JSON.parse(kept.get(HOLIDAY_DATES_KEY) ?? '[]'), want, 'in storage, the later date for a year wins');
+            assertSame(enteredHolidayDates(), want, 'in the app\'s copy at once');
+            await clearEnteredHolidayDate(storage, 'diwali', 2027);
+            setEnteredHolidayDates([]);
+            await loadEnteredHolidayDates(storage);
+            assertSame(enteredHolidayDates(), [want[0]], 'read back at opening, the cleared one gone');
+            assert((BACKUP_SETTING_KEYS as readonly string[]).includes(HOLIDAY_DATES_KEY), 'a backup carries the typed dates');
+        } finally {
+            setEnteredHolidayDates([]);
+        }
     });
 }

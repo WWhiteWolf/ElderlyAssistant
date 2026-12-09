@@ -18,6 +18,7 @@ import {
 } from '../modules/backup-settings';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { BACKUP_VERSION, exportBackup } from '../modules/backup-export';
+import { loadEnteredHolidayDates } from '../modules/holiday-dates';
 import { homeArrangementFromBackup, writeHomeArrangement } from '../modules/home-badges';
 import { applyReminderChange, type ReminderItem } from '../modules/reminder-items';
 import { HEALTH_KEY, MISSES_KEY, NOTICE_SEEN_KEY } from '../scheduler/health.ts';
@@ -69,6 +70,9 @@ export default function BackupScreen() {
                 await AsyncStorage.removeItem('reminder_last_date');
             }
             await writeReplacedBackupSettings(AsyncStorage, data);
+            // The typed holiday dates came with the settings; read them into
+            // the app's copy so every reminder sees them at once.
+            await loadEnteredHolidayDates(AsyncStorage);
             const arrangement = homeArrangementFromBackup(data.home_badge_order);
             if (arrangement) await writeHomeArrangement(AsyncStorage, arrangement);
             await reloadPreferences();

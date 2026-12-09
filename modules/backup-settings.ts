@@ -10,6 +10,8 @@ export const BACKUP_SETTING_KEYS = [
     'reminder_morning_time',
     'reminder_midday_time',
     'reminder_evening_time',
+    // The holiday dates the person typed, once for the whole app (176-new).
+    'holiday_entered_dates',
 ] as const;
 
 export type BackupSettingKey = (typeof BACKUP_SETTING_KEYS)[number];

@@ -40,10 +40,13 @@ not work for a kind is not shown.
   button by it, as well as the Options button.
 - Save no longer asks either question. The AM or PM check at Save stays.
 
-**"If it is missed."** Its answers are Hold it until I delete it; Hold it
-until the next one comes, then let it go; and Drop it. With nothing
-chosen, a missed reminder is dropped. The two Hold answers are opted
-into. Saved reminders with no answer are dropped too.
+**"If it is missed."** Four answers, longest first (Patrick, 179-new): Hold
+it until I delete it; Hold it until the next one comes, then let it go;
+The missed line stays a short while (3 days on Weekly, a week on the
+others, none on Daily); and Drop it. Drop it means the opening message
+names it, and then it is gone: no missed line on any kind. With nothing
+chosen, a missed reminder is dropped. The other three are opted into.
+Saved reminders with no answer are dropped too.
 
 **Holidays.**
 - Holidays is on Monthly, Quarterly, Yearly, and Appointments. It comes
@@ -172,7 +175,9 @@ and opens one in `components/OptionCaseBody.tsx`.
   keeps the warning length its kind had before the question,
   `unansweredWarningLastsCode` on each kind's row.
 - `drop` on a reminder that lives on Daily gives no line at all; on the
-  others the line lasts until the next one comes due.
+  others the line lasts until the next one comes due. **Corrected at
+  179-new:** `drop` gives no line on any kind, and `holdAWhile` keeps the
+  kind's own short length.
 
 **Scheduled Reminders.** `app/reminders.tsx`. Tapping a row opens a
 details pop-up. Each row comes from `scheduler/queueview.ts` and carries
@@ -232,6 +237,15 @@ Both wait on Patrick's word.
 
 ## Step 2 — What is saved, and the translator
 
+**Built at 179-new.** The saved fields are `holidayState`, `holidayIds`,
+and `customHolidays`; a reminder set up on the new page saves its ticked
+list even when empty. The typed dates are in `modules/holiday-dates.ts`,
+key `holiday_entered_dates`, carried in a backup, read at launch and after
+Replace; a save writes storage and the in-memory copy together. The
+federal carry-over is only where Holidays is on and no list is saved.
+Drop it was corrected in the tree, and the fourth answer added. 631 of 631
+tests pass.
+
 - The saved item gains: whether Holidays is on and Day after; the state;
   the ticked holiday ids; and up to three custom days (name and date). The
   field names and shapes are settled when coded.
@@ -257,7 +271,9 @@ Both wait on Patrick's word.
 ## Step 3 — The Options sheet
 
 - Two new cases: "Flexible" on Weekly, and "If it is missed" on the kinds
-  that ask it (a Daily only once it has a time).
+  that ask it (a Daily only once it has a time), with its four answers.
+  The words of the short-while answer come back to Patrick with the
+  other page words.
 - Time zone becomes one button, "Keep this zone".
 - Holidays is rebuilt: a "Day after" button; the federal list with
   Select all and tick boxes; the state picker, then that state's list

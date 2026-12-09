@@ -664,13 +664,15 @@ and the warning goes, on Daily as well. How long the warning stays is the remind
 yet). How long a missed reminder stays is one question, the same on every
 kind that repeats, and never a Setting. It is worded by what it does, not
 by what kind it is, so it also covers cases nobody has thought of. The
-tree answers it from the answer, not from the kind. On every answer, a
-missed one stays live until the next one comes due, and Done on its own
+tree answers it from the answer, not from the kind. On every answer but
+Drop it, a missed one stays live until the next one comes due, and Done on its own
 page marks it; then the new one is the live one. On Daily the live time is
 the late Done on last night's alert, and a missed Daily's line never has
 buttons. The words on the form: the heading **If it is missed**, and under
 it **Hold it until I delete it.**, **Hold it until the next one comes, then
-let it go.**, and **Drop it.**
+let it go.**, **The missed line stays a short while.** (179-new), and
+**Drop it.** In the Options redesign the question moves into Options
+(`docs/options.md`).
 
 - **Hold it until I delete it.** For things that matter, like pills.
   When the new one comes due, the missed one stays, not live, with its
@@ -680,10 +682,14 @@ let it go.**, and **Drop it.**
   due, the missed one stays as a line beside it, and goes once the new
   one is marked Done or snoozed. Missed times pile up, one line each, and
   all go together.
+- **The missed line stays a short while.** Added at 179-new (Patrick). The
+  kind's own short length: 3 days on Weekly, a week on Monthly, Quarterly,
+  Yearly and Birthdays, none on Daily.
 - **Drop it.** For things that do not matter if missed, like the daily
-  text to the family. When the new one comes due, the missed one goes. A
-  missed Daily is named in the missed notice when the app opens, and that
-  is all; it gets no line.
+  text to the family. The missed notice names it when the app opens, and
+  then it is gone: no missed line on any kind (Patrick, 179-new,
+  correcting the earlier build). With nothing chosen, a reminder reads as
+  this (Patrick, 176-new).
 
 **The record of missed days** (#164-new). Each reminder keeps its own list
 of the days it was missed. The morning roll writes a day when the tree
@@ -710,7 +716,8 @@ not asked. Appointments happen once and are not asked: a missed one stays,
 not active, until it is deleted (Patrick, #160-new). The question replaces
 *If missed, does it still need doing?*; an old yes or no is dropped, not
 carried over (Patrick, #160-new). A reminder made before the question,
-until it is answered, keeps the length its kind had before. It is asked the
+until it is answered, kept the length its kind had before; since 179-new
+it reads as Drop it, and those lengths are the short-while answer. It is asked the
 way piece 4's questions are: nothing picked on New, and Save asks it when
 it is unanswered. The Done tick does not follow these answers (#159-new).
 

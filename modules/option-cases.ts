@@ -1,4 +1,4 @@
-import type { ReminderItem } from './reminder-types';
+import type { ReminderItem, SavedCustomHoliday } from './reminder-types';
 import type { OptionCaseCode } from '../scheduler/inputshape.ts';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -19,6 +19,11 @@ export type HolidayMove = 'before' | 'after';
 // an Options case.
 export type OptionSettings = {
     holidayMove?: HolidayMove;
+    // Holidays, chosen per reminder (176-new). The ticked list is saved
+    // even when empty, once the new Options page writes it.
+    holidayState?: string;
+    holidayIds?: string[];
+    customHolidays?: SavedCustomHoliday[];
     floatsWithPhone: boolean;
     dueTimeZoneText?: string;
     shadeCalendar: boolean;
@@ -147,6 +152,11 @@ export function optionsFromItem(item: ReminderItem): OptionSettings {
     return {
         ...emptyOptionSettings(),
         holidayMove: item.holidayMove,
+        ...(item.holidayState !== undefined ? { holidayState: item.holidayState } : {}),
+        ...(item.holidayIds !== undefined ? { holidayIds: [...item.holidayIds] } : {}),
+        ...(item.customHolidays !== undefined
+            ? { customHolidays: item.customHolidays.map((one) => ({ ...one })) }
+            : {}),
         floatsWithPhone: item.floatsWithPhone !== false,
         dueTimeZoneText: item.dueTimeZoneText,
         shadeCalendar: !!item.shadeCalendar,
@@ -161,6 +171,15 @@ export function applyConnectedOptions(item: ReminderItem, settings: OptionSettin
     const out = { ...item };
     if (settings.holidayMove) out.holidayMove = settings.holidayMove;
     else delete out.holidayMove;
+    if (settings.holidayState !== undefined) out.holidayState = settings.holidayState;
+    else delete out.holidayState;
+    if (settings.holidayIds !== undefined) out.holidayIds = [...settings.holidayIds];
+    else delete out.holidayIds;
+    if (settings.customHolidays !== undefined) {
+        out.customHolidays = settings.customHolidays.map((one) => ({ ...one }));
+    } else {
+        delete out.customHolidays;
+    }
     delete (out as { afterSetDay?: boolean }).afterSetDay;
     if (!settings.floatsWithPhone) {
         out.floatsWithPhone = false;
@@ -312,6 +331,13 @@ export function keepOptionsForCodes(
     ) {
         delete out.holidayMove;
     }
+    if (ids.has('holidays')) {
+        keepHolidayChoices(out);
+    } else {
+        delete out.holidayState;
+        delete out.holidayIds;
+        delete out.customHolidays;
+    }
     delete (out as { afterSetDay?: boolean }).afterSetDay;
     if (
         !ids.has('timezone')
@@ -332,6 +358,53 @@ export function keepOptionsForCodes(
         delete out.afterDayCount;
     }
     return out;
+}
+
+const MOST_CUSTOM_HOLIDAYS = 3;
+
+function isWholeNumber(value: unknown): value is number {
+    return typeof value === 'number' && Number.isInteger(value);
+}
+
+/** A custom day that can be read: a name, a real month and day, and a year if any. */
+function realCustomHoliday(value: unknown): SavedCustomHoliday | undefined {
+    if (!value || typeof value !== 'object') return undefined;
+    const one = value as Partial<SavedCustomHoliday>;
+    if (typeof one.name !== 'string' || !isWholeNumber(one.month) || !isWholeNumber(one.day)) {
+        return undefined;
+    }
+    if (one.year !== undefined && !isWholeNumber(one.year)) return undefined;
+    // 2000 is a leap year, so 29 February is allowed when no year is set.
+    const year = one.year ?? 2000;
+    const last = new Date(Date.UTC(year, one.month + 1, 0)).getUTCDate();
+    if (one.month < 0 || one.month > 11 || one.day < 1 || one.day > last) return undefined;
+    return one.year !== undefined
+        ? { name: one.name, month: one.month, day: one.day, year: one.year }
+        : { name: one.name, month: one.month, day: one.day };
+}
+
+/**
+ * Keep the Holidays choices in a shape the engine can read: a state as
+ * text, the ticked ids as text with no repeats, and up to three real custom
+ * days. A field of the wrong shape is dropped rather than guessed at.
+ */
+function keepHolidayChoices(out: ReminderItem): void {
+    if (typeof out.holidayState !== 'string' || out.holidayState.length === 0) {
+        delete out.holidayState;
+    }
+    if (Array.isArray(out.holidayIds)) {
+        out.holidayIds = [...new Set(out.holidayIds.filter((id) => typeof id === 'string'))];
+    } else {
+        delete out.holidayIds;
+    }
+    if (Array.isArray(out.customHolidays)) {
+        out.customHolidays = out.customHolidays
+            .map(realCustomHoliday)
+            .filter((one): one is SavedCustomHoliday => one !== undefined)
+            .slice(0, MOST_CUSTOM_HOLIDAYS);
+    } else {
+        delete out.customHolidays;
+    }
 }
 
 /** The same strip, for the Options sheet's settings rather than a saved item. */

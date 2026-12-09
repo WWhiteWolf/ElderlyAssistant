@@ -17,6 +17,54 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 179-new (2026-12-08): Options Step 2 built; Drop it corrected and a fourth answer added
+
+**Commit.** Patrick committed 178-new at the start of this sitting.
+
+**Before the build.** Claude read the build sheet, `options.md`, and the
+code Step 2 touches, and described the piece. Patrick asked three
+things. Why a typed date would not be stored when saved: it is, and the
+description had been unclear; a save writes the storage and the
+in-memory copy together. The federal carry-over applies only where
+Holidays is enabled and no ticked list is saved: agreed, and a reminder
+set up on the new page saves its list even when empty, so it is never
+taken for an old one. Why "If it is missed" is in Options: his 174-new
+and 176-new decisions.
+
+**Step 2, built.** The saved reminder gained `holidayState`,
+`holidayIds`, and `customHolidays` (name, month, day, and a year when
+once only); the Options settings, Save, and Restore carry them, and a
+kind without Holidays keeps none of them. The typed dates are kept once
+for the whole app: the record is the storage key
+`holiday_entered_dates`, through `modules/holiday-dates.ts`, and the
+translator reads an in-memory copy in `scheduler/holidays.ts`, read at
+launch before the first scheduler run and again after a backup Replace.
+A backup carries the key with the other settings; Merge leaves settings
+alone, as before. Birthdays lost Holidays. The 11 federal days are ticked
+only where Holidays is on and no list is saved.
+
+**Drop it, corrected (Patrick).** Reading an unanswered reminder as
+Drop it showed that the engine's Drop it kept the missed line until the
+next one came due, so a missed Birthday would have shown its line for up
+to a year. Patrick said that was built wrong: Drop it means the opening
+message names it, as it does today, and then it is gone. Nothing chosen
+reads as Drop it. The old no-answer lengths, 3 days on Weekly and a week
+on the others, he named the middle range, and said to add a fourth
+answer for them: "The missed line stays a short while", its words to
+come back with the Options page words. Built in `scheduler/tree.ts`
+(`drop` gives no line on any kind; `holdAWhile` takes the kind's own
+length). Checked that the opening message still names a dropped
+reminder; what goes is the late Snooze, since no line is left to snooze
+from. The Snooze tests written against the old no-answer lengths now
+carry the short-while answer, so each still tests what it was written
+for. Written into `options.md`, `reminder-shape.md`,
+`designed-implementation.md`, and the build sheet.
+
+**Checks.** 631 of 631 tests pass; `tsc` silent.
+
+**The close.** Claude judged a heavy Step 3 would not fit with careful
+checking, and Patrick chose to close and refresh the docs.
+
 ## 178-new (2026-12-08): Options Step 1 built; editable dates and question marks ruled
 
 **Commit.** Patrick committed 177-new at the start of this sitting.

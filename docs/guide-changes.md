@@ -61,3 +61,14 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   description only, and says which options work for which kinds; the
   details are in Options' own Guide button and each option's link
   (174-new, in `docs/options.md`).
+
+## The missed answers: Drop it, and a fourth answer (179-new)
+
+- Drop it: the opening message names a missed reminder, and then it is
+  gone; it keeps no missed line, on any kind. With nothing chosen, a
+  reminder is dropped (Patrick, 176-new and 179-new).
+- A fourth answer, "The missed line stays a short while": 3 days on
+  Weekly, a week on Monthly, Quarterly, Yearly, and Birthdays, none on
+  Daily. Its words come back to Patrick with the Options page words.
+- Wherever the guide lists the three answers or says what Drop it does,
+  it is brought in line; the answers now live in Options.

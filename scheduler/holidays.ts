@@ -646,3 +646,84 @@ function nthWeekdayOfMonth(year: number, month: number, weekdayNumber: number, n
     }
     return nth === -1 ? days[days.length - 1] : days[nth - 1];
 }
+
+// ---- the dates the person typed, kept once for the whole app ----
+
+// The app's one copy, in memory. The phone's storage is the record: it is
+// read into this copy when the app opens, and saving a typed date writes the
+// storage and this copy together (`modules/holiday-dates.ts`). The
+// translator hands this copy to every reminder, so it never waits on
+// storage.
+let typedDates: readonly EnteredHolidayDate[] = [];
+
+/** The typed dates the translator hands to every reminder. */
+export function enteredHolidayDates(): readonly EnteredHolidayDate[] {
+    return typedDates;
+}
+
+/** Replace the in-memory copy, after a read or a write of the storage. */
+export function setEnteredHolidayDates(list: readonly EnteredHolidayDate[]): void {
+    typedDates = sanitizeEnteredHolidayDates(list);
+}
+
+function isRealDay(year: number, month: number, day: number): boolean {
+    return Number.isInteger(year)
+        && Number.isInteger(month)
+        && Number.isInteger(day)
+        && month >= 0
+        && month <= 11
+        && day >= 1
+        && day <= new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+}
+
+/**
+ * Keep only real typed dates: a holiday whose date is the person's to edit,
+ * on a day that exists. One per holiday and year; the later one wins.
+ */
+export function sanitizeEnteredHolidayDates(value: unknown): EnteredHolidayDate[] {
+    if (!Array.isArray(value)) {
+        return [];
+    }
+    const byKey = new Map<string, EnteredHolidayDate>();
+    for (const one of value) {
+        if (!one || typeof one !== 'object') {
+            continue;
+        }
+        const { holidayIdText, year, month, day } = one as Partial<EnteredHolidayDate>;
+        if (typeof holidayIdText !== 'string') {
+            continue;
+        }
+        const holiday = BY_ID.get(holidayIdText);
+        if (
+            holiday === undefined
+            || !holidayDateIsEditableBit(holiday)
+            || typeof year !== 'number'
+            || typeof month !== 'number'
+            || typeof day !== 'number'
+            || !isRealDay(year, month, day)
+        ) {
+            continue;
+        }
+        byKey.set(`${holidayIdText}:${year}`, { holidayIdText, year, month, day });
+    }
+    return [...byKey.values()];
+}
+
+/** The list with one holiday's date for one year put in, or replaced. */
+export function withEnteredHolidayDate(
+    list: readonly EnteredHolidayDate[],
+    entered: EnteredHolidayDate,
+): EnteredHolidayDate[] {
+    return sanitizeEnteredHolidayDates([...list, entered]);
+}
+
+/** The list with one holiday's date for one year taken out, back to the app's own. */
+export function withoutEnteredHolidayDate(
+    list: readonly EnteredHolidayDate[],
+    holidayIdText: string,
+    year: number,
+): EnteredHolidayDate[] {
+    return sanitizeEnteredHolidayDates(
+        list.filter((one) => one.holidayIdText !== holidayIdText || one.year !== year),
+    );
+}
