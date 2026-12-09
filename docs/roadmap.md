@@ -138,8 +138,7 @@ page decisions — the milestone view; the running detail lives in `pending.txt`
   Planner (wire its reminder fields at last, or let the page go) and Memory Test
   (it may retire once the PAP-mask question is answered — or first gain the
   mask-start marker and trend view parked in `parked-items.md`).
-- **Parked on purpose** — Siri voice control (resume guide:
-  `docs/siri-voice-resume.md`), the genuinely-louder Timer alert, a running
+- **Parked on purpose** — the genuinely-louder Timer alert, a running
   Timer's tile surviving restart, and Backup Merge (90% dropped). Revisit only
   if Patrick raises them.
 
@@ -401,11 +400,10 @@ Terminal, from the project folder, unless said otherwise.
 - **Claude (Cowork)** — pair-programming and docs assistant for this project, working
   directly in the connected project folder.
 
-### A note on Siri (parked)
+### A note on Siri
 
-The project still contains a Siri intent plugin (`plugins/withSiriIntent`) wired into
-`app.json`. It stays in place but inert while Siri voice control is parked — see the
-parked items above and `docs/siri-voice-resume.md`.
+Siri is out of the app entirely. The plugin, the Siri action and the shared-box bridge
+are deleted.
 
 ---
 

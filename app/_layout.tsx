@@ -7,7 +7,6 @@ import { ThemeProvider, useThemeControls } from '../constants/Themes';
 import { AppOrientationProvider } from '../components/AppOrientation';
 import { CoverRoot } from '../components/Cover';
 import { PurchaseNotice } from '../components/PurchaseNotice';
-import * as AppGroup from '../modules/app-group';
 import { loadEnteredHolidayDates } from '../modules/holiday-dates';
 import { showNewYearNotice } from '../modules/new-year-notice';
 import {
@@ -108,7 +107,6 @@ function RootHousing() {
   const [openingReady, setOpeningReady] = useState(false);
   const response = Notifications.useLastNotificationResponse();
   const appStateRef = useRef(AppState.currentState);
-  const applyingNote = useRef(false);
   const firstNoticeEnabledRef = useRef(true);
   const initialOpeningStartedRef = useRef(false);
   const openingCycleRef = useRef<ReturnType<typeof rootOpeningCycle> | null>(null);
@@ -193,60 +191,6 @@ function RootHousing() {
       sub.remove();
     };
   }, [openingCycle, openingReady]);
-
-  // Siri "mark item done" (Approach B). The Swift App Intent drops a tiny note
-  // into the shared App Group box and wakes the app; here we read that note,
-  // apply it with Daily's existing done-logic, and clear it. We also republish
-  // the current Daily items every time the app becomes active, so Siri's voice
-  // list stays fresh even if the Daily screen hasn't been opened this session.
-  // Runs on mount (cold launch straight from Siri) and on every foreground.
-  useEffect(() => {
-    const applyPendingNote = async () => {
-      if (applyingNote.current) return;
-      applyingNote.current = true;
-      try {
-        const note = AppGroup.getPendingNote();
-        if (!note || note.action !== 'markDone') {
-          const items = await loadReminderItems();
-          const daily = items.filter((one) => one.kind === 'daily');
-          // Keep Siri's view of the list current.
-          AppGroup.setDailyItems(daily.map((i) => ({ id: i.id, label: i.label })));
-          return;
-        }
-
-        // Find the item: prefer the id Siri handed back, else match the label.
-        const items = await loadReminderItems();
-        const daily = items.filter((one) => one.kind === 'daily');
-        let target = note.itemId ? items.find((i) => i.id === note.itemId) : undefined;
-        if (!target && note.label) {
-          const spoken = note.label.trim().toLowerCase();
-          target = daily.find((i) => i.label.trim().toLowerCase() === spoken);
-        }
-        if (!target) {
-          AppGroup.clearPendingNote();
-          return;
-        }
-
-        // Siri's Done goes through the one door every Done uses (piece 5b), as
-        // a row's, at the moment Siri ran: the Daily log line, the time it
-        // marks, and a late Done taking back a miss all come with it.
-        const ranAt = typeof note.firedAt === 'number' ? note.firedAt : Date.now();
-        await markReminderDone(target.id, 'daily_history', { row: true }, ranAt);
-
-        AppGroup.clearPendingNote();
-        // Land on Daily so the checked tile is visible (same as a banner tap).
-        router.push('/daily');
-      } finally {
-        applyingNote.current = false;
-      }
-    };
-
-    applyPendingNote();
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') applyPendingNote();
-    });
-    return () => sub.remove();
-  }, []);
 
   // Register the banner categories once. Category ids have no
   // ':' or '-' per Expo's rules.

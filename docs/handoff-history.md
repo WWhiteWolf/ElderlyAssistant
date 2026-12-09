@@ -17,7 +17,7 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
-## 184-new (2026-12-09): Expo 57 in on the Mac and ready for the phone; history and tags trimmed
+## 184-new (2026-12-09): Expo 57 in on the Mac; Siri removed; history and tags trimmed
 
 **Commit.** Patrick said 183-new is committed.
 
@@ -57,7 +57,23 @@ the earlier list did not name. `docs/testing.docx`
 was made fresh from it at Patrick's word, Arial 14, headings bold, and
 checked line for line against the md.
 
-**Left.** Next: Patrick's phone build of Expo 57, then 58.
+**Siri removed.** Patrick's first Expo 57 iPhone build failed: "'AppShortcutsProvider'
+property 'appShortcuts' requires builder syntax." The Siri voice-command list in
+`plugins/ios/MarkItemDoneIntent.swift` was empty, its commands kept only as
+comments, and the newer Xcode used for 57 refuses an empty list; the file
+had not changed since September. A first fix, commenting the list out, was
+stopped by its own check: the plugin added a start-up call to that list.
+Patrick does not use Siri and chose to remove it, files and all. Gone: the
+plugin line in `app.json`, `plugins/withSiriIntent.js`,
+`plugins/ios/MarkItemDoneIntent.swift`, the shared-box bridge
+`modules/app-group`, the Siri check on opening in `app/_layout.tsx`, the copy
+of the Daily list to the shared box in `modules/reminder-items.ts`, and Siri
+in code notes. A Done from a row or a banner goes through the same door as
+before. TypeScript clean, health check 21 of 21, 652 of 652 pass. Siri came
+off Parked in `pending.txt`, and out of `designed-implementation.md`,
+`rulings.md`, `connect-submit.md`, `parked-items.md` and `roadmap.md`.
+
+**Left.** Next: Patrick's iPhone build of Expo 57 without Siri, then 58.
 
 ## 183-new (2026-12-09): Expo 56 in on the Mac; 57 is the one for the phone
 

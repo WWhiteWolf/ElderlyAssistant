@@ -285,8 +285,8 @@ right now. Nothing here is urgent.
 The still-open work falls into: a few **small bugs / unfinished bits** (the missing
 backup keys, a couple of minor logging quirks, tap-to-exact-item), a few
 **decisions to make** (Backup Merge, Vault import scope), some
-**nice-to-have polish**, and a couple of **bigger items parked on purpose** (Siri voice,
-the louder timer alarm). (The To-Do Custom-Category cancel bug is gone — #42 removed
+**nice-to-have polish**, and a couple of **bigger items parked on purpose** (the louder
+timer alarm). (The To-Do Custom-Category cancel bug is gone — #42 removed
 categories from To-Do entirely.)
 
 ---
@@ -417,10 +417,7 @@ categories from To-Do entirely.)
 
 ## Parked on purpose (bigger items / accepted limitations)
 
-- **Siri voice control — PARKED** (Patrick's decision, session #20). Tap-from-Shortcuts
-  works, but Siri won't voice-match the spoken item name; no high-confidence fix remains,
-  and part may be an iOS-side regression. All scaffolding stays in place, inert. **Full
-  self-contained resume guide: `docs/siri-voice-resume.md` — read it first if revisited.**
+- **Siri voice control — removed.** It is out of the app entirely, files and all.
 - **Timer "Loud alert" isn't actually louder.** It's the normal alert tone. A genuinely
   louder, distinct alarm needs a custom sound file bundled into the app (a full rebuild),
   and breaking through Silent / Do-Not-Disturb needs Apple's Critical Alerts entitlement

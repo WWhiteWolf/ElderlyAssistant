@@ -83,6 +83,10 @@ The other noted items, and the tester's join link, are on
 
 ## Facts worth carrying
 
+**Two quiet files changed, for the next session only.**
+`docs/parked-items.md` and `docs/roadmap.md` no longer carry Siri, which is
+out of the app.
+
 **The hour fix leaves a tail.** Any time set by spinning through noon or
 midnight before #27-new is stored in the wrong half of the day and needs
 re-setting.

@@ -1,4 +1,4 @@
-// The one saved reminder list. Pages, banners and Siri write this shape.
+// The one saved reminder list. Pages and banners write this shape.
 // The scheduler reads it. Nothing here touches storage or the phone.
 
 export interface LeadReminder {

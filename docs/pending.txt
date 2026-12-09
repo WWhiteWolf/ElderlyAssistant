@@ -77,19 +77,16 @@ DECISIONS TO MAKE WHEN YOU'RE READY
 
 PARKED ON PURPOSE
 ------------------------------------------------------------------
-1. Voice control through Siri. Taken out of what a person can see
-   (#83-new). Keep in the back of the design. Do not raise. Research
-   where Apple is headed is later.
-2. The Android icon pictures and the splash (startup) image still
+1. The Android icon pictures and the splash (startup) image still
    carry the old placeholder art — deliberately left for later when
    the main icon got the new face (#65). (Moved here from
    Nice-to-have, #1-new.)
-3. Moving a Weekly by more than one day, with a More days button
+2. Moving a Weekly by more than one day, with a More days button
    for 2 to 6 days. Not a necessity; dropped for now (172-new).
-4. The Galaxy free trial, and the public Android listing. On the back
+3. The Galaxy free trial, and the public Android listing. On the back
    burner until you bring them up (172-new). Android number 5 is the
    internal test on your Galaxy, and the Play account is open.
-5. The Android tester gets the copy already on Play. Send the join
+4. The Android tester gets the copy already on Play. Send the join
    link; a text is fine. They open it on the Android phone and install
    from the Play Store. Do not build a separate file to email.
    (#135-new)
@@ -105,7 +102,9 @@ docs/handoff-history.md.
 258. 184-new (2026-12-09) — Expo 57 is in on the Mac: Expo 57.0.34,
     which has the fix for 56's memory problem. The text-size patch fitted
     unchanged. Expo's health check passes 21 of 21, TypeScript is
-    clean, and 652 of 652 tests pass.
+    clean, and 652 of 652 tests pass. Siri is out of the app altogether:
+    the first Expo 57 build stopped on its empty voice-command list, and
+    you do not use it, so its files and code are gone.
 257. 183-new (2026-12-09) — Expo 56 is in on the Mac. Your ruling: it
     skips your phone, because Expo advises 57 for a memory problem in 56.
     The text-size patch was fitted to the new React Native, three unused

@@ -92,8 +92,7 @@ export const OWNED_SOURCES = OWNED_REMINDER_LIST_SOURCE_CODES.slice();
  * It is safe to call at any time: on a day that has already been rolled over it
  * reads the date and does nothing else.
  *
- * Two callers can arrive together on open — the Siri list refresh and the
- * scheduler. They share one roll: a second call waits for the first instead of
+ * Two callers can arrive together on open. They share one roll: a second call waits for the first instead of
  * writing the same misses twice.
  *
  * It answers with whatever went wrong, which is nothing on an ordinary day.
@@ -294,8 +293,8 @@ async function recordMisses(
  * delivered copy carrying that item's identity goes, including a base banner
  * and a delay that had both arrived before the tap.
  *
- * The saved Done state is handed in by `gatherWanted`, so pages, banner actions
- * and Siri all reach this same cleanup without remembering it themselves.
+ * The saved Done state is handed in by `gatherWanted`, so pages and banner
+ * actions both reach this same cleanup without remembering it themselves.
  *
  * The phone is read back after dismissal and any remainder is tried once more.
  * A banner that still cannot be removed is a quiet sweep fault — it has already

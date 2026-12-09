@@ -330,7 +330,7 @@ Save. The placeholder fooled this sitting.
 description, review contact, screenshots, a working support URL, and
 a working privacy URL. App Privacy data types also have to be
 answered: only what the app actually uses (reminders on the phone,
-notifications, Siri). Nothing is sold, and there are no ads.
+notifications). Nothing is sold, and there are no ads.
 
 If you want the App Store heading gone, cancel that submission on
 the 1.0 version that says Waiting for Review, using **Cancel

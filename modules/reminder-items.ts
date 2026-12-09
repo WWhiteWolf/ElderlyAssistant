@@ -1,5 +1,4 @@
 import { PAGE_LABELS } from '../constants/page-names';
-import * as AppGroup from './app-group';
 import {
     runDailyReset,
     runScheduler,
@@ -120,10 +119,8 @@ export async function loadReminderItems(): Promise<ReminderItem[]> {
 }
 
 // Publish the app-facing side effects after the physical list transaction has
-// released its queue. Siri's voice list is the daily items on this same list.
+// released its queue.
 async function publishReminderItems(items: ReminderItem[]): Promise<void> {
-    const daily = items.filter((one) => one.kind === 'daily');
-    AppGroup.setDailyItems(daily.map((one) => ({ id: one.id, label: one.label })));
     warnIfFull(await runScheduler());
 }
 
@@ -169,7 +166,7 @@ export { historyKeyFor, writeHistoryEntry };
 
 /**
  * Where Done was tapped: an alert, with when it spoke; a row; or a missed
- * line, with its day (piece 5b). Siri's Done is a row's.
+ * line, with its day (piece 5b).
  */
 export type DoneFrom = { alertFiredAt: number } | { row: true } | { missedDay: number };
 
@@ -181,7 +178,7 @@ function marksOf(item: ReminderItem, from: DoneFrom, tappedAt: number): number |
 }
 
 /**
- * The one door for Done: a row, an alert, and Siri all come here (piece 5b).
+ * The one door for Done: a row and an alert both come here (piece 5b).
  *
  * Done marks the one it was tapped on (Patrick, #151-new): a row the time it
  * shows, an alert its own time, whatever time it is tapped. A late Done is

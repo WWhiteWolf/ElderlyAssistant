@@ -106,9 +106,8 @@ changing stay open and the notice stays hidden. Do not treat a missing
 day as Apple having given one, except on that past picture build. Do
 not put the picture build on the store.
 
-Siri is out of sight. The Shortcuts and Siri phrases are offered no
-more. Keep in the back of the design a later Siri that can go into
-the app and do the work. Do not raise it.
+There is no Siri. It is out of the app entirely, with no Shortcuts
+and no voice commands.
 
 The allowed turns are 0°, 90° counter-clockwise, and 270°
 counter-clockwise. 180° upside-down is out.
@@ -424,7 +423,7 @@ compares the saved list with the phone. Every queued copy carrying one
 of those ids is brought into line, including an old base, a push-back,
 a duplicate, or a copy carrying a retired source word. The next
 legitimate cycle is still kept or created. This is one engine answer,
-not another job for the page, banner housing, or Siri to remember.
+not another job for the page or banner housing to remember.
 
 Every already-delivered banner carrying that item id is taken down as
 well. A cancellation is read back from the phone. Anything still there

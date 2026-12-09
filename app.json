@@ -53,7 +53,6 @@
         }
       ],
       "@react-native-community/datetimepicker",
-      "./plugins/withSiriIntent",
       "./plugins/withPhoneTextSize",
       "expo-iap",
       "expo-font",

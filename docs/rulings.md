@@ -46,7 +46,7 @@ instead.
 - **Android stays upright** (Patrick, #122-new). The phone does not
   turn. That is verified on the Galaxy. The landscape ruling above is
   the iPhone.
-- **Siri is out of sight.** Do not raise the later Siri.
+- **There is no Siri.** It is out of the app entirely.
 - **There is no password to open the app.** The phone being open is
   enough. Do not add another.
 - **Anything deleted for good asks first** (Patrick, #148-new).
