@@ -73,7 +73,40 @@ before. TypeScript clean, health check 21 of 21, 652 of 652 pass. Siri came
 off Parked in `pending.txt`, and out of `designed-implementation.md`,
 `rulings.md`, `connect-submit.md`, `parked-items.md` and `roadmap.md`.
 
-**Left.** Next: Patrick's iPhone build of Expo 57 without Siri, then 58.
+**On the phone.** Build 137, Expo 57 without Siri, is on Patrick's iPhone.
+He deleted the app, installed 137 and restored from a backup file. The
+reminders and their notes came back; the Done ticks, the logs and the
+hanging ones did not. Read in `modules/backup-export.ts`,
+`modules/backup-settings.ts`, `app/backup.tsx` and the design's Backup
+section: a backup carries the reminder list, `reminder_last_date`, the home
+arrangement and the Settings keys, never the logs, which are their own keys
+per kind. The Done ticks are saved on each reminder and so are in the file;
+that they were cleared on catching up to today is likely but not checked.
+Replace takes off the missed-reminder notes by design. What Patrick meant by
+the hanging ones was not settled.
+
+**Options read for modularity.** Which kinds offer which option is one
+list per kind in the kinds' table, and clean. Each option itself is spread
+by job: Time zone through 6 files, Holidays and Same Day Nth Week 8,
+Flexible and "If it is missed" 9 each, and those two are attached to the
+sheet by hand. A plug-in shape, one file per option and one marked engine
+entry each, was weighed at about three sittings, all on the Mac.
+
+**Decisions.** Options made plug-in is What's Next 5 on `pending.txt`.
+Patrick has one solid new option and one possible one: the solid one is a
+second, lasting log for important things such as medicines, even monthly,
+brought up by a heartworm pill due on the 9th of last month that was marked
+done ahead of giving it, whose log line had cleared by the time he checked.
+Its shape is not decided. Backups carry the logs and a restore brings them
+back is What's Next 6; how Merge combines the logs is open. A ruling went
+into `rulings.md` under The app's design: build modular, each piece going
+in or coming out whole, with no patchwork.
+
+**Commit.** Patrick committed this session as 184.1-new before this close;
+the close's own changes wait for his commit next session.
+
+**Left.** Next session: a modularity survey of the whole app, reading only.
+Then 58.
 
 ## 183-new (2026-12-09): Expo 56 in on the Mac; 57 is the one for the phone
 

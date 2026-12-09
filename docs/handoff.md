@@ -28,7 +28,8 @@ the App Store. The App Store pages, pictures and build history are in
 `docs/connect-submit.md`.
 
 **Expo has a deadline.** Build 128 was built with the iOS 26 tools, on
-Expo's 54 set. The project is on Expo's 57 set, on the Mac. From April
+Expo's 54 set. The project is on Expo's 57 set, and build 137, made from
+it, is on his iPhone. From April
 2027 an upload has to be built with the iOS 27 tools, so the move to Expo's
 58 set must be done before the first upload from then on. Do not switch
 only the JSON: on an older set that app would build and then not open on
@@ -63,13 +64,21 @@ These are the rulings needed every session. The rest are in
    phone with a later Expo step. The rule behind it:
    nothing is on until the person opts in, one reminder at a time.
 
-   **Steps 1 to 6 are built**, and nothing of it is on the phone yet.
+   **Steps 1 to 6 are built.** Build 137 is the first phone build since;
+   whether he has tried Options on it is not recorded.
    Step 7, the User's Guide, is not part of Options:
    it goes with the User's Guide rewrite, a separate project. Step 3's draft words wait for that guide work.
 2. Expo goes up one version at a time, in a session of its own. Expo
    matches the Xcode to each. He tries each one on his phone before the
-   next. **Expo 57 is in on the Mac and ready for his phone build. Then
-   58.** Each step may need the text-size patch fitted again.
+   next. **Expo 57 is on his phone as build 137. Then 58.** Each step may need the text-size patch fitted again.
+
+**Next session: a modularity survey, reading only.** For the reminder
+kinds, the backup, the banners and their buttons, the pages, and anything
+else that turns up, count how many places one piece touches and say
+whether it goes in or comes out whole. A short report; nothing changed. It
+is a heavy read. Behind it, on `docs/pending.txt`: What's Next 5, Options
+made plug-in, with the lasting log for medicines as the solid new option;
+and What's Next 6, backups carrying the logs.
 
 **Also next:** a flexible Weekly's Edit page shows the weekday it was
 first set to, not the one it now comes on. The reminder itself comes on
