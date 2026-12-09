@@ -17,6 +17,48 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 184-new (2026-12-09): Expo 57 in on the Mac and ready for the phone; history and tags trimmed
+
+**Commit.** Patrick said 183-new is committed.
+
+**The upgrade.** Expo's notes for 57: React Native 0.85 to 0.86 with no
+breaking changes; the memory problem carried from 56 is fixed from 57.0.9;
+57.0.23 adds the iOS 27 scene start-up as an option, which 58 has by default.
+`npx expo install expo@^57.0.0 --fix` wrote the 57 versions: Expo 57.0.34,
+React Native 0.86.3, React 19.2.3 unchanged, Reanimated 4.5.1, Worklets
+0.10.1, gesture handler 2.32. It also added five plugins to `app.json`:
+expo-font, expo-image, expo-sharing, expo-status-bar and expo-web-browser.
+`node_modules` and `package-lock.json` were then deleted and installed
+fresh, every check on, with no conflict.
+
+**The text-size patch fitted 0.86.3 unchanged.** Every place it looks for
+matched as written.
+
+**Checks.** Expo's health check 21 of 22 at 56 is now 21 of 21. TypeScript
+clean. 652 of 652 Mac checks pass. Node prints a warning that the test files
+are read as the newer module style after a first try at the older one; it
+changes no result, and declaring the style in `package.json` could break the
+plugins, which use the older one. Nothing is on the phone.
+
+**The record trimmed.** Patrick found the handoff still carrying history.
+What had been done, when, and by whom came out of `docs/handoff.md` and out
+of Memory's line in `App-Docs/master-handoff.md`, after each piece was
+confirmed in this history or in `options.md`. The master line's session
+stamp came out too. Then, since there is only Patrick, the name and session
+tags came out of the handoff's rulings and out of both rules files,
+`Projects/CLAUDE.md` and Memory's `CLAUDE.md`. Each of the three now opens
+with: "Do not tag rules or notes with a name or a session number." Two
+history stories stay in Memory's `CLAUDE.md` (the Word copy, and the
+prune at #31-new) until Patrick says otherwise.
+
+**Testing record.** `docs/testing.md` now gives 652 checks in 36 files,
+all passing on Expo 57, the command that runs them, and fifteen subjects
+the earlier list did not name. `docs/testing.docx`
+was made fresh from it at Patrick's word, Arial 14, headings bold, and
+checked line for line against the md.
+
+**Left.** Next: Patrick's phone build of Expo 57, then 58.
+
 ## 183-new (2026-12-09): Expo 56 in on the Mac; 57 is the one for the phone
 
 **Commit.** Patrick said 182-new is committed.

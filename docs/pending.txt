@@ -32,13 +32,9 @@ THE ORDER (your word, 174-new), one at a time:
    words wait for it.
    It is checked on the Mac and goes on your phone with a later Expo
    build.
-2. MOVE THE APP FROM EXPO 54 TO EXPO 58, one version at a time: 55,
-   56, 57, then 58. 55 is in and tried on your phone (173-new): the
-   text size and the pop-ups are right, and everything looks fine.
-   The order follows Expo's advice (your word, 183-new): 56 is in on
-   the Mac only and skips your phone, because Expo advises 57 for a
-   memory problem in 56. 57 is next, in a session of its own, and it
-   goes on your phone. Starting April 2027, Apple
+2. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is in on
+   the Mac, and 652 of 652 tests pass. It is ready to go on your phone
+   with your build. Then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
@@ -106,6 +102,10 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+258. 184-new (2026-12-09) — Expo 57 is in on the Mac: Expo 57.0.34,
+    which has the fix for 56's memory problem. The text-size patch fitted
+    unchanged. Expo's health check passes 21 of 21, TypeScript is
+    clean, and 652 of 652 tests pass.
 257. 183-new (2026-12-09) — Expo 56 is in on the Mac. Your ruling: it
     skips your phone, because Expo advises 57 for a memory problem in 56.
     The text-size patch was fitted to the new React Native, three unused

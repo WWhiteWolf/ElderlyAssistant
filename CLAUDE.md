@@ -1,27 +1,28 @@
 # Session rules — read before anything else
 
+Do not tag rules or notes with a name or a session number.
+
 1. How Claude conducts itself lives in `Projects/CLAUDE.md`, at
    the root of the parent folder, which arrives on its own at
    every session start. None of it is repeated here — with one
    exception, which Patrick asked to stand in every rules file:
 
    > **Instead of spending my time and money on proving yourself
-   > right, work much harder to understand what I tell you**
-   > (Patrick, SA-17).
+   > right, work much harder to understand what I tell you**.
 
    This file arrives on its own too, whenever this project's
    folder is connected.
 
 2. This project's opening read is `docs/handoff.md`, then
    `docs/index.md`, so every session knows what goes where before
-   it writes anything (Patrick, #152-new). `docs/pending.txt` is Patrick's plain-language list
+   it writes anything. `docs/pending.txt` is Patrick's plain-language list
    and **is brought up to date at every update from now on**
-   (his instruction, #31-new) — it is how he tracks the work,
+   — it is how he tracks the work,
    so it is never left for a later pass. `pending.txt` runs in
    Patrick's order: what is pending, then what is put off till
    later, then the history under **What is done**. A session
    reads down to that heading and stops; it reads only the top
-   of the Done list when it adds a line (Patrick, #152-new).
+   of the Done list when it adds a line.
    `docs/handoff-history.md` is opened only when something
    finished needs tracing.
 
@@ -31,15 +32,14 @@
    lives in `docs-ref`. **Each line of the index says only the
    file's name, what goes into it, and what comes out of it. It
    carries no history** — not when a file was written, built,
-   touched or retired (Patrick, #152-new; he has asked for this
-   many times). A stale index is worse than none, so a file
+   touched or retired. A stale index is worse than none, so a file
    added, retired or renamed changes its line at the same
    refresh.
 
    **Before anything is written into `docs`, read the index for
    its home.**
 
-   **`docs/in-flight.md` is the day's pad** (Patrick, #152-new).
+   **`docs/in-flight.md` is the day's pad**.
    A line or two goes in as soon as something happens that the
    next session would go wrong without: a decision, a change
    built, a fault found, or something left open. Not the talk
@@ -62,8 +62,7 @@
 
    **The txt is Claude's and is kept up to date as things
    happen. The Word copy is Patrick's, made from the txt at the
-   close of a session** (Patrick, #152-new, in place of his
-   #31-new ruling that it was made only when he asked).
+   close of a session**.
    `docs/check-docs.py` reports whether it differs
    from the txt, so a stale copy is visible rather than silent.
    That watching is the point: the first Word copy went missing
@@ -76,8 +75,8 @@
    committed, mark it committed at once; do not hedge or ask
    him to verify.
 
-4. **Keeping the record** (settled with Patrick, #31-new, after
-   half a dozen earlier attempts that did not hold). Every one
+4. **Keeping the record.** Half a dozen earlier attempts did
+   not hold. Every one
    of those attempts added, moved or removed a file, and a file
    does not change behaviour, which is why each one had to be
    done again. What follows are conditions, not ceremonies: a
@@ -97,8 +96,7 @@
      subject comes up goes into `docs/rulings.md`, under that subject.**
      **Design of the app goes
      into `docs/designed-implementation.md`. A specific task that is
-     already done does not stay in the live handoff** (Patrick,
-     #116-new).
+     already done does not stay in the live handoff**.
    - **`handoff.md` holds live work, open questions, and the rulings
      needed every session, and stays under 400 lines.** Over that it
      stops being read whole and starts being skimmed, and what is
@@ -129,8 +127,8 @@
 
 - **The name is "Daily Reminders".** The store name, the purchase
   name, and the name in the app are those same words. The name under
-  the icon is Daily Reminders. Apple would not take My Reminders
-  (#139-new). Bare session numbers mean the old shared chain; this
+  the icon is Daily Reminders. Apple would not take My Reminders.
+  Bare session numbers mean the old shared chain; this
   project's own chain is written "#1-new, #2-new, …". No old
   reference is ever edited.
 - **Patrick's EAS build-and-submit steps**, in his own words,

@@ -1,5 +1,7 @@
 # Session hand-off — Daily Reminders (iPhone)
 
+Do not tag rules or notes with a name or a session number.
+
 This file is for the next sitting. It says what was done and what
 still needs to be done. It is not the whole history. History lives
 in `handoff-history.md` and is opened when something needs tracing.
@@ -20,15 +22,13 @@ who decides. It is not a claim that the files were refreshed.
 
 **Daily Reminders** is the store name, the purchase name, and the name in
 the app. The id stays `com.molliedog.ElderlyAssistant`. Version 1.1.0,
-build 128, is on the App Store; Patrick released it on 2026-12-05.
+build 128, is on the App Store.
 Version 1.2.0, build 129, is on his iPhone from TestFlight and stays off
 the App Store. The App Store pages, pictures and build history are in
 `docs/connect-submit.md`.
 
 **Expo has a deadline.** Build 128 was built with the iOS 26 tools, on
-Expo's 54 set. The project moved to Expo's 55 set at 173-new, and
-Patrick committed it. It moved to Expo's 56 set at 183-new, on the Mac
-only. From April
+Expo's 54 set. The project is on Expo's 57 set, on the Mac. From April
 2027 an upload has to be built with the iOS 27 tools, so the move to Expo's
 58 set must be done before the first upload from then on. Do not switch
 only the JSON: on an older set that app would build and then not open on
@@ -43,42 +43,33 @@ These are the rulings needed every session. The rest are in
   not yet hand that name to the phone. Do not poke the notification
   library to make it work early.
 - **He makes the iPhone builds.** Android builds are started from the
-  sitting. He does not start them (Patrick, #130-new).
-- **Each Expo step is installed fresh, with every npm check on** (Patrick,
-  173-new). Delete `node_modules` and `package-lock.json`, then install.
+  sitting. He does not start them.
+- **Each Expo step is installed fresh, with every npm check on.**
+  Delete `node_modules` and `package-lock.json`, then install.
   Installing over the old set stopped on a false conflict that a clean
   install does not have. Do not turn the checks off with
   `legacy-peer-deps` or `--force`.
-- **Builds cost Patrick** (#156-new). Several pieces go on the phone in one
+- **Builds cost Patrick.** Several pieces go on the phone in one
   build, when he chooses; the Mac checks carry the testing in between.
 
 ## What is open in front of it
 
-**The order is decided (Patrick, 174-new).** One at a time.
+**The order is decided.** One at a time.
 
 1. **The Options redesign, holidays included.** The design is in
    `docs/options.md`, the holiday lists in `docs/holidays.md`, and the
-   build sheet is written (176-new):
-   `docs-ref/build-sheets/build-sheet-options.md`. Patrick does not want
+   build sheet is `docs-ref/build-sheets/build-sheet-options.md`. Patrick does not want
    builds spent on it: it is built and checked on the Mac and goes on the
-   phone with a later Expo step. The rule behind it (Patrick, 176-new):
+   phone with a later Expo step. The rule behind it:
    nothing is on until the person opts in, one reminder at a time.
 
-   **Steps 1 to 6 are built** (178-new to 182-new), and nothing of it is
-   on the phone yet. A reminder cannot be saved while a ticked holiday
-   lacks this year's date, and the New Year notice asks for the new dates
-   in January (182-new). Step 7, the User's Guide, is not part of Options:
-   it goes with the User's Guide rewrite, a separate project (Patrick,
-   181-new). Step 3's draft words wait for that guide work (Patrick,
-   180-new).
-2. Expo goes up one version at a time, 55, 56, 57, 58, in a session of
-   its own. Expo matches the Xcode to each. He tries each one on his
-   phone before the next. 55 is in and tried on his phone (173-new):
-   the text size and the pop-ups are right. **The order follows Expo's
-   advice (Patrick, 183-new).** 56 is in on the Mac only and skips the
-   phone, because Expo advises 57 for 56's memory problem with Reanimated
-   and Worklets. **Next session (184-new): Expo 57, which goes on the
-   phone.** The text-size patch may need fitting again.
+   **Steps 1 to 6 are built**, and nothing of it is on the phone yet.
+   Step 7, the User's Guide, is not part of Options:
+   it goes with the User's Guide rewrite, a separate project. Step 3's draft words wait for that guide work.
+2. Expo goes up one version at a time, in a session of its own. Expo
+   matches the Xcode to each. He tries each one on his phone before the
+   next. **Expo 57 is in on the Mac and ready for his phone build. Then
+   58.** Each step may need the text-size patch fitted again.
 
 **Also next:** a flexible Weekly's Edit page shows the weekday it was
 first set to, not the one it now comes on. The reminder itself comes on

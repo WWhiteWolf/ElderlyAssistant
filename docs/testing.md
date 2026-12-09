@@ -9,11 +9,11 @@ does not copy the checks, and it does not keep a run.
 
 ## The Mac checks that stay
 
-They live in `scheduler/tests`. There are 428 of them, in 22
+They live in `scheduler/tests`. There are 652 of them, in 36
 files. Each one fixes the moment it is about, so the day it is
-run does not change the answer. #119-new reported that count
-passing, and TypeScript clean. This sitting counted the titles.
-It did not run the checks.
+run does not change the answer. On Expo 57 all 652 pass, and
+TypeScript is clean. They run with
+`node --experimental-strip-types scheduler/tests/run-all.ts`.
 
 What they are about:
 
@@ -38,6 +38,21 @@ What they are about:
 - Done, Skip, and a push-back, and an item with no time not being wanted.
 - Each kind reaching the common shape, and an unknown backup kind changing nothing.
 - The Weekly tick staying until that cycle has come round.
+- The Birthday Snooze, the OK-only early alert, and the Coming up line.
+- Daily's short Snooze of 1, 5, or 10 minutes.
+- A Snooze, from the tap to the day it shows and the alert it arms.
+- Which time Done, Skip, and the alert work on.
+- The new one winning over a snooze still waiting from before.
+- The missed lines a page draws, and deleting one.
+- The decision tree, with every possible answer run through it.
+- "If it is missed", fixed or flexible, and a flexible Weekly's timing.
+- Every saved One Time becoming an Appointment.
+- The Options sheet's choices, and Holidays turned on and off from the Holidays page.
+- The holiday lists, and how each date is found.
+- When the New Year notice speaks, and what it names.
+- The home page's arrangement, and what a backup carries of it.
+- A held row on a long list landing under the finger after a scroll.
+- The free trial's end date, and adding and changing waiting once it is over and unpaid.
 
 These checks do not prove the phone. A sitting does that, and
 the sitting is what gets thrown away.
