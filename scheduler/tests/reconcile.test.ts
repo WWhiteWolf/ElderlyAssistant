@@ -3,8 +3,9 @@
 // Each one hands it a wanted list and a pretended queue, and checks what it
 // decided.
 
-import { CEILING, ROOM_FOR_OTHERS, nextFireTime, reconcile, unreadSourcesFor } from '../reconcile.ts';
+import { CEILING, REMINDER_ITEM_SOURCES, ROOM_FOR_OTHERS, reconcile } from '../reconcile.ts';
 import type { QueueEntry } from '../reconcile.ts';
+import { readTrigger } from '../types.ts';
 import type { WantedReminder, WantedTrigger } from '../types.ts';
 import {
     OWNED_REMINDER_LIST_SOURCE_CODES,
@@ -17,6 +18,10 @@ import { assert, assertSame, test } from './runner.ts';
 const NOW = new Date(2026, 5, 1, 9, 0, 0, 0).getTime();
 
 const OWNED = REMINDER_LIST_SOURCE_CODES.slice();
+
+// Ten and eleven that same morning: the single moments the tests ask for.
+const TEN: WantedTrigger = { kind: 'date', at: new Date(2026, 5, 1, 10, 0, 0, 0).getTime() };
+const ELEVEN: WantedTrigger = { kind: 'date', at: new Date(2026, 5, 1, 11, 0, 0, 0).getTime() };
 
 function want(key: string, trigger: WantedTrigger, source = 'daily'): WantedReminder {
     return {
@@ -47,14 +52,14 @@ function held(identifier: string, key: string, trigger: WantedTrigger | null, so
 
 export function runReconcileTests(): void {
     test('A wanted reminder the phone does not hold is created', () => {
-        const plan = reconcile([want('daily:a:base', { kind: 'daily', hour: 8, minute: 0 })], [], OWNED, NOW);
+        const plan = reconcile([want('daily:a:base', TEN)], [], OWNED);
         assertSame(plan.create.map((r) => r.key), ['daily:a:base'], 'expected it to be created');
         assertSame(plan.cancel, [], 'nothing to cancel');
     });
 
     test('A reminder that is already exactly right is left alone', () => {
-        const trigger: WantedTrigger = { kind: 'daily', hour: 8, minute: 0 };
-        const plan = reconcile([want('daily:a:base', trigger)], [held('n1', 'daily:a:base', trigger)], OWNED, NOW);
+        const trigger: WantedTrigger = TEN;
+        const plan = reconcile([want('daily:a:base', trigger)], [held('n1', 'daily:a:base', trigger)], OWNED);
         assertSame(plan.create, [], 'nothing to create');
         assertSame(plan.cancel, [], 'nothing to cancel');
         assertSame(plan.keep, 1, 'it should have been kept');
@@ -62,10 +67,9 @@ export function runReconcileTests(): void {
 
     test('A reminder whose time has changed is replaced', () => {
         const plan = reconcile(
-            [want('daily:a:base', { kind: 'daily', hour: 9, minute: 0 })],
-            [held('n1', 'daily:a:base', { kind: 'daily', hour: 8, minute: 0 })],
+            [want('daily:a:base', ELEVEN)],
+            [held('n1', 'daily:a:base', TEN)],
             OWNED,
-            NOW,
         );
         assertSame(plan.replace.map((one) => one.identifier), ['n1'], 'the old one is the replacement’s identifier');
         assertSame(plan.replace.map((one) => one.reminder.key), ['daily:a:base'], 'the new one is created first');
@@ -74,13 +78,13 @@ export function runReconcileTests(): void {
     });
 
     test('A reminder the lists no longer call for is cancelled', () => {
-        const plan = reconcile([], [held('n1', 'daily:gone:base', { kind: 'daily', hour: 8, minute: 0 })], OWNED, NOW);
+        const plan = reconcile([], [held('n1', 'daily:gone:base', TEN)], OWNED);
         assertSame(plan.cancel, ['n1'], 'expected it to be cancelled');
     });
 
     test('A reminder belonging to something else is never touched', () => {
         const queue: QueueEntry[] = [{ identifier: 'timer1', source: 'timer', trigger: { kind: 'date', at: NOW + 60000 } }];
-        const plan = reconcile([], queue, OWNED, NOW);
+        const plan = reconcile([], queue, OWNED);
         assertSame(plan.cancel, [], 'the Timer is not ours to cancel');
         assertSame(plan.others, 1, 'but it does take up room');
     });
@@ -93,7 +97,7 @@ export function runReconcileTests(): void {
             itemId: 'a',
             trigger: { kind: 'date', at: NOW + 60000 },
         }];
-        const plan = reconcile([], queue, OWNED, NOW, [], ['a']);
+        const plan = reconcile([], queue, OWNED, [], ['a']);
         assertSame(plan.cancel, ['retired1'], 'a retired delay must not survive Done');
         assertSame(plan.others, 0, 'the Done item is ours even under a retired source');
     });
@@ -125,7 +129,7 @@ export function runReconcileTests(): void {
                 trigger: { kind: 'date', at: NOW + 180000 },
             },
         ];
-        const plan = reconcile([next], queue, OWNED, NOW, [], ['a']);
+        const plan = reconcile([next], queue, OWNED, [], ['a']);
         assertSame(
             plan.cancel,
             ['base1', 'delay1', 'retired1'],
@@ -143,24 +147,23 @@ export function runReconcileTests(): void {
             itemId: 'b',
             trigger: { kind: 'date', at: NOW + 60000 },
         }];
-        const plan = reconcile([], queue, OWNED, NOW, [], ['a']);
+        const plan = reconcile([], queue, OWNED, [], ['a']);
         assertSame(plan.cancel, [], 'Done for one item must not take another item’s reminder');
         assertSame(plan.others, 1, 'the unrelated reminder remains outside the scheduler');
     });
 
     test('One of ours with no name is a leftover and is cancelled', () => {
-        const queue: QueueEntry[] = [{ identifier: 'old1', source: 'daily', trigger: { kind: 'daily', hour: 8, minute: 0 } }];
-        const plan = reconcile([], queue, OWNED, NOW);
+        const queue: QueueEntry[] = [{ identifier: 'old1', source: 'daily', trigger: TEN }];
+        const plan = reconcile([], queue, OWNED);
         assertSame(plan.cancel, ['old1'], 'a reminder from the old way of scheduling goes');
     });
 
     test('The same name held twice keeps one and cancels the rest', () => {
-        const trigger: WantedTrigger = { kind: 'daily', hour: 8, minute: 0 };
+        const trigger: WantedTrigger = TEN;
         const plan = reconcile(
             [want('daily:a:base', trigger)],
             [held('n1', 'daily:a:base', trigger), held('n2', 'daily:a:base', trigger)],
             OWNED,
-            NOW,
         );
         assertSame(plan.cancel, ['n2'], 'the copy goes');
         assertSame(plan.keep, 1, 'the first stays');
@@ -168,11 +171,11 @@ export function runReconcileTests(): void {
     });
 
     test('Reading the same thing twice changes nothing the second time', () => {
-        const trigger: WantedTrigger = { kind: 'daily', hour: 8, minute: 0 };
+        const trigger: WantedTrigger = TEN;
         const wanted = [want('daily:a:base', trigger)];
-        const first = reconcile(wanted, [], OWNED, NOW);
+        const first = reconcile(wanted, [], OWNED);
         assertSame(first.create.length, 1, 'the first run creates it');
-        const second = reconcile(wanted, [held('n1', 'daily:a:base', trigger)], OWNED, NOW);
+        const second = reconcile(wanted, [held('n1', 'daily:a:base', trigger)], OWNED);
         assertSame(second.create.length, 0, 'the second run must create nothing');
         assertSame(second.cancel.length, 0, 'and cancel nothing');
     });
@@ -180,7 +183,7 @@ export function runReconcileTests(): void {
     test('Nothing is trimmed while the list is well under the ceiling', () => {
         const wanted = [];
         for (let n = 0; n < 20; n++) wanted.push(want(`daily:${n}:base`, { kind: 'date', at: NOW + n * 60000 }));
-        const plan = reconcile(wanted, [], OWNED, NOW);
+        const plan = reconcile(wanted, [], OWNED);
         assertSame(plan.trimmed, [], 'twenty reminders is nowhere near the limit');
     });
 
@@ -190,7 +193,7 @@ export function runReconcileTests(): void {
         for (let n = 0; n < allowance + 3; n++) {
             wanted.push(want(`daily:${n}:base`, { kind: 'date', at: NOW + (n + 1) * 60000 }));
         }
-        const plan = reconcile(wanted, [], OWNED, NOW);
+        const plan = reconcile(wanted, [], OWNED);
         assertSame(plan.trimmed.length, 3, 'three should not fit');
         assertSame(
             plan.trimmed.map((r) => r.key),
@@ -209,68 +212,46 @@ export function runReconcileTests(): void {
         for (let n = 0; n < allowance + 1; n++) {
             wanted.push(want(`daily:${n}:base`, { kind: 'date', at: NOW + (n + 1) * 60000 }));
         }
-        const plan = reconcile(wanted, queue, OWNED, NOW);
+        const plan = reconcile(wanted, queue, OWNED);
         assertSame(plan.trimmed.length, 1, 'the Timer’s five push one out');
-    });
-
-    test('A daily reminder later today fires today', () => {
-        assertSame(
-            nextFireTime({ kind: 'daily', hour: 18, minute: 0 }, NOW),
-            new Date(2026, 5, 1, 18, 0, 0, 0).getTime(),
-            'six this evening is still ahead',
-        );
-    });
-
-    test('A daily reminder already past today fires tomorrow', () => {
-        assertSame(
-            nextFireTime({ kind: 'daily', hour: 7, minute: 0 }, NOW),
-            new Date(2026, 5, 2, 7, 0, 0, 0).getTime(),
-            'seven this morning has gone, so it is tomorrow',
-        );
-    });
-
-    test('A weekly reminder later this week fires this week', () => {
-        // Today is a Monday, so the phone's day three is Wednesday.
-        assertSame(
-            nextFireTime({ kind: 'weekly', weekday: 4, hour: 10, minute: 0 }, NOW),
-            new Date(2026, 5, 3, 10, 0, 0, 0).getTime(),
-            'Wednesday is two days off',
-        );
-    });
-
-    test('A weekly reminder already past today fires next week', () => {
-        // Today is Monday, the phone's day two, and seven this morning has gone.
-        assertSame(
-            nextFireTime({ kind: 'weekly', weekday: 2, hour: 7, minute: 0 }, NOW),
-            new Date(2026, 5, 8, 7, 0, 0, 0).getTime(),
-            'next Monday',
-        );
     });
 
     test('A reminder the phone holds but cannot describe is replaced', () => {
         const plan = reconcile(
-            [want('daily:a:base', { kind: 'daily', hour: 8, minute: 0 })],
+            [want('daily:a:base', TEN)],
             [held('n1', 'daily:a:base', null)],
             OWNED,
-            NOW,
         );
         assertSame(plan.replace.map((one) => one.identifier), ['n1'], 'if we cannot tell, we do not guess');
         assertSame(plan.replace.length, 1, 'it is made afresh after the new one exists');
         assertSame(plan.cancel, [], 'the old identifier waits on the create');
     });
 
+    test('Only a single moment reads back from an alert; anything else is unknown', () => {
+        assertSame(readTrigger({ kind: 'date', at: 5 }), { kind: 'date', at: 5 }, 'a single moment reads back');
+        assertSame(
+            [
+                readTrigger({ kind: 'daily', hour: 8, minute: 0 }),
+                readTrigger({ kind: 'date' }),
+                readTrigger('date'),
+                readTrigger(undefined),
+            ],
+            [null, null, null, null],
+            'an old repeat, a moment with no time, and no record at all read as unknown',
+        );
+    });
+
     test('An empty phone and an empty list means nothing to do', () => {
-        const plan = reconcile([], [], OWNED, NOW);
+        const plan = reconcile([], [], OWNED);
         assert(plan.cancel.length === 0 && plan.create.length === 0, 'expected nothing at all');
     });
 
     test('An unreadable source keeps a good reminder already queued', () => {
-        const trigger: WantedTrigger = { kind: 'daily', hour: 8, minute: 0 };
+        const trigger: WantedTrigger = TEN;
         const plan = reconcile(
             [],
             [held('n1', 'daily:a:base', trigger)],
             OWNED,
-            NOW,
             ['daily'],
         );
         assertSame(plan.cancel, [], 'unknown is not empty, so the reminder stays');
@@ -279,10 +260,9 @@ export function runReconcileTests(): void {
         assertSame(plan.keep, 1, 'the held reminder is left untouched');
     });
 
-    test('A failed reminder list names the reminder sources as unread', () => {
-        const unread = unreadSourcesFor(['reminder_items']);
+    test('A failed reminder list holds back every reminder source, retired ones too', () => {
         assertSame(
-            unread,
+            [...REMINDER_ITEM_SOURCES],
             [...REMINDER_LIST_SOURCE_CODES, ...RETIRED_REMINDER_LIST_SOURCE_CODES],
             'every held source from the unread reminder list must be kept, retired ones too',
         );
@@ -294,13 +274,12 @@ export function runReconcileTests(): void {
             [],
             [held('n1', 'oneTime:o1:base', trigger, 'oneTime')],
             OWNED_REMINDER_LIST_SOURCE_CODES,
-            NOW,
         );
         assertSame(plan.cancel, ['n1'], 'One Time is gone (#161-new); its old alert does not go off');
     });
 
     test('Changing only the visible words replaces the held reminder', () => {
-        const trigger: WantedTrigger = { kind: 'daily', hour: 8, minute: 0 };
+        const trigger: WantedTrigger = TEN;
         const renamed = want('daily:a:base', trigger);
         renamed.label = 'Take the tablets';
         renamed.body = 'Time for Take the tablets!';
@@ -308,7 +287,6 @@ export function runReconcileTests(): void {
             [renamed],
             [held('n1', 'daily:a:base', trigger)],
             OWNED,
-            NOW,
         );
         assertSame(plan.replace.map((one) => one.identifier), ['n1'], 'the stale banner goes after the new one exists');
         assertSame(plan.keep, 0, 'same key and time is not enough when the words moved');
@@ -316,14 +294,13 @@ export function runReconcileTests(): void {
     });
 
     test('Changing only the buttons replaces the held reminder', () => {
-        const trigger: WantedTrigger = { kind: 'daily', hour: 8, minute: 0 };
+        const trigger: WantedTrigger = TEN;
         const rebuttoned = want('daily:a:base', trigger);
         rebuttoned.categoryIdentifier = 'cadenceactions';
         const plan = reconcile(
             [rebuttoned],
             [held('n1', 'daily:a:base', trigger)],
             OWNED,
-            NOW,
         );
         assertSame(plan.replace.map((one) => one.reminder.categoryIdentifier), ['cadenceactions'], 'the new button set reaches the queue');
         assertSame(plan.keep, 0, 'same key and time is not enough when the buttons moved');

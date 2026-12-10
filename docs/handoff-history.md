@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 196-new (2026-12-10): the birthday age dropped for good; the order of the engine's fixes set; findings 15 and 16 fixed
+
+- **Commit.** Patrick said 195-new is committed.
+- **The goal.** "Memory code analysis best practice no shortcuts part 1 2nd continued." The handoff said to check the leads first. Patrick redirected: what he asked for is an analysis of what code was built the easy way rather than the right way. The test findings and the leads wait until later. Written in the handoff, the findings file and pending item 7.
+- **The birthday age.** Patrick said for the third time that birthdays do not have to show the current age: the feature is dropped. It kept coming back because the findings file, the handoff and pending still listed the wrong age as a fault, and the design document still said the reminder says the age they turn. Now a standing ruling in the handoff; finding 1 marked dropped; the design says no age, with what is said in its place still open. Not built: the app still shows an age.
+- **The engine's verdict.** Given from the findings: it works in everyday use and its overall shape follows the design, but the same rule written in several places is where its faults come from.
+- **The order of the fixes.** Approved by Patrick and written in `docs/code-analysis.md`, "The order of the fixes": the leftovers; one home for dates and times, which waits on question D; the two faults; the rules written in several places, one finding per piece; comments with their code. Opus 5.5 on extra high for all but finding 4, the snooze, which gets Fable 5.2 on extra high or Opus 5.5 on max.
+- **Finding 15 fixed.** The phone's own daily and weekly repeats are out of `scheduler/types.ts`, `reconcile.ts`, `queueview.ts`, `scheduler.ts` and `app/reminders.tsx`; a trigger is one moment. Checked first that no phone can hold an old repeat: the switch to single moments came in August, before builds 100, 128 and 137. The reconcile no longer takes the time. One reader, `readTrigger` in `scheduler/types.ts`, reads an alert's saved moment for the scheduler and for `app/_layout.tsx`, which had its own copy. The saved shape inside each alert is unchanged. 12 tests of repeats went, one check of the reader came.
+- **Finding 16 fixed.** No list name rides on a fault or a miss. `screenName` and `listKey` are out of `scheduler/health.ts`; a fault is named by its kind, and a miss is cleared by its item, in `health.ts` and `scheduler/notice.ts`, which had built the same label a second time. `unreadSourcesFor` is out of `scheduler/reconcile.ts`. Misses saved before still read. A list or day-roll warning tapped away on the day of installing could show once more that day. 4 tests of several lists went. The pop-up's words are unchanged.
+- **Results.** 730 of 730 on the Mac; TypeScript silent; the code checker shows nothing on the lines changed. Not on the phone.
+- **The model.** Opus 5.5 on extra high.
+- **The sitting.** Closed with the docs refresh, at Patrick's go. Next in the order is finding 17.
+
 ## 195-new (2026-12-10): the code analysis carried on, the engine's 44 test files read; findings 25 to 38 and question D written up; no code
 
 - **Commit.** Patrick said 194-new is committed.

@@ -34,6 +34,7 @@ import {
 } from '../scheduler/opening';
 import { runScheduler } from '../scheduler/scheduler';
 import { alertActionApplies, withWait, type AlertEffect } from '../scheduler/shown-on-date';
+import { readTrigger } from '../scheduler/types';
 
 const LAST_BANNER_TAP_KEY = 'last_banner_tap';
 
@@ -54,10 +55,9 @@ function pageForKind(kind: ReminderKind): string | null {
  * or else the moment the phone delivered it.
  */
 function alertFiredAt(response: Notifications.NotificationResponse): number {
-  const fires = (response.notification.request.content.data as Record<string, unknown> | undefined)?.fires as
-    | { kind?: unknown; at?: unknown }
-    | undefined;
-  if (fires && fires.kind === 'date' && typeof fires.at === 'number') return fires.at;
+  const data = response.notification.request.content.data as Record<string, unknown> | undefined;
+  const fires = readTrigger(data?.fires);
+  if (fires) return fires.at;
   return response.notification.date * 1000;
 }
 

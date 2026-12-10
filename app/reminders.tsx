@@ -32,7 +32,6 @@ import {
     describeWhenNext,
     formatMoment,
     groupByWhen,
-    repeats,
     toPending,
 } from '../scheduler/queueview';
 import type { Group, PendingReminder } from '../scheduler/queueview';
@@ -195,7 +194,7 @@ export default function RemindersScreen() {
                             <Text style={styles.detailLabel}>When it fires</Text>
                             <Text style={styles.detailValue}>
                                 {describeTrigger(chosen?.trigger ?? null)}
-                                {chosen && !repeats(chosen.trigger) && chosen.trigger
+                                {chosen?.trigger
                                     ? '\nIt does not repeat — once it fires, it is finished.'
                                     : ''}
                             </Text>

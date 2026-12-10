@@ -94,18 +94,24 @@ THE ORDER (your word, 174-new), one at a time:
    to find each place the easy way was taken. The findings are in
    docs/code-analysis.md, each with where it is and the better way.
    Part one, the engine and its tests, is read, and found 38. The real
-   faults: a birthday alert says last year's age when the birthday
-   before it went by without Done, and a test even expects that age; a
-   reminder held to a time zone the phone cannot read never goes off and
-   says nothing; and Delay 1 Month tapped on January 29 to 31 comes up
-   in March. Nothing is fixed yet; you choose. Next: the leads still to
-   be checked, listed in the file, then the options and the rest of the
-   modules, then the pages. Four questions in the file, A to D, wait for
-   you.
+   faults: a reminder held to a time zone the phone cannot read never
+   goes off and says nothing; and Delay 1 Month tapped on January 29 to
+   31 comes up in March. Fixed so far: finding 15, the phone's own
+   daily and weekly repeats, taken out; and finding 16, the machinery
+   for several saved lists, taken out. 730 tests pass. Not yet on the
+   phone. Now: the engine's code findings only. The test findings and
+   the leads wait until later.
+   Your order for the fixes: first the leftover code that never runs;
+   then one home for dates and times, once you answer question D; then
+   the two faults; then each rule written in several places, one at a
+   time; comments fixed along with their code. Each fix is checked on
+   the Mac and stops for your review. What comes after the engine is
+   yours to say. Four questions in the file, A to D, wait for you.
 8. TAKE TIME ZONE OFF BIRTHDAYS. Your decision: a birthday does not
    need one. Not built.
-9. TAKE THE AGE OUT OF BIRTHDAYS. Your decision: the app does not work
-   out the age; the birthdate lets a person do it. Not built. Still to
+9. TAKE THE AGE OUT OF BIRTHDAYS. Your decision: the feature is
+   dropped. The app does not work out the age; the birthdate lets a
+   person do it. Not built. Still to
    settle: what the alert, the Calendar day's list, and a Birthday on
    Daily say without it.
 

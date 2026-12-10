@@ -5,17 +5,28 @@
 // and no simulator. Everything the scheduler works with is built from these
 // two pieces.
 
-/** When a reminder fires. */
-export type WantedTrigger =
-    // Every day, at this time of day. One request that repeats forever.
-    | { kind: 'daily'; hour: number; minute: number }
-    // Once a week. The weekday numbers are the ones the phone itself uses,
-    // where 1 is Sunday and 7 is Saturday.
-    | { kind: 'weekly'; weekday: number; hour: number; minute: number }
-    // Once, at one moment, and then it is spent. The moment is held as the
-    // ordinary count of milliseconds so that a reader never has to build a
-    // date object the tests would then have to guess at.
-    | { kind: 'date'; at: number };
+/**
+ * When a reminder fires: once, at one moment, and then it is spent. The
+ * engine asks the phone only for single moments, never for a repeat.
+ *
+ * The moment is held as the ordinary count of milliseconds so that a reader
+ * never has to build a date object the tests would then have to guess at.
+ * Every alert carries this record inside it as `fires`, so its shape is the
+ * shape already saved on the phone, word `date` included.
+ */
+export type WantedTrigger = { kind: 'date'; at: number };
+
+/**
+ * Read a `fires` record back from an alert the phone holds. Anything that is
+ * not a single moment comes back as null, so the alert counts as one the app
+ * cannot read and is made afresh.
+ */
+export function readTrigger(value: unknown): WantedTrigger | null {
+    if (value == null || typeof value !== 'object') return null;
+    const fires = value as { kind?: unknown; at?: unknown };
+    if (fires.kind !== 'date' || typeof fires.at !== 'number') return null;
+    return { kind: 'date', at: fires.at };
+}
 
 /** One reminder that the saved lists call for. */
 export interface WantedReminder {
@@ -60,19 +71,4 @@ export interface WantedReminder {
  */
 export function makeKey(source: string, itemId: string, part: string): string {
     return `${source}:${itemId}:${part}`;
-}
-
-/** True when two triggers fire at exactly the same times. */
-export function sameTrigger(a: WantedTrigger, b: WantedTrigger): boolean {
-    if (a.kind !== b.kind) return false;
-    if (a.kind === 'daily' && b.kind === 'daily') {
-        return a.hour === b.hour && a.minute === b.minute;
-    }
-    if (a.kind === 'weekly' && b.kind === 'weekly') {
-        return a.weekday === b.weekday && a.hour === b.hour && a.minute === b.minute;
-    }
-    if (a.kind === 'date' && b.kind === 'date') {
-        return a.at === b.at;
-    }
-    return false;
 }

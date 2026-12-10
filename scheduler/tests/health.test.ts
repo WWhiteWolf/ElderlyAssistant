@@ -14,7 +14,6 @@ import {
     missSentence,
     missesForRollover,
     noticeFor,
-    screenName,
 } from '../health.ts';
 import type { MissableItem, RunFault, RunRecord } from '../health.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -47,7 +46,7 @@ export function runHealthTests(): void {
     });
 
     test('A list that could not be read speaks', () => {
-        assert(faultSpeaks({ kind: 'list', listKey: 'reminder_items' }), 'expected it to speak');
+        assert(faultSpeaks({ kind: 'list' }), 'expected it to speak');
     });
 
     test('A run that stopped part-way speaks', () => {
@@ -55,7 +54,7 @@ export function runHealthTests(): void {
     });
 
     test('The day failing to roll over speaks', () => {
-        assert(faultSpeaks({ kind: 'reset', listKey: 'reminder_items' }), 'expected it to speak');
+        assert(faultSpeaks({ kind: 'reset' }), 'expected it to speak');
     });
 
     test("Yesterday's banners staying up stays quiet", () => {
@@ -63,18 +62,6 @@ export function runHealthTests(): void {
     });
 
     // The sentences.
-
-    test('Each live scheduler record has its current name', () => {
-        assertSame(
-            [screenName('reminder_items'), screenName('weekly')],
-            ['reminders', 'Weekly'],
-            'the wrong names',
-        );
-    });
-
-    test('A storage key nobody has named falls back to itself', () => {
-        assert(screenName('something_else') === 'something_else', 'expected the key back');
-    });
 
     test('One reminder failing is said in the singular', () => {
         const said = faultSentence({ kind: 'create', count: 1 });
@@ -94,10 +81,10 @@ export function runHealthTests(): void {
         assert(said.includes('may still arrive'), said);
     });
 
-    test('An unreadable list names the page, never the storage key', () => {
-        const said = faultSentence({ kind: 'list', listKey: 'weekly' });
-        assert(said.includes('Weekly'), said);
-        assert(!said.includes('weekly'), said);
+    test('An unreadable list is named in words, never by the storage key', () => {
+        const said = faultSentence({ kind: 'list' });
+        assert(said.includes('your reminders list'), said);
+        assert(!said.includes('reminder_items'), said);
         assert(said.includes('left as they are'), 'it must not claim the reminders were taken off');
     });
 
@@ -123,18 +110,10 @@ export function runHealthTests(): void {
         );
     });
 
-    test('Two different lists are two different faults', () => {
+    test('An unread list and a day not rolled over are not confused', () => {
         assert(
-            faultSignature({ kind: 'list', listKey: 'reminder_items' })
-                !== faultSignature({ kind: 'list', listKey: 'weekly' }),
-            'expected different names',
-        );
-    });
-
-    test('A quiet fault and a loud one about the same list are not confused', () => {
-        assert(
-            faultSignature({ kind: 'list', listKey: 'reminder_items' })
-                !== faultSignature({ kind: 'reset', listKey: 'reminder_items' }),
+            faultSignature({ kind: 'list' })
+                !== faultSignature({ kind: 'reset' }),
             'expected different names',
         );
     });
@@ -174,13 +153,13 @@ export function runHealthTests(): void {
     });
 
     test('A failed day rollover raises the pop-up', () => {
-        const notice = noticeFor(run([{ kind: 'reset', listKey: 'reminder_items' }]), null, TODAY);
+        const notice = noticeFor(run([{ kind: 'reset' }]), null, TODAY);
         assert(notice !== null, 'expected a notice');
         assert(notice!.lines[0].includes('could not finish starting the day'), notice!.lines[0]);
     });
 
     test('A sweep fault is left out when a reset fault speaks', () => {
-        const notice = noticeFor(run([{ kind: 'sweep' }, { kind: 'reset', listKey: 'reminder_items' }]), null, TODAY);
+        const notice = noticeFor(run([{ kind: 'sweep' }, { kind: 'reset' }]), null, TODAY);
         assert(notice!.lines.length === 1, `expected one line, got ${notice!.lines.length}`);
     });
 
@@ -206,7 +185,7 @@ export function runHealthTests(): void {
         const notice = noticeFor(
             run([
                 { kind: 'stopped' },
-                { kind: 'list', listKey: 'reminder_items' },
+                { kind: 'list' },
                 { kind: 'cancel', count: 1 },
                 { kind: 'create', count: 1 },
                 { kind: 'permission' },
@@ -216,7 +195,7 @@ export function runHealthTests(): void {
         );
         assertSame(
             notice!.signatures,
-            ['permission', 'create', 'cancel', 'list:reminder_items', 'stopped'],
+            ['permission', 'create', 'cancel', 'list', 'stopped'],
             'the wrong order',
         );
     });
@@ -270,17 +249,17 @@ export function runHealthTests(): void {
     // The reminders that never reached him.
 
     test('An item left undone yesterday is a miss', () => {
-        const misses = missesForRollover([item()], 'reminder_items', YESTERDAY);
+        const misses = missesForRollover([item()], YESTERDAY);
         assertSame(
             misses,
-            [{ itemId: '1', label: 'Take pills', listKey: 'reminder_items', forDay: YESTERDAY }],
+            [{ itemId: '1', label: 'Take pills', forDay: YESTERDAY }],
             'expected one miss',
         );
     });
 
     // The tree decides what was missed (piece 5a); the notice only names it.
     test('An item the tree did not call missed on any day is not a miss', () => {
-        const misses = missesForRollover([item({ missedDays: [] })], 'reminder_items', YESTERDAY);
+        const misses = missesForRollover([item({ missedDays: [] })], YESTERDAY);
         assert(misses.length === 0, 'expected no miss');
     });
 
@@ -288,27 +267,20 @@ export function runHealthTests(): void {
         const days = [new Date(2026, 7, 21, 12).getTime(), new Date(2026, 7, 24, 12).getTime()];
         const misses = missesForRollover(
             [item({ id: '1', missedDays: days }), item({ id: '2', missedDays: days })],
-            'reminder_items',
             YESTERDAY,
         );
         assertSame(misses.map((m) => m.forDay), [YESTERDAY, YESTERDAY], 'expected yesterday');
     });
 
     test('A fresh miss replaces the one already waiting for that item', () => {
-        const waiting = [{ itemId: '1', label: 'Take pills', listKey: 'reminder_items', forDay: LAST_WEEK }];
-        const merged = mergeMisses(waiting, missesForRollover([item()], 'reminder_items', YESTERDAY));
+        const waiting = [{ itemId: '1', label: 'Take pills', forDay: LAST_WEEK }];
+        const merged = mergeMisses(waiting, missesForRollover([item()], YESTERDAY));
         assertSame(merged.map((m) => m.forDay), [YESTERDAY], 'expected the newer one only');
-    });
-
-    test('The same item under two live records is two misses', () => {
-        const waiting = [{ itemId: '1', label: 'Take pills', listKey: 'weekly', forDay: YESTERDAY }];
-        const merged = mergeMisses(waiting, missesForRollover([item()], 'reminder_items', YESTERDAY));
-        assert(merged.length === 2, `expected two, got ${merged.length}`);
     });
 
     test("A miss from yesterday is said as 'yesterday'", () => {
         const said = missSentence(
-            { itemId: '1', label: 'Take pills', listKey: 'reminder_items', forDay: YESTERDAY },
+            { itemId: '1', label: 'Take pills', forDay: YESTERDAY },
             YESTERDAY,
         );
         assert(said === 'Take pills from yesterday is hanging!', said);
@@ -316,21 +288,21 @@ export function runHealthTests(): void {
 
     test('An older miss is said by its date', () => {
         const said = missSentence(
-            { itemId: '1', label: 'Take pills', listKey: 'reminder_items', forDay: LAST_WEEK },
+            { itemId: '1', label: 'Take pills', forDay: LAST_WEEK },
             YESTERDAY,
         );
         assert(said === `Take pills from ${LAST_WEEK} is hanging!`, said);
     });
 
     test('A miss raises the pop-up on its own, with no fault at all', () => {
-        const misses = missesForRollover([item()], 'reminder_items', YESTERDAY);
+        const misses = missesForRollover([item()], YESTERDAY);
         const notice = noticeFor(run(), null, TODAY, misses, YESTERDAY);
         assert(notice !== null, 'expected a notice');
         assertSame(notice!.lines, ['Take pills from yesterday is hanging!'], 'the wrong line');
     });
 
     test('The faults are said before the misses', () => {
-        const misses = missesForRollover([item()], 'reminder_items', YESTERDAY);
+        const misses = missesForRollover([item()], YESTERDAY);
         const notice = noticeFor(run([{ kind: 'permission' }]), null, TODAY, misses, YESTERDAY);
         assert(notice!.lines.length === 2, `expected two lines, got ${notice!.lines.length}`);
         assert(notice!.lines[1].includes('hanging'), 'expected the miss last');
@@ -338,15 +310,15 @@ export function runHealthTests(): void {
 
     test('A miss is shown even when its fault was already tapped away today', () => {
         const seen = markSeen(null, ['permission'], TODAY);
-        const misses = missesForRollover([item()], 'reminder_items', YESTERDAY);
+        const misses = missesForRollover([item()], YESTERDAY);
         const notice = noticeFor(run([{ kind: 'permission' }]), seen, TODAY, misses, YESTERDAY);
         assertSame(notice!.lines, ['Take pills from yesterday is hanging!'], 'expected the miss alone');
     });
 
     test('The misses shown are named so they can be cleared for good', () => {
-        const misses = missesForRollover([item()], 'reminder_items', YESTERDAY);
+        const misses = missesForRollover([item()], YESTERDAY);
         const notice = noticeFor(run(), null, TODAY, misses, YESTERDAY);
-        assertSame(notice!.missIds, ['reminder_items:1'], 'the wrong names');
+        assertSame(notice!.missIds, ['1'], 'the wrong names');
     });
 
     test('No faults and no misses is still silence', () => {

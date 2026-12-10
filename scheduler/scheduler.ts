@@ -13,7 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { SchedulableTriggerInputTypes } from 'expo-notifications';
 
-import { reconcile, unreadSourcesFor } from './reconcile.ts';
+import { REMINDER_ITEM_SOURCES, reconcile } from './reconcile.ts';
 import type { Plan, QueueEntry } from './reconcile.ts';
 import { clearGivenWaySnoozes, clearSpentMisses, clearSpentTicks, isNewDay, resetForNewDay } from './dailyreset.ts';
 import { resetForNewCycle } from './weeklyreset.ts';
@@ -21,6 +21,7 @@ import type { ResettableChore } from './weeklyreset.ts';
 import { HEALTH_KEY, MISSES_KEY, addRun, faultSignature, mergeMisses, missesForRollover } from './health.ts';
 import type { Miss, MissableItem, RunFault, RunRecord } from './health.ts';
 import { joinMissables, missablesDueOnDays, missablesGivenWay, unprocessedDays } from './miss-candidates.ts';
+import { readTrigger } from './types.ts';
 import type { WantedReminder, WantedTrigger } from './types.ts';
 
 import {
@@ -144,7 +145,7 @@ async function rollTheDayOver(): Promise<RunFault[]> {
             // the time it moved is missed, the same as any other (piece 5c).
             missed = joinMissables(missed, missablesGivenWay(items, now.getTime()));
             if (missed.length > 0) {
-                await recordMisses(missed, 'reminder_items');
+                await recordMisses(missed);
                 const byMissed = new Map(missed.map((one) => [one.id, one.missedDays]));
                 next = items.map((one) => withMissedDays(one, byMissed.get(one.id) ?? []));
             }
@@ -159,7 +160,7 @@ async function rollTheDayOver(): Promise<RunFault[]> {
         await AsyncStorage.setItem('reminder_last_date', today);
         await logMisses(missed, rolled);
     } catch {
-        faults.push({ kind: 'reset', listKey: 'reminder_items' });
+        faults.push({ kind: 'reset' });
     }
 
     return faults;
@@ -267,13 +268,10 @@ function yesterdaysDate(): string {
  * stretch away as on an ordinary morning (piece 5a). The roll calls this only
  * when the screen has rolled over before, so there is something to claim.
  */
-async function recordMisses(
-    items: MissableItem[],
-    listKey: string,
-): Promise<void> {
+async function recordMisses(items: MissableItem[]): Promise<void> {
     try {
         const yesterday = yesterdaysDate();
-        const fresh = missesForRollover(items, listKey, yesterday);
+        const fresh = missesForRollover(items, yesterday);
         if (fresh.length === 0) return;
 
         const raw = await AsyncStorage.getItem(MISSES_KEY);
@@ -386,12 +384,7 @@ export async function gatherWanted(
         readClockTimes(),
     ]);
 
-    const faults: RunFault[] = [];
-    const failedKeys: string[] = [];
-    if (saved.failed) {
-        faults.push({ kind: 'list', listKey: 'reminder_items' });
-        failedKeys.push('reminder_items');
-    }
+    const faults: RunFault[] = saved.failed ? [{ kind: 'list' }] : [];
 
     const fromList = saved.failed
         ? []
@@ -400,7 +393,7 @@ export async function gatherWanted(
     return {
         wanted: fromList,
         faults,
-        unreadSources: unreadSourcesFor(failedKeys),
+        unreadSources: saved.failed ? [...REMINDER_ITEM_SOURCES] : [],
         doneItemIds: saved.failed ? [] : doneItemIdsOf(saved.items, now),
     };
 }
@@ -409,7 +402,7 @@ export async function gatherWanted(
  * What the phone is holding, described plainly.
  *
  * Each reminder the scheduler creates carries its own name and its own firing
- * times inside it, so they can be read straight back. Nothing here tries to
+ * moment inside it, so they can be read straight back. Nothing here tries to
  * interpret the phone's own description of a trigger, which differs between
  * kinds and between versions; a reminder we cannot read is simply treated as
  * wrong and made afresh.
@@ -422,7 +415,7 @@ export async function readQueue(): Promise<QueueEntry[]> {
             identifier: request.identifier,
             key: typeof data.key === 'string' ? data.key : undefined,
             source: typeof data.source === 'string' ? data.source : undefined,
-            trigger: (data.fires as WantedTrigger | undefined) ?? null,
+            trigger: readTrigger(data.fires),
 
             label: typeof data.label === 'string' ? data.label : undefined,
             itemId: typeof data.itemId === 'string' ? data.itemId : undefined,
@@ -433,23 +426,8 @@ export async function readQueue(): Promise<QueueEntry[]> {
     });
 }
 
-/** Turn a wanted trigger into the form the phone is asked in. */
+/** Turn a wanted trigger into the form the phone is asked in: one moment. */
 function triggerInput(trigger: WantedTrigger): Notifications.NotificationTriggerInput {
-    if (trigger.kind === 'daily') {
-        return {
-            type: SchedulableTriggerInputTypes.DAILY,
-            hour: trigger.hour,
-            minute: trigger.minute,
-        } as Notifications.DailyTriggerInput;
-    }
-    if (trigger.kind === 'weekly') {
-        return {
-            type: SchedulableTriggerInputTypes.WEEKLY,
-            weekday: trigger.weekday,
-            hour: trigger.hour,
-            minute: trigger.minute,
-        } as Notifications.WeeklyTriggerInput;
-    }
     return {
         type: SchedulableTriggerInputTypes.DATE,
         date: new Date(trigger.at),
@@ -653,7 +631,6 @@ async function runOnce(): Promise<Plan | null> {
             gathered.wanted,
             queue,
             OWNED_SOURCES,
-            now,
             gathered.unreadSources,
             gathered.doneItemIds,
         );

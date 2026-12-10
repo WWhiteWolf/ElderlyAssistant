@@ -8,7 +8,6 @@
 // Nothing here touches storage or the phone. It is arithmetic and comparison,
 // so Node can check every case of it in a fraction of a second.
 
-import { sameTrigger } from './types.ts';
 import type { WantedReminder, WantedTrigger } from './types.ts';
 import { OWNED_REMINDER_LIST_SOURCE_CODES } from './sources.ts';
 
@@ -73,41 +72,6 @@ export const ROOM_FOR_OTHERS = 8;
  */
 export const REMINDER_ITEM_SOURCES = OWNED_REMINDER_LIST_SOURCE_CODES;
 
-/** Sources whose held reminders must be left untouched after a failed read. */
-export function unreadSourcesFor(failedListKeys: string[]): string[] {
-    const unread: string[] = [];
-    if (failedListKeys.includes('reminder_items')) {
-        unread.push(...REMINDER_ITEM_SOURCES);
-    }
-    return unread;
-}
-
-/**
- * When a reminder will next fire, counting from `now`.
- *
- * A repeating reminder has no single moment, so this answers with its next
- * one. It is used for sorting, so that if anything has to be trimmed it is the
- * furthest away.
- */
-export function nextFireTime(trigger: WantedTrigger, now: number): number {
-    if (trigger.kind === 'date') return trigger.at;
-
-    const when = new Date(now);
-    when.setHours(trigger.hour, trigger.minute, 0, 0);
-
-    if (trigger.kind === 'daily') {
-        if (when.getTime() <= now) when.setDate(when.getDate() + 1);
-        return when.getTime();
-    }
-
-    // Weekly. The trigger counts Sunday as 1, and a date counts it as 0.
-    const wantedDay = trigger.weekday - 1;
-    let daysAway = (wantedDay - when.getDay() + 7) % 7;
-    if (daysAway === 0 && when.getTime() <= now) daysAway = 7;
-    when.setDate(when.getDate() + daysAway);
-    return when.getTime();
-}
-
 /**
  * Work out what to change so the phone holds exactly the wanted reminders.
  *
@@ -125,7 +89,6 @@ export function reconcile(
     wanted: WantedReminder[],
     queue: QueueEntry[],
     ownedSources: string[],
-    now: number,
     unreadSources: string[] = [],
     doneItemIds: string[] = [],
 ): Plan {
@@ -138,7 +101,7 @@ export function reconcile(
 
     // Trim to what the phone can actually hold, furthest away first.
     const allowance = Math.max(0, CEILING - ROOM_FOR_OTHERS - others);
-    const sorted = [...wanted].sort((a, b) => nextFireTime(a.trigger, now) - nextFireTime(b.trigger, now));
+    const sorted = [...wanted].sort((a, b) => a.trigger.at - b.trigger.at);
     const fits = sorted.slice(0, allowance);
     const trimmed = sorted.slice(allowance);
 
@@ -198,7 +161,7 @@ export function reconcile(
 
 /** True when the held request is already the wanted reminder, contents included. */
 function sameHeld(already: QueueEntry, reminder: WantedReminder): boolean {
-    if (!already.trigger || !sameTrigger(already.trigger, reminder.trigger)) return false;
+    if (!already.trigger || already.trigger.at !== reminder.trigger.at) return false;
     if (already.source !== reminder.source) return false;
     if (already.itemId !== reminder.itemId) return false;
     if (already.label !== reminder.label) return false;

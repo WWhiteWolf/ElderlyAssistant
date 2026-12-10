@@ -81,9 +81,7 @@ async function presentHealthNotice(): Promise<void> {
 
                         if (notice.missIds.length > 0) {
                             const told = new Set(notice.missIds);
-                            const left = misses.filter(
-                                (miss) => !told.has(`${miss.listKey}:${miss.itemId}`),
-                            );
+                            const left = misses.filter((miss) => !told.has(miss.itemId));
                             writes.push(AsyncStorage.setItem(MISSES_KEY, JSON.stringify(left)));
                         }
 

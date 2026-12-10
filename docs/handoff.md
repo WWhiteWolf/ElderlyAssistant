@@ -52,6 +52,10 @@ These are the rulings needed every session. The rest are in
   `legacy-peer-deps` or `--force`.
 - **Builds cost Patrick.** Several pieces go on the phone in one
   build, when he chooses; the Mac checks carry the testing in between.
+- **Birthdays do not show the person's age. The feature is dropped.**
+  The app does not work out an age; the person works it out from the
+  birthdate. A wrong age is not a fault to report and not a thing to
+  fix, because the age is going. Do not raise it again.
 
 ## What is open in front of it
 
@@ -59,20 +63,36 @@ These are the rulings needed every session. The rest are in
 shortcuts.** Its findings, its method, and what is left to read are in
 `docs/code-analysis.md`; a session carrying it on starts there. Part one is
 read whole: the 28 engine files in `scheduler/` and its 44 test files in
-`scheduler/tests/`. There are 38 findings. The faults shown by running the
-engine: a birthday alert says last year's age when the birthday before it
-went by without Done, and a test expects that age as right; a reminder held
-to a time zone the phone cannot read never goes off and says nothing; and
-Delay 1 Month tapped on January 29 to 31 comes up in March. Nothing is
-fixed. Patrick chooses what is fixed and when.
+`scheduler/tests/`. There are 38 findings, and finding 1 is dropped. The
+faults shown by running the engine: a reminder held to a time zone the
+phone cannot read never goes off and says nothing; and Delay 1 Month
+tapped on January 29 to 31 comes up in March. Fixed so far: finding 15,
+the phone's own daily and weekly repeats, and finding 16, the machinery
+for several saved lists. Both are marked in the findings file, and
+neither is on the phone yet. Next in the order is finding 17.
 
-**Next, in the order proposed.** First the leads under "Found and not
-checked", near the end of the findings file: each is checked, by searching
-or by running from the scratch folder, and then written up as a finding or
-left out. Then part two: the option folders and the rest of `modules/`,
-then the pages in `app/` and `components/`, and `constants/`. Nothing
-already read needs reading again, apart from the lines a lead names. The
-test set runs 745 of 745 at the start of it.
+**What Patrick asked for: an analysis that tells him what code was built
+the easy way rather than the right way.** The work now is the engine's
+code findings, findings 2 to 25. The findings about the tests and the
+leads under "Found and not checked" wait until later; they are not the
+analysis he asked for. What comes after the engine is his to say. Not yet
+read: the option folders and the rest of `modules/`, then the pages in
+`app/` and `components/`, and `constants/`. Nothing already read needs
+reading again. The test set runs 730 of 730: finding 15 took out the 12
+tests of repeats and added one check, and finding 16 took out the 4
+tests of several lists.
+
+**The engine's fixes have an order, approved by Patrick.** It is written
+in full in `docs/code-analysis.md`, under "The order of the fixes":
+1. the leftovers
+2. one home for dates and times, which waits on question D
+3. the two remaining faults
+4. the rules written in several places, one finding per piece
+5. comments and documents fixed with their code.
+Each piece is checked on the Mac and stops for his review; the phone
+build waits for several. Opus 5.5 on extra high for every piece but
+finding 4, the snooze, which gets Fable 5.2 on extra high, or Opus 5.5
+on max.
 
 **Decided, not built.** Time zone comes off Birthdays. The app does not
 work out a person's age; the person works it out from the birthdate. What

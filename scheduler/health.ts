@@ -45,14 +45,14 @@ export type RunFault =
     // Some reminders the saved state no longer wants could not be taken off.
     // They may still arrive, so this is as loud as a failed create.
     | { kind: 'cancel'; count: number }
-    // A saved list could not be read. Held reminders from that source are
+    // The saved reminder list could not be read. The reminders it set are
     // left on the phone, the fault is reported, and the next run tries again.
-    | { kind: 'list'; listKey: string }
+    | { kind: 'list' }
     // The run stopped part-way on something unexpected.
     | { kind: 'stopped' }
     // The day did not roll over, so yesterday's missed reminders may not be
     // listed. Speaks (Patrick, #56-new; wording #156-new).
-    | { kind: 'reset'; listKey: string }
+    | { kind: 'reset' }
     // Yesterday's delivered banners could not be taken down. Quiet.
     | { kind: 'sweep' };
 
@@ -83,8 +83,6 @@ export interface Miss {
     itemId: string;
     /** The item's own name, as the page shows it. */
     label: string;
-    /** Which screen it belongs to. */
-    listKey: string;
     /** The day it was for, as the phone writes a date. */
     forDay: string;
 }
@@ -106,7 +104,7 @@ export interface Notice {
     footer: string;
     /** The faults being shown, so tapping the pop-up away can name them. */
     signatures: string[];
-    /** The misses being shown, which are cleared for good on that same tap. */
+    /** The items whose misses are shown, cleared for good on that same tap. */
     missIds: string[];
 }
 
@@ -115,18 +113,6 @@ export const NOTICE_ATTENTION_TITLE = 'Some reminders need attention';
 
 export const NOTICE_FOOTER =
     'Settings › Scheduled Reminders shows what your phone is holding.';
-
-/**
- * The name a screen goes by on the home page.
- *
- * The record holds the storage key, because that is what the scheduler has in
- * its hand when a read fails. Patrick should never see a storage key.
- */
-export function screenName(listKey: string): string {
-    if (listKey === 'reminder_items') return 'reminders';
-    if (listKey === 'weekly') return 'Weekly';
-    return listKey;
-}
 
 /**
  * Whether a fault is put in front of Patrick or only written down.
@@ -152,7 +138,6 @@ export function faultSpeaks(fault: RunFault): boolean {
  * learn to tap away without reading.
  */
 export function faultSignature(fault: RunFault): string {
-    if (fault.kind === 'list' || fault.kind === 'reset') return `${fault.kind}:${fault.listKey}`;
     return fault.kind;
 }
 
@@ -178,7 +163,7 @@ export function faultSentence(fault: RunFault): string {
                 + 'off your phone. They may still arrive.';
     }
     if (fault.kind === 'list') {
-        return `The app could not read your ${screenName(fault.listKey)} list, so the `
+        return 'The app could not read your reminders list, so the '
             + 'reminders already on the phone were left as they are. It will try again '
             + 'next time.';
     }
@@ -225,13 +210,12 @@ export interface MissableItem {
  */
 export function missesForRollover(
     items: MissableItem[],
-    listKey: string,
     yesterday: string,
 ): Miss[] {
     const misses: Miss[] = [];
     for (const item of items) {
         if (item.missedDays.length === 0) continue;
-        misses.push({ itemId: item.id, label: item.label, listKey, forDay: yesterday });
+        misses.push({ itemId: item.id, label: item.label, forDay: yesterday });
     }
     return misses;
 }
@@ -244,7 +228,7 @@ export function missesForRollover(
  */
 export function mergeMisses(existing: Miss[], fresh: Miss[]): Miss[] {
     const merged = existing.filter(
-        (old) => !fresh.some((one) => one.itemId === old.itemId && one.listKey === old.listKey),
+        (old) => !fresh.some((one) => one.itemId === old.itemId),
     );
     return [...merged, ...fresh];
 }
@@ -302,7 +286,7 @@ export function noticeFor(
         ],
         footer: NOTICE_FOOTER,
         signatures: toSay.map(faultSignature),
-        missIds: misses.map((miss) => `${miss.listKey}:${miss.itemId}`),
+        missIds: misses.map((miss) => miss.itemId),
     };
 }
 

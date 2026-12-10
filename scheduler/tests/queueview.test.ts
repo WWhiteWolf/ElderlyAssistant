@@ -14,7 +14,6 @@ import {
     groupByWhen,
     groupFor,
     lastDueTime,
-    repeats,
     toPending,
 } from '../queueview.ts';
 import type { PendingReminder } from '../queueview.ts';
@@ -39,7 +38,7 @@ function entry(changes: Partial<QueueEntry> = {}): QueueEntry {
         title: 'Daily Routine',
         body: 'Time for Morning pills!',
         categoryIdentifier: 'routineactions',
-        trigger: { kind: 'daily', hour: 8, minute: 0 },
+        trigger: { kind: 'date', at: moment(22, 8) },
         ...changes,
     };
 }
@@ -49,57 +48,15 @@ function pending(changes: Partial<PendingReminder> = {}): PendingReminder {
         identifier: 'phone-1',
         label: 'Morning pills',
         page: 'Daily',
-        trigger: { kind: 'daily', hour: 8, minute: 0 },
+        trigger: { kind: 'date', at: moment(22, 8) },
         nextDue: moment(22, 8),
-        lastDue: moment(21, 8),
+        lastDue: null,
         ...changes,
     };
 }
 
 export function runQueueViewTests(): void {
     // ---- When it was last due -------------------------------------------
-
-    test('A daily reminder whose hour has passed was last due today', () => {
-        assertSame(
-            lastDueTime({ kind: 'daily', hour: 8, minute: 0 }, NOW),
-            moment(21, 8),
-            'expected eight this morning',
-        );
-    });
-
-    test('A daily reminder whose hour is still ahead was last due yesterday', () => {
-        assertSame(
-            lastDueTime({ kind: 'daily', hour: 14, minute: 30 }, NOW),
-            moment(20, 14, 30),
-            'expected half past two yesterday',
-        );
-    });
-
-    test('A weekly reminder on today, past its hour, was last due today', () => {
-        // Weekday 6 is Friday, the phone counting Sunday as 1.
-        assertSame(
-            lastDueTime({ kind: 'weekly', weekday: 6, hour: 8, minute: 0 }, NOW),
-            moment(21, 8),
-            'expected eight this morning',
-        );
-    });
-
-    test('A weekly reminder on today, still ahead, was last due a week ago', () => {
-        assertSame(
-            lastDueTime({ kind: 'weekly', weekday: 6, hour: 11, minute: 0 }, NOW),
-            moment(14, 11),
-            'expected last Friday',
-        );
-    });
-
-    test('A weekly reminder earlier in the week was last due that day', () => {
-        // Weekday 3 is Tuesday.
-        assertSame(
-            lastDueTime({ kind: 'weekly', weekday: 3, hour: 9, minute: 0 }, NOW),
-            moment(18, 9),
-            'expected Tuesday',
-        );
-    });
 
     test('A one-off already gone by was last due at its own moment', () => {
         assertSame(lastDueTime({ kind: 'date', at: moment(21, 9) }, NOW), moment(21, 9), 'expected nine');
@@ -115,7 +72,7 @@ export function runQueueViewTests(): void {
         const row = toPending(entry(), NOW);
         assertSame(
             { label: row?.label, page: row?.page, nextDue: row?.nextDue, lastDue: row?.lastDue },
-            { label: 'Morning pills', page: 'Daily', nextDue: moment(22, 8), lastDue: moment(21, 8) },
+            { label: 'Morning pills', page: 'Daily', nextDue: moment(22, 8), lastDue: null },
             'expected a Daily row',
         );
     });
@@ -349,22 +306,6 @@ export function runQueueViewTests(): void {
         assertSame(describeWhenNext(pending({ nextDue: null }), NOW), 'Time not known', 'expected the plain words');
     });
 
-    test('A daily reminder says it comes every day', () => {
-        assertSame(
-            describeTrigger({ kind: 'daily', hour: 8, minute: 0 }),
-            'Every day at 8:00 AM',
-            'expected the daily sentence',
-        );
-    });
-
-    test('A weekly reminder names its day', () => {
-        assertSame(
-            describeTrigger({ kind: 'weekly', weekday: 3, hour: 17, minute: 30 }),
-            'Every Tuesday at 5:30 PM',
-            'expected the weekly sentence',
-        );
-    });
-
     test('A one-off says it happens once', () => {
         assertSame(
             describeTrigger({ kind: 'date', at: moment(21, 16, 15) }),
@@ -375,13 +316,6 @@ export function runQueueViewTests(): void {
 
     test('A reminder with no known trigger says so plainly', () => {
         assert(describeTrigger(null).includes('no record'), 'expected the plain admission');
-    });
-
-    test('Daily and weekly repeat, a one-off does not', () => {
-        assert(repeats({ kind: 'daily', hour: 8, minute: 0 }), 'expected daily to repeat');
-        assert(repeats({ kind: 'weekly', weekday: 3, hour: 8, minute: 0 }), 'expected weekly to repeat');
-        assert(!repeats({ kind: 'date', at: NOW }), 'expected a one-off not to repeat');
-        assert(!repeats(null), 'expected an unknown one not to claim it repeats');
     });
 
     test('How full the phone is reads as a sentence', () => {

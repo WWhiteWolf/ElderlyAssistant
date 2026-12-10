@@ -3,9 +3,9 @@
 This file lists the places where the code took the easier way where a
 better one exists. The code is measured against the design: the engine's
 four pieces, one place for each fact, tables in place of things to
-remember, and pieces that go in or come out whole. Nothing here has been
-fixed. Each finding says where it is, what it is, and the better way, and
-Patrick chooses what is fixed.
+remember, and pieces that go in or come out whole. A finding that has been
+fixed says so in its heading. Each finding says where it is, what it is,
+and the better way, and Patrick chooses what is fixed.
 
 Every finding was checked against the code before it was written down.
 Where a finding was checked by running the engine, it says so. Line
@@ -35,10 +35,47 @@ Each part is done the same way, so the parts can be trusted alike.
 
 - **Time zone comes off Birthdays.** Not built. It narrows finding 2 and
   does not cure it.
-- **The app does not work out a person's age.** Not built. It removes
-  finding 1 whole, and one of the two clock reads in finding 21. What the
-  three lines say without the age is still open.
+- **Birthdays do not show the person's age. The feature is dropped.**
+  Not built. Finding 1 is dropped with it, and so is one of the two clock
+  reads in finding 21. What the three lines say without the age is still
+  open.
 - Questions A to D are not answered yet.
+- **The work now is the engine's code findings, 2 to 25.** The findings
+  about the tests and the leads under "Found and not checked" wait until
+  later. They are not the analysis asked for, which is what code was
+  built the easy way rather than the right way.
+
+## The order of the fixes
+
+Patrick approved this order. Foundations come first, so each fix makes
+the next one smaller.
+
+1. **The leftovers, findings 15 to 22.** Code that never runs and names
+   nothing uses come out. Nothing the app does changes, and every later
+   fix has less to work through.
+2. **One home for dates and times, finding 11.** The 12-hour clock, the
+   default noon, the start of a day, and "a month later" are each written
+   once. This fixes Delay 1 Month, finding 25. It waits on Patrick's
+   answer to question D.
+3. **The two remaining faults, which stand on step 2.** The saved day in
+   one fixed form, finding 3, and one rule for "holds a zone", finding 2.
+4. **The rules written in several places, one finding per piece, the
+   ones others lean on first.** The kinds' table as the single source,
+   findings 7 and 8; the alert built one way, findings 5 and 6; a snooze
+   judged once for every kind, finding 4; then 9, 10, 12, 13 and 14.
+5. **Wrong comments and documents, findings 23 and 24,** are fixed in
+   the same piece as the code they describe, not as a pass of their own.
+
+How each piece goes: the one right place is written, everything is
+switched to it, and the copies are deleted. On the Mac, the TypeScript
+check and every test pass. Tests that only held up code taken out go
+with it, as part of the fix. Then the sitting stops for Patrick's review.
+The phone build waits until several pieces are done, when he chooses.
+
+The model: Opus 5.5 on extra high for every piece but one. Finding 4,
+the snooze, changes how every kind behaves and takes out two files whose
+behaviour must carry over exactly, so it gets Fable 5.2 on extra high,
+or Opus 5.5 on max if Fable is not to hand.
 
 ## What has been read
 
@@ -66,23 +103,11 @@ of `modules/`. Then the pages in `app/` and `components/`, and
 
 ### Faults: the app does the wrong thing
 
-**1. A birthday alert says last year's age when the birthday before it
-went by without Done.**
-- Where: the Birthdays row in `scheduler/translators/translate.ts`, line
-  684, and `birthdayReminderLine` in `modules/birth-year.ts`, lines 103 to
-  109.
-- What: the alert's sentence is written when the reminder is translated,
-  from the saved year. Only Done moves the saved year on. When a birthday
-  passes without Done, the calendar code walks on to next year's birthday
-  by itself, but the sentence still counts the age from the old year.
-- Checked by running the engine: born 1954, saved year 2026, the December
-  1 birthday passes without Done. The alert set for December 1, 2027 says
-  "Birthday Ann 72". It should say 73. The reminders-before alerts say the
-  same sentence.
-- The design says the reminder says the age they turn that day.
-- Better way: the age is worked out from the day the alert is for, at the
-  place the alert is built, which already knows that day. The translator
-  hands over the year of birth and no finished sentence.
+**1. Dropped. Birthdays do not show the person's age; the feature is
+dropped, so the age is not a fault.** Where the age is written now, which
+is what comes out when the removal is built: the Birthdays row in
+`scheduler/translators/translate.ts`, line 684, and `birthdayReminderLine`
+in `modules/birth-year.ts`, lines 103 to 109.
 
 **2. A reminder held to a time zone the phone cannot read never goes off,
 and nothing says so.**
@@ -281,7 +306,11 @@ neither.**
 
 ### Leftovers still carried
 
-**15. The phone's own daily and weekly repeats.** The design says the
+**15. The phone's own daily and weekly repeats. Fixed.** The repeats are
+out of the code, and a trigger is one moment. The reconcile no longer
+takes the time. One reader, `readTrigger` in `scheduler/types.ts`, reads
+an alert's saved moment for the scheduler and for `app/_layout.tsx`. The
+tests of repeats went with it. As it was found: the design says the
 engine writes only single moments, and nothing writes the other two
 forms. They are still carried in `scheduler/types.ts` lines 9 to 18 and
 66 to 78, `scheduler/reconcile.ts` lines 92 to 109,
@@ -289,8 +318,13 @@ forms. They are still carried in `scheduler/types.ts` lines 9 to 18 and
 90 to 109 and 242 to 263, and `app/reminders.tsx` lines 197 and 198.
 About 70 lines that can never run.
 
-**16. Machinery for several saved lists.** There is one list. A list
-name still rides on every fault and every miss, with a list of failed
+**16. Machinery for several saved lists. Fixed.** No list name rides on
+a fault or a miss: a fault is named by its kind, and a miss is cleared by
+its item, in `scheduler/health.ts` and `scheduler/notice.ts` alike. When
+the list cannot be read, the scheduler holds back its sources itself.
+Misses saved before still read. The tests of several lists went with it.
+As it was found: there is one list. A list name still rode on every fault
+and every miss, with a list of failed
 lists, `unreadSourcesFor` in `scheduler/reconcile.ts` lines 77 to 83, and
 `screenName` in `scheduler/health.ts` lines 125 to 129, which still knows
 an old Weekly list.
@@ -480,14 +514,9 @@ case its tests are about is tried only on kinds without Holidays.**
 
 **30. Tests that call a finding right.** When a finding is fixed or a
 question answered, these change with it, on purpose.
-- Finding 1: `translatorcadence.test.ts` lines 1015 to 1030 translate a
-  Birthday saved for June 10, 2026, on September 13, after it went by
-  without Done, and expect "Birthday Pat 78", "the age they turn".
-  Checked by running: armed in April 2027, its alert is set for June 10,
-  2027 and says 78; Pat turns 79 that day. The age lines in
-  `birthyear.test.ts` (lines 25 to 36 and 60 to 74) are handed the year
-  by hand, so they cannot see it. All of these go with the age, as
-  decided.
+- Finding 1, dropped: the tests that expect an age
+  (`translatorcadence.test.ts` lines 1015 to 1030, `birthyear.test.ts`
+  lines 25 to 36 and 60 to 74) go when the age comes out.
 - Finding 5: the early OK decided by the alert's set of buttons is
   checked as right (`comingup.test.ts` lines 181 to 187), and
   `remindersfor.test.ts` writes the word `base` into seven of the alert
@@ -502,14 +531,9 @@ question answered, these change with it, on purpose.
 
 **31. Tests that hold up leftovers.** Each tests something a finding
 above says can come out, and comes out with it.
-- Finding 15, the phone's own daily and weekly repeats: `apply.test.ts`
-  line 8; the two builders in `queueview.test.ts` (lines 42 and 52) and
-  eight of its tests (lines 62 to 102, 352 to 366 and 380 to 385); and
-  four `reconcile.test.ts` tests (lines 216 to 248), with most of its
-  others using them as their stock example.
-- Finding 16, several saved lists: `health.test.ts` lines 67 to 72, 97
-  to 102, 126 to 132 and 303 to 307, with an old Weekly list, and
-  `reconcile.test.ts` lines 282 to 289.
+- Finding 15, fixed: the tests of repeats went with it, and the tests
+  that used a repeat as their example now use a single moment.
+- Finding 16, fixed: the tests of several lists went with it.
 - Finding 18: every other week (`leadmoments.test.ts` lines 302 to 317);
   `repeatUntilMoment`, set only here (lines 507 to 523); and
   `weeklyDoneHoldsUntil`, used only here (lines 952 to 977), both

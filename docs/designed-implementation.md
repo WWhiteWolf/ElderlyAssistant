@@ -593,11 +593,11 @@ day uses shifteddayactions: Then, Next Day. An item on Birthdays is not
 also on Appointments or Yearly. The birthdate belongs with the name, not
 with the reminder setting. Done does not move it. The next fire date is
 derived from that birthdate. The Birthdays row shows the name and the
-birthdate. The reminder says the age they turn that day. Calendar
-month cells say B-day and the first name. The day’s list, and a
-Birthday on Daily, say Birthday, that name, and the age they turn that
-day. The first name is the first word of Name. Age is the calendar year
-minus the year of birth.
+birthdate. Calendar month cells say B-day and the first name. The
+first name is the first word of Name. Nothing shows the person's age:
+the feature is dropped, and the person works the age out from the
+birthdate. What the reminder, the day's list, and a Birthday on Daily
+say in its place is open. Not built yet; the app still shows an age.
 
 **bucketlist** — page Bucket List. No date and no time. Done is
 endItem. It cannot be pushed back. No banner to arm. It must never be
@@ -877,8 +877,8 @@ opening says nothing about it. It was not missed. It was skipped.
 
 Which day it shows on follows the day its own schedule chose,
 including a holiday move and a day after the set day. The from-line
-names its page. A Birthday on Daily says Birthday, the first name, and
-the age, and does not add a from-line.
+names its page. A Birthday on Daily says Birthday and the first name,
+with no age, and does not add a from-line.
 
 **Daily's own add.** + Add on Daily opens the Daily form straight away
 (Patrick, #161-new). It does not ask which page the item belongs on.

@@ -14,7 +14,6 @@
 
 import { FULL_DAY_NAMES, FULL_MONTH_NAMES } from '../constants/dates.ts';
 import { PAGE_LABELS } from '../constants/page-names.ts';
-import { nextFireTime } from './reconcile.ts';
 import type { QueueEntry } from './reconcile.ts';
 import type { WantedTrigger } from './types.ts';
 import { isReminderListSourceCode } from './sources.ts';
@@ -77,35 +76,14 @@ export interface PendingReminder {
 }
 
 /**
- * When a reminder was last due to fire, counting back from `now`.
+ * When a reminder was last due to fire: its moment, once that has gone by.
  *
  * This is arithmetic and not a record. It says when the phone should have
- * spoken, which is the useful half: if a repeating reminder was due at eight
- * this morning and is still sitting here properly armed, then it fired and was
- * missed. If it has gone from the list altogether, that is the problem.
- *
- * The app cannot know whether the phone actually delivered anything — iOS keeps
- * no history an app can read (#12-new).
+ * spoken. The app cannot know whether the phone actually delivered anything —
+ * iOS keeps no history an app can read (#12-new).
  */
 export function lastDueTime(trigger: WantedTrigger, now: number): number | null {
-    if (trigger.kind === 'date') {
-        return trigger.at <= now ? trigger.at : null;
-    }
-
-    const when = new Date(now);
-    when.setHours(trigger.hour, trigger.minute, 0, 0);
-
-    if (trigger.kind === 'daily') {
-        if (when.getTime() > now) when.setDate(when.getDate() - 1);
-        return when.getTime();
-    }
-
-    // Weekly. The trigger counts Sunday as 1, and a date counts it as 0.
-    const wantedDay = trigger.weekday - 1;
-    let daysBack = (when.getDay() - wantedDay + 7) % 7;
-    if (daysBack === 0 && when.getTime() > now) daysBack = 7;
-    when.setDate(when.getDate() - daysBack);
-    return when.getTime();
+    return trigger.at <= now ? trigger.at : null;
 }
 
 /**
@@ -128,7 +106,7 @@ export function toPending(entry: QueueEntry, now: number): PendingReminder | nul
         title: entry.title,
         body: entry.body,
         categoryIdentifier: entry.categoryIdentifier,
-        nextDue: entry.trigger ? nextFireTime(entry.trigger, now) : null,
+        nextDue: entry.trigger ? entry.trigger.at : null,
         lastDue: entry.trigger ? lastDueTime(entry.trigger, now) : null,
     };
 }
@@ -238,28 +216,10 @@ export function describeWhenNext(reminder: PendingReminder, now: number): string
     return formatMoment(reminder.nextDue);
 }
 
-/** True when this reminder comes round again rather than being spent. */
-export function repeats(trigger: WantedTrigger | null): boolean {
-    return trigger != null && trigger.kind !== 'date';
-}
-
-/** When it fires, in a sentence — "Every day at 8:00 AM". */
+/** When it fires, in a sentence — "Once, on Friday, August 21 at 4:15 PM". */
 export function describeTrigger(trigger: WantedTrigger | null): string {
     if (!trigger) return 'The app has no record of when this one fires.';
-    if (trigger.kind === 'daily') {
-        return `Every day at ${formatClock(momentOf(trigger.hour, trigger.minute))}`;
-    }
-    if (trigger.kind === 'weekly') {
-        return `Every ${FULL_DAY_NAMES[trigger.weekday - 1]} at ${formatClock(momentOf(trigger.hour, trigger.minute))}`;
-    }
     return `Once, on ${formatMoment(trigger.at)}`;
-}
-
-/** A throwaway moment carrying one hour and minute, for the clock formatter. */
-function momentOf(hour: number, minute: number): number {
-    const d = new Date();
-    d.setHours(hour, minute, 0, 0);
-    return d.getTime();
 }
 
 /**

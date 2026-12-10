@@ -5,7 +5,7 @@ import type { Plan } from '../reconcile.ts';
 import type { WantedReminder, WantedTrigger } from '../types.ts';
 import { assert, assertSame, test } from './runner.ts';
 
-const trigger: WantedTrigger = { kind: 'daily', hour: 8, minute: 0 };
+const trigger: WantedTrigger = { kind: 'date', at: new Date(2026, 5, 1, 8, 0, 0, 0).getTime() };
 
 function reminder(key: string): WantedReminder {
     return {

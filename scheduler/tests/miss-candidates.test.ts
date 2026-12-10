@@ -31,7 +31,7 @@ function item(changes: Partial<ReminderItem> & Pick<ReminderItem, 'kind'>): Remi
 }
 
 function missesOn(items: ReminderItem[], days: Date[]) {
-    return missesForRollover(missablesDueOnDays(items, days), 'reminder_items', YESTERDAY);
+    return missesForRollover(missablesDueOnDays(items, days), YESTERDAY);
 }
 
 export function runMissCandidateTests(): void {
