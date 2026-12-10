@@ -17,6 +17,14 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 191-new (2026-12-10): the option work since 174-new checked for shortcuts; seven found and written up; no code
+
+- **Commit.** Patrick said 190-new is committed.
+- **The goal, in Patrick's words.** Check the code for lazy builds: every piece of option work back to 174-new, before or alongside the If it is missed fix.
+- **The check, reading only.** The history entries for 174-new through 190-new, `pending.txt`, every file in `modules/options/`, the option list code, Save, the kinds' table, the Options sheet, the Edit page, the engine spots, and the option tests.
+- **Found.** Seven shortcuts not already on record. The largest is that the Monthly pair's "changes the schedule" check reads the raw saved numbers, so a Day of First Full Week saved without its day-after number counts an unchanged Save as a new schedule. Each one is in the handoff, under "Shortcuts found in the option work", with What's Next 8 on `pending.txt`. The cause behind If it is missed's words, the option shape handing every option the kind, is already in the What's Next 7 plan.
+- **The sitting.** Closed after the write-up. Next is What's Next 7, then 8.
+
 ## 188-new, reopened (2026-12-10): four shortcuts in Step 4 Part 1 fixed; the shared holiday date row built
 
 - Patrick had asked each of the last five sittings but this one to check its own work for easier routes taken where a better one existed, and each had taken at least four. He came back to ask this one.

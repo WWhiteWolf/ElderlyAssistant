@@ -101,6 +101,14 @@ THE ORDER (your word, 174-new), one at a time:
    the kind itself, so no option can name one; and a test that checks the
    More about words against the table. Nothing you see changes. The
    handoff carries the details for the new session.
+8. SHORTCUTS FOUND IN THE OPTION WORK, WAITING TO BE FIXED. A check of
+   everything built for Options since 174-new (191-new) found seven
+   places where an easier way was taken over a better one. The largest:
+   saving a Monthly "Wednesday after the 6th" reminder without changing
+   it can count as a new schedule. The rest are words written out by
+   hand that could drift from what the app does, a few rules written
+   twice, and some stale leftovers. Nothing you see changes except that
+   first one. The handoff lists each one with where it is.
 
 
 PENDING
@@ -163,6 +171,10 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+266. 191-new (2026-12-10) — Everything built for Options since 174-new
+    checked at your asking for easier routes taken where a better one
+    existed, reading only. Seven new ones found and written up for the
+    next session, What's Next 8; nothing in the code changed.
 265. 188-new, reopened (2026-12-10) — Step 4 Part 1 checked at your
     asking for easier routes taken where a better one existed. Four were,
     and are put right: the Holidays page no longer names Appointments to
