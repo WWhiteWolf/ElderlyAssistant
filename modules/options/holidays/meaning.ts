@@ -13,6 +13,7 @@ import {
     FEDERAL_HOLIDAY_IDS,
     enteredHolidayDates,
     holidayById,
+    isRealDay,
     tickedHolidaysWithoutDate,
 } from './holiday-lists.ts';
 import type { OptionMeaning, OptionWords, SaveStop } from '../option-shape.ts';
@@ -104,14 +105,12 @@ export function tickedHolidayIdsOfSaved(item: ReminderItem): string[] {
 function realCustomHoliday(value: unknown): SavedCustomHoliday | undefined {
     if (!value || typeof value !== 'object') return undefined;
     const one = value as Partial<SavedCustomHoliday>;
-    if (typeof one.name !== 'string' || !isWholeNumber(one.month) || !isWholeNumber(one.day)) {
+    if (typeof one.name !== 'string' || typeof one.month !== 'number' || typeof one.day !== 'number') {
         return undefined;
     }
     if (one.year !== undefined && !isWholeNumber(one.year)) return undefined;
     // 2000 is a leap year, so 29 February is allowed when no year is set.
-    const year = one.year ?? 2000;
-    const last = new Date(Date.UTC(year, one.month + 1, 0)).getUTCDate();
-    if (one.month < 0 || one.month > 11 || one.day < 1 || one.day > last) return undefined;
+    if (!isRealDay(one.year ?? 2000, one.month, one.day)) return undefined;
     return one.year !== undefined
         ? { name: one.name, month: one.month, day: one.day, year: one.year }
         : { name: one.name, month: one.month, day: one.day };

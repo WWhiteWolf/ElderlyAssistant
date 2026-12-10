@@ -11,14 +11,14 @@ import {
     emptyOptionValues,
     optionCasesFor,
     OPTIONS_GUIDE_TEXT,
+    shutOutSentence,
 } from '../../modules/options/all-options.ts';
 import { PAGE_LABELS } from '../../constants/page-names.ts';
 import { allowedOptionIdsOf, isCurrentSavedKind } from '../translators/translate.ts';
 import { holidaysOption, tickedHolidayIds, withHolidayChange } from '../../modules/options/holidays/meaning.ts';
 import { WHEN_MISSED_ANSWERS, whenMissedWordsOf } from '../../modules/options/when-missed/meaning.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
-import { QUARTERLY_STEP_CODES } from '../inputshape.ts';
-import type { QuarterlyStepCode, WhenMissedCode } from '../inputshape.ts';
+import type { WhenMissedCode } from '../inputshape.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -26,7 +26,7 @@ const ALL_ANSWERS = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'] 
 
 /** The options the sheet shows for a reminder of this kind. */
 function sheetIds(kind: ReminderKind, hasTime = true): string[] {
-    return sheetCasesOfReminder({ kind, quarterlyStep: 'none', hasTime }).cases.map((one) => one.id);
+    return sheetCasesOfReminder({ kind, hasTime }).cases.map((one) => one.id);
 }
 
 /** The two answers as the sheet holds them, in the one value store. */
@@ -58,17 +58,13 @@ function kindsNamedIn(line: string): { kinds: ReminderKind[]; notKinds: string[]
     };
 }
 
-/** A kind's options under one Quarterly step, as the kinds' table gives them. */
-type KindLists = (kind: ReminderKind, step: QuarterlyStepCode) => readonly string[];
+/** A kind's options, as the kinds' table gives them: one list for each kind. */
+type KindLists = (kind: ReminderKind) => readonly string[];
 
 /**
  * Everything wrong between the options' Guide lines and the kinds' table.
- * Each line must name exactly the kinds that offer the option. A kind offers
- * it when its list does under every Quarterly step, which reads every list
- * the kind has: Quarterly's own list for a step by days included. A kind
- * that offers it under some steps and not others cannot be said in one
- * line, so that is named as its own problem. `listsOf` is the kinds' table,
- * handed in, so the check can also be run on a made-up one.
+ * Each line must name exactly the kinds that offer the option. `listsOf` is
+ * the kinds' table, handed in, so the check can also be run on a made-up one.
  */
 function guideTableProblems(
     options: readonly { id: string; words: { guide: string } }[],
@@ -77,22 +73,13 @@ function guideTableProblems(
     const problems: string[] = [];
     for (const one of options) {
         const { kinds, notKinds } = kindsNamedIn(one.words.guide);
-        const offering: ReminderKind[] = [];
-        const split: ReminderKind[] = [];
-        for (const kind of KINDS) {
-            const offers = QUARTERLY_STEP_CODES.map((step) => listsOf(kind, step).includes(one.id));
-            if (offers.every((yes) => yes)) offering.push(kind);
-            else if (offers.some((yes) => yes)) split.push(kind);
-        }
+        const offering = KINDS.filter((kind) => listsOf(kind).includes(one.id));
         for (const name of notKinds) problems.push(`the Guide line for ${one.id} names ${name}, which is not a kind`);
-        for (const kind of split) {
-            problems.push(`the Guide line for ${one.id} cannot say that ${PAGE_LABELS[kind]} offers it under some steps only`);
-        }
         for (const kind of offering) {
             if (!kinds.includes(kind)) problems.push(`the Guide line for ${one.id} leaves out ${PAGE_LABELS[kind]}`);
         }
         for (const kind of kinds) {
-            if (!offering.includes(kind) && !split.includes(kind)) {
+            if (!offering.includes(kind)) {
                 problems.push(`the Guide line for ${one.id} names ${PAGE_LABELS[kind]}, which does not offer it`);
             }
         }
@@ -184,7 +171,7 @@ export function runOptionSheetTests(): void {
         assertSame(
             fromItem,
             chosenOptionLinesFor({
-                kind: 'weekly', quarterlyStep: 'none', hasTime: true,
+                kind: 'weekly', hasTime: true,
                 values: { ...answered(true, 'holdAWhile'), timezone: { heldZone: 'America/New_York' } },
             }),
             'the details and Edit agree',
@@ -253,20 +240,43 @@ export function runOptionSheetTests(): void {
             ],
             'a misspelt kind',
         );
-        // A made-up table where Quarterly drops Holidays while it steps by
-        // days: the real Guide line cannot say that.
-        const droppedOnDaySteps: KindLists = (kind, step) => (kind === 'quarterly' && step !== 'none'
-            ? allowedOptionIdsOf(kind, step).filter((id) => id !== 'holidays')
-            : allowedOptionIdsOf(kind, step));
-        assertSame(
-            guideTableProblems(ALL_OPTIONS.filter((one) => one.id === 'holidays'), droppedOnDaySteps),
-            ['the Guide line for holidays cannot say that Quarterly offers it under some steps only'],
-            'a kind whose lists disagree',
-        );
     });
 
     test('The sheet\'s rows carry the words they show, and not the Guide line', () => {
         const [row] = optionCasesFor(['timezone']);
         assertSame(Object.keys(row).sort(), ['body', 'icon', 'id', 'more', 'name'], 'the row\'s words only');
+    });
+
+    test('More about names what an option shuts out, made from the link alone', () => {
+        for (const one of ALL_OPTIONS) {
+            const shown = optionCasesFor([one.id])[0].more;
+            const shutsOut: readonly string[] = one.completion?.shutsOut ?? [];
+            for (const other of ALL_OPTIONS) {
+                if (other.id === one.id) continue;
+                assert(
+                    !one.words.more.includes(other.words.name),
+                    `${one.words.name}'s own words do not name ${other.words.name}; the list adds that`,
+                );
+                assertSame(
+                    shown.includes(other.words.name),
+                    shutsOut.includes(other.id),
+                    `${one.words.name}'s More about names ${other.words.name} only if it shuts it out`,
+                );
+            }
+        }
+        assertSame(
+            optionCasesFor(['secondThursday', 'wednesdayAfter']).map((row) => row.more.split('. ').pop()),
+            ['It cannot be used together with Day of First Full Week.', 'It cannot be used together with Same Day Nth Week.'],
+            'the Monthly pair, each naming the other in its last sentence',
+        );
+        assertSame(
+            [shutOutSentence(['A']), shutOutSentence(['A', 'B']), shutOutSentence(['A', 'B', 'C'])],
+            [
+                'It cannot be used together with A.',
+                'It cannot be used together with A or B.',
+                'It cannot be used together with A, B, or C.',
+            ],
+            'one, two, or three names, should an option ever shut out more than one',
+        );
     });
 }

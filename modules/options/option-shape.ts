@@ -26,7 +26,11 @@ export type OptionRowWords = {
     name: string;
     /** The short line at the top of its page. */
     body: string;
-    /** Its own explanation, opened from its "More about" link. */
+    /**
+     * Its own explanation, opened from its "More about" link. An option that
+     * shuts others out does not name them here: the list adds the sentence
+     * from `shutsOut`.
+     */
     more: string;
 };
 
@@ -103,11 +107,14 @@ export interface OptionMeaning<Id extends string, Value> {
         picksTheDay?: boolean;
     };
     /**
-     * Changes the schedule: true when a Save from `before` to `after` changes
-     * it in a way that starts the reminder's schedule again. Left off, a
+     * Changes the schedule: true when a Save from the value `before` to the
+     * value `after` starts the reminder's schedule again. It is handed its
+     * own values, never the saved reminders: the list keeps both reminders
+     * as the engine reads them and reads each through the option's own
+     * `read`, so no option can compare saved fields as they lie. Left off, a
      * change to it never does.
      */
-    changesSchedule?(before: ReminderItem, after: ReminderItem): boolean;
+    changesSchedule?(before: Value, after: Value): boolean;
     /**
      * Stops Save: what keeps the reminder from being saved while its value is
      * as it is, and the words to show; nothing when Save may go ahead. `year`

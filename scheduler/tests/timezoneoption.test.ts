@@ -12,11 +12,10 @@
 // with no old field beside it, which nothing used to write and which read as
 // following the phone, is now the held reminder itself (190-new).
 
-import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
+import { chosenOptionLinesOfItem, optionValuesOfSaved } from '../../modules/chosen-options.ts';
 import {
     emptyOptionValues,
     keepOfferedOptions,
-    keepOfferedOptionValues,
     optionCasesFor,
     optionValuesFromItem,
     writeOptionValues,
@@ -69,7 +68,7 @@ export function runTimeZoneOptionTests(): void {
 
     test('Time zone read: a held zone, and nothing for anything else', () => {
         assertSame(
-            keepOfferedOptionValues(optionValuesFromItem(HELD), ['timezone']).timezone,
+            optionValuesOfSaved(HELD).timezone,
             { heldZone: 'America/New_York' },
             'held',
         );

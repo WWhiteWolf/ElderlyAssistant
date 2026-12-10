@@ -92,10 +92,10 @@ export const flexibleOption: OptionMeaning<'flexible', FlexibleValue> = {
         return value ? WORDS.name : undefined;
     },
 
-    // Fixed or flexible is part of the schedule. An older save's word read
-    // the same way, so the switch taking its place is no change.
+    // Fixed or flexible is part of the schedule. An older save's word is read
+    // as the switch, so the switch taking its place is no change.
     changesSchedule(before, after) {
-        return isFlexible(before) !== isFlexible(after);
+        return before !== after;
     },
 
     toEngine(saved, shaped): ShapedItem {

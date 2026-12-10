@@ -231,10 +231,10 @@ translator and banner boundaries are:
 - **Which options a kind may carry** — holidays, timezone, flexible,
   whenMissed, secondThursday, and wednesdayAfter: the names on the option
   list, `modules/options/all-options.ts`. Every kind's row on the
-  translator's table carries its list, `allowedOptionIds`. A Quarterly
-  row also names the list used when a 30, 60, or 90 day chip is on,
-  `allowedOptionIdsWhenDayStep`. The form and the saved-item translator
-  read that row; no option keeps a kind switch of its own. See Options,
+  translator's table carries its one list, `allowedOptionIds`. A
+  Quarterly every 30, 60, or 90 days uses the same list as one every three
+  months; the step never changes what is offered. The form and the
+  saved-item translator read that row; no option keeps a kind switch of its own. See Options,
   at the end.
 
 A code word is the right shape when the thing is a choice of names.
@@ -927,9 +927,13 @@ replaces the early Snooze kept after build 106, where both alerts fired.
   alert at the moment itself (Patrick, #149-new and #161-new; built
   #162-new). Birthdays are to work the same way (piece 6).
 
-Save writes `timeSetAt` when the day or time is new or changed. A moment
-before it never spoke, so a reminder added after its time has no Snooze
-until it comes up.
+Save writes `timeSetAt` when the day or time is new or changed, or an
+option that is part of the schedule changes, as Flexible and the Monthly
+pair are. A moment before it never spoke, so a reminder added after its
+time has no Snooze until it comes up, and a Skip from before it belongs
+to the old time. The options are compared as the engine reads them, both
+reminders kept by the same rule Save and Restore use, so a reminder saved
+unchanged keeps its stamp, damaged or stray saved fields included.
 
 The popup's words remain **remind me again**.
 
@@ -1250,7 +1254,10 @@ the header, shown only when the kind has options. It opens
 shows only the button. Edit also shows the options already chosen as one
 quick list, a line each, with an Edit button beside it that opens the
 sheet. Scheduled Reminders shows the same quick list in a reminder's
-details. The design and its reasons are in `docs/options.md`.
+details. Both read a saved reminder's options the one way,
+`optionValuesOfSaved` in `modules/chosen-options.ts`: the reminder itself
+kept to what its kind offers, then each option read from it. The design
+and its reasons are in `docs/options.md`.
 
 Nothing is on until the person opts in, one reminder at a time, and each
 option shows only the side a person opts into. A kind shows only the
@@ -1329,11 +1336,15 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
   page, the New Year notice, and the holiday move.
 - **The shape.** Every meaning fills the same shape,
   `modules/options/option-shape.ts`: its words (the icon, the name, the
-  short line, the More about text, and its Guide line); its saved fields;
+  short line, the More about text, and its Guide line; an option that
+  shuts others out does not name them in its own words, and the list adds
+  the sentence "It cannot be used together with …" from what it shuts
+  out); its saved fields;
   read, write, and keep valid; its line for the quick list; any condition
   on being offered; whether it is complete, what it shuts out, and
-  whether it picks the day; whether a change starts the schedule again;
-  anything that stops Save; and what it hands the engine. Taking an
+  whether it picks the day; whether a change starts the schedule again,
+  asked of its own two values as the engine reads them, never of the
+  saved fields; anything that stops Save; and what it hands the engine. Taking an
   option off a reminder is written once, from its saved fields.
 - **Two lists.** `modules/options/all-options.ts` lists the meanings. The
   sheet's rows, its Guide, the quick list, Save, Restore, and the
@@ -1357,8 +1368,7 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
 - **The tests.** A guard test fails when a folder lacks either file, when
   the folders and the two lists disagree, or when an option shuts out one
   that does not shut it out in return. Another checks each Guide line
-  against the kinds' table, every list a kind has under every Quarterly
-  step. A proof puts pretend options on the list, a seventh and a pair
+  against the kinds' table, each kind's one list. A proof puts pretend options on the list, a seventh and a pair
   that shut each other out, and shows they go everywhere a real one goes,
   using every part of the shape: `scheduler/tests/optionproof.test.ts`.
 

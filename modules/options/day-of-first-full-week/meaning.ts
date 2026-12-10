@@ -5,7 +5,7 @@
 // them is said once, in `all-options.ts`. Its entry in the engine is
 // `nextMonthlyByWeekday` in `scheduler/leadmoments.ts`.
 
-import { DAY_NAMES } from '../../../constants/day-names.ts';
+import { DAY_NAMES, isWeekday } from '../../../constants/day-names.ts';
 import type { ReminderItem } from '../../reminder-types.ts';
 import type { ShapedItem } from '../../../scheduler/inputshape.ts';
 import type { OptionMeaning, OptionWords } from '../option-shape.ts';
@@ -27,14 +27,14 @@ export type DayOfFirstFullWeekValue = {
 /** The day it comes after when none is set. */
 const FIRST_AFTER_DAY = 6;
 
-/** A weekday the page can pick: a whole number, Sunday 0 through Saturday 6. */
-function isWeekday(value: unknown): value is number {
-    return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 6;
-}
+/** The days the page's buttons reach, from the 1st to the 28th, which every month has. */
+export const AFTER_DAY_LIMITS = { lowest: 1, highest: 28 } as const;
 
-/** A day the page's buttons can reach: a whole number from 1 to 28. */
+/** A day the page's buttons can reach: a whole number within the limits. */
 function isAfterDay(value: unknown): value is number {
-    return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 28;
+    return Number.isInteger(value)
+        && (value as number) >= AFTER_DAY_LIMITS.lowest
+        && (value as number) <= AFTER_DAY_LIMITS.highest;
 }
 
 /**
@@ -60,7 +60,7 @@ const WORDS: OptionWords = {
     icon: '📅',
     name: 'Day of First Full Week',
     body: 'A particular day in the first full week of each month. You pick the weekday and the day.',
-    more: 'For a reminder that comes on a set weekday a number of days into the month, such as the Wednesday after the 6th. Pick the weekday and the day. It cannot be used together with Same Day Nth Week.',
+    more: 'For a reminder that comes on a set weekday a number of days into the month, such as the Wednesday after the 6th. Pick the weekday and the day.',
     guide: 'Monthly.',
 };
 
@@ -111,6 +111,8 @@ export const dayOfFirstFullWeekOption: OptionMeaning<'wednesdayAfter', DayOfFirs
             : undefined;
     },
 
+    // Handed kept values, so one without a weekday has already gone to
+    // nothing, and a day after left off reads as the 6th.
     changesSchedule(before, after) {
         return before.afterWeekday !== after.afterWeekday
             || before.afterDayCount !== after.afterDayCount;

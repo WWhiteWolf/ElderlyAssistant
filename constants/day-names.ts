@@ -4,3 +4,8 @@
 // can use it without making a loop.
 
 export const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** A weekday number: a whole number that has a name above, Sunday 0 through Saturday 6. */
+export function isWeekday(value: unknown): value is number {
+    return Number.isInteger(value) && (value as number) >= 0 && (value as number) < DAY_NAMES.length;
+}

@@ -1,11 +1,8 @@
 // Roll a dated item to its next month. A 31st stays the 31st.
 
-import {
-    quarterlyStepCodeOf,
-    quarterlyStepDaysOf,
-} from '../scheduler/inputshape.ts';
+import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import { withoutWait } from '../scheduler/shown-on-date.ts';
-import { keepsBirthYearOf, repeatUnitCodeOf } from '../scheduler/translators/translate.ts';
+import { keepsBirthYearOf, quarterlyStepOfItem, repeatUnitCodeOf } from '../scheduler/translators/translate.ts';
 import type { ReminderItem } from './reminder-types.ts';
 
 const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
@@ -22,7 +19,7 @@ export function advanceDatedItem(item: ReminderItem, nowMs: number = Date.now())
         new Date(y, m, Math.min(day, daysInMonth(y, m)), hour, minute, 0, 0);
     let d = civilClock(year, month, anchorDay);
     const now = new Date(nowMs);
-    const dayStep = quarterlyStepDaysOf(quarterlyStepCodeOf(item.intervalDays)) ?? 0;
+    const dayStep = quarterlyStepDaysOf(quarterlyStepOfItem(item)) ?? 0;
     do {
         if (dayStep > 0) {
             d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + dayStep, hour, minute, 0, 0);

@@ -17,6 +17,18 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 192-new (2026-12-10): the seven option shortcuts fixed in four pieces; one options list per kind; the date words and a month's length set next
+
+- **Commit.** Patrick said 191-new is committed.
+- **The goal, in his words.** "Check code fix for lazy builds": the seven shortcuts on What's Next 8. Lazy, because each of those sittings had been told beforehand not to take the easy way, and the rules already said so. Each fix was offered with the easy way named beside it.
+- **Piece 1, item 1.** `listedScheduleChanged` in `all-options.ts` keeps both reminders as the engine reads them, by `keepOfferedOptions` with what each kind offers handed in by Save, and hands each option's `changesSchedule` only its own two values. Flexible and the Monthly pair compare values. Traced in the code, not run: a false reset of `timeSetAt` forgot a Skip from before the Save, and made an alert or early reminder that had come read as not come. Five new checks, each shown to fail on the old code in a scratch copy. A guard added to each Monthly option in the first pass was taken out again, being a copy of what the list already does.
+- **Piece 2, items 3, 4 and 7.** Decided: a Quarterly every 30, 60 or 90 days uses the same options as one every three months. `allowedOptionIdsWhenDayStep`, the step argument of `allowedOptionIdsOf`, and `keepOfferedOptionValues` with its stand-in Quarterly are gone. Edit and the quick list read a saved reminder through `optionValuesOfSaved` in `modules/chosen-options.ts`. The saved step is read through `quarterlyStepOfItem` in `translate.ts`, by Edit's chips and by `modules/advance-dated-item.ts`, which now steps by days only on a Quarterly. The Guide check lost its "some steps only" case. Two unused imports in `modules/reminder-items.ts` went with the step helpers.
+- **Piece 3, item 2.** The sentence "It cannot be used together with …" is made by the list from `shutsOut` (`rowWordsOf` and `shutOutSentence` in `all-options.ts`). All six options' More about words compared before and after: identical. New tests: no option's own words name another, the pretend pair gets its sentence with nothing written by hand, and the sentence reads right for one, two and three names. The two first ones failed on the old words in a scratch copy.
+- **Piece 4, items 5 and 6.** `isWeekday` in `constants/day-names.ts`; `AFTER_DAY_LIMITS` in Day of First Full Week's meaning, used by its page; `isRealDay` exported from `holiday-lists.ts` and used for a person's own days too, with `daysInMonth` written once there. The stale comment in `components/OptionPageParts.tsx` corrected, and the Holidays page's `year` folded into `thisYear`.
+- **Results.** 743 of 743, from 739 at the start; TypeScript silent; the code checker shows only the older findings on the files touched. Checked on the Mac only, not on the phone.
+- **Set next, at Patrick's word.** The date words and the length of a month, each kept in one place, as one piece ahead of If it is missed: a month's length worked out in twelve places, the weekday short names copied in `scheduler/missed-lines.ts`, and the short month names in four places (Noted 11, which had said six). What's Next 8 on `pending.txt`, with every place named in the handoff.
+- **The sitting.** Closed with the docs refresh, at Patrick's go.
+
 ## 191-new (2026-12-10): the option work since 174-new checked for shortcuts; seven found and written up; no code
 
 - **Commit.** Patrick said 190-new is committed.

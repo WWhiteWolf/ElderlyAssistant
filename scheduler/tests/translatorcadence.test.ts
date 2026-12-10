@@ -16,6 +16,7 @@ import {
     keepsLeadChipsOf,
     hasQuarterlyStepOf,
     keepsBirthYearOf,
+    optionsOfferedFor,
     dateLabelTextOf,
     itemNameOf,
     waitsUntilNearDaysOf,
@@ -50,11 +51,8 @@ function shapeOf(saved: ReminderItem) {
     return translateReminderItems([saved], NOW)[0];
 }
 
-function optionCaseIdsFor(
-    kind: ReminderItem['kind'],
-    quarterlyStep?: 'none' | 'days30' | 'days60' | 'days90',
-) {
-    return optionCasesFor(allowedOptionIdsOf(kind, quarterlyStep)).map((one) => one.id);
+function optionCaseIdsFor(kind: ReminderItem['kind']) {
+    return optionCasesFor(allowedOptionIdsOf(kind)).map((one) => one.id);
 }
 
 export function runTranslatorCadenceTests(): void {
@@ -641,20 +639,17 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('A Quarterly day-count chip has Holidays, Time zone and If it is missed', () => {
+    test('A Quarterly every 30, 60 or 90 days has the options of one every three months', () => {
+        const offered = (intervalDays?: number) => optionsOfferedFor(item({
+            kind: 'quarterly', year: 2026, month: 5, day: 10, hour: 9, minute: 0,
+            ...(intervalDays === undefined ? {} : { intervalDays }),
+        }));
         assertSame(
-            [
-                optionCaseIdsFor('quarterly', 'days30'),
-                optionCaseIdsFor('quarterly', 'days60'),
-                optionCaseIdsFor('quarterly', 'days90'),
-            ],
-            [
-                ['holidays', 'timezone', 'whenMissed'],
-                ['holidays', 'timezone', 'whenMissed'],
-                ['holidays', 'timezone', 'whenMissed'],
-            ],
-            'a 30, 60, or 90 day item does not offer a weekday pattern',
+            [offered(30), offered(60), offered(90)],
+            [offered(), offered(), offered()],
+            'one list, whatever the step',
         );
+        assertSame(offered(30), ['holidays', 'timezone', 'whenMissed'], 'Holidays, Time zone and If it is missed');
     });
 
     test('Dated kinds can be marked done', () => {

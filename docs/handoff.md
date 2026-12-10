@@ -55,7 +55,28 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Next, in a new session: If it is missed takes its short while from the
+**Next, in a new session: the date words and the length of a month, each
+kept in one place** (What's Next 8 on `docs/pending.txt`). Decided: these
+three go next, joined as one piece, ahead of If it is missed. Nothing he
+sees changes. Where each is today, from a search at the close of the sitting
+that fixed the option shortcuts:
+- The length of a month, worked out in twelve places: `app/calendar.tsx`
+  (twice), `app/item-edit.tsx`, `components/DateTimeControl.tsx`,
+  `modules/assemble-form-item.ts`, `modules/advance-dated-item.ts`,
+  `modules/birth-year.ts`, `modules/reminder-items.ts`,
+  `scheduler/leadmoments.ts` (twice), `scheduler/translators/translate.ts`,
+  and Holidays' one in `modules/options/holidays/holiday-lists.ts`. Some
+  count in the phone's own time and some in UTC; both give the same number
+  of days.
+- The weekday short names: their home is `constants/day-names.ts`;
+  `scheduler/missed-lines.ts` keeps its own.
+- The short month names: in `components/DateTimeControl.tsx`,
+  `modules/birth-year.ts`, `modules/reminder-items.ts`, which exports them,
+  and `scheduler/missed-lines.ts`. The old note counted six. The full day
+  and month names are in `scheduler/queueview.ts`, once each.
+- Not yet chosen: where the month names and the month's length live.
+
+**Then: If it is missed takes its short while from the
 kinds' table** (Patrick, 188-new reopened; What's Next 7 on
 `docs/pending.txt`). A moderate build.
 - The fault: `whenMissedWordsOf` in `modules/options/when-missed/meaning.ts`
@@ -145,50 +166,6 @@ folders, so the two sets of numbers are not counted the same way.
 (`modules/assemble-form-item.ts`). Moving it into Flexible's folder is a
 piece of its own, if Patrick wants it.
 
-**Shortcuts found in the option work, waiting to be fixed** (What's Next 8
-on `docs/pending.txt`). A read-only check of everything built for Options
-from 174-new through 190-new, at Patrick's asking. Nothing was changed. The
-known items are not repeated here: If it is missed's words (What's Next 7),
-the Save line above, and Noted 11 to 13 on `docs/pending.txt`. The What's
-Next 7 plan already takes the kind away from the options, which is the
-cause behind the words naming Daily and Weekly: the option shape hands
-every option the kind through `summary`, `offeredWhen` and the page's props
-(`modules/options/option-shape.ts`). Largest first:
-1. The Monthly pair's "changes the schedule" compares the raw saved numbers
-   instead of reading them through the option's own rule, as Flexible does
-   (`changesSchedule` in `modules/options/same-day-nth-week/meaning.ts` and
-   `modules/options/day-of-first-full-week/meaning.ts`). A Day of First Full
-   Week saved without its day-after number, which its own `keepValid` leaves
-   when the stored number was damaged, reads as the 6th; saving it unchanged
-   writes 6, Save counts that as a new schedule, and `timeSetAt` is reset.
-   The test in `scheduler/tests/monthlypairoption.test.ts` uses only
-   reminders that already have the 6th saved. What a reset `timeSetAt`
-   does to a Monthly has not been traced.
-2. The Monthly pair's More about words name each other by hand ("It cannot
-   be used together with Day of First Full Week"), while `shutsOut` holds
-   the real link. Nothing checks that the two agree.
-3. `keepOfferedOptionValues` in `modules/options/all-options.ts` checks the
-   Edit page's values by writing them onto a stand-in reminder of a made-up
-   kind, Quarterly. It works only because no option's `keepValid` looks at
-   the kind; one that did would be given the wrong kind without any error.
-4. The Quarterly step is worked out by hand as
-   `quarterlyStepCodeOf(item.intervalDays)` in `modules/chosen-options.ts`,
-   `modules/options/holidays/new-year.ts` and `app/item-edit.tsx`, while the
-   kinds' table has its own `quarterlyStepOf`. The same answer today.
-5. Small copies: the day-after limit, 1 to 28, written in the Day of First
-   Full Week page's buttons and again in its meaning's `isAfterDay`;
-   `isWeekday` copied into both Monthly pair meanings; and "a real day"
-   checked in `realCustomHoliday` in `modules/options/holidays/meaning.ts`
-   and again in `isRealDay` in `holiday-lists.ts`.
-6. Stale leftovers: the comment at the top of
-   `components/OptionPageParts.tsx` says some pages are still written out
-   in `OptionCaseBody.tsx`, and none are; the Holidays page keeps `thisYear`
-   and `year` as two names for one value, left from the year buttons taken
-   out at 181-new.
-7. Possibly older than this work: Quarterly's
-   `allowedOptionIdsWhenDayStep` in `translate.ts` is the same list as its
-   `allowedOptionIds`, so it says nothing.
-
 **Survey findings not built, for later.**
 - The reminder kinds: the kinds' table in `translate.ts` holds most of
   each kind, but the page for each kind is written by hand twice
@@ -218,13 +195,9 @@ plug-in touched, eslint reports some that predate it: the Edit page reading
 its kept-latest values while drawing, and `Date.now` in its presets; the
 Options sheet clearing its state in an effect; two test-file warnings; the
 calendar page setting its state in an effect; the reminder list file's
-imports out of order, two of them unused; and in `scheduler/tree.ts` a name,
+imports out of order; and in `scheduler/tree.ts` a name,
 `doneAction`, given a value and never used. None is a fault seen in use.
 Changing them is a piece of its own, if Patrick wants it.
-
-**One older copy of the weekday short names is left.** Their home is
-`constants/day-names.ts`; `scheduler/missed-lines.ts` still keeps its own.
-Folding it in is a piece of its own, if Patrick wants it.
 
 **The hour fix leaves a tail.** Any time set by spinning through noon or
 midnight before #27-new is stored in the wrong half of the day and needs

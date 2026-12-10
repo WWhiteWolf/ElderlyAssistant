@@ -173,6 +173,24 @@ export function runMonthlyPairOptionTests(): void {
         );
     });
 
+    test('A reminder saved unchanged is no new schedule, read as the engine reads it', () => {
+        // Each is opened as Edit opens it and saved with nothing touched.
+        const unchanged = (existing: ReminderItem) => saveMonthly(optionValuesFromItem(existing), existing).timeSetAt;
+        assertSame(unchanged(monthly({ afterWeekday: 3 })), 1, 'a day after left off is the 6th, as Save writes it');
+        assertSame(unchanged(monthly({ afterWeekday: 3, afterDayCount: 40 })), 1, 'a day after past the 28th is the 6th too');
+        assertSame(unchanged(monthly({ weekdayOrdinal: 2 })), 1, 'half a pair was never on, so taking it off is no change');
+        assertSame(unchanged(monthly({ weekdayOrdinal: 9, ordinalWeekday: 4 })), 1, 'nor a week the page cannot pick');
+        assertSame(unchanged(monthly({ ...THURSDAY, ...WEDNESDAY })), 1, 'both complete is neither, before and after');
+        assertSame(
+            saveMonthly(
+                { ...emptyOptionValues(), wednesdayAfter: { afterWeekday: 3, afterDayCount: 7 } },
+                monthly({ afterWeekday: 3 }),
+            ).timeSetAt,
+            777,
+            'a real change from the 6th left off still starts it again',
+        );
+    });
+
     test('The pair to the engine: the weekday entry on the month repeat', () => {
         assertSame(
             pairEngine(monthly(THURSDAY)),

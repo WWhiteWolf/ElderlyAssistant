@@ -1,6 +1,5 @@
 // The buttons the option pages share: one button to opt into, and a row of
-// chips. Each option's own page, and the pages still written out in
-// `OptionCaseBody.tsx`, draw them from here.
+// chips. Each option's own page draws them from here.
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Theme, useTheme } from '../constants/Themes';

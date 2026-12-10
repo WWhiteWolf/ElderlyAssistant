@@ -18,8 +18,9 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-NEXT, in a new session (your word, 188-new reopened): If it is missed
-takes its short while from the kinds' table (7 below).
+NEXT, in a new session (your word): the date words and the length of a
+month, each kept in one place (8 below). Then If it is missed takes its
+short while from the kinds' table (7 below).
 
 THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
@@ -101,14 +102,16 @@ THE ORDER (your word, 174-new), one at a time:
    the kind itself, so no option can name one; and a test that checks the
    More about words against the table. Nothing you see changes. The
    handoff carries the details for the new session.
-8. SHORTCUTS FOUND IN THE OPTION WORK, WAITING TO BE FIXED. A check of
-   everything built for Options since 174-new (191-new) found seven
-   places where an easier way was taken over a better one. The largest:
-   saving a Monthly "Wednesday after the 6th" reminder without changing
-   it can count as a new schedule. The rest are words written out by
-   hand that could drift from what the app does, a few rules written
-   twice, and some stale leftovers. Nothing you see changes except that
-   first one. The handoff lists each one with where it is.
+8. THE DATE WORDS AND THE LENGTH OF A MONTH, EACH KEPT IN ONE PLACE. Your
+   word: these three go next, joined as one piece, ahead of 7. Each is
+   written out more than once in the code, so one copy could drift from
+   the others:
+   a. How many days a month has, worked out in twelve places.
+   b. The weekday short names (Sun, Mon, and so on), kept a second time
+      for the missed lines.
+   c. The short month names (Jan, Feb, and so on), written out in four
+      places. This was Noted 11.
+   Nothing you see changes. The handoff says where each one is.
 
 
 PENDING
@@ -133,12 +136,9 @@ NOTED, NOT STARTED
 9. A backup offer after a delete.
 10. The two time boxes on add and edit, one for AM and PM and one for
     24-hour time, are easy to mix up.
-11. The short month names (Jan, Feb, and so on) are written out in six
-    places in the code; one shared list would do. Nothing you see
-    changes.
-12. If saving a typed holiday date to the phone fails, nobody is told;
+11. If saving a typed holiday date to the phone fails, nobody is told;
     the date box just stays open.
-13. Which kinds can be without a time is decided in one place by naming
+12. Which kinds can be without a time is decided in one place by naming
     Daily, not by the kinds' table. Nothing you see changes.
 
 
@@ -171,6 +171,15 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+267. 192-new (2026-12-10) — The seven shortcuts found in the option
+    work are fixed, in four pieces. Saving a Monthly without changing it no
+    longer counts as a new schedule, even when its saved numbers were
+    damaged, so a Skip made before the Save is not forgotten. Each kind has
+    one options list, as you decided, and the made-up reminder used to
+    check the options is gone. The "cannot be used together with" words
+    are made from the link itself. The small copies each have one home,
+    and the stale leftovers are gone. Nothing else you see changes.
+    Checked on the Mac; 743 tests pass.
 266. 191-new (2026-12-10) — Everything built for Options since 174-new
     checked at your asking for easier routes taken where a better one
     existed, reading only. Seven new ones found and written up for the

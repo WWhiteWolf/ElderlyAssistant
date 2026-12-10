@@ -5,7 +5,7 @@
 // the rule between them is said once, in `all-options.ts`. Its entry in the
 // engine is `nextMonthlyByWeekday` in `scheduler/leadmoments.ts`.
 
-import { DAY_NAMES } from '../../../constants/day-names.ts';
+import { DAY_NAMES, isWeekday } from '../../../constants/day-names.ts';
 import type { ReminderItem } from '../../reminder-types.ts';
 import type { ShapedItem } from '../../../scheduler/inputshape.ts';
 import type { OptionMeaning, OptionWords } from '../option-shape.ts';
@@ -33,11 +33,6 @@ export const WEEK_CHOICES: { value: number; label: string }[] = [
     { value: -1, label: 'Last' },
 ];
 
-/** A weekday the page can pick: a whole number, Sunday 0 through Saturday 6. */
-function isWeekday(value: unknown): value is number {
-    return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 6;
-}
-
 /**
  * Complete once both the week and the weekday are picked, each one the page
  * offers. One rule for the sheet, Save, Restore, the quick list and the
@@ -60,7 +55,7 @@ const WORDS: OptionWords = {
     icon: '📆',
     name: 'Same Day Nth Week',
     body: 'The same day of one particular week of each month. You pick the weekday and which week: 1st, 2nd, 3rd, 4th, or Last.',
-    more: 'For a reminder that comes on, say, the second Thursday of every month, whatever the date. Pick the week and the weekday. It cannot be used together with Day of First Full Week.',
+    more: 'For a reminder that comes on, say, the second Thursday of every month, whatever the date. Pick the week and the weekday.',
     guide: 'Monthly.',
 };
 
@@ -107,6 +102,7 @@ export const sameDayNthWeekOption: OptionMeaning<'secondThursday', SameDayNthWee
             : undefined;
     },
 
+    // Handed kept values, so a half pair has already gone to nothing.
     changesSchedule(before, after) {
         return before.weekdayOrdinal !== after.weekdayOrdinal
             || before.ordinalWeekday !== after.ordinalWeekday;

@@ -28,7 +28,6 @@ export default function HolidaysPage({ value, onChange, comesOnce }: OptionPageP
     const styles = makeStyles(theme);
     // The page shows and takes this year's dates only (Patrick, 181-new).
     const thisYear = new Date().getFullYear();
-    const year = thisYear;
     const [pickingPlace, setPickingPlace] = useState(false);
     const [typingId, setTypingId] = useState<string | null>(null);
 
@@ -64,7 +63,7 @@ export default function HolidaysPage({ value, onChange, comesOnce }: OptionPageP
             <View key={holiday.holidayIdText} style={[styles.inset, index > 0 && styles.rowBorder]}>
                 <HolidayDateRow
                     holiday={holiday}
-                    year={year}
+                    year={thisYear}
                     leading={
                         <TouchableOpacity style={styles.tickArea} onPress={() => toggle(holiday.holidayIdText)}>
                             <Text style={styles.tick}>{on ? '☑' : '☐'}</Text>
@@ -124,7 +123,7 @@ export default function HolidaysPage({ value, onChange, comesOnce }: OptionPageP
             </View>
             <Text style={styles.hint}>Left alone, the reminder moves to the day before.</Text>
 
-            <Text style={[styles.hint, styles.yearLine]}>{`Dates shown are for ${year}.`}</Text>
+            <Text style={[styles.hint, styles.yearLine]}>{`Dates shown are for ${thisYear}.`}</Text>
 
             {list('Federal', federal, true)}
 

@@ -9,10 +9,6 @@ import { pushBackChoicesOf } from '../scheduler/banneractions';
 import { sameCalendarDay } from '../scheduler/leadmoments';
 import { warnIfFull } from '../scheduler/warn';
 import {
-    quarterlyStepCodeOf,
-    quarterlyStepDaysOf,
-} from '../scheduler/inputshape';
-import {
     translateReminderItems,
     doneActionCodeOf,
     itemNameOf,
@@ -44,7 +40,6 @@ const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0
 
 export type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types';
 export {
-    quarterlyStepCodeOf,
     quarterlyStepDaysOf,
     QUARTERLY_STEP_CHIPS,
 } from '../scheduler/inputshape';

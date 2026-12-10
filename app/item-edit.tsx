@@ -24,7 +24,6 @@ import { DAY_NAMES } from '../constants/day-names';
 import {
     applyReminderChange,
     loadReminderItems,
-    quarterlyStepCodeOf,
     quarterlyStepDaysOf,
     QUARTERLY_STEP_CHIPS,
     type LeadReminder,
@@ -35,18 +34,16 @@ import {
 import { assembleFormItem } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import {
-    allowedOptionIdsOf,
     dateLabelTextOf,
     keepsBirthYearOf,
+    quarterlyStepOfItem,
     timeWriteCodeOf,
 } from '../scheduler/translators/translate';
-import { chosenOptionLinesFor, sheetCasesOfReminder } from '../modules/chosen-options';
+import { chosenOptionLinesFor, optionValuesOfSaved, sheetCasesOfReminder } from '../modules/chosen-options';
 import {
     clearDayPickers,
     dayPickedByOption,
     emptyOptionValues,
-    keepOfferedOptionValues,
-    optionValuesFromItem,
     saveStopOf,
     type OptionValues,
 } from '../modules/options/all-options';
@@ -261,10 +258,8 @@ export default function ItemEditScreen() {
                     setEditKind(found.kind);
                     setTempName(found.label);
                     if (typeof found.intervalMonths === 'number') setIntervalMonths(found.intervalMonths);
-                    const foundStep = quarterlyStepCodeOf(found.intervalDays);
-                    setQuarterlyStep(foundStep);
-                    const foundOffered = allowedOptionIdsOf(found.kind, foundStep);
-                    setOptionValues(keepOfferedOptionValues(optionValuesFromItem(found), foundOffered));
+                    setQuarterlyStep(quarterlyStepOfItem(found));
+                    setOptionValues(optionValuesOfSaved(found));
                     if (typeof found.day === 'number' && found.kind === 'weekly') setPendingDay(found.day);
                     if (typeof found.hour === 'number' && typeof found.minute === 'number') {
                         const t = new Date(new Date().setHours(found.hour, found.minute, 0, 0));
@@ -417,7 +412,7 @@ export default function ItemEditScreen() {
     // sheet, Step 4). "If it is missed" is asked only of a reminder with a
     // time (#160-new). The quick list comes from the same place as Scheduled
     // Reminders' details (Step 5).
-    const optionParts = { kind: editKind, quarterlyStep, hasTime: pendingTime !== null };
+    const optionParts = { kind: editKind, hasTime: pendingTime !== null };
     const { offeredIds, cases: sheetCases } = sheetCasesOfReminder(optionParts);
     const chosenLines = chosenOptionLinesFor({ ...optionParts, values: optionValues });
 
@@ -623,10 +618,7 @@ export default function ItemEditScreen() {
                                 key={step}
                                 style={[styles.recurBtn, quarterlyStep === step && styles.recurBtnActive]}
                                 onPress={() => {
-                                    const nextStep = quarterlyStep === step ? 'none' : step;
-                                    setQuarterlyStep(nextStep);
-                                    const nextOffered = allowedOptionIdsOf(editKind, nextStep);
-                                    setOptionValues((current) => keepOfferedOptionValues(current, nextOffered));
+                                    setQuarterlyStep(quarterlyStep === step ? 'none' : step);
                                 }}
                             >
                                 <Text style={[styles.recurBtnText, quarterlyStep === step && styles.recurBtnTextActive]}>

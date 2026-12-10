@@ -10,13 +10,11 @@
 // list now open a reminder whose own days are not a list, where they used to
 // stop with an error. Both are checked below.
 
-import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
+import { chosenOptionLinesOfItem, optionValuesOfSaved } from '../../modules/chosen-options.ts';
 import {
     emptyOptionValues,
     keepOfferedOptions,
-    keepOfferedOptionValues,
     optionCasesFor,
-    optionValuesFromItem,
     saveStopOf,
     writeOptionValues,
 } from '../../modules/options/all-options.ts';
@@ -36,7 +34,6 @@ import {
     watchEnteredHolidayDates,
 } from '../../modules/options/holidays/holiday-lists.ts';
 import { newYearNoticeHolidays, tickedHolidaysOf } from '../../modules/options/holidays/new-year.ts';
-import { QUARTERLY_STEP_CODES } from '../inputshape.ts';
 import {
     allowedOptionIdsOf,
     comesOnceOf,
@@ -128,14 +125,14 @@ export function runHolidaysOptionTests(): void {
     });
 
     test('Holidays write: the four that have a value, and none of the rest', () => {
-        const values = keepOfferedOptionValues(optionValuesFromItem(SAVED.full), ['holidays']);
+        const values = optionValuesOfSaved(SAVED.full);
         assertSame(holidayFields(writeOptionValues(base, values)), holidayFields(SAVED.full), 'read and written back');
         const emptied = writeOptionValues(SAVED.full, { ...values, holidays: { holidayIds: [] } });
         assertSame(holidayFields(emptied), [undefined, undefined, [], undefined], 'an empty ticked list is written as empty');
     });
 
     test('A reminder saved before the redesign moves for the 11 federal holidays, everywhere', () => {
-        const values = keepOfferedOptionValues(optionValuesFromItem(SAVED.beforeRedesign), ['holidays']);
+        const values = optionValuesOfSaved(SAVED.beforeRedesign);
         assertSame(tickedHolidayIds(values.holidays), [...FEDERAL_HOLIDAY_IDS], 'the page shows them ticked');
         assertSame(chosenOptionLinesOfItem(SAVED.beforeRedesign), ['Holidays: Day before · 11 days'], 'the quick list counts them');
         assertSame(engineFields(SAVED.beforeRedesign)[1], [...FEDERAL_HOLIDAY_IDS], 'the engine is handed them');
@@ -189,7 +186,7 @@ export function runHolidaysOptionTests(): void {
 
     test('A reminder whose own days are not a list opens on Edit and in the details', () => {
         assertSame(chosenOptionLinesOfItem(SAVED.notLists), ['Holidays: Day before · 11 days'], 'the details');
-        const values = keepOfferedOptionValues(optionValuesFromItem(SAVED.notLists), ['holidays']);
+        const values = optionValuesOfSaved(SAVED.notLists);
         assertSame(values.holidays, { holidayMove: 'before' }, 'Edit opens it as Restore keeps it');
     });
 
@@ -259,7 +256,7 @@ export function runHolidaysOptionTests(): void {
     test('Whether a person\'s own days come once is the kinds\' table\'s to say, and the words agree', () => {
         const offering = new Map<string, boolean>();
         for (const kind of ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'] as const) {
-            if (QUARTERLY_STEP_CODES.some((step) => allowedOptionIdsOf(kind, step).includes('holidays'))) {
+            if (allowedOptionIdsOf(kind).includes('holidays')) {
                 offering.set(kind, comesOnceOf(kind));
             }
         }

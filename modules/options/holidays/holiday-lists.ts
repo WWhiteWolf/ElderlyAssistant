@@ -705,8 +705,13 @@ function addDays(on: CivilDay, count: number): CivilDay {
     return { year: noon.getUTCFullYear(), month: noon.getUTCMonth(), day: noon.getUTCDate() };
 }
 
+/** The number of days in a month, months counted from 0. */
+function daysInMonth(year: number, month: number): number {
+    return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+}
+
 function nthWeekdayOfMonth(year: number, month: number, weekdayNumber: number, nth: number): number {
-    const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const last = daysInMonth(year, month);
     const days: number[] = [];
     for (let day = 1; day <= last; day++) {
         if (new Date(Date.UTC(year, month, day)).getUTCDay() === weekdayNumber) {
@@ -764,14 +769,18 @@ export function undoTypedDateWords(
     return appDateIn(holiday, year) !== null ? "Use the app's date" : 'Clear this date';
 }
 
-function isRealDay(year: number, month: number, day: number): boolean {
+/**
+ * True when the year, month and day make a day that exists, months counted
+ * from 0. The typed dates and a person's own days are both checked here.
+ */
+export function isRealDay(year: number, month: number, day: number): boolean {
     return Number.isInteger(year)
         && Number.isInteger(month)
         && Number.isInteger(day)
         && month >= 0
         && month <= 11
         && day >= 1
-        && day <= new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+        && day <= daysInMonth(year, month);
 }
 
 /**

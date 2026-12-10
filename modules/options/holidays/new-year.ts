@@ -21,7 +21,6 @@
 
 import type { ReminderItem } from '../../reminder-types.ts';
 import { tickedHolidayIdsOfSaved } from './meaning.ts';
-import { quarterlyStepCodeOf } from '../../../scheduler/inputshape.ts';
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
 import { HOLIDAYS, tickedHolidaysWithoutDate, type Holiday } from './holiday-lists.ts';
 import { allowedOptionIdsOf } from '../../../scheduler/translators/translate.ts';
@@ -43,8 +42,7 @@ export function dayKeyOf(when: Date): string {
  * are always set, so they never have anything to ask for.
  */
 export function tickedHolidaysOf(item: ReminderItem): string[] {
-    const allowed = allowedOptionIdsOf(item.kind, quarterlyStepCodeOf(item.intervalDays));
-    return allowed.includes('holidays') ? tickedHolidayIdsOfSaved(item) : [];
+    return allowedOptionIdsOf(item.kind).includes('holidays') ? tickedHolidayIdsOfSaved(item) : [];
 }
 
 /**

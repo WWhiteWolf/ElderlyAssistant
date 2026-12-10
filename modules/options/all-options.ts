@@ -17,7 +17,7 @@
 
 import type { ReminderItem, ReminderKind } from '../reminder-types.ts';
 import type { ShapedItem } from '../../scheduler/inputshape.ts';
-import type { AnyOptionMeaning, OptionMeaning, OptionRowWords, OptionWords, SaveStop } from './option-shape.ts';
+import type { AnyOptionMeaning, OptionMeaning, OptionRowWords, SaveStop } from './option-shape.ts';
 import { holidaysOption } from './holidays/meaning.ts';
 import { timeZoneOption } from './time-zone/meaning.ts';
 import { flexibleOption } from './flexible/meaning.ts';
@@ -61,12 +61,15 @@ export type OptionValues = ValuesOf<typeof ALL_OPTIONS>;
 export type OptionCase<Id extends string = OptionId> = { id: Id } & OptionRowWords;
 
 /**
- * The words an option's row and page show, without its Guide line. Each word
- * is named, so the TypeScript check refuses this if a word is added to the
- * row and left out here.
+ * The sentence that ends the More about text of an option that shuts others
+ * out, naming them: "It cannot be used together with Same Day Nth Week."
  */
-function rowWordsOf(words: OptionWords): OptionRowWords {
-    return { icon: words.icon, name: words.name, body: words.body, more: words.more };
+export function shutOutSentence(names: readonly string[]): string {
+    const last = names[names.length - 1];
+    const named = names.length === 1 ? last
+        : names.length === 2 ? `${names[0]} or ${last}`
+            : `${names.slice(0, -1).join(', ')}, or ${last}`;
+    return `It cannot be used together with ${named}.`;
 }
 
 // The Guide's own words, before and after the options' lines. The words are
@@ -89,6 +92,22 @@ export function optionListOf<L extends OptionList>(list: L) {
     }
 
     /**
+     * The words an option's row and page show, without its Guide line. Each
+     * word is named, so the TypeScript check refuses this if a word is added
+     * to the row and left out here.
+     *
+     * The More about text is the option's own, and for an option that shuts
+     * others out, a last sentence naming them, made here from `shutsOut` and
+     * the names on the list. So the words cannot disagree with the link.
+     */
+    function rowWordsOf(one: AnyOptionMeaning): OptionRowWords {
+        const { words } = one;
+        const shutOutNames = (one.completion?.shutsOut ?? []).flatMap((id) => listedOption(id)?.words.name ?? []);
+        const more = shutOutNames.length === 0 ? words.more : `${words.more} ${shutOutSentence(shutOutNames)}`;
+        return { icon: words.icon, name: words.name, body: words.body, more };
+    }
+
+    /**
      * What a kind offers this reminder: the kind's list, less any listed
      * option whose own condition is not met. `parts.hasTime` is whether the
      * reminder comes due at a time, worked out by whoever asks.
@@ -97,9 +116,24 @@ export function optionListOf<L extends OptionList>(list: L) {
         return kindList.filter((id) => listedOption(id)?.offeredWhen?.(parts) ?? true);
     }
 
-    /** True when any option says a Save from `before` to `after` changes the schedule. */
-    function listedScheduleChanged(before: ReminderItem, after: ReminderItem): boolean {
-        return list.some((one) => one.changesSchedule?.(before, after) ?? false);
+    /**
+     * True when any option says a Save from `before` to `after` changes the
+     * schedule. Each reminder comes with what its kind offers it, handed in.
+     *
+     * Both are kept as the engine reads them, by the same keeping Save and
+     * Restore use: an option not offered is cleared, a value of the wrong
+     * shape is dropped, and two that shut each other out are both taken off.
+     * Each option is then handed its own value from each, read by its own
+     * rule. This is the one place the reading is done, so an option compares
+     * what it means, never the saved fields as they lie.
+     */
+    function listedScheduleChanged(
+        before: { item: ReminderItem; offered: readonly Id[] },
+        after: { item: ReminderItem; offered: readonly Id[] },
+    ): boolean {
+        const was = keepOfferedOptions(before.item, before.offered);
+        const now = keepOfferedOptions(after.item, after.offered);
+        return list.some((one) => one.changesSchedule?.(one.read(was), one.read(now)) ?? false);
     }
 
     /** One listed option's value, out of the store. */
@@ -219,12 +253,6 @@ export function optionListOf<L extends OptionList>(list: L) {
         return out;
     }
 
-    /** The same keeping, for the store rather than a saved reminder. */
-    function keepOfferedOptionValues(values: Values, offered: readonly Id[]): Values {
-        const stub: ReminderItem = { id: '', kind: 'quarterly', label: '' };
-        return optionValuesFromItem(keepOfferedOptions(writeOptionValues(stub, values), offered));
-    }
-
     /**
      * The first option offered this reminder that stops Save, with what it
      * says; nothing when Save may go ahead. `offered` is what the sheet
@@ -263,7 +291,7 @@ export function optionListOf<L extends OptionList>(list: L) {
         const cases: OptionCase<Id>[] = [];
         for (const id of ids) {
             const listed = listedOption(id);
-            if (listed) cases.push({ id, ...rowWordsOf(listed.words) });
+            if (listed) cases.push({ id, ...rowWordsOf(listed) });
         }
         return cases;
     }
@@ -309,7 +337,6 @@ export function optionListOf<L extends OptionList>(list: L) {
         optionValuesFromItem,
         writeOptionValues,
         keepOfferedOptions,
-        keepOfferedOptionValues,
         saveStopOf,
         listedOptionsToEngine,
         optionCasesFor,
@@ -332,7 +359,6 @@ export const {
     optionValuesFromItem,
     writeOptionValues,
     keepOfferedOptions,
-    keepOfferedOptionValues,
     saveStopOf,
     listedOptionsToEngine,
     optionCasesFor,

@@ -6,7 +6,7 @@ import { ChipRow } from '../../../components/OptionPageParts';
 import { DAY_NAMES } from '../../../constants/day-names';
 import { Theme, useTheme } from '../../../constants/Themes';
 import type { OptionPageProps } from '../option-shape';
-import type { DayOfFirstFullWeekValue } from './meaning';
+import { AFTER_DAY_LIMITS, type DayOfFirstFullWeekValue } from './meaning';
 
 export default function DayOfFirstFullWeekPage({ value, onChange }: OptionPageProps<DayOfFirstFullWeekValue>) {
     const styles = makeStyles(useTheme());
@@ -22,14 +22,14 @@ export default function DayOfFirstFullWeekPage({ value, onChange }: OptionPagePr
                 <Text style={styles.settingLabel}>After the</Text>
                 <TouchableOpacity
                     style={styles.stepBtn}
-                    onPress={() => setDay(Math.max(1, value.afterDayCount - 1))}
+                    onPress={() => setDay(Math.max(AFTER_DAY_LIMITS.lowest, value.afterDayCount - 1))}
                 >
                     <Text style={styles.stepBtnText}>−</Text>
                 </TouchableOpacity>
                 <Text style={styles.stepValue}>{value.afterDayCount}</Text>
                 <TouchableOpacity
                     style={styles.stepBtn}
-                    onPress={() => setDay(Math.min(28, value.afterDayCount + 1))}
+                    onPress={() => setDay(Math.min(AFTER_DAY_LIMITS.highest, value.afterDayCount + 1))}
                 >
                     <Text style={styles.stepBtnText}>+</Text>
                 </TouchableOpacity>

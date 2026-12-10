@@ -117,13 +117,6 @@ export interface ScreenRules {
      */
     allowedOptionIds: readonly OptionId[];
     /**
-     * Options this kind may carry when a Quarterly day-count chip is on.
-     *
-     * Left off, the kind has one Options list. A 30, 60, or 90 day chip
-     * uses this list instead of allowedOptionIds.
-     */
-    allowedOptionIdsWhenDayStep?: readonly OptionId[];
-    /**
      * The date line on New and Edit. Left off, it is Due Date.
      */
     dateLabelText?: string;
@@ -564,7 +557,6 @@ const quarterlyCadenceRules: ScreenRules = {
     quarterlyStepOf: (item) => quarterlyStepCodeOf(item.intervalDays),
     repeatIntervalCount: 3,
     allowedOptionIds: ['holidays', 'timezone', 'whenMissed'],
-    allowedOptionIdsWhenDayStep: ['holidays', 'timezone', 'whenMissed'],
 };
 
 const yearlyCadenceRules: ScreenRules = {
@@ -793,8 +785,8 @@ export function translateReminderItems(items: ReminderItem[], _now?: number): Sh
 /**
  * Carry the Options fields the engine already knows how to read.
  *
- * The kind's row decides which options are allowed, with a Quarterly's step
- * by days taken into account. Each option on the option list hands its own
+ * The kind's row decides which options are allowed, one list whatever a
+ * Quarterly steps by. Each option on the option list hands its own
  * part across through its file. Then or Next Day is the table's missing-day
  * button set, not a saved preference.
  */
@@ -803,8 +795,7 @@ function withSavedOptions(
     saved: ReminderItem,
     shaped: ShapedItem,
 ): ShapedItem {
-    const kindList = allowedOptionIdsOf(saved.kind, rules.quarterlyStepOf?.(saved) ?? 'none');
-    return listedOptionsToEngine(saved, shaped, kindList);
+    return listedOptionsToEngine(saved, shaped, rules.allowedOptionIds);
 }
 
 /** The unit this saved kind repeats in, from the translator's table. */
@@ -945,22 +936,21 @@ export function hasQuarterlyStepOf(kind: ReminderItem['kind']): boolean {
 }
 
 /**
- * The options a kind's row on the table allows: its day-step list while a
- * Quarterly steps by 30, 60, or 90 days, otherwise its one list.
+ * The Quarterly step of a saved reminder, read by its kind's row: none on
+ * every kind but Quarterly. The one reading of the saved step, for Edit's
+ * chips and for moving a dated reminder on.
+ */
+export function quarterlyStepOfItem(item: ReminderItem): QuarterlyStepCode {
+    return rulesByKind[item.kind].quarterlyStepOf?.(item) ?? 'none';
+}
+
+/**
+ * The options a kind's row on the table allows: one list, so a Quarterly
+ * every 30, 60 or 90 days has the same options as one every three months.
  * `optionsOfferedFor` also applies each option's own condition.
  */
-export function allowedOptionIdsOf(
-    kind: ReminderItem['kind'],
-    quarterlyStep: QuarterlyStepCode = 'none',
-): readonly OptionId[] {
-    const rules = rulesByKind[kind];
-    if (
-        rules.allowedOptionIdsWhenDayStep !== undefined
-        && quarterlyStepDaysOf(quarterlyStep) !== undefined
-    ) {
-        return rules.allowedOptionIdsWhenDayStep;
-    }
-    return rules.allowedOptionIds;
+export function allowedOptionIdsOf(kind: ReminderItem['kind']): readonly OptionId[] {
+    return rulesByKind[kind].allowedOptionIds;
 }
 
 /**
@@ -971,7 +961,7 @@ export function allowedOptionIdsOf(
 export function optionsOfferedFor(item: ReminderItem): OptionId[] {
     const rules = rulesByKind[item.kind];
     return offeredOf(
-        allowedOptionIdsOf(item.kind, rules.quarterlyStepOf?.(item) ?? 'none'),
+        rules.allowedOptionIds,
         { kind: item.kind, hasTime: rules.dueOf(item).hasDueTimeBit },
     );
 }

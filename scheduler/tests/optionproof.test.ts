@@ -98,7 +98,7 @@ const pretendOption: OptionMeaning<'pretend', string> = {
         return hasTime;
     },
     changesSchedule(before, after) {
-        return savedOf(before, 'pretendNote') !== savedOf(after, 'pretendNote');
+        return before !== after;
     },
     stopsSave(value) {
         return value.length > NOTE_LIMIT
@@ -235,9 +235,28 @@ export function runOptionProofTests(): void {
     });
 
     test('A change to the pretend option starts the schedule again', () => {
+        const offered = offeredForMonthly(true);
+        const on = (item: ReminderItem) => ({ item, offered });
         const before = withSaved(MONTHLY, 'pretendNote', 'feed the fish');
-        assert(withPretend.listedScheduleChanged(before, withSaved(MONTHLY, 'pretendNote', 'feed the cat')), 'a changed note');
-        assert(!withPretend.listedScheduleChanged(before, before), 'the same note does not');
+        assert(withPretend.listedScheduleChanged(on(before), on(withSaved(MONTHLY, 'pretendNote', 'feed the cat'))), 'a changed note');
+        assert(!withPretend.listedScheduleChanged(on(before), on(before)), 'the same note does not');
+    });
+
+    test('The pretend option is compared as the engine reads it, not as its fields lie', () => {
+        const offered = offeredForMonthly(true);
+        const damaged = withSaved(MONTHLY, 'pretendNote', 42);
+        assert(
+            !withPretend.listedScheduleChanged({ item: damaged, offered }, { item: MONTHLY, offered }),
+            'a note of the wrong shape was never on, so taking it off is no change',
+        );
+        const notOffered = withSaved(MONTHLY, 'pretendNote', 'feed the fish');
+        assert(
+            !withPretend.listedScheduleChanged(
+                { item: notOffered, offered: OTHER_OFFERS },
+                { item: MONTHLY, offered: OTHER_OFFERS },
+            ),
+            'a note where it is not offered was never on either',
+        );
     });
 
     test('The quick list shows the pretend options among the real ones', () => {
@@ -308,6 +327,18 @@ export function runOptionProofTests(): void {
         const one = withSaved(MONTHLY, 'pretendDayB', 9);
         withPretend.listedOptionsToEngine(one, translateReminderItem(one), MONTHLY_OFFERS);
         assertSame(handedToEngine, ['pretendDayB'], 'one alone is handed across');
+    });
+
+    test('The pretend pair\'s More about names the other, with nothing written by hand', () => {
+        assertSame(
+            withPretend.optionCasesFor(['pretendDayA', 'pretendDayB', 'pretend']).map((row) => row.more),
+            [
+                'Only the tests know it. It cannot be used together with Pretend day B.',
+                'Only the tests know it. It cannot be used together with Pretend day A.',
+                'Only the tests know it.',
+            ],
+            'the sentence comes from what each shuts out; the note shuts out nothing',
+        );
     });
 
     test('The app\'s own list never sees the pretend options', () => {

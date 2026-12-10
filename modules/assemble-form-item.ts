@@ -57,12 +57,16 @@ const SCHEDULE_FIELDS = [
 /**
  * True when a Save left the schedule as it was: the day and time, and every
  * option that says it is part of the schedule, as Flexible and the Monthly
- * pair do.
+ * pair do. The options are compared as the engine reads them, each by what
+ * its kind offers it, so a reminder saved unchanged is no new schedule.
  */
 function sameSchedule(before: ReminderItem | null, after: ReminderItem): boolean {
     return before !== null
         && SCHEDULE_FIELDS.every((field) => before[field] === after[field])
-        && !listedScheduleChanged(before, after);
+        && !listedScheduleChanged(
+            { item: before, offered: optionsOfferedFor(before) },
+            { item: after, offered: optionsOfferedFor(after) },
+        );
 }
 
 export type AssembleFormParts = {

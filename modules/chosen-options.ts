@@ -6,12 +6,10 @@
 // the kinds' table, and they must not.
 
 import type { ReminderItem, ReminderKind } from './reminder-types';
-import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
-import { quarterlyStepCodeOf } from '../scheduler/inputshape.ts';
 import { allowedOptionIdsOf } from '../scheduler/translators/translate.ts';
 import {
     chosenOptionLines,
-    keepOfferedOptionValues,
+    keepOfferedOptions,
     offeredOf,
     optionCasesFor,
     optionValuesFromItem,
@@ -36,10 +34,9 @@ export type SheetCasesOfReminder = {
  */
 export function sheetCasesOfReminder(parts: {
     kind: ReminderKind;
-    quarterlyStep: QuarterlyStepCode;
     hasTime: boolean;
 }): SheetCasesOfReminder {
-    const offeredIds = offeredOf(allowedOptionIdsOf(parts.kind, parts.quarterlyStep), {
+    const offeredIds = offeredOf(allowedOptionIdsOf(parts.kind), {
         kind: parts.kind,
         hasTime: parts.kind !== 'daily' || parts.hasTime,
     });
@@ -52,7 +49,6 @@ export function sheetCasesOfReminder(parts: {
  */
 export function chosenOptionLinesFor(parts: {
     kind: ReminderKind;
-    quarterlyStep: QuarterlyStepCode;
     hasTime: boolean;
     values: OptionValues;
 }): string[] {
@@ -61,16 +57,23 @@ export function chosenOptionLinesFor(parts: {
 }
 
 /**
+ * The option values of a saved reminder, as Edit opens it: the reminder
+ * itself kept to what its kind offers, in a shape that can be read, then
+ * each option's value read from it. Edit and the quick list both read a
+ * saved reminder here, so the two cannot read it differently.
+ */
+export function optionValuesOfSaved(item: ReminderItem): OptionValues {
+    return optionValuesFromItem(keepOfferedOptions(item, allowedOptionIdsOf(item.kind)));
+}
+
+/**
  * The quick list of a saved reminder: what Scheduled Reminders' details
  * show. It reads the reminder as Edit does when it opens it.
  */
 export function chosenOptionLinesOfItem(item: ReminderItem): string[] {
-    const quarterlyStep = quarterlyStepCodeOf(item.intervalDays);
-    const kindList = allowedOptionIdsOf(item.kind, quarterlyStep);
     return chosenOptionLinesFor({
         kind: item.kind,
-        quarterlyStep,
         hasTime: typeof item.hour === 'number',
-        values: keepOfferedOptionValues(optionValuesFromItem(item), kindList),
+        values: optionValuesOfSaved(item),
     });
 }
