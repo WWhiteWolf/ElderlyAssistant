@@ -7,7 +7,7 @@
 // how the page draws the record, not a limit on it. Nothing here touches
 // storage or the phone.
 
-import { DAY_NAMES, MONTH_NAMES } from '../constants/dates.ts';
+import { DAY_NAMES, MONTH_NAMES, twelveHourTime } from '../constants/dates.ts';
 
 /** How many missed days keep a line of their own before the rest fold. */
 export const MISSED_LINES_OF_THEIR_OWN = 7;
@@ -57,13 +57,6 @@ export function missedLinesOf(days: number[], now: number): MissedLine[] {
     return lines;
 }
 
-/** "2:00 PM". */
-function timeWords(when: Date): string {
-    const hour = when.getHours();
-    const twelve = hour % 12 === 0 ? 12 : hour % 12;
-    return `${twelve}:${when.getMinutes().toString().padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
-}
-
 /**
  * The words of the "Coming up" line (piece 6): "Coming up Sat Dec 12, 2:00 PM",
  * the day and time of the appointment or birthday itself, or "Coming up Sat
@@ -74,5 +67,5 @@ function timeWords(when: Date): string {
 export function comingUpWordsOf(due: number, hasTime: boolean, now: number): string {
     const when = new Date(due);
     const day = dayWords(due, new Date(now));
-    return hasTime ? `Coming up ${day}, ${timeWords(when)}` : `Coming up ${day}`;
+    return hasTime ? `Coming up ${day}, ${twelveHourTime(when.getHours(), when.getMinutes())}` : `Coming up ${day}`;
 }

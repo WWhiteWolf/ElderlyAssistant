@@ -1,5 +1,5 @@
 import { PAGE_LABELS } from '../constants/page-names';
-import { DAY_NAMES, MONTH_NAMES, daysInMonth } from '../constants/dates';
+import { DAY_NAMES, MONTH_NAMES, daysInMonth, twelveHourTime, twentyFourHourTime } from '../constants/dates';
 import {
     runDailyReset,
     runScheduler,
@@ -194,7 +194,7 @@ export async function markReminderDone(
     if (!item) return;
     const marks = marksOf(item, from, tappedAt);
     const tapped = new Date(tappedAt);
-    const clockTime = tapped.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: false });
+    const clockTime = twentyFourHourTime(tapped.getHours(), tapped.getMinutes());
     const logged = doneLogDays(marks, tappedAt);
     const logDay = new Date(logged.on);
     const dueDay = logged.due === null ? undefined : new Date(logged.due);
@@ -250,7 +250,8 @@ export async function skipReminder(
     const { item, stamp } = done;
     const ownKey = historyKeyFor(item.kind);
     if (ownKey) {
-        const clockTime = new Date(tappedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: false });
+        const tapped = new Date(tappedAt);
+        const clockTime = twentyFourHourTime(tapped.getHours(), tapped.getMinutes());
         const logged = doneLogDays(stamp, tappedAt);
         const dueDay = logged.due === null ? undefined : new Date(logged.due);
         await writeHistoryEntry(ownKey, clockTime, item.label, 'Skipped', new Date(logged.on), dueDay);
@@ -430,17 +431,10 @@ export function dragVisibleTo(
     return placeVisible(items, next);
 }
 
-export function format12Hour(h: number, m: number) {
-    const period = h < 12 ? 'AM' : 'PM';
-    let hr = h % 12;
-    if (hr === 0) hr = 12;
-    return `${hr}:${m.toString().padStart(2, '0')} ${period}`;
-}
-
 export function formatItemWhen(item: ReminderItem): string {
     const time =
         typeof item.hour === 'number' && typeof item.minute === 'number'
-            ? format12Hour(item.hour, item.minute)
+            ? twelveHourTime(item.hour, item.minute)
             : '';
     if (item.kind === 'weekly' && typeof item.day === 'number') {
         return time ? `${DAY_NAMES[item.day]} ${time}` : DAY_NAMES[item.day];
@@ -490,13 +484,9 @@ export function snoozeLineOf(item: ReminderItem): string | null {
     if (skippedThisTimeOf(item, now)) return 'Skipped';
     if (!snoozedLineShows(item, now) || item.snoozedUntil == null) return null;
     const when = new Date(item.snoozedUntil);
-    const time = format12Hour(when.getHours(), when.getMinutes());
+    const time = twelveHourTime(when.getHours(), when.getMinutes());
     const today = new Date(now);
-    const sameDay =
-        when.getFullYear() === today.getFullYear()
-        && when.getMonth() === today.getMonth()
-        && when.getDate() === today.getDate();
-    if (sameDay) return `Snoozed till: ${time}`;
+    if (sameCalendarDay(item.snoozedUntil, now)) return `Snoozed till: ${time}`;
     const day = `${DAY_NAMES[when.getDay()]} ${MONTH_NAMES[when.getMonth()]} ${when.getDate()}`;
     const withYear = when.getFullYear() === today.getFullYear()
         ? day

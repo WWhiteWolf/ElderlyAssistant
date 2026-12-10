@@ -34,13 +34,13 @@ import {
     leadMomentsOf,
     occursOn,
     sameCalendarDay,
-    startOfDay,
     weeklyDoneCovers,
     weeklyHoldsUntilAfter,
 } from './leadmoments.ts';
 import type { HowLongCode, ShapedItem, WhenMissedCode } from './inputshape.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
+import { daysLater, isSameDate, noonOn, startOfDay, startOfDayAhead } from '../constants/dates.ts';
 
 // ---------------------------------------------------------------------------
 // The control word
@@ -447,8 +447,7 @@ const NO_MOMENT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, earl
 /** True when the saved year, month and day are that calendar day. */
 function isSavedDateOf(shaped: ShapedItem, when: Date): boolean {
     const saved = shaped.savedDate;
-    return saved !== undefined && saved.yearNumber === when.getFullYear()
-        && saved.monthNumber === when.getMonth() && saved.dayNumber === when.getDate();
+    return saved !== undefined && isSameDate(saved.yearNumber, saved.monthNumber, saved.dayNumber, when);
 }
 
 /** What the reminder is, from the translator's table. */
@@ -528,22 +527,20 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
     // The snooze that gave way was tapped before the new one's day; it does
     // not count as the new one snoozed.
     const actedFrom = Math.max(
-        startOfDay(dayStart + 36 * 3_600_000),
+        startOfDayAhead(dayStart, 1),
         gaveWayHere ? snoozeGivesWayAt(shaped) ?? -Infinity : -Infinity,
     );
     const doneOrSnoozedSince = place === 'past' && actedAt !== undefined && actedAt >= actedFrom;
     let nextOneHasComeDue = false;
     if (place === 'past' && repeats) {
-        const next = fireAfter(shaped, startOfDay(dayStart + 36 * 3_600_000) - 1);
+        const next = fireAfter(shaped, startOfDayAhead(dayStart, 1) - 1);
         nextOneHasComeDue = (next !== null && next <= now) || gaveWayHere;
     }
 
     let nearEnoughToAlert = true;
     const nearDays = shaped.waitsUntilNearDays;
     if (nearDays !== undefined && place === 'ahead') {
-        const limit = new Date(now);
-        limit.setDate(limit.getDate() + nearDays);
-        nearEnoughToAlert = (fireOnCalendarDay(shaped, stamp) ?? dayStart) <= limit.getTime();
+        nearEnoughToAlert = (fireOnCalendarDay(shaped, stamp) ?? dayStart) <= daysLater(now, nearDays);
     }
 
     return {
@@ -617,7 +614,7 @@ function doneDayOf(shaped: ShapedItem, now: number): number | null {
         case 'advanceDate': {
             const prior = shaped.priorSavedDate;
             if (prior !== undefined) {
-                return new Date(prior.yearNumber, prior.monthNumber, prior.dayNumber, 12).getTime();
+                return noonOn(prior.yearNumber, prior.monthNumber, prior.dayNumber);
             }
             return doneAt ?? null;
         }
@@ -880,7 +877,7 @@ function snoozedFireAt(shaped: ShapedItem, at: number): number | null {
 function savedDateFire(shaped: ShapedItem): number | null {
     const saved = shaped.savedDate;
     if (saved === undefined) return shaped.dueMoment ?? null;
-    const noon = new Date(saved.yearNumber, saved.monthNumber, saved.dayNumber, 12).getTime();
+    const noon = noonOn(saved.yearNumber, saved.monthNumber, saved.dayNumber);
     return fireOnCalendarDay(shaped, noon) ?? shaped.dueMoment ?? noon;
 }
 

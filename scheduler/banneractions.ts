@@ -4,6 +4,7 @@
 // read this file. React Native and Expo stay outside it, so Node can prove the
 // action sets and their calendar arithmetic without a phone.
 
+import { MONTH_DELAY_DAYS, NO_TIME_HOUR, NO_TIME_MINUTE, daysLater } from '../constants/dates.ts';
 import type { BannerButtonsCode } from './inputshape.ts';
 
 /** Every action identifier Expo may register and return. */
@@ -36,7 +37,7 @@ export type PushBackCalculationCode =
     | 'after60ElapsedMinutes'
     | 'after1CalendarDay'
     | 'after7CalendarDays'
-    | 'after1CalendarMonth'
+    | 'after30CalendarDays'
     | 'nextCalendarDayAtSavedTime';
 
 interface BannerActionDefinitionBase {
@@ -127,7 +128,7 @@ export const BANNER_ACTION_DEFINITIONS: Record<BannerActionCode, BannerActionDef
         buttonTitle: 'Delay 1 Month',
         leavesAppClosedBit: false,
         effectCode: 'pushBack',
-        pushBackCalculationCode: 'after1CalendarMonth',
+        pushBackCalculationCode: 'after30CalendarDays',
     },
     then: {
         actionCode: 'then',
@@ -222,9 +223,10 @@ export interface BannerPushBackChoice {
 }
 
 /**
- * Calculate one pushed-back target. Elapsed minutes stay elapsed; day, week,
- * and month choices use the local calendar. Next Day deliberately resets the
- * clock to the item's saved hour and minute.
+ * Calculate one pushed-back target. Elapsed minutes stay elapsed. Delay 1
+ * Day, 1 Week and 1 Month count calendar days at the same time of day; the
+ * month is 30 days (Patrick). Next Day deliberately resets the clock to the
+ * item's saved hour and minute.
  */
 export function pushBackStampOf(
     code: PushBackCalculationCode,
@@ -235,22 +237,16 @@ export function pushBackStampOf(
     if (code === 'after30ElapsedMinutes') return now + 30 * 60 * 1000;
     if (code === 'after60ElapsedMinutes') return now + 60 * 60 * 1000;
 
-    const target = new Date(now);
-    if (code === 'after1CalendarDay') {
-        target.setDate(target.getDate() + 1);
-    } else if (code === 'after7CalendarDays') {
-        target.setDate(target.getDate() + 7);
-    } else if (code === 'after1CalendarMonth') {
-        target.setMonth(target.getMonth() + 1);
-    } else {
-        target.setDate(target.getDate() + 1);
-        target.setHours(
-            typeof item.hour === 'number' ? item.hour : 12,
-            typeof item.minute === 'number' ? item.minute : 0,
-            0,
-            0,
-        );
-    }
+    if (code === 'after1CalendarDay') return daysLater(now, 1);
+    if (code === 'after7CalendarDays') return daysLater(now, 7);
+    if (code === 'after30CalendarDays') return daysLater(now, MONTH_DELAY_DAYS);
+    const target = new Date(daysLater(now, 1));
+    target.setHours(
+        typeof item.hour === 'number' ? item.hour : NO_TIME_HOUR,
+        typeof item.minute === 'number' ? item.minute : NO_TIME_MINUTE,
+        0,
+        0,
+    );
     return target.getTime();
 }
 

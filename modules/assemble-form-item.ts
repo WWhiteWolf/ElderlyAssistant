@@ -12,7 +12,7 @@ import {
     optionsOfferedFor,
     timeWriteCodeOf,
 } from '../scheduler/translators/translate.ts';
-import { daysInMonth } from '../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth } from '../constants/dates.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
@@ -134,7 +134,7 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
             delete next.minute;
         }
     } else if (timeCode === 'alwaysPendingTime') {
-        const t = parts.pendingTime ?? new Date(new Date().setHours(12, 0, 0, 0));
+        const t = parts.pendingTime ?? new Date(new Date().setHours(NO_TIME_HOUR, NO_TIME_MINUTE, 0, 0));
         next.hour = t.getHours();
         next.minute = t.getMinutes();
     } else if (timeCode === 'alwaysPendingDate') {
@@ -183,8 +183,8 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
             next.year = nextBirthdayYear(
                 next.month,
                 next.day,
-                next.hour ?? 12,
-                next.minute ?? 0,
+                next.hour ?? NO_TIME_HOUR,
+                next.minute ?? NO_TIME_MINUTE,
                 parts.nowMs ?? Date.now(),
                 !!parts.existing?.completed,
             );

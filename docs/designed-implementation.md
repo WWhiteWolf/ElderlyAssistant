@@ -47,9 +47,8 @@ a free trial is still open.
 The download is free. On the iPhone the app asks Apple for the day
 that account first downloaded it, and counts one month from that day.
 **The month is 31 days** (Patrick): no month is longer, so nobody gets
-less than the store page's "1 month", and none is cut short. Decided,
-not built: the code still counts one calendar month, ending on a short
-month's last day.
+less than the store page's "1 month", and none is cut short. Built:
+the free month ends 31 days on, at the same clock time.
 Apple does not run the month. Deleting the app and installing it again
 does not start another free month.
 
@@ -1024,9 +1023,8 @@ The six registered sets, and no others, are:
 - **weeklyactions** — Done, OK, Skip, Delay 15 / 30 / 60 min, and
   Delay 1 Day.
 - **cadenceactions** — Done, Delay 1 Day / 1 Week / 1 Month. **Delay 1
-  Month moves the reminder 30 days** (Patrick). Decided, not built: the
-  code adds a calendar month, so one tapped on January 29 to 31 comes up
-  in March.
+  Month moves the reminder 30 days** (Patrick), at the same time of
+  day. Built. Tapped on January 30 or 31, it comes up on March 1 or 2.
 - **February 29 in a year that is not a leap year goes to February 28**
   (Patrick), wherever a date lands on it.
 - **appointmentsok** — OK, which closes without opening the app. An

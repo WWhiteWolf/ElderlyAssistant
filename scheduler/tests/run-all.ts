@@ -14,6 +14,7 @@ import { runReconcileTests } from './reconcile.test.ts';
 import { runDailyResetTests } from './dailyreset.test.ts';
 import { runWeeklyResetTests } from './weeklyreset.test.ts';
 import { runQueueViewTests } from './queueview.test.ts';
+import { runDatesTests } from './dates.test.ts';
 import { runHealthTests } from './health.test.ts';
 import { runMissCandidateTests } from './miss-candidates.test.ts';
 import { runArmDepthTests } from './armdepth.test.ts';
@@ -64,6 +65,9 @@ async function runAll(): Promise<void> {
 
     console.log('\nWeekly reset');
     runWeeklyResetTests();
+
+    console.log('\nDates and times');
+    runDatesTests();
 
     console.log('\nQueue view');
     runQueueViewTests();

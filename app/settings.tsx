@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import DateTimeControl from '../components/DateTimeControl';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { twelveHourTime, twentyFourHourTime } from '../constants/dates';
 import { Theme, useTheme, useThemeControls } from '../constants/Themes';
 import { applyReminderChange } from '../modules/reminder-items';
 
@@ -120,13 +121,10 @@ export default function SettingsScreen() {
         }
     };
 
-    // "HH:MM" (24h) -> "h:MM AM/PM" for display.
+    // A saved "HH:MM" (24-hour), shown the way the app writes a time.
     const format12Hour = (hhmm: string) => {
-        const [hStr, mStr] = hhmm.split(':');
-        const h = parseInt(hStr, 10);
-        const period = h < 12 ? 'AM' : 'PM';
-        let h12 = h % 12; if (h12 === 0) h12 = 12;
-        return `${h12}:${mStr} ${period}`;
+        const [h, m] = hhmm.split(':').map((n) => parseInt(n, 10));
+        return twelveHourTime(h, m);
     };
 
     const openTimeEditor = (which: 'morning' | 'midday' | 'evening') => {
@@ -144,7 +142,7 @@ export default function SettingsScreen() {
             return;
         }
         const t = pendingTime || new Date(new Date().setHours(8, 0, 0, 0));
-        const hhmm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+        const hhmm = twentyFourHourTime(t.getHours(), t.getMinutes());
         if (editingWhich === 'morning') {
             setMorningTime(hhmm);
             await AsyncStorage.setItem('reminder_morning_time', hhmm);

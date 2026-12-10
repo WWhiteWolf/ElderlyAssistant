@@ -16,6 +16,7 @@ import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { HeaderButton, PageFrame } from './PageFrame';
 import { MissedLineRow, ReminderItemRow } from './ReminderItemRow';
 import SnoozeSelector from './SnoozeSelector';
+import { twelveHourTime } from '../constants/dates';
 import { PAGE_LABELS, pageLabelFor } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { dayListLine } from '../modules/birth-year';
@@ -28,7 +29,6 @@ import { readClockTimes } from '../scheduler/scheduler';
 import {
     dragKindTo,
     dragVisibleTo,
-    format12Hour,
     formatItemWhen,
     FROM_PAGE,
     hasNoDayOf,
@@ -116,7 +116,7 @@ function MeasuredRow({
 function dailyRowLabel(item: ReminderItem): string {
     const time =
         typeof item.hour === 'number' && typeof item.minute === 'number'
-            ? `${format12Hour(item.hour, item.minute)} `
+            ? `${twelveHourTime(item.hour, item.minute)} `
             : '';
     if (typeof item.birthYear === 'number') {
         return `${time}${dayListLine(item)}`;

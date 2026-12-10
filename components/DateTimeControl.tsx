@@ -3,7 +3,7 @@ import { Cover } from './Cover';
 import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Theme, useTheme } from '../constants/Themes';
-import { MONTH_NAMES, daysInMonth } from '../constants/dates';
+import { MONTH_NAMES, daysInMonth, halfOfDay, twelveHourOf, twentyFourHourTime } from '../constants/dates';
 
 // Shared date/time control (#58). One control for every page's date and
 // time entry, built from Look Ahead's proven spinners (sized smaller)
@@ -52,14 +52,11 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 export const formatDateMMDDYY = (d: Date) =>
     `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}/${pad2(d.getFullYear() % 100)}`;
 
-export const formatTime24 = (d: Date) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+export const formatTime24 = (d: Date) => twentyFourHourTime(d.getHours(), d.getMinutes());
 
-const formatTime12 = (d: Date) => {
-    const h = d.getHours();
-    let h12 = h % 12;
-    if (h12 === 0) h12 = 12;
-    return `${pad2(h12)}:${pad2(d.getMinutes())} ${h < 12 ? 'AM' : 'PM'}`;
-};
+// The picker's own look pads the hour: "02:05 PM".
+const formatTime12 = (d: Date) =>
+    `${pad2(twelveHourOf(d.getHours()))}:${pad2(d.getMinutes())} ${halfOfDay(d.getHours())}`;
 
 // Parse typed MM/DD/YY (also accepts single digits and a 4-digit year).
 // Returns null unless it is a real calendar date.
@@ -387,7 +384,7 @@ export default function DateTimeControl({
     );
 
     const h = value.getHours();
-    let h12 = h % 12; if (h12 === 0) h12 = 12;
+    const h12 = twelveHourOf(h);
 
     return (
         <View>
@@ -459,7 +456,7 @@ export default function DateTimeControl({
                                     <Text style={styles.timeDisplay}>:</Text>
                                     <Stepper display={pad2(value.getMinutes())} caption="Minute"
                                         up={() => adjustMinute(1)} down={() => adjustMinute(-1)} displayStyle={styles.timeDisplay} />
-                                    <Stepper display={h < 12 ? 'AM' : 'PM'} caption="AM/PM"
+                                    <Stepper display={halfOfDay(h)} caption="AM/PM"
                                         up={toggleAmPm} down={toggleAmPm} displayStyle={styles.ampmDisplay} />
                                 </View>
                                 <View style={styles.modalBtns}>

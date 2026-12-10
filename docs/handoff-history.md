@@ -17,6 +17,27 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 198-new (2026-12-10): step 2 of the engine's fixes done, one home for dates and times, with question D's answer built
+
+- **Commit.** Asked whether 197-new is committed; not answered.
+- **The goal.** Carry on the engine's fixes in Patrick's order: step 2, one home for dates and times, finding 11, with question D's answer.
+- **How it went.** Patrick asked for the step one thing at a time, in plain words, with no code talk and no shorthand. Each thing was described, given its own go, built, checked on the Mac, and recorded. For the last four, the day counts, he said to do them all together.
+- **The home.** `constants/dates.ts`, which already held the day and month words and a month's length. Its opening note now says it holds the clock too. New tests for it in `scheduler/tests/dates.test.ts`.
+- **The 12-hour time.** `twelveHourTime`, with `twelveHourOf` and `halfOfDay`; the six copies are gone, and the calendar's day list and the list pages read it too. The picker keeps its padded "02:05 PM" from the same pieces.
+- **A log line's time.** `twentyFourHourTime`, "09:05", for Done, Skip and Missed; Missed lines used to write "9:05", and lines already saved keep it until they age off. The picker's typed 24-hour box and Settings' saved times read it too.
+- **Noon for a reminder with no time.** `NO_TIME_HOUR` and `NO_TIME_MINUTE`, read in nine places. Not part of it: the Edit page opens a new reminder's picker at noon, written by hand seven times in `app/item-edit.tsx`; a different fact, for the Edit page's part.
+- **Noon on a given day.** `noonOn` and `noonOfDay`, read by five engine places and by the Holidays date row and page, whose own `noonOf` is gone.
+- **The start of a day.** `startOfDay`, moved from `scheduler/leadmoments.ts`, and `startOfDayAhead`; the Scheduled Reminders page's two copies, the alert clean-up's own midnight, the tree's 36-hour sum and the missed-day walk's `morningAfter` are gone.
+- **The same day.** `isSameDate`, read by `isDateOf`, `isSavedDateOf`, `sameCalendarDay` and `shadedDaysInMonth`; the Snoozed line's own copy is gone.
+- **Yesterday.** `yesterdaysPhoneDate`; the copies in `scheduler/scheduler.ts` and `scheduler/notice.ts` are gone.
+- **The day counts, question D.** `daysLater`, `MONTH_DELAY_DAYS` (30) and `FREE_MONTH_DAYS` (31). Delay 1 Day, 1 Week and 1 Month and the tree's look-ahead read `daysLater`; the delay's code is now `after30CalendarDays`; the free month counts 31 days. Tapped on January 30 or 31, Delay 1 Month comes up on March 1 or 2, 30 days on, as decided. Finding 25 fixed.
+- **February 29.** Read and found already right: a February 29 birthday comes on February 28 outside a leap year, and Done keeps the 29th for the next. Three tests now show it.
+- **Better way or easy way (Patrick asked).** Better, by the design's measure, one place for each fact. One miss was found and fixed, the file's opening note. Small go-betweens that hand over an hour and a minute stay on purpose. The time is still built by the app's own steps, so it does not follow a phone set to another country's form, as before.
+- **Results.** 752 of 752 on the Mac, 19 new; TypeScript silent. The code checker was not run. Not on the phone.
+- **Next.** Step 3 of the order: the two faults, the saved day in one fixed form (finding 3) and one rule for "holds a zone" (finding 2).
+- **The model.** Opus 5.5.
+- **The sitting.** Closed with the docs refresh, at Patrick's go.
+
 ## 197-new (2026-12-10): the leftovers fixed, findings 17 to 22; the age out of Birthdays; question D answered
 
 - **Commit.** Patrick said 196-new is committed.

@@ -108,7 +108,22 @@ THE ORDER (your word, 174-new), one at a time:
    dates and times, with your answer to question D (10 below); then
    the two faults; then each rule written in several places, one at a
    time; comments fixed along with their code. Each fix is checked on
-   the Mac and stops for your review. What comes after the engine is
+   the Mac and stops for your review.
+   Step 2 goes one thing at a time, at your asking. Done first: the way
+   the app writes a time like 2:05 PM is now in one place, and every
+   page uses it. Nothing you see changes. Done second: every line on a
+   reminder's log writes its time one way, 09:05; Missed lines used to
+   write 9:05. Done third: the date and time picker's typed box and
+   Settings write their times from that same place. Done fourth: noon
+   for a reminder with no time is written once. Done fifth: noon on a
+   given day, the way the engine points at a whole day, is written once,
+   and the Holidays date row uses it too. Done sixth: the start of a day,
+   and of the next day, are each written once. Done seventh: "is the
+   saved date this day" is written once, and every "same day" check in
+   the app reads it. Done eighth: "yesterday" is written once. Done
+   last: the day counts, your answer to question D (10 below). Step 2
+   is done. 752 tests pass. Next in your order is step 3, the two
+   faults. What comes after the engine is
    yours to say. Three questions in the file, A to C, wait for you.
 8. TAKE TIME ZONE OFF BIRTHDAYS. Your decision: a birthday does not
    need one. Not built.
@@ -122,8 +137,9 @@ THE ORDER (your word, 174-new), one at a time:
     moves a reminder 30 days. February 29 in a year that is not a
     leap year goes to February 28. The free month is 31 days, so
     nobody gets less than the store page's "1 month". A Monthly on
-    the 31st keeps the last day that exists. Not built: it goes in
-    with one home for dates and times.
+    the 31st keeps the last day that exists. Built on the Mac, not yet
+    on your phone. Tapped on January 30 or 31, Delay 1 Month comes up
+    on March 1 or 2, 30 days on.
 
 
 PENDING
@@ -183,6 +199,12 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+273. 198-new (2026-12-10) — Step 2 of the engine's fixes done, one thing
+    at a time: every date and time sum and word the engine and the pages
+    shared is written once, in the dates file. Things you will see: every
+    log line writes its time as 09:05, Delay 1 Month moves 30 days, and
+    the free month runs 31 days. A February 29 birthday was already
+    right and is now tested. 752 tests pass; not yet on the phone.
 272. 197-new (2026-12-10) — The engine's leftovers fixed, findings 17
     to 22: unused code and names out, one plan walk, the translator no
     longer reads the clock, each reminder translated once. The age is

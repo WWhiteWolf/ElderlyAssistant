@@ -69,13 +69,16 @@ faults shown by running the engine: a reminder held to a time zone the
 phone cannot read never goes off and says nothing; and Delay 1 Month
 tapped on January 29 to 31 comes up in March.
 
-**The leftovers, step 1 of the order, are done: findings 15 to 22.** Each
-is marked in the findings file. None is on the phone yet. Finding 20
-changes a road the app runs, the plan walk, so it wants trying in the next
-phone build. Code only the tests use is kept in
-`scheduler/tests/helpers.ts`, or marked as the tests'. Next in the order is
-step 2, one home for dates and times, finding 11, which now carries
-question D's answer.
+**Steps 1 and 2 of the order are done: the leftovers, findings 15 to 22,
+and one home for dates and times, finding 11, with question D's answer,
+finding 25.** Each is marked in the findings file. None is on the phone
+yet. Finding 20 changes a road the app runs, the plan walk, so it wants
+trying in the next phone build. Code only the tests use is kept in
+`scheduler/tests/helpers.ts`, or marked as the tests'. Step 2 brings three
+things he will see on the phone: every log line writes its time as "09:05",
+Delay 1 Month moves 30 days, and the free month runs 31 days. Next in the
+order is step 3, the two faults: the saved day in one fixed form, finding
+3, and one rule for "holds a zone", finding 2.
 
 **What Patrick asked for: an analysis that tells him what code was built
 the easy way rather than the right way.** The work now is the engine's
@@ -84,12 +87,12 @@ leads under "Found and not checked" wait until later; they are not the
 analysis he asked for. What comes after the engine is his to say. Not yet
 read: the option folders and the rest of `modules/`, then the pages in
 `app/` and `components/`, and `constants/`. Nothing already read needs
-reading again. The test set runs 733 of 733.
+reading again. The test set runs 752 of 752.
 
 **The engine's fixes have an order, approved by Patrick.** It is written
 in full in `docs/code-analysis.md`, under "The order of the fixes":
 1. the leftovers, done
-2. one home for dates and times
+2. one home for dates and times, done
 3. the two remaining faults
 4. the rules written in several places, one finding per piece
 5. comments and documents fixed with their code.
@@ -98,14 +101,17 @@ build waits for several. Opus 5.5 on extra high for every piece but
 finding 4, the snooze, which gets Fable 5.2 on extra high, or Opus 5.5
 on max.
 
-**Decided, not built.**
-- Time zone comes off Birthdays.
-- Delay 1 Month moves a reminder 30 days.
-- February 29 in a year that is not a leap year goes to February 28.
-- The free month is 31 days.
-The last three are question D's answer, written in
-`docs/designed-implementation.md`; they are built with step 2. Questions A
-to C in the findings file are still open.
+**Decided, not built:** Time zone comes off Birthdays. Questions A to C
+in the findings file are still open.
+
+**Dates and times have one home, `constants/dates.ts`.** The clock's words,
+noon for a reminder with no time, noon on a day, the start of a day,
+"so many days later", and the 30-day delay and 31-day free month are each
+written there once, with their tests in `scheduler/tests/dates.test.ts`. A
+new date or time sum goes there, not into the file that needs it. The Edit
+page's own noon, where its picker opens for a new reminder, is a different
+fact and is still written by hand seven times in `app/item-edit.tsx`, for
+the Edit page's part of the analysis.
 
 **The age is out of Birthdays, on the Mac only.** The reminder, the
 Calendar day's list and a Birthday on Daily say Birthday and the first
@@ -196,10 +202,6 @@ piece of its own, if Patrick wants it.
 **Also next:** a flexible Weekly's Edit page shows the weekday it was
 first set to, not the one it now comes on. The reminder itself comes on
 the right day.
-
-**Not yet read in the code:** what the app does with a February 29
-birthday. By Patrick's ruling it comes on February 28 outside a leap
-year.
 
 The other noted items, and the tester's join link, are on
 `docs/pending.txt`.

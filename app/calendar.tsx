@@ -10,9 +10,8 @@ import {
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
-import { DAY_NAMES, MONTH_NAMES, daysInMonth } from '../constants/dates';
+import { DAY_NAMES, MONTH_NAMES, daysInMonth, twelveHourTime } from '../constants/dates';
 import {
-    format12Hour,
     hourMinuteOf,
     leftOffCalendarOf,
     loadReminderItems,
@@ -25,7 +24,7 @@ function dayRowLabel(item: ReminderItem): string {
     const name = dayListLine(item);
     const { hour, minute } = hourMinuteOf(item);
     if (hour == null || minute == null) return name;
-    return `${format12Hour(hour, minute)} ${name}`;
+    return `${twelveHourTime(hour, minute)} ${name}`;
 }
 
 function asNum(value: string | string[] | undefined): number | undefined {

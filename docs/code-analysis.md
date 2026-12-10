@@ -45,7 +45,8 @@ Each part is done the same way, so the parts can be trusted alike.
 - **Question D is answered.** Delay 1 Month moves a reminder 30 days.
   February 29 in a year that is not a leap year goes to February 28. The
   free month is 31 days. A Monthly on the 31st keeps the last day that
-  exists. Written in `docs/designed-implementation.md`. Not built.
+  exists. Written in `docs/designed-implementation.md`. Built on the Mac,
+  with step 2.
 - Questions A to C are not answered yet.
 - **The work now is the engine's code findings, 2 to 25.** The findings
   about the tests and the leads under "Found and not checked" wait until
@@ -60,7 +61,7 @@ the next one smaller.
 1. **The leftovers, findings 15 to 22.** Code that never runs and names
    nothing uses come out. Nothing the app does changes, and every later
    fix has less to work through.
-2. **One home for dates and times, finding 11.** The 12-hour clock, the
+2. **One home for dates and times, finding 11. Done.** The 12-hour clock, the
    default noon, the start of a day, and "a month later" are each written
    once. This fixes Delay 1 Month, finding 25, by question D's answer:
    30 days, and the free month 31.
@@ -258,29 +259,59 @@ worked out three ways.**
   moment it counts from, and the roll asks the option list what to keep
   when a tick is cleared. The translator and the roll then name no option.
 
-**11. Dates and times are worked out or worded by hand in many places.**
-- The 12-hour clock is written six times: `scheduler/queueview.ts` line
-  203, `scheduler/missed-lines.ts` line 61, `modules/reminder-items.ts`
-  line 435, `app/settings.tsx` line 124, and
-  `components/DateTimeControl.tsx` lines 57 and 390.
-- A log line's time is made two ways: by hand for a Missed line,
+**11. Dates and times are worked out or worded by hand in many places.
+Fixed.** Each piece below is written once in `constants/dates.ts`, and its
+tests are in `scheduler/tests/dates.test.ts`. "So many days later, at the
+same time of day" is `daysLater`, read by Delay 1 Day, 1 Week and 1 Month
+and by the tree's look-ahead.
+- **Fixed:** the 12-hour clock is written once, `twelveHourTime` in
+  `constants/dates.ts`, with the hour's face and AM or PM beside it, which
+  the picker reads for its padded look; its tests are in
+  `scheduler/tests/dates.test.ts`. As it was found, it was written six
+  times: `scheduler/queueview.ts` line 203, `scheduler/missed-lines.ts`
+  line 61, `modules/reminder-items.ts` line 435, `app/settings.tsx` line
+  124, and `components/DateTimeControl.tsx` lines 57 and 390.
+- **Fixed:** a log line's time is made one way, `twentyFourHourTime` in
+  `constants/dates.ts`, "09:05", for Done, Skip and Missed alike; the
+  picker's typed 24-hour box and Settings' saved times read it too. As it
+  was found, a log line's time was made two ways: by hand for a Missed line,
   `scheduler/scheduler.ts` lines 182 to 184, and by the phone's own
   formatter for Done and Skip, `modules/reminder-items.ts` lines 197 and
   253. The two can differ, as 9:05 and 09:05.
-- "Yesterday, as the phone writes it" is one function written twice:
+- **Fixed:** "yesterday, as the phone writes it" is written once,
+  `yesterdaysPhoneDate` in `constants/dates.ts`. As it was found, it was
+  one function written twice:
   `scheduler/scheduler.ts` line 258 and `scheduler/notice.ts` line 43.
-- The start of a day has one home, `scheduler/leadmoments.ts` line 727,
+- **Fixed:** the start of a day and of the days after it are written
+  once, `startOfDay` and `startOfDayAhead` in `constants/dates.ts`; the
+  calendar code reads it from there, and every copy below is gone. As it
+  was found, the start of a day had one home, `scheduler/leadmoments.ts` line 727,
   and copies at `scheduler/queueview.ts` line 146 and
   `scheduler/scheduler.ts` line 304. The start of the next day is written
   three ways: `scheduler/tree.ts` lines 545 and 551, and
   `scheduler/miss-candidates.ts` line 100.
-- A saved date is turned into a moment by hand five times:
+- **Fixed:** noon on a given day is written once, `noonOn` and
+  `noonOfDay` in `constants/dates.ts`, read by the tree twice,
+  `scheduler/remindersfor.ts`, `withMissedDays` in
+  `scheduler/shown-on-date.ts`, and `unprocessedDays` in
+  `scheduler/miss-candidates.ts`, and by the Holidays date row and page,
+  whose own copy is gone. As it was
+  found, a saved date was turned into a moment by hand five times:
   `scheduler/tree.ts` lines 603, 634, 691 and 907, and
   `scheduler/remindersfor.ts` line 78. "Is the saved date this day" is
-  written twice: `scheduler/shown-on-date.ts` line 25 and
+  **fixed**, written once, `isSameDate` in `constants/dates.ts`, which
+  both read, as do `sameCalendarDay` and `shadedDaysInMonth` in
+  `scheduler/leadmoments.ts`; `snoozeLineOf` in `modules/reminder-items.ts`
+  asks `sameCalendarDay` instead of keeping its own copy. As
+  it was found, it was written twice: `scheduler/shown-on-date.ts` line 25 and
   `scheduler/tree.ts` line 460.
-- Noon for a reminder with no time is the number 12 written by hand eight
-  times: `translate.ts` lines 604, 627 and 678; `scheduler/scheduler.ts`
+- **Fixed:** noon for a reminder with no time is written once,
+  `NO_TIME_HOUR` and `NO_TIME_MINUTE` in `constants/dates.ts`, and nine
+  places read it, Save's fallback time among them. Not part of it: the Edit
+  page opens a new reminder's picker at noon, written by hand seven times in
+  `app/item-edit.tsx`; that is its own fact, for the Edit page's part. As it
+  was found, noon for a reminder with no time was the number 12 written by
+  hand eight times: `translate.ts` lines 604, 627 and 678; `scheduler/scheduler.ts`
   line 232; `scheduler/banneractions.ts` line 248;
   `modules/assemble-form-item.ts` line 186;
   `modules/advance-dated-item.ts` line 12; `modules/birth-year.ts` line 79.
@@ -453,7 +484,12 @@ where it was checked by running, it says so.
 ### What the tests showed about the engine
 
 **25. A month after January 31 is February 28 in two places and March 3
-in a third.**
+in a third. Fixed, by question D's answer.** Delay 1 Month is 30 days,
+`MONTH_DELAY_DAYS`, and the free month 31, `FREE_MONTH_DAYS`, both in
+`constants/dates.ts` and counted by `daysLater`. The delay's code name is
+now `after30CalendarDays`. A Monthly on the 31st was already right. Tapped
+on January 30 or 31, Delay 1 Month now comes up on March 1 or 2: 30 days
+on, as decided. As it was found:
 - Where: Delay 1 Month, `pushBackStampOf` in `scheduler/banneractions.ts`,
   lines 243 and 244.
 - What: the delay adds a month the way the phone's own date arithmetic
@@ -705,9 +741,11 @@ above says can come out, and comes out with it.
   lines 44 to 53), never a well-formed name the phone does not know.
 - A held zone at a time the clock change skips or repeats. The zone
   tests are all in June (`leadmoments.test.ts` lines 542 to 591).
-- A February 29 birthday in a year without one. The one check is in a
-  leap year (`miss-candidates.test.ts` lines 176 and 177).
-- Delay 1 Month at the end of a month (finding 25).
+- A February 29 birthday in a year without one. **Written:** three tests
+  in `birthyear.test.ts`. As found, the one check was in a leap year
+  (`miss-candidates.test.ts` lines 176 and 177).
+- Delay 1 Month at the end of a month (finding 25). **Written:** two tests
+  in `banneractions.test.ts`.
 - The danger in finding 7. The Scheduled Reminders tests name each
   source's page one test at a time (`queueview.test.ts` lines 114 to
   234); nothing checks that every source has a page name, or that every

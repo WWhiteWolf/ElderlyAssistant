@@ -36,6 +36,7 @@ import { fireBefore } from './leadmoments.ts';
 import { withMissedDays, withoutWait } from './shown-on-date.ts';
 import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, startOfDay, twentyFourHourTime, yesterdaysPhoneDate } from '../constants/dates.ts';
 import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
 import { needsBirthYearSplit, withDerivedBirthdaySetting } from '../modules/birth-year.ts';
 import { historyKeyFor, writeHistoryLines, type HistoryLine } from '../modules/history-log.ts';
@@ -207,7 +208,7 @@ async function logMisses(missed: MissableItem[], items: ReminderItem[]): Promise
             const key = historyKeyFor(item.kind);
             if (!key) continue;
             const clockTime = typeof item.hour === 'number' && typeof item.minute === 'number'
-                ? `${item.hour}:${String(item.minute).padStart(2, '0')}`
+                ? twentyFourHourTime(item.hour, item.minute)
                 : '';
             const lines = byKey.get(key) ?? [];
             for (const day of one.missedDays) {
@@ -255,8 +256,8 @@ export async function runCycleReset(): Promise<void> {
                 return {
                     id: one.id,
                     day: one.day ?? 0,
-                    hour: typeof one.hour === 'number' ? one.hour : 12,
-                    minute: typeof one.minute === 'number' ? one.minute : 0,
+                    hour: typeof one.hour === 'number' ? one.hour : NO_TIME_HOUR,
+                    minute: typeof one.minute === 'number' ? one.minute : NO_TIME_MINUTE,
                     ...(lastFire !== null ? { lastFire } : {}),
                     ...(typeof one.snoozedUntil === 'number' ? { postponedTo: one.snoozedUntil } : {}),
                 };
@@ -274,20 +275,6 @@ export async function runCycleReset(): Promise<void> {
 }
 
 /**
- * Yesterday, written the same way the phone writes a date.
- *
- * It counts back from the clock rather than reading the date string the app
- * saved, because that string is written in the phone's own locale — 8/25/2026
- * here, 25/08/2026 elsewhere — and a string like that cannot be safely parsed
- * back into a day.
- */
-function yesterdaysDate(): string {
-    const when = new Date();
-    when.setDate(when.getDate() - 1);
-    return when.toLocaleDateString();
-}
-
-/**
  * Write down the reminders that never reached Patrick, as the day rolls over,
  * for the notice. The tree has already said which were missed, after a
  * stretch away as on an ordinary morning (piece 5a). The roll calls this only
@@ -295,7 +282,7 @@ function yesterdaysDate(): string {
  */
 async function recordMisses(items: MissableItem[]): Promise<void> {
     try {
-        const yesterday = yesterdaysDate();
+        const yesterday = yesterdaysPhoneDate();
         const fresh = missesForRollover(items, yesterday);
         if (fresh.length === 0) return;
 
@@ -324,8 +311,7 @@ async function recordMisses(items: MissableItem[]): Promise<void> {
  * fired, so no expected reminder is being lost.
  */
 export async function sweepPresentedBanners(doneItemIds: string[]): Promise<RunFault[]> {
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
+    const startOfToday = startOfDay(Date.now());
 
     const removable = async (): Promise<string[]> => {
         const presented = await Notifications.getPresentedNotificationsAsync();
@@ -339,7 +325,7 @@ export async function sweepPresentedBanners(doneItemIds: string[]): Promise<RunF
                     itemId: typeof data.itemId === 'string' ? data.itemId : undefined,
                 };
             }),
-            startOfToday.getTime(),
+            startOfToday,
             doneItemIds,
         );
     };

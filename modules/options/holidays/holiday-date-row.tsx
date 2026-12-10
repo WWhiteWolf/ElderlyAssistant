@@ -13,7 +13,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { Theme, useTheme } from '../../../constants/Themes';
-import { MONTH_NAMES } from '../../../constants/dates';
+import { MONTH_NAMES, noonOn } from '../../../constants/dates';
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape';
 import { runScheduler } from '../../../scheduler/scheduler';
 import { warnIfFull } from '../../../scheduler/warn';
@@ -27,11 +27,6 @@ import {
     watchEnteredHolidayDates,
     type Holiday,
 } from './holiday-lists';
-
-/** A day at noon, so the date picker shows the same day in any time zone. */
-export function noonOf(year: number, month: number, day: number): Date {
-    return new Date(year, month, day, 12, 0, 0, 0);
-}
 
 /** The typed dates, read again each time they are replaced. */
 export function useEnteredHolidayDates(): readonly EnteredHolidayDate[] {
@@ -98,7 +93,7 @@ function TypingBox({
     const styles = makeStyles(useTheme());
     const [draft, setDraft] = useState<Date>(() => {
         const on = holidayDateIn(holiday, year, entered);
-        return on === null ? noonOf(year, 0, 1) : noonOf(year, on.month, on.day);
+        return new Date(on === null ? noonOn(year, 0, 1) : noonOn(year, on.month, on.day));
     });
     const undoWords = undoTypedDateWords(holiday, year, entered);
 
@@ -126,7 +121,7 @@ function TypingBox({
             <DateTimeControl
                 mode="date"
                 value={draft}
-                onChange={(d) => setDraft(noonOf(year, d.getMonth(), d.getDate()))}
+                onChange={(d) => setDraft(new Date(noonOn(year, d.getMonth(), d.getDate())))}
             />
             <View style={styles.buttonRow}>
                 {undoWords !== undefined && (

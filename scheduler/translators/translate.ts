@@ -28,7 +28,7 @@
 // tree is asked about. Which year a Birthday falls in next is the calendar
 // code's work, walked from the saved year.
 
-import { daysInMonth } from '../../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth } from '../../constants/dates.ts';
 import type {
     BannerButtonsCode,
     DateWriteCode,
@@ -594,8 +594,8 @@ const appointmentsCadenceRules: ScreenRules = {
                     item.year,
                     item.month,
                     item.day,
-                    item.hour ?? 12,
-                    item.minute ?? 0,
+                    item.hour ?? NO_TIME_HOUR,
+                    item.minute ?? NO_TIME_MINUTE,
                     0,
                     0,
                 ).getTime(),
@@ -617,8 +617,8 @@ const appointmentsCadenceRules: ScreenRules = {
             item.year,
             item.month,
             item.day,
-            item.hour ?? 12,
-            item.minute ?? 0,
+            item.hour ?? NO_TIME_HOUR,
+            item.minute ?? NO_TIME_MINUTE,
         );
     },
 };
@@ -667,7 +667,7 @@ const birthdaysCadenceRules: ScreenRules = {
             return { hasDueTimeBit: false };
         }
         const year = typeof item.year === 'number' ? item.year : BIRTHDAY_SEED_YEAR;
-        return datedDueOf({ ...item, year }, item.hour ?? 12, item.minute ?? 0);
+        return datedDueOf({ ...item, year }, item.hour ?? NO_TIME_HOUR, item.minute ?? NO_TIME_MINUTE);
     },
     // The set time itself, then any reminders-before chips. An empty chip
     // list still speaks at the birthday.

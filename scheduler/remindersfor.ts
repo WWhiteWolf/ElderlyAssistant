@@ -29,6 +29,7 @@ import { translateReminderItem } from './translators/translate.ts';
 import { makeKey } from './types.ts';
 import type { WantedReminder } from './types.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
+import { noonOn } from '../constants/dates.ts';
 
 /** How many due days the loop asks about at most, to guard against a fault. */
 const MOST_STEPS = 10;
@@ -74,7 +75,7 @@ function oneOffAlert(shaped: ShapedItem, now: number, clockTimes: ClockTimes): W
     // The saved date is the due day, as the tree reads it.
     const saved = shaped.savedDate;
     const day = saved !== undefined
-        ? new Date(saved.yearNumber, saved.monthNumber, saved.dayNumber, 12).getTime()
+        ? noonOn(saved.yearNumber, saved.monthNumber, saved.dayNumber)
         : base.moment;
     if (!answerOn(shaped, day, now).setsUsualAlert) return [];
     const leads: { at: number; part: string }[] = [];

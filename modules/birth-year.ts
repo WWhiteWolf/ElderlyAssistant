@@ -3,7 +3,7 @@
 // from the birthdate. The next fire date is derived from the birthdate.
 // Done must not move the year of birth.
 
-import { MONTH_NAMES, daysInMonth } from '../constants/dates.ts';
+import { MONTH_NAMES, NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth } from '../constants/dates.ts';
 import type { ReminderItem } from './reminder-types.ts';
 
 export function firstNameOf(label: string): string {
@@ -83,8 +83,8 @@ export function withDerivedBirthdaySetting(item: ReminderItem, nowMs: number): R
         : nextBirthdayYear(
             item.month,
             item.day,
-            item.hour ?? 12,
-            item.minute ?? 0,
+            item.hour ?? NO_TIME_HOUR,
+            item.minute ?? NO_TIME_MINUTE,
             nowMs,
             !!item.completed,
         );

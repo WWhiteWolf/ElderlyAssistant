@@ -10,7 +10,8 @@ import { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { Theme, useTheme } from '../../../constants/Themes';
-import HolidayDateRow, { noonOf } from './holiday-date-row';
+import { noonOn } from '../../../constants/dates';
+import HolidayDateRow from './holiday-date-row';
 import { HOLIDAY_PLACES, placeNameOf } from './holiday-places';
 import type { OptionPageProps } from '../option-shape';
 import {
@@ -176,7 +177,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                         />
                         <DateTimeControl
                             mode="date"
-                            value={noonOf(one.year ?? thisYear, one.month, one.day)}
+                            value={new Date(noonOn(one.year ?? thisYear, one.month, one.day))}
                             onChange={(d) => setOwnDay(index, comesOnce
                                 ? { name: one.name, month: d.getMonth(), day: d.getDate(), year: d.getFullYear() }
                                 : { name: one.name, month: d.getMonth(), day: d.getDate() })}

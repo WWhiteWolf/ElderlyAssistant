@@ -2,6 +2,8 @@
 // Apple supplies the day and the payment. This file only decides what
 // those facts mean. It does not talk to Apple.
 
+import { FREE_MONTH_DAYS, daysLater } from '../constants/dates.ts';
+
 export const FULL_PRODUCT_ID = 'com.molliedog.ElderlyAssistant.full';
 
 /**
@@ -18,13 +20,9 @@ export type AppleStanding = {
     purchased: boolean;
 };
 
-/** The same clock time, one calendar month later. A short month ends on its last day. */
+/** The same clock time, 31 days later: the free month (Patrick). */
 export function trialEndsAt(originalPurchaseMs: number): Date {
-    const end = new Date(originalPurchaseMs);
-    const day = end.getDate();
-    end.setMonth(end.getMonth() + 1);
-    if (end.getDate() < day) end.setDate(0);
-    return end;
+    return new Date(daysLater(originalPurchaseMs, FREE_MONTH_DAYS));
 }
 
 /**

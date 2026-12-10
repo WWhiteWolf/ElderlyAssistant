@@ -1,6 +1,8 @@
 // Lines that need a year of birth.
 
 import { dayListLine, firstNameOf, monthCellLine, birthdayRowName, birthdayReminderLine, needsBirthYearSplit, nextBirthdayYear, withDerivedBirthdaySetting } from '../../modules/birth-year.ts';
+import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
+import { translateReminderItem } from '../translators/translate.ts';
 import { assertSame, test } from './runner.ts';
 
 export function runBirthYearTests(): void {
@@ -118,5 +120,27 @@ export function runBirthYearTests(): void {
         const thisYear = { id: 'b1', kind: 'birthdays' as const, label: 'Pat Smith', year: 2026, month: 11, day: 25 };
         assertSame(needsBirthYearSplit(thisYear, SEPTEMBER), false, 'nothing to split');
         assertSame(birthdayRowName(thisYear), 'Pat Smith', 'the row shows the name alone');
+    });
+
+    // February 29 in a year that is not a leap year goes to February 28 (Patrick).
+    const leapDay = (year: number) => ({
+        id: 'b29', kind: 'birthdays' as const, label: 'Lee Day',
+        birthYear: 2024, year, month: 1, day: 29, hour: 9, minute: 0,
+    });
+
+    test('A February 29 birthday comes on February 28 in a year without one', () => {
+        const due = new Date(translateReminderItem(leapDay(2027)).dueMoment ?? 0);
+        assertSame([due.getFullYear(), due.getMonth(), due.getDate(), due.getHours()], [2027, 1, 28, 9], 'expected 28 February 2027 at nine');
+    });
+
+    test('A February 29 birthday comes on February 29 in a leap year', () => {
+        const due = new Date(translateReminderItem(leapDay(2028)).dueMoment ?? 0);
+        assertSame([due.getFullYear(), due.getMonth(), due.getDate(), due.getHours()], [2028, 1, 29, 9], 'expected 29 February 2028 at nine');
+    });
+
+    test('Done on a February 28 stand-in moves the birthday on and keeps the 29th', () => {
+        const moved = advanceDatedItem(leapDay(2027), new Date(2027, 1, 28, 10, 0).getTime());
+        assertSame([moved.year, moved.month, moved.day], [2028, 1, 29], 'expected the 29th kept for 2028');
+        assertSame(nextBirthdayYear(1, 29, 9, 0, new Date(2027, 2, 1, 12).getTime(), false), 2028, 'expected 2028 once 28 February 2027 has passed');
     });
 }

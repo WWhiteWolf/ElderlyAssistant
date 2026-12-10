@@ -15,12 +15,18 @@ export function runPurchaseStandingTests(): void {
         assert(end.getDate() === 14, 'The day stays the 14th');
     });
 
-    test('A trial that starts on 31 January ends on the last day of February', () => {
+    test('A trial that starts on 31 January runs 31 days, to 3 March', () => {
         const start = new Date(2026, 0, 31, 9, 0, 0).getTime();
         const end = trialEndsAt(start);
         assert(end.getFullYear() === 2026, 'The year stays 2026');
-        assert(end.getMonth() === 1, 'February is the next month');
-        assert(end.getDate() === 28, '2026 has no 31 February, so the trial ends on the 28th');
+        assert(end.getMonth() === 2, 'February is too short, so it ends in March');
+        assert(end.getDate() === 3, '31 days after 31 January is 3 March');
+        assert(end.getHours() === 9, 'The clock time stays nine');
+    });
+
+    test('A trial that starts on 1 February runs 31 days, past the end of February', () => {
+        const end = trialEndsAt(new Date(2026, 1, 1, 9, 0, 0).getTime());
+        assert(end.getMonth() === 2 && end.getDate() === 4, '31 days after 1 February 2026 is 4 March');
     });
 
     test('Adding and changing stay open during the trial', () => {

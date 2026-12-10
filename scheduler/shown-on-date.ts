@@ -18,6 +18,7 @@ import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, fireDe
 import { livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
+import { isSameDate, noonOfDay } from '../constants/dates.ts';
 
 export type { SnoozeTap } from './tree.ts';
 
@@ -26,7 +27,7 @@ export function isDateOf(item: ReminderItem, when: Date): boolean {
     if (typeof item.year !== 'number' || typeof item.month !== 'number' || typeof item.day !== 'number') {
         return false;
     }
-    return item.year === when.getFullYear() && item.month === when.getMonth() && item.day === when.getDate();
+    return isSameDate(item.year, item.month, item.day, when);
 }
 
 /**
@@ -238,8 +239,7 @@ export function withMissedDays(item: ReminderItem, days: number[]): ReminderItem
     if (days.length === 0) return item;
     const kept = Array.isArray(item.missedDays) ? item.missedDays.slice() : [];
     for (const day of days) {
-        const when = new Date(day);
-        const noon = new Date(when.getFullYear(), when.getMonth(), when.getDate(), 12).getTime();
+        const noon = noonOfDay(day);
         if (!kept.some((one) => sameCalendarDay(one, noon))) kept.push(noon);
     }
     if (kept.length === (item.missedDays?.length ?? 0)) return item;

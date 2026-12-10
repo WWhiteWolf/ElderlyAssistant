@@ -1,6 +1,6 @@
 // Roll a dated item to its next month. A 31st stays the 31st.
 
-import { daysInMonth } from '../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth } from '../constants/dates.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import { withoutWait } from '../scheduler/shown-on-date.ts';
 import { keepsBirthYearOf, quarterlyStepOfItem, repeatUnitCodeOf } from '../scheduler/translators/translate.ts';
@@ -9,8 +9,8 @@ import type { ReminderItem } from './reminder-types.ts';
 // A 31st stays the 31st. A shorter month still uses the last day that
 // exists for that month only.
 export function advanceDatedItem(item: ReminderItem, nowMs: number = Date.now()): ReminderItem {
-    const hour = typeof item.hour === 'number' ? item.hour : 12;
-    const minute = typeof item.minute === 'number' ? item.minute : 0;
+    const hour = typeof item.hour === 'number' ? item.hour : NO_TIME_HOUR;
+    const minute = typeof item.minute === 'number' ? item.minute : NO_TIME_MINUTE;
     const anchorDay = typeof item.day === 'number' ? item.day : 1;
     let year = typeof item.year === 'number' ? item.year : new Date(nowMs).getFullYear();
     let month = typeof item.month === 'number' ? item.month : 0;

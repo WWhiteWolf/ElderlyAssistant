@@ -15,7 +15,7 @@
 
 import { movedOccurrence, nextHolidayFire, type MoveCalendar } from '../modules/options/holidays/holiday-move.ts';
 import type { LeadTime, RepeatWeekday, ShapedItem } from './inputshape.ts';
-import { daysInMonth } from '../constants/dates.ts';
+import { daysInMonth, isSameDate, startOfDay } from '../constants/dates.ts';
 
 /** A time of day, as Settings holds it. */
 export interface TimeOfDay {
@@ -85,8 +85,7 @@ export function shadedDaysInMonth(item: ShapedItem, year: number, month: number)
         if (found === null) {
             continue;
         }
-        const when = new Date(found.moment);
-        if (when.getFullYear() === year && when.getMonth() === month && when.getDate() === day) {
+        if (isSameDate(year, month, day, new Date(found.moment))) {
             days.push(day);
         }
     }
@@ -679,20 +678,10 @@ function momentFromLead(lead: LeadTime, base: number, clockTimes: ClockTimes): n
 // tree's stage one and the Snooze save both walk the calendar, and the
 // calendar work lives in this file.
 
-/** The start of the calendar day this moment falls on. */
-export function startOfDay(stamp: number): number {
-    const day = new Date(stamp);
-    day.setHours(0, 0, 0, 0);
-    return day.getTime();
-}
-
 /** True when two moments fall on the same calendar day. */
 export function sameCalendarDay(a: number, b: number): boolean {
     const one = new Date(a);
-    const two = new Date(b);
-    return one.getFullYear() === two.getFullYear()
-        && one.getMonth() === two.getMonth()
-        && one.getDate() === two.getDate();
+    return isSameDate(one.getFullYear(), one.getMonth(), one.getDate(), new Date(b));
 }
 
 /** True when the item's own schedule fires on that day, holiday moves included. */

@@ -17,7 +17,7 @@ import { assert, assertSame, test } from './runner.ts';
 
 const DAY: PushBackCalculationCode = 'after1CalendarDay';
 const HALF_HOUR: PushBackCalculationCode = 'after30ElapsedMinutes';
-const MONTH: PushBackCalculationCode = 'after1CalendarMonth';
+const MONTH: PushBackCalculationCode = 'after30CalendarDays';
 const TAPS: SnoozeTap[] = ['list', 'alert'];
 
 // 16 September 2026 is a Wednesday. Months count from 0, so 8 is September.

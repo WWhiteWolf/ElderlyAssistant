@@ -18,6 +18,7 @@ import { sameCalendarDay } from './leadmoments.ts';
 import { controlWordOn, decide, givenWayFireOf } from './tree.ts';
 import type { MissableItem } from './health.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
+import { noonOfDay, startOfDayAhead } from '../constants/dates.ts';
 import { translateReminderItem } from './translators/translate.ts';
 
 /**
@@ -29,8 +30,7 @@ import { translateReminderItem } from './translators/translate.ts';
  */
 export function unprocessedDays(savedDate: string, today: Date, maxDays = 366): Date[] {
     const days: Date[] = [];
-    const cursor = new Date(today);
-    cursor.setHours(12, 0, 0, 0);
+    const cursor = new Date(noonOfDay(today.getTime()));
     for (let i = 0; i < maxDays; i++) {
         cursor.setDate(cursor.getDate() - 1);
         days.push(new Date(cursor));
@@ -53,7 +53,7 @@ export function missablesDueOnDays(items: ReminderItem[], days: Date[]): Missabl
         // Translated once; each day is asked about the same translation.
         const shaped = translateReminderItem(item);
         const on = days
-            .filter((day) => decide(controlWordOn(shaped, day, morningAfter(day))).calledMissed)
+            .filter((day) => decide(controlWordOn(shaped, day, startOfDayAhead(day.getTime(), 1))).calledMissed)
             .map((day) => day.getTime())
             .sort((a, b) => a - b);
         if (on.length > 0) missed.push({ id: item.id, label: item.label, missedDays: on });
@@ -94,9 +94,4 @@ export function joinMissables(first: MissableItem[], second: MissableItem[]): Mi
         same.missedDays.sort((a, b) => a - b);
     }
     return joined;
-}
-
-/** The start of the day after this one. */
-function morningAfter(day: Date): number {
-    return new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime();
 }

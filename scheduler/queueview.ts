@@ -12,7 +12,7 @@
 // Reminders screen reads, so that a reminder which has quietly gone can be
 // found on a quiet afternoon instead of on the morning it lets you down.
 
-import { FULL_DAY_NAMES, FULL_MONTH_NAMES } from '../constants/dates.ts';
+import { FULL_DAY_NAMES, FULL_MONTH_NAMES, startOfDayAhead, twelveHourTime } from '../constants/dates.ts';
 import { PAGE_LABELS } from '../constants/page-names.ts';
 import type { QueueEntry } from './reconcile.ts';
 import type { WantedTrigger } from './types.ts';
@@ -120,20 +120,6 @@ export interface Group {
     reminders: PendingReminder[];
 }
 
-/** The start of the day `now` falls in. */
-function startOfDay(now: number): number {
-    const d = new Date(now);
-    d.setHours(0, 0, 0, 0);
-    return d.getTime();
-}
-
-/** The start of the day `days` days after the one `now` falls in. */
-function startOfDayAhead(now: number, days: number): number {
-    const d = new Date(startOfDay(now));
-    d.setDate(d.getDate() + days);
-    return d.getTime();
-}
-
 /** Which heading one reminder falls under. */
 export function groupFor(reminder: PendingReminder, now: number): GroupName {
     if (reminder.nextDue == null) return 'Time not known';
@@ -172,19 +158,10 @@ export function groupByWhen(reminders: PendingReminder[], now: number): Group[] 
     return groups;
 }
 
-/**
- * A moment's time of day, as the rest of the app writes it — "8:00 AM".
- *
- * Built by hand rather than handed to the phone's own formatter, so that a test
- * running under Node gets the same answer the phone gives.
- */
+/** A moment's time of day, as the rest of the app writes it — "8:00 AM". */
 export function formatClock(at: number): string {
     const d = new Date(at);
-    const hour = d.getHours();
-    const period = hour < 12 ? 'AM' : 'PM';
-    let shown = hour % 12;
-    if (shown === 0) shown = 12;
-    return `${shown}:${String(d.getMinutes()).padStart(2, '0')} ${period}`;
+    return twelveHourTime(d.getHours(), d.getMinutes());
 }
 
 /** A moment's day — "Friday, August 21". */

@@ -41,7 +41,7 @@ function monthly(changes: Partial<ReminderItem> = {}): ReminderItem {
 function snoozedAMonth(changes: Partial<ReminderItem> = {}): ReminderItem {
     const item = monthly(changes);
     const tapped = at(18, 9);
-    return withWait(item, pushBackStampOf('after1CalendarMonth', tapped, item), tapped, 'list');
+    return withWait(item, pushBackStampOf('after30CalendarDays', tapped, item), tapped, 'list');
 }
 
 /** The item as the morning roll leaves it on the new one's day. */

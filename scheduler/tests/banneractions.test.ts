@@ -106,7 +106,7 @@ export function runBannerActionTests(): void {
                 pushBackStampOf('after60ElapsedMinutes', NOW, CLOCK),
                 pushBackStampOf('after1CalendarDay', NOW, CLOCK),
                 pushBackStampOf('after7CalendarDays', NOW, CLOCK),
-                pushBackStampOf('after1CalendarMonth', NOW, CLOCK),
+                pushBackStampOf('after30CalendarDays', NOW, CLOCK),
             ],
             [
                 NOW + 15 * 60 * 1000,
@@ -114,10 +114,28 @@ export function runBannerActionTests(): void {
                 NOW + 60 * 60 * 1000,
                 new Date(2026, 0, 16, 10, 20, 0, 0).getTime(),
                 new Date(2026, 0, 22, 10, 20, 0, 0).getTime(),
-                new Date(2026, 1, 15, 10, 20, 0, 0).getTime(),
+                new Date(2026, 1, 14, 10, 20, 0, 0).getTime(),
             ],
-            'minutes are elapsed time; days, weeks, and months are calendar moves',
+            'minutes are elapsed time; a day, a week and a 30-day month are calendar days',
         );
+    });
+
+    test('Delay 1 Month is 30 days at the end of a month too', () => {
+        const delayed = [[0, 29], [0, 30], [0, 31], [2, 31], [11, 31]].map(([month, day]) =>
+            pushBackStampOf('after30CalendarDays', new Date(2026, month, day, 9, 0).getTime(), CLOCK));
+        assertSame(delayed, [
+            new Date(2026, 1, 28, 9, 0).getTime(),
+            new Date(2026, 2, 1, 9, 0).getTime(),
+            new Date(2026, 2, 2, 9, 0).getTime(),
+            new Date(2026, 3, 30, 9, 0).getTime(),
+            new Date(2027, 0, 30, 9, 0).getTime(),
+        ], 'expected 30 days later each time, at the same time of day');
+    });
+
+    test('Delay 1 Month keeps the time of day across a clock change', () => {
+        // Tapped 20 February 2026 at nine; the clocks move on 8 March.
+        const later = new Date(pushBackStampOf('after30CalendarDays', new Date(2026, 1, 20, 9, 0).getTime(), CLOCK));
+        assertSame([later.getMonth(), later.getDate(), later.getHours(), later.getMinutes()], [2, 22, 9, 0], 'expected 22 March at nine');
     });
 
     test('Next Day uses tomorrow at the item clock instead of tap time', () => {
