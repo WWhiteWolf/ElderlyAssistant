@@ -28,6 +28,7 @@ sheets.
 - **`testing.docx`** — In: made from `testing.md` when Patrick asks, Arial at 14 point, headings in bold, never hand-edited. Out: the copy Patrick reads.
 - **`rfc-eval.md`** — In: the app weighed against RFC 5545 and RFC 8984. Out: reference for calendar-standard questions.
 - **`clock-places.md`** — In: where the live app asks the real clock. Out: reference when a change touches the clock.
+- **`code-analysis.md`** — In: the shortcuts found by reading the code against the design, part by part, each with its place and the better way. Out: what Patrick chooses the fixes from.
 
 ## Live design — in `docs`
 

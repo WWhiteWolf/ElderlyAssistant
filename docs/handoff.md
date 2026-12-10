@@ -55,10 +55,20 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Nothing is named next.** What's Next 7 and 8 are built (193-new): the date
-words and a month's length live once, in `constants/dates.ts`, and If it is
-missed takes its short while from the kinds' table. Patrick chooses what
-comes next.
+**A code analysis has begun: every file read against the design, for
+shortcuts.** Its findings, its method, and what is left to read are in
+`docs/code-analysis.md`; a session carrying it on starts there. Part one,
+the engine, is read except the 41 test files in `scheduler/tests/`, which
+are next. It found 24 shortcuts, two of them faults shown by running the
+engine: a birthday alert says last year's age when the birthday before it
+went by without Done, and a reminder held to a time zone the phone cannot
+read never goes off and says nothing. Nothing is fixed. Patrick chooses
+what is fixed and when.
+
+**Decided, not built.** Time zone comes off Birthdays. The app does not
+work out a person's age; the person works it out from the birthdate. What
+the alert, the Calendar day's list, and a Birthday on Daily say without the
+age is still open, and so are questions A to C in the findings file.
 
 **The order is decided.** One at a time.
 

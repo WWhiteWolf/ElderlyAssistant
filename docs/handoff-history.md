@@ -17,6 +17,18 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 194-new (2026-12-10): a code analysis begun, the engine read against the design; 24 shortcuts and two faults written up; no code
+
+- **Commit.** Patrick said 193-new is committed, and that build 137 is on his phone.
+- **The goal, in his words.** "Memory code analysis best practice no shortcuts." Half a dozen sittings had each checked for shortcuts and each found some the last one missed. He wants it built right.
+- **The method.** The design read first, then every file of a part, each candidate checked by a search of the whole app or by running the engine from a scratch folder, nothing fixed, and a stop after each part. It is written in `docs/code-analysis.md`, a new file with its line in the index.
+- **Part one, the engine.** `reminder-shape.md`, `designed-implementation.md`, `options.md` and the Options plug-in build sheet, then the 28 code files in `scheduler/`, the translator included. The 41 test files there were not read.
+- **Found.** 24 findings: three faults or hazards, eleven rules made in more than one place, eight leftovers, and two on comments and documents. Two faults were shown by running the engine: a birthday alert says last year's age when the birthday before it went by without Done, and a reminder held to a zone the phone cannot read sets no alert and says nothing. Three questions, A to C, are Patrick's.
+- **Decided.** Time zone comes off Birthdays. The app does not work out a person's age. Neither is built, and what the three birthday lines say without the age is open.
+- **Results.** 745 of 745 on the Mac. No code changed.
+- **The model.** Patrick ran the reading on Fable 5.2 at extra high, and the close at medium.
+- **The sitting.** Closed with the docs refresh, at Patrick's go.
+
 ## 193-new (2026-12-10): the date words and a month's length kept once; If it is missed takes its short while from the kinds' table
 
 - **Commit.** Patrick said 192-new is committed. This sitting waits for his commit after the close.

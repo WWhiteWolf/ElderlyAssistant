@@ -18,7 +18,7 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-NEXT: not chosen yet.
+NEXT: not chosen yet. The code analysis (7 below) is under way.
 
 THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
@@ -90,6 +90,22 @@ THE ORDER (your word, 174-new), one at a time:
    the app loses them for good. Open for when it is built: Replace would
    put the backup's logs in place of the phone's; Merge needs a rule for
    combining the two, not yet decided.
+7. THE CODE ANALYSIS. Every file is being read against your design,
+   to find each place the easy way was taken. The findings are in
+   docs/code-analysis.md, each with where it is and the better way.
+   Part one, the engine, is read except its tests, and found 24, two
+   of them real faults: a birthday alert says last year's age when the
+   birthday before it went by without Done, and a reminder held to a
+   time zone the phone cannot read never goes off and says nothing.
+   Nothing is fixed yet; you choose. Next to read: the engine's tests,
+   then the options and the rest of the modules, then the pages. Three
+   questions in the file, A to C, wait for you.
+8. TAKE TIME ZONE OFF BIRTHDAYS. Your decision: a birthday does not
+   need one. Not built.
+9. TAKE THE AGE OUT OF BIRTHDAYS. Your decision: the app does not work
+   out the age; the birthdate lets a person do it. Not built. Still to
+   settle: what the alert, the Calendar day's list, and a Birthday on
+   Daily say without it.
 
 
 PENDING
