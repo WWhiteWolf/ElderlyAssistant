@@ -17,6 +17,17 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 195-new (2026-12-10): the code analysis carried on, the engine's 44 test files read; findings 25 to 38 and question D written up; no code
+
+- **Commit.** Patrick said 194-new is committed.
+- **The goal.** "Memory code analysis best practice no shortcuts, part 2": the next part of the analysis, the engine's tests, which finish part one.
+- **Read.** The design again, then every file in `scheduler/tests/`: 44 test files, not 41 as the handoff had said, with `run-all.ts` and `runner.ts`. The whole set run: 745 of 745. To check what the tests showed, `scheduler/tree.ts` and `modules/options/holidays/holiday-move.ts` were read whole, with parts of `leadmoments.ts`, `banneractions.ts` and `assemble-form-item.ts`.
+- **The effort.** Patrick raised the effort to extra high partway. The 25 test files read before that were gone over again from the text already in hand, not opened again.
+- **Found.** 14 findings, 25 to 38, in a new section of `docs/code-analysis.md`. Five are about the engine: Delay 1 Month tapped on January 29 to 31 comes up in March, while the free month and a Monthly's 31st give February 28 (shown by running; question D); the tree's check of every possible word never walks the short while and walks a "no answer" word that cannot happen, so four of its checks pass only on that word; the holiday move's Weekly Done road can never move anything, and the carried Day after alert is tested only on Weekly and Daily; "can be marked done" is yes on every kind; and one length word nothing gives. Nine are about the tests: one expects the wrong birthday age (shown by running), others pin questions A and C, hold up leftovers, test shapes Save cannot write, cannot fail, write lists by hand, check the same facts in several files, copy helpers, leave gaps, or say the wrong thing.
+- **Not checked.** Patrick stopped the looking before every lead was checked, and the write-up was made from what was already found and run. The leads left are listed under "Found and not checked" in the findings file; none counts until it is checked.
+- **Results.** 745 of 745 on the Mac. No code changed. Nothing fixed.
+- **The sitting.** Closed with the docs refresh, at Patrick's go.
+
 ## 194-new (2026-12-10): a code analysis begun, the engine read against the design; 24 shortcuts and two faults written up; no code
 
 - **Commit.** Patrick said 193-new is committed, and that build 137 is on his phone.

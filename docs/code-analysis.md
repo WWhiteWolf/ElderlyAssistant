@@ -24,6 +24,10 @@ Each part is done the same way, so the parts can be trusted alike.
 4. Each candidate is checked before it is written down: by searching the
    whole app for its other uses, or by running the engine from a scratch
    folder outside the project. A candidate that does not hold is left out.
+   A check is run as a short script in the scratch folder that imports
+   the project's own files by their full paths, run with
+   `node --experimental-strip-types`; the whole test set runs with
+   `node --experimental-strip-types scheduler/tests/run-all.ts`.
 5. Nothing is fixed during the analysis. It stops after each part, before
    the checking thins.
 
@@ -34,7 +38,7 @@ Each part is done the same way, so the parts can be trusted alike.
 - **The app does not work out a person's age.** Not built. It removes
   finding 1 whole, and one of the two clock reads in finding 21. What the
   three lines say without the age is still open.
-- Questions A, B and C are not answered yet.
+- Questions A to D are not answered yet.
 
 ## What has been read
 
@@ -46,10 +50,17 @@ three option files and the birthday helper were read as well:
 `modules/options/flexible/meaning.ts`, `when-missed/meaning.ts`,
 `time-zone/meaning.ts`, and `modules/birth-year.ts`.
 
-**Not read yet, in the order proposed.** The 41 test files in
-`scheduler/tests/`, about 11,400 lines, which finish part one. Then the
-option folders and the rest of `modules/`. Then the pages in `app/` and
-`components/`, and `constants/`.
+**Part one, the tests.** The design was read again first, then every
+file in `scheduler/tests/`: the 44 test files, `run-all.ts` and
+`runner.ts`, about 11,400 lines. The whole set was run: 745 pass and
+none fail. To check what the tests showed, `scheduler/tree.ts` and
+`modules/options/holidays/holiday-move.ts` were read whole, with parts
+of `scheduler/leadmoments.ts`, `scheduler/banneractions.ts` and
+`modules/assemble-form-item.ts`.
+
+**Not read yet, in the order proposed.** The option folders and the rest
+of `modules/`. Then the pages in `app/` and `components/`, and
+`constants/`.
 
 ## Part one — the engine
 
@@ -347,7 +358,347 @@ until then. The tree is built and has taken that block's place. The words
 answers, and its list of snooze sources, lines 188 to 193, has no
 Birthdays snooze.
 
-### Questions that are Patrick's, not shortcuts
+## Part one — the engine's tests
+
+All 44 test files were read whole and the set was run: 745 pass. First
+is what the tests showed about the engine, then where the tests
+themselves take the easier way. Each was checked against the code, and
+where it was checked by running, it says so.
+
+### What the tests showed about the engine
+
+**25. A month after January 31 is February 28 in two places and March 3
+in a third.**
+- Where: Delay 1 Month, `pushBackStampOf` in `scheduler/banneractions.ts`,
+  lines 243 and 244.
+- What: the delay adds a month the way the phone's own date arithmetic
+  does: when the next month has no such day, it runs on into the month
+  after. The free month (`trialEndsAt` in `modules/purchase-standing.ts`)
+  and a Monthly on the 31st both take the last day that exists, and their
+  tests check it (`purchasestanding.test.ts` lines 18 to 24,
+  `leadmoments.test.ts` lines 381 to 396).
+- Checked by running the engine: Delay 1 Month tapped on January 29, 30
+  and 31 comes up on March 1, 2 and 3. Tapped on March 31, May 31, August
+  31 or October 31, it comes up on the 1st of the month after next. A
+  Yearly due January 31, delayed a month that morning, is snoozed to
+  March 3.
+- The delay's own test tries January 15 only (`banneractions.test.ts`
+  lines 101 to 121).
+- Better way: one "a month later" for the whole app, written once beside
+  the other day arithmetic in finding 11. What it gives at the end of a
+  month is question D.
+
+**26. The tree's check of every possible word leaves out one answer and
+walks a word that cannot happen.**
+- Where: `scheduler/tests/tree.test.ts` line 88, and `reminderImpossible`
+  in `scheduler/tree.ts`, lines 403 to 408.
+- What, first: the walk tries four words for "If it is missed": no
+  answer, and three of the four answers. The short while is never
+  walked, in the check the design says runs every possible word.
+- What, second: since nothing chosen reads as Drop it, a reminder that
+  is asked always has an answer. `reminderImpossible` still lets "no
+  answer" through on every kind, so the walk counts it as possible where
+  it never happens. Checked by running the translator with nothing
+  chosen: a Daily with a time, a Weekly, a Monthly, a Quarterly, a Yearly
+  and a Birthday are each handed Drop it. Only Appointments, Bucket List
+  and a Daily with no time are handed no answer.
+- Four of the file's own checks rest on that word, and would fail on the
+  word a real reminder of the kind carries: the warnings "with no answer"
+  at lines 402, 407 and 497, and the Weekly that "keeps its button while
+  it hangs" at line 594. With Drop it, the tree gives none of them a
+  warning or a button.
+- The walk also stands on three hand copies: the kinds' facts (lines 52
+  to 85), the day facts (lines 91 to 105) and the answers (lines 117 to
+  128). Checked by running, the kinds' facts agree with the translator's
+  table today, row by row; read against the tree, so do the other two.
+  Nothing compares them, and the day facts are built on a line TypeScript
+  is told not to check (line 225), so a new day fact left off the list
+  would go unset with TypeScript silent.
+- Better way: `reminderImpossible` says that a reminder that repeats and
+  has a time always has an answer. The walk takes its answers from If it
+  is missed's own list, its kinds' facts from the translator's table, and
+  its fields from lists the tree keeps beside its types. The four checks
+  go, or are written for a word that happens.
+
+**27. The holiday move's second way in can never move anything, and the
+case its tests are about is tried only on kinds without Holidays.**
+- Where: `realFireAtOrBefore` in `scheduler/leadmoments.ts`, lines 250 to
+  272, which `weeklyDoneCovers` calls; and `movedOccurrence` in
+  `modules/options/holidays/holiday-move.ts`, line 80.
+- What: the move has two ways in. The engine takes the second, the
+  Weekly Done road, only for a reminder that repeats by the week
+  (`scheduler/tree.ts` lines 523, 640, 696 and 784), which is a Weekly. A
+  Weekly has no Holidays, and the translator hands it no move, as two
+  tests check (`holidaysoption.test.ts` line 174,
+  `translatorcadence.test.ts` lines 275 to 284). On that road the move
+  always finds Holidays off.
+- The tests put Holidays where the translator never would, on shapes
+  built by hand: seven tests in `leadmoments.test.ts` on a Weekly (lines
+  595, 613, 659, 904, 920, 936 and 952), and five in `holidaymove.test.ts`
+  on a Weekly or a Daily (lines 160, 174, 187, 208 and 255). The carried
+  Day after alert, which matters only on a reminder that repeats, is
+  tried only there. No test runs it on a Monthly, Quarterly or Yearly,
+  the kinds that can carry it.
+- Once the alert before has moved, the carried alert's last fact,
+  "earlier than the next one", can be no only on a reminder that comes
+  every day, and Daily has no Holidays. Its one "no" test is a Daily
+  (`holidaymove.test.ts` line 187).
+- Not searched: whether anything outside the engine calls
+  `weeklyDoneCovers`.
+- Better way: the Weekly Done road stops calling the move, and the move
+  keeps one way in. The holiday tests run on Monthly, Quarterly, Yearly
+  and Appointments, built through the translator, with the carried Day
+  after alert tried on a Monthly.
+
+**28. "Can be marked done" is yes on every kind.**
+- Where: `canBeDoneBit` on the kinds' table in
+  `scheduler/translators/translate.ts`, and the seven places
+  `scheduler/tree.ts` tests its no: lines 210, 223, 322, 342, 368, 417 and
+  426.
+- What: every kind can be marked done; what Done does differs, and that
+  is the three-word code. Checked by running the translator on one
+  reminder of each kind: all eight say yes. No reminder reaches the seven
+  "no" branches, and the walk holds the bit at yes (`tree.test.ts` lines
+  189 and 319), so it never runs them either. Only the two hand-built
+  shapes in the calendar tests set it to no (`leadmoments.test.ts` and
+  `holidaymove.test.ts`, line 55 of each).
+- The design names it as one of the two bits that remain, so whether it
+  goes is a design question.
+- Better way: the bit comes out, with its seven branches.
+
+**29. A length no kind and no answer gives.**
+- Where: `untilNextComesDue`, named in `scheduler/inputshape.ts` lines 147
+  and 158, read in `lastsTill` in `scheduler/tree.ts` line 389, and given
+  words in `modules/options/when-missed/meaning.ts` line 53.
+- What: no row of the kinds' table gives it, checked by running the
+  translator on one reminder of each kind, and no answer to "If it is
+  missed" turns into it (`warningLasts`, `scheduler/tree.ts` lines 341 to
+  363). Nothing else in the app names it.
+- Better way: it comes off the list of lengths, with its two readers.
+
+### Where the tests take the easier way
+
+**30. Tests that call a finding right.** When a finding is fixed or a
+question answered, these change with it, on purpose.
+- Finding 1: `translatorcadence.test.ts` lines 1015 to 1030 translate a
+  Birthday saved for June 10, 2026, on September 13, after it went by
+  without Done, and expect "Birthday Pat 78", "the age they turn".
+  Checked by running: armed in April 2027, its alert is set for June 10,
+  2027 and says 78; Pat turns 79 that day. The age lines in
+  `birthyear.test.ts` (lines 25 to 36 and 60 to 74) are handed the year
+  by hand, so they cannot see it. All of these go with the age, as
+  decided.
+- Finding 5: the early OK decided by the alert's set of buttons is
+  checked as right (`comingup.test.ts` lines 181 to 187), and
+  `remindersfor.test.ts` writes the word `base` into seven of the alert
+  names it expects.
+- Finding 19: the translator tests wrap one reminder in a list and hand
+  over a time (`translatorcadence.test.ts` lines 50 to 52, 1015 and 1054).
+- Question A: "dated yesterday" after a stretch away
+  (`miss-candidates.test.ts` lines 391 to 403, `health.test.ts` lines 287
+  to 295).
+- Question C: the 24-hour "Due: 06/10/26 at 14:00" (`remindersfor.test.ts`
+  lines 643 to 650).
+
+**31. Tests that hold up leftovers.** Each tests something a finding
+above says can come out, and comes out with it.
+- Finding 15, the phone's own daily and weekly repeats: `apply.test.ts`
+  line 8; the two builders in `queueview.test.ts` (lines 42 and 52) and
+  eight of its tests (lines 62 to 102, 352 to 366 and 380 to 385); and
+  four `reconcile.test.ts` tests (lines 216 to 248), with most of its
+  others using them as their stock example.
+- Finding 16, several saved lists: `health.test.ts` lines 67 to 72, 97
+  to 102, 126 to 132 and 303 to 307, with an old Weekly list, and
+  `reconcile.test.ts` lines 282 to 289.
+- Finding 18: every other week (`leadmoments.test.ts` lines 302 to 317);
+  `repeatUntilMoment`, set only here (lines 507 to 523); and
+  `weeklyDoneHoldsUntil`, used only here (lines 952 to 977), both
+  checked by searching the app. The tree's check carries the second set
+  of words for Done in its table (`tree.test.ts` line 44 and its rows).
+- Finding 4: all 14 tests in `weeklyreset.test.ts`, and the four new-day
+  tests in `dailyreset.test.ts` (lines 59 to 80).
+- Finding 12: the Quarterly steps' list, `QUARTERLY_STEP_CODES`, which
+  nothing in the app uses, is kept by one test
+  (`translatorcadence.test.ts` lines 915 to 921), checked by searching.
+- `leadmoments.test.ts` lines 643 to 657 try a Thursday "in Labor Day
+  week" with no holiday chosen at all. It is left from the same-week move
+  that was dropped, and tests nothing.
+
+**32. Tests of shapes that cannot be saved.**
+- `advancedated.test.ts` lines 92 to 136 check that Done keeps a weekday
+  pattern on a Quarterly and a Yearly. Save and Restore take the pattern
+  off both (`assembleform.test.ts` lines 104 to 150,
+  `monthlypairoption.test.ts` lines 107 to 120).
+- `miss-candidates.test.ts` lines 180 to 190 and 378 to 389, and several
+  translator tests (`translatorcadence.test.ts` lines 338 to 421), use a
+  Monthly weekday pattern with no date. Save always writes the date, as
+  the anchor.
+- `leadmoments.test.ts` and `holidaymove.test.ts` build the engine's
+  shape by hand, the same sixteen fields in both (lines 47 to 67 of
+  each), with facts no row gives: a kind that cannot be marked done; in
+  `holidaymove.test.ts` an Appointment whose Done moves its date, where
+  the table says Done ends it; in `leadmoments.test.ts` a "Monthly" that
+  does not repeat. Finding 27 shows what that let through.
+- Better way: tests start from a saved reminder, as Save writes it, and
+  go through the translator, as `remindersfor.test.ts` does.
+
+**33. Checks that cannot fail, or do not check what they say.**
+- `banneractions.test.ts`: the list of button sets is the catalog's own
+  keys (`scheduler/banneractions.ts` lines 164 to 166), so lines 34 to 39
+  compare the catalog with itself. Lines 131 to 149 rebuild the page's
+  Snooze choices the way the code builds them (lines 258 to 267) and
+  compare the two.
+- `resetgate.test.ts` lines 20 to 31 open the day-roll gate with the
+  test's own reset, not by a roll ending, and say "after the first
+  finished".
+- `armdepth.test.ts` makes the same check twice, as two tests.
+- `remindersfor.test.ts` lines 808 to 822, "Changing Skip's explanation
+  cannot change what Skip does", change nothing; they repeat the check at
+  line 715 with one more fact.
+- `wait.test.ts` lines 54 to 68, "One of everything that can be
+  snoozed", leave out Birthdays. Checked by running the translator: a
+  Birthday can be snoozed.
+- Better way: each checks what its name says, or goes.
+
+**34. Lists the tests write by hand that the app already keeps.**
+- The kinds: all eight by hand in `holidaysoption.test.ts` line 259,
+  `questions.test.ts` line 71 and `translatorcadence.test.ts` line 1034,
+  and kind by kind in five more checks there (lines 111 to 134, 696 to
+  719, 722 to 736, 752 to 775 and 923 to 959). The app's own list is
+  used once, in `optionsheet.test.ts` line 43.
+- The answers to "If it is missed": by hand in `optionsheet.test.ts`
+  line 30, `questions.test.ts` line 72 and `tree.test.ts` lines 88 and
+  437; with the short while missing in `questions.test.ts` line 121, so an
+  Appointment carrying a saved short while is never tried.
+- The options: `optionproof.test.ts` line 345 counts six;
+  `optionsheet.test.ts` lines 250 to 264 hold the Guide's whole text and
+  lines 146 to 151 some kinds' lists; `translatorcadence.test.ts` lines 591
+  to 653 hold every kind's list again. A seventh option would fail at
+  least two of these, whichever kinds offer it, and the design's
+  "Adding an option" does not name them.
+- The test files: `run-all.ts` names each by hand. All 44 are on it
+  today, checked by searching; one left off would never run, and nothing
+  would say so.
+- Better way: the tests read the kinds, the answers and the options from
+  the app's own lists, and a guard checks the test folder against
+  `run-all.ts`, as one already does for the option folders.
+
+**35. The same facts checked in several files.**
+- "A Daily with no time is not asked if it is missed" is checked nine
+  times in three files: `questions.test.ts` lines 115, 190 and 207,
+  `whenmissedoption.test.ts` lines 92, 94, 108 and 116, and
+  `optionsheet.test.ts` lines 150 and 242.
+- Flexible reaching the engine, and its change starting the schedule
+  again, are in `questions.test.ts` (lines 128 to 132 and 216 to 221) and
+  again in `flexibleoption.test.ts` (lines 120 to 127 and 109 to 118).
+- The Monthly pair is checked in `translatorcadence.test.ts` (lines 338
+  to 455 and 778 to 860) and again in `monthlypairoption.test.ts`;
+  Holidays in `translatorcadence.test.ts` (lines 1061 to 1147) and again
+  in `holidaysoption.test.ts`.
+- `questions.test.ts` was written for the two questions before they were
+  options; `run-all.ts` still heads it "The two new questions".
+- Better way: each fact is checked once, in the file of the option or
+  part it belongs to.
+
+**36. Helpers copied from file to file.**
+- `at()` is written in eight files with three meanings: a day in December
+  at noon (`comingup.test.ts`); a day in September at eight
+  (`dailyreset`, `newonewins`, `questions` and `wait`); and a whole date
+  and time (`holidaymove`, `leadmoments` and `weeklyreset`). `dec()`,
+  `noon()`, `moment()` and `T()` do the same job in four more files.
+- A Daily, a Weekly and a Monthly are each built by hand in four or five
+  files, and `item()` in five, each a little different.
+- `deferred()`, which holds a step open until the test lets it go, is
+  written three times; a stand-in for the phone's storage five times in
+  three files; and the test morning, midday and evening three times
+  (`leadmoments.test.ts` lines 31 to 35, `remindersfor.test.ts` lines 23
+  to 27, `translatorcadence.test.ts` lines 413 to 417).
+- `holidaysoption.test.ts` sets the app-wide typed dates and clears them
+  afterwards (lines 156 to 166 and 219 to 222), but not in a way that
+  still runs when a check fails, as `backupsettings.test.ts` and
+  `translatorcadence.test.ts` do. One failing check there would leave
+  them set for every test after it.
+- Better way: one helpers file for the tests, holding the moments, one
+  builder per kind going through Save or the translator, the storage
+  stand-in, and the clock times.
+
+**37. What no test tries.**
+- A reminder held to a zone the phone cannot read (finding 2). The Time
+  zone tests try an empty zone and a number (`timezoneoption.test.ts`
+  lines 44 to 53), never a well-formed name the phone does not know.
+- A held zone at a time the clock change skips or repeats. The zone
+  tests are all in June (`leadmoments.test.ts` lines 542 to 591).
+- A February 29 birthday in a year without one. The one check is in a
+  leap year (`miss-candidates.test.ts` lines 176 and 177).
+- Delay 1 Month at the end of a month (finding 25).
+- The danger in finding 7. The Scheduled Reminders tests name each
+  source's page one test at a time (`queueview.test.ts` lines 114 to
+  234); nothing checks that every source has a page name, or that every
+  kind's sources are owned. Checked by running: today both hold.
+- Better way: each is a test, written when its finding is fixed or its
+  question answered.
+
+**38. Words that say the wrong thing.**
+- `donemarks.test.ts` lines 159 and 160 call December 7 a Sunday and
+  December 5 a Friday; the file's own opening says December 7, 2026 is a
+  Monday, which makes the 5th a Saturday. Line 99 says "two weeks back"
+  for a time about eight days back.
+- `reconcile.test.ts` line 233 says the phone's day three is Wednesday,
+  over a check that rightly uses 4.
+- `health.test.ts` line 134 says "a quiet fault and a loud one"; both
+  faults it names speak (lines 49 to 59).
+- `translatorcadence.test.ts` line 243 says an older save "is
+  rejected"; it follows the phone, as its own message says. Line 611 says
+  Appointments keep "Weekly's holidays". Lines 3 and 4, 203 and 692 name
+  the per-screen rules and the still-wanted block, both retired.
+- `remindersfor.test.ts` lines 682 and 683 say the tree reads the saved
+  item; the tree's own opening says it never does (`scheduler/tree.ts`
+  lines 21 to 23).
+- `leadmoments.test.ts` line 185 names `readToDo`, which nothing in the
+  app has; line 123 says "chore", line 527 "step 1", lines 435 and 454
+  "a yearly item" for a Birthday, and line 251 "the appointment" for a
+  Monthly.
+- `wait.test.ts` lines 110 and 111 explain a Weekly "with no answer"
+  keeping three days; the Weekly there carries the short while (line
+  44), and one with no answer now reads as Drop it.
+- `run-all.ts` line 1 says it runs every test in the scheduler; it also
+  runs tests of the Home badges, the list place, the free month and
+  backup Settings. The `wait.test.ts` checks print under "Miss
+  candidates" (line 82), the Options sheet's under "Holidays as a list"
+  (line 107), and line 96 still says "The two new questions (piece 4)".
+
+## Found and not checked
+
+These came up in the reading and were not checked when the looking
+stopped, so none of them counts as a finding yet. Each is checked, by
+searching or by running, before it moves up or is left out.
+
+- **The test runner compares written-out text**
+  (`scheduler/tests/runner.ts` lines 16 to 22). As that text is written,
+  a value left off and an empty value read the same inside a list, and a
+  field holding nothing reads as no field, so a check such as
+  `[undefined, undefined]` would pass if Save wrote empty values.
+- **"Not yet" after the shortest of waits.** `opening.test.ts`,
+  `rungate.test.ts` and `savedliststorage.test.ts` (lines 176 to 178)
+  check that something has not happened yet after only two of the
+  shortest pauses a program can take. Whether they would hold after a
+  longer one was not run.
+- **Whether the day-roll gate opens when a roll ends, or fails**
+  (finding 33), and the same for the run gate, and for the saved list
+  when a change fails.
+- **Whether the tree's walk passes with the short while added**
+  (finding 26).
+- **Whether the Snooze checks in `wait.test.ts` hold for a Birthday**
+  (finding 33).
+- **Whether the new day's clear leaves every kind but Daily alone.** The
+  design hands it to Daily items only, and its tests try Daily items only
+  (`dailyreset.test.ts` lines 59 to 80).
+- **What a February 29 birthday does in other years, and what a held
+  zone does at a time the clock change skips or repeats** (finding 37).
+- **Whether anything outside the engine calls `weeklyDoneCovers`**
+  (finding 27).
+
+## Questions that are Patrick's, not shortcuts
 
 **A. "From yesterday", whichever day it was.** The opening notice dates
 every miss yesterday (`missesForRollover`, `scheduler/health.ts` lines
@@ -363,14 +714,14 @@ clause is the only reason Daily needed a three-day word of its own.
 12/05/26 at 14:00" (`scheduler/translators/translate.ts` lines 409 to
 413). The pages use the 12-hour clock.
 
-### Seen in passing, to be read properly in a later part
+**D. A month after the end of a month.** Delay 1 Month tapped on
+January 31 comes up on March 3. The free month that starts on January 31
+ends on February 28, and a Monthly on the 31st comes on February 28
+(finding 25). What a month after the 29th, 30th or 31st should be is
+open.
 
-- **The tree's table check runs on a hand copy.**
-  `scheduler/tests/tree.test.ts` keeps its own table of each kind's
-  facts, lines 52 to 85, never compared with the translator's table. Its
-  list of answers to "If it is missed", line 88, has three of the four:
-  the short while is missing from the check that is meant to run every
-  possible word.
+## Seen in passing, to be read properly in a later part
+
 - **The fields that make up a Done tick are named by hand in three
   files:** `scheduler/dailyreset.ts` lines 65 to 84, where they are
   cleared; `modules/reminder-items.ts` line 309, where Done writes them;
@@ -382,3 +733,18 @@ clause is the only reason Daily needed a three-day word of its own.
 - **If it is missed's "More about" words** say a held line stays until
   the next one is due (`modules/options/when-missed/meaning.ts` line 85).
   The engine keeps it until the new one is marked Done or snoozed.
+- **Save never reads the Quarterly months count it is handed.** The Edit
+  page keeps one, fills it from the saved reminder and hands it to Save
+  (`app/item-edit.tsx` lines 180, 260 and 391). For a Quarterly with no
+  day chip, Save writes 3 whatever it is handed
+  (`modules/assemble-form-item.ts` lines 166 to 178). Checked by
+  searching the app.
+- **If it is missed's short line** is "Choose how long a Missed & Done
+  message should persist afterwards." (pinned in
+  `scheduler/tests/whenmissedoption.test.ts` line 69). The answer does not
+  change how long Done shows; by design the tick follows its kind alone.
+- **`docs/reminder-shape.md` still lists One Time** among nine kinds
+  (lines 62 and 76 to 81), and gives Birthdays the onetimeactions set and
+  calls their Snooze and their before-chip alert not built (lines 126 to
+  133). No code names onetimeactions, Birthdays carry appointmentactions,
+  and their Snooze is built. To be read with finding 24.

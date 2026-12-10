@@ -57,18 +57,27 @@ These are the rulings needed every session. The rest are in
 
 **A code analysis has begun: every file read against the design, for
 shortcuts.** Its findings, its method, and what is left to read are in
-`docs/code-analysis.md`; a session carrying it on starts there. Part one,
-the engine, is read except the 41 test files in `scheduler/tests/`, which
-are next. It found 24 shortcuts, two of them faults shown by running the
+`docs/code-analysis.md`; a session carrying it on starts there. Part one is
+read whole: the 28 engine files in `scheduler/` and its 44 test files in
+`scheduler/tests/`. There are 38 findings. The faults shown by running the
 engine: a birthday alert says last year's age when the birthday before it
-went by without Done, and a reminder held to a time zone the phone cannot
-read never goes off and says nothing. Nothing is fixed. Patrick chooses
-what is fixed and when.
+went by without Done, and a test expects that age as right; a reminder held
+to a time zone the phone cannot read never goes off and says nothing; and
+Delay 1 Month tapped on January 29 to 31 comes up in March. Nothing is
+fixed. Patrick chooses what is fixed and when.
+
+**Next, in the order proposed.** First the leads under "Found and not
+checked", near the end of the findings file: each is checked, by searching
+or by running from the scratch folder, and then written up as a finding or
+left out. Then part two: the option folders and the rest of `modules/`,
+then the pages in `app/` and `components/`, and `constants/`. Nothing
+already read needs reading again, apart from the lines a lead names. The
+test set runs 745 of 745 at the start of it.
 
 **Decided, not built.** Time zone comes off Birthdays. The app does not
 work out a person's age; the person works it out from the birthdate. What
 the alert, the Calendar day's list, and a Birthday on Daily say without the
-age is still open, and so are questions A to C in the findings file.
+age is still open, and so are questions A to D in the findings file.
 
 **The order is decided.** One at a time.
 
