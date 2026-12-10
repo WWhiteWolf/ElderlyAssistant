@@ -18,7 +18,7 @@ import {
 } from '../modules/backup-settings';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { BACKUP_VERSION, exportBackup } from '../modules/backup-export';
-import { loadEnteredHolidayDates } from '../modules/holiday-dates';
+import { loadEnteredHolidayDates } from '../modules/options/holidays/holiday-dates';
 import { homeArrangementFromBackup, writeHomeArrangement } from '../modules/home-badges';
 import { applyReminderChange, type ReminderItem } from '../modules/reminder-items';
 import { HEALTH_KEY, MISSES_KEY, NOTICE_SEEN_KEY } from '../scheduler/health.ts';

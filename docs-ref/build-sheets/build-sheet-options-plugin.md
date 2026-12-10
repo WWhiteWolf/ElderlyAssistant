@@ -12,7 +12,7 @@ Patrick agreed the whole sheet in detail at 185-new. Steps 1 and 2 are
 built (186-new), and Step 3 (187-new); what the build settled that the
 sheet did not say is under each of those steps, as "Built". Step 4 was
 re-split into three parts before any of it was built; the reason is under
-Step 4. Its Part 1 is built, with its own "Built" note.
+Step 4. All three of its parts are built, each with its own "Built" note.
 
 ## The aim
 
@@ -538,6 +538,27 @@ point inside once the rest moves in: `meaning.ts` to
 - Every file that called into Holidays now points into the folder. No
   behaviour changes; the tests change only where they find the files.
 
+**Built.** Where it went past the sheet:
+- The names in the folder. `scheduler/holidays.ts` is `holiday-lists.ts`,
+  since `holidays/holidays.ts` would say nothing beside `meaning.ts`.
+  `scheduler/newyear.ts` is `new-year.ts`, beside its pop-up,
+  `new-year-notice.ts`. The date screen is `holiday-dates-screen.tsx`.
+  `holiday-places.ts` and `holiday-dates.ts` keep their names.
+- `app/holiday-dates.tsx` is the stand-in, so the screen's address, its
+  line in `app/_layout.tsx`, and the New Year notice's jump to it are
+  unchanged. The screen's opening comment names the stand-in.
+- `new-year.ts` says in its opening comment why it alone in the folder may
+  ask the kinds' table. The shape's opening comment, in `option-shape.ts`,
+  says a folder may hold more than its two files.
+- The engine reaches the folder once, for `chosenDaysOn`, from
+  `scheduler/leadmoments.ts`. Nothing in the folder but `new-year.ts`
+  reaches the translator.
+- The test files keep their names and their place in `scheduler/tests/`.
+- The old paths were also written in `docs/designed-implementation.md` and
+  `docs/reminder-shape.md`; both name the new one.
+- TypeScript silent, 703 of 703, and the code checker gives the same
+  findings as before the move, none in Holidays' files.
+
 **Part 3 — the move gets its control bits.**
 - **The move gets its own file, with control bits (Patrick, 185-new).**
   Today about nine yes-or-no facts decide the move, spread over
@@ -558,6 +579,35 @@ point inside once the rest moves in: `meaning.ts` to
   - `leadmoments.ts` calls the new file where it called the three
     functions.
 
+**Built.** Where it went past the sheet:
+- `modules/options/holidays/holiday-move.ts` has two ways in, one for each
+  place the engine called the old functions: `nextHolidayFire`, from
+  `baseMoment`, and `movedOccurrence`, from the Weekly Done road.
+  `applyHolidayMove`, `carriedHolidayFire` and `fireOfSetMoment` are gone
+  from `leadmoments.ts`; `baseMoment` keeps only its repeat-until check.
+- Two sets of bits. `MoveBits`, for one occurrence: Holidays on, shifted for
+  a short month, on a chosen day, Day before, lands on another chosen day;
+  `moveStepOf` reads the day's step off them. `CarriedBits`, for the Day
+  after alert carried over: Day after, repeats, the occurrence before has
+  passed, it moved, its moved alert is still ahead, and it is earlier than
+  the next one; `carriedIsNextBit` reads them.
+- The engine hands the move what it needs, so the move never asks the
+  engine: its calendar arithmetic, as `MoveCalendar`, and the step back to
+  the occurrence before, as a function the move calls only for Day after on
+  a reminder that repeats.
+- A fact that cannot apply is a plain no and is not worked out, so the phone
+  does the same work as before.
+- New tests, `scheduler/tests/holidaymove.test.ts`: the bits alone, the
+  facts gathered from real days, and three cases the engine's tests did not
+  cover — a short-month day on a chosen day, Day after going the other way,
+  and a carried alert no earlier than the next. All three passed on the old
+  engine first. 715 of 715.
+- Old and new compared: 3,439,914 recorded answers, every one the same.
+  The record took 48 reminders of every kind, each with Holidays off, on
+  for the federal days, for neighbouring days, for every holiday, and for
+  days of the person's own on the last days of short months, Day before and
+  Day after, asked across fourteen months and at the edges of each answer.
+
 **Once all three parts are in:**
 - **One direction, inside the folder.** The files the engine and the
   translator use — `meaning.ts`, the lists, and the move — never ask the
@@ -568,8 +618,9 @@ point inside once the rest moves in: `meaning.ts` to
   `app/`; the screen's name in `app/_layout.tsx`; loading the typed dates
   at start and the New Year notice at the opening, both in
   `app/_layout.tsx`; reloading the typed dates after a restore, in
-  `app/backup.tsx`; the backup's key; the engine's one call to the move;
-  and Holidays' line in each of the two lists.
+  `app/backup.tsx`; the backup's key; the engine's two calls to the move,
+  in `baseMoment` and the Weekly Done road; and Holidays' line in each of
+  the two lists.
 
 ## Step 5 — Clearing up, and the proof
 
@@ -587,8 +638,8 @@ point inside once the rest moves in: `meaning.ts` to
 
 ## Sittings
 
-Steps 1 and 2 took one sitting, and Step 3 another. Step 4's three parts
-and Step 5 remain. Each step, and each part of Step 4, is its own go.
+Steps 1 and 2 took one sitting, and Step 3 another. Step 5 remains. Each
+step, and each part of Step 4, is its own go.
 
 ## Not in this sheet
 

@@ -1,6 +1,6 @@
 // The New Year notice's pop-up (Options build sheet, Step 6).
 //
-// The thin phone half of `scheduler/newyear.ts`, where every rule about when
+// The thin phone half of `new-year.ts`, where every rule about when
 // it speaks and what it says lives and is tested. This file only reads,
 // shows, and writes down.
 
@@ -8,15 +8,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, type Href } from 'expo-router';
 import { Alert } from 'react-native';
 
-import { enteredHolidayDates } from '../scheduler/holidays';
+import { enteredHolidayDates } from './holiday-lists';
 import {
     NEW_YEAR_LATER_KEY,
     dayKeyOf,
     newYearNoticeHolidays,
     newYearNoticeText,
-} from '../scheduler/newyear';
-import { sharePresentation } from '../scheduler/opening';
-import { loadReminderItems } from './reminder-items';
+} from './new-year';
+import { sharePresentation } from '../../../scheduler/opening';
+import { loadReminderItems } from '../../reminder-items';
 
 /**
  * Show the notice when a ticked holiday lacks this year's date. "Later"

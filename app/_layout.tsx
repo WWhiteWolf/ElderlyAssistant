@@ -7,8 +7,8 @@ import { ThemeProvider, useThemeControls } from '../constants/Themes';
 import { AppOrientationProvider } from '../components/AppOrientation';
 import { CoverRoot } from '../components/Cover';
 import { PurchaseNotice } from '../components/PurchaseNotice';
-import { loadEnteredHolidayDates } from '../modules/holiday-dates';
-import { showNewYearNotice } from '../modules/new-year-notice';
+import { loadEnteredHolidayDates } from '../modules/options/holidays/holiday-dates';
+import { showNewYearNotice } from '../modules/options/holidays/new-year-notice';
 import {
     applyReminderChange,
     historyKeyFor,

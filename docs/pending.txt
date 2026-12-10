@@ -69,7 +69,13 @@ THE ORDER (your word, 174-new), one at a time:
    its folder with nothing else changing, then the holiday move gets its
    own file. Part 1 is built: Holidays is in a folder of its own and on
    both lists, and the check that stops Save when a ticked holiday has no
-   date is now a question any option can answer. Next is Step 4 Part 2.
+   date is now a question any option can answer. Part 2 is built: the
+   rest of Holidays is in its folder too, the holiday lists, the states,
+   the typed dates and their page, and the New Year notice. Part 3 is
+   built: the holiday move has a file of its own, its facts gathered as
+   plain yes-or-no bits and the day read off them, and it gives the same
+   answer as before in every one of 3,439,914 cases checked. Next is Step
+   5, clearing up and the proof.
    Each option gets a folder of its own, and
    all of Holidays goes in one folder. The medicine log does not have to fit; if it does not,
    it becomes a feature of its own.
@@ -133,6 +139,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+263. 189-new (2026-12-09) — Options made plug-in, Step 4 Parts 2 and 3
+    built: the rest of Holidays moved into its folder, the holiday lists,
+    the states, the typed dates and their page, and the New Year notice;
+    then the holiday move got a file of its own, with its facts as plain
+    yes-or-no bits. The old and new engines gave the same answer in all
+    3,439,914 cases checked. Nothing you see changes. 715 of 715 tests
+    pass. Next is Step 5.
 262. 188-new (2026-12-09) — Options made plug-in, Step 4 split into three
     parts, and Part 1 built: Holidays has a folder of its own and is on
     both option lists, and the check that stops Save when a ticked holiday

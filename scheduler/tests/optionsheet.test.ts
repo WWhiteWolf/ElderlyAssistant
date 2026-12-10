@@ -9,7 +9,7 @@ import { holidaysOption, tickedHolidayIds, withHolidayChange } from '../../modul
 import { WHEN_MISSED_ANSWERS, whenMissedWordsOf } from '../../modules/options/when-missed/meaning.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
 import type { WeeklyTimingCode, WhenMissedCode } from '../inputshape.ts';
-import { FEDERAL_HOLIDAY_IDS } from '../holidays.ts';
+import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 const ALL_ANSWERS = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'] as const;

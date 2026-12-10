@@ -11,8 +11,8 @@ import { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { Theme, useTheme } from '../../../constants/Themes';
-import { clearEnteredHolidayDate, saveEnteredHolidayDate } from '../../holiday-dates';
-import { HOLIDAY_PLACES, placeNameOf } from '../../holiday-places';
+import { clearEnteredHolidayDate, saveEnteredHolidayDate } from './holiday-dates';
+import { HOLIDAY_PLACES, placeNameOf } from './holiday-places';
 import type { OptionPageProps } from '../option-shape';
 import {
     MOST_OWN_DAYS,
@@ -29,7 +29,7 @@ import {
     holidayDateIsEditableBit,
     holidayIsHeldIn,
     type Holiday,
-} from '../../../scheduler/holidays';
+} from './holiday-lists';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

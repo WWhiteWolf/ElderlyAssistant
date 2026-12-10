@@ -13,7 +13,7 @@
 // time it is. The file reads nothing, writes nothing, and knows nothing about
 // the phone, so Node can check it in a fraction of a second.
 
-import { chosenDaysOn } from './holidays.ts';
+import { movedOccurrence, nextHolidayFire, type MoveCalendar } from '../modules/options/holidays/holiday-move.ts';
 import type { LeadTime, RepeatWeekday, ShapedItem } from './inputshape.ts';
 
 /** A time of day, as Settings holds it. */
@@ -93,11 +93,16 @@ export function baseMoment(item: ShapedItem, now: number): BaseMoment | null {
     if (found === null) {
         return null;
     }
-    const carried = carriedHolidayFire(item, found.moment, now, calendar);
-    const moved = applyHolidayMove(found, item, calendar);
-    const chosen = carried !== null && carried.moment > now && carried.moment < moved.moment
-        ? carried
-        : moved;
+    // Holidays' entry in the engine (Options made plug-in): the move, in
+    // `modules/options/holidays/holiday-move.ts`. It is handed the step back
+    // to the occurrence before, for a Day after whose set time has passed.
+    const chosen = nextHolidayFire(
+        found,
+        () => previousSet(item, found.moment, calendar),
+        item,
+        now,
+        moveCalendarOf(calendar),
+    );
     if (item.repeatUntilMoment !== undefined && chosen.moment > item.repeatUntilMoment) {
         return null;
     }
@@ -129,72 +134,10 @@ export function shadedDaysInMonth(item: ShapedItem, year: number, month: number)
     return days;
 }
 
-// Holidays' entry in the engine (Options made plug-in): the move below, and
-// its second spot, `carriedHolidayFire`, for a Day after whose set time has
-// passed. The option itself is `modules/options/holidays/`.
 /**
- * One calendar block: if this occurrence falls on one of the reminder's
- * chosen days, move it one day before or after. If that move lands on
- * another chosen day, it goes the other way instead, and nothing more
- * elaborate (Patrick, 174-new). The same holiday's kept Friday or Monday
- * is not another day. A missing-day shift is left as it is.
+ * The occurrence immediately before `upcoming`, in this item's own step.
+ * The holiday move is handed it, for a Day after whose set time has passed.
  */
-function applyHolidayMove(
-    found: BaseMoment,
-    item: ShapedItem,
-    calendar: CivilCalendar,
-): BaseMoment {
-    if (item.holidayMoveCode === undefined) {
-        return found;
-    }
-    if (found.shiftedForMissingDayBit) {
-        return found;
-    }
-    const here = chosenDaysOn(calendar.partsOf(found.moment), item);
-    if (here.length === 0) {
-        return found;
-    }
-    const step = item.holidayMoveCode === 'before' ? -1 : 1;
-    const moved = addCalendarDays(calendar, found.moment, step);
-    const there = chosenDaysOn(calendar.partsOf(moved), item);
-    const landsOnAnother = there.some((name) => !here.includes(name));
-    return {
-        moment: landsOnAnother ? addCalendarDays(calendar, found.moment, -step) : moved,
-        shiftedForMissingDayBit: false,
-    };
-}
-
-/**
- * The day-after fire that is still ahead, after its set time has passed.
- * Holidays' second spot; its entry is `applyHolidayMove` above.
- *
- * Day after puts the speech on the next day. Once the set clock has
- * passed, the following occurrence is a week or a month ahead, and
- * the moved day would be left out. The occurrence just stepped over
- * is asked again here. When that one fell on a holiday and its moved
- * speech is still ahead, that speech is the one to keep.
- */
-function carriedHolidayFire(
-    item: ShapedItem,
-    upcomingSet: number,
-    now: number,
-    calendar: CivilCalendar,
-): BaseMoment | null {
-    if (item.holidayMoveCode !== 'after' || item.repeatUnitCode === undefined) {
-        return null;
-    }
-    const previous = previousSet(item, upcomingSet, calendar);
-    if (previous === null || previous.moment > now) {
-        return null;
-    }
-    const moved = applyHolidayMove(previous, item, calendar);
-    if (moved.moment > now && moved.moment !== previous.moment) {
-        return moved;
-    }
-    return null;
-}
-
-/** The occurrence immediately before `upcoming`, in this item's own step. */
 function previousSet(
     item: ShapedItem,
     upcoming: number,
@@ -313,11 +256,18 @@ function realFireAtOrBefore(
     if (set === null) {
         return null;
     }
-    const fire = fireOfSetMoment(item, set, calendar);
+    // Holidays' entry in the engine, for one known set day. A set weekday
+    // is never moved by a short month.
+    const fireOf = (setMoment: number): number => movedOccurrence(
+        { moment: setMoment, shiftedForMissingDayBit: false },
+        item,
+        moveCalendarOf(calendar),
+    ).moment;
+    const fire = fireOf(set);
     if (fire <= now) {
         return fire;
     }
-    return fireOfSetMoment(item, addCalendarDays(calendar, set, -7), calendar);
+    return fireOf(addCalendarDays(calendar, set, -7));
 }
 
 /** The set weekday at its clock time, on or before `now`. */
@@ -343,16 +293,6 @@ function setMomentAtOrBefore(
         moment = addCalendarDays(calendar, moment, -7);
     }
     return moment;
-}
-
-/** The real fire of one known set-day moment, holiday move included. */
-function fireOfSetMoment(
-    item: ShapedItem,
-    setMoment: number,
-    calendar: CivilCalendar,
-): number {
-    const found = { moment: setMoment, shiftedForMissingDayBit: false };
-    return applyHolidayMove(found, item, calendar).moment;
 }
 
 /** How many units between occurrences, 1 when the count is left off. */
@@ -729,6 +669,17 @@ function fromZonedCivil(
         instant += delta;
     }
     return instant;
+}
+
+/**
+ * The calendar arithmetic the holiday move is handed, in the reminder's own
+ * zone, so the move never asks this file.
+ */
+function moveCalendarOf(calendar: CivilCalendar): MoveCalendar {
+    return {
+        dayOf: (moment) => calendar.partsOf(moment),
+        daysAway: (moment, count) => addCalendarDays(calendar, moment, count),
+    };
 }
 
 function addCalendarDays(calendar: CivilCalendar, moment: number, count: number): number {

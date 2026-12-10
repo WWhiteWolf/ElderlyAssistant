@@ -12,14 +12,19 @@
 // 181-new), so the day Later was tapped is stored.
 //
 // This file is plain TypeScript, so Node tests it. The pop-up itself is
-// `modules/new-year-notice.ts`.
+// `new-year-notice.ts`.
+//
+// Unlike the other files in Holidays' folder, this one asks the kinds' table
+// which kinds offer Holidays. That is safe because nothing the engine or the
+// translator uses reaches this file, so the two can never wait on each
+// other as the app starts.
 
-import type { ReminderItem } from '../modules/reminder-types.ts';
-import { holidaysAreOn, tickedHolidayIds } from '../modules/options/holidays/meaning.ts';
-import { quarterlyStepCodeOf } from './inputshape.ts';
-import type { EnteredHolidayDate } from './inputshape.ts';
-import { HOLIDAYS, tickedHolidaysWithoutDate, type Holiday } from './holidays.ts';
-import { allowedOptionCaseCodesOf } from './translators/translate.ts';
+import type { ReminderItem } from '../../reminder-types.ts';
+import { holidaysAreOn, tickedHolidayIds } from './meaning.ts';
+import { quarterlyStepCodeOf } from '../../../scheduler/inputshape.ts';
+import type { EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
+import { HOLIDAYS, tickedHolidaysWithoutDate, type Holiday } from './holiday-lists.ts';
+import { allowedOptionCaseCodesOf } from '../../../scheduler/translators/translate.ts';
 
 /** Where the day Later was tapped is kept. */
 export const NEW_YEAR_LATER_KEY = 'new_year_later_day';

@@ -1,7 +1,7 @@
 // The places a person can pick on the Holidays page: the 50 states,
 // Washington, D.C., and the five inhabited territories, picked like states
 // (Patrick, 174-new). The code is the one the holiday ids carry in
-// `scheduler/holidays.ts`. A place with no days of its own still appears;
+// `holiday-lists.ts`. A place with no days of its own still appears;
 // picking it shows that it has none.
 
 export interface HolidayPlace {

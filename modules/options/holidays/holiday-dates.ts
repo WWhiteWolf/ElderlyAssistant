@@ -6,13 +6,13 @@
 // in-memory copy is read from storage when the app opens, and again after a
 // backup is restored. A backup carries the key with the other settings.
 
-import type { EnteredHolidayDate } from '../scheduler/inputshape.ts';
+import type { EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
 import {
     sanitizeEnteredHolidayDates,
     setEnteredHolidayDates,
     withEnteredHolidayDate,
     withoutEnteredHolidayDate,
-} from '../scheduler/holidays.ts';
+} from './holiday-lists.ts';
 
 export const HOLIDAY_DATES_KEY = 'holiday_entered_dates';
 

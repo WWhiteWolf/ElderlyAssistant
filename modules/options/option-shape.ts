@@ -3,7 +3,9 @@
 // Each option lives in a folder of its own under `modules/options/`, holding
 // two files: `meaning.ts`, what the option means, which the Mac tests can
 // reach; and `page.tsx`, its page on the Options sheet. The meaning fills in
-// the shape below, so every option answers the same questions.
+// the shape below, so every option answers the same questions. A folder may
+// hold more beside those two, as Holidays' does; the guard test asks only
+// that the two are there.
 //
 // One direction only: an option file never asks the kinds' table or the
 // translator anything. They ask the options, and the options answer from

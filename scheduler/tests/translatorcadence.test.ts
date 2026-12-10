@@ -25,7 +25,7 @@ import {
 } from '../translators/translate.ts';
 import { QUARTERLY_STEP_CODES } from '../inputshape.ts';
 import { momentsFor } from '../leadmoments.ts';
-import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../holidays.ts';
+import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { optionCasesForCodes } from '../../modules/option-cases.ts';

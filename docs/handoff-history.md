@@ -17,6 +17,58 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 189-new (2026-12-09): Options plug-in Step 4 Parts 2 and 3 built; all of Holidays in its folder, the move on bits
+
+**Commit.** Patrick said 188-new is committed.
+
+**The goal, in Patrick's words.** Memory Options module build Step 4.2, from
+the build sheet `docs-ref/build-sheets/build-sheet-options-plugin.md`. He
+asked for no patchwork and no easiest route, the right thing done, with no
+hurry. Part 3 followed in the same sitting at his go, once a count of the
+move's code showed it would fit.
+
+**Part 2 built.** The rest of Holidays moved into
+`modules/options/holidays/`: `scheduler/holidays.ts` as `holiday-lists.ts`,
+`scheduler/newyear.ts` as `new-year.ts`, the date screen as
+`holiday-dates-screen.tsx`, and `holiday-places.ts`, `holiday-dates.ts` and
+`new-year-notice.ts` under their own names. `app/holiday-dates.tsx` is a
+five-line stand-in, so the screen's address is unchanged. Every caller,
+comment and two live docs point at the new places. `new-year.ts` says why it
+alone in the folder may ask the kinds' table; `option-shape.ts` says a
+folder may hold more than its two files. 703 of 703, and the code checker's
+findings unchanged.
+
+**Part 3 built.** The move is `modules/options/holidays/holiday-move.ts`.
+Its facts are gathered as plain yes-or-no bits, in two sets, `MoveBits` for
+one occurrence and `CarriedBits` for the Day after alert carried over, and
+the day is read off them. Two ways in: `nextHolidayFire` from `baseMoment`,
+and `movedOccurrence` from the Weekly Done road. The engine hands the move
+its calendar arithmetic and the step back to the occurrence before, so the
+move never asks the engine. A fact that cannot apply is a plain no and is
+not worked out. `applyHolidayMove`, `carriedHolidayFire` and
+`fireOfSetMoment` are gone from `leadmoments.ts`, 855 lines to 805.
+
+**Old and new compared.** Before any change, 3,439,914 of the engine's
+answers were recorded, across 48 reminders of every kind with nine holiday
+choices, Day before and Day after, over fourteen months and at the edges of
+each answer. The new engine gave every one the same. The first recording
+had no short-month day landing on a chosen day, so that choice was added and
+the recording made again before the compare.
+
+**New tests.** `scheduler/tests/holidaymove.test.ts`, twelve: the bits
+alone, the facts from real days, and three cases the engine's tests did not
+cover — a short-month day on a chosen day stays put, Day after goes the
+other way onto a free day, and a carried alert no earlier than the next is
+not taken. All twelve passed on the old engine first. 715 of 715,
+TypeScript silent, the code checker clean.
+
+**Found, not changed.** What's Next 2 on `docs/pending.txt` still says Expo
+57 waits for Patrick's build, while the handoff says build 137 is on his
+phone.
+
+**The sitting.** Closed after Part 3. Next is Step 5, clearing up and the
+proof.
+
 ## 188-new (2026-12-09): Options plug-in Step 4 split into three parts; Part 1 built, Holidays on the option lists
 
 **Commit.** Patrick said 187-new is committed.

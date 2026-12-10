@@ -22,7 +22,7 @@
 // Months count from 0 for January, as JavaScript's dates do. The file reads
 // nothing and knows nothing of the phone, so Node tests it.
 
-import type { CustomHolidayDay, EnteredHolidayDate } from './inputshape.ts';
+import type { CustomHolidayDay, EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
 
 /** One day on the calendar. Months count from 0. */
 export interface CivilDay {
@@ -720,7 +720,7 @@ function nthWeekdayOfMonth(year: number, month: number, weekdayNumber: number, n
 
 // The app's one copy, in memory. The phone's storage is the record: it is
 // read into this copy when the app opens, and saving a typed date writes the
-// storage and this copy together (`modules/holiday-dates.ts`). The
+// storage and this copy together (`holiday-dates.ts`). The
 // translator hands this copy to every reminder, so it never waits on
 // storage.
 let typedDates: readonly EnteredHolidayDate[] = [];

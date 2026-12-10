@@ -3,9 +3,9 @@
 // Moves a reminder off the holidays ticked for it: to the day before, or to
 // the day after when Day after is chosen. Nothing is on until the person
 // opts in. The lists, and how each year's dates are worked out, are in
-// `scheduler/holidays.ts`, with the app's one copy of the typed moon-holiday
-// dates. Its entries in the engine are `applyHolidayMove` and
-// `carriedHolidayFire` in `scheduler/leadmoments.ts`.
+// `holiday-lists.ts`, with the app's one copy of the typed moon-holiday
+// dates. Its entry in the engine is the move, `holiday-move.ts`, which
+// `scheduler/leadmoments.ts` calls.
 
 import type { ReminderItem } from '../../reminder-types.ts';
 import type { ShapedItem } from '../../../scheduler/inputshape.ts';
@@ -14,7 +14,7 @@ import {
     enteredHolidayDates,
     holidayById,
     tickedHolidaysWithoutDate,
-} from '../../../scheduler/holidays.ts';
+} from './holiday-lists.ts';
 import type { OptionMeaning, OptionWords, SaveStop } from '../option-shape.ts';
 
 /** Which way a reminder moves off a ticked holiday. */
@@ -36,7 +36,7 @@ export interface SavedCustomHoliday {
  * The fields Holidays owns on a saved reminder. `ReminderItem` takes them
  * from here. A present `holidayMove` means Holidays is on, and `after` is Day
  * after. Then the state picked, the holidays ticked by id in
- * `scheduler/holidays.ts`, and up to three days of the person's own. A
+ * `holiday-lists.ts`, and up to three days of the person's own. A
  * reminder set up on the Options page always saves its ticked list, even an
  * empty one; a reminder with a move and no list was saved before the
  * redesign and moves for the 11 federal holidays (176-new).

@@ -74,18 +74,14 @@ These are the rulings needed every session. The rest are in
 
 **Next: Options made plug-in (What's Next 5).** The build sheet is
 `docs-ref/build-sheets/build-sheet-options-plugin.md`, agreed by Patrick in
-detail. **Steps 1 to 3 are built, and Step 4 Part 1:** all six options are
-in folders of their own under `modules/options/` and on both lists. Step 4
-is three parts: Part 1, Holidays joins the lists; Part 2, the rest of
-Holidays moves into its folder with no change in behaviour; Part 3, the
-holiday move gets its control bits. **Next is Step 4 Part 2.** The sheet's
-"Built" notes say what each build settled that the sheet did not, and Part
-1's lists the files Part 2 repoints; Part 2 reads them first. Effort: light
-for Part 2, a pure move; extra high for Part 3, where the Holidays move is
-rewritten. The Edit
-page and the option pages are checked only by TypeScript until a phone
-build. Each option becomes a folder of its own, and all of Holidays goes in
-one folder. The medicine log does
+detail. **Steps 1 to 4 are built:** all six options are in folders of their
+own under `modules/options/` and on both lists, and all of Holidays is in
+its folder, its move on control bits in `holiday-move.ts`. **Next is Step
+5, clearing up and the proof.** The sheet's "Built" notes say what each
+build settled that the sheet did not; Step 4 Part 1's says what is left in
+`modules/option-cases.ts` for Step 5. Step 5's size has not been measured.
+The Edit page and the option pages are checked only by TypeScript until a
+phone build. The medicine log does
 not have to fit the option shape; if it does not, it becomes a feature of
 its own. Behind it, on `docs/pending.txt`: What's Next 6, backups carrying
 the logs.

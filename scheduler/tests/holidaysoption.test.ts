@@ -25,8 +25,8 @@ import {
     tickedHolidayIds,
 } from '../../modules/options/holidays/meaning.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import { FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates, tickedHolidaysWithoutDate } from '../holidays.ts';
-import { newYearNoticeHolidays } from '../newyear.ts';
+import { FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates, tickedHolidaysWithoutDate } from '../../modules/options/holidays/holiday-lists.ts';
+import { newYearNoticeHolidays } from '../../modules/options/holidays/new-year.ts';
 import { sanitizeCurrentReminderItem, translateReminderItem } from '../translators/translate.ts';
 import { assertSame, test } from './runner.ts';
 

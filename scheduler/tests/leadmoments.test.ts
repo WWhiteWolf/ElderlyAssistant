@@ -8,7 +8,7 @@ import {
 } from '../leadmoments.ts';
 import type { ClockTimes } from '../leadmoments.ts';
 import type { LeadTime, ShapedItem } from '../inputshape.ts';
-import { FEDERAL_HOLIDAY_IDS } from '../holidays.ts';
+import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
 import { assertSame, test } from './runner.ts';
 
 /** The 11 federal holidays ticked, as a reminder saved before the redesign. */

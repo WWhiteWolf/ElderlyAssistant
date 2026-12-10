@@ -1,7 +1,7 @@
 // Tests for when the New Year notice speaks, and what it names.
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import { dayKeyOf, newYearNoticeHolidays, newYearNoticeText } from '../newyear.ts';
+import { dayKeyOf, newYearNoticeHolidays, newYearNoticeText } from '../../modules/options/holidays/new-year.ts';
 import { assertSame, test } from './runner.ts';
 
 function reminder(id: string, parts: Partial<ReminderItem>): ReminderItem {

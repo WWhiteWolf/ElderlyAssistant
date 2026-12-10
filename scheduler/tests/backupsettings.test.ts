@@ -9,8 +9,8 @@ import {
     HOLIDAY_DATES_KEY,
     loadEnteredHolidayDates,
     saveEnteredHolidayDate,
-} from '../../modules/holiday-dates.ts';
-import { enteredHolidayDates, setEnteredHolidayDates } from '../holidays.ts';
+} from '../../modules/options/holidays/holiday-dates.ts';
+import { enteredHolidayDates, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 import { assert, assertSame, asyncTest } from './runner.ts';
 
 function memorySettings(

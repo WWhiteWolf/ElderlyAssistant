@@ -209,8 +209,9 @@ translator and banner boundaries are:
   the pending date’s time when a time was set.
 - **A holiday move** — before, or after. Left off when unused. It moves
   only for the reminder's own chosen days: the holidays ticked from the
-  lists in `scheduler/holidays.ts`, its custom days, and the dates the
-  person typed for the app (178-new; `docs/reminder-shape.md`).
+  lists in `modules/options/holidays/holiday-lists.ts`, its custom days,
+  and the dates the person typed for the app (178-new;
+  `docs/reminder-shape.md`).
 - **Day after the set day** — dropped (#119-new). A holiday in the
   same week no longer pushes the set day onto the next day. The
   holiday move, before or after the holiday itself, stays.

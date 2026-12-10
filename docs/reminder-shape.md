@@ -175,7 +175,8 @@ dated item steps from. `floatsWithPhoneBit` is true when the time
 floats with the phone. When it is false, `dueTimeZoneText` is
 required, and the engine will not guess a zone. `holidayMoveCode` is
 before or after one of the reminder's own chosen days (178-new):
-`chosenHolidayIdList`, by id in `scheduler/holidays.ts`;
+`chosenHolidayIdList`, by id in
+`modules/options/holidays/holiday-lists.ts`;
 `customHolidayDayList`, up to three days of the person's own; and
 `enteredHolidayDateList`, the dates the person typed, kept once for the
 whole app. A set-date holiday also counts on the Friday or Monday its

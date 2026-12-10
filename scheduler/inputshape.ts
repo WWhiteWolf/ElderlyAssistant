@@ -405,7 +405,10 @@ export interface ShapedItem {
      * in the three lists below, nothing moves.
      */
     holidayMoveCode?: 'before' | 'after';
-    /** The holidays this reminder moves for, by id in `scheduler/holidays.ts`. */
+    /**
+     * The holidays this reminder moves for, by id in
+     * `modules/options/holidays/holiday-lists.ts`.
+     */
     chosenHolidayIdList?: string[];
     /** Up to three days of the person's own, for this reminder. */
     customHolidayDayList?: CustomHolidayDay[];
