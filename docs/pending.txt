@@ -122,11 +122,28 @@ THE ORDER (your word, 174-new), one at a time:
    saved date this day" is written once, and every "same day" check in
    the app reads it. Done eighth: "yesterday" is written once. Done
    last: the day counts, your answer to question D (10 below). Step 2
-   is done. 752 tests pass. Next in your order is step 3, the two
-   faults. What comes after the engine is
+   is done. Next in your order is step 3, the two faults. The time
+   zone fault went out with the option (8 below), so the saved day is
+   the one left. 739 tests pass. The saved day has been read and its
+   fix worked out, not built. Two questions on it wait for you: what to
+   do with the two other days the app saves the same way, both for the
+   opening notice about missed reminders; and what an old saved day
+   that cannot be read should mean. What comes after the engine is
    yours to say. Three questions in the file, A to C, wait for you.
-8. TAKE TIME ZONE OFF BIRTHDAYS. Your decision: a birthday does not
-   need one. Not built.
+8. DROP THE TIME ZONE OPTION. Your decision: nobody uses it, and it is
+   not worth the trouble it carries. Every reminder follows the phone.
+   Built on the Mac, not yet on the phone: Time zone is gone from
+   Options on every kind, and its tests went with it; 739 tests pass.
+   The time zone fault in 7 above went out with it, and taking Time
+   zone off Birthdays, your earlier decision, is no longer needed.
+   Nothing is built to take a saved zone off existing reminders. The
+   User's Guide still describes Time zone; that waits for the guide
+   rewrite. Waiting for your review. Two things are yours to decide.
+   First, a small piece, recommended: the app already has one short
+   list of old saved fields that Save and Restore clear away, and the
+   two old zone fields could go on it, so no reminder carries a leftover
+   zone. Second, a larger piece: whether the engine's own calendar code
+   is made simpler, now that the phone's calendar is the only one left.
 9. TAKE THE AGE OUT OF BIRTHDAYS. Your decision: the feature is
    dropped. The app does not work out the age; the birthdate lets a
    person do it. Built on the Mac, not yet on the phone: the alert,

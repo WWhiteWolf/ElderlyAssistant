@@ -33,8 +33,15 @@ Each part is done the same way, so the parts can be trusted alike.
 
 ## What Patrick has decided
 
-- **Time zone comes off Birthdays.** Not built. It narrows finding 2 and
-  does not cure it.
+- **The Time zone option is dropped.** Built on the Mac. Nobody used it,
+  and it was not worth the trouble it carried; every reminder follows the
+  phone. Finding 2 went out with it and was not fixed on its own. The zone
+  cases in finding 37, and the held-zone lead under "Found and not
+  checked", went with it. Nothing is built to take a saved zone off
+  existing reminders. This takes the place of the earlier decision to take
+  Time zone off Birthdays, which is no longer needed. Still open: whether
+  the engine's calendar hand-off in `scheduler/leadmoments.ts`, which now
+  carries only the phone's own calendar, comes out as well.
 - **Birthdays do not show the person's age. The feature is dropped.**
   Built: the reminder, the Calendar day's list and a Birthday on Daily say
   Birthday and the first name. Finding 1 is dropped with it, and one of
@@ -67,6 +74,8 @@ the next one smaller.
    30 days, and the free month 31.
 3. **The two remaining faults, which stand on step 2.** The saved day in
    one fixed form, finding 3, and one rule for "holds a zone", finding 2.
+   Finding 2 went out with the Time zone option, which is dropped. Finding
+   3 is left.
 4. **The rules written in several places, one finding per piece, the
    ones others lean on first.** The kinds' table as the single source,
    findings 7 and 8; the alert built one way, findings 5 and 6; a snooze
@@ -119,7 +128,10 @@ Birthday and the first name. Where the age was written: the Birthdays row in
 in `modules/birth-year.ts`, lines 103 to 109.
 
 **2. A reminder held to a time zone the phone cannot read never goes off,
-and nothing says so.**
+and nothing says so. Gone with the Time zone option.**
+- The Time zone option is dropped, so this fault went out with the option
+  and was not fixed on its own. Built on the Mac. The rest is as it was
+  found.
 - Where: `holdsAZone` in `modules/options/time-zone/meaning.ts`, lines 46
   to 50, and `calendarFor` in `scheduler/leadmoments.ts`, lines 569 to 583.
 - What: the option counts any zone name that is not empty as held. The
@@ -151,6 +163,42 @@ the way the phone writes a date.**
   days. The code's own comments say this text cannot be safely read back.
 - Better way: save the day in one fixed form, and read the old form once
   to carry it over.
+- Read again for the fix, by reading the code and not by running it. Not
+  fixed, and nothing about it is decided. The read need not be done again;
+  what it found:
+  - Three days are saved in the phone's own form, not one. The last-rolled
+    day, under `reminder_last_date`. The day on each waiting miss,
+    `Miss.forDay`, which the notice's sentence compares with yesterday's
+    text. And the day the notice was tapped away, `NoticeSeen.day`. The
+    last two are described in `scheduler/health.ts`; a change of the
+    phone's region does them only small harm.
+  - A second road to the same year of misses: a saved day later than
+    today, as after flying east across the date line or a clock put right,
+    never matches either, because the walk only goes backward.
+  - The last-rolled day rides in the backup under the same name, written
+    by hand in `scheduler/scheduler.ts`, `app/backup.tsx` and
+    `modules/backup-export.ts`. A new form under the old name would give
+    an older build of the app that same year of misses on Restore.
+  - A fixed day form is already written twice, outside the one home for
+    dates: `dayKeyOf` in `modules/options/holidays/new-year.ts`, as
+    2026-12-10, and `dayStamp` in `scheduler/remindersfor.ts`, as 20261210
+    inside an alert's name. Changing the alert's form would cancel and
+    make again every waiting alert once, so its form would stay.
+- The fuller better way, proposed and not agreed: one fixed form, written
+  and read back in `constants/dates.ts`, with `dayKeyOf` moved there. The
+  last-rolled day kept under a new name, so the backup's shape and an
+  older build are left alone. The old day carried over once, by the
+  matching walk the code has now, and then removed. The unopened days
+  counted by arithmetic, none when the saved day is today or later.
+- Waiting for Patrick, one at a time. First, asked and not answered: what
+  is done with the two days the notice saves in the phone's form; the
+  miss's day touches question A. Then: what an old saved day that cannot
+  be matched should mean. Today a missing saved day means nothing has
+  been rolled yet, so no misses are claimed; the same meaning would be the
+  quiet one.
+- Left for the backup's part of the analysis: whether a backup should carry
+  the last-rolled day at all, since restoring an old one could count every
+  day since the backup as unopened.
 
 ### One rule made in more than one place
 
@@ -448,7 +496,8 @@ halves of `alertInFront` and `missedDaysShowing`. The calendar code keeps
 one formatter per zone, `zoneFormatter` in `scheduler/leadmoments.ts`, and
 its check of a zone asks the same one. Checked by running: a zone held to
 New York gives the same moment twice, and a made-up zone still gives none,
-which is finding 2. As it was found: `withWait`,
+which is finding 2. The zone formatter has since gone with the Time zone
+option. As it was found: `withWait`,
 `scheduler/shown-on-date.ts` lines 148 to 155, and `liveMissedDay`, lines
 343 to 345. The design says each way in translates once. The calendar
 code also builds a new zone formatter on every call,
@@ -683,10 +732,11 @@ above says can come out, and comes out with it.
   line 30, `questions.test.ts` line 72 and `tree.test.ts` lines 88 and
   437; with the short while missing in `questions.test.ts` line 121, so an
   Appointment carrying a saved short while is never tried.
-- The options: `optionproof.test.ts` line 345 counts six;
+- The options: `optionproof.test.ts` line 345 counts them, five since Time
+  zone was dropped;
   `optionsheet.test.ts` lines 250 to 264 hold the Guide's whole text and
   lines 146 to 151 some kinds' lists; `translatorcadence.test.ts` lines 591
-  to 653 hold every kind's list again. A seventh option would fail at
+  to 653 hold every kind's list again. A new option would fail at
   least two of these, whichever kinds offer it, and the design's
   "Adding an option" does not name them.
 - The test files: `run-all.ts` names each by hand. All 44 are on it
@@ -736,11 +786,9 @@ above says can come out, and comes out with it.
   stand-in, and the clock times.
 
 **37. What no test tries.**
-- A reminder held to a zone the phone cannot read (finding 2). The Time
-  zone tests try an empty zone and a number (`timezoneoption.test.ts`
-  lines 44 to 53), never a well-formed name the phone does not know.
-- A held zone at a time the clock change skips or repeats. The zone
-  tests are all in June (`leadmoments.test.ts` lines 542 to 591).
+- Gone with the Time zone option and its tests: a reminder held to a zone
+  the phone cannot read (finding 2), and a held zone at a time the clock
+  change skips or repeats.
 - A February 29 birthday in a year without one. **Written:** three tests
   in `birthyear.test.ts`. As found, the one check was in a leap year
   (`miss-candidates.test.ts` lines 176 and 177).
@@ -763,14 +811,17 @@ above says can come out, and comes out with it.
 - `health.test.ts` line 134 says "a quiet fault and a loud one"; both
   faults it names speak (lines 49 to 59).
 - `translatorcadence.test.ts` line 243 says an older save "is
-  rejected"; it follows the phone, as its own message says. Line 611 says
-  Appointments keep "Weekly's holidays". Lines 3 and 4, 203 and 692 name
+  rejected"; it follows the phone, as its own message says. That test went
+  with the Time zone option. Line 611 says Appointments keep "Weekly's
+  holidays"; those words were put right when Time zone came off the line.
+  Lines 3 and 4, 203 and 692 name
   the per-screen rules and the still-wanted block, both retired.
 - `remindersfor.test.ts` lines 682 and 683 say the tree reads the saved
   item; the tree's own opening says it never does (`scheduler/tree.ts`
   lines 21 to 23).
 - `leadmoments.test.ts` line 185 names `readToDo`, which nothing in the
-  app has; line 123 says "chore", line 527 "step 1", lines 435 and 454
+  app has; line 123 says "chore", line 527 "step 1", in a test that went
+  with the Time zone option, lines 435 and 454
   "a yearly item" for a Birthday, and line 251 "the appointment" for a
   Monthly.
 - `wait.test.ts` lines 110 and 111 explain a Weekly "with no answer"
@@ -808,8 +859,9 @@ searching or by running, before it moves up or is left out.
 - **Whether the new day's clear leaves every kind but Daily alone.** The
   design hands it to Daily items only, and its tests try Daily items only
   (`dailyreset.test.ts` lines 59 to 80).
-- **What a February 29 birthday does in other years, and what a held
-  zone does at a time the clock change skips or repeats** (finding 37).
+- **What a February 29 birthday does in other years** (finding 37). The
+  other half of this lead, a held zone at a time the clock change skips or
+  repeats, went with the Time zone option.
 - **Whether anything outside the engine calls `weeklyDoneCovers`**
   (finding 27).
 

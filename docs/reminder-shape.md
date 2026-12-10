@@ -172,9 +172,9 @@ leaves it off. `hasDueTimeBit` says the item has a time.
 `dueHour` and `dueMinute` are the clock time. `dueMonthDay` keeps a
 31st as the 31st when a shorter month uses the last day that exists.
 `dueMoment` is the one moment a one-off comes due, and the seed a
-dated item steps from. `floatsWithPhoneBit` is true when the time
-floats with the phone. When it is false, `dueTimeZoneText` is
-required, and the engine will not guess a zone. `holidayMoveCode` is
+dated item steps from. Every reminder follows the phone: its date and
+its clock time are read on the phone's own calendar, and no reminder is
+held to a time zone. `holidayMoveCode` is
 before or after one of the reminder's own chosen days (178-new):
 `chosenHolidayIdList`, by id in
 `modules/options/holidays/holiday-lists.ts`;
@@ -192,8 +192,7 @@ moved for a holiday.
 that fits it, and every option has a default, so the engine reads a
 plain value and never an unanswered one. A yes-or-no is a switch:
 Flexible is saved as `flexible`, on or left off, and handed to the engine
-as `countsFromDoneBit` (190-new). Time zone is saved as the zone alone,
-`dueTimeZoneText`, and no zone means it follows the phone (190-new). A
+as `countsFromDoneBit` (190-new). A
 choice among names is a code word,
 such as "If it is missed". This was Claude's recommendation, agreed by
 Patrick at 174-new; at 190-new Patrick left the shape of each choice to
@@ -338,8 +337,8 @@ on the 18th. A Daily at 11 PM snoozed to midnight does not sound at
 midnight; it becomes the warning line. The snoozed line already goes on
 the new day (#155-new).
 
-**What stays outside it.** The calendar, holiday moves, the
-last-day-of-month rule and time zones. Lead times. Fitting into the
+**What stays outside it.** The calendar, holiday moves, and the
+last-day-of-month rule. Lead times. Fitting into the
 phone's 64 places. The saves for Done, Skip, and Snooze, and the
 overnight clearing; the tree only reads what they store. Which
 holidays count only changes which days are due days, so the holidays

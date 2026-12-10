@@ -26,7 +26,7 @@ export interface Occurrence {
     shiftedForMissingDayBit: boolean;
 }
 
-/** The engine's calendar arithmetic, in the reminder's own zone. */
+/** The engine's calendar arithmetic, on the phone's own calendar. */
 export interface MoveCalendar {
     /** The calendar day a moment falls on. */
     dayOf(moment: number): CivilDay;

@@ -209,36 +209,6 @@ export function runTranslatorCadenceTests(): void {
         assertSame(shaped.skippedCycleStamp, stamp, 'Skip is a saved stamp the engine already knows how to read');
     });
 
-    test('A named time zone reaches the common shape as held in that zone', () => {
-        const shaped = shapeOf(item({
-            kind: 'weekly',
-            day: 2,
-            hour: 18,
-            minute: 0,
-            dueTimeZoneText: 'America/New_York',
-        }));
-        assertSame(
-            [shaped.floatsWithPhoneBit, shaped.dueTimeZoneText],
-            [false, 'America/New_York'],
-            'the engine already knows how to fire in that zone',
-        );
-    });
-
-    test('An older save with no zone named is rejected rather than silently making no reminder', () => {
-        const shaped = shapeOf(item({
-            kind: 'weekly',
-            day: 2,
-            hour: 18,
-            minute: 0,
-            floatsWithPhone: false,
-        }));
-        assertSame(
-            [shaped.floatsWithPhoneBit, shaped.dueTimeZoneText],
-            [true, undefined],
-            'no zone is named, so the item keeps floating with the phone',
-        );
-    });
-
     test('A holiday move reaches the common shape as before or after', () => {
         const shaped = shapeOf(item({
             kind: 'monthly',
@@ -303,7 +273,6 @@ export function runTranslatorCadenceTests(): void {
         const bucket = shapeOf(item({
             kind: 'bucketlist',
             holidayMove: 'after',
-            dueTimeZoneText: 'America/New_York',
         }));
         assertSame(
             [
@@ -311,10 +280,8 @@ export function runTranslatorCadenceTests(): void {
                 daily.repeatWeekdayList,
                 appointment.repeatWeekdayList,
                 bucket.holidayMoveCode,
-                bucket.dueTimeZoneText,
-                bucket.floatsWithPhoneBit,
             ],
-            [undefined, undefined, undefined, undefined, undefined, true],
+            [undefined, undefined, undefined, undefined],
             'each Options field reaches the engine only when the kind row allows its case',
         );
     });
@@ -481,9 +448,10 @@ export function runTranslatorCadenceTests(): void {
         const restored = sanitizeCurrentReminderItems([
             item({
                 kind: 'daily',
+                hour: 8,
+                minute: 0,
                 holidayMove: 'before',
-                floatsWithPhone: false,
-                dueTimeZoneText: 'America/New_York',
+                whenMissed: 'holdUntilDeleted',
                 shadeCalendar: true,
                 weekdayOrdinal: 2,
                 ordinalWeekday: 4,
@@ -494,14 +462,13 @@ export function runTranslatorCadenceTests(): void {
         assertSame(
             [
                 saved?.holidayMove,
-                saved?.floatsWithPhone,
-                saved?.dueTimeZoneText,
+                saved?.whenMissed,
                 saved?.shadeCalendar,
                 saved?.weekdayOrdinal,
                 saved?.ordinalWeekday,
             ],
-            [undefined, undefined, 'America/New_York', true, undefined, undefined],
-            'restore keeps Daily time zone, alone, and inert shade history, and strips wrong-kind fields',
+            [undefined, 'holdUntilDeleted', true, undefined, undefined],
+            'restore keeps Daily\'s If it is missed and inert shade history, and strips wrong-kind fields',
         );
     });
 
@@ -572,34 +539,34 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('Weekly Options has Time zone, Flexible and If it is missed', () => {
+    test('Weekly Options has Flexible and If it is missed', () => {
         assertSame(
             optionCaseIdsFor('weekly'),
-            ['timezone', 'flexible', 'whenMissed'],
+            ['flexible', 'whenMissed'],
             'Weekly has no Holidays (Patrick, #157-new)',
         );
     });
 
-    test('Daily has Time zone and If it is missed', () => {
+    test('Daily has If it is missed', () => {
         assertSame(
             optionCaseIdsFor('daily'),
-            ['timezone', 'whenMissed'],
-            'Daily New and Edit get Time zone, and If it is missed once it has a time',
+            ['whenMissed'],
+            'Daily New and Edit get If it is missed once it has a time',
         );
     });
 
-    test('Appointments from its own page keeps holidays and time zone', () => {
+    test('Appointments from its own page keeps Holidays', () => {
         assertSame(
             optionCaseIdsFor('appointments'),
-            ['holidays', 'timezone'],
-            'Appointments on its own page keeps Weekly\'s holidays and time zone',
+            ['holidays'],
+            'Appointments on its own page keeps Holidays',
         );
     });
 
-    test('Birthdays have Time zone and If it is missed; a birthday stays on its date (174-new)', () => {
+    test('Birthdays have If it is missed; a birthday stays on its date (174-new)', () => {
         assertSame(
             optionCaseIdsFor('birthdays'),
-            ['timezone', 'whenMissed'],
+            ['whenMissed'],
             'Holidays came off Birthdays',
         );
     });
@@ -607,17 +574,17 @@ export function runTranslatorCadenceTests(): void {
     test('Monthly Options has no extra tap', () => {
         assertSame(
             optionCaseIdsFor('monthly'),
-            ['holidays', 'timezone', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
+            ['holidays', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
             'Then and Next Day are the missing-day banner, not an Options case',
         );
     });
 
-    test('Quarterly and Yearly have Holidays, Time zone and If it is missed', () => {
+    test('Quarterly and Yearly have Holidays and If it is missed', () => {
         assertSame(
             [optionCaseIdsFor('quarterly'), optionCaseIdsFor('yearly')],
             [
-                ['holidays', 'timezone', 'whenMissed'],
-                ['holidays', 'timezone', 'whenMissed'],
+                ['holidays', 'whenMissed'],
+                ['holidays', 'whenMissed'],
             ],
             'a second Thursday and a Wednesday after the 6th are Monthly only',
         );
@@ -633,7 +600,7 @@ export function runTranslatorCadenceTests(): void {
             [offered(), offered(), offered()],
             'one list, whatever the step',
         );
-        assertSame(offered(30), ['holidays', 'timezone', 'whenMissed'], 'Holidays, Time zone and If it is missed');
+        assertSame(offered(30), ['holidays', 'whenMissed'], 'Holidays and If it is missed');
     });
 
     test('Dated kinds can be marked done', () => {

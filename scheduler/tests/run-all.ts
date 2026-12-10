@@ -27,7 +27,6 @@ import { runHolidayTests } from './holidays.test.ts';
 import { runNewYearTests } from './newyear.test.ts';
 import { runOptionSheetTests } from './optionsheet.test.ts';
 import { runOptionFolderTests } from './optionfolders.test.ts';
-import { runTimeZoneOptionTests } from './timezoneoption.test.ts';
 import { runFlexibleOptionTests } from './flexibleoption.test.ts';
 import { runWhenMissedOptionTests } from './whenmissedoption.test.ts';
 import { runMonthlyPairOptionTests } from './monthlypairoption.test.ts';
@@ -112,7 +111,6 @@ runWaitTests();
 
     console.log('\nOptions made plug-in');
     runOptionFolderTests();
-    runTimeZoneOptionTests();
     runFlexibleOptionTests();
     runWhenMissedOptionTests();
     runMonthlyPairOptionTests();

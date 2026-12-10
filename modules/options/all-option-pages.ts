@@ -11,7 +11,6 @@ import type { ComponentType } from 'react';
 import type { OptionId, OptionValues } from './all-options';
 import type { OptionPageProps } from './option-shape';
 import HolidaysPage from './holidays/page';
-import TimeZonePage from './time-zone/page';
 import FlexiblePage from './flexible/page';
 import WhenMissedPage from './when-missed/page';
 import SameDayNthWeekPage from './same-day-nth-week/page';
@@ -19,7 +18,6 @@ import DayOfFirstFullWeekPage from './day-of-first-full-week/page';
 
 const ALL_OPTION_PAGES: { [Id in OptionId]: ComponentType<OptionPageProps<OptionValues[Id]>> } = {
     holidays: HolidaysPage,
-    timezone: TimeZonePage,
     flexible: FlexiblePage,
     whenMissed: WhenMissedPage,
     secondThursday: SameDayNthWeekPage,

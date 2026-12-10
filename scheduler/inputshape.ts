@@ -355,20 +355,6 @@ export interface ShapedItem {
      */
     dueMoment?: number;
     /**
-     * The due clock time floats with the phone's local zone.
-     *
-     * True when the item has no named zone. False when Options named one, and
-     * then `dueTimeZoneText` is required: the engine will not guess a zone.
-     */
-    floatsWithPhoneBit: boolean;
-    /**
-     * An IANA zone name, for example `America/New_York`.
-     *
-     * Left off when the item floats with the phone. Required when the bit is
-     * false: the engine will not guess a zone.
-     */
-    dueTimeZoneText?: string;
-    /**
      * Move the occurrence to the day before or after one of this reminder's
      * chosen days.
      *

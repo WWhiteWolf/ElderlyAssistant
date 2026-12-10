@@ -81,6 +81,18 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   they turn", in `docs/user-guide.md` and in the in-app copy,
   `constants/user-guide.ts`; that sentence comes out.
 
+## The Time zone option is dropped
+
+- There is no Time zone option any more; every reminder follows the
+  phone. The guide still describes it, in `docs/user-guide.md` and in the
+  in-app copy, `constants/user-guide.ts`. All of it comes out:
+  - "Time zone" in the list of choices.
+  - The paragraph that begins "Time zone is for when the reminder should
+    fire."
+  - Its name in each line that says which kinds have which choices: Daily
+    and One Time for today, Weekly, Appointments and Birthdays, Monthly,
+    and Quarterly and Yearly.
+
 ## The Options page's own words (180-new, drafts awaiting Patrick)
 
 - Built at Step 3 as drafts. Each option's words are in its own folder's

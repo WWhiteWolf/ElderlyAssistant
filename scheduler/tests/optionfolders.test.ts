@@ -40,8 +40,8 @@ function pictureOf(folder: string): FolderPicture {
 
 /**
  * The folders a list brings in, from its import lines:
- * `import { timeZoneOption } from './time-zone/meaning.ts'` brings in the
- * folder time-zone.
+ * `import { whenMissedOption } from './when-missed/meaning.ts'` brings in the
+ * folder when-missed.
  *
  * That each one brought in is also on its list is checked elsewhere: the
  * meanings list by counting it once opened, below, and the pages list by
@@ -82,18 +82,18 @@ function optionFolderProblems(picture: FolderPicture): string[] {
 function goodPicture(): FolderPicture {
     return {
         folders: {
-            'time-zone': ['meaning.ts', 'page.tsx'],
+            'when-missed': ['meaning.ts', 'page.tsx'],
             'flexible': ['meaning.ts', 'page.tsx'],
         },
         meaningsList: [
-            "import { timeZoneOption } from './time-zone/meaning.ts';",
+            "import { whenMissedOption } from './when-missed/meaning.ts';",
             "import { flexibleOption } from './flexible/meaning.ts';",
-            'export const ALL_OPTIONS = [timeZoneOption, flexibleOption] as const;',
+            'export const ALL_OPTIONS = [whenMissedOption, flexibleOption] as const;',
         ].join('\n'),
         pagesList: [
-            "import TimeZonePage from './time-zone/page';",
+            "import WhenMissedPage from './when-missed/page';",
             "import FlexiblePage from './flexible/page';",
-            'const ALL_OPTION_PAGES = { timezone: TimeZonePage, flexible: FlexiblePage };',
+            'const ALL_OPTION_PAGES = { whenMissed: WhenMissedPage, flexible: FlexiblePage };',
         ].join('\n'),
     };
 }

@@ -351,7 +351,7 @@ export function runAssembleFormTests(): void {
             optionValues: {
                 ...emptyOptionValues(),
                 holidays: { holidayMove: 'before' },
-                timezone: { heldZone: 'America/New_York' },
+                whenMissed: 'holdUntilDeleted',
                 secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
                 wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
             },
@@ -364,27 +364,26 @@ export function runAssembleFormTests(): void {
         assertSame(
             [
                 next.holidayMove,
-                next.floatsWithPhone,
-                next.dueTimeZoneText,
+                next.whenMissed,
                 next.weekdayOrdinal,
                 next.ordinalWeekday,
                 next.afterWeekday,
                 next.afterDayCount,
                 next.shadeCalendar,
             ],
-            [undefined, undefined, undefined, undefined, undefined, undefined, undefined, true],
+            [undefined, undefined, undefined, undefined, undefined, undefined, true],
             'Save strips every disallowed Options field and leaves inert shade history alone',
         );
         assert(!('hour' in next) && !('reminders' in next), 'dropped fields are gone, not left empty');
     });
 
-    test('Daily Save keeps its allowed time zone and strips other Options', () => {
+    test('Daily Save keeps its allowed If it is missed and strips other Options', () => {
         const next = assembleFormItem(parts({
             editKind: 'daily',
             optionValues: {
                 ...emptyOptionValues(),
                 holidays: { holidayMove: 'before' },
-                timezone: { heldZone: 'America/New_York' },
+                whenMissed: 'holdUntilDeleted',
                 secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
                 wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
             },
@@ -392,15 +391,14 @@ export function runAssembleFormTests(): void {
         assertSame(
             [
                 next.holidayMove,
-                next.floatsWithPhone,
-                next.dueTimeZoneText,
+                next.whenMissed,
                 next.weekdayOrdinal,
                 next.ordinalWeekday,
                 next.afterWeekday,
                 next.afterDayCount,
             ],
-            [undefined, undefined, 'America/New_York', undefined, undefined, undefined, undefined],
-            'Save reads Daily’s allowed-code list from the table, and saves the zone alone',
+            [undefined, 'holdUntilDeleted', undefined, undefined, undefined, undefined],
+            'Save reads Daily’s allowed-code list from the table',
         );
     });
 

@@ -60,14 +60,55 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
+**What the next sitting picks up, in this order unless Patrick says
+otherwise.** The last sitting ended early, to save his model allowance, so
+nothing below has had his go.
+
+1. **His review of the Time zone drop.** It is built on the Mac, described
+   further down, and he has not reviewed it. Ask whether it was committed.
+2. **The two saved zone fields. Recommended, not decided.** A reminder that
+   has `dueTimeZoneText` or the older `floatsWithPhone` keeps them, and
+   nothing reads them. The design's place for saved fields nothing writes
+   any more is `dropRetiredFields` in `scheduler/translators/translate.ts`,
+   which Save and Restore both run. The recommendation was to put the two
+   fields on it, so the design's rule has no exception and an old saved
+   zone can never come back to life. He asked what the work was and closed
+   before answering. The piece, light work: one short search for where that
+   list is tested; the two fields added to the list; a check added that
+   both go on Save and on Restore; the design's sentence naming the list's
+   fields, in `docs/designed-implementation.md` under Options; and the
+   sentence "nothing is built to take a saved zone off existing reminders"
+   changed here, in `docs/code-analysis.md`, `docs/pending.txt` and
+   `docs/in-flight.md`. Then the TypeScript check and the test set.
+3. **The engine's calendar hand-off. Not decided.** Every calendar sum in
+   `scheduler/leadmoments.ts` is told which calendar to use, on roughly
+   thirty lines, and the phone's own, `localCalendar`, is the only one
+   left. Taking the hand-off out is a rewrite of the engine's central
+   calendar file; leaving it is a leftover. Before anything comes out, look
+   at `moveCalendarOf` there: it hands the holiday move its calendar sums
+   so that Holidays' own file never asks the engine, and that reason has
+   nothing to do with Time zone. A piece of its own, heavy work.
+4. **Finding 3, the saved day.** The read for it is done and written under
+   finding 3 in `docs/code-analysis.md`, with the proposed better way. Two
+   questions wait for him there, one at a time; the first was asked and
+   not answered.
+5. **The close the last sitting did not get.** Its entry in
+   `docs/handoff-history.md` is not written; `docs/in-flight.md` holds what
+   it did and is not cleared. `docs/pending.docx` is not made again from
+   the text. `docs/check-docs.py` was not run. The master handoff is
+   brought up to date. One sentence in `docs/spec-pages.md`, the one that lists
+   what Options shows, still names the float button, Skip and calendar
+   shading; only Time zone was taken out of it.
+
 **A code analysis has begun: every file read against the design, for
 shortcuts.** Its findings, its method, and what is left to read are in
 `docs/code-analysis.md`; a session carrying it on starts there. Part one is
 read whole: the 28 engine files in `scheduler/` and its 44 test files in
 `scheduler/tests/`. There are 38 findings, and finding 1 is dropped. The
 faults shown by running the engine: a reminder held to a time zone the
-phone cannot read never goes off and says nothing; and Delay 1 Month
-tapped on January 29 to 31 comes up in March.
+phone cannot read never goes off and says nothing, which is gone with the
+Time zone option; and Delay 1 Month tapped on January 29 to 31 comes up in
+March.
 
 **Steps 1 and 2 of the order are done: the leftovers, findings 15 to 22,
 and one home for dates and times, finding 11, with question D's answer,
@@ -77,8 +118,8 @@ trying in the next phone build. Code only the tests use is kept in
 `scheduler/tests/helpers.ts`, or marked as the tests'. Step 2 brings three
 things he will see on the phone: every log line writes its time as "09:05",
 Delay 1 Month moves 30 days, and the free month runs 31 days. Next in the
-order is step 3, the two faults: the saved day in one fixed form, finding
-3, and one rule for "holds a zone", finding 2.
+order is the fault left in step 3: the saved day in one fixed form, finding
+3. The other, finding 2, went out with the Time zone option.
 
 **What Patrick asked for: an analysis that tells him what code was built
 the easy way rather than the right way.** The work now is the engine's
@@ -87,13 +128,14 @@ leads under "Found and not checked" wait until later; they are not the
 analysis he asked for. What comes after the engine is his to say. Not yet
 read: the option folders and the rest of `modules/`, then the pages in
 `app/` and `components/`, and `constants/`. Nothing already read needs
-reading again. The test set runs 752 of 752.
+reading again. The test set runs 739 of 739.
 
 **The engine's fixes have an order, approved by Patrick.** It is written
 in full in `docs/code-analysis.md`, under "The order of the fixes":
 1. the leftovers, done
 2. one home for dates and times, done
-3. the two remaining faults
+3. the two remaining faults; finding 2 is gone with the Time zone option,
+   and finding 3 is left
 4. the rules written in several places, one finding per piece
 5. comments and documents fixed with their code.
 Each piece is checked on the Mac and stops for his review; the phone
@@ -101,8 +143,18 @@ build waits for several. Opus 5.5 on extra high for every piece but
 finding 4, the snooze, which gets Fable 5.2 on extra high, or Opus 5.5
 on max.
 
-**Decided, not built:** Time zone comes off Birthdays. Questions A to C
-in the findings file are still open.
+**The Time zone option is dropped, on the Mac only.** Nobody used it, and
+it was not worth the trouble it carried; every reminder follows the phone.
+Its folder, its lines on the two lists, its saved fields, its name on the
+kinds' table, the engine's zone arithmetic and its tests are out, and
+finding 2 went out with it. Taking Time zone off Birthdays, decided
+earlier, is no longer needed. Nothing is built to take a saved zone off
+existing reminders: one that has a zone keeps it, and nothing reads it. The
+User's Guide still describes Time zone; the change waits in
+`docs/guide-changes.md` for the guide rewrite. Still open inside it:
+whether the engine's calendar hand-off in `scheduler/leadmoments.ts`, which
+now carries only the phone's own calendar, comes out as well. Questions A
+to C in the findings file are still open.
 
 **Dates and times have one home, `constants/dates.ts`.** The clock's words,
 noon for a reminder with no time, noon on a day, the start of a day,
@@ -138,18 +190,15 @@ the guide rewrite.
 
 **Options made plug-in (What's Next 5) is built, all five steps.** The build
 sheet is `docs-ref/build-sheets/build-sheet-options-plugin.md`; its "Built"
-notes say what each build settled that the sheet did not. All six options are
+notes say what each build settled that the sheet did not. All five options are
 in folders of their own under `modules/options/` and on both lists, all of
 Holidays is in its folder, and `modules/option-cases.ts` is retired. A test
-puts a pretend seventh option on the list and shows it goes everywhere a real
+puts a pretend sixth option on the list and shows it goes everywhere a real
 one goes, with no other file touched. The Edit page and the option pages are
 checked only by TypeScript until a phone build. The medicine log does not
 have to fit the option shape; if it does not, it becomes a feature of its
 own. Behind it, on `docs/pending.txt`: What's Next 6, backups carrying the
 logs.
-
-**Time zone saves the zone alone (190-new).** The old `floatsWithPhone` is
-read only, as Flexible's old word is, and Save and Restore take it off.
 
 **The documents caught up with Options (190-new).** The design and engine
 documents no longer say Save asks Fixed or flexible or If it is missed, and
@@ -159,7 +208,6 @@ is built, and its Holidays paragraph describes Holidays as it is now.
 **The files each option touches, counted again at Step 5.** App code only,
 not the tests, outside the option's own folder:
 - Holidays: 11
-- Time zone: 6
 - Flexible: 8
 - If it is missed: 6
 - Same Day Nth Week: 7
@@ -168,8 +216,8 @@ not the tests, outside the option's own folder:
 Every option has the same five: its line on each of the two lists, its
 saved fields named in `modules/reminder-types.ts`, its name on the kinds'
 table in `translate.ts`, and its engine fields in `scheduler/inputshape.ts`.
-The rest is where it acts in the engine, marked there as its entry: Time
-zone and the Monthly pair in `scheduler/leadmoments.ts`, If it is missed in
+The rest is where it acts in the engine, marked there as its entry: the
+Monthly pair in `scheduler/leadmoments.ts`, If it is missed in
 `scheduler/tree.ts`, and Flexible in `scheduler/tree.ts` and
 `scheduler/dailyreset.ts`. Each of the Monthly pair names the other, to shut
 it out. Holidays adds the move in `leadmoments.ts` and its five one-line

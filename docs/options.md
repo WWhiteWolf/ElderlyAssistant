@@ -19,8 +19,7 @@ Options decision.
   option on. Every option is opted into by the person, one reminder at a
   time.
 - **Each option shows only the side a person opts into** (Patrick,
-  176-new). Time zone shows only "Keep this zone"; left alone, the
-  reminder follows the phone. Weekly shows only "Flexible"; left alone, it
+  176-new). Weekly shows only "Flexible"; left alone, it
   is Fixed. Holidays shows only "Day after"; left alone, it is Day before.
 - **Options is reached only through the Options button on Add and Edit**
   (Patrick, 174-new). It is not a page of its own and has no Home badge.

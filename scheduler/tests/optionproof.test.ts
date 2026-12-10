@@ -3,13 +3,13 @@
 // Pretend options are put on the app's list here, in this file alone, and
 // go everywhere a real option goes, using every part of the shape:
 //
-// - a seventh, a note: the sheet offers it, with its row and its Guide line,
+// - a sixth, a note: the sheet offers it, with its row and its Guide line,
 //   only once the reminder has a time, which is its own condition; Save
 //   writes it and Edit reads it back; the quick list shows it; it stops Save
 //   when the note is too long; a change to it starts the schedule again; the
 //   engine is handed it only where it is offered; a saved value of the wrong
 //   shape is dropped; and a kind that does not offer it has it cleared;
-// - an eighth and a ninth, a pair that shut each other out and each pick
+// - a seventh and an eighth, a pair that shut each other out and each pick
 //   the day, as the Monthly pair does: completing one clears the other on
 //   the sheet, a saved reminder with both complete keeps neither and the
 //   engine is handed neither, and a new date clears whichever picks the day.
@@ -63,7 +63,7 @@ const handedToEngine: string[] = [];
 const NOTE_LIMIT = 20;
 
 /**
- * The pretend seventh option: a note, on when it is not empty. It is offered
+ * The pretend sixth option: a note, on when it is not empty. It is offered
  * only once the reminder has a time, a note longer than the limit stops
  * Save, and a changed note starts the schedule again.
  */
@@ -167,10 +167,10 @@ const pretendDayB = pretendDayOption('pretendDayB', 'pretendDayA', 'Pretend day 
 /** The app's list with the three pretend options added at the end. */
 const withPretend = optionListOf([...ALL_OPTIONS, pretendOption, pretendDayA, pretendDayB] as const);
 
-/** A Monthly whose kind offers Holidays, Time zone, and the pretend options. */
-const MONTHLY_OFFERS = ['holidays', 'timezone', 'pretend', 'pretendDayA', 'pretendDayB'] as const;
+/** A Monthly whose kind offers Holidays, If it is missed, and the pretend options. */
+const MONTHLY_OFFERS = ['holidays', 'whenMissed', 'pretend', 'pretendDayA', 'pretendDayB'] as const;
 /** A kind that offers none of the pretend options. */
-const OTHER_OFFERS = ['timezone'] as const;
+const OTHER_OFFERS = ['whenMissed'] as const;
 
 const MONTHLY: ReminderItem = {
     id: 'm1', kind: 'monthly', label: 'Pay the water bill', year: 2026, month: 11, day: 15, hour: 9, minute: 0,
@@ -184,11 +184,11 @@ function offeredForMonthly(hasTime: boolean) {
 export function runOptionProofTests(): void {
     test('The sheet offers the pretend option, with its row and its Guide line', () => {
         const offered = offeredForMonthly(true);
-        assertSame(offered, ['holidays', 'timezone', 'pretend', 'pretendDayA', 'pretendDayB'], 'offered where the kind lists it');
+        assertSame(offered, ['holidays', 'whenMissed', 'pretend', 'pretendDayA', 'pretendDayB'], 'offered where the kind lists it');
         const rows = withPretend.optionCasesFor(offered);
         assertSame(
             rows.map((one) => one.name),
-            ['Holidays', 'Time zone', 'Pretend', 'Pretend day A', 'Pretend day B'],
+            ['Holidays', 'If it is missed', 'Pretend', 'Pretend day A', 'Pretend day B'],
             'their rows, after the real ones',
         );
         assertSame(rows[2].body, 'A pretend option, for the proof.', 'its words');
@@ -201,7 +201,11 @@ export function runOptionProofTests(): void {
     });
 
     test('The pretend option\'s own condition decides whether it is offered', () => {
-        assertSame(offeredForMonthly(false), ['holidays', 'timezone', 'pretendDayA', 'pretendDayB'], 'not without a time');
+        assertSame(
+            offeredForMonthly(false),
+            ['holidays', 'pretendDayA', 'pretendDayB'],
+            'not without a time, as If it is missed, which has the same condition, is not',
+        );
         const saved = withSaved(MONTHLY, 'pretendNote', 'feed the fish');
         assertSame(
             savedOf(withPretend.keepOfferedOptions(saved, offeredForMonthly(false)), 'pretendNote'),
@@ -262,14 +266,14 @@ export function runOptionProofTests(): void {
     test('The quick list shows the pretend options among the real ones', () => {
         const values = {
             ...withPretend.emptyOptionValues(),
-            timezone: { heldZone: 'America/New_York' },
+            whenMissed: 'holdUntilDeleted' as const,
             pretend: 'feed the fish',
             pretendDayA: 5,
         };
         const cases = withPretend.optionCasesFor(MONTHLY_OFFERS);
         assertSame(
             withPretend.chosenOptionLines({ values, cases, kindFacts: kindFactsOf('monthly') }),
-            ['Time zone: Keep this zone · America/New_York', 'Pretend: feed the fish', 'Pretend day A: the 5'],
+            ['If it is missed: Hold it until I delete it', 'Pretend: feed the fish', 'Pretend day A: the 5'],
             'each line, in the sheet\'s order',
         );
         assertSame(
@@ -342,7 +346,7 @@ export function runOptionProofTests(): void {
     });
 
     test('The app\'s own list never sees the pretend options', () => {
-        assertSame(ALL_OPTIONS.length, 6, 'six options on the app\'s list');
+        assertSame(ALL_OPTIONS.length, 5, 'five options on the app\'s list');
         const appValues = appEmptyOptionValues();
         assert(!('pretend' in appValues) && !('pretendDayA' in appValues) && !('pretendDayB' in appValues), 'not in the app\'s value store');
     });

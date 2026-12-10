@@ -263,15 +263,15 @@ export function runMonthlyPairOptionTests(): void {
     });
 
     test('The date picker asks only the time once either is complete, and a new date clears both', () => {
-        const zone = { ...emptyOptionValues(), timezone: { heldZone: 'America/Chicago' } };
-        assertSame(dayPickedByOption(zone), false, 'nothing picks the day');
-        assertSame(dayPickedByOption({ ...zone, secondThursday: { weekdayOrdinal: 2 } }), false, 'half a second Thursday');
-        assertSame(dayPickedByOption({ ...zone, secondThursday: THURSDAY }), true, 'a second Thursday');
-        assertSame(dayPickedByOption({ ...zone, wednesdayAfter: WEDNESDAY }), true, 'a Wednesday after');
-        const moved = clearDayPickers({ ...zone, secondThursday: { weekdayOrdinal: 2 }, wednesdayAfter: { afterDayCount: 9 } });
+        const held = { ...emptyOptionValues(), whenMissed: 'holdUntilDeleted' as const };
+        assertSame(dayPickedByOption(held), false, 'nothing picks the day');
+        assertSame(dayPickedByOption({ ...held, secondThursday: { weekdayOrdinal: 2 } }), false, 'half a second Thursday');
+        assertSame(dayPickedByOption({ ...held, secondThursday: THURSDAY }), true, 'a second Thursday');
+        assertSame(dayPickedByOption({ ...held, wednesdayAfter: WEDNESDAY }), true, 'a Wednesday after');
+        const moved = clearDayPickers({ ...held, secondThursday: { weekdayOrdinal: 2 }, wednesdayAfter: { afterDayCount: 9 } });
         assertSame(
-            [moved.secondThursday, moved.wednesdayAfter, moved.timezone],
-            [{}, { afterDayCount: 6 }, { heldZone: 'America/Chicago' }],
+            [moved.secondThursday, moved.wednesdayAfter, moved.whenMissed],
+            [{}, { afterDayCount: 6 }, 'holdUntilDeleted'],
             'the pair goes back to nothing chosen, and other options stay',
         );
     });

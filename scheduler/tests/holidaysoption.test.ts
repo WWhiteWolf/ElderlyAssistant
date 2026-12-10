@@ -194,7 +194,7 @@ export function runHolidaysOptionTests(): void {
     test('A ticked holiday with no date this year stops Save, and its button opens Holidays', () => {
         const values = (holidayIds: string[]) =>
             ({ ...emptyOptionValues(), holidays: { holidayMove: 'before' as const, holidayIds } });
-        const offered = ['holidays', 'timezone'] as const;
+        const offered = ['holidays', 'whenMissed'] as const;
         assertSame(
             saveStopOf(values(['ramadan', 'diwali', 'federal-christmas']), offered, { year: 2026 }),
             {
@@ -225,7 +225,7 @@ export function runHolidaysOptionTests(): void {
             undefined,
             'Holidays off does not stop Save',
         );
-        assertSame(saveStopOf(values(['ramadan']), ['timezone'], { year: 2026 }), undefined, 'only an offered option is asked');
+        assertSame(saveStopOf(values(['ramadan']), ['whenMissed'], { year: 2026 }), undefined, 'only an offered option is asked');
         assertSame(saveStopOf(values(['federal-christmas', 'easter']), offered, { year: 2026 }), undefined, 'dates the app knows');
     });
 

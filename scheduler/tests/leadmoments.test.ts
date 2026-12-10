@@ -51,7 +51,6 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
         itemNameText: 'Book the boiler',
         hasDueTimeBit: true,
         dueMoment: at(2026, 5, 3, 14, 0),
-        floatsWithPhoneBit: true,
         canBeDoneBit: false,
         canBePushedBackBit: true,
         doneActionCode: 'advanceDate',
@@ -483,74 +482,6 @@ export function runLeadMomentsTests(): void {
             }),
             [at(2026, 5, 10, 10, 0)],
             'the first due date has not come yet, so that is the next time',
-        );
-    });
-
-    // ---- time: float with the phone, or a named zone ----
-
-    test('A daily eight o\'clock with the bit true still matches step 1', () => {
-        assertSame(
-            momentsOf({
-                sourceScreenCode: 'daily',
-                repeatUnitCode: 'day',
-                floatsWithPhoneBit: true,
-                dueHour: 8,
-                dueMinute: 0,
-                dueMoment: undefined,
-            }),
-            [at(2026, 5, 2, 8, 0)],
-            'NOW is nine, so eight o\'clock has gone by and the base is tomorrow',
-        );
-    });
-
-    test('A daily eight o\'clock in America/New_York, from noon UTC in June, arms eight in that zone', () => {
-        // 15 June 2026 at 12:00 UTC is 08:00 in America/New_York (EDT, UTC-4).
-        // Eight o\'clock today is at or before now, so the next moment is
-        // 16 June at 08:00 in that zone, which is 16 June 12:00 UTC. The
-        // expected value is written as UTC so the test does not depend on
-        // where it is run.
-        const noonUtc = Date.UTC(2026, 5, 15, 12, 0, 0);
-        const eightNextMorningInZone = Date.UTC(2026, 5, 16, 12, 0, 0);
-        assertSame(
-            momentsFor(
-                item({
-                    repeatUnitCode: 'day',
-                    floatsWithPhoneBit: false,
-                    dueTimeZoneText: 'America/New_York',
-                    dueHour: 8,
-                    dueMinute: 0,
-                    dueMoment: undefined,
-                }),
-                noonUtc,
-                CLOCK,
-            ),
-            [eightNextMorningInZone],
-            'eight o\'clock in that zone, not eight o\'clock on the machine',
-        );
-    });
-
-    test('An appointment at half past midnight in America/Los_Angeles fires in that zone, not on the machine', () => {
-        // 15 June 2026 at 00:30 in America/Los_Angeles is PDT (UTC-7),
-        // which is 15 June 07:30 UTC. The translator packs the civil
-        // numbers as a local Date; the engine must read them in the
-        // named zone. Expected is UTC so the test does not depend on
-        // where it is run.
-        const before = Date.UTC(2026, 5, 14, 12, 0, 0);
-        const halfPastInZone = Date.UTC(2026, 5, 15, 7, 30, 0);
-        assertSame(
-            momentsFor(
-                item({
-                    sourceScreenCode: 'appointments',
-                    floatsWithPhoneBit: false,
-                    dueTimeZoneText: 'America/Los_Angeles',
-                    dueMoment: at(2026, 5, 15, 0, 30),
-                    leadTimeList: [NOTHING_BEFORE],
-                }),
-                before,
-                CLOCK,
-            ),
-            [halfPastInZone],
-            '00:30 in that zone, not 00:30 on the machine',
         );
     });
 

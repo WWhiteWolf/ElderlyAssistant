@@ -30,7 +30,7 @@ function occurrence(moment: number): Occurrence {
     return { moment, shiftedForMissingDayBit: false };
 }
 
-/** The machine's own calendar, as the engine hands it for a reminder that floats with the phone. */
+/** The phone's own calendar, as the engine hands it. */
 const LOCAL: MoveCalendar = {
     dayOf: (moment) => {
         const when = new Date(moment);
@@ -51,7 +51,6 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
         itemNameText: 'Book the boiler',
         hasDueTimeBit: true,
         dueMoment: at(2026, 11, 25, 9, 0),
-        floatsWithPhoneBit: true,
         canBeDoneBit: false,
         canBePushedBackBit: true,
         doneActionCode: 'advanceDate',

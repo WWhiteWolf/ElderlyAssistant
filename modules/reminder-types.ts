@@ -4,7 +4,6 @@
 // Each option describes its own saved fields in its folder, and the
 // reminder takes them by name below.
 import type { HolidaysSavedFields } from './options/holidays/meaning.ts';
-import type { TimeZoneSavedFields } from './options/time-zone/meaning.ts';
 import type { FlexibleSavedFields } from './options/flexible/meaning.ts';
 import type { WhenMissedSavedFields } from './options/when-missed/meaning.ts';
 import type { SameDayNthWeekSavedFields } from './options/same-day-nth-week/meaning.ts';
@@ -33,7 +32,6 @@ export type ReminderKind =
 // list rather than a store of its own.
 export interface ReminderItem
     extends HolidaysSavedFields,
-        TimeZoneSavedFields,
         FlexibleSavedFields,
         WhenMissedSavedFields,
         SameDayNthWeekSavedFields,

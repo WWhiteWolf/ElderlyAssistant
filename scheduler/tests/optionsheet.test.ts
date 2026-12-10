@@ -144,10 +144,10 @@ const tableShortWhile = (kind: ReminderKind) => kindFactsOf(kind).shortWhileLast
 
 export function runOptionSheetTests(): void {
     test('The sheet shows the kind\'s cases, then Flexible and If it is missed where asked', () => {
-        assertSame(sheetIds('weekly'), ['timezone', 'flexible', 'whenMissed'], 'Weekly');
-        assertSame(sheetIds('appointments'), ['holidays', 'timezone'], 'Appointments');
+        assertSame(sheetIds('weekly'), ['flexible', 'whenMissed'], 'Weekly');
+        assertSame(sheetIds('appointments'), ['holidays'], 'Appointments');
         assertSame(sheetIds('bucketlist').length, 0, 'Bucket List has none');
-        assertSame(sheetIds('daily', false), ['timezone'], 'a Daily with no time is not asked if it is missed');
+        assertSame(sheetIds('daily', false), [], 'a Daily with no time is not asked if it is missed');
     });
 
     test('If it is missed offers four answers, longest first, on Daily too (Patrick, 181-new)', () => {
@@ -197,7 +197,7 @@ export function runOptionSheetTests(): void {
     });
 
     test('Edit\'s quick list names only what was opted into', () => {
-        const cases = optionCasesFor(['timezone', 'flexible', 'whenMissed']);
+        const cases = optionCasesFor(['flexible', 'whenMissed']);
         assertSame(chosenOptionLines({ values: emptyOptionValues(), cases, kindFacts: kindFactsOf('weekly') }), [], 'nothing chosen');
         assertSame(
             chosenOptionLines({ values: answered(false, 'drop'), cases, kindFacts: kindFactsOf('weekly') }),
@@ -211,7 +211,7 @@ export function runOptionSheetTests(): void {
         );
         const holidays = withHolidayChange(holidaysOption.empty(), { holidayIds: ['federal-christmas', 'easter'] });
         assertSame(
-            chosenOptionLines({ values: { ...emptyOptionValues(), holidays }, cases: optionCasesFor(['holidays', 'timezone']), kindFacts: kindFactsOf('appointments') }),
+            chosenOptionLines({ values: { ...emptyOptionValues(), holidays }, cases: optionCasesFor(['holidays']), kindFacts: kindFactsOf('appointments') }),
             ['Holidays: Day before · 2 days'],
             'Holidays with its count',
         );
@@ -220,21 +220,21 @@ export function runOptionSheetTests(): void {
     test('Scheduled Reminders\' details show the same quick list as Edit', () => {
         const weekly: ReminderItem = {
             id: 'w', kind: 'weekly', label: 'Trash', hour: 7, minute: 0, day: 2,
-            flexible: true, whenMissed: 'holdAWhile', dueTimeZoneText: 'America/New_York',
+            flexible: true, whenMissed: 'holdAWhile',
         } as ReminderItem;
         const fromItem = chosenOptionLinesOfItem(weekly);
         assertSame(
             fromItem,
             chosenOptionLinesFor({
                 kind: 'weekly', hasTime: true,
-                values: { ...answered(true, 'holdAWhile'), timezone: { heldZone: 'America/New_York' } },
+                values: answered(true, 'holdAWhile'),
             }),
             'the details and Edit agree',
         );
         assertSame(
             fromItem,
-            ['Time zone: Keep this zone · America/New_York', 'Flexible', 'If it is missed: The missed line stays a short while: 3 days'],
-            'a Weekly with three chosen',
+            ['Flexible', 'If it is missed: The missed line stays a short while: 3 days'],
+            'a Weekly with both chosen',
         );
         const plain: ReminderItem = { id: 'p', kind: 'weekly', label: 'Laundry', hour: 9, minute: 0, day: 1 } as ReminderItem;
         assertSame(chosenOptionLinesOfItem(plain), [], 'nothing chosen shows nothing');
@@ -253,7 +253,6 @@ export function runOptionSheetTests(): void {
                 'Options change how one reminder behaves. Nothing here is on until you turn it on, and what you choose belongs to this reminder only.',
                 'Each kind of reminder shows only the options that work for it:',
                 '• Holidays: Monthly, Quarterly, Yearly, and Appointments.',
-                '• Time zone: every kind except Bucket List.',
                 '• Flexible: Weekly.',
                 '• If it is missed: Daily (once it has a time), Weekly, Monthly, Quarterly, Yearly, and Birthdays.',
                 '• Same Day Nth Week: Monthly.',
@@ -312,10 +311,10 @@ export function runOptionSheetTests(): void {
             'one kind left out',
         );
         assertSame(
-            guideTableProblems([{ id: 'timezone', words: { guide: 'every kind except Daily.' } }], allowedOptionIdsOf),
+            guideTableProblems([{ id: 'whenMissed', words: { guide: 'every kind except Daily and Appointments.' } }], allowedOptionIdsOf),
             [
-                'the Guide line for timezone leaves out Daily',
-                'the Guide line for timezone names Bucket List, which does not offer it',
+                'the Guide line for whenMissed leaves out Daily',
+                'the Guide line for whenMissed names Bucket List, which does not offer it',
             ],
             'the wrong exception',
         );
@@ -330,7 +329,7 @@ export function runOptionSheetTests(): void {
     });
 
     test('The sheet\'s rows carry the words they show, and not the Guide line', () => {
-        const [row] = optionCasesFor(['timezone']);
+        const [row] = optionCasesFor(['flexible']);
         assertSame(Object.keys(row).sort(), ['body', 'icon', 'id', 'more', 'name'], 'the row\'s words only');
     });
 

@@ -41,18 +41,12 @@ export interface BaseMoment {
 /**
  * The moment the lead times are counted back from.
  *
- * When the item floats with the phone, local dates mean the machine's ordinary
- * Date, as step 1. When it does not, the civil date and the due clock time
- * are worked in the named zone, and the last-existing-day rule and the
- * weekday counts are in that same zone. A missing zone while the bit is false
- * returns null — the engine does not guess a zone.
+ * Every reminder follows the phone: its date and its due clock time are read
+ * on the phone's own calendar, and so are the last-existing-day rule and the
+ * weekday counts.
  */
 export function baseMoment(item: ShapedItem, now: number): BaseMoment | null {
-    const calendar = calendarFor(item);
-    if (calendar === null) {
-        return null;
-    }
-    const found = nextBase(item, now, calendar);
+    const found = nextBase(item, now, localCalendar);
     if (found === null) {
         return null;
     }
@@ -61,10 +55,10 @@ export function baseMoment(item: ShapedItem, now: number): BaseMoment | null {
     // to the occurrence before, for a Day after whose set time has passed.
     return nextHolidayFire(
         found,
-        () => previousSet(item, found.moment, calendar),
+        () => previousSet(item, found.moment, localCalendar),
         item,
         now,
-        moveCalendarOf(calendar),
+        moveCalendarOf(localCalendar),
     );
 }
 
@@ -164,11 +158,7 @@ function previousMonthSet(
  * one marked. Pressed after a speech, that speech is the one marked.
  */
 export function weeklyDoneCovers(item: ShapedItem, doneAt: number): number | null {
-    const calendar = calendarFor(item);
-    if (calendar === null) {
-        return null;
-    }
-    const latest = realFireAtOrBefore(item, doneAt, calendar);
+    const latest = realFireAtOrBefore(item, doneAt, localCalendar);
     const upcoming = baseMoment(item, doneAt);
     if (latest === null) {
         return upcoming === null ? null : upcoming.moment;
@@ -249,19 +239,9 @@ function nextBase(item: ShapedItem, now: number, calendar: CivilCalendar): BaseM
         if (item.dueMoment === undefined) {
             return null;
         }
-        // A one-off's dueMoment carries the civil date and clock the
-        // translator packed as a local Date. When the item floats, that
-        // instant is the fire. When a zone is named, those same numbers
-        // are that zone's wall clock, the way a daily item already works.
-        // Time zone's second spot; its entry is `calendarFor` below.
-        if (item.floatsWithPhoneBit) {
-            return { moment: item.dueMoment, shiftedForMissingDayBit: false };
-        }
-        const civil = localCalendar.partsOf(item.dueMoment);
-        return {
-            moment: calendar.at(civil.year, civil.month, civil.day, civil.hour, civil.minute),
-            shiftedForMissingDayBit: false,
-        };
+        // A one-off's dueMoment is the date and clock the translator packed
+        // on the phone's own calendar, so that moment is the fire.
+        return { moment: item.dueMoment, shiftedForMissingDayBit: false };
     }
     switch (item.repeatUnitCode) {
         case 'day':
@@ -483,10 +463,9 @@ function addMonths(year: number, month: number, count: number): { year: number; 
 }
 
 /**
- * The civil calendar an item's due rule is worked in.
- *
- * Floating items use the machine's ordinary Date. Named-zone items use that
- * zone's wall clock, so eight in the morning means eight in that zone.
+ * The calendar a due rule is worked in: a moment's date and clock on it, and
+ * the moment a date and clock fall at. There is one, the phone's own,
+ * `localCalendar` below.
  */
 interface CivilParts {
     year: number;
@@ -502,50 +481,7 @@ interface CivilCalendar {
     at(year: number, month: number, day: number, hour: number, minute: number): number;
 }
 
-// Time zone's entry in the engine (Options made plug-in): the calendar a
-// reminder's dates and times are read in. Its other spot is a one-off's
-// moment in `nextBase`. The option itself is `modules/options/time-zone/`.
-function calendarFor(item: ShapedItem): CivilCalendar | null {
-    if (item.floatsWithPhoneBit) {
-        return localCalendar;
-    }
-    const zone = item.dueTimeZoneText;
-    if (zone === undefined || zone === '') {
-        return null;
-    }
-    try {
-        zoneFormatter(zone);
-    } catch {
-        return null;
-    }
-    return zoneCalendar(zone);
-}
-
-/** One formatter per zone, made the first time the zone is asked for. */
-const zoneFormatters = new Map<string, Intl.DateTimeFormat>();
-
-/**
- * The formatter that reads a moment's date and clock in `timeZone`. Throws
- * when the phone does not know the zone; a zone that throws is never kept.
- */
-function zoneFormatter(timeZone: string): Intl.DateTimeFormat {
-    const kept = zoneFormatters.get(timeZone);
-    if (kept !== undefined) return kept;
-    const made = new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        hourCycle: 'h23',
-    });
-    // Some engines take an unknown zone and refuse it only when formatting.
-    made.format(new Date(0));
-    zoneFormatters.set(timeZone, made);
-    return made;
-}
-
+/** The phone's own calendar: the dates and clock times the phone shows. */
 const localCalendar: CivilCalendar = {
     partsOf(ms: number): CivilParts {
         const when = new Date(ms);
@@ -563,69 +499,9 @@ const localCalendar: CivilCalendar = {
     },
 };
 
-function zoneCalendar(timeZone: string): CivilCalendar {
-    return {
-        partsOf(ms: number): CivilParts {
-            return partsInZone(ms, timeZone);
-        },
-        at(year: number, month: number, day: number, hour: number, minute: number): number {
-            return fromZonedCivil(year, month, day, hour, minute, timeZone);
-        },
-    };
-}
-
-function partsInZone(ms: number, timeZone: string): CivilParts {
-    const map = new Map<string, string>();
-    for (const part of zoneFormatter(timeZone).formatToParts(new Date(ms))) {
-        if (part.type !== 'literal') {
-            map.set(part.type, part.value);
-        }
-    }
-    const year = Number(map.get('year'));
-    const month = Number(map.get('month')) - 1;
-    const day = Number(map.get('day'));
-    return {
-        year,
-        month,
-        day,
-        hour: Number(map.get('hour')),
-        minute: Number(map.get('minute')),
-        weekday: weekdayOfCivilDate(year, month, day),
-    };
-}
-
 /**
- * The instant at which a named zone's wall clock shows this civil time.
- *
- * The first guess treats the numbers as UTC, then walks the difference
- * between what the zone actually shows and what was asked for. A second pass
- * covers the clocks going forward or back.
- */
-function fromZonedCivil(
-    year: number,
-    month: number,
-    day: number,
-    hour: number,
-    minute: number,
-    timeZone: string,
-): number {
-    let instant = Date.UTC(year, month, day, hour, minute, 0, 0);
-    const wanted = Date.UTC(year, month, day, hour, minute, 0, 0);
-    for (let n = 0; n < 4; n++) {
-        const shown = partsInZone(instant, timeZone);
-        const shownAsUtc = Date.UTC(shown.year, shown.month, shown.day, shown.hour, shown.minute, 0, 0);
-        const delta = wanted - shownAsUtc;
-        if (delta === 0) {
-            return instant;
-        }
-        instant += delta;
-    }
-    return instant;
-}
-
-/**
- * The calendar arithmetic the holiday move is handed, in the reminder's own
- * zone, so the move never asks this file.
+ * The calendar arithmetic the holiday move is handed, so the move never asks
+ * this file.
  */
 function moveCalendarOf(calendar: CivilCalendar): MoveCalendar {
     return {

@@ -19,7 +19,6 @@ import type { ReminderItem } from '../reminder-types.ts';
 import type { ShapedItem } from '../../scheduler/inputshape.ts';
 import type { AnyOptionMeaning, KindFacts, OptionMeaning, OptionRowWords, SaveStop } from './option-shape.ts';
 import { holidaysOption } from './holidays/meaning.ts';
-import { timeZoneOption } from './time-zone/meaning.ts';
 import { flexibleOption } from './flexible/meaning.ts';
 import { whenMissedOption } from './when-missed/meaning.ts';
 import { sameDayNthWeekOption } from './same-day-nth-week/meaning.ts';
@@ -27,7 +26,6 @@ import { dayOfFirstFullWeekOption } from './day-of-first-full-week/meaning.ts';
 
 export const ALL_OPTIONS = [
     holidaysOption,
-    timeZoneOption,
     flexibleOption,
     whenMissedOption,
     sameDayNthWeekOption,

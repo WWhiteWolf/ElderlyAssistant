@@ -270,10 +270,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             }),
         ...(quarterlyStep !== undefined ? { quarterlyStepCode: quarterlyStep } : {}),
         ...(repeatWeekdayList !== undefined ? { repeatWeekdayList } : {}),
-        // Default is float with the phone. Time zone's own file,
-        // `modules/options/time-zone/meaning.ts`, overwrites this when a
-        // named zone is saved.
-        floatsWithPhoneBit: true,
 
         // ---- capability bits: what this kind of item is allowed to do ----
 
@@ -451,7 +447,7 @@ const dailyCadenceRules: ScreenRules = {
     doneActionCode: 'thisCycle',
     dateWriteCode: 'none',
     timeWriteCode: 'ifPendingTime',
-    allowedOptionIds: ['timezone', 'whenMissed'],
+    allowedOptionIds: ['whenMissed'],
     keepsLeadChipsBit: false,
     bannerTitleTextOf: () => 'Daily Routine',
     bannerButtonsCode: 'routineactions',
@@ -480,7 +476,7 @@ const weeklyCadenceRules: ScreenRules = {
     timeWriteCode: 'alwaysPendingTime',
     // Weekly has no Holidays; it has Fixed or flexible (Patrick, #157-new,
     // in place of the #119-new Thanksgiving move).
-    allowedOptionIds: ['timezone', 'flexible', 'whenMissed'],
+    allowedOptionIds: ['flexible', 'whenMissed'],
     keepsLeadChipsBit: false,
     bannerTitleTextOf: () => 'Weekly Chore',
     bannerButtonsCode: 'weeklyactions',
@@ -521,7 +517,7 @@ const datedCadenceRules: ScreenRules = {
     doneActionCode: 'advanceDate',
     dateWriteCode: 'calendar',
     timeWriteCode: 'alwaysPendingDate',
-    allowedOptionIds: ['holidays', 'timezone', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
+    allowedOptionIds: ['holidays', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
     keepsLeadChipsBit: false,
     waitsUntilNearDays: 30,
     bannerTitleTextOf: () => 'Monthly',
@@ -547,7 +543,7 @@ const quarterlyCadenceRules: ScreenRules = {
     bannerTitleTextOf: () => 'Quarterly',
     quarterlyStepOf: (item) => quarterlyStepCodeOf(item.intervalDays),
     repeatIntervalCount: 3,
-    allowedOptionIds: ['holidays', 'timezone', 'whenMissed'],
+    allowedOptionIds: ['holidays', 'whenMissed'],
 };
 
 const yearlyCadenceRules: ScreenRules = {
@@ -557,7 +553,7 @@ const yearlyCadenceRules: ScreenRules = {
     pushBackSourceCode: 'yearlydelay',
     waitsUntilNearDays: 60,
     bannerTitleTextOf: () => 'Yearly',
-    allowedOptionIds: ['holidays', 'timezone', 'whenMissed'],
+    allowedOptionIds: ['holidays', 'whenMissed'],
 };
 
 // The alert at an Appointment's own time has Done, OK and the delays; a
@@ -576,7 +572,7 @@ const appointmentsCadenceRules: ScreenRules = {
     dateWriteCode: 'required',
     // An Appointment must have a time (Patrick, #161-new).
     timeWriteCode: 'alwaysPendingDate',
-    allowedOptionIds: ['holidays', 'timezone'],
+    allowedOptionIds: ['holidays'],
     keepsLeadChipsBit: true,
     bannerButtonsCode: 'appointmentactions',
     beforeBannerButtonsCode: 'appointmentsok',
@@ -646,7 +642,7 @@ const birthdaysCadenceRules: ScreenRules = {
     dateWriteCode: 'required',
     timeWriteCode: 'ifTimeSet',
     // Holidays came off Birthdays: a birthday stays on its date (174-new).
-    allowedOptionIds: ['timezone', 'whenMissed'],
+    allowedOptionIds: ['whenMissed'],
     keepsLeadChipsBit: true,
     keepsBirthYearBit: true,
     dateLabelText: 'Birthdate',

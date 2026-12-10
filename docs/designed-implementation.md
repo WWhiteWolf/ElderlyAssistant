@@ -231,7 +231,7 @@ translator and banner boundaries are:
   The saved item still holds the day-count the engine already steps.
 - **The date line on New and Edit** — left off, it is Due Date.
   Birthdays write Birthdate. The form reads the table.
-- **Which options a kind may carry** — holidays, timezone, flexible,
+- **Which options a kind may carry** — holidays, flexible,
   whenMissed, secondThursday, and wednesdayAfter: the names on the option
   list, `modules/options/all-options.ts`. Every kind's row on the
   translator's table carries its one list, `allowedOptionIds`. A
@@ -312,11 +312,6 @@ As each option is saved on a reminder:
   `weeklyTiming`, fixed or flexible. Flexible's own file reads that word
   the same way, and Save and Restore put the switch in its place. The
   engine is handed it as `countsFromDoneBit`.
-- **Time zone**: the zone it keeps, `dueTimeZoneText`, saved alone; left
-  off while it follows the phone (190-new). Older saves and backups hold
-  `floatsWithPhone` beside the zone, off when held. Time zone's own file
-  reads it the same way, and Save and Restore take it off. The engine is
-  handed `floatsWithPhoneBit` and the zone.
 - **If it is missed**: a code word, `whenMissed`, one of its four answers.
 - **Holidays**: the move, `holidayMove`, before or after, which is there
   only while Holidays is on; the holidays ticked, `holidayIds`, a list by
@@ -536,14 +531,14 @@ is advanceDate. It can be pushed back. Banner set cadenceactions. A
 missing day uses shifteddayactions: Then, Next Day. On Add, the chips
 are selectable. No chip stays every three months. A chip counts that
 many days from the date entered when it is set. One chip at a time.
-The list tile still shows the date. Quarterly gets Holidays, Time
-zone, and If it is missed, with or without a chip. Same Day Nth Week and Day of First Full Week are Monthly
+The list tile still shows the date. Quarterly gets Holidays and If it
+is missed, with or without a chip. Same Day Nth Week and Day of First Full Week are Monthly
 only. Its pushed-back source is quarterlydelay.
 
 **yearly** — page Yearly. Repeats every year. Date required. Done is
 advanceDate. It can be pushed back. Banner set cadenceactions. A
 missing day uses shifteddayactions: Then, Next Day. Yearly gets
-Holidays, Time zone, and If it is missed. Same Day Nth Week and Day of First Full
+Holidays and If it is missed. Same Day Nth Week and Day of First Full
 Week are Monthly only. Its pushed-back source is yearlydelay.
 
 **appointments** — page Appointments. No repeat. Something that happens
@@ -1275,15 +1270,18 @@ option shows only the side a person opts into. A kind shows only the
 options that work for it, from its row on the translator's table, and an
 option may add a condition of its own:
 
-- Daily: Time zone, and If it is missed once it has a time.
-- Weekly: Time zone, Flexible, and If it is missed.
-- Monthly: Holidays, Time zone, Same Day Nth Week, Day of First Full
-  Week, and If it is missed.
-- Quarterly and Yearly: Holidays, Time zone, and If it is missed. A
-  Quarterly that steps by 30, 60, or 90 days has the same three.
-- Appointments: Holidays and Time zone.
-- Birthdays: Time zone and If it is missed.
+- Daily: If it is missed, once it has a time.
+- Weekly: Flexible and If it is missed.
+- Monthly: Holidays, Same Day Nth Week, Day of First Full Week, and If
+  it is missed.
+- Quarterly and Yearly: Holidays and If it is missed. A Quarterly that
+  steps by 30, 60, or 90 days has the same two.
+- Appointments: Holidays.
+- Birthdays: If it is missed.
 - Bucket List: none, and no Options button.
+
+There is no Time zone option: every reminder follows the phone. It was
+dropped because nobody used it.
 
 The options:
 
@@ -1294,8 +1292,6 @@ The options:
   holiday has no date this year are in `docs/options.md`. A reminder
   saved before the redesign, with no list, has the 11 federal holidays
   ticked.
-- **Time zone**: Keep this zone holds the reminder on the zone it was
-  set in. Left alone, it follows the phone.
 - **Flexible**, Weekly only, counts the next one from when this one is
   marked done. Left alone, the Weekly is Fixed and stays on its day.
 - **If it is missed**: Hold it until I delete it; Hold it until the next
@@ -1362,7 +1358,7 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
   translator go through it instead of naming options; its work is written
   once, for any list it is handed. `modules/options/all-option-pages.ts`
   lists the pages. It is apart because the Mac tests cannot open a page.
-- **Its own name.** An option's name, such as `timezone`, is its own. The
+- **Its own name.** An option's name, such as `whenMissed`, is its own. The
   kinds' table and the pages list take only names on the list, so the
   TypeScript check refuses a misspelling.
 - **One direction.** An option never asks the kinds' table or the
@@ -1374,8 +1370,8 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
   it comes once and its short while (`kindFactsOf` in `translate.ts`), so
   no option can name a kind.
 - **Its entry in the engine.** Where an option acts in the engine, the
-  spot carries a comment naming it as that option's entry: Time zone and
-  the Monthly pair in `scheduler/leadmoments.ts`, If it is missed and
+  spot carries a comment naming it as that option's entry: the Monthly pair
+  in `scheduler/leadmoments.ts`, If it is missed and
   Flexible in `scheduler/tree.ts`, and Flexible again in the daily roll,
   `scheduler/dailyreset.ts`. Holidays' move is in its own folder,
   `holiday-move.ts`, called from `scheduler/leadmoments.ts`.
@@ -1383,7 +1379,7 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
   the folders and the two lists disagree, or when an option shuts out one
   that does not shut it out in return. Another checks each Guide line
   against the kinds' table, each kind's one list, and another checks If it
-  is missed's More about words against each kind's short while. A proof puts pretend options on the list, a seventh and a pair
+  is missed's More about words against each kind's short while. A proof puts pretend options on the list, a sixth and a pair
   that shut each other out, and shows they go everywhere a real one goes,
   using every part of the shape: `scheduler/tests/optionproof.test.ts`.
 
