@@ -17,6 +17,23 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 197-new (2026-12-10): the leftovers fixed, findings 17 to 22; the age out of Birthdays; question D answered
+
+- **Commit.** Patrick said 196-new is committed.
+- **The goal.** "Memory code analysis Engine fixes part 2": the engine's fixes in Patrick's order, from finding 17.
+- **Finding 17 fixed.** The tree's road for a Daily that does not repeat is out of `scheduler/tree.ts`, with `momentsOfTheDay` and two imports. No test held it up.
+- **Code only the tests use (Patrick).** It is marked as the tests', or kept apart from the app; anything else the app has no need for comes out; what becomes of each piece is Claude's call. `scheduler/tests/helpers.ts` is its home, beginning with `momentsFor`, rebuilt there from the app's `baseMoment` and `leadMomentsOf`.
+- **Finding 18 fixed.** `repeatUntilMoment`, `standsForGroupBit`, `weeklyDoneHoldsUntil`, `quietedByWait`, the second set of Done words, an unused `doneAction`, and the every-few-weeks branch are out; `scheduler/readers/` is gone, `dayStamp` moved to `scheduler/remindersfor.ts`, its one user. Two tests went; the Weekly Done holiday test now checks `weeklyHoldsUntilAfter`. `docs/rfc-eval.md` and `docs/reminder-shape.md` corrected.
+- **Finding 19 fixed.** `translateReminderItems` is gone; every caller translates one reminder. The test of the list's order went.
+- **Finding 20 fixed.** One plan walk, `runApplyOps` in `scheduler/apply.ts`, taken from the app's own, read-back included; `applyPlan` hands it the phone's three calls. The tested walk had judged a cancel by its throw, which the app never did. Three read-back tests added. It changes a road the app runs, so it wants trying in the next phone build.
+- **The age out of Birthdays.** Patrick: "The age can go", as finding 21's piece, after hearing the age was still wrong when a birthday went by without Done and could be made right. The reminder, the Calendar day's list and a Birthday on Daily say Birthday and the first name; with no year of birth, the lists show the saved name. The User's Guide still says the age: noted in `docs/guide-changes.md` for the rewrite.
+- **Finding 21 fixed.** The translator reads no clock. An older Birthday save, year of birth still in its saved year, is split once at opening by `splitOldBirthYears` in `scheduler/scheduler.ts`, after the One Time turn, with Restore's own conversion; only those are touched, so a missed birthday keeps its saved year. Three tests added. The Edit page still recovers a year of birth with the clock, for part three.
+- **Finding 22 fixed.** One translation per answer in `withWait` and `liveMissedDay`; one formatter per zone, `zoneFormatter`. Checked by running that a held zone gives the same moment and a made-up zone still gives none (finding 2).
+- **Question D answered (Patrick).** Delay 1 Month moves a reminder 30 days. February 29 outside a leap year goes to February 28. The free month is 31 days; Patrick checked the store page, which says "1 month". A Monthly on the 31st keeps the last day that exists. Written in `docs/designed-implementation.md`; built with step 2.
+- **Results.** 733 of 733 on the Mac; TypeScript silent; the code checker clean on the engine files changed. The calendar page and the list page keep their older checker errors. Not on the phone.
+- **Next.** Step 2 of the order: one home for dates and times, finding 11, with question D's answer.
+- **The model.** Opus 5.5.
+
 ## 196-new (2026-12-10): the birthday age dropped for good; the order of the engine's fixes set; findings 15 and 16 fixed
 
 - **Commit.** Patrick said 195-new is committed.

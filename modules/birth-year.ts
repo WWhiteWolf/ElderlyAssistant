@@ -1,6 +1,7 @@
-// Lines that need a year of birth. Calendar, Daily, the row name, and the
-// reminder read birthYear. The next fire date is derived from the birthdate.
-// Done must not move this year.
+// The birthday lines, and the year of birth. The row name shows the
+// birthdate; the app does not work out an age, and the person works it out
+// from the birthdate. The next fire date is derived from the birthdate.
+// Done must not move the year of birth.
 
 import { MONTH_NAMES, daysInMonth } from '../constants/dates.ts';
 import type { ReminderItem } from './reminder-types.ts';
@@ -11,11 +12,6 @@ export function firstNameOf(label: string): string {
     return space === -1 ? t : t.slice(0, space);
 }
 
-export function ageOnCalendarYear(birthYear: number, viewYear: number): number | null {
-    const age = viewYear - birthYear;
-    return age >= 0 ? age : null;
-}
-
 /** The year they were born. Recovers it from a stored date that was never split. */
 export function birthYearOf(item: ReminderItem, nowYear: number): number | undefined {
     if (typeof item.birthYear === 'number') return item.birthYear;
@@ -23,18 +19,29 @@ export function birthYearOf(item: ReminderItem, nowYear: number): number | undef
     return undefined;
 }
 
-/** The birthdate as a line, or nothing when the year of birth is not known. */
-export function birthDateText(item: ReminderItem, nowYear: number): string | null {
+/**
+ * True for a reminder saved before the year of birth was split off, whose
+ * year of birth is still in its saved year. The opening writes it once with
+ * `withDerivedBirthdaySetting`, as Restore does, before anything translates
+ * the list. The caller asks only of a kind that keeps a year of birth.
+ */
+export function needsBirthYearSplit(item: ReminderItem, nowMs: number): boolean {
+    return typeof item.birthYear !== 'number'
+        && birthYearOf(item, new Date(nowMs).getFullYear()) !== undefined;
+}
+
+/** The birthdate as a line, or nothing when the year of birth is not saved. */
+export function birthDateText(item: ReminderItem): string | null {
     if (typeof item.month !== 'number' || typeof item.day !== 'number') return null;
-    const year = birthYearOf(item, nowYear);
+    const year = item.birthYear;
     if (typeof year !== 'number') return null;
     const day = Math.min(item.day, daysInMonth(year, item.month));
     return `${MONTH_NAMES[item.month]} ${day}, ${year}`;
 }
 
 /** The row name is the person's name and their birthdate. */
-export function birthdayRowName(item: ReminderItem, nowYear: number): string {
-    const when = birthDateText(item, nowYear);
+export function birthdayRowName(item: ReminderItem): string {
+    const when = birthDateText(item);
     return when ? `${item.label} · ${when}` : item.label;
 }
 
@@ -91,19 +98,15 @@ export function monthCellLine(item: ReminderItem): string {
     return `B-day ${firstNameOf(item.label)}`;
 }
 
-/** Day list and Daily: Birthday, first name, and the age they turn that year. */
-export function dayListLine(item: ReminderItem, viewYear: number): string {
+/** Day list and Daily: Birthday and the first name. Without a year of birth,
+ *  the saved name, as for any other reminder. */
+export function dayListLine(item: ReminderItem): string {
     if (typeof item.birthYear !== 'number') return item.label;
-    const name = firstNameOf(item.label);
-    const age = ageOnCalendarYear(item.birthYear, viewYear);
-    return age == null ? `Birthday ${name}` : `Birthday ${name} ${age}`;
+    return birthdayReminderLine(item);
 }
 
-/** The reminder names the age they turn on that occurrence. */
-export function birthdayReminderLine(item: ReminderItem, nowYear: number): string {
-    const born = birthYearOf(item, nowYear);
-    if (typeof born !== 'number') return item.label;
-    const viewYear =
-        typeof item.year === 'number' && item.year > born ? item.year : nowYear;
-    return dayListLine({ ...item, birthYear: born }, viewYear);
+/** The reminder: Birthday and the first name. A Birthdays reminder is a
+ *  birthday whether or not its year of birth is known. */
+export function birthdayReminderLine(item: ReminderItem): string {
+    return `Birthday ${firstNameOf(item.label)}`;
 }

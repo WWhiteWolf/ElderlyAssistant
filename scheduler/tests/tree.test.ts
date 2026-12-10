@@ -23,7 +23,6 @@ import {
     type ControlWord,
     type DayFacts,
     type DayPlace,
-    type DoneAction,
     type HowLong,
     type MomentFacts,
     type ReminderFacts,
@@ -41,7 +40,6 @@ interface KindRow {
     kind: ReminderKind;
     name: string;
     repeats: boolean;
-    doneAction: DoneAction;
     livesOnDaily: boolean;
     hasNoDay: boolean;
     tickLasts: HowLong;
@@ -51,35 +49,35 @@ interface KindRow {
 
 const KINDS: KindRow[] = [
     {
-        kind: 'daily', name: 'Daily', repeats: true, doneAction: 'thisTimeOnly', livesOnDaily: true,
+        kind: 'daily', name: 'Daily', repeats: true, livesOnDaily: true,
         hasNoDay: false, tickLasts: 'thatDay', unansweredWarningLasts: 'never', shortWhileLasts: 'threeDaysPastTheNext',
     },
     {
-        kind: 'weekly', name: 'Weekly', repeats: true, doneAction: 'thisTimeOnly', livesOnDaily: false,
+        kind: 'weekly', name: 'Weekly', repeats: true, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'threeDays', unansweredWarningLasts: 'threeDays', shortWhileLasts: 'threeDays',
     },
     {
-        kind: 'monthly', name: 'Monthly', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
+        kind: 'monthly', name: 'Monthly', repeats: true, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
-        kind: 'quarterly', name: 'Quarterly', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
+        kind: 'quarterly', name: 'Quarterly', repeats: true, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
-        kind: 'yearly', name: 'Yearly', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
+        kind: 'yearly', name: 'Yearly', repeats: true, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
-        kind: 'appointments', name: 'Appointments', repeats: false, doneAction: 'ends', livesOnDaily: false,
+        kind: 'appointments', name: 'Appointments', repeats: false, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'untilDeleted', unansweredWarningLasts: 'untilDealtWith', shortWhileLasts: 'untilDealtWith',
     },
     {
-        kind: 'birthdays', name: 'Birthdays', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
+        kind: 'birthdays', name: 'Birthdays', repeats: true, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
-        kind: 'bucketlist', name: 'Bucket List', repeats: false, doneAction: 'ends', livesOnDaily: false,
+        kind: 'bucketlist', name: 'Bucket List', repeats: false, livesOnDaily: false,
         hasNoDay: true, tickLasts: 'untilDeleted', unansweredWarningLasts: 'never', shortWhileLasts: 'never',
     },
 ];
@@ -189,7 +187,6 @@ function walk(wantRows: boolean): WalkResult {
                             canBeDone: true,
                             canBeSnoozed,
                             repeats: k.repeats,
-                            doneAction: k.doneAction,
                             hasTime,
                             waitsUntilNear,
                             whenMissed,
@@ -319,7 +316,6 @@ function reminderOf(kind: ReminderKind, over: Partial<ReminderFacts> = {}): Remi
         canBeDone: true,
         canBeSnoozed: true,
         repeats: k.repeats,
-        doneAction: k.doneAction,
         hasTime: true,
         waitsUntilNear: false,
         whenMissed: 'unanswered',

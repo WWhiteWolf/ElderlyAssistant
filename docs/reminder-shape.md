@@ -204,8 +204,7 @@ Options". The Options redesign is in `docs/options.md`.
 **What the kind is allowed to do.** `canBeDoneBit`.
 `canBePushedBackBit`. `pushBackSourceCode`, left off when a push-back
 is not allowed. `doneActionCode`, the three words. `waitsUntilNearDays`,
-left off when the kind does not wait. `standsForGroupBit` is still on
-the shape, and every kind leaves it clear. There is no group banner.
+left off when the kind does not wait. There is no group banner.
 `livesOnDailyBit`, Daily only, rides on the shape: the tree's
 `livesOnDaily` and the time a Daily's Done and alert mark read it.
 

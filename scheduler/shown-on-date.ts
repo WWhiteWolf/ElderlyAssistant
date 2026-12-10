@@ -72,15 +72,6 @@ export function withDoneOnDaily(before: ReminderItem, after: ReminderItem, now: 
     return onDailyToday(before, now) ? { ...rest, doneOnDaily: true } : rest;
 }
 
-/**
- * The fire a saved wait left quiet, or nothing.
- *
- * The wait writes this when it is saved. A short wait writes nothing.
- */
-export function quietedByWait(shaped: ShapedItem): number | null {
-    return typeof shaped.leftCycleStamp === 'number' ? shaped.leftCycleStamp : null;
-}
-
 /** The alert a Snooze is about. Daily has no day to leave, so no fire. */
 export interface AlertInFront {
     fire: number | null;
@@ -99,7 +90,11 @@ export interface AlertInFront {
  * The row's button, the list's Snooze and the alert's delay all ask this.
  */
 export function alertInFront(item: ReminderItem, now: number, tap: SnoozeTap): AlertInFront | null {
-    const asked = alertWordOf(translateReminderItem(item), now, tap);
+    return shapedAlertInFront(translateReminderItem(item), now, tap);
+}
+
+function shapedAlertInFront(shaped: ShapedItem, now: number, tap: SnoozeTap): AlertInFront | null {
+    const asked = alertWordOf(shaped, now, tap);
     return decide(asked.word).hasSnoozeButton ? { fire: asked.fire } : null;
 }
 
@@ -146,13 +141,14 @@ export function snoozedLineShows(item: ReminderItem, now: number): boolean {
  * fire on another day is written down as left, so that day stays quiet.
  */
 export function withWait(item: ReminderItem, destination: number, now: number, tap: SnoozeTap): ReminderItem {
-    const alert = alertInFront(item, now, tap);
+    const shaped = translateReminderItem(item);
+    const alert = shapedAlertInFront(shaped, now, tap);
     if (alert === null) return item;
     // A Birthday snooze stays in the day it is tapped. One that would go over
     // into the next day is not saved: it never sounds, the birthday is missed
     // at midnight, and its missed line carries its buttons for the length the
     // design sets (Patrick, 169-new).
-    if (translateReminderItem(item).snoozeStaysInItsDayBit && !sameCalendarDay(now, destination)) return item;
+    if (shaped.snoozeStaysInItsDayBit && !sameCalendarDay(now, destination)) return item;
     // The tap time is kept: a missed line held until the next one comes goes
     // once the new one is snoozed (piece 5a).
     const waited = { ...withoutWait(item), snoozedUntil: destination, doneOrSnoozedAt: now };
@@ -222,7 +218,10 @@ export function tickShowsNow(item: ReminderItem, now: number): boolean {
 export function missedDaysShowing(item: ReminderItem, now: number): number[] {
     const days = item.missedDays;
     if (!Array.isArray(days) || days.length === 0) return [];
-    const shaped = translateReminderItem(item);
+    return shapedMissedDaysShowing(translateReminderItem(item), now);
+}
+
+function shapedMissedDaysShowing(shaped: ShapedItem, now: number): number[] {
     const showing: number[] = [];
     for (const day of shaped.missedDayStampList ?? []) {
         if (decide(controlWordOn(shaped, new Date(day), now)).carriesNotDoneWarning) showing.push(day);
@@ -342,7 +341,7 @@ export function liveMissedDay(item: ReminderItem, now: number): number | null {
     if (livesOnDailyOf(item.kind)) return null;
     const shaped = translateReminderItem(item);
     if (shaped.repeatUnitCode === undefined) return null;
-    const days = missedDaysShowing(item, now);
+    const days = shapedMissedDaysShowing(shaped, now);
     for (let i = days.length - 1; i >= 0; i--) {
         const fire = missedFireOf(shaped, days[i]);
         if (fire === null) continue;

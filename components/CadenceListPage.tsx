@@ -119,7 +119,7 @@ function dailyRowLabel(item: ReminderItem): string {
             ? `${format12Hour(item.hour, item.minute)} `
             : '';
     if (typeof item.birthYear === 'number') {
-        return `${time}${dayListLine(item, new Date().getFullYear())}`;
+        return `${time}${dayListLine(item)}`;
     }
     // A visitor says which page it is from; the table says which are visitors (piece 7).
     const tag = isVisitor(item) ? FROM_PAGE[item.kind] : undefined;

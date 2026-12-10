@@ -21,8 +21,8 @@ import {
 } from '../modules/reminder-items';
 import { dayListLine, monthCellLine } from '../modules/birth-year';
 
-function dayRowLabel(item: ReminderItem, viewYear: number): string {
-    const name = dayListLine(item, viewYear);
+function dayRowLabel(item: ReminderItem): string {
+    const name = dayListLine(item);
     const { hour, minute } = hourMinuteOf(item);
     if (hour == null || minute == null) return name;
     return `${format12Hour(hour, minute)} ${name}`;
@@ -258,7 +258,7 @@ export default function CalendarScreen() {
                     style={styles.dayRow}
                     onPress={() => selectedDay && openItem(item, selectedDay)}
                 >
-                    <Text style={styles.dayRowLabel}>{dayRowLabel(item, selectedDay?.year ?? viewYear)}</Text>
+                    <Text style={styles.dayRowLabel}>{dayRowLabel(item)}</Text>
                 </TouchableOpacity>
             ))}
         </ScrollView>

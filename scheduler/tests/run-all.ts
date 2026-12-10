@@ -126,7 +126,7 @@ runWaitTests();
     runRemindersForTests();
 
     console.log('\nApply order');
-    runApplyTests();
+    await runApplyTests();
 
     console.log('\nDelivered banners');
     runPresentedTests();

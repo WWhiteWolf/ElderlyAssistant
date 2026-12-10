@@ -48,8 +48,6 @@ names.
   as its own row.
 - **A numbered day of the month as the seed.** A Monthly on the 15th
   uses the due date as that day, not a separate typed list of days.
-- **A last date.** The engine will not arm a candidate after
-  `repeatUntilMoment`. The pages do not offer a control for it.
 - **Skip this occurrence, then the next event still stands.** That is
   the spec’s skipped-date idea (EXDATE in 5545; an excluded override
   in 8984), done as a this-cycle stamp rather than a list of dates.
@@ -118,7 +116,8 @@ parts the texts have, which the app does not take.
 
 From RFC 5545’s six-part recurrence rule, the engine already named
 what it left out: hour, minute, and second units; pick-from-the-set
-(the last working day of the month); week start; a count of times.
+(the last working day of the month); week start; a count of times; a
+last date; a Weekly every few weeks.
 Day-of-year and week-of-year are yearly-only in the spec and are not
 in the engine. Extra dates added by hand (RDATE) are not in the app.
 Several weekdays on one Weekly item are not what the Weekly page

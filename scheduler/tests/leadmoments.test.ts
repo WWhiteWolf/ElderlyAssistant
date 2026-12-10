@@ -1,14 +1,14 @@
 // Tests for the piece that turns a lead time into a moment on the clock.
 
 import {
-    momentsFor,
     shadedDaysInMonth,
     weeklyDoneCovers,
-    weeklyDoneHoldsUntil,
+    weeklyHoldsUntilAfter,
 } from '../leadmoments.ts';
 import type { ClockTimes } from '../leadmoments.ts';
 import type { LeadTime, ShapedItem } from '../inputshape.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
+import { momentsFor } from './helpers.ts';
 import { assertSame, test } from './runner.ts';
 
 /** The 11 federal holidays ticked, as a reminder saved before the redesign. */
@@ -58,7 +58,6 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
         tickLastsCode: 'aWeek',
         unansweredWarningLastsCode: 'aWeek',
         shortWhileLastsCode: 'aWeek',
-        standsForGroupBit: false,
         isDoneBit: false,
         doneOnDailyBit: false,
         leadTimeList: [NOTHING_BEFORE],
@@ -299,23 +298,6 @@ export function runLeadMomentsTests(): void {
 
     // ---- the repeat group, constructed directly ----
 
-    test('Every other week is interval 2 on unit week', () => {
-        // NOW is Monday. The next Wednesday is the 3rd. Interval 2 then adds
-        // one extra week, so the armed moment is the Wednesday after that.
-        assertSame(
-            momentsOf({
-                sourceScreenCode: 'weekly',
-                repeatUnitCode: 'week',
-                repeatIntervalCount: 2,
-                repeatWeekdayList: [{ weekdayNumber: 3 }],
-                dueHour: 18,
-                dueMinute: 0,
-            }),
-            [at(2026, 5, 10, 18, 0)],
-            'the next matching weekday, then seven times (interval minus one) days',
-        );
-    });
-
     test('The second Thursday is unit month, Thursday with ordinal 2', () => {
         assertSame(
             momentsOf({
@@ -501,24 +483,6 @@ export function runLeadMomentsTests(): void {
             }),
             [at(2026, 5, 10, 10, 0)],
             'the first due date has not come yet, so that is the next time',
-        );
-    });
-
-    test('A last date of 1 March 2026 on a daily item due at eight, from 1 March at nine, produces no moment', () => {
-        assertSame(
-            momentsFor(
-                item({
-                    repeatUnitCode: 'day',
-                    repeatUntilMoment: at(2026, 2, 1, 0, 0),
-                    dueHour: 8,
-                    dueMinute: 0,
-                    dueMoment: undefined,
-                }),
-                at(2026, 2, 1, 9, 0),
-                CLOCK,
-            ),
-            [],
-            'the next moment would be 2 March, which is after the last date',
         );
     });
 
@@ -964,13 +928,14 @@ export function runLeadMomentsTests(): void {
             dueMoment: undefined,
         });
         const doneAt = at(2026, 10, 27, 11, 0);
+        const covered = weeklyDoneCovers(weekly, doneAt);
         assertSame(
-            weeklyDoneCovers(weekly, doneAt),
+            covered,
             at(2026, 10, 27, 10, 0),
             'the Friday it spoke is the one marked',
         );
         assertSame(
-            weeklyDoneHoldsUntil(weekly, doneAt),
+            covered === null ? null : weeklyHoldsUntilAfter(weekly, covered),
             at(2026, 11, 3, 10, 0),
             'the mark stays until the next real fire',
         );

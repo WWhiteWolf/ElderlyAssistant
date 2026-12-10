@@ -58,7 +58,6 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
         tickLastsCode: 'aWeek',
         unansweredWarningLastsCode: 'aWeek',
         shortWhileLastsCode: 'aWeek',
-        standsForGroupBit: false,
         isDoneBit: false,
         doneOnDailyBit: false,
         leadTimeList: [],

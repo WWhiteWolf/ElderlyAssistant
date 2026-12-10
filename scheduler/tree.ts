@@ -26,30 +26,25 @@
 // the saved list. The saves for Done, Skip and Snooze, and the overnight
 // clearing, stay where they are; the tree reads what they store.
 
-import { DEFAULT_CLOCK_TIMES } from './clocktimes.ts';
 import {
     baseMoment,
     fireAfter,
     fireBefore,
     fireOnCalendarDay,
     leadMomentsOf,
-    momentsFor,
     occursOn,
     sameCalendarDay,
     startOfDay,
     weeklyDoneCovers,
     weeklyHoldsUntilAfter,
 } from './leadmoments.ts';
-import type { DoneActionCode, HowLongCode, ShapedItem, WhenMissedCode } from './inputshape.ts';
+import type { HowLongCode, ShapedItem, WhenMissedCode } from './inputshape.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
 
 // ---------------------------------------------------------------------------
 // The control word
 // ---------------------------------------------------------------------------
-
-/** What Done does to the reminder. Carried for the table; no branch reads it yet. */
-export type DoneAction = 'ends' | 'movesDate' | 'thisTimeOnly';
 
 /** The answer to "If it is missed" as the tree reads it: one of the four,
  *  or unanswered where it is not asked (#160-new, 179-new). */
@@ -78,7 +73,6 @@ export interface ReminderFacts {
     canBeDone: boolean;
     canBeSnoozed: boolean;
     repeats: boolean;
-    doneAction: DoneAction;
     hasTime: boolean;
     waitsUntilNear: boolean;
     whenMissed: WhenMissed;
@@ -448,12 +442,6 @@ export function momentImpossible(r: ReminderFacts, m: MomentFacts): string | nul
 // Each fact is read from the translated reminder or the calendar walkers in
 // leadmoments.ts. Nothing here decides an answer.
 
-const DONE_ACTION: Record<DoneActionCode, DoneAction> = {
-    thisCycle: 'thisTimeOnly',
-    advanceDate: 'movesDate',
-    endItem: 'ends',
-};
-
 const NO_MOMENT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, earlyAlertUnanswered: false };
 
 /** True when the saved year, month and day are that calendar day. */
@@ -475,7 +463,6 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
         canBeDone: shaped.canBeDoneBit,
         canBeSnoozed: shaped.canBePushedBackBit,
         repeats: shaped.repeatUnitCode !== undefined,
-        doneAction: DONE_ACTION[shaped.doneActionCode],
         hasTime: shaped.hasDueTimeBit,
         waitsUntilNear: shaped.waitsUntilNearDays !== undefined,
         // The saved answer (#160-new). The translator leaves it off where it
@@ -518,7 +505,6 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
         && left !== undefined && sameCalendarDay(left, stamp);
     const gaveWayHere = givenWayFire !== null && sameCalendarDay(givenWayFire, stamp);
 
-    const doneAction = shaped.doneActionCode;
     const ticked = shaped.isDoneBit;
     const weeklyDone = shaped.repeatUnitCode === 'week' && shaped.doneAtStamp !== undefined;
     // Done marks the one it was tapped on (#151-new). Tapped while it was
@@ -680,16 +666,13 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
     // is its own proof that it came.
     const setAt = tap === 'list' && shaped.timeSetAtStamp !== undefined ? shaped.timeSetAtStamp : -Infinity;
 
-    // Daily has no day to leave, so no fire.
+    // Daily has no day to leave, so no fire. Every day is its day.
     if (reminder.livesOnDaily) {
+        const today = fireOnCalendarDay(shaped, now);
         const came = tap === 'alert'
             || (waitedTo !== undefined && waitedTo > setAt)
-            || momentsOfTheDay(shaped, now).some((at) => at <= now && at > setAt);
-        const saved = shaped.savedDate;
-        const itsDay = reminder.repeats || saved === undefined
-            ? now
-            : new Date(saved.yearNumber, saved.monthNumber, saved.dayNumber, 12).getTime();
-        return asked(itsDay, { ...NO_MOMENT, alertHasCome: came, snoozeWaiting: waiting }, null);
+            || (today !== null && today <= now && today > setAt);
+        return asked(now, { ...NO_MOMENT, alertHasCome: came, snoozeWaiting: waiting }, null);
     }
 
     // A Weekly mark covers its fire until the next one.
@@ -842,13 +825,6 @@ export function givenWayFireOf(shaped: ShapedItem, now: number): number | null {
     const givesWay = snoozeGivesWayAt(shaped);
     if (givesWay === null || now < givesWay) return null;
     return snoozeLeftFire(shaped);
-}
-
-/** The moments a Daily item has today. */
-function momentsOfTheDay(shaped: ShapedItem, now: number): number[] {
-    if (shaped.repeatUnitCode === undefined) return momentsFor(shaped, 0, DEFAULT_CLOCK_TIMES);
-    const today = fireOnCalendarDay(shaped, now);
-    return today === null ? [] : [today];
 }
 
 function coversDay(fire: number | null, stamp: number): boolean {

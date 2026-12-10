@@ -96,24 +96,34 @@ THE ORDER (your word, 174-new), one at a time:
    Part one, the engine and its tests, is read, and found 38. The real
    faults: a reminder held to a time zone the phone cannot read never
    goes off and says nothing; and Delay 1 Month tapped on January 29 to
-   31 comes up in March. Fixed so far: finding 15, the phone's own
-   daily and weekly repeats, taken out; and finding 16, the machinery
-   for several saved lists, taken out. 730 tests pass. Not yet on the
-   phone. Now: the engine's code findings only. The test findings and
-   the leads wait until later.
-   Your order for the fixes: first the leftover code that never runs;
-   then one home for dates and times, once you answer question D; then
+   31 comes up in March. The leftovers, findings 15 to 22, are all
+   fixed: code that never ran, names nothing used, a plan walk the
+   tests checked but the app did not run (now one walk), the
+   translator reading the clock for Birthdays, and the same reminder
+   translated twice. 733 tests pass. Not yet on the phone; the plan
+   walk is worth trying in your next build.
+   Now: the engine's code findings only. The test findings and the
+   leads wait until later.
+   Your order for the fixes: the leftovers, done; next, one home for
+   dates and times, with your answer to question D (10 below); then
    the two faults; then each rule written in several places, one at a
    time; comments fixed along with their code. Each fix is checked on
    the Mac and stops for your review. What comes after the engine is
-   yours to say. Four questions in the file, A to D, wait for you.
+   yours to say. Three questions in the file, A to C, wait for you.
 8. TAKE TIME ZONE OFF BIRTHDAYS. Your decision: a birthday does not
    need one. Not built.
 9. TAKE THE AGE OUT OF BIRTHDAYS. Your decision: the feature is
    dropped. The app does not work out the age; the birthdate lets a
-   person do it. Not built. Still to
-   settle: what the alert, the Calendar day's list, and a Birthday on
-   Daily say without it.
+   person do it. Built on the Mac, not yet on the phone: the alert,
+   the Calendar day's list, and a Birthday on Daily say Birthday and
+   the first name. The User's Guide still mentions the age until the
+   guide rewrite.
+10. MONTHS AND FEBRUARY 29, your answer to question D. Delay 1 Month
+    moves a reminder 30 days. February 29 in a year that is not a
+    leap year goes to February 28. The free month is 31 days, so
+    nobody gets less than the store page's "1 month". A Monthly on
+    the 31st keeps the last day that exists. Not built: it goes in
+    with one home for dates and times.
 
 
 PENDING
@@ -173,6 +183,16 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+272. 197-new (2026-12-10) — The engine's leftovers fixed, findings 17
+    to 22: unused code and names out, one plan walk, the translator no
+    longer reads the clock, each reminder translated once. The age is
+    out of Birthdays. Your answer to question D written down: Delay 1
+    Month is 30 days, February 29 outside a leap year is the 28th, the
+    free month is 31 days. 733 tests pass; not yet on the phone.
+271. 196-new (2026-12-10) — The birthday age dropped for good, the order
+    of the engine's fixes set, and the first two fixed: the phone's own
+    daily and weekly repeats, and the machinery for several saved lists,
+    both taken out. 730 tests pass; not on the phone.
 270. 195-new (2026-12-10) — The code analysis carried on, reading only:
     the engine's 44 test files. Fourteen more findings, 25 to 38, and a
     fourth question, D, about what a month after the 31st should be. Some

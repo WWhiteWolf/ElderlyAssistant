@@ -1,7 +1,7 @@
 // The one translator, and the table of rules that drives it.
 //
-// It is handed the one saved reminder list and turns each saved item into the
-// shape the engine reads. It decides nothing about which reminders to arm, how
+// It is handed one saved reminder at a time and turns it into the shape the
+// engine reads. It decides nothing about which reminders to arm, how
 // many occurrences to work out, or whether a done item still wants speaking to
 // — all of that is answered further along, once, against the common shape. Its
 // whole job is to say what an item IS.
@@ -131,8 +131,6 @@ export interface ScreenRules {
      * Left off, this kind has none.
      */
     keepsBirthYearBit?: boolean;
-    /** The reminder stands for a group rather than one item. */
-    standsForGroupBit: boolean;
     /**
      * How many calendar days ahead the date may be before it takes a slot.
      *
@@ -291,7 +289,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             ? { pushBackSourceCode: rules.pushBackSourceCode }
             : {}),
         doneActionCode: rules.doneActionCode,
-        standsForGroupBit: rules.standsForGroupBit,
         ...(rules.waitsUntilNearDays !== undefined
             ? { waitsUntilNearDays: rules.waitsUntilNearDays }
             : {}),
@@ -456,7 +453,6 @@ const dailyCadenceRules: ScreenRules = {
     timeWriteCode: 'ifPendingTime',
     allowedOptionIds: ['timezone', 'whenMissed'],
     keepsLeadChipsBit: false,
-    standsForGroupBit: false,
     bannerTitleTextOf: () => 'Daily Routine',
     bannerButtonsCode: 'routineactions',
     idOf: (item) => item.id,
@@ -486,7 +482,6 @@ const weeklyCadenceRules: ScreenRules = {
     // in place of the #119-new Thanksgiving move).
     allowedOptionIds: ['timezone', 'flexible', 'whenMissed'],
     keepsLeadChipsBit: false,
-    standsForGroupBit: false,
     bannerTitleTextOf: () => 'Weekly Chore',
     bannerButtonsCode: 'weeklyactions',
     idOf: (item) => item.id,
@@ -528,7 +523,6 @@ const datedCadenceRules: ScreenRules = {
     timeWriteCode: 'alwaysPendingDate',
     allowedOptionIds: ['holidays', 'timezone', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
     keepsLeadChipsBit: false,
-    standsForGroupBit: false,
     waitsUntilNearDays: 30,
     bannerTitleTextOf: () => 'Monthly',
     bannerButtonsCode: 'cadenceactions',
@@ -584,7 +578,6 @@ const appointmentsCadenceRules: ScreenRules = {
     timeWriteCode: 'alwaysPendingDate',
     allowedOptionIds: ['holidays', 'timezone'],
     keepsLeadChipsBit: true,
-    standsForGroupBit: false,
     bannerButtonsCode: 'appointmentactions',
     beforeBannerButtonsCode: 'appointmentsok',
     idOf: (item) => item.id,
@@ -657,13 +650,12 @@ const birthdaysCadenceRules: ScreenRules = {
     keepsLeadChipsBit: true,
     keepsBirthYearBit: true,
     dateLabelText: 'Birthdate',
-    standsForGroupBit: false,
     waitsUntilNearDays: 60,
     bannerButtonsCode: 'appointmentactions',
     beforeBannerButtonsCode: 'appointmentsok',
     shiftedBannerButtonsCode: 'shifteddayactions',
     idOf: (item) => item.id,
-    nameOf: (item) => birthdayRowName(item, new Date().getFullYear()),
+    nameOf: (item) => birthdayRowName(item),
     isDoneOf: (item) => !!item.completed,
     pushedBackStampOf: (item) => item.snoozedUntil,
     // The saved year is the seed, as saved; the calendar code walks on from
@@ -681,7 +673,7 @@ const birthdaysCadenceRules: ScreenRules = {
     // list still speaks at the birthday.
     leadTimesOf: (item) => [...atTheMomentItself, ...leadTimesFromReminders(item)],
     bannerTitleTextOf: (item) => `📋 Reminder: ${item.label}`,
-    bannerBodyTextOf: (item) => birthdayReminderLine(item, new Date().getFullYear()),
+    bannerBodyTextOf: (item) => birthdayReminderLine(item),
 };
 
 const bucketlistCadenceRules: ScreenRules = {
@@ -697,7 +689,6 @@ const bucketlistCadenceRules: ScreenRules = {
     timeWriteCode: 'none',
     allowedOptionIds: [],
     keepsLeadChipsBit: false,
-    standsForGroupBit: false,
     idOf: (item) => item.id,
     nameOf: (item) => item.label,
     isDoneOf: (item) => !!item.completed,
@@ -767,16 +758,6 @@ export function sanitizeCurrentReminderItems(
 export function translateReminderItem(item: ReminderItem): ShapedItem {
     const rules = rulesByKind[item.kind];
     return withSavedOptions(rules, item, translateOne(rules, item));
-}
-
-/**
- * Turn the one saved list into shaped items, in the order given.
- *
- * The time is no longer read (#154-new). It stays a parameter only so the
- * callers that still hand one need not change.
- */
-export function translateReminderItems(items: ReminderItem[], _now?: number): ShapedItem[] {
-    return items.map(translateReminderItem);
 }
 
 /**

@@ -1,6 +1,6 @@
-// Tests for translating the one saved list by kind.
+// Tests for translating each saved reminder by kind.
 //
-// The live scheduler calls translateReminderItems. These tests ask that each
+// The app calls translateReminderItem. These tests ask that each
 // kind reaches the same common facts the old per-screen rules already proved.
 
 import {
@@ -9,7 +9,7 @@ import {
     hasNoDayOf,
     leftOffCalendarOf,
     livesOnDailyOf,
-    translateReminderItems,
+    translateReminderItem,
     doneActionCodeOf,
     dateWriteCodeOf,
     timeWriteCodeOf,
@@ -25,7 +25,7 @@ import {
     usesWeeklyCycleStampOf,
 } from '../translators/translate.ts';
 import { QUARTERLY_STEP_CODES } from '../inputshape.ts';
-import { momentsFor } from '../leadmoments.ts';
+import { momentsFor } from './helpers.ts';
 import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';
@@ -48,7 +48,7 @@ function item(changes: Partial<ReminderItem> & Pick<ReminderItem, 'kind'>): Remi
 }
 
 function shapeOf(saved: ReminderItem) {
-    return translateReminderItems([saved], NOW)[0];
+    return translateReminderItem(saved);
 }
 
 function optionCaseIdsFor(kind: ReminderItem['kind']) {
@@ -179,22 +179,6 @@ export function runTranslatorCadenceTests(): void {
             [shaped.sourceScreenCode, shaped.hasDueTimeBit, shaped.leadTimeList.length],
             ['bucketlist', false, 0],
             'a Bucket List item has no due time',
-        );
-    });
-
-    test('Items keep their order and none are dropped', () => {
-        const shaped = translateReminderItems(
-            [
-                item({ id: 'a', kind: 'daily', hour: 8, minute: 0 }),
-                item({ id: 'b', kind: 'weekly', day: 1, hour: 9, minute: 0 }),
-                item({ id: 'c', kind: 'bucketlist' }),
-            ],
-            NOW,
-        );
-        assertSame(
-            shaped.map((one) => one.itemIdText),
-            ['a', 'b', 'c'],
-            'the translator drops nothing, because dropping is a judgment made further along',
         );
     });
 
@@ -1012,7 +996,7 @@ export function runTranslatorCadenceTests(): void {
             'Pat Smith · Jun 10, 1948',
             'the table’s name for Birthdays is the person and the birthdate',
         );
-        const reminded = translateReminderItems([{
+        const reminded = translateReminderItem({
             id: 'b1',
             kind: 'birthdays',
             label: 'Pat Smith',
@@ -1022,11 +1006,11 @@ export function runTranslatorCadenceTests(): void {
             hour: 12,
             minute: 0,
             birthYear: 1948,
-        }], new Date(2026, 8, 13, 18, 0, 0, 0).getTime())[0];
+        });
         assertSame(
-            reminded?.bannerBodyText,
-            'Birthday Pat 78',
-            'the table’s reminder names the age they turn',
+            reminded.bannerBodyText,
+            'Birthday Pat',
+            'the table’s reminder says Birthday and the first name, no age',
         );
     });
 
@@ -1051,10 +1035,11 @@ export function runTranslatorCadenceTests(): void {
     });
 
     test('The shaped item carries lives-on-Daily for the tree (piece 7)', () => {
-        const shaped = translateReminderItems([
+        const saved: ReminderItem[] = [
             { id: 'd', kind: 'daily', label: 'Pills', hour: 8, minute: 0 },
             { id: 'w', kind: 'weekly', label: 'Bins', hour: 8, minute: 0 },
-        ], new Date(2026, 11, 7, 9).getTime());
+        ];
+        const shaped = saved.map((one) => translateReminderItem(one));
         assertSame(shaped.map((one) => one.livesOnDailyBit === true), [true, false], 'Daily carries it, Weekly does not');
     });
 

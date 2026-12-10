@@ -39,44 +39,6 @@ export interface BaseMoment {
 }
 
 /**
- * The moments this item wants speaking, counted from its due moment and its
- * lead times.
- *
- * An empty lead-time list comes back empty, for every kind. Missing numbers
- * the arithmetic needs come back empty as well — guessing a time would be
- * worse, and whether the item is wanted has already been answered further
- * back. Only moments after `now` are returned.
- */
-export function momentsFor(
-    item: ShapedItem,
-    now: number,
-    clockTimes: ClockTimes,
-): number[] {
-    // Nothing to count back from, in the only sense that matters here: the
-    // screen said it wants no speaking.
-    if (item.leadTimeList.length === 0) {
-        return [];
-    }
-
-    const base = baseMoment(item, now);
-    if (base === null) {
-        return [];
-    }
-
-    const moments: number[] = [];
-    for (const lead of item.leadTimeList) {
-        const at = momentFromLead(lead, base.moment, clockTimes);
-        // A moment at or before now has already gone. Appointment reminders
-        // must keep dropping these. The tree cannot do it, because it
-        // sees a day and this piece sees the moments.
-        if (at > now) {
-            moments.push(at);
-        }
-    }
-    return moments;
-}
-
-/**
  * The moment the lead times are counted back from.
  *
  * When the item floats with the phone, local dates mean the machine's ordinary
@@ -97,17 +59,13 @@ export function baseMoment(item: ShapedItem, now: number): BaseMoment | null {
     // Holidays' entry in the engine (Options made plug-in): the move, in
     // `modules/options/holidays/holiday-move.ts`. It is handed the step back
     // to the occurrence before, for a Day after whose set time has passed.
-    const chosen = nextHolidayFire(
+    return nextHolidayFire(
         found,
         () => previousSet(item, found.moment, calendar),
         item,
         now,
         moveCalendarOf(calendar),
     );
-    if (item.repeatUntilMoment !== undefined && chosen.moment > item.repeatUntilMoment) {
-        return null;
-    }
-    return chosen;
 }
 
 /**
@@ -225,20 +183,6 @@ export function weeklyDoneCovers(item: ShapedItem, doneAt: number): number | nul
         return upcoming.moment;
     }
     return latest;
-}
-
-/**
- * When a Weekly spent cycle ends: the real fire after the one Done covers.
- *
- * The phone holds that fire while this week is spent. The visible check
- * comes off in the morning. The spent cycle comes off when that fire arrives.
- */
-export function weeklyDoneHoldsUntil(item: ShapedItem, doneAt: number): number | null {
-    const covered = weeklyDoneCovers(item, doneAt);
-    if (covered === null) {
-        return null;
-    }
-    return weeklyHoldsUntilAfter(item, covered);
 }
 
 /** The real fire after the one a Weekly Done covers: when its spent cycle ends. */
@@ -363,10 +307,6 @@ function nextWeekly(item: ShapedItem, now: number, calendar: CivilCalendar): Bas
     }
     if (moment <= now) {
         moment = addCalendarDays(calendar, moment, 7);
-    }
-    const extraWeeks = intervalOf(item) - 1;
-    if (extraWeeks > 0) {
-        moment = addCalendarDays(calendar, moment, extraWeeks * 7);
     }
     return { moment, shiftedForMissingDayBit: false };
 }
@@ -575,11 +515,36 @@ function calendarFor(item: ShapedItem): CivilCalendar | null {
         return null;
     }
     try {
-        new Intl.DateTimeFormat('en-US', { timeZone: zone }).format(new Date(0));
+        zoneFormatter(zone);
     } catch {
         return null;
     }
     return zoneCalendar(zone);
+}
+
+/** One formatter per zone, made the first time the zone is asked for. */
+const zoneFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * The formatter that reads a moment's date and clock in `timeZone`. Throws
+ * when the phone does not know the zone; a zone that throws is never kept.
+ */
+function zoneFormatter(timeZone: string): Intl.DateTimeFormat {
+    const kept = zoneFormatters.get(timeZone);
+    if (kept !== undefined) return kept;
+    const made = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        hourCycle: 'h23',
+    });
+    // Some engines take an unknown zone and refuse it only when formatting.
+    made.format(new Date(0));
+    zoneFormatters.set(timeZone, made);
+    return made;
 }
 
 const localCalendar: CivilCalendar = {
@@ -611,17 +576,8 @@ function zoneCalendar(timeZone: string): CivilCalendar {
 }
 
 function partsInZone(ms: number, timeZone: string): CivilParts {
-    const fmt = new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        hourCycle: 'h23',
-    });
     const map = new Map<string, string>();
-    for (const part of fmt.formatToParts(new Date(ms))) {
+    for (const part of zoneFormatter(timeZone).formatToParts(new Date(ms))) {
         if (part.type !== 'literal') {
             map.set(part.type, part.value);
         }

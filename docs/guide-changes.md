@@ -73,6 +73,14 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
 - Wherever the guide lists the three answers or says what Drop it does,
   it is brought in line; the answers now live in Options.
 
+## Birthdays without the age
+
+- The app no longer works out an age. The reminder, the Calendar day's
+  list and a Birthday on Daily say Birthday and the first name. The
+  guide's Birthdays passage still says "The reminder tells you the age
+  they turn", in `docs/user-guide.md` and in the in-app copy,
+  `constants/user-guide.ts`; that sentence comes out.
+
 ## The Options page's own words (180-new, drafts awaiting Patrick)
 
 - Built at Step 3 as drafts. Each option's words are in its own folder's

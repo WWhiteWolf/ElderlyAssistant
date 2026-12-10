@@ -46,6 +46,10 @@ a free trial is still open.
 
 The download is free. On the iPhone the app asks Apple for the day
 that account first downloaded it, and counts one month from that day.
+**The month is 31 days** (Patrick): no month is longer, so nobody gets
+less than the store page's "1 month", and none is cut short. Decided,
+not built: the code still counts one calendar month, ending on a short
+month's last day.
 Apple does not run the month. Deleting the app and installing it again
 does not start another free month.
 
@@ -592,12 +596,16 @@ still ahead. Save does not ask again when none of them is on. A missing
 day uses shifteddayactions: Then, Next Day. An item on Birthdays is not
 also on Appointments or Yearly. The birthdate belongs with the name, not
 with the reminder setting. Done does not move it. The next fire date is
-derived from that birthdate. The Birthdays row shows the name and the
+derived from that birthdate. A Birthday saved before the year of birth
+was split off, its year of birth still in the saved year, gets it written
+once: on opening, after the One Time turn and before the day roll, and on
+Restore. The translator reads only the saved year of birth and never the
+clock. The Birthdays row shows the name and the
 birthdate. Calendar month cells say B-day and the first name. The
 first name is the first word of Name. Nothing shows the person's age:
-the feature is dropped, and the person works the age out from the
-birthdate. What the reminder, the day's list, and a Birthday on Daily
-say in its place is open. Not built yet; the app still shows an age.
+the app does not work out an age, and the person works it out from the
+birthdate. The reminder, the day's list, and a Birthday on Daily say
+Birthday and the first name.
 
 **bucketlist** — page Bucket List. No date and no time. Done is
 endItem. It cannot be pushed back. No banner to arm. It must never be
@@ -1015,7 +1023,12 @@ The six registered sets, and no others, are:
   (#161-new). Birthdays are to use it at the moment itself (piece 6).
 - **weeklyactions** — Done, OK, Skip, Delay 15 / 30 / 60 min, and
   Delay 1 Day.
-- **cadenceactions** — Done, Delay 1 Day / 1 Week / 1 Month.
+- **cadenceactions** — Done, Delay 1 Day / 1 Week / 1 Month. **Delay 1
+  Month moves the reminder 30 days** (Patrick). Decided, not built: the
+  code adds a calendar month, so one tapped on January 29 to 31 comes up
+  in March.
+- **February 29 in a year that is not a leap year goes to February 28**
+  (Patrick), wherever a date lands on it.
 - **appointmentsok** — OK, which closes without opening the app. An
   Appointment's before-reminder alerts, and Birthdays for now.
 - **shifteddayactions** — Then, Next Day. For a missing day of the
@@ -1143,7 +1156,7 @@ Daily every-day items and Bucket List stay off the month. Other items sit on the
 shades. The names in a day cell are not taps. The whole day is. A tap
 opens that day's list, time then name. The time is the same 12-hour
 clock as the other pages. A Birthday on the month says B-day and the
-first name. On the day’s list it says Birthday, that name, and the
+first name. On the day’s list it says Birthday and that name, with no
 age. A tap on a row opens the
 one edit form, `app/item-edit.tsx`. After you make the
 edit, the save walk back brings you back to the item list. Hitting the

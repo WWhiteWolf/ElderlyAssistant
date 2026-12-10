@@ -319,13 +319,6 @@ export interface ShapedItem {
      */
     quarterlyStepCode?: QuarterlyStepCode;
     /**
-     * A last date, as the ordinary count of milliseconds.
-     *
-     * Left off means the series does not end. A candidate after this moment
-     * is not armed.
-     */
-    repeatUntilMoment?: number;
-    /**
      * The item actually has a time.
      *
      * The wanted-block asks this as its last question: an item with no time
@@ -429,12 +422,6 @@ export interface ShapedItem {
      * a task finished is finished.
      */
     doneActionCode: DoneActionCode;
-    /**
-     * The reminder stands for a group rather than one item.
-     *
-     * This marks a reminder that stands for a group rather than one item.
-     */
-    standsForGroupBit: boolean;
     /**
      * How many calendar days ahead the due date may be before it takes a slot.
      *

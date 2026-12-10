@@ -36,10 +36,17 @@ Each part is done the same way, so the parts can be trusted alike.
 - **Time zone comes off Birthdays.** Not built. It narrows finding 2 and
   does not cure it.
 - **Birthdays do not show the person's age. The feature is dropped.**
-  Not built. Finding 1 is dropped with it, and so is one of the two clock
-  reads in finding 21. What the three lines say without the age is still
-  open.
-- Questions A to D are not answered yet.
+  Built: the reminder, the Calendar day's list and a Birthday on Daily say
+  Birthday and the first name. Finding 1 is dropped with it, and one of
+  the two clock reads in finding 21 is gone.
+- **Code used only by the tests is marked that way, or kept in something
+  that holds it apart from the app.** Anything else the app has no need
+  for comes out. What becomes of each piece is Claude's to decide.
+- **Question D is answered.** Delay 1 Month moves a reminder 30 days.
+  February 29 in a year that is not a leap year goes to February 28. The
+  free month is 31 days. A Monthly on the 31st keeps the last day that
+  exists. Written in `docs/designed-implementation.md`. Not built.
+- Questions A to C are not answered yet.
 - **The work now is the engine's code findings, 2 to 25.** The findings
   about the tests and the leads under "Found and not checked" wait until
   later. They are not the analysis asked for, which is what code was
@@ -55,8 +62,8 @@ the next one smaller.
    fix has less to work through.
 2. **One home for dates and times, finding 11.** The 12-hour clock, the
    default noon, the start of a day, and "a month later" are each written
-   once. This fixes Delay 1 Month, finding 25. It waits on Patrick's
-   answer to question D.
+   once. This fixes Delay 1 Month, finding 25, by question D's answer:
+   30 days, and the free month 31.
 3. **The two remaining faults, which stand on step 2.** The saved day in
    one fixed form, finding 3, and one rule for "holds a zone", finding 2.
 4. **The rules written in several places, one finding per piece, the
@@ -103,9 +110,10 @@ of `modules/`. Then the pages in `app/` and `components/`, and
 
 ### Faults: the app does the wrong thing
 
-**1. Dropped. Birthdays do not show the person's age; the feature is
-dropped, so the age is not a fault.** Where the age is written now, which
-is what comes out when the removal is built: the Birthdays row in
+**1. Dropped, and the age is out.** Birthdays do not show the person's
+age; the feature is dropped, so the age is not a fault. The age came out
+of the Birthdays row and `modules/birth-year.ts`; the three lines say
+Birthday and the first name. Where the age was written: the Birthdays row in
 `scheduler/translators/translate.ts`, line 684, and `birthdayReminderLine`
 in `modules/birth-year.ts`, lines 103 to 109.
 
@@ -329,12 +337,28 @@ lists, `unreadSourcesFor` in `scheduler/reconcile.ts` lines 77 to 83, and
 `screenName` in `scheduler/health.ts` lines 125 to 129, which still knows
 an old Weekly list.
 
-**17. One Time, inside the tree.** `scheduler/tree.ts` lines 689 to 691
+**17. One Time, inside the tree. Fixed.** The tree's Daily road no longer
+carries a Daily that does not repeat: a Daily's alert is about today, and
+its time today is read straight from the calendar. `momentsOfTheDay` is
+gone, and the two imports with it. No test held it up. It leaves
+`momentsFor` in `scheduler/leadmoments.ts` with no caller in the app;
+only `leadmoments.test.ts` and `translatorcadence.test.ts` use it. As it
+was found: `scheduler/tree.ts` lines 689 to 691
 and the first line of `momentsOfTheDay`, line 849, serve a reminder that
 lives on Daily and does not repeat. There is none since One Time came out
 of Daily. Two of the file's imports exist only for them.
 
-**18. Names that nothing uses, or nothing sets.**
+**18. Names that nothing uses, or nothing sets. Fixed.** Each is out of the
+app, with the tests that held only it: the every-other-week test and the
+last-date test. `weeklyDoneHoldsUntil`'s test now checks the step the app
+takes, `weeklyHoldsUntilAfter`. `scheduler/readers/` is gone: `dayStamp`
+lives in `scheduler/remindersfor.ts`, its one user, and `sameDay` is out.
+`momentsFor`, left with no caller by finding 17, is now a test helper in
+`scheduler/tests/helpers.ts`, built from `baseMoment` and `leadMomentsOf`.
+The unused `doneAction` in `scheduler/tree.ts` went with the Done words.
+`docs/rfc-eval.md` and `docs/reminder-shape.md` no longer describe them.
+`scheduler/health.ts` line 10 still speaks of "the six readers", for
+finding 23. As it was found:
 - `repeatUntilMoment`: read at `scheduler/leadmoments.ts` line 107, and
   set only by a test.
 - `standsForGroupBit`: set in every row, read nowhere.
@@ -348,25 +372,52 @@ of Daily. Two of the file's imports exist only for them.
 - An every-few-weeks branch in `nextWeekly`, `scheduler/leadmoments.ts`
   lines 367 to 370, for a repeat no kind has.
 
-**19. A time handed to the translator and ignored.**
+**19. A time handed to the translator and ignored. Fixed.** The list
+translator is gone; every caller translates its one reminder with
+`translateReminderItem`, and no time is handed over. The translator's
+opening words say it is handed one reminder at a time. The test that
+proved only the list's order went with it. As it was found:
 `translateReminderItems`, `scheduler/translators/translate.ts` lines 772
 to 780, keeps a time it does not read "so the callers need not change".
 Five callers still wrap one reminder in a list, hand over a time, and
 take the first answer: `scheduler/scheduler.ts` line 227 and
 `modules/reminder-items.ts` lines 75, 90, 366 and 450.
 
-**20. The tests for applying a plan prove a walk the app does not run.**
+**20. The tests for applying a plan prove a walk the app does not run.
+Fixed.** There is one walk, `runApplyOps` in `scheduler/apply.ts`, the
+app's own: asynchronous, each cancel judged by reading the queue back and
+asked once more if still held. `applyPlan` in `scheduler/scheduler.ts`
+hands it the phone's three calls and nothing else. The tests run it on a
+stand-in phone, and three new ones try the read-back: a cancel that throws
+for a request already gone, a request gone by the second ask, and a queue
+that cannot be read. As it was found:
 `runApplyOps`, `scheduler/apply.ts` lines 38 to 80, is used only by its
 tests. The real walk is written again inside `applyPlan`,
 `scheduler/scheduler.ts` lines 491 to 529. The better way is one walk,
 tested and used.
 
-**21. The translator reads the clock.** The Birthdays row asks the real
+**21. The translator reads the clock. Fixed.** The read for the reminder
+line went with the age. The row name reads only the saved year of birth.
+An older save with its year of birth still in its saved year is split
+once at opening, after the One Time turn, by `splitOldBirthYears` in
+`scheduler/scheduler.ts`, with Restore's own `withDerivedBirthdaySetting`;
+only those reminders are touched, so a missed birthday keeps its saved
+year. Three tests of the split were added. The Edit page still recovers a
+year of birth with the clock (`app/item-edit.tsx` lines 271 and 288), for
+part three. As it was found: the
+Birthdays row asks the real
 year at `scheduler/translators/translate.ts` lines 666 and 684, where the
 file's opening says what it hands over does not depend on the time. It is
 used only to recover a year of birth from an older save.
 
-**22. The same reminder is translated twice in one answer.** `withWait`,
+**22. The same reminder is translated twice in one answer. Fixed.**
+`withWait` and `liveMissedDay` translate once and hand the shaped
+reminder to `shapedAlertInFront` and `shapedMissedDaysShowing`, the shaped
+halves of `alertInFront` and `missedDaysShowing`. The calendar code keeps
+one formatter per zone, `zoneFormatter` in `scheduler/leadmoments.ts`, and
+its check of a zone asks the same one. Checked by running: a zone held to
+New York gives the same moment twice, and a made-up zone still gives none,
+which is finding 2. As it was found: `withWait`,
 `scheduler/shown-on-date.ts` lines 148 to 155, and `liveMissedDay`, lines
 343 to 345. The design says each way in translates once. The calendar
 code also builds a new zone formatter on every call,
@@ -418,9 +469,9 @@ in a third.**
   March 3.
 - The delay's own test tries January 15 only (`banneractions.test.ts`
   lines 101 to 121).
-- Better way: one "a month later" for the whole app, written once beside
-  the other day arithmetic in finding 11. What it gives at the end of a
-  month is question D.
+- Better way: question D is answered. Delay 1 Month adds 30 days, and
+  the free month 31; each is written once beside the other day arithmetic
+  in finding 11. A Monthly keeps the last day that exists.
 
 **26. The tree's check of every possible word leaves out one answer and
 walks a word that cannot happen.**
@@ -514,15 +565,16 @@ case its tests are about is tried only on kinds without Holidays.**
 
 **30. Tests that call a finding right.** When a finding is fixed or a
 question answered, these change with it, on purpose.
-- Finding 1, dropped: the tests that expect an age
+- Finding 1, dropped and built: the tests that expected an age now
+  expect Birthday and the first name. As found:
   (`translatorcadence.test.ts` lines 1015 to 1030, `birthyear.test.ts`
-  lines 25 to 36 and 60 to 74) go when the age comes out.
+  lines 25 to 36 and 60 to 74).
 - Finding 5: the early OK decided by the alert's set of buttons is
   checked as right (`comingup.test.ts` lines 181 to 187), and
   `remindersfor.test.ts` writes the word `base` into seven of the alert
   names it expects.
-- Finding 19: the translator tests wrap one reminder in a list and hand
-  over a time (`translatorcadence.test.ts` lines 50 to 52, 1015 and 1054).
+- Finding 19, fixed: these now translate one reminder directly. As found,
+  the translator tests wrap one reminder in a list and hand over a time (`translatorcadence.test.ts` lines 50 to 52, 1015 and 1054).
 - Question A: "dated yesterday" after a stretch away
   (`miss-candidates.test.ts` lines 391 to 403, `health.test.ts` lines 287
   to 295).
@@ -534,7 +586,8 @@ above says can come out, and comes out with it.
 - Finding 15, fixed: the tests of repeats went with it, and the tests
   that used a repeat as their example now use a single moment.
 - Finding 16, fixed: the tests of several lists went with it.
-- Finding 18: every other week (`leadmoments.test.ts` lines 302 to 317);
+- Finding 18, fixed: these went with it, as its heading says. As found:
+  every other week (`leadmoments.test.ts` lines 302 to 317);
   `repeatUntilMoment`, set only here (lines 507 to 523); and
   `weeklyDoneHoldsUntil`, used only here (lines 952 to 977), both
   checked by searching the app. The tree's check carries the second set
@@ -738,7 +791,9 @@ clause is the only reason Daily needed a three-day word of its own.
 12/05/26 at 14:00" (`scheduler/translators/translate.ts` lines 409 to
 413). The pages use the 12-hour clock.
 
-**D. A month after the end of a month.** Delay 1 Month tapped on
+**D. Answered** (see "What Patrick has decided"): Delay 1 Month is 30
+days, February 29 outside a leap year is February 28, the free month is
+31 days. As it was asked: **A month after the end of a month.** Delay 1 Month tapped on
 January 31 comes up on March 3. The free month that starts on January 31
 ends on February 28, and a Monthly on the 31st comes on February 28
 (finding 25). What a month after the 29th, 30th or 31st should be is

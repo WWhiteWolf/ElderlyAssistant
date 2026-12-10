@@ -9,7 +9,7 @@ import { pushBackChoicesOf } from '../scheduler/banneractions';
 import { sameCalendarDay } from '../scheduler/leadmoments';
 import { warnIfFull } from '../scheduler/warn';
 import {
-    translateReminderItems,
+    translateReminderItem,
     doneActionCodeOf,
     itemNameOf,
     keepsBirthYearOf,
@@ -72,8 +72,8 @@ export type SnoozeChoice = {
 
 /** Snooze distances from the banner set the table already gave this item. */
 export function snoozeChoicesOf(item: ReminderItem): SnoozeChoice[] {
-    const shaped = translateReminderItems([item], Date.now())[0];
-    if (!shaped?.bannerButtonsCode) return [];
+    const shaped = translateReminderItem(item);
+    if (!shaped.bannerButtonsCode) return [];
     return pushBackChoicesOf(shaped.bannerButtonsCode, item).map((choice) => ({
         label: choice.buttonTitle,
         stampAt: choice.stampAt,
@@ -87,8 +87,8 @@ export function snoozeChoicesOf(item: ReminderItem): SnoozeChoice[] {
  * (piece 5b). Only a reminder that repeats can be skipped.
  */
 export function thisCycleDueStamp(item: ReminderItem, firedAt: number = Date.now()): number | undefined {
-    const shaped = translateReminderItems([item], firedAt)[0];
-    if (!shaped?.repeatUnitCode || !shaped.hasDueTimeBit) return undefined;
+    const shaped = translateReminderItem(item);
+    if (!shaped.repeatUnitCode || !shaped.hasDueTimeBit) return undefined;
     return alertFireOfItem(item, firedAt) ?? undefined;
 }
 
@@ -363,9 +363,7 @@ export function doneToday(item: ReminderItem): boolean {
 
 /** The days this item falls on in the month, from the engine's own calendar. */
 export function shadedDaysForItem(item: ReminderItem, year: number, month: number): number[] {
-    const shaped = translateReminderItems([item], Date.now())[0];
-    if (!shaped) return [];
-    return shadedDaysInMonth(shaped, year, month);
+    return shadedDaysInMonth(translateReminderItem(item), year, month);
 }
 
 const DAILY_KIND_RANK: Record<ReminderKind, number> = {
@@ -447,8 +445,8 @@ export function formatItemWhen(item: ReminderItem): string {
     if (item.kind === 'weekly' && typeof item.day === 'number') {
         return time ? `${DAY_NAMES[item.day]} ${time}` : DAY_NAMES[item.day];
     }
-    const shaped = translateReminderItems([item], Date.now())[0];
-    const weekday = shaped?.repeatWeekdayList?.[0];
+    const shaped = translateReminderItem(item);
+    const weekday = shaped.repeatWeekdayList?.[0];
     if (
         (item.kind === 'monthly' || item.kind === 'quarterly' || item.kind === 'yearly')
         && weekday

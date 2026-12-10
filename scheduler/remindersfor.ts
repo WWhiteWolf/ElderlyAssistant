@@ -28,7 +28,6 @@ import { answerOn } from './tree.ts';
 import { translateReminderItem } from './translators/translate.ts';
 import { makeKey } from './types.ts';
 import type { WantedReminder } from './types.ts';
-import { dayStamp } from './readers/occurrences.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 
 /** How many due days the loop asks about at most, to guard against a fault. */
@@ -166,4 +165,23 @@ function baseReminder(
         trigger: { kind: 'date', at },
         ...(shiftedForMissingDayBit ? { shiftedForMissingDayBit: true } : {}),
     };
+}
+
+/**
+ * The day a moment falls on, written as 20260826: the name of a repeating
+ * item's alert for that day.
+ *
+ * Named by its own day, an alert keeps its name until it fires, and the
+ * reconcile leaves it alone. A name such as "the first of the next three"
+ * would point at a different day tomorrow, and every run would take the
+ * alerts down and put them back.
+ *
+ * It is built from the date's own parts, because a written-out date comes in
+ * the phone's own region form.
+ */
+function dayStamp(at: number): string {
+    const when = new Date(at);
+    const month = String(when.getMonth() + 1).padStart(2, '0');
+    const day = String(when.getDate()).padStart(2, '0');
+    return `${when.getFullYear()}${month}${day}`;
 }

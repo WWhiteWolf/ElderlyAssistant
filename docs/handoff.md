@@ -54,8 +54,9 @@ These are the rulings needed every session. The rest are in
   build, when he chooses; the Mac checks carry the testing in between.
 - **Birthdays do not show the person's age. The feature is dropped.**
   The app does not work out an age; the person works it out from the
-  birthdate. A wrong age is not a fault to report and not a thing to
-  fix, because the age is going. Do not raise it again.
+  birthdate. The age is out of the code: the reminder, the Calendar
+  day's list and a Birthday on Daily say Birthday and the first name.
+  Do not raise it again.
 
 ## What is open in front of it
 
@@ -66,10 +67,15 @@ read whole: the 28 engine files in `scheduler/` and its 44 test files in
 `scheduler/tests/`. There are 38 findings, and finding 1 is dropped. The
 faults shown by running the engine: a reminder held to a time zone the
 phone cannot read never goes off and says nothing; and Delay 1 Month
-tapped on January 29 to 31 comes up in March. Fixed so far: finding 15,
-the phone's own daily and weekly repeats, and finding 16, the machinery
-for several saved lists. Both are marked in the findings file, and
-neither is on the phone yet. Next in the order is finding 17.
+tapped on January 29 to 31 comes up in March.
+
+**The leftovers, step 1 of the order, are done: findings 15 to 22.** Each
+is marked in the findings file. None is on the phone yet. Finding 20
+changes a road the app runs, the plan walk, so it wants trying in the next
+phone build. Code only the tests use is kept in
+`scheduler/tests/helpers.ts`, or marked as the tests'. Next in the order is
+step 2, one home for dates and times, finding 11, which now carries
+question D's answer.
 
 **What Patrick asked for: an analysis that tells him what code was built
 the easy way rather than the right way.** The work now is the engine's
@@ -78,14 +84,12 @@ leads under "Found and not checked" wait until later; they are not the
 analysis he asked for. What comes after the engine is his to say. Not yet
 read: the option folders and the rest of `modules/`, then the pages in
 `app/` and `components/`, and `constants/`. Nothing already read needs
-reading again. The test set runs 730 of 730: finding 15 took out the 12
-tests of repeats and added one check, and finding 16 took out the 4
-tests of several lists.
+reading again. The test set runs 733 of 733.
 
 **The engine's fixes have an order, approved by Patrick.** It is written
 in full in `docs/code-analysis.md`, under "The order of the fixes":
-1. the leftovers
-2. one home for dates and times, which waits on question D
+1. the leftovers, done
+2. one home for dates and times
 3. the two remaining faults
 4. the rules written in several places, one finding per piece
 5. comments and documents fixed with their code.
@@ -94,10 +98,20 @@ build waits for several. Opus 5.5 on extra high for every piece but
 finding 4, the snooze, which gets Fable 5.2 on extra high, or Opus 5.5
 on max.
 
-**Decided, not built.** Time zone comes off Birthdays. The app does not
-work out a person's age; the person works it out from the birthdate. What
-the alert, the Calendar day's list, and a Birthday on Daily say without the
-age is still open, and so are questions A to D in the findings file.
+**Decided, not built.**
+- Time zone comes off Birthdays.
+- Delay 1 Month moves a reminder 30 days.
+- February 29 in a year that is not a leap year goes to February 28.
+- The free month is 31 days.
+The last three are question D's answer, written in
+`docs/designed-implementation.md`; they are built with step 2. Questions A
+to C in the findings file are still open.
+
+**The age is out of Birthdays, on the Mac only.** The reminder, the
+Calendar day's list and a Birthday on Daily say Birthday and the first
+name. The User's Guide, in `docs/user-guide.md` and in the app, still says
+the reminder tells the age; the change waits in `docs/guide-changes.md` for
+the guide rewrite.
 
 **The order is decided.** One at a time.
 
@@ -184,7 +198,8 @@ first set to, not the one it now comes on. The reminder itself comes on
 the right day.
 
 **Not yet read in the code:** what the app does with a February 29
-birthday, a Birthdays question.
+birthday. By Patrick's ruling it comes on February 28 outside a leap
+year.
 
 The other noted items, and the tester's join link, are on
 `docs/pending.txt`.

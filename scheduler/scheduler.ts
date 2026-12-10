@@ -25,8 +25,9 @@ import { readTrigger } from './types.ts';
 import type { WantedReminder, WantedTrigger } from './types.ts';
 
 import {
+    keepsBirthYearOf,
     livesOnDailyOf,
-    translateReminderItems,
+    translateReminderItem,
     usesWeeklyCycleStampOf,
 } from './translators/translate.ts';
 import { remindersFor } from './remindersfor.ts';
@@ -36,12 +37,13 @@ import { withMissedDays, withoutWait } from './shown-on-date.ts';
 import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
+import { needsBirthYearSplit, withDerivedBirthdaySetting } from '../modules/birth-year.ts';
 import { historyKeyFor, writeHistoryLines, type HistoryLine } from '../modules/history-log.ts';
 import {
     changeSavedReminderItems,
     readSavedReminderItems,
 } from '../modules/reminder-list-storage.ts';
-import { applyOpsFor } from './apply.ts';
+import { applyOpsFor, runApplyOps, type ApplyResult } from './apply.ts';
 import { oneSchedulerRun } from './rungate.ts';
 import { oneDailyReset } from './resetgate.ts';
 import { OWNED_REMINDER_LIST_SOURCE_CODES } from './sources.ts';
@@ -101,8 +103,32 @@ export const OWNED_SOURCES = OWNED_REMINDER_LIST_SOURCE_CODES.slice();
 export async function runDailyReset(): Promise<RunFault[]> {
     return oneDailyReset(async () => {
         await turnOneTimesIntoAppointments();
+        await splitOldBirthYears();
         return rollTheDayOver();
     });
+}
+
+/** True for a saved Birthday whose year of birth is still in its saved year. */
+function needsSplit(item: ReminderItem, now: number): boolean {
+    return keepsBirthYearOf(item.kind) && needsBirthYearSplit(item, now);
+}
+
+/**
+ * A Birthday saved before the year of birth was split off gets it written,
+ * the way Restore writes it, before anything translates the list. Only those
+ * are touched. Once none is left it reads and writes nothing. A failure is
+ * quiet; it tries again the next time the app opens.
+ */
+async function splitOldBirthYears(): Promise<void> {
+    try {
+        const now = Date.now();
+        const saved = await readSavedReminderItems();
+        if (saved.failed || !saved.items.some((one) => needsSplit(one, now))) return;
+        await changeSavedReminderItems((items) =>
+            items.map((one) => (needsSplit(one, now) ? withDerivedBirthdaySetting(one, now) : one)));
+    } catch {
+        // Quiet: it tries again the next time the app opens.
+    }
 }
 
 /**
@@ -225,8 +251,7 @@ export async function runCycleReset(): Promise<void> {
             const weekly = ticked.filter((one) => usesWeeklyCycleStampOf(one.kind));
             if (weekly.length === 0) return ticked;
             const asChores: ResettableChore[] = weekly.map((one) => {
-                const shaped = translateReminderItems([one], now)[0];
-                const lastFire = shaped !== undefined ? fireBefore(shaped, now + 1) : null;
+                const lastFire = fireBefore(translateReminderItem(one), now + 1);
                 return {
                     id: one.id,
                     day: one.day ?? 0,
@@ -437,118 +462,42 @@ function triggerInput(trigger: WantedTrigger): Notifications.NotificationTrigger
 /**
  * Cancel what the plan says to cancel, and create what it says to create.
  *
- * A replacement is created first. The old request is cancelled only after
- * that succeeds. If creation fails, the old reminder remains.
- *
- * It answers with what it managed. One reminder failing must still not stop the
- * rest. A failed create is missing; a failed cancellation may still arrive.
- * Both are counted and handed back.
+ * The walk, its order and its read-back are `runApplyOps` in `apply.ts`;
+ * this hands it the phone's three calls. It answers with what it managed.
  */
-export async function applyPlan(
-    plan: Plan,
-): Promise<{
-    cancelled: number;
-    created: number;
-    failedToCreate: number;
-    failedToCancel: number;
-}> {
-    let created = 0;
-    let failedToCreate = 0;
-    const cancellationTargets = new Set<string>();
-
-    const tryCancel = async (identifier: string): Promise<void> => {
-        cancellationTargets.add(identifier);
-        try {
-            await Notifications.cancelScheduledNotificationAsync(identifier);
-        } catch {
-            // A request that has already fired is already absent. The read-back
-            // below tells that case from a request that is still standing.
-        }
-    };
-
-    for (const op of applyOpsFor(plan)) {
-        if (op.kind === 'create') {
-            try {
-                const reminder = op.reminder;
-                await Notifications.scheduleNotificationAsync({
-                    content: {
-                        title: reminder.title,
-                        body: reminder.body,
-                        // `key` and `fires` are the scheduler's own; the rest is
-                        // what the screens have always carried, so a tapped banner
-                        // still routes and still knows its item.
-                        data: {
-                            key: reminder.key,
-                            fires: reminder.trigger,
-                            source: reminder.source,
-                            itemId: reminder.itemId,
-                            label: reminder.label,
-                            ...(reminder.shiftedForMissingDayBit ? { shiftedForMissingDayBit: true } : {}),
-                        },
-                        ...(reminder.categoryIdentifier ? { categoryIdentifier: reminder.categoryIdentifier } : {}),
-                        sound: 'default',
-                        // Each notice is its own thread, named by the reminder
-                        // key, so the phone can list them separately. This Expo
-                        // does not yet hand the name to the phone.
-                        threadIdentifier: reminder.key,
-                    } as Notifications.NotificationContentInput,
-                    trigger: triggerInput(reminder.trigger),
-                });
-                created++;
-                if (op.thenCancel !== undefined) {
-                    await tryCancel(op.thenCancel);
-                }
-            } catch {
-                failedToCreate++;
-            }
-        } else {
-            await tryCancel(op.identifier);
-        }
-    }
-
-    const targets = [...cancellationTargets];
-    if (targets.length === 0) {
-        return {
-            cancelled: 0,
-            created,
-            failedToCreate,
-            failedToCancel: 0,
-        };
-    }
-
-    let remaining: string[];
-    try {
-        const held = new Set(
-            (await Notifications.getAllScheduledNotificationsAsync())
-                .map((request) => request.identifier),
-        );
-        remaining = targets.filter((identifier) => held.has(identifier));
-    } catch {
-        remaining = targets;
-    }
-
-    if (remaining.length > 0) {
-        for (const identifier of remaining) {
-            try {
-                await Notifications.cancelScheduledNotificationAsync(identifier);
-            } catch {
-                // The final read-back is the answer.
-            }
-        }
-        try {
-            const held = new Set(
-                (await Notifications.getAllScheduledNotificationsAsync())
-                    .map((request) => request.identifier),
-            );
-            remaining = remaining.filter((identifier) => held.has(identifier));
-        } catch {
-            // None can be claimed gone when the phone cannot confirm the queue.
-        }
-    }
-
-    const failedToCancel = remaining.length;
-    const cancelled = targets.length - failedToCancel;
-    return { cancelled, created, failedToCreate, failedToCancel };
+export async function applyPlan(plan: Plan): Promise<ApplyResult> {
+    return runApplyOps(applyOpsFor(plan), {
+        create: async (reminder) => {
+            await Notifications.scheduleNotificationAsync({
+                content: {
+                    title: reminder.title,
+                    body: reminder.body,
+                    // `key` and `fires` are the scheduler's own; the rest is
+                    // what the screens have always carried, so a tapped banner
+                    // still routes and still knows its item.
+                    data: {
+                        key: reminder.key,
+                        fires: reminder.trigger,
+                        source: reminder.source,
+                        itemId: reminder.itemId,
+                        label: reminder.label,
+                        ...(reminder.shiftedForMissingDayBit ? { shiftedForMissingDayBit: true } : {}),
+                    },
+                    ...(reminder.categoryIdentifier ? { categoryIdentifier: reminder.categoryIdentifier } : {}),
+                    sound: 'default',
+                    // Each notice is its own thread, named by the reminder
+                    // key, so the phone can list them separately. This Expo
+                    // does not yet hand the name to the phone.
+                    threadIdentifier: reminder.key,
+                } as Notifications.NotificationContentInput,
+                trigger: triggerInput(reminder.trigger),
+            });
+        },
+        cancel: (identifier) => Notifications.cancelScheduledNotificationAsync(identifier),
+        held: async () => new Set(
+            (await Notifications.getAllScheduledNotificationsAsync()).map((request) => request.identifier),
+        ),
+    });
 }
 
 /**
