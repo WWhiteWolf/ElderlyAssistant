@@ -17,6 +17,14 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 190-new (2026-12-09) — Options made plug-in, Step 5; two reviews; Flexible a switch
+
+- Step 5 built: `modules/option-cases.ts` retired; the list's work is `optionListOf` in `all-options.ts`; each option carries its own Options Guide line (the Monthly pair now a line each, Patrick); `OptionCaseCode` gave way to `OptionId`; `dropRetiredFields` drops Float, Then or Next Day, the same-week move and the old answer; the proof is `scheduler/tests/optionproof.test.ts`. Counts in the handoff.
+- First review at Patrick's asking: a test checks each Guide line against the kinds' table; `floatDay` and `shiftedChoice` off `ReminderItem`; "case codes" renamed to the list's word (names in the build sheet's Step 5 note); the design document's Options parts brought up to date, with "How an option is built".
+- Second review: the Guide check reads every list under every Quarterly step; the proof uses every part of the shape; rows carry `OptionRowWords`; the groups section speaks of choices.
+- Flexible saved as a switch, `flexible`, and handed to the engine as `countsFromDoneBit` (Patrick: a yes-or-no is a bit). Older saves' `weeklyTiming` is read and replaced on Save and Restore; 123,984 answers compared, none differ. Both design documents say how each option is saved; the rule credited as Claude's recommendation agreed by Patrick, the shape now Claude's to choose.
+- TypeScript silent, 734 of 734. Ended on budget; the next work, in order, is in the handoff.
+
 ## 189-new (2026-12-09): Options plug-in Step 4 Parts 2 and 3 built; all of Holidays in its folder, the move on bits
 
 **Commit.** Patrick said 188-new is committed.

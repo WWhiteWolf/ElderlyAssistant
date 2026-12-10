@@ -44,6 +44,7 @@ const WORDS: OptionWords = {
         'When you travel, a reminder normally follows the phone: 8 in the morning stays 8 in the morning wherever you are.',
         'Keep this zone holds the reminder to the zone shown. A call set for 3 o\'clock New York time still comes at 3 o\'clock New York time when you are in Chicago, which is 2 o\'clock there.',
     ].join('\n\n'),
+    guide: 'every kind except Bucket List.',
 };
 
 export const timeZoneOption: OptionMeaning<'timezone', TimeZoneValue> = {

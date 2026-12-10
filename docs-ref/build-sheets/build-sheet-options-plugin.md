@@ -13,6 +13,7 @@ built (186-new), and Step 3 (187-new); what the build settled that the
 sheet did not say is under each of those steps, as "Built". Step 4 was
 re-split into three parts before any of it was built; the reason is under
 Step 4. All three of its parts are built, each with its own "Built" note.
+Step 5 is built (190-new), with its own.
 
 ## The aim
 
@@ -636,9 +637,79 @@ point inside once the rest moves in: `meaning.ts` to
 - Count the files each option touches again, and write the counts into
   the handoff.
 
+**Built (190-new).** Where it went past the sheet:
+- Two of its parts were already done by earlier steps: `OptionCaseBody.tsx`
+  named no option, and `OptionCaseCode` covered all six.
+- `modules/option-cases.ts` is retired. The sheet's rows, the quick list and
+  the Guide moved into `all-options.ts`. The three saved fields no page
+  writes any more, `floatDay`, `shiftedChoice` and `afterSetDay`, are dropped
+  in the translator's `dropRetiredFields`, which was `dropRetiredAnswer`; both
+  places that kept the options already called it next. `floatDay` and
+  `shiftedChoice` came off `ReminderItem` too, so nothing can start using
+  them again; the four retired fields are described only in
+  `dropRetiredFields`.
+- The Guide (Patrick, 190-new): each option's words carry its own line,
+  `guide`, and the sheet's Guide is built from them in the list's order,
+  between its opening and closing words in `all-options.ts`. The Monthly
+  pair's shared line became two; every other word is unchanged, which a test
+  checks. Each line names its kinds by hand, so a second test reads the
+  kinds each line names, through the names in `constants/page-names.ts`, and
+  checks them against the kinds' table: every list a kind has, under every
+  Quarterly step, so a kind that offers an option under some steps only is
+  named as a problem the line cannot express. It is handed the table, and
+  is also run on made-up lines and a made-up table, to show it fails where
+  it should. The sheet's rows carry their own words, `OptionRowWords`, and
+  not the Guide line. A note in brackets, such as "(once it has a
+  time)", is the option's own condition, in the same file as the line, and is
+  not checked.
+- `OptionCaseCode` gave way to the list's own names, `OptionId`. An option
+  owns its name; the kinds' table and the pages list take only names on the
+  list, so a misspelling there is refused. "Shuts out" takes any name, and
+  the guard test already checks each one named is listed.
+- Named for the list's own word (Patrick, 190-new, after a review of the
+  step). The options were "case codes" in names and "ids" in the type, so
+  the names took the list's word, and two took clearer ones:
+  - `allowedOptionCaseCodes`, `allowedOptionCaseCodesWhenDayStep` and
+    `allowedOptionCaseCodesOf` on the kinds' table are `allowedOptionIds`,
+    `allowedOptionIdsWhenDayStep` and `allowedOptionIdsOf`;
+  - `keepListedOptionsForCodes` and `keepOptionValuesForCodes` are
+    `keepOfferedOptions` and `keepOfferedOptionValues`, since what they
+    are handed is what is offered;
+  - `optionCasesForCodes` is `optionCasesFor`, and the sheet's
+    `offeredCodes` is `offeredIds`.
+  "Case", the sheet's word for an option's row, stays.
+- The proof needed the list's work written once for any list:
+  `optionListOf(list)`, with the app's list handed in at the bottom of
+  `all-options.ts` and its parts exported as before. The proof,
+  `scheduler/tests/optionproof.test.ts`, hands in the app's list with three
+  pretend options added, using every part of the shape. A seventh, a note:
+  the sheet offers it, with its row and Guide line, only once the reminder
+  has a time; Save writes it and Edit reads it back; the quick list shows
+  it; it stops Save when too long; a change to it starts the schedule
+  again; the engine is handed it only where it is offered; a damaged value
+  is dropped; and a kind that does not offer it has it cleared. An eighth
+  and a ninth, a pair that shut each other out and pick the day: completing
+  one clears the other on the sheet, both complete on a saved reminder keeps
+  neither and hands the engine neither, and a new date clears the one that
+  picks the day. The app's list never sees them. Its saved field is named with a cast and the kind's list handed in,
+  since a real option's would mean touching `reminder-types.ts` and the
+  kinds' table; the pages list is left to the folder guard and the
+  TypeScript check, since the Mac tests cannot open a page. What the proof
+  covers: the list's own work. It does not run
+  Save's, the sheet's or the quick list's own functions with the pretend
+  option, because those ask the kinds' table for a reminder's options. They
+  name no option themselves and go through the list's work, which is why the
+  proof is made there.
+- Counted again, outside each option's own folder: Holidays 11, Time zone 6,
+  Flexible 8, If it is missed 6, Same Day Nth Week 7, Day of First Full Week
+  7. What they are is in the handoff. Found in the count: Save still clears
+  Flexible's `flexibleFrom` by name; left as a piece of its own.
+- TypeScript silent, 731 of 731, and the code checker gives only the older
+  finding in `ScreenOptionsSheet.tsx`.
+
 ## Sittings
 
-Steps 1 and 2 took one sitting, and Step 3 another. Step 5 remains. Each
+Steps 1 and 2 took one sitting, and Step 3 another. Step 5 took one. Each
 step, and each part of Step 4, is its own go.
 
 ## Not in this sheet

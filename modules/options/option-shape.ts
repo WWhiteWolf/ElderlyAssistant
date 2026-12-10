@@ -11,12 +11,17 @@
 // translator anything. They ask the options, and the options answer from
 // what they are handed. Which options a kind offers is the table's to say,
 // never the option's.
+//
+// An option's name is its own. The list in `all-options.ts` gathers the
+// names, and the kinds' table and the pages list take only names on it, so
+// the TypeScript check refuses a misspelling there. "Shuts out" names other
+// options, and the guard test checks that each one named is on the list.
 
 import type { ReminderItem, ReminderKind } from '../reminder-types.ts';
-import type { OptionCaseCode, ShapedItem } from '../../scheduler/inputshape.ts';
+import type { ShapedItem } from '../../scheduler/inputshape.ts';
 
-/** The words the sheet shows for an option. */
-export type OptionWords = {
+/** The words the sheet shows for an option, on its row and its page. */
+export type OptionRowWords = {
     icon: string;
     name: string;
     /** The short line at the top of its page. */
@@ -25,15 +30,24 @@ export type OptionWords = {
     more: string;
 };
 
+/** All of an option's words: its row's and page's, and its Guide line. */
+export type OptionWords = OptionRowWords & {
+    /**
+     * Its line in the Options sheet's Guide, after its name: which kinds
+     * offer it. The Guide is built from these lines, in the list's order.
+     */
+    guide: string;
+};
+
 /**
- * What one option means. `Id` is its name on the kinds' table, one of the
- * engine's option names, so the TypeScript check refuses a misspelling.
- * `Value` is what the Edit page holds for it while the form is open.
+ * What one option means. `Id` is its name, as the kinds' table and the pages
+ * list write it. `Value` is what the Edit page holds for it while the form
+ * is open.
  *
  * The answers are written as methods rather than as function fields, so the
  * list can hold options whose values differ and still be gone through alike.
  */
-export interface OptionMeaning<Id extends OptionCaseCode, Value> {
+export interface OptionMeaning<Id extends string, Value> {
     id: Id;
     /** Its words: the icon, the name, the short line, and the More about text. */
     words: OptionWords;
@@ -80,7 +94,7 @@ export interface OptionMeaning<Id extends OptionCaseCode, Value> {
          * is written once, in `all-options.ts`. An option it names must shut
          * it out in return. Left off, none.
          */
-        shutsOut?: readonly OptionCaseCode[];
+        shutsOut?: readonly string[];
         /**
          * Picks the day: when complete, it chooses the day the reminder
          * comes, so Edit's date picker asks only the time, and a new date
@@ -117,7 +131,7 @@ export type SaveStop = {
 };
 
 /** Any option at all, for the code that goes through the list alike. */
-export type AnyOptionMeaning = OptionMeaning<OptionCaseCode, unknown>;
+export type AnyOptionMeaning = OptionMeaning<string, unknown>;
 
 /** What an option's page is handed on the Options sheet. */
 export type OptionPageProps<Value> = {

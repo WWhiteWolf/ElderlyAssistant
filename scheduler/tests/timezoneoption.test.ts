@@ -7,10 +7,11 @@
 // saving, where the translator used to hand it to the engine as it was.
 
 import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
-import { keepOptionsForCodes, optionCasesForCodes } from '../../modules/option-cases.ts';
 import {
     emptyOptionValues,
-    keepOptionValuesForCodes,
+    keepOfferedOptions,
+    keepOfferedOptionValues,
+    optionCasesFor,
     optionValuesFromItem,
     writeOptionValues,
 } from '../../modules/options/all-options.ts';
@@ -39,7 +40,7 @@ function zoneFields(item: ReminderItem | null | undefined): unknown[] {
 
 export function runTimeZoneOptionTests(): void {
     test('Time zone\'s words are the ones the sheet showed', () => {
-        const [one] = optionCasesForCodes(['timezone']);
+        const [one] = optionCasesFor(['timezone']);
         assertSame(
             [one.id, one.icon, one.name, one.body],
             ['timezone', '🌐', 'Time zone', 'Keeps this reminder on the time zone it was set in. Left alone, it follows the phone.'],
@@ -49,7 +50,7 @@ export function runTimeZoneOptionTests(): void {
 
     test('Time zone read: a held zone, and nothing for anything else', () => {
         assertSame(
-            keepOptionValuesForCodes(optionValuesFromItem(SAVED.heldPair), ['timezone']).timezone,
+            keepOfferedOptionValues(optionValuesFromItem(SAVED.heldPair), ['timezone']).timezone,
             { heldZone: 'America/New_York' },
             'held',
         );
@@ -69,17 +70,17 @@ export function runTimeZoneOptionTests(): void {
 
     test('Time zone clear: a kind that does not offer it has both fields taken off', () => {
         for (const [name, item] of Object.entries(SAVED)) {
-            assertSame(zoneFields(keepOptionsForCodes(item, [])), [undefined, undefined], name);
+            assertSame(zoneFields(keepOfferedOptions(item, [])), [undefined, undefined], name);
         }
         const bucket = { ...SAVED.heldPair, id: 'b', kind: 'bucketlist' } as ReminderItem;
         assertSame(zoneFields(sanitizeCurrentReminderItem(bucket)), [undefined, undefined], 'a restored Bucket List');
     });
 
     test('Time zone keep valid: only a whole pair is kept', () => {
-        assertSame(zoneFields(keepOptionsForCodes(SAVED.heldPair, ['timezone'])), [false, 'America/New_York'], 'the pair');
+        assertSame(zoneFields(keepOfferedOptions(SAVED.heldPair, ['timezone'])), [false, 'America/New_York'], 'the pair');
         assertSame(zoneFields(timeZoneOption.keepValid(SAVED.heldPair)), [false, 'America/New_York'], 'the pair, by itself');
         for (const name of ['nothing', ...BROKEN]) {
-            assertSame(zoneFields(keepOptionsForCodes(SAVED[name], ['timezone'])), [undefined, undefined], name);
+            assertSame(zoneFields(keepOfferedOptions(SAVED[name], ['timezone'])), [undefined, undefined], name);
         }
     });
 

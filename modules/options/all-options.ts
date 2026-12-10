@@ -1,16 +1,23 @@
 // The list of options, by their meanings (Options made plug-in).
 //
 // An option goes in or comes out whole: its folder, one line here, and one
-// line in `all-option-pages.ts`. The quick list, Save, and the translator go
-// through this list instead of naming options. A test checks that the
-// folders and both lists agree (`scheduler/tests/optionfolders.test.ts`).
+// line in `all-option-pages.ts`. The sheet's rows, its Guide, the quick list,
+// Save, and the translator go through this list instead of naming options.
+// A test checks that the folders and both lists agree
+// (`scheduler/tests/optionfolders.test.ts`).
+//
+// The list's work is written once, in `optionListOf`, for whatever list it is
+// handed, and the app's own list is handed in at the bottom. So a test can
+// hand in the app's list with a pretend option added, and see it go
+// everywhere a real one goes with no other file touched
+// (`scheduler/tests/optionproof.test.ts`).
 //
 // Like every option file, this one never asks the kinds' table or the
 // translator: which options a kind offers is handed in.
 
 import type { ReminderItem, ReminderKind } from '../reminder-types.ts';
-import type { OptionCaseCode, ShapedItem } from '../../scheduler/inputshape.ts';
-import type { AnyOptionMeaning, OptionMeaning, SaveStop } from './option-shape.ts';
+import type { ShapedItem } from '../../scheduler/inputshape.ts';
+import type { AnyOptionMeaning, OptionMeaning, OptionRowWords, OptionWords, SaveStop } from './option-shape.ts';
 import { holidaysOption } from './holidays/meaning.ts';
 import { timeZoneOption } from './time-zone/meaning.ts';
 import { flexibleOption } from './flexible/meaning.ts';
@@ -27,211 +34,310 @@ export const ALL_OPTIONS = [
     dayOfFirstFullWeekOption,
 ] as const;
 
-/** The same list, seen alike, for going through every option in turn. */
-const EVERY_OPTION: readonly AnyOptionMeaning[] = ALL_OPTIONS;
+/** Any list of options. */
+type OptionList = readonly AnyOptionMeaning[];
 
-type ListedOption = (typeof ALL_OPTIONS)[number];
+/** The names of the options on a list. */
+type IdsOf<L extends OptionList> = L[number]['id'];
 
-/** The name of an option on the list. */
-export type OptionId = ListedOption['id'];
+type ValueOf<M> = M extends OptionMeaning<string, infer Value> ? Value : never;
 
-type ValueOf<M> = M extends OptionMeaning<OptionCaseCode, infer Value> ? Value : never;
+/** The value store for a list: each option's value, under its name. */
+type ValuesOf<L extends OptionList> = { [M in L[number] as M['id']]: ValueOf<M> };
+
+/**
+ * The name of an option on the app's list. The kinds' table and the pages
+ * list take only these, so the TypeScript check refuses a misspelling.
+ */
+export type OptionId = IdsOf<typeof ALL_OPTIONS>;
 
 /**
  * The one value store the Edit page holds while the form is open: each
  * listed option's value, under its name.
  */
-export type OptionValues = { [M in ListedOption as M['id']]: ValueOf<M> };
+export type OptionValues = ValuesOf<typeof ALL_OPTIONS>;
 
-/** The listed option of this name, or nothing when it is not on the list. */
-export function listedOption(id: string): AnyOptionMeaning | undefined {
-    return EVERY_OPTION.find((one) => one.id === id);
-}
+/** One option as the Options sheet shows it: its name and its row's words. */
+export type OptionCase<Id extends string = OptionId> = { id: Id } & OptionRowWords;
 
 /**
- * What a kind offers this reminder: the kind's list, less any listed option
- * whose own condition is not met. `parts.hasTime` is whether the reminder
- * comes due at a time, worked out by whoever asks.
+ * The words an option's row and page show, without its Guide line. Each word
+ * is named, so the TypeScript check refuses this if a word is added to the
+ * row and left out here.
  */
-export function offeredOf(
-    kindList: readonly OptionCaseCode[],
-    parts: { kind: ReminderKind; hasTime: boolean },
-): OptionCaseCode[] {
-    return kindList.filter((id) => listedOption(id)?.offeredWhen?.(parts) ?? true);
+function rowWordsOf(words: OptionWords): OptionRowWords {
+    return { icon: words.icon, name: words.name, body: words.body, more: words.more };
 }
 
-/** True when any option says a Save from `before` to `after` changes the schedule. */
-export function listedScheduleChanged(before: ReminderItem, after: ReminderItem): boolean {
-    return EVERY_OPTION.some((one) => one.changesSchedule?.(before, after) ?? false);
-}
+// The Guide's own words, before and after the options' lines. The words are
+// drafts until Patrick approves them; they are gathered in
+// `docs/guide-changes.md` (Options build sheet, Step 3).
+const GUIDE_OPENING = [
+    'Options change how one reminder behaves. Nothing here is on until you turn it on, and what you choose belongs to this reminder only.',
+    'Each kind of reminder shows only the options that work for it:',
+];
+const GUIDE_CLOSING = 'Tap an option to set it. Each one has its own "More about" link that explains it in full.';
 
-/** One listed option's value, out of the store. */
-export function listedValueOf(values: OptionValues, id: string): unknown {
-    return (values as Record<string, unknown>)[id];
-}
+/** The list's work, written once, for the list it is handed. */
+export function optionListOf<L extends OptionList>(list: L) {
+    type Id = IdsOf<L>;
+    type Values = ValuesOf<L>;
 
-/** True when a listed option says this value of its own is complete. */
-function completeIn(one: AnyOptionMeaning, value: unknown): boolean {
-    return one.completion?.isComplete(value) ?? false;
-}
-
-/**
- * One option's new value from its page. When it becomes complete, the
- * options it shuts out go back to nothing chosen. This is the one place the
- * rule is applied on the sheet, for every option that shuts another out.
- */
-export function withOptionChange(values: OptionValues, id: string, next: unknown): OptionValues {
-    const out: Record<string, unknown> = { ...values, [id]: next };
-    const one = listedOption(id);
-    if (one && completeIn(one, next)) {
-        for (const otherId of one.completion?.shutsOut ?? []) {
-            const other = listedOption(otherId);
-            if (other) out[otherId] = other.empty();
-        }
+    /** The listed option of this name, or nothing when it is not on the list. */
+    function listedOption(id: string): AnyOptionMeaning | undefined {
+        return list.find((one) => one.id === id);
     }
-    // Every listed option still has its value: one was replaced, and some
-    // set back to empty.
-    return out as OptionValues;
-}
 
-/**
- * True when an option that picks the day is complete, so Edit's date picker
- * asks only the time.
- */
-export function dayPickedByOption(values: OptionValues): boolean {
-    return EVERY_OPTION.some((one) => one.completion?.picksTheDay === true
-        && completeIn(one, listedValueOf(values, one.id)));
-}
+    /**
+     * What a kind offers this reminder: the kind's list, less any listed
+     * option whose own condition is not met. `parts.hasTime` is whether the
+     * reminder comes due at a time, worked out by whoever asks.
+     */
+    function offeredOf(kindList: readonly Id[], parts: { kind: ReminderKind; hasTime: boolean }): Id[] {
+        return kindList.filter((id) => listedOption(id)?.offeredWhen?.(parts) ?? true);
+    }
 
-/** A new date on Edit: every option that picks the day goes back to nothing chosen. */
-export function clearDayPickers(values: OptionValues): OptionValues {
-    return valuesFrom((one) => (one.completion?.picksTheDay === true ? one.empty() : listedValueOf(values, one.id)));
-}
+    /** True when any option says a Save from `before` to `after` changes the schedule. */
+    function listedScheduleChanged(before: ReminderItem, after: ReminderItem): boolean {
+        return list.some((one) => one.changesSchedule?.(before, after) ?? false);
+    }
 
-/** Build the store from each listed option's own answer. */
-function valuesFrom(valueOf: (one: AnyOptionMeaning) => unknown): OptionValues {
-    const values: Record<string, unknown> = {};
-    for (const one of EVERY_OPTION) values[one.id] = valueOf(one);
-    // Built by going through the list itself, so every option has its value.
-    return values as OptionValues;
-}
+    /** One listed option's value, out of the store. */
+    function listedValueOf(values: Values, id: string): unknown {
+        return (values as Record<string, unknown>)[id];
+    }
 
-/** The store as a new reminder starts: nothing chosen. */
-export function emptyOptionValues(): OptionValues {
-    return valuesFrom((one) => one.empty());
-}
+    /** True when a listed option says this value of its own is complete. */
+    function completeIn(one: AnyOptionMeaning, value: unknown): boolean {
+        return one.completion?.isComplete(value) ?? false;
+    }
 
-/** The store, read from a saved reminder. */
-export function optionValuesFromItem(item: ReminderItem): OptionValues {
-    return valuesFrom((one) => one.read(item));
-}
+    /** Build the store from each listed option's own answer. */
+    function valuesFrom(valueOf: (one: AnyOptionMeaning) => unknown): Values {
+        const values: Record<string, unknown> = {};
+        for (const one of list) values[one.id] = valueOf(one);
+        // Built by going through the list itself, so every option has its value.
+        return values as Values;
+    }
 
-/** Write every listed option's value onto a reminder being saved. */
-export function writeOptionValues(item: ReminderItem, values: OptionValues): ReminderItem {
-    let out = { ...item };
-    for (const one of EVERY_OPTION) out = one.write(out, listedValueOf(values, one.id));
-    return out;
-}
-
-/** Take an option's fields off a reminder. Written once, for every option. */
-function clearOption(item: ReminderItem, one: AnyOptionMeaning): ReminderItem {
-    const out: Partial<ReminderItem> = { ...item };
-    for (const field of one.savedFields) delete out[field];
-    return out as ReminderItem;
-}
-
-/**
- * The options on a saved reminder that are complete together with one they
- * shut out, among those named in `among`. Both of each such pair are in it.
- */
-function clashingIds(item: ReminderItem, among: ReadonlySet<string>): Set<string> {
-    const clash = new Set<string>();
-    for (const one of EVERY_OPTION) {
-        if (!among.has(one.id) || !completeIn(one, one.read(item))) continue;
-        for (const otherId of one.completion?.shutsOut ?? []) {
-            const other = listedOption(otherId);
-            if (other && among.has(otherId) && completeIn(other, other.read(item))) {
-                clash.add(one.id);
-                clash.add(otherId);
+    /**
+     * One option's new value from its page. When it becomes complete, the
+     * options it shuts out go back to nothing chosen. This is the one place
+     * the rule is applied on the sheet, for every option that shuts another
+     * out.
+     */
+    function withOptionChange(values: Values, id: string, next: unknown): Values {
+        const out: Record<string, unknown> = { ...values, [id]: next };
+        const one = listedOption(id);
+        if (one && completeIn(one, next)) {
+            for (const otherId of one.completion?.shutsOut ?? []) {
+                const other = listedOption(otherId);
+                if (other) out[otherId] = other.empty();
             }
         }
+        // Every listed option still has its value: one was replaced, and some
+        // set back to empty.
+        return out as Values;
     }
-    return clash;
+
+    /**
+     * True when an option that picks the day is complete, so Edit's date
+     * picker asks only the time.
+     */
+    function dayPickedByOption(values: Values): boolean {
+        return list.some((one) => one.completion?.picksTheDay === true
+            && completeIn(one, listedValueOf(values, one.id)));
+    }
+
+    /** A new date on Edit: every option that picks the day goes back to nothing chosen. */
+    function clearDayPickers(values: Values): Values {
+        return valuesFrom((one) => (one.completion?.picksTheDay === true ? one.empty() : listedValueOf(values, one.id)));
+    }
+
+    /** The store as a new reminder starts: nothing chosen. */
+    function emptyOptionValues(): Values {
+        return valuesFrom((one) => one.empty());
+    }
+
+    /** The store, read from a saved reminder. */
+    function optionValuesFromItem(item: ReminderItem): Values {
+        return valuesFrom((one) => one.read(item));
+    }
+
+    /** Write every listed option's value onto a reminder being saved. */
+    function writeOptionValues(item: ReminderItem, values: Values): ReminderItem {
+        let out = { ...item };
+        for (const one of list) out = one.write(out, listedValueOf(values, one.id));
+        return out;
+    }
+
+    /** Take an option's fields off a reminder. Written once, for every option. */
+    function clearOption(item: ReminderItem, one: AnyOptionMeaning): ReminderItem {
+        const out: Partial<ReminderItem> = { ...item };
+        for (const field of one.savedFields) delete out[field];
+        return out as ReminderItem;
+    }
+
+    /**
+     * The options on a saved reminder that are complete together with one
+     * they shut out, among those named in `among`. Both of each such pair are
+     * in it.
+     */
+    function clashingIds(item: ReminderItem, among: ReadonlySet<string>): Set<string> {
+        const clash = new Set<string>();
+        for (const one of list) {
+            if (!among.has(one.id) || !completeIn(one, one.read(item))) continue;
+            for (const otherId of one.completion?.shutsOut ?? []) {
+                const other = listedOption(otherId);
+                if (other && among.has(otherId) && completeIn(other, other.read(item))) {
+                    clash.add(one.id);
+                    clash.add(otherId);
+                }
+            }
+        }
+        return clash;
+    }
+
+    /**
+     * Clear each listed option the kind does not offer, and keep the rest in
+     * a shape that can be read. `offered` is the kind's list, handed in.
+     *
+     * Then both complete is neither: an option complete alongside one it
+     * shuts out is cleared, and so is the other, rather than guessing which
+     * was meant.
+     */
+    function keepOfferedOptions(item: ReminderItem, offered: readonly Id[]): ReminderItem {
+        const ids = new Set<string>(offered);
+        let out = { ...item };
+        for (const one of list) {
+            out = ids.has(one.id) ? one.keepValid(out) : clearOption(out, one);
+        }
+        const clash = clashingIds(out, ids);
+        for (const one of list) {
+            if (clash.has(one.id)) out = clearOption(out, one);
+        }
+        return out;
+    }
+
+    /** The same keeping, for the store rather than a saved reminder. */
+    function keepOfferedOptionValues(values: Values, offered: readonly Id[]): Values {
+        const stub: ReminderItem = { id: '', kind: 'quarterly', label: '' };
+        return optionValuesFromItem(keepOfferedOptions(writeOptionValues(stub, values), offered));
+    }
+
+    /**
+     * The first option offered this reminder that stops Save, with what it
+     * says; nothing when Save may go ahead. `offered` is what the sheet
+     * shows, handed in, and `parts.year` the year being saved for, worked out
+     * by whoever asks.
+     */
+    function saveStopOf(
+        values: Values,
+        offered: readonly Id[],
+        parts: { year: number },
+    ): { id: Id; stop: SaveStop } | undefined {
+        for (const id of offered) {
+            const stop = listedOption(id)?.stopsSave?.(listedValueOf(values, id), parts);
+            if (stop) return { id, stop };
+        }
+        return undefined;
+    }
+
+    /**
+     * Hand each listed option the kind offers this reminder to the engine.
+     * Whether it comes due at a time is the engine's own reading of it. An
+     * option complete alongside one it shuts out goes across with neither.
+     */
+    function listedOptionsToEngine(saved: ReminderItem, shaped: ShapedItem, kindList: readonly Id[]): ShapedItem {
+        const ids = new Set<string>(offeredOf(kindList, { kind: saved.kind, hasTime: shaped.hasDueTimeBit }));
+        const clash = clashingIds(saved, ids);
+        let out = shaped;
+        for (const one of list) {
+            if (ids.has(one.id) && !clash.has(one.id)) out = one.toEngine(saved, out);
+        }
+        return out;
+    }
+
+    /** Turn the options a reminder is offered into their rows on the sheet, in order. */
+    function optionCasesFor(ids: readonly Id[]): OptionCase<Id>[] {
+        const cases: OptionCase<Id>[] = [];
+        for (const id of ids) {
+            const listed = listedOption(id);
+            if (listed) cases.push({ id, ...rowWordsOf(listed.words) });
+        }
+        return cases;
+    }
+
+    /**
+     * The options chosen on one reminder, one line each: the quick list Edit
+     * shows, and Scheduled Reminders' details. Only what was opted into is
+     * listed. The lines come in the order the sheet shows the cases.
+     */
+    function chosenOptionLines(parts: {
+        values: Values;
+        cases: readonly OptionCase<Id>[];
+        kind: ReminderKind;
+    }): string[] {
+        const lines: string[] = [];
+        for (const { id } of parts.cases) {
+            const line = listedOption(id)?.summary(listedValueOf(parts.values, id), parts.kind);
+            if (line !== undefined) lines.push(line);
+        }
+        return lines;
+    }
+
+    /**
+     * The Options sheet's Guide: Options in general, then each listed
+     * option's own line, in the list's order.
+     */
+    function guideText(): string {
+        return [
+            ...GUIDE_OPENING,
+            ...list.map((one) => `• ${one.words.name}: ${one.words.guide}`),
+            GUIDE_CLOSING,
+        ].join('\n\n');
+    }
+
+    return {
+        offeredOf,
+        listedScheduleChanged,
+        listedValueOf,
+        withOptionChange,
+        dayPickedByOption,
+        clearDayPickers,
+        emptyOptionValues,
+        optionValuesFromItem,
+        writeOptionValues,
+        keepOfferedOptions,
+        keepOfferedOptionValues,
+        saveStopOf,
+        listedOptionsToEngine,
+        optionCasesFor,
+        chosenOptionLines,
+        guideText,
+    };
 }
 
-/**
- * Clear each listed option the kind does not offer, and keep the rest in a
- * shape that can be read. `offered` is the kind's list, handed in.
- *
- * Then both complete is neither: an option complete alongside one it shuts
- * out is cleared, and so is the other, rather than guessing which was meant.
- */
-export function keepListedOptionsForCodes(
-    item: ReminderItem,
-    offered: readonly OptionCaseCode[],
-): ReminderItem {
-    const ids = new Set<string>(offered);
-    let out = { ...item };
-    for (const one of EVERY_OPTION) {
-        out = ids.has(one.id) ? one.keepValid(out) : clearOption(out, one);
-    }
-    const clash = clashingIds(out, ids);
-    for (const one of EVERY_OPTION) {
-        if (clash.has(one.id)) out = clearOption(out, one);
-    }
-    return out;
-}
+/** The app's own list at work. */
+const APP_OPTIONS = optionListOf(ALL_OPTIONS);
 
-/** The same keeping, for the store rather than a saved reminder. */
-export function keepOptionValuesForCodes(
-    values: OptionValues,
-    offered: readonly OptionCaseCode[],
-): OptionValues {
-    const stub: ReminderItem = { id: '', kind: 'quarterly', label: '' };
-    return optionValuesFromItem(keepListedOptionsForCodes(writeOptionValues(stub, values), offered));
-}
+export const {
+    offeredOf,
+    listedScheduleChanged,
+    listedValueOf,
+    withOptionChange,
+    dayPickedByOption,
+    clearDayPickers,
+    emptyOptionValues,
+    optionValuesFromItem,
+    writeOptionValues,
+    keepOfferedOptions,
+    keepOfferedOptionValues,
+    saveStopOf,
+    listedOptionsToEngine,
+    optionCasesFor,
+    chosenOptionLines,
+} = APP_OPTIONS;
 
-/**
- * The first option offered this reminder that stops Save, with what it says;
- * nothing when Save may go ahead. `offered` is what the sheet shows, handed
- * in, and `parts.year` the year being saved for, worked out by whoever asks.
- */
-export function saveStopOf(
-    values: OptionValues,
-    offered: readonly OptionCaseCode[],
-    parts: { year: number },
-): { id: OptionCaseCode; stop: SaveStop } | undefined {
-    for (const id of offered) {
-        const stop = listedOption(id)?.stopsSave?.(listedValueOf(values, id), parts);
-        if (stop) return { id, stop };
-    }
-    return undefined;
-}
-
-/** A listed option's line for the quick list, or nothing when it is not on. */
-export function listedSummaryLine(
-    one: AnyOptionMeaning,
-    values: OptionValues,
-    kind: ReminderKind,
-): string | undefined {
-    return one.summary(listedValueOf(values, one.id), kind);
-}
-
-/**
- * Hand each listed option the kind offers this reminder to the engine.
- * Whether it comes due at a time is the engine's own reading of it. An
- * option complete alongside one it shuts out goes across with neither.
- */
-export function listedOptionsToEngine(
-    saved: ReminderItem,
-    shaped: ShapedItem,
-    kindList: readonly OptionCaseCode[],
-): ShapedItem {
-    const ids = new Set<string>(offeredOf(kindList, { kind: saved.kind, hasTime: shaped.hasDueTimeBit }));
-    const clash = clashingIds(saved, ids);
-    let out = shaped;
-    for (const one of EVERY_OPTION) {
-        if (ids.has(one.id) && !clash.has(one.id)) out = one.toEngine(saved, out);
-    }
-    return out;
-}
+/** The Options sheet's Guide, from the app's list. */
+export const OPTIONS_GUIDE_TEXT = APP_OPTIONS.guideText();

@@ -72,19 +72,54 @@ These are the rulings needed every session. The rest are in
    matches the Xcode to each. He tries each one on his phone before the
    next. **Expo 57 is on his phone as build 137. Then 58.** Each step may need the text-size patch fitted again.
 
-**Next: Options made plug-in (What's Next 5).** The build sheet is
-`docs-ref/build-sheets/build-sheet-options-plugin.md`, agreed by Patrick in
-detail. **Steps 1 to 4 are built:** all six options are in folders of their
-own under `modules/options/` and on both lists, and all of Holidays is in
-its folder, its move on control bits in `holiday-move.ts`. **Next is Step
-5, clearing up and the proof.** The sheet's "Built" notes say what each
-build settled that the sheet did not; Step 4 Part 1's says what is left in
-`modules/option-cases.ts` for Step 5. Step 5's size has not been measured.
-The Edit page and the option pages are checked only by TypeScript until a
-phone build. The medicine log does
-not have to fit the option shape; if it does not, it becomes a feature of
-its own. Behind it, on `docs/pending.txt`: What's Next 6, backups carrying
-the logs.
+**Options made plug-in (What's Next 5) is built, all five steps.** The build
+sheet is `docs-ref/build-sheets/build-sheet-options-plugin.md`; its "Built"
+notes say what each build settled that the sheet did not. All six options are
+in folders of their own under `modules/options/` and on both lists, all of
+Holidays is in its folder, and `modules/option-cases.ts` is retired. A test
+puts a pretend seventh option on the list and shows it goes everywhere a real
+one goes, with no other file touched. The Edit page and the option pages are
+checked only by TypeScript until a phone build. The medicine log does not
+have to fit the option shape; if it does not, it becomes a feature of its
+own. Behind it, on `docs/pending.txt`: What's Next 6, backups carrying the
+logs.
+
+**Next, in order (190-new):**
+1. Time zone saves `floatsWithPhone` off beside `dueTimeZoneText`, where the
+   zone alone may say it. Check that nothing else reads it; if not, save the
+   zone alone, with older saves read correctly, as Flexible was done.
+2. Out-of-date wording in the kind sections of
+   `docs/designed-implementation.md` and `docs/reminder-shape.md` (Weekly's
+   Fixed-or-flexible and the missed question asked at Save; Quarterly and
+   Yearly "Holidays and Time zone only"), and `docs/options.md`'s "stays as
+   it is until this design is built" and "How it is today".
+
+**The files each option touches, counted again at Step 5.** App code only,
+not the tests, outside the option's own folder:
+- Holidays: 11
+- Time zone: 6
+- Flexible: 8
+- If it is missed: 6
+- Same Day Nth Week: 7
+- Day of First Full Week: 7
+
+Every option has the same five: its line on each of the two lists, its
+saved fields named in `modules/reminder-types.ts`, its name on the kinds'
+table in `translate.ts`, and its engine fields in `scheduler/inputshape.ts`.
+The rest is where it acts in the engine, marked there as its entry: Time
+zone and the Monthly pair in `scheduler/leadmoments.ts`, If it is missed in
+`scheduler/tree.ts`, and Flexible in `scheduler/tree.ts` and
+`scheduler/dailyreset.ts`. Each of the Monthly pair names the other, to shut
+it out. Holidays adds the move in `leadmoments.ts` and its five one-line
+hook-ups: the stand-in screen, `app/_layout.tsx`, the opening sequence's New
+Year step in `scheduler/opening.ts`, `app/backup.tsx`, and the backup's key.
+The 185-new survey counted 9, 6, 9, 9, 8 and 6 in all, before there were
+folders, so the two sets of numbers are not counted the same way.
+
+**One by-hand naming is left:** Save clears Flexible's saved Done stamp,
+`flexibleFrom`, by name when the schedule starts again
+(`modules/assemble-form-item.ts`). Moving it into Flexible's folder is a
+piece of its own, if Patrick wants it.
 
 **Survey findings not built, for later.**
 - The reminder kinds: the kinds' table in `translate.ts` holds most of
@@ -115,7 +150,8 @@ plug-in touched, eslint reports some that predate it: the Edit page reading
 its kept-latest values while drawing, and `Date.now` in its presets; the
 Options sheet clearing its state in an effect; two test-file warnings; the
 calendar page setting its state in an effect; the reminder list file's
-imports out of order, two of them unused. None is a fault seen in use.
+imports out of order, two of them unused; and in `scheduler/tree.ts` a name,
+`doneAction`, given a value and never used. None is a fault seen in use.
 Changing them is a piece of its own, if Patrick wants it.
 
 **One older copy of the weekday short names is left.** Their home is

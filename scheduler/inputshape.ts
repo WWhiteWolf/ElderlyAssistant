@@ -56,18 +56,6 @@ export interface EnteredHolidayDate {
 }
 
 /**
- * The options a kind can offer on its Options sheet. Each kind's list on the
- * kinds' table names them in the order the sheet shows them.
- */
-export type OptionCaseCode =
-    | 'holidays'
-    | 'timezone'
-    | 'secondThursday'
-    | 'wednesdayAfter'
-    | 'flexible'
-    | 'whenMissed';
-
-/**
  * The unit a repeating item counts in.
  *
  * Left off, the item is a one-off: it comes due at one moment and does not
@@ -95,14 +83,6 @@ export interface SavedDate {
     monthNumber: number;
     dayNumber: number;
 }
-
-/**
- * A Weekly's timing (#157-new). Only one of the two words is in force.
- *
- * fixed — it stays on its weekday, like trash day.
- * flexible — the next one is a week from Done, like laundry.
- */
-export type WeeklyTimingCode = 'fixed' | 'flexible';
 
 /**
  * The answer to "If it is missed" (Patrick, #158-new to #160-new, and
@@ -419,13 +399,14 @@ export interface ShapedItem {
      */
     enteredHolidayDateList?: EnteredHolidayDate[];
     /**
-     * A Weekly's timing, left off on every other kind (#157-new).
+     * A Weekly whose next one counts a week from its last Done, like laundry:
+     * Flexible (#157-new; a switch since 190-new). Off, it stays on its
+     * weekday, like trash day. Left off on every other kind.
      *
-     * An unanswered Weekly reads fixed. A flexible one's weekday in
-     * `repeatWeekdayList` is already the weekday of its last Done, so the
-     * calendar steps a week at a time from that Done.
+     * A flexible one's weekday in `repeatWeekdayList` is already the weekday
+     * of its last Done, so the calendar steps a week at a time from that Done.
      */
-    weeklyTimingCode?: WeeklyTimingCode;
+    countsFromDoneBit?: boolean;
 
     // ---- capability bits: what this kind of item is allowed to do ----
 

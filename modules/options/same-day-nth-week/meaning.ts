@@ -61,6 +61,7 @@ const WORDS: OptionWords = {
     name: 'Same Day Nth Week',
     body: 'The same day of one particular week of each month. You pick the weekday and which week: 1st, 2nd, 3rd, 4th, or Last.',
     more: 'For a reminder that comes on, say, the second Thursday of every month, whatever the date. Pick the week and the weekday. It cannot be used together with Day of First Full Week.',
+    guide: 'Monthly.',
 };
 
 export const sameDayNthWeekOption: OptionMeaning<'secondThursday', SameDayNthWeekValue> = {

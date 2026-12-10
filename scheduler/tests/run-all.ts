@@ -32,6 +32,7 @@ import { runWhenMissedOptionTests } from './whenmissedoption.test.ts';
 import { runMonthlyPairOptionTests } from './monthlypairoption.test.ts';
 import { runHolidaysOptionTests } from './holidaysoption.test.ts';
 import { runHolidayMoveTests } from './holidaymove.test.ts';
+import { runOptionProofTests } from './optionproof.test.ts';
 import { runRemindersForTests } from './remindersfor.test.ts';
 import { runApplyTests } from './apply.test.ts';
 import { runRunGateTests } from './rungate.test.ts';
@@ -113,6 +114,7 @@ runWaitTests();
     runMonthlyPairOptionTests();
     runHolidaysOptionTests();
     runHolidayMoveTests();
+    runOptionProofTests();
 
     console.log('\nThe New Year notice');
     runNewYearTests();

@@ -4,7 +4,7 @@
 // kind reaches the same common facts the old per-screen rules already proved.
 
 import {
-    allowedOptionCaseCodesOf,
+    allowedOptionIdsOf,
     asksShortSnoozeMinutesOf,
     hasNoDayOf,
     leftOffCalendarOf,
@@ -28,8 +28,12 @@ import { momentsFor } from '../leadmoments.ts';
 import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import { optionCasesForCodes } from '../../modules/option-cases.ts';
-import { clearDayPickers, emptyOptionValues, withOptionChange } from '../../modules/options/all-options.ts';
+import {
+    clearDayPickers,
+    emptyOptionValues,
+    optionCasesFor,
+    withOptionChange,
+} from '../../modules/options/all-options.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 const NOW = new Date(2026, 5, 1, 9, 0, 0, 0).getTime();
@@ -50,7 +54,7 @@ function optionCaseIdsFor(
     kind: ReminderItem['kind'],
     quarterlyStep?: 'none' | 'days30' | 'days60' | 'days90',
 ) {
-    return optionCasesForCodes(allowedOptionCaseCodesOf(kind, quarterlyStep)).map((one) => one.id);
+    return optionCasesFor(allowedOptionIdsOf(kind, quarterlyStep)).map((one) => one.id);
 }
 
 export function runTranslatorCadenceTests(): void {
@@ -455,15 +459,13 @@ export function runTranslatorCadenceTests(): void {
     });
 
     test('A saved Then or Next Day on the item does not reach the common shape', () => {
-        const shaped = shapeOf(item({
-            kind: 'monthly',
-            year: 2026,
-            month: 0,
-            day: 31,
-            hour: 12,
-            minute: 0,
+        // An older save may still carry it, though the saved-reminder
+        // description no longer does.
+        const saved = {
+            ...item({ kind: 'monthly', year: 2026, month: 0, day: 31, hour: 12, minute: 0 }),
             shiftedChoice: 'next',
-        }));
+        } as ReminderItem;
+        const shaped = shapeOf(saved);
         assertSame(
             (shaped as { shiftedChoice?: string }).shiftedChoice,
             undefined,

@@ -34,7 +34,6 @@ import type {
     DoneActionCode,
     HowLongCode,
     LeadTime,
-    OptionCaseCode,
     QuarterlyStepCode,
     RepeatUnitCode,
     ShapedItem,
@@ -48,9 +47,13 @@ import {
     birthdayRowName,
     withDerivedBirthdaySetting,
 } from '../../modules/birth-year.ts';
-import { keepOptionsForCodes } from '../../modules/option-cases.ts';
-import { listedOptionsToEngine, offeredOf } from '../../modules/options/all-options.ts';
-import { weeklyTimingOf } from '../../modules/options/flexible/meaning.ts';
+import {
+    keepOfferedOptions,
+    listedOptionsToEngine,
+    offeredOf,
+    type OptionId,
+} from '../../modules/options/all-options.ts';
+import { isFlexible } from '../../modules/options/flexible/meaning.ts';
 
 // ---------------------------------------------------------------------------
 // One: what a reminder kind's rules are
@@ -112,14 +115,14 @@ export interface ScreenRules {
      * missed asking only a reminder with a time; `optionsOfferedFor` says
      * what one reminder is offered.
      */
-    allowedOptionCaseCodes: readonly OptionCaseCode[];
+    allowedOptionIds: readonly OptionId[];
     /**
      * Options this kind may carry when a Quarterly day-count chip is on.
      *
      * Left off, the kind has one Options list. A 30, 60, or 90 day chip
-     * uses this list instead of allowedOptionCaseCodes.
+     * uses this list instead of allowedOptionIds.
      */
-    allowedOptionCaseCodesWhenDayStep?: readonly OptionCaseCode[];
+    allowedOptionIdsWhenDayStep?: readonly OptionId[];
     /**
      * The date line on New and Edit. Left off, it is Due Date.
      */
@@ -461,7 +464,7 @@ const dailyCadenceRules: ScreenRules = {
     doneActionCode: 'thisCycle',
     dateWriteCode: 'none',
     timeWriteCode: 'ifPendingTime',
-    allowedOptionCaseCodes: ['timezone', 'whenMissed'],
+    allowedOptionIds: ['timezone', 'whenMissed'],
     keepsLeadChipsBit: false,
     standsForGroupBit: false,
     bannerTitleTextOf: () => 'Daily Routine',
@@ -491,7 +494,7 @@ const weeklyCadenceRules: ScreenRules = {
     timeWriteCode: 'alwaysPendingTime',
     // Weekly has no Holidays; it has Fixed or flexible (Patrick, #157-new,
     // in place of the #119-new Thanksgiving move).
-    allowedOptionCaseCodes: ['timezone', 'flexible', 'whenMissed'],
+    allowedOptionIds: ['timezone', 'flexible', 'whenMissed'],
     keepsLeadChipsBit: false,
     standsForGroupBit: false,
     bannerTitleTextOf: () => 'Weekly Chore',
@@ -533,7 +536,7 @@ const datedCadenceRules: ScreenRules = {
     doneActionCode: 'advanceDate',
     dateWriteCode: 'calendar',
     timeWriteCode: 'alwaysPendingDate',
-    allowedOptionCaseCodes: ['holidays', 'timezone', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
+    allowedOptionIds: ['holidays', 'timezone', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
     keepsLeadChipsBit: false,
     standsForGroupBit: false,
     waitsUntilNearDays: 30,
@@ -560,8 +563,8 @@ const quarterlyCadenceRules: ScreenRules = {
     bannerTitleTextOf: () => 'Quarterly',
     quarterlyStepOf: (item) => quarterlyStepCodeOf(item.intervalDays),
     repeatIntervalCount: 3,
-    allowedOptionCaseCodes: ['holidays', 'timezone', 'whenMissed'],
-    allowedOptionCaseCodesWhenDayStep: ['holidays', 'timezone', 'whenMissed'],
+    allowedOptionIds: ['holidays', 'timezone', 'whenMissed'],
+    allowedOptionIdsWhenDayStep: ['holidays', 'timezone', 'whenMissed'],
 };
 
 const yearlyCadenceRules: ScreenRules = {
@@ -571,7 +574,7 @@ const yearlyCadenceRules: ScreenRules = {
     pushBackSourceCode: 'yearlydelay',
     waitsUntilNearDays: 60,
     bannerTitleTextOf: () => 'Yearly',
-    allowedOptionCaseCodes: ['holidays', 'timezone', 'whenMissed'],
+    allowedOptionIds: ['holidays', 'timezone', 'whenMissed'],
 };
 
 // The alert at an Appointment's own time has Done, OK and the delays; a
@@ -590,7 +593,7 @@ const appointmentsCadenceRules: ScreenRules = {
     dateWriteCode: 'required',
     // An Appointment must have a time (Patrick, #161-new).
     timeWriteCode: 'alwaysPendingDate',
-    allowedOptionCaseCodes: ['holidays', 'timezone'],
+    allowedOptionIds: ['holidays', 'timezone'],
     keepsLeadChipsBit: true,
     standsForGroupBit: false,
     bannerButtonsCode: 'appointmentactions',
@@ -661,7 +664,7 @@ const birthdaysCadenceRules: ScreenRules = {
     dateWriteCode: 'required',
     timeWriteCode: 'ifTimeSet',
     // Holidays came off Birthdays: a birthday stays on its date (174-new).
-    allowedOptionCaseCodes: ['timezone', 'whenMissed'],
+    allowedOptionIds: ['timezone', 'whenMissed'],
     keepsLeadChipsBit: true,
     keepsBirthYearBit: true,
     dateLabelText: 'Birthdate',
@@ -703,7 +706,7 @@ const bucketlistCadenceRules: ScreenRules = {
     doneActionCode: 'endItem',
     dateWriteCode: 'none',
     timeWriteCode: 'none',
-    allowedOptionCaseCodes: [],
+    allowedOptionIds: [],
     keepsLeadChipsBit: false,
     standsForGroupBit: false,
     idOf: (item) => item.id,
@@ -749,7 +752,7 @@ export function sanitizeCurrentReminderItem(
     }
     const saved = value as ReminderItem;
     const rules = rulesByKind[candidate.kind];
-    let out = dropRetiredAnswer(keepOptionsForCodes(saved, optionsOfferedFor(saved)));
+    let out = dropRetiredFields(keepOfferedOptions(saved, optionsOfferedFor(saved)));
     if (rules.keepsBirthYearBit) {
         out = withDerivedBirthdaySetting(out, nowMs);
     }
@@ -800,7 +803,7 @@ function withSavedOptions(
     saved: ReminderItem,
     shaped: ShapedItem,
 ): ShapedItem {
-    const kindList = allowedOptionCaseCodesOf(saved.kind, rules.quarterlyStepOf?.(saved) ?? 'none');
+    const kindList = allowedOptionIdsOf(saved.kind, rules.quarterlyStepOf?.(saved) ?? 'none');
     return listedOptionsToEngine(saved, shaped, kindList);
 }
 
@@ -891,8 +894,8 @@ export function waitsUntilNearDaysOf(kind: ReminderItem['kind']): number | undef
  * last set belongs to the old schedule and is not counted.
  */
 export function flexibleCountsFrom(item: ReminderItem): number | undefined {
-    if (!rulesByKind[item.kind].allowedOptionCaseCodes.includes('flexible')) return undefined;
-    if (weeklyTimingOf(item) !== 'flexible') return undefined;
+    if (!rulesByKind[item.kind].allowedOptionIds.includes('flexible')) return undefined;
+    if (!isFlexible(item)) return undefined;
     const stamps = [item.doneAt, item.flexibleFrom].filter(
         (one): one is number => typeof one === 'number',
     );
@@ -903,13 +906,28 @@ export function flexibleCountsFrom(item: ReminderItem): number | undefined {
 }
 
 /**
- * Drop the yes or no of the old "If missed, does it still need doing?". It
- * is not carried over, and the reminder reads as unanswered (Patrick,
- * #160-new).
+ * Drop the saved fields nothing writes any more, so an older save reads as a
+ * new one would.
+ *
+ * - The yes or no of the old "If missed, does it still need doing?". It is
+ *   not carried over, and the reminder reads as unanswered (Patrick,
+ *   #160-new).
+ * - Float, which is not a row: the last existing day is always the engine's
+ *   rule.
+ * - Then or Next Day on a shifted banner, which is a tap, not a field.
+ * - The same-week move, dropped at #119-new.
  */
-export function dropRetiredAnswer(item: ReminderItem): ReminderItem {
-    const out: ReminderItem & { stillNeedsDoing?: unknown } = { ...item };
+export function dropRetiredFields(item: ReminderItem): ReminderItem {
+    const out: ReminderItem & {
+        stillNeedsDoing?: unknown;
+        floatDay?: unknown;
+        shiftedChoice?: unknown;
+        afterSetDay?: unknown;
+    } = { ...item };
     delete out.stillNeedsDoing;
+    delete out.floatDay;
+    delete out.shiftedChoice;
+    delete out.afterSetDay;
     return out;
 }
 
@@ -918,19 +936,23 @@ export function hasQuarterlyStepOf(kind: ReminderItem['kind']): boolean {
     return rulesByKind[kind].quarterlyStepOf !== undefined;
 }
 
-/** The Options cases allowed by this saved kind's table row. */
-export function allowedOptionCaseCodesOf(
+/**
+ * The options a kind's row on the table allows: its day-step list while a
+ * Quarterly steps by 30, 60, or 90 days, otherwise its one list.
+ * `optionsOfferedFor` also applies each option's own condition.
+ */
+export function allowedOptionIdsOf(
     kind: ReminderItem['kind'],
     quarterlyStep: QuarterlyStepCode = 'none',
-): readonly OptionCaseCode[] {
+): readonly OptionId[] {
     const rules = rulesByKind[kind];
     if (
-        rules.allowedOptionCaseCodesWhenDayStep !== undefined
+        rules.allowedOptionIdsWhenDayStep !== undefined
         && quarterlyStepDaysOf(quarterlyStep) !== undefined
     ) {
-        return rules.allowedOptionCaseCodesWhenDayStep;
+        return rules.allowedOptionIdsWhenDayStep;
     }
-    return rules.allowedOptionCaseCodes;
+    return rules.allowedOptionIds;
 }
 
 /**
@@ -938,10 +960,10 @@ export function allowedOptionCaseCodesOf(
  * own condition it does not meet. Whether it comes due at a time is the
  * kind's own rule.
  */
-export function optionsOfferedFor(item: ReminderItem): OptionCaseCode[] {
+export function optionsOfferedFor(item: ReminderItem): OptionId[] {
     const rules = rulesByKind[item.kind];
     return offeredOf(
-        allowedOptionCaseCodesOf(item.kind, rules.quarterlyStepOf?.(item) ?? 'none'),
+        allowedOptionIdsOf(item.kind, rules.quarterlyStepOf?.(item) ?? 'none'),
         { kind: item.kind, hasTime: rules.dueOf(item).hasDueTimeBit },
     );
 }

@@ -6,8 +6,12 @@
 
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
-import { optionCasesForCodes } from '../../modules/option-cases.ts';
-import { emptyOptionValues, optionValuesFromItem, writeOptionValues } from '../../modules/options/all-options.ts';
+import {
+    emptyOptionValues,
+    optionCasesFor,
+    optionValuesFromItem,
+    writeOptionValues,
+} from '../../modules/options/all-options.ts';
 import { WHEN_MISSED_ANSWERS, whenMissedWordsOf } from '../../modules/options/when-missed/meaning.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
 import type { WhenMissedCode } from '../inputshape.ts';
@@ -59,7 +63,7 @@ function saveNew(kind: ReminderKind, hasTime: boolean, whenMissed: WhenMissedCod
 
 export function runWhenMissedOptionTests(): void {
     test('If it is missed\'s words are the ones the sheet showed', () => {
-        const [one] = optionCasesForCodes(['whenMissed']);
+        const [one] = optionCasesFor(['whenMissed']);
         assertSame(
             [one.id, one.icon, one.name, one.body],
             ['whenMissed', '⏳', 'If it is missed', 'Choose how long a Missed & Done message should persist afterwards.'],

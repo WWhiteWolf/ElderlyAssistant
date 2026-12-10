@@ -24,7 +24,7 @@ import { holidaysAreOn, tickedHolidayIds } from './meaning.ts';
 import { quarterlyStepCodeOf } from '../../../scheduler/inputshape.ts';
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
 import { HOLIDAYS, tickedHolidaysWithoutDate, type Holiday } from './holiday-lists.ts';
-import { allowedOptionCaseCodesOf } from '../../../scheduler/translators/translate.ts';
+import { allowedOptionIdsOf } from '../../../scheduler/translators/translate.ts';
 
 /** Where the day Later was tapped is kept. */
 export const NEW_YEAR_LATER_KEY = 'new_year_later_day';
@@ -43,7 +43,7 @@ export function dayKeyOf(when: Date): string {
  * are always set, so they never have anything to ask for.
  */
 export function tickedHolidaysOf(item: ReminderItem): string[] {
-    const allowed = allowedOptionCaseCodesOf(item.kind, quarterlyStepCodeOf(item.intervalDays));
+    const allowed = allowedOptionIdsOf(item.kind, quarterlyStepCodeOf(item.intervalDays));
     if (!allowed.includes('holidays') || !holidaysAreOn(item)) return [];
     return tickedHolidayIds(item);
 }

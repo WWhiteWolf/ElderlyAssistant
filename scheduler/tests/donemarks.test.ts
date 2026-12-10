@@ -31,7 +31,7 @@ function dec(day: number, hour = 12, minute = 0, month = 11): number {
 function weekly(changes: Partial<ReminderItem> = {}): ReminderItem {
     return {
         id: 'w', label: 'Trash', kind: 'weekly', day: 1, hour: 17, minute: 0,
-        weeklyTiming: 'fixed', whenMissed: 'holdUntilDeleted', timeSetAt: dec(1, 9, 0, 10),
+        whenMissed: 'holdUntilDeleted', timeSetAt: dec(1, 9, 0, 10),
         ...changes,
     };
 }
@@ -103,7 +103,7 @@ export function runDoneMarkTests(): void {
 
     test('A flexible Weekly\'s alert belongs to its own calendar, not the picked weekday', () => {
         // Picked Monday, last done Wednesday December 2: it now comes on Wednesdays.
-        const item = weekly({ weeklyTiming: 'flexible', flexibleFrom: dec(2, 10) });
+        const item = weekly({ flexible: true, flexibleFrom: dec(2, 10) });
         assertSame(alertFireOfItem(item, dec(9, 17)), dec(9, 17), 'Wednesday December 9 at 5 PM');
     });
 }

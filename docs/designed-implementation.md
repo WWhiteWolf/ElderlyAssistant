@@ -228,12 +228,14 @@ translator and banner boundaries are:
   The saved item still holds the day-count the engine already steps.
 - **The date line on New and Edit** — left off, it is Due Date.
   Birthdays write Birthdate. The form reads the table.
-- **Which Options cases a kind may carry** — holidays, timezone,
-  secondThursday, and wednesdayAfter. Every kind's translator
-  row carries its allowed list. A Quarterly row also names the shorter
-  list used when a 30, 60, or 90 day chip is on. The form and the
-  saved-item translator read that row; the Options metadata does not
-  keep another kind switch.
+- **Which options a kind may carry** — holidays, timezone, flexible,
+  whenMissed, secondThursday, and wednesdayAfter: the names on the option
+  list, `modules/options/all-options.ts`. Every kind's row on the
+  translator's table carries its list, `allowedOptionIds`. A Quarterly
+  row also names the list used when a 30, 60, or 90 day chip is on,
+  `allowedOptionIdsWhenDayStep`. The form and the saved-item translator
+  read that row; no option keeps a kind switch of its own. See Options,
+  at the end.
 
 A code word is the right shape when the thing is a choice of names.
 
@@ -274,29 +276,54 @@ fields. They do not remember the page.
 
 ### Exclusive groups
 
-An exclusive group is a group of bits that work together. Only one of
-them can be true at once. Turning one on turns the others off. There is
-no both-true case.
+An exclusive group is a set of choices that cannot be on together. Once
+one is complete, the others go back to nothing chosen. There is no
+both-on case.
 
-This is for a difference that looks like bits but must not combine. A
-code word is the right shape when the thing is a choice of names.
+This is for choices that each stand alone but must not combine. A code
+word is the right shape when the thing is one choice among names.
 
-**Same Day Nth Week and Day of First Full Week cannot both be true.**
-That is one exclusive group, on the translator's table. The Options
-sheet turns the others off when you set the last pattern. The translator
-writes at most one. The saved calendar date is not one of those bits. It
-remains the cycle anchor whichever weekday bit is on.
+**Same Day Nth Week and Day of First Full Week cannot both be on.**
+Each says it shuts out the other, and a test checks that the two agree.
+The rule is written once, in `modules/options/all-options.ts`, for any
+option that shuts another out: when one becomes complete on the sheet,
+the one it shuts out goes back to nothing chosen, and a saved reminder
+with both complete keeps neither, rather than guessing which was meant.
+The engine is handed at most one. The saved calendar date is not one of
+them. It remains the cycle anchor whichever weekday pattern is on.
 
 ### What a person chooses in Options
 
-**Each Options choice is stored as an on-or-off bit where it fits**
-(Patrick, 174-new; not built). Every option has a default, so no
-reminder is left unanswered and the decision makers read a plain value.
-Flexible is one: off is Fixed. Each holiday a person selects is one. A
-choice with more than two answers, such as "If it is missed," is stored
-however suits the tree and the rest of the engine best: a code word,
-more than one bit, or a question in the tree. Which one is settled when
-it is coded. The Options redesign is in `docs/options.md`.
+**Each Options choice is saved in the shape that fits it.** A yes-or-no
+is an on-or-off switch. A choice among names is a code word. Anything
+else is whatever suits the tree and the rest of the engine. Every option
+has a default, nothing chosen, so no reminder is left unanswered and the
+decision makers read a plain value. This was Claude's recommendation,
+agreed by Patrick at 174-new; at 190-new Patrick left the shape of each
+choice to Claude.
+
+As each option is saved on a reminder:
+
+- **Flexible**: a switch, `flexible`, on or left off; off is Fixed
+  (190-new). Older saves and backups hold the old word for it,
+  `weeklyTiming`, fixed or flexible. Flexible's own file reads that word
+  the same way, and Save and Restore put the switch in its place. The
+  engine is handed it as `countsFromDoneBit`.
+- **Time zone**: the zone it keeps, `dueTimeZoneText`, with
+  `floatsWithPhone` set off beside it. Both are left off while it follows
+  the phone.
+- **If it is missed**: a code word, `whenMissed`, one of its four answers.
+- **Holidays**: the move, `holidayMove`, before or after, which is there
+  only while Holidays is on; the holidays ticked, `holidayIds`, a list by
+  id, which says what a switch per holiday would say, with no list meaning
+  the 11 federal days; the state, `holidayState`; and the custom days,
+  `customHolidays`.
+- **Same Day Nth Week**: two numbers, the week, `weekdayOrdinal`, 1 to 4
+  or -1 for the last, and the weekday, `ordinalWeekday`.
+- **Day of First Full Week**: two numbers, the weekday, `afterWeekday`,
+  and the day it comes after, `afterDayCount`.
+
+The Options redesign is in `docs/options.md`.
 
 ## What already stands
 
@@ -1218,35 +1245,125 @@ how many the phone is holding that this list does not show.
 ## Options
 
 Options is not a Home page and not a kind of its own. The visible name
-is Options. `app/item-edit.tsx` carries Options. That opens
-`ScreenOptionsSheet` for the cases that belong to that item's kind.
-That is the only place Options is reached from. The kind's translator
-row owns the allowed case codes; the Options metadata owns the words
-and controls for those codes.
+is Options. Add and Edit, `app/item-edit.tsx`, carry an Options button in
+the header, shown only when the kind has options. It opens
+`ScreenOptionsSheet`. That is the only place Options is reached from. Add
+shows only the button. Edit also shows the options already chosen as one
+quick list, a line each, with an Edit button beside it that opens the
+sheet. Scheduled Reminders shows the same quick list in a reminder's
+details. The design and its reasons are in `docs/options.md`.
 
-Done keeps the cases. Back leaves a case, or closes the sheet. Notes
-live on New and Edit, not here. Calendar shading is not a case. The
-saved field stays as inert history. `floatDay` remains disconnected.
-Save strips every live Options field that the kind's row does not
-allow.
+Nothing is on until the person opts in, one reminder at a time, and each
+option shows only the side a person opts into. A kind shows only the
+options that work for it, from its row on the translator's table, and an
+option may add a condition of its own:
 
-The cases are Holidays, Time zone, Same Day Nth Week, and Day of
-First Full Week. On New, the choices that reminder may carry are
-listed on the form, each with a brief description. Holidays is Day
-before or Day after. That is the holiday's own day. The same-week
-move was dropped (#119-new). Time
-zone is Float with phone or Keep this zone. When Keep this zone is
-on, the form line says Keep this zone and the zone name. Then and
-Next Day are the missing-day banner, not an Options case.
+- Daily: Time zone, and If it is missed once it has a time.
+- Weekly: Time zone, Flexible, and If it is missed.
+- Monthly: Holidays, Time zone, Same Day Nth Week, Day of First Full
+  Week, and If it is missed.
+- Quarterly and Yearly: Holidays, Time zone, and If it is missed. A
+  Quarterly that steps by 30, 60, or 90 days has the same three.
+- Appointments: Holidays and Time zone.
+- Birthdays: Time zone and If it is missed.
+- Bucket List: none, and no Options button.
 
-Daily gets Time zone only. Weekly gets Time zone only
-(Holidays taken off, Patrick, #157-new). Appointments and Birthdays get
-Holidays and Time zone. Quarterly and Yearly get Holidays and Time
-zone. Monthly gets Holidays, Time zone, Same Day Nth Week, and Day of
-First Full Week. Bucket List gets none.
+The options:
 
-On Monthly, Same Day Nth Week and Day of First Full Week are
-exclusive. Setting one turns the other off. With neither on, the item
-uses its numbered date. The saved date remains the cycle anchor: Save
-writes it and Done advances from it. Daily shows the occurrence, not
-the saved date beside it.
+- **Holidays** moves the reminder off the holidays ticked for it, to the
+  day before, or to the day after when Day after is chosen. Its lists,
+  the states, the three custom days, the dates typed once for the whole
+  app, the New Year notice, and the check that stops Save while a ticked
+  holiday has no date this year are in `docs/options.md`. A reminder
+  saved before the redesign, with no list, has the 11 federal holidays
+  ticked.
+- **Time zone**: Keep this zone holds the reminder on the zone it was
+  set in. Left alone, it follows the phone.
+- **Flexible**, Weekly only, counts the next one from when this one is
+  marked done. Left alone, the Weekly is Fixed and stays on its day.
+- **If it is missed**: Hold it until I delete it; Hold it until the next
+  one comes, then let it go; The missed line stays a short while; or Drop
+  it. With nothing chosen, a missed reminder is dropped. What each answer
+  does is in "Daily on the shared list", above.
+- **Same Day Nth Week**, Monthly only: the same weekday of one week of
+  each month, the 1st, 2nd, 3rd, 4th, or Last.
+- **Day of First Full Week**, Monthly only: a set weekday a number of
+  days into the month, such as the Wednesday after the 6th.
+
+On Monthly, Same Day Nth Week and Day of First Full Week cannot both be
+on (Exclusive groups, above). Once either is complete it picks the day,
+so the date control on Add and Edit asks only the time, and a new date
+clears it. With neither on, the item uses its numbered date. The saved
+date remains the cycle anchor: Save writes it and Done advances from it.
+Daily shows the occurrence, not the saved date beside it.
+
+The sheet lists the reminder's options, and a tap opens one. Each
+option's page has its short line and a "More about" link to its own
+explanation. The sheet's Guide button explains Options in general, with
+one line per option saying which kinds have it. A change goes to the form
+as it is made, and the reminder keeps it when the form is saved. Back
+steps out of an explanation, then out of an open option, then closes the
+sheet. Done closes it.
+
+Save writes every option, then takes off each one the reminder is not
+offered, by its kind or by the option's own condition, and keeps the rest
+in a shape that can be read: a saved value of the wrong shape is dropped
+rather than guessed at. Restore keeps a saved reminder the same way, and
+the engine reads each option by the same rule. Calendar shading is not an
+option; its saved field stays as inert history. Fields nothing writes any
+more are dropped on Save and on Restore, by the translator's
+`dropRetiredFields`: Float, Then or Next Day, the same-week move
+(#119-new), and the old "does it still need doing?". Then and Next Day
+are the missing-day banner, not an option.
+
+### How an option is built
+
+An option goes in or comes out whole (Options made plug-in, 185-new to
+190-new). The record of how it was built is
+`docs-ref/build-sheets/build-sheet-options-plugin.md`.
+
+- **Its folder.** Each option is a folder under `modules/options/`,
+  holding `meaning.ts`, what it means, which the Mac tests can reach, and
+  `page.tsx`, its page on the sheet. A folder may hold more: all of
+  Holidays is in `modules/options/holidays/`, its lists, its typed dates
+  and their screen, the New Year notice, and the holiday move.
+- **The shape.** Every meaning fills the same shape,
+  `modules/options/option-shape.ts`: its words (the icon, the name, the
+  short line, the More about text, and its Guide line); its saved fields;
+  read, write, and keep valid; its line for the quick list; any condition
+  on being offered; whether it is complete, what it shuts out, and
+  whether it picks the day; whether a change starts the schedule again;
+  anything that stops Save; and what it hands the engine. Taking an
+  option off a reminder is written once, from its saved fields.
+- **Two lists.** `modules/options/all-options.ts` lists the meanings. The
+  sheet's rows, its Guide, the quick list, Save, Restore, and the
+  translator go through it instead of naming options; its work is written
+  once, for any list it is handed. `modules/options/all-option-pages.ts`
+  lists the pages. It is apart because the Mac tests cannot open a page.
+- **Its own name.** An option's name, such as `timezone`, is its own. The
+  kinds' table and the pages list take only names on the list, so the
+  TypeScript check refuses a misspelling.
+- **One direction.** An option never asks the kinds' table or the
+  translator; they ask the options. Which options a kind offers is the
+  table's to say. The one exception is Holidays' New Year notice, which
+  asks the table which kinds offer Holidays; nothing the engine uses
+  reaches it.
+- **Its entry in the engine.** Where an option acts in the engine, the
+  spot carries a comment naming it as that option's entry: Time zone and
+  the Monthly pair in `scheduler/leadmoments.ts`, If it is missed and
+  Flexible in `scheduler/tree.ts`, and Flexible again in the daily roll,
+  `scheduler/dailyreset.ts`. Holidays' move is in its own folder,
+  `holiday-move.ts`, called from `scheduler/leadmoments.ts`.
+- **The tests.** A guard test fails when a folder lacks either file, when
+  the folders and the two lists disagree, or when an option shuts out one
+  that does not shut it out in return. Another checks each Guide line
+  against the kinds' table, every list a kind has under every Quarterly
+  step. A proof puts pretend options on the list, a seventh and a pair
+  that shut each other out, and shows they go everywhere a real one goes,
+  using every part of the shape: `scheduler/tests/optionproof.test.ts`.
+
+**Adding an option** is its folder, with its two files; one line in each
+of the two lists; its saved fields named in `modules/reminder-types.ts`;
+its name on the kinds that offer it, on the translator's table; and, if
+it does something new, its engine fields in `scheduler/inputshape.ts` and
+its entry in the engine. Taking one out is the same, the other way.

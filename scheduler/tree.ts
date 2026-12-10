@@ -866,7 +866,7 @@ function coversDay(fire: number | null, stamp: number): boolean {
  *  engine (Options made plug-in); the option itself is
  *  `modules/options/flexible/`. */
 function isFlexibleWeekly(shaped: ShapedItem): boolean {
-    return shaped.repeatUnitCode === 'week' && shaped.weeklyTimingCode === 'flexible';
+    return shaped.repeatUnitCode === 'week' && shaped.countsFromDoneBit === true;
 }
 
 /**

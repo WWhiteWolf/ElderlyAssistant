@@ -109,12 +109,10 @@ export interface ReminderItem
     // answers no later alert, so it is never cleared.
     okedEarlyAt?: number;
     // Every option's fields are described in its own folder and taken in
-    // above. Extra tap is Then or Next Day on a shifted banner, not a field.
-    // Float is not a row; last existing day is always the engine's rule.
-    // The same-week move was dropped (#119-new). A leftover afterSetDay
-    // bit on an older save is ignored and stripped on the next Save.
+    // above. Fields nothing writes any more are not described here: Float,
+    // Then or Next Day on a shifted banner, the same-week move, and the old
+    // "does it still need doing?". An older save that has one has it dropped
+    // by the translator's `dropRetiredFields`.
     shadeCalendar?: boolean;
     notes?: string;
-    floatDay?: boolean;
-    shiftedChoice?: 'then' | 'next';
 }

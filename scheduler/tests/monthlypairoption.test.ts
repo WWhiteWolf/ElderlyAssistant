@@ -10,14 +10,14 @@
 
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
-import { optionCasesForCodes } from '../../modules/option-cases.ts';
 import {
     clearDayPickers,
     dayPickedByOption,
     emptyOptionValues,
+    optionCasesFor,
+    type OptionValues,
     optionValuesFromItem,
     withOptionChange,
-    type OptionValues,
 } from '../../modules/options/all-options.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { sanitizeCurrentReminderItem, translateReminderItem } from '../translators/translate.ts';
@@ -66,7 +66,7 @@ function pairEngine(item: ReminderItem): unknown[] {
 
 export function runMonthlyPairOptionTests(): void {
     test('The pair\'s words are the ones the sheet showed', () => {
-        const [nth, first] = optionCasesForCodes(['secondThursday', 'wednesdayAfter']);
+        const [nth, first] = optionCasesFor(['secondThursday', 'wednesdayAfter']);
         assertSame(
             [nth.id, nth.icon, nth.name, nth.body],
             ['secondThursday', '📆', 'Same Day Nth Week', 'The same day of one particular week of each month. You pick the weekday and which week: 1st, 2nd, 3rd, 4th, or Last.'],

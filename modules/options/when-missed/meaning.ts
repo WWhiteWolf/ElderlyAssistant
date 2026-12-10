@@ -56,6 +56,7 @@ const WORDS: OptionWords = {
         'The missed line stays a short while: 3 days on Daily and Weekly, and a week on Monthly, Quarterly, Yearly, and Birthdays.',
         'Drop it: the opening message names it, and then it is gone. With nothing chosen, a missed reminder is dropped.',
     ].join('\n\n'),
+    guide: 'Daily (once it has a time), Weekly, Monthly, Quarterly, Yearly, and Birthdays.',
 };
 
 export const whenMissedOption: OptionMeaning<'whenMissed', WhenMissedValue> = {

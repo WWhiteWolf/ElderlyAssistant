@@ -75,10 +75,14 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
 
 ## The Options page's own words (180-new, drafts awaiting Patrick)
 
-- Built at Step 3 as drafts, all in `modules/option-cases.ts`: the
-  sheet's Guide (`OPTIONS_GUIDE_TEXT`), each option's short line and its
-  "More about" explanation (`OPTION_CASES`), and the answers to "If it is
-  missed" (`whenMissedWordsOf`). The short-while answer reads "The missed
+- Built at Step 3 as drafts. Each option's words are in its own folder's
+  `meaning.ts` under `modules/options/`: its short line, its "More about"
+  explanation, and its line in the sheet's Guide. The Guide is built from
+  those lines, between its opening and closing words in
+  `modules/options/all-options.ts`. Since 190-new the Monthly pair has a
+  Guide line each instead of one shared line. The answers to "If it is
+  missed" are in `modules/options/when-missed/meaning.ts`
+  (`whenMissedWordsOf`). The short-while answer reads "The missed
   line stays a short while: 3 days." on Weekly and "...: a week." on the
   others.
 - Each is changed there once Patrick has read it; the User's Guide then

@@ -1,14 +1,24 @@
 // Tests for the Options sheet's choices (Options build sheet, Step 3):
 // which cases a reminder sees, the answers to "If it is missed", and how a
-// tap on the Holidays page turns Holidays on and off.
+// tap on the Holidays page turns Holidays on and off. Also the sheet's Guide
+// (Options made plug-in, Step 5): that it is built from each option's own
+// line, and that each line names the kinds the kinds' table offers it on.
 
-import { chosenOptionLines, optionCasesForCodes } from '../../modules/option-cases.ts';
 import { chosenOptionLinesFor, chosenOptionLinesOfItem, sheetCasesOfReminder } from '../../modules/chosen-options.ts';
-import { emptyOptionValues } from '../../modules/options/all-options.ts';
+import {
+    ALL_OPTIONS,
+    chosenOptionLines,
+    emptyOptionValues,
+    optionCasesFor,
+    OPTIONS_GUIDE_TEXT,
+} from '../../modules/options/all-options.ts';
+import { PAGE_LABELS } from '../../constants/page-names.ts';
+import { allowedOptionIdsOf, isCurrentSavedKind } from '../translators/translate.ts';
 import { holidaysOption, tickedHolidayIds, withHolidayChange } from '../../modules/options/holidays/meaning.ts';
 import { WHEN_MISSED_ANSWERS, whenMissedWordsOf } from '../../modules/options/when-missed/meaning.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
-import type { WeeklyTimingCode, WhenMissedCode } from '../inputshape.ts';
+import { QUARTERLY_STEP_CODES } from '../inputshape.ts';
+import type { QuarterlyStepCode, WhenMissedCode } from '../inputshape.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -20,8 +30,74 @@ function sheetIds(kind: ReminderKind, hasTime = true): string[] {
 }
 
 /** The two answers as the sheet holds them, in the one value store. */
-function answered(weeklyTiming?: WeeklyTimingCode, whenMissed?: WhenMissedCode) {
-    return { ...emptyOptionValues(), flexible: weeklyTiming, whenMissed };
+function answered(flexible: boolean, whenMissed?: WhenMissedCode) {
+    return { ...emptyOptionValues(), flexible, whenMissed };
+}
+
+/** Every kind, each with the name a person sees in `PAGE_LABELS`. */
+const KINDS: ReminderKind[] = Object.keys(PAGE_LABELS).filter(isCurrentSavedKind);
+
+/**
+ * The kinds one Guide line names, read through the names a person sees, and
+ * any name that is not a kind's. A note in brackets, such as "(once it has a
+ * time)", is the option's own condition, written in its own file beside the
+ * line, so it is not read here.
+ */
+function kindsNamedIn(line: string): { kinds: ReminderKind[]; notKinds: string[] } {
+    const text = line.replace(/\s*\([^)]*\)/g, '').replace(/\.$/, '').trim();
+    const except = /^every kind except (.+)$/.exec(text);
+    const names = (except ? except[1] : text)
+        .split(/,\s*(?:and\s+)?|\s+and\s+/)
+        .map((name) => name.trim())
+        .filter((name) => name !== '');
+    const kindOfName = new Map<string, ReminderKind>(KINDS.map((kind) => [PAGE_LABELS[kind], kind]));
+    const named = names.flatMap((name) => kindOfName.get(name) ?? []);
+    return {
+        kinds: except ? KINDS.filter((kind) => !named.includes(kind)) : named,
+        notKinds: names.filter((name) => !kindOfName.has(name)),
+    };
+}
+
+/** A kind's options under one Quarterly step, as the kinds' table gives them. */
+type KindLists = (kind: ReminderKind, step: QuarterlyStepCode) => readonly string[];
+
+/**
+ * Everything wrong between the options' Guide lines and the kinds' table.
+ * Each line must name exactly the kinds that offer the option. A kind offers
+ * it when its list does under every Quarterly step, which reads every list
+ * the kind has: Quarterly's own list for a step by days included. A kind
+ * that offers it under some steps and not others cannot be said in one
+ * line, so that is named as its own problem. `listsOf` is the kinds' table,
+ * handed in, so the check can also be run on a made-up one.
+ */
+function guideTableProblems(
+    options: readonly { id: string; words: { guide: string } }[],
+    listsOf: KindLists,
+): string[] {
+    const problems: string[] = [];
+    for (const one of options) {
+        const { kinds, notKinds } = kindsNamedIn(one.words.guide);
+        const offering: ReminderKind[] = [];
+        const split: ReminderKind[] = [];
+        for (const kind of KINDS) {
+            const offers = QUARTERLY_STEP_CODES.map((step) => listsOf(kind, step).includes(one.id));
+            if (offers.every((yes) => yes)) offering.push(kind);
+            else if (offers.some((yes) => yes)) split.push(kind);
+        }
+        for (const name of notKinds) problems.push(`the Guide line for ${one.id} names ${name}, which is not a kind`);
+        for (const kind of split) {
+            problems.push(`the Guide line for ${one.id} cannot say that ${PAGE_LABELS[kind]} offers it under some steps only`);
+        }
+        for (const kind of offering) {
+            if (!kinds.includes(kind)) problems.push(`the Guide line for ${one.id} leaves out ${PAGE_LABELS[kind]}`);
+        }
+        for (const kind of kinds) {
+            if (!offering.includes(kind) && !split.includes(kind)) {
+                problems.push(`the Guide line for ${one.id} names ${PAGE_LABELS[kind]}, which does not offer it`);
+            }
+        }
+    }
+    return problems;
 }
 
 export function runOptionSheetTests(): void {
@@ -79,21 +155,21 @@ export function runOptionSheetTests(): void {
     });
 
     test('Edit\'s quick list names only what was opted into', () => {
-        const cases = optionCasesForCodes(['timezone', 'flexible', 'whenMissed']);
+        const cases = optionCasesFor(['timezone', 'flexible', 'whenMissed']);
         assertSame(chosenOptionLines({ values: emptyOptionValues(), cases, kind: 'weekly' }), [], 'nothing chosen');
         assertSame(
-            chosenOptionLines({ values: answered('fixed', 'drop'), cases, kind: 'weekly' }),
+            chosenOptionLines({ values: answered(false, 'drop'), cases, kind: 'weekly' }),
             [],
             'Fixed and Drop it are what nothing chosen reads as',
         );
         assertSame(
-            chosenOptionLines({ values: answered('flexible', 'holdAWhile'), cases, kind: 'weekly' }),
+            chosenOptionLines({ values: answered(true, 'holdAWhile'), cases, kind: 'weekly' }),
             ['Flexible', 'If it is missed: The missed line stays a short while: 3 days'],
             'Flexible and the short while',
         );
         const holidays = withHolidayChange(holidaysOption.empty(), { holidayIds: ['federal-christmas', 'easter'] });
         assertSame(
-            chosenOptionLines({ values: { ...emptyOptionValues(), holidays }, cases: optionCasesForCodes(['holidays', 'timezone']), kind: 'appointments' }),
+            chosenOptionLines({ values: { ...emptyOptionValues(), holidays }, cases: optionCasesFor(['holidays', 'timezone']), kind: 'appointments' }),
             ['Holidays: Day before · 2 days'],
             'Holidays with its count',
         );
@@ -102,14 +178,14 @@ export function runOptionSheetTests(): void {
     test('Scheduled Reminders\' details show the same quick list as Edit', () => {
         const weekly: ReminderItem = {
             id: 'w', kind: 'weekly', label: 'Trash', hour: 7, minute: 0, day: 2,
-            weeklyTiming: 'flexible', whenMissed: 'holdAWhile', floatsWithPhone: false, dueTimeZoneText: 'America/New_York',
+            flexible: true, whenMissed: 'holdAWhile', floatsWithPhone: false, dueTimeZoneText: 'America/New_York',
         } as ReminderItem;
         const fromItem = chosenOptionLinesOfItem(weekly);
         assertSame(
             fromItem,
             chosenOptionLinesFor({
                 kind: 'weekly', quarterlyStep: 'none', hasTime: true,
-                values: { ...answered('flexible', 'holdAWhile'), timezone: { heldZone: 'America/New_York' } },
+                values: { ...answered(true, 'holdAWhile'), timezone: { heldZone: 'America/New_York' } },
             }),
             'the details and Edit agree',
         );
@@ -124,5 +200,73 @@ export function runOptionSheetTests(): void {
         assertSame(chosenOptionLinesOfItem(noTime), [], 'a Daily with no time is not asked if it is missed');
         const daily: ReminderItem = { ...noTime, hour: 8, minute: 0 } as ReminderItem;
         assertSame(chosenOptionLinesOfItem(daily), ['If it is missed: Hold it until I delete it'], 'a Daily with a time');
+    });
+
+    test('The Guide is built from each option\'s own line, in the list\'s order', () => {
+        // The words as they were when the Guide was one block, but for the
+        // Monthly pair, which now has a line each (Patrick, 190-new).
+        assertSame(
+            OPTIONS_GUIDE_TEXT,
+            [
+                'Options change how one reminder behaves. Nothing here is on until you turn it on, and what you choose belongs to this reminder only.',
+                'Each kind of reminder shows only the options that work for it:',
+                '• Holidays: Monthly, Quarterly, Yearly, and Appointments.',
+                '• Time zone: every kind except Bucket List.',
+                '• Flexible: Weekly.',
+                '• If it is missed: Daily (once it has a time), Weekly, Monthly, Quarterly, Yearly, and Birthdays.',
+                '• Same Day Nth Week: Monthly.',
+                '• Day of First Full Week: Monthly.',
+                'Tap an option to set it. Each one has its own "More about" link that explains it in full.',
+            ].join('\n\n'),
+            'the Guide',
+        );
+    });
+
+    test('Each option\'s Guide line names the kinds the table offers it on', () => {
+        assertSame(guideTableProblems(ALL_OPTIONS, allowedOptionIdsOf), [], 'nothing wrong');
+    });
+
+    test('The Guide check fails where it should', () => {
+        assertSame(
+            guideTableProblems([{ id: 'flexible', words: { guide: 'Weekly and Monthly.' } }], allowedOptionIdsOf),
+            ['the Guide line for flexible names Monthly, which does not offer it'],
+            'one kind too many',
+        );
+        assertSame(
+            guideTableProblems([{ id: 'holidays', words: { guide: 'Monthly, Quarterly, and Yearly.' } }], allowedOptionIdsOf),
+            ['the Guide line for holidays leaves out Appointments'],
+            'one kind left out',
+        );
+        assertSame(
+            guideTableProblems([{ id: 'timezone', words: { guide: 'every kind except Daily.' } }], allowedOptionIdsOf),
+            [
+                'the Guide line for timezone leaves out Daily',
+                'the Guide line for timezone names Bucket List, which does not offer it',
+            ],
+            'the wrong exception',
+        );
+        assertSame(
+            guideTableProblems([{ id: 'flexible', words: { guide: 'Weakly.' } }], allowedOptionIdsOf),
+            [
+                'the Guide line for flexible names Weakly, which is not a kind',
+                'the Guide line for flexible leaves out Weekly',
+            ],
+            'a misspelt kind',
+        );
+        // A made-up table where Quarterly drops Holidays while it steps by
+        // days: the real Guide line cannot say that.
+        const droppedOnDaySteps: KindLists = (kind, step) => (kind === 'quarterly' && step !== 'none'
+            ? allowedOptionIdsOf(kind, step).filter((id) => id !== 'holidays')
+            : allowedOptionIdsOf(kind, step));
+        assertSame(
+            guideTableProblems(ALL_OPTIONS.filter((one) => one.id === 'holidays'), droppedOnDaySteps),
+            ['the Guide line for holidays cannot say that Quarterly offers it under some steps only'],
+            'a kind whose lists disagree',
+        );
+    });
+
+    test('The sheet\'s rows carry the words they show, and not the Guide line', () => {
+        const [row] = optionCasesFor(['timezone']);
+        assertSame(Object.keys(row).sort(), ['body', 'icon', 'id', 'more', 'name'], 'the row\'s words only');
     });
 }

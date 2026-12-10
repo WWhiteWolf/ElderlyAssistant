@@ -74,11 +74,15 @@ THE ORDER (your word, 174-new), one at a time:
    the typed dates and their page, and the New Year notice. Part 3 is
    built: the holiday move has a file of its own, its facts gathered as
    plain yes-or-no bits and the day read off them, and it gives the same
-   answer as before in every one of 3,439,914 cases checked. Next is Step
-   5, clearing up and the proof.
-   Each option gets a folder of its own, and
-   all of Holidays goes in one folder. The medicine log does not have to fit; if it does not,
-   it becomes a feature of its own.
+   answer as before in every one of 3,439,914 cases checked. Step 5 is
+   built (190-new): the old options file is retired, each option carries
+   its own line of the Options Guide (the Monthly pair now has a line each),
+   and a test puts a pretend seventh option on the list and shows it goes
+   everywhere a real one does, with no other file touched. All five steps
+   are built. One small leftover, a piece of its own if you want it: Save
+   still clears one of Flexible's saved fields by name.
+   The medicine log does not have to fit; if it does not, it becomes a
+   feature of its own.
 6. BACKUPS CARRY THE LOGS, AND A RESTORE BRINGS THEM BACK. Today a
    backup holds the reminder list and settings, not the logs, so deleting
    the app loses them for good. Open for when it is built: Replace would
@@ -138,6 +142,11 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+264. 190-new (2026-12-09) — Options made plug-in finished: Step 5
+    built, then checked twice at your asking and the shortcuts put right.
+    Flexible is now saved as a simple on-or-off switch; older reminders and
+    backups read the same. Nothing you see changes. 734 of 734 tests pass.
 
 263. 189-new (2026-12-09) — Options made plug-in, Step 4 Parts 2 and 3
     built: the rest of Holidays moved into its folder, the holiday lists,

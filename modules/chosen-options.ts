@@ -2,25 +2,28 @@
 // (Options build sheet, Steps 4 and 5). Edit and Scheduled Reminders'
 // details both ask here, so the two lists cannot disagree.
 //
-// It sits apart from `option-cases.ts` and the option files because it asks
+// It sits apart from the option list and the option files because it asks
 // the kinds' table, and they must not.
 
 import type { ReminderItem, ReminderKind } from './reminder-types';
-import type { OptionCaseCode, QuarterlyStepCode } from '../scheduler/inputshape.ts';
+import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { quarterlyStepCodeOf } from '../scheduler/inputshape.ts';
-import { allowedOptionCaseCodesOf } from '../scheduler/translators/translate.ts';
-import { chosenOptionLines, optionCasesForCodes, type OptionCase } from './option-cases.ts';
+import { allowedOptionIdsOf } from '../scheduler/translators/translate.ts';
 import {
-    keepOptionValuesForCodes,
+    chosenOptionLines,
+    keepOfferedOptionValues,
     offeredOf,
+    optionCasesFor,
     optionValuesFromItem,
+    type OptionCase,
+    type OptionId,
     type OptionValues,
 } from './options/all-options.ts';
 
 /** What the Options sheet shows for one reminder. */
 export type SheetCasesOfReminder = {
     /** The options this reminder is offered, in the sheet's order. */
-    offeredCodes: readonly OptionCaseCode[];
+    offeredIds: readonly OptionId[];
     /** Their rows on the sheet. */
     cases: OptionCase[];
 };
@@ -36,11 +39,11 @@ export function sheetCasesOfReminder(parts: {
     quarterlyStep: QuarterlyStepCode;
     hasTime: boolean;
 }): SheetCasesOfReminder {
-    const offeredCodes = offeredOf(allowedOptionCaseCodesOf(parts.kind, parts.quarterlyStep), {
+    const offeredIds = offeredOf(allowedOptionIdsOf(parts.kind, parts.quarterlyStep), {
         kind: parts.kind,
         hasTime: parts.kind !== 'daily' || parts.hasTime,
     });
-    return { offeredCodes, cases: optionCasesForCodes(offeredCodes) };
+    return { offeredIds, cases: optionCasesFor(offeredIds) };
 }
 
 /**
@@ -63,11 +66,11 @@ export function chosenOptionLinesFor(parts: {
  */
 export function chosenOptionLinesOfItem(item: ReminderItem): string[] {
     const quarterlyStep = quarterlyStepCodeOf(item.intervalDays);
-    const kindList = allowedOptionCaseCodesOf(item.kind, quarterlyStep);
+    const kindList = allowedOptionIdsOf(item.kind, quarterlyStep);
     return chosenOptionLinesFor({
         kind: item.kind,
         quarterlyStep,
         hasTime: typeof item.hour === 'number',
-        values: keepOptionValuesForCodes(optionValuesFromItem(item), kindList),
+        values: keepOfferedOptionValues(optionValuesFromItem(item), kindList),
     });
 }

@@ -5,12 +5,5 @@ import type { OptionPageProps } from '../option-shape';
 import type { FlexibleValue } from './meaning';
 
 export default function FlexiblePage({ value, onChange }: OptionPageProps<FlexibleValue>) {
-    const flexible = value === 'flexible';
-    return (
-        <OneButton
-            label="Flexible"
-            on={flexible}
-            onPress={() => onChange(flexible ? 'fixed' : 'flexible')}
-        />
-    );
+    return <OneButton label="Flexible" on={value} onPress={() => onChange(!value)} />;
 }

@@ -191,6 +191,7 @@ const WORDS: OptionWords = {
         'Six holidays follow the moon: Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year. You type their dates in. Any date showing question marks is one the app does not know; tap it to type the date. A date is typed once, and every reminder with that holiday ticked uses it. At the start of each year a notice asks for the new dates. Until a date is in, that holiday moves no reminder.',
         'You can also add up to three days of your own, each with a name and a date. On a Monthly, Quarterly, or Yearly reminder they come every year; on an Appointment, once.',
     ].join('\n\n'),
+    guide: 'Monthly, Quarterly, Yearly, and Appointments.',
 };
 
 export const holidaysOption: OptionMeaning<'holidays', HolidaysValue> = {

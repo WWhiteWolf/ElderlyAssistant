@@ -4,8 +4,7 @@ import { Cover } from './Cover';
 import OptionCaseBody from './OptionCaseBody';
 import { HeaderButton, PageFrame } from './PageFrame';
 import { Theme, useTheme } from '../constants/Themes';
-import { OPTIONS_GUIDE_TEXT, type OptionCase } from '../modules/option-cases';
-import type { OptionValues } from '../modules/options/all-options';
+import { OPTIONS_GUIDE_TEXT, type OptionCase, type OptionValues } from '../modules/options/all-options';
 import type { ReminderKind } from '../modules/reminder-types';
 
 export default function ScreenOptionsSheet({

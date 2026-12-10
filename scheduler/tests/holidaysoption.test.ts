@@ -11,10 +11,11 @@
 // stop with an error. Both are checked below.
 
 import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
-import { keepOptionsForCodes, optionCasesForCodes } from '../../modules/option-cases.ts';
 import {
     emptyOptionValues,
-    keepOptionValuesForCodes,
+    keepOfferedOptions,
+    keepOfferedOptionValues,
+    optionCasesFor,
     optionValuesFromItem,
     saveStopOf,
     writeOptionValues,
@@ -73,7 +74,7 @@ function engineFields(item: ReminderItem): unknown[] {
 
 export function runHolidaysOptionTests(): void {
     test('Holidays\' words are the ones the sheet showed', () => {
-        const [one] = optionCasesForCodes(['holidays']);
+        const [one] = optionCasesFor(['holidays']);
         assertSame(
             [one.id, one.icon, one.name, one.body],
             ['holidays', '🎉', 'Holidays', 'Moves this reminder off the holidays you tick: to the day before, or to the day after if you choose Day after.'],
@@ -84,9 +85,9 @@ export function runHolidaysOptionTests(): void {
 
     test('Holidays read and keep valid: one rule, as Restore kept it', () => {
         assertSame(holidaysOption.empty(), {}, 'a new reminder has nothing chosen');
-        assertSame(holidayFields(keepOptionsForCodes(SAVED.full, ['holidays'])), holidayFields(SAVED.full), 'a whole saved choice is kept');
+        assertSame(holidayFields(keepOfferedOptions(SAVED.full, ['holidays'])), holidayFields(SAVED.full), 'a whole saved choice is kept');
         assertSame(
-            holidayFields(keepOptionsForCodes(SAVED.damaged, ['holidays'])),
+            holidayFields(keepOfferedOptions(SAVED.damaged, ['holidays'])),
             [
                 'before', undefined, ['federal-christmas', 'easter'],
                 [{ name: 'A', month: 0, day: 1 }, { name: 'B', month: 2, day: 2 }, { name: 'C', month: 3, day: 3, year: 2027 }],
@@ -94,12 +95,12 @@ export function runHolidaysOptionTests(): void {
             'an empty state, a repeat, a number, unreal days and a fourth day are dropped',
         );
         assertSame(
-            holidayFields(keepOptionsForCodes(SAVED.badMove, ['holidays'])),
+            holidayFields(keepOfferedOptions(SAVED.badMove, ['holidays'])),
             [undefined, 'TX', ['federal-christmas'], undefined],
             'a move of the wrong shape is dropped, and with it Holidays is off',
         );
         assertSame(
-            holidayFields(keepOptionsForCodes(SAVED.notLists, ['holidays'])),
+            holidayFields(keepOfferedOptions(SAVED.notLists, ['holidays'])),
             ['before', undefined, undefined, undefined],
             'a ticked list or own days that are not lists are dropped',
         );
@@ -107,20 +108,20 @@ export function runHolidaysOptionTests(): void {
     });
 
     test('Holidays clear: a kind without Holidays keeps none of it', () => {
-        assertSame(holidayFields(keepOptionsForCodes(SAVED.full, [])), [undefined, undefined, undefined, undefined], 'all four go');
+        assertSame(holidayFields(keepOfferedOptions(SAVED.full, [])), [undefined, undefined, undefined, undefined], 'all four go');
         const weekly = sanitizeCurrentReminderItem({ ...SAVED.full, kind: 'weekly', day: 2 });
         assertSame(holidayFields(weekly), [undefined, undefined, undefined, undefined], 'Restore on a Weekly');
     });
 
     test('Holidays write: the four that have a value, and none of the rest', () => {
-        const values = keepOptionValuesForCodes(optionValuesFromItem(SAVED.full), ['holidays']);
+        const values = keepOfferedOptionValues(optionValuesFromItem(SAVED.full), ['holidays']);
         assertSame(holidayFields(writeOptionValues(base, values)), holidayFields(SAVED.full), 'read and written back');
         const emptied = writeOptionValues(SAVED.full, { ...values, holidays: { holidayIds: [] } });
         assertSame(holidayFields(emptied), [undefined, undefined, [], undefined], 'an empty ticked list is written as empty');
     });
 
     test('A reminder saved before the redesign moves for the 11 federal holidays, everywhere', () => {
-        const values = keepOptionValuesForCodes(optionValuesFromItem(SAVED.beforeRedesign), ['holidays']);
+        const values = keepOfferedOptionValues(optionValuesFromItem(SAVED.beforeRedesign), ['holidays']);
         assertSame(tickedHolidayIds(values.holidays), [...FEDERAL_HOLIDAY_IDS], 'the page shows them ticked');
         assertSame(chosenOptionLinesOfItem(SAVED.beforeRedesign), ['Holidays: Day before · 11 days'], 'the quick list counts them');
         assertSame(engineFields(SAVED.beforeRedesign)[1], [...FEDERAL_HOLIDAY_IDS], 'the engine is handed them');
@@ -174,7 +175,7 @@ export function runHolidaysOptionTests(): void {
 
     test('A reminder whose own days are not a list opens on Edit and in the details', () => {
         assertSame(chosenOptionLinesOfItem(SAVED.notLists), ['Holidays: Day before · 11 days'], 'the details');
-        const values = keepOptionValuesForCodes(optionValuesFromItem(SAVED.notLists), ['holidays']);
+        const values = keepOfferedOptionValues(optionValuesFromItem(SAVED.notLists), ['holidays']);
         assertSame(values.holidays, { holidayMove: 'before' }, 'Edit opens it as Restore keeps it');
     });
 

@@ -187,15 +187,16 @@ reminder with a holiday move is handed the 11 federal days by the
 translator. A missing-day shift is left as it is, and is not also
 moved for a holiday.
 
-**What a person chooses in Options** (Patrick, 174-new; not built).
-Each choice is stored as an on-or-off bit where it fits, and every
-option has a default, so the engine reads a plain value and never an
-unanswered one. Flexible is a bit, off for Fixed; each selected holiday
-is a bit. A choice with more than two answers, such as "If it is
-missed," is stored however suits the tree and the engine best: a code
-word, more than one bit, or a question in the tree, settled when it is
-coded. The fields above keep today's codes until then. The Options
-redesign is in `docs/options.md`.
+**What a person chooses in Options.** Each choice is saved in the shape
+that fits it, and every option has a default, so the engine reads a
+plain value and never an unanswered one. A yes-or-no is a switch:
+Flexible is saved as `flexible`, on or left off, and handed to the engine
+as `countsFromDoneBit` (190-new). A choice among names is a code word,
+such as "If it is missed". This was Claude's recommendation, agreed by
+Patrick at 174-new; at 190-new Patrick left the shape of each choice to
+Claude. How each option is saved is listed in
+`docs/designed-implementation.md`, under "What a person chooses in
+Options". The Options redesign is in `docs/options.md`.
 
 **What the kind is allowed to do.** `canBeDoneBit`.
 `canBePushedBackBit`. `pushBackSourceCode`, left off when a push-back

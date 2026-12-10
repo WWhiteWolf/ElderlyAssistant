@@ -35,7 +35,7 @@ import {
 import { assembleFormItem } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import {
-    allowedOptionCaseCodesOf,
+    allowedOptionIdsOf,
     dateLabelTextOf,
     keepsBirthYearOf,
     timeWriteCodeOf,
@@ -45,7 +45,7 @@ import {
     clearDayPickers,
     dayPickedByOption,
     emptyOptionValues,
-    keepOptionValuesForCodes,
+    keepOfferedOptionValues,
     optionValuesFromItem,
     saveStopOf,
     type OptionValues,
@@ -263,8 +263,8 @@ export default function ItemEditScreen() {
                     if (typeof found.intervalMonths === 'number') setIntervalMonths(found.intervalMonths);
                     const foundStep = quarterlyStepCodeOf(found.intervalDays);
                     setQuarterlyStep(foundStep);
-                    const foundOffered = allowedOptionCaseCodesOf(found.kind, foundStep);
-                    setOptionValues(keepOptionValuesForCodes(optionValuesFromItem(found), foundOffered));
+                    const foundOffered = allowedOptionIdsOf(found.kind, foundStep);
+                    setOptionValues(keepOfferedOptionValues(optionValuesFromItem(found), foundOffered));
                     if (typeof found.day === 'number' && found.kind === 'weekly') setPendingDay(found.day);
                     if (typeof found.hour === 'number' && typeof found.minute === 'number') {
                         const t = new Date(new Date().setHours(found.hour, found.minute, 0, 0));
@@ -418,7 +418,7 @@ export default function ItemEditScreen() {
     // time (#160-new). The quick list comes from the same place as Scheduled
     // Reminders' details (Step 5).
     const optionParts = { kind: editKind, quarterlyStep, hasTime: pendingTime !== null };
-    const { offeredCodes, cases: sheetCases } = sheetCasesOfReminder(optionParts);
+    const { offeredIds, cases: sheetCases } = sheetCasesOfReminder(optionParts);
     const chosenLines = chosenOptionLinesFor({ ...optionParts, values: optionValues });
 
     // The one pop-up at Save is the AM or PM check.
@@ -450,7 +450,7 @@ export default function ItemEditScreen() {
         }
         // An option can stop Save until it is put right; its button opens
         // that option's page.
-        const stopping = saveStopOf(optionValues, offeredCodes, { year: new Date().getFullYear() });
+        const stopping = saveStopOf(optionValues, offeredIds, { year: new Date().getFullYear() });
         if (stopping) {
             Alert.alert(
                 stopping.stop.title,
@@ -625,8 +625,8 @@ export default function ItemEditScreen() {
                                 onPress={() => {
                                     const nextStep = quarterlyStep === step ? 'none' : step;
                                     setQuarterlyStep(nextStep);
-                                    const nextOffered = allowedOptionCaseCodesOf(editKind, nextStep);
-                                    setOptionValues((current) => keepOptionValuesForCodes(current, nextOffered));
+                                    const nextOffered = allowedOptionIdsOf(editKind, nextStep);
+                                    setOptionValues((current) => keepOfferedOptionValues(current, nextOffered));
                                 }}
                             >
                                 <Text style={[styles.recurBtnText, quarterlyStep === step && styles.recurBtnTextActive]}>

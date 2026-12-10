@@ -5,7 +5,7 @@
 
 import {
     dateWriteCodeOf,
-    dropRetiredAnswer,
+    dropRetiredFields,
     hasQuarterlyStepOf,
     keepsLeadChipsOf,
     keepsBirthYearOf,
@@ -15,8 +15,12 @@ import {
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
-import { keepOptionsForCodes } from './option-cases.ts';
-import { listedScheduleChanged, writeOptionValues, type OptionValues } from './options/all-options.ts';
+import {
+    keepOfferedOptions,
+    listedScheduleChanged,
+    writeOptionValues,
+    type OptionValues,
+} from './options/all-options.ts';
 import type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types.ts';
 
 function hourMinuteOf(saved: { hour?: number | null; minute?: number | null }): { hour?: number; minute?: number } {
@@ -193,8 +197,8 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     // missed asking only a reminder with a time. Two options complete that
     // shut each other out are both taken off there too.
     next = writeOptionValues(next, parts.optionValues);
-    next = keepOptionsForCodes(next, optionsOfferedFor(next));
-    next = dropRetiredAnswer(next);
+    next = keepOfferedOptions(next, optionsOfferedFor(next));
+    next = dropRetiredFields(next);
 
     // A new day, time, or timing starts the schedule again, so a flexible
     // Weekly counts from the day picked, not from an older Done.
