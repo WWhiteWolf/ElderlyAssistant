@@ -17,6 +17,81 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 185-new (2026-12-09): Modularity survey; Options plug-in build sheet written and its questions settled
+
+**Commit.** Patrick said 184-new is committed.
+
+**The goal, in Patrick's words.** Look at the modularity of the options,
+and see whether other parts of the app could work better or gain from being
+modular. He added the engine, which he thought already fairly modular.
+Reading only.
+
+**The survey.** No option goes in or comes out whole. Files each touches:
+Holidays 9, Time zone 6, Flexible 9, If it is missed 9, Same Day Nth Week 8,
+Day of First Full Week 6. `modules/option-cases.ts` is arranged by job, each
+block naming every option by hand; Flexible and If it is missed take a second
+road apart from the other four; the Monthly pair's "not both" rule is written
+by name in several places. The engine is modular already: one translator, one
+calendar, one tree, one place that sets alerts. The reminder kinds' table in
+`translate.ts` holds most of each kind, with a few hand-written lists of all
+eight kinds outside it (the page per kind twice, in `app/_layout.tsx` and
+`app/item-edit.tsx`; the log name per kind in `modules/history-log.ts`). The
+backup's Settings are one list, but the reminder list, last-date mark and Home
+order are named by hand in export and restore separately, and the logs are not
+in it. Banners and their buttons are one catalog already. Each kind's page is
+five lines onto the shared list page. Order of gain: Options, then the backup
+if the logs go in.
+
+**The build sheet.** `docs-ref/build-sheets/build-sheet-options-plugin.md`,
+with its line in `docs/index.md`. Settled with Patrick along the way:
+- Each option is a folder of its own in `modules/options/`, holding
+  `meaning.ts` and `page.tsx`. Patrick asked for the folder so the two halves
+  are hard to miss. The first proposal had them in two different folders, and
+  Claude's question had not made that clear.
+- Two lists, one of meanings and one of pages, with a guard test that the
+  folders and both lists agree. Weighed on the way, with Mac experiments in a
+  scratch folder outside the project: Patrick's idea of one file with the test
+  reading only the non-screen part (Node 24.14.1 refuses a screen file
+  outright, before reading a line), and the meaning file pointing to its own
+  screen (works on the Mac, the TypeScript check catches a misspelling, but
+  unproven on the phone). Patrick chose the two lists. He said Claude should
+  have laid out his one-file idea when he first raised it instead of folding
+  it into a line, which is right.
+- All of Holidays goes in one folder, its app-wide parts included: the lists,
+  the date working, the states, the typed dates and their screen, the New
+  Year notice, the move, and the option's files. Only one-line hook-ups stay
+  outside, seven of them, each found in the code. Patrick's idea, replacing
+  Claude's plan to leave the app-wide parts in place.
+- The Holidays move gets its own file of control bits. Patrick asked whether
+  Holidays would gain from a decision mechanism of its own, a tree or control
+  words. A two-pass reading found that finding which days are holidays already
+  works like control words and needs nothing; the person's choices are only
+  scattered, and gather into the meaning file; the move is about nine yes-or-no
+  facts over three functions with the pick in a fourth, and control bits fit
+  it better than a tree.
+- The step order was left to Claude: Time zone; Flexible and If it is missed,
+  the hardest fit, early; the Monthly pair; Holidays in two parts; clearing up
+  and a proof with a pretend seventh option.
+- Also in the sheet: adding an option means describing its saved fields in
+  `modules/reminder-types.ts`; the option files never ask the kinds' table or
+  the translator; Edit's Save check for Holidays becomes a question any
+  option can answer.
+The rest of the shape is Claude's proposal; Patrick reviews the sheet as a
+whole before Step 1.
+
+**Checked, not a fault.** A Day before move landing on a time already past is
+covered by `tree.test.ts` and right by design: Day before lands earlier than
+the holiday, so the engine keeps finding it; only Day after needs the carried
+fire.
+
+**The medicine log.** It may not fit the option shape: every option changes
+when a reminder comes, and the lasting log changes what is kept afterward.
+Patrick: not a showstopper. If it does not fit, it becomes a feature of its
+own, in a folder like Holidays', with at most a switch in Options.
+
+**Effort.** Patrick moved from high to extra high partway through, for the
+design questions. Nothing built; 652 of 652 unchanged.
+
 ## 184-new (2026-12-09): Expo 57 in on the Mac; Siri removed; history and tags trimmed
 
 **Commit.** Patrick said 183-new is committed.

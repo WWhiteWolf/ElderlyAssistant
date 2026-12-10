@@ -72,13 +72,27 @@ These are the rulings needed every session. The rest are in
    matches the Xcode to each. He tries each one on his phone before the
    next. **Expo 57 is on his phone as build 137. Then 58.** Each step may need the text-size patch fitted again.
 
-**Next session: a modularity survey, reading only.** For the reminder
-kinds, the backup, the banners and their buttons, the pages, and anything
-else that turns up, count how many places one piece touches and say
-whether it goes in or comes out whole. A short report; nothing changed. It
-is a heavy read. Behind it, on `docs/pending.txt`: What's Next 5, Options
-made plug-in, with the lasting log for medicines as the solid new option;
-and What's Next 6, backups carrying the logs.
+**Next: Options made plug-in (What's Next 5).** The modularity survey is
+done. Its plan for Options is the build sheet
+`docs-ref/build-sheets/build-sheet-options-plugin.md`. Its three questions
+are settled; the rest of its shape is a proposal. **Patrick reviews the
+sheet as a whole before Step 1 is built.** Each option becomes a folder
+of its own, and all of Holidays goes in one folder. The medicine log does
+not have to fit the option shape; if it does not, it becomes a feature of
+its own. Behind it, on `docs/pending.txt`: What's Next 6, backups carrying
+the logs.
+
+**Survey findings not built, for later.**
+- The reminder kinds: the kinds' table in `translate.ts` holds most of
+  each kind, but the page for each kind is written by hand twice
+  (`app/_layout.tsx` and `app/item-edit.tsx`), and the log name for each
+  kind in `modules/history-log.ts`. Small gain unless a new kind comes.
+- The backup: Settings are one list, but the reminder list, the last-date
+  mark and the Home order are named by hand in export and restore
+  separately, and the logs are not in it. One entry per saved thing that
+  both read would let the logs go in whole, for What's Next 6.
+- Banners and their buttons are one catalog already, and each kind's page
+  is five lines onto the shared list page. Nothing to gain there.
 
 **Also next:** a flexible Weekly's Edit page shows the weekday it was
 first set to, not the one it now comes on. The reminder itself comes on
