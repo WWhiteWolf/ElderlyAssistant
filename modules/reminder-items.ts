@@ -1,4 +1,5 @@
 import { PAGE_LABELS } from '../constants/page-names';
+import { DAY_NAMES } from '../constants/day-names';
 import {
     runDailyReset,
     runScheduler,
@@ -14,7 +15,6 @@ import {
 import {
     translateReminderItems,
     doneActionCodeOf,
-    exclusiveGroupBitsOf,
     itemNameOf,
     keepsBirthYearOf,
     asksShortSnoozeMinutesOf,
@@ -22,7 +22,7 @@ import {
     leftOffCalendarOf,
     livesOnDailyOf,
 } from '../scheduler/translators/translate';
-export { asksShortSnoozeMinutesOf, doneActionCodeOf, exclusiveGroupBitsOf, hasNoDayOf, itemNameOf, keepsBirthYearOf, leftOffCalendarOf, livesOnDailyOf };
+export { asksShortSnoozeMinutesOf, doneActionCodeOf, hasNoDayOf, itemNameOf, keepsBirthYearOf, leftOffCalendarOf, livesOnDailyOf };
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
 import { alertActionApplies, alertFireOfItem, alertInFront, comingUpOf, doneOnDate, fireIsLive, isDateOf, liveMissedDay, missedDaysShowing, missedFireOfItem, onDailyToday, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withEarlyOk, withWait, withoutMissedDays, withoutWait, withSkip } from '../scheduler/shown-on-date';
 import { comingUpWordsOf, missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
@@ -50,7 +50,6 @@ export {
 } from '../scheduler/inputshape';
 export type { QuarterlyStepCode } from '../scheduler/inputshape';
 
-export const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** The tag on a visitor's Daily label. A kind with none is never tagged. */

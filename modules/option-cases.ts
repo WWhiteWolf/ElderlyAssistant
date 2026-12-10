@@ -8,8 +8,6 @@ import {
     type OptionValues,
 } from './options/all-options.ts';
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 /** One option as the Options sheet shows it: its name and its words. */
 export type OptionCase = {
     id: OptionCaseCode;
@@ -35,16 +33,11 @@ export type OptionSettings = {
     holidayIds?: string[];
     customHolidays?: SavedCustomHoliday[];
     shadeCalendar: boolean;
-    weekdayOrdinal?: number;
-    ordinalWeekday?: number;
-    afterWeekday?: number;
-    afterDayCount: number;
 };
 
 export function emptyOptionSettings(): OptionSettings {
     return {
         shadeCalendar: false,
-        afterDayCount: 6,
     };
 }
 
@@ -79,20 +72,6 @@ export const OPTION_CASES: OptionCase[] = [
             'Six holidays follow the moon: Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year. You type their dates in. Any date showing question marks is one the app does not know; tap it to type the date. A date is typed once, and every reminder with that holiday ticked uses it. At the start of each year a notice asks for the new dates. Until a date is in, that holiday moves no reminder.',
             'You can also add up to three days of your own, each with a name and a date. On a Monthly, Quarterly, or Yearly reminder they come every year; on an Appointment, once.',
         ].join('\n\n'),
-    },
-    {
-        id: 'secondThursday',
-        icon: '📆',
-        name: 'Same Day Nth Week',
-        body: 'The same day of one particular week of each month. You pick the weekday and which week: 1st, 2nd, 3rd, 4th, or Last.',
-        more: 'For a reminder that comes on, say, the second Thursday of every month, whatever the date. Pick the week and the weekday. It cannot be used together with Day of First Full Week.',
-    },
-    {
-        id: 'wednesdayAfter',
-        icon: '📅',
-        name: 'Day of First Full Week',
-        body: 'A particular day in the first full week of each month. You pick the weekday and the day.',
-        more: 'For a reminder that comes on a set weekday a number of days into the month, such as the Wednesday after the 6th. Pick the weekday and the day. It cannot be used together with Same Day Nth Week.',
     },
 ];
 
@@ -181,35 +160,6 @@ export function appliedOptionRows(settings: OptionSettings): AppliedOption[] {
             });
         }
     }
-    if (settings.weekdayOrdinal != null && settings.ordinalWeekday != null) {
-        const one = named('secondThursday');
-        if (one) {
-            const ordinal =
-                settings.weekdayOrdinal === -1 ? 'Last'
-                : settings.weekdayOrdinal === 1 ? '1st'
-                : settings.weekdayOrdinal === 2 ? '2nd'
-                : settings.weekdayOrdinal === 3 ? '3rd'
-                : settings.weekdayOrdinal === 4 ? '4th'
-                : String(settings.weekdayOrdinal);
-            rows.push({
-                id: 'secondThursday',
-                icon: one.icon,
-                name: one.name,
-                value: `${ordinal} ${DAY_NAMES[settings.ordinalWeekday]}`,
-            });
-        }
-    }
-    if (settings.afterWeekday != null) {
-        const one = named('wednesdayAfter');
-        if (one) {
-            rows.push({
-                id: 'wednesdayAfter',
-                icon: one.icon,
-                name: one.name,
-                value: `${DAY_NAMES[settings.afterWeekday]} after ${settings.afterDayCount}`,
-            });
-        }
-    }
     return rows;
 }
 
@@ -250,10 +200,6 @@ export function optionsFromItem(item: ReminderItem): OptionSettings {
             ? { customHolidays: item.customHolidays.map((one) => ({ ...one })) }
             : {}),
         shadeCalendar: !!item.shadeCalendar,
-        weekdayOrdinal: item.weekdayOrdinal,
-        ordinalWeekday: item.ordinalWeekday,
-        afterWeekday: item.afterWeekday,
-        afterDayCount: typeof item.afterDayCount === 'number' ? item.afterDayCount : 6,
     };
 }
 
@@ -273,129 +219,6 @@ export function applyConnectedOptions(item: ReminderItem, settings: OptionSettin
     delete (out as { afterSetDay?: boolean }).afterSetDay;
     delete out.floatDay;
     delete out.shiftedChoice;
-    if (settings.weekdayOrdinal != null && settings.ordinalWeekday != null) {
-        out.weekdayOrdinal = settings.weekdayOrdinal;
-        out.ordinalWeekday = settings.ordinalWeekday;
-    } else {
-        delete out.weekdayOrdinal;
-        delete out.ordinalWeekday;
-    }
-    if (settings.afterWeekday != null) {
-        out.afterWeekday = settings.afterWeekday;
-        out.afterDayCount = settings.afterDayCount;
-    } else {
-        delete out.afterWeekday;
-        delete out.afterDayCount;
-    }
-    return out;
-}
-
-export function secondThursdayComplete(s: {
-    weekdayOrdinal?: number;
-    ordinalWeekday?: number;
-}): boolean {
-    return s.weekdayOrdinal != null && s.ordinalWeekday != null;
-}
-
-export function wednesdayAfterComplete(s: { afterWeekday?: number }): boolean {
-    return s.afterWeekday != null;
-}
-
-/** True when one weekday bit of the exclusive group is complete. */
-export function weekdayPatternComplete(s: {
-    weekdayOrdinal?: number;
-    ordinalWeekday?: number;
-    afterWeekday?: number;
-}): boolean {
-    return secondThursdayComplete(s) || wednesdayAfterComplete(s);
-}
-
-function namedBitComplete(settings: OptionSettings, name: OptionCaseCode): boolean {
-    if (name === 'secondThursday') return secondThursdayComplete(settings);
-    if (name === 'wednesdayAfter') return wednesdayAfterComplete(settings);
-    return false;
-}
-
-function namedBitChanged(prev: OptionSettings, next: OptionSettings, name: OptionCaseCode): boolean {
-    if (name === 'secondThursday') {
-        return next.weekdayOrdinal !== prev.weekdayOrdinal
-            || next.ordinalWeekday !== prev.ordinalWeekday;
-    }
-    if (name === 'wednesdayAfter') {
-        return next.afterWeekday !== prev.afterWeekday
-            || next.afterDayCount !== prev.afterDayCount;
-    }
-    return false;
-}
-
-function clearNamedBit(settings: OptionSettings, name: OptionCaseCode): OptionSettings {
-    if (name === 'secondThursday') {
-        return { ...settings, weekdayOrdinal: undefined, ordinalWeekday: undefined };
-    }
-    if (name === 'wednesdayAfter') {
-        return { ...settings, afterWeekday: undefined, afterDayCount: 6 };
-    }
-    return settings;
-}
-
-/** Turn the weekday-pattern group off. */
-export function clearExclusiveGroupFields(settings: OptionSettings): OptionSettings {
-    return {
-        ...settings,
-        weekdayOrdinal: undefined,
-        ordinalWeekday: undefined,
-        afterWeekday: undefined,
-        afterDayCount: 6,
-    };
-}
-
-/**
- * When one name on the table's list becomes complete, clear the others.
- * The list is exclusiveGroupBitsOf of the kind.
- */
-export function withExclusiveGroup(
-    prev: OptionSettings,
-    next: OptionSettings,
-    group: readonly OptionCaseCode[] | undefined,
-): OptionSettings {
-    if (!group || group.length === 0) return next;
-    let out = next;
-    for (const name of group) {
-        if (namedBitComplete(next, name) && namedBitChanged(prev, next, name)) {
-            for (const other of group) {
-                if (other !== name) out = clearNamedBit(out, other);
-            }
-            return out;
-        }
-    }
-    return out;
-}
-
-/**
- * Write only the one complete exclusive bit. Both complete is neither.
- * The calendar date is the cycle anchor and is independent of this group.
- */
-export function applyExclusiveGroupToItem(
-    item: ReminderItem,
-    settings: OptionSettings,
-): ReminderItem {
-    const out = { ...item };
-    const thursday = secondThursdayComplete(settings);
-    const wednesday = wednesdayAfterComplete(settings);
-    if (thursday && !wednesday) {
-        delete out.afterWeekday;
-        delete out.afterDayCount;
-        return out;
-    }
-    if (wednesday && !thursday) {
-        delete out.weekdayOrdinal;
-        delete out.ordinalWeekday;
-        return out;
-    }
-    delete out.weekdayOrdinal;
-    delete out.ordinalWeekday;
-    delete out.afterWeekday;
-    delete out.afterDayCount;
     return out;
 }
 
@@ -426,14 +249,6 @@ export function keepOptionsForCodes(
     }
     delete (out as { afterSetDay?: boolean }).afterSetDay;
     // The calendar page replaced the shading row, but the saved field stays.
-    if (!ids.has('secondThursday')) {
-        delete out.weekdayOrdinal;
-        delete out.ordinalWeekday;
-    }
-    if (!ids.has('wednesdayAfter')) {
-        delete out.afterWeekday;
-        delete out.afterDayCount;
-    }
     return out;
 }
 

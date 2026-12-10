@@ -40,7 +40,7 @@ import type {
     ShapedItem,
     TimeWriteCode,
 } from '../inputshape.ts';
-import { MONTHLY_WEEKDAY_EXCLUSIVE_GROUP, quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
+import { quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
 import type { ReminderListSourceCode } from '../sources.ts';
 import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS } from '../holidays.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
@@ -49,13 +49,7 @@ import {
     birthdayRowName,
     withDerivedBirthdaySetting,
 } from '../../modules/birth-year.ts';
-import {
-    applyExclusiveGroupToItem,
-    keepOptionsForCodes,
-    optionsFromItem,
-    secondThursdayComplete,
-    wednesdayAfterComplete,
-} from '../../modules/option-cases.ts';
+import { keepOptionsForCodes } from '../../modules/option-cases.ts';
 import { listedOptionsToEngine, offeredOf } from '../../modules/options/all-options.ts';
 import { weeklyTimingOf } from '../../modules/options/flexible/meaning.ts';
 
@@ -140,13 +134,6 @@ export interface ScreenRules {
      * Left off, this kind has none.
      */
     keepsBirthYearBit?: boolean;
-    /**
-     * Bits that work together, of which only one can be true.
-     *
-     * Left off when the kind has no exclusive group. The monthly weekday
-     * group is second Thursday and Wednesday after the 6th.
-     */
-    exclusiveGroupBits?: readonly OptionCaseCode[];
     /** The reminder stands for a group rather than one item. */
     standsForGroupBit: boolean;
     /**
@@ -549,7 +536,6 @@ const datedCadenceRules: ScreenRules = {
     timeWriteCode: 'alwaysPendingDate',
     allowedOptionCaseCodes: ['holidays', 'timezone', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
     keepsLeadChipsBit: false,
-    exclusiveGroupBits: MONTHLY_WEEKDAY_EXCLUSIVE_GROUP,
     standsForGroupBit: false,
     waitsUntilNearDays: 30,
     bannerTitleTextOf: () => 'Monthly',
@@ -577,7 +563,6 @@ const quarterlyCadenceRules: ScreenRules = {
     repeatIntervalCount: 3,
     allowedOptionCaseCodes: ['holidays', 'timezone', 'whenMissed'],
     allowedOptionCaseCodesWhenDayStep: ['holidays', 'timezone', 'whenMissed'],
-    exclusiveGroupBits: undefined,
 };
 
 const yearlyCadenceRules: ScreenRules = {
@@ -588,7 +573,6 @@ const yearlyCadenceRules: ScreenRules = {
     waitsUntilNearDays: 60,
     bannerTitleTextOf: () => 'Yearly',
     allowedOptionCaseCodes: ['holidays', 'timezone', 'whenMissed'],
-    exclusiveGroupBits: undefined,
 };
 
 // The alert at an Appointment's own time has Done, OK and the delays; a
@@ -766,11 +750,7 @@ export function sanitizeCurrentReminderItem(
     }
     const saved = value as ReminderItem;
     const rules = rulesByKind[candidate.kind];
-    const step = rules.quarterlyStepOf?.(saved) ?? 'none';
     let out = dropRetiredAnswer(keepOptionsForCodes(saved, optionsOfferedFor(saved)));
-    if (exclusiveGroupBitsOf(candidate.kind, step)) {
-        out = applyExclusiveGroupToItem(out, optionsFromItem(out));
-    }
     if (rules.keepsBirthYearBit) {
         out = withDerivedBirthdaySetting(out, nowMs);
     }
@@ -811,24 +791,21 @@ export function translateReminderItems(items: ReminderItem[], _now?: number): Sh
 /**
  * Carry the Options fields the engine already knows how to read.
  *
- * The kind's row decides which fields are allowed. Each option on the option
- * list hands its own part across through its file; Time zone is there.
- * Holidays are absent when unused; when on, the move, the ticked list, the
- * custom days, and the app's typed dates go across together. A
- * complete second Thursday or Wednesday after the 6th becomes the engine's
- * weekday entry; a half-entered pair is left off. Those two are one
- * exclusive group on the table: only one can be true. If both saved
- * fields are complete, neither weekday pattern is written. Birthdays
- * are not on that group. A numbered-day weekday keeps only the first
- * occurrence after that day. Then or Next Day is the table's missing-day
- * button set, not a saved preference.
+ * The kind's row decides which fields are allowed, with a Quarterly's step
+ * by days taken into account. Each option on the option list hands its own
+ * part across through its file: Time zone, Flexible, If it is missed, and
+ * the Monthly pair are there. Holidays are absent when unused; when on, the
+ * move, the ticked list, the custom days, and the app's typed dates go
+ * across together. Then or Next Day is the table's missing-day button set,
+ * not a saved preference.
  */
 function withSavedOptions(
     rules: ScreenRules,
     saved: ReminderItem,
     shaped: ShapedItem,
 ): ShapedItem {
-    let out = listedOptionsToEngine(saved, shaped, rules.allowedOptionCaseCodes);
+    const kindList = allowedOptionCaseCodesOf(saved.kind, rules.quarterlyStepOf?.(saved) ?? 'none');
+    let out = listedOptionsToEngine(saved, shaped, kindList);
     const allowed = new Set<OptionCaseCode>(rules.allowedOptionCaseCodes);
     if (
         allowed.has('holidays')
@@ -861,55 +838,7 @@ function withSavedOptions(
             out = { ...out, enteredHolidayDateList: [...entered] };
         }
     }
-    if (rules.exclusiveGroupBits && rules.exclusiveGroupBits.length > 0) {
-        out = withMonthlyRepeat(rules, saved, out);
-    }
     return out;
-}
-
-function withMonthlyRepeat(
-    rules: ScreenRules,
-    saved: ReminderItem,
-    shaped: ShapedItem,
-): ShapedItem {
-    if (
-        shaped.quarterlyStepCode !== undefined
-        && quarterlyStepDaysOf(shaped.quarterlyStepCode) !== undefined
-    ) {
-        return shaped;
-    }
-    const group = rules.exclusiveGroupBits ?? [];
-    const thursday = group.includes('secondThursday') && secondThursdayComplete(saved);
-    const wednesday = group.includes('wednesdayAfter') && wednesdayAfterComplete(saved);
-    const unit = rules.repeatUnitCode;
-    const interval =
-        unit === 'year' || rules.quarterlyStepOf === undefined ? 1
-        : (typeof saved.intervalMonths === 'number' ? saved.intervalMonths : 3);
-    if (thursday && wednesday) {
-        // Both complete is not a case the group allows. Write neither.
-    } else if (thursday && saved.ordinalWeekday != null && saved.weekdayOrdinal != null) {
-        return {
-            ...shaped,
-            repeatUnitCode: 'month',
-            repeatIntervalCount: unit === 'year' ? 12 : interval,
-            repeatWeekdayList: [{
-                weekdayNumber: saved.ordinalWeekday,
-                weekdayOrdinalCount: saved.weekdayOrdinal,
-            }],
-        };
-    } else if (wednesday && saved.afterWeekday != null) {
-        return {
-            ...shaped,
-            repeatUnitCode: 'month',
-            repeatIntervalCount: unit === 'year' ? 12 : interval,
-            repeatWeekdayList: [{ weekdayNumber: saved.afterWeekday }],
-            repeatAfterDayCount: typeof saved.afterDayCount === 'number' ? saved.afterDayCount : 6,
-        };
-    }
-    if (unit === 'year') {
-        return { ...shaped, repeatUnitCode: 'year', repeatIntervalCount: 1 };
-    }
-    return { ...shaped, repeatUnitCode: 'month', repeatIntervalCount: interval };
 }
 
 /** The unit this saved kind repeats in, from the translator's table. */
@@ -1052,16 +981,4 @@ export function optionsOfferedFor(item: ReminderItem): OptionCaseCode[] {
         allowedOptionCaseCodesOf(item.kind, rules.quarterlyStepOf?.(item) ?? 'none'),
         { kind: item.kind, hasTime: rules.dueOf(item).hasDueTimeBit },
     );
-}
-
-/** The exclusive group for this saved kind, if it has one. */
-export function exclusiveGroupBitsOf(
-    kind: ReminderItem['kind'],
-    quarterlyStep: QuarterlyStepCode = 'none',
-): readonly OptionCaseCode[] | undefined {
-    const group = rulesByKind[kind].exclusiveGroupBits;
-    if (!group || group.length === 0) return undefined;
-    const allowed = new Set(allowedOptionCaseCodesOf(kind, quarterlyStep));
-    const live = group.filter((code) => allowed.has(code));
-    return live.length > 0 ? live : undefined;
 }

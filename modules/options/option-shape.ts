@@ -61,10 +61,31 @@ export interface OptionMeaning<Id extends OptionCaseCode, Value> {
      */
     offeredWhen?(parts: { kind: ReminderKind; hasTime: boolean }): boolean;
     /**
-     * Shuts out: the options it cannot be on with. When one becomes
-     * complete, the ones it shuts out are cleared. Left off, none.
+     * For an option that acts once it is complete: how it says so, and what
+     * follows from it. They are one part so neither of the two that follow
+     * can be given without the question they rest on. Left off, none of it.
      */
-    shutsOut?: readonly string[];
+    completion?: {
+        /**
+         * Complete: true when its value is whole enough to act on, as a
+         * second Thursday is once both the week and the weekday are picked.
+         */
+        isComplete(value: Value): boolean;
+        /**
+         * Shuts out: the options it cannot be on with. When one becomes
+         * complete on the sheet, the ones it shuts out go back to nothing
+         * chosen; a saved reminder with both complete keeps neither. The rule
+         * is written once, in `all-options.ts`. An option it names must shut
+         * it out in return. Left off, none.
+         */
+        shutsOut?: readonly OptionCaseCode[];
+        /**
+         * Picks the day: when complete, it chooses the day the reminder
+         * comes, so Edit's date picker asks only the time, and a new date
+         * clears it. Left off, it does not.
+         */
+        picksTheDay?: boolean;
+    };
     /**
      * Changes the schedule: true when a Save from `before` to `after` changes
      * it in a way that starts the reminder's schedule again. Left off, a

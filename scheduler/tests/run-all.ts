@@ -29,6 +29,7 @@ import { runOptionFolderTests } from './optionfolders.test.ts';
 import { runTimeZoneOptionTests } from './timezoneoption.test.ts';
 import { runFlexibleOptionTests } from './flexibleoption.test.ts';
 import { runWhenMissedOptionTests } from './whenmissedoption.test.ts';
+import { runMonthlyPairOptionTests } from './monthlypairoption.test.ts';
 import { runRemindersForTests } from './remindersfor.test.ts';
 import { runApplyTests } from './apply.test.ts';
 import { runRunGateTests } from './rungate.test.ts';
@@ -107,6 +108,7 @@ runWaitTests();
     runTimeZoneOptionTests();
     runFlexibleOptionTests();
     runWhenMissedOptionTests();
+    runMonthlyPairOptionTests();
 
     console.log('\nThe New Year notice');
     runNewYearTests();

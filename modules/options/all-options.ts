@@ -17,11 +17,15 @@ import type { AnyOptionMeaning, OptionMeaning } from './option-shape.ts';
 import { timeZoneOption } from './time-zone/meaning.ts';
 import { flexibleOption } from './flexible/meaning.ts';
 import { whenMissedOption } from './when-missed/meaning.ts';
+import { sameDayNthWeekOption } from './same-day-nth-week/meaning.ts';
+import { dayOfFirstFullWeekOption } from './day-of-first-full-week/meaning.ts';
 
 export const ALL_OPTIONS = [
     timeZoneOption,
     flexibleOption,
     whenMissedOption,
+    sameDayNthWeekOption,
+    dayOfFirstFullWeekOption,
 ] as const;
 
 /** The same list, seen alike, for going through every option in turn. */
@@ -67,6 +71,44 @@ export function listedValueOf(values: OptionValues, id: string): unknown {
     return (values as Record<string, unknown>)[id];
 }
 
+/** True when a listed option says this value of its own is complete. */
+function completeIn(one: AnyOptionMeaning, value: unknown): boolean {
+    return one.completion?.isComplete(value) ?? false;
+}
+
+/**
+ * One option's new value from its page. When it becomes complete, the
+ * options it shuts out go back to nothing chosen. This is the one place the
+ * rule is applied on the sheet, for every option that shuts another out.
+ */
+export function withOptionChange(values: OptionValues, id: string, next: unknown): OptionValues {
+    const out: Record<string, unknown> = { ...values, [id]: next };
+    const one = listedOption(id);
+    if (one && completeIn(one, next)) {
+        for (const otherId of one.completion?.shutsOut ?? []) {
+            const other = listedOption(otherId);
+            if (other) out[otherId] = other.empty();
+        }
+    }
+    // Every listed option still has its value: one was replaced, and some
+    // set back to empty.
+    return out as OptionValues;
+}
+
+/**
+ * True when an option that picks the day is complete, so Edit's date picker
+ * asks only the time.
+ */
+export function dayPickedByOption(values: OptionValues): boolean {
+    return EVERY_OPTION.some((one) => one.completion?.picksTheDay === true
+        && completeIn(one, listedValueOf(values, one.id)));
+}
+
+/** A new date on Edit: every option that picks the day goes back to nothing chosen. */
+export function clearDayPickers(values: OptionValues): OptionValues {
+    return valuesFrom((one) => (one.completion?.picksTheDay === true ? one.empty() : listedValueOf(values, one.id)));
+}
+
 /** Build the store from each listed option's own answer. */
 function valuesFrom(valueOf: (one: AnyOptionMeaning) => unknown): OptionValues {
     const values: Record<string, unknown> = {};
@@ -100,17 +142,43 @@ function clearOption(item: ReminderItem, one: AnyOptionMeaning): ReminderItem {
 }
 
 /**
+ * The options on a saved reminder that are complete together with one they
+ * shut out, among those named in `among`. Both of each such pair are in it.
+ */
+function clashingIds(item: ReminderItem, among: ReadonlySet<string>): Set<string> {
+    const clash = new Set<string>();
+    for (const one of EVERY_OPTION) {
+        if (!among.has(one.id) || !completeIn(one, one.read(item))) continue;
+        for (const otherId of one.completion?.shutsOut ?? []) {
+            const other = listedOption(otherId);
+            if (other && among.has(otherId) && completeIn(other, other.read(item))) {
+                clash.add(one.id);
+                clash.add(otherId);
+            }
+        }
+    }
+    return clash;
+}
+
+/**
  * Clear each listed option the kind does not offer, and keep the rest in a
  * shape that can be read. `offered` is the kind's list, handed in.
+ *
+ * Then both complete is neither: an option complete alongside one it shuts
+ * out is cleared, and so is the other, rather than guessing which was meant.
  */
 export function keepListedOptionsForCodes(
     item: ReminderItem,
     offered: readonly OptionCaseCode[],
 ): ReminderItem {
-    const ids = new Set(offered);
+    const ids = new Set<string>(offered);
     let out = { ...item };
     for (const one of EVERY_OPTION) {
         out = ids.has(one.id) ? one.keepValid(out) : clearOption(out, one);
+    }
+    const clash = clashingIds(out, ids);
+    for (const one of EVERY_OPTION) {
+        if (clash.has(one.id)) out = clearOption(out, one);
     }
     return out;
 }
@@ -135,17 +203,19 @@ export function listedSummaryLine(
 
 /**
  * Hand each listed option the kind offers this reminder to the engine.
- * Whether it comes due at a time is the engine's own reading of it.
+ * Whether it comes due at a time is the engine's own reading of it. An
+ * option complete alongside one it shuts out goes across with neither.
  */
 export function listedOptionsToEngine(
     saved: ReminderItem,
     shaped: ShapedItem,
     kindList: readonly OptionCaseCode[],
 ): ShapedItem {
-    const ids = new Set(offeredOf(kindList, { kind: saved.kind, hasTime: shaped.hasDueTimeBit }));
+    const ids = new Set<string>(offeredOf(kindList, { kind: saved.kind, hasTime: shaped.hasDueTimeBit }));
+    const clash = clashingIds(saved, ids);
     let out = shaped;
     for (const one of EVERY_OPTION) {
-        if (ids.has(one.id)) out = one.toEngine(saved, out);
+        if (ids.has(one.id) && !clash.has(one.id)) out = one.toEngine(saved, out);
     }
     return out;
 }

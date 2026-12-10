@@ -74,12 +74,13 @@ These are the rulings needed every session. The rest are in
 
 **Next: Options made plug-in (What's Next 5).** The build sheet is
 `docs-ref/build-sheets/build-sheet-options-plugin.md`, agreed by Patrick in
-detail. **Steps 1 and 2 are built:** Time zone, Flexible and If it is
-missed are in folders of their own under `modules/options/`. **Next is
-Step 3, the Monthly pair.** The sheet's "Built" notes under Steps 1 and 2
-say what the build settled that the sheet did not; Step 3 reads them first.
-Effort: high for Step 3 and Step 4 Part A, which copy the proven shape;
-extra high for Step 4 Part B, where the Holidays move is rewritten. The Edit
+detail. **Steps 1 to 3 are built:** Time zone, Flexible, If it is
+missed, Same Day Nth Week and Day of First Full Week are in folders of their
+own under `modules/options/`. **Next is Step 4 Part A**, all of Holidays
+moved into one folder with no change in behaviour. The sheet's "Built" notes
+under Steps 1 to 3 say what the build settled that the sheet did not; Step 4
+reads them first. Effort: high for Step 4 Part A; extra high for Step 4
+Part B, where the Holidays move is rewritten. The Edit
 page and the option pages are checked only by TypeScript until a phone
 build. Each option becomes a folder of its own, and all of Holidays goes in
 one folder. The medicine log does
@@ -114,9 +115,14 @@ The other noted items, and the tester's join link, are on
 **The code checker reports older findings.** Run on the files Options
 plug-in touched, eslint reports some that predate it: the Edit page reading
 its kept-latest values while drawing, and `Date.now` in its presets; the
-Options sheet clearing its state in an effect; two test-file warnings. None
-is a fault seen in use. Changing them is a piece of its own, if Patrick
-wants it.
+Options sheet clearing its state in an effect; two test-file warnings; the
+calendar page setting its state in an effect; the reminder list file's
+imports out of order, two of them unused. None is a fault seen in use.
+Changing them is a piece of its own, if Patrick wants it.
+
+**One older copy of the weekday short names is left.** Their home is
+`constants/day-names.ts`; `scheduler/missed-lines.ts` still keeps its own.
+Folding it in is a piece of its own, if Patrick wants it.
 
 **The hour fix leaves a tail.** Any time set by spinning through noon or
 midnight before #27-new is stored in the wrong half of the day and needs

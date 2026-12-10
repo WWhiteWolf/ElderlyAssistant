@@ -20,10 +20,9 @@ import ScreenOptionsSheet from '../components/ScreenOptionsSheet';
 import { Theme, useTheme } from '../constants/Themes';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
+import { DAY_NAMES } from '../constants/day-names';
 import {
-    DAY_NAMES,
     applyReminderChange,
-    exclusiveGroupBitsOf,
     loadReminderItems,
     quarterlyStepCodeOf,
     quarterlyStepDaysOf,
@@ -45,14 +44,13 @@ import { chosenOptionLinesFor, sheetCasesOfReminder } from '../modules/chosen-op
 import {
     emptyOptionSettings,
     optionsFromItem,
-    weekdayPatternComplete,
-    withExclusiveGroup,
-    clearExclusiveGroupFields,
     keepOptionSettingsForCodes,
     tickedHolidayIds,
     type OptionSettings,
 } from '../modules/option-cases';
 import {
+    clearDayPickers,
+    dayPickedByOption,
     emptyOptionValues,
     keepOptionValuesForCodes,
     optionValuesFromItem,
@@ -626,7 +624,7 @@ export default function ItemEditScreen() {
 
                 {(editKind === 'monthly' || editKind === 'quarterly' || editKind === 'yearly') && (
                     <DateTimeControl
-                        mode={weekdayPatternComplete(optionSettings) ? 'time' : 'datetime'}
+                        mode={dayPickedByOption(optionValues) ? 'time' : 'datetime'}
                         value={pendingDate}
                         onChange={(d, half, timeVia) => {
                             const dateMoved =
@@ -636,7 +634,7 @@ export default function ItemEditScreen() {
                             setPendingDate(d);
                             applyTimeVia(timeVia, setTimeVia24h);
                             if (dateMoved) {
-                                setOptionSettings(clearExclusiveGroupFields(optionSettings));
+                                setOptionValues(clearDayPickers(optionValues));
                             }
                         }}
                         dateLabel="First Due Date"
@@ -746,13 +744,7 @@ export default function ItemEditScreen() {
                 cases={sheetCases}
                 settings={optionSettings}
                 kind={editKind}
-                onChange={(next) => {
-                    setOptionSettings(withExclusiveGroup(
-                        optionSettings,
-                        next,
-                        exclusiveGroupBitsOf(editKind, quarterlyStep),
-                    ));
-                }}
+                onChange={setOptionSettings}
                 values={optionValues}
                 onValuesChange={setOptionValues}
                 startId={optionsStartId}

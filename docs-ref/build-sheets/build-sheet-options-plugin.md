@@ -9,8 +9,8 @@ what Options does.
 
 **Its three open questions are settled** (185-new); they are at the end.
 Patrick agreed the whole sheet in detail at 185-new. Steps 1 and 2 are
-built (186-new); what the build settled that the sheet did not say is under
-each of those steps, as "Built".
+built (186-new), and Step 3 (187-new); what the build settled that the
+sheet did not say is under each of those steps, as "Built".
 
 ## The aim
 
@@ -413,6 +413,32 @@ rule between them moves with them.
   is complete through the list, not by name.
 - New tests: the pair's rule, with each side completed in turn, and both
   complete writing neither, as today.
+
+**Built (187-new).** Where it went past the sheet:
+- The shape gained one part, `completion`: whether the option is complete,
+  with "shuts out" and "picks the day" inside it, so TypeScript refuses
+  either without the question.
+- The rule is said once, in `all-options.ts`: `withOptionChange` on the
+  sheet; inside `keepListedOptionsForCodes`, so Save, Restore, Edit's
+  opening and the quick list agree; and the engine hand-off skips both when
+  both are complete. `dayPickedByOption` and `clearDayPickers` answer Edit's
+  date picker.
+- Gone: the table's `exclusiveGroupBits`, `exclusiveGroupBitsOf`,
+  `MONTHLY_WEEKDAY_EXCLUSIVE_GROUP`, and `withMonthlyRepeat`. The pair hands
+  the engine its weekday entry alone, on the month repeat the kind already
+  has.
+- The engine hand-off takes the kind's list with a Quarterly's step by days
+  counted (`allowedOptionCaseCodesOf`), in place of the pair's own check.
+- The weekday short names have one home, `constants/day-names.ts`.
+- Patrick's decision: "keep valid" follows the shape's rule, one rule for
+  the sheet, Save, Restore, the quick list and the engine, as with Time
+  zone. A week other than 1st to 4th or Last, or a weekday other than Sunday
+  to Saturday, drops the option; a day-after that is not a whole number from
+  1 to 28 is dropped and reads as the 6th.
+- Old and new compared: 658 recorded answers. Only two kinds changed, both
+  on purpose: a saved reminder with both complete shows neither on the quick
+  list, and the damaged values above are dropped.
+- The guard test also checks that "shuts out" is mutual. 692 of 692.
 
 ## Step 4 — All of Holidays in one folder
 

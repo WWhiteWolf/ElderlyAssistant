@@ -11,7 +11,6 @@ import {
     livesOnDailyOf,
     translateReminderItems,
     doneActionCodeOf,
-    exclusiveGroupBitsOf,
     dateWriteCodeOf,
     timeWriteCodeOf,
     keepsLeadChipsOf,
@@ -24,17 +23,13 @@ import {
     sanitizeCurrentReminderItems,
     usesWeeklyCycleStampOf,
 } from '../translators/translate.ts';
-import { MONTHLY_WEEKDAY_EXCLUSIVE_GROUP, QUARTERLY_STEP_CODES } from '../inputshape.ts';
+import { QUARTERLY_STEP_CODES } from '../inputshape.ts';
 import { momentsFor } from '../leadmoments.ts';
 import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../holidays.ts';
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import {
-    emptyOptionSettings,
-    optionCasesForCodes,
-    withExclusiveGroup,
-    clearExclusiveGroupFields,
-} from '../../modules/option-cases.ts';
+import { optionCasesForCodes } from '../../modules/option-cases.ts';
+import { clearDayPickers, emptyOptionValues, withOptionChange } from '../../modules/options/all-options.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 const NOW = new Date(2026, 5, 1, 9, 0, 0, 0).getTime();
@@ -425,49 +420,35 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('The table list turns the other exclusive bit off', () => {
-        const start = emptyOptionSettings();
-        const withThursday = {
-            ...start,
-            weekdayOrdinal: 2,
-            ordinalWeekday: 4,
-        };
-        const cleared = withExclusiveGroup(start, withThursday, MONTHLY_WEEKDAY_EXCLUSIVE_GROUP);
+    test('Completing one of the Monthly pair turns the other off', () => {
+        const start = withOptionChange(emptyOptionValues(), 'wednesdayAfter', { afterWeekday: 3, afterDayCount: 6 });
+        const cleared = withOptionChange(start, 'secondThursday', { weekdayOrdinal: 2, ordinalWeekday: 4 });
         assertSame(
-            [cleared.afterWeekday, cleared.weekdayOrdinal, cleared.ordinalWeekday],
+            [cleared.wednesdayAfter.afterWeekday, cleared.secondThursday.weekdayOrdinal, cleared.secondThursday.ordinalWeekday],
             [undefined, 2, 4],
             'choosing a second Thursday clears a Wednesday after the 6th',
         );
-        const withDate = clearExclusiveGroupFields(cleared);
+        const withDate = clearDayPickers(cleared);
         assertSame(
-            [withDate.weekdayOrdinal, withDate.ordinalWeekday],
+            [withDate.secondThursday.weekdayOrdinal, withDate.secondThursday.ordinalWeekday],
             [undefined, undefined],
             'choosing a dated day clears the second Thursday',
         );
     });
 
     test('A partial second Thursday is kept until the pattern completes', () => {
-        const start = emptyOptionSettings();
-        let settings = start;
+        let values = emptyOptionValues();
 
-        settings = withExclusiveGroup(
-            settings,
-            { ...settings, weekdayOrdinal: 2 },
-            MONTHLY_WEEKDAY_EXCLUSIVE_GROUP,
-        );
+        values = withOptionChange(values, 'secondThursday', { ...values.secondThursday, weekdayOrdinal: 2 });
         assertSame(
-            [settings.weekdayOrdinal, settings.ordinalWeekday],
+            [values.secondThursday.weekdayOrdinal, values.secondThursday.ordinalWeekday],
             [2, undefined],
             'the first chip alone stays lit while the pattern is still open',
         );
 
-        settings = withExclusiveGroup(
-            settings,
-            { ...settings, ordinalWeekday: 4 },
-            MONTHLY_WEEKDAY_EXCLUSIVE_GROUP,
-        );
+        values = withOptionChange(values, 'secondThursday', { ...values.secondThursday, ordinalWeekday: 4 });
         assertSame(
-            [settings.weekdayOrdinal, settings.ordinalWeekday],
+            [values.secondThursday.weekdayOrdinal, values.secondThursday.ordinalWeekday],
             [2, 4],
             'the second chip completes the pattern',
         );
@@ -666,13 +647,11 @@ export function runTranslatorCadenceTests(): void {
                 optionCaseIdsFor('quarterly', 'days30'),
                 optionCaseIdsFor('quarterly', 'days60'),
                 optionCaseIdsFor('quarterly', 'days90'),
-                exclusiveGroupBitsOf('quarterly', 'days90'),
             ],
             [
                 ['holidays', 'timezone', 'whenMissed'],
                 ['holidays', 'timezone', 'whenMissed'],
                 ['holidays', 'timezone', 'whenMissed'],
-                undefined,
             ],
             'a 30, 60, or 90 day item does not offer a weekday pattern',
         );
@@ -841,20 +820,12 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('Only Monthly carries the weekday exclusive group', () => {
+    test('Only Monthly offers the weekday pair', () => {
+        const pairOf = (kind: ReminderItem['kind']) => optionCaseIdsFor(kind)
+            .filter((id) => id === 'secondThursday' || id === 'wednesdayAfter');
         assertSame(
-            [
-                exclusiveGroupBitsOf('monthly'),
-                exclusiveGroupBitsOf('quarterly'),
-                exclusiveGroupBitsOf('yearly'),
-                exclusiveGroupBitsOf('daily'),
-            ],
-            [
-                [...MONTHLY_WEEKDAY_EXCLUSIVE_GROUP],
-                undefined,
-                undefined,
-                undefined,
-            ],
+            [pairOf('monthly'), pairOf('quarterly'), pairOf('yearly'), pairOf('daily')],
+            [['secondThursday', 'wednesdayAfter'], [], [], []],
             'a second Thursday and a Wednesday after the 6th are Monthly only',
         );
     });

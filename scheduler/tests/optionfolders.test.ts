@@ -111,6 +111,24 @@ export function runOptionFolderTests(): void {
         assertSame(new Set(ids).size, ids.length, 'no name twice');
     });
 
+    test('An option that shuts others out names listed options that shut it out in return', () => {
+        const problems: string[] = [];
+        // TypeScript already refuses "shuts out" without "complete"; it
+        // cannot see whether the two options name each other.
+        const shutsOutOf = (id: string): readonly string[] =>
+            ALL_OPTIONS.find((each) => each.id === id)?.completion?.shutsOut ?? [];
+        for (const one of ALL_OPTIONS) {
+            for (const otherId of shutsOutOf(one.id)) {
+                if (!ALL_OPTIONS.some((each) => each.id === otherId)) {
+                    problems.push(`${one.id} shuts out ${otherId}, which is not listed`);
+                } else if (!shutsOutOf(otherId).includes(one.id)) {
+                    problems.push(`${otherId} does not shut out ${one.id} in return`);
+                }
+            }
+        }
+        assertSame(problems, [], 'nothing wrong');
+    });
+
     test('The guard passes a made-up picture that agrees', () => {
         assertSame(optionFolderProblems(goodPicture()), [], 'nothing wrong');
     });

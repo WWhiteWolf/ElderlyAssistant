@@ -62,7 +62,10 @@ THE ORDER (your word, 174-new), one at a time:
    in detail. Step 1 is built (186-new): Time zone is in a folder of its
    own, with the two lists and the test that guards them. Step 2 is
    built (186-new): Flexible and If it is missed are in folders of their
-   own. Next is Step 3, the Monthly pair. Each option gets a folder of its own, and
+   own. Step 3 is built (187-new): Same Day Nth Week and Day of First Full
+   Week are in folders of their own, and the rule that both cannot be on is
+   said once. Next is Step 4 Part A, all of Holidays moved into one folder.
+   Each option gets a folder of its own, and
    all of Holidays goes in one folder. The medicine log does not have to fit; if it does not,
    it becomes a feature of its own.
 6. BACKUPS CARRY THE LOGS, AND A RESTORE BRINGS THEM BACK. Today a
@@ -125,6 +128,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+261. 187-new (2026-12-09) — Options made plug-in, Step 3 built: Same Day
+    Nth Week and Day of First Full Week each live in a folder of their own,
+    and the rule that both cannot be on is written once. The five shortcuts
+    you asked about were fixed, and, at your word, a damaged saved setting
+    on either is dropped rather than kept. Nothing you see in normal use
+    changes. 692 of 692 tests pass. Next is Step 4 Part A, all of Holidays
+    in one folder.
 260. 186-new (2026-12-09) — Options made plug-in, Steps 1 and 2 built:
     Time zone, Flexible and If it is missed each live in a folder of their
     own, with the two lists and the test that guards them. Your ruling: a

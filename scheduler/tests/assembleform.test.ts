@@ -108,11 +108,7 @@ export function runAssembleFormTests(): void {
         const saved = kinds.map((editKind) => assembleFormItem(parts({
             editKind,
             pendingDate: new Date(2026, 5, 10, 9, 30, 0, 0),
-            optionSettings: {
-                ...emptyOptionSettings(),
-                weekdayOrdinal: 2,
-                ordinalWeekday: 4,
-            },
+            optionValues: { ...emptyOptionValues(), secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 } },
         })));
         assertSame(
             saved.map((next) => [
@@ -136,11 +132,7 @@ export function runAssembleFormTests(): void {
         const saved = kinds.map((editKind) => assembleFormItem(parts({
             editKind,
             pendingDate: new Date(2026, 5, 10, 9, 30, 0, 0),
-            optionSettings: {
-                ...emptyOptionSettings(),
-                afterWeekday: 3,
-                afterDayCount: 6,
-            },
+            optionValues: { ...emptyOptionValues(), wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 } },
         })));
         assertSame(
             saved.map((next) => [
@@ -162,12 +154,10 @@ export function runAssembleFormTests(): void {
     test('Monthly Save never writes both exclusive weekday patterns', () => {
         const next = assembleFormItem(parts({
             editKind: 'monthly',
-            optionSettings: {
-                ...emptyOptionSettings(),
-                weekdayOrdinal: 2,
-                ordinalWeekday: 4,
-                afterWeekday: 3,
-                afterDayCount: 6,
+            optionValues: {
+                ...emptyOptionValues(),
+                secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
+                wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
             },
         }));
         assertSame(
@@ -214,13 +204,11 @@ export function runAssembleFormTests(): void {
         const next = assembleFormItem(parts({
             editKind: 'quarterly',
             quarterlyStep: 'days90',
-            optionSettings: {
-                ...emptyOptionSettings(),
-                holidayMove: 'after',
-                weekdayOrdinal: 2,
-                ordinalWeekday: 4,
-                afterWeekday: 3,
-                afterDayCount: 6,
+            optionSettings: { ...emptyOptionSettings(), holidayMove: 'after' },
+            optionValues: {
+                ...emptyOptionValues(),
+                secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
+                wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
             },
         }));
         assertSame(
@@ -278,13 +266,11 @@ export function runAssembleFormTests(): void {
     test('Birthdays Save keeps no Holidays and stays outside the monthly weekday group', () => {
         const next = assembleFormItem(parts({
             editKind: 'birthdays',
-            optionSettings: {
-                ...emptyOptionSettings(),
-                holidayMove: 'after',
-                weekdayOrdinal: 2,
-                ordinalWeekday: 4,
-                afterWeekday: 3,
-                afterDayCount: 6,
+            optionSettings: { ...emptyOptionSettings(), holidayMove: 'after' },
+            optionValues: {
+                ...emptyOptionValues(),
+                secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
+                wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
             },
         }));
         assertSame(
@@ -364,15 +350,13 @@ export function runAssembleFormTests(): void {
                 label: 'Call Pat',
                 shadeCalendar: true,
             },
-            optionSettings: {
-                ...emptyOptionSettings(),
-                holidayMove: 'before',
-                weekdayOrdinal: 2,
-                ordinalWeekday: 4,
-                afterWeekday: 3,
-                afterDayCount: 6,
+            optionSettings: { ...emptyOptionSettings(), holidayMove: 'before' },
+            optionValues: {
+                ...emptyOptionValues(),
+                timezone: { heldZone: 'America/New_York' },
+                secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
+                wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
             },
-            optionValues: { ...emptyOptionValues(), timezone: { heldZone: 'America/New_York' } },
         }));
         assertSame(
             [next.year, next.month, next.day, next.hour, next.minute, next.reminders],
@@ -399,15 +383,13 @@ export function runAssembleFormTests(): void {
     test('Daily Save keeps its allowed time zone and strips other Options', () => {
         const next = assembleFormItem(parts({
             editKind: 'daily',
-            optionSettings: {
-                ...emptyOptionSettings(),
-                holidayMove: 'before',
-                weekdayOrdinal: 2,
-                ordinalWeekday: 4,
-                afterWeekday: 3,
-                afterDayCount: 6,
+            optionSettings: { ...emptyOptionSettings(), holidayMove: 'before' },
+            optionValues: {
+                ...emptyOptionValues(),
+                timezone: { heldZone: 'America/New_York' },
+                secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
+                wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
             },
-            optionValues: { ...emptyOptionValues(), timezone: { heldZone: 'America/New_York' } },
         }));
         assertSame(
             [

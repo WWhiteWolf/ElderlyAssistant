@@ -212,13 +212,6 @@ export type TimeWriteCode =
     | 'ifTimeSet';
 
 /**
- * The monthly weekday exclusive group. Only one of these bits can be true.
- * Turning one on turns the others off. There is no both-true case.
- */
-export const MONTHLY_WEEKDAY_EXCLUSIVE_GROUP = ['secondThursday', 'wednesdayAfter'] as const;
-export type MonthlyWeekdayExclusiveBit = (typeof MONTHLY_WEEKDAY_EXCLUSIVE_GROUP)[number];
-
-/**
  * The Quarterly step. Only one of the four words is in force.
  *
  * none — every three months. days30, days60, days90 — that many days from

@@ -17,6 +17,48 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 187-new (2026-12-09): Options plug-in Step 3 built; the Monthly pair in folders of their own
+
+**Commit.** Patrick said 186-new is committed.
+
+**The goal, in Patrick's words.** Memory Options module build Step 3, from
+the build sheet `docs-ref/build-sheets/build-sheet-options-plugin.md`.
+
+**Step 3 built.** Same Day Nth Week and Day of First Full Week in
+`modules/options/same-day-nth-week/` and
+`modules/options/day-of-first-full-week/`. Before changing anything, the
+old code's answers were recorded (Restore, the engine, the quick lists,
+Save, the sheet tap by tap, and the words); the new code gave the same 658.
+The table's separate mark for the pair and the translator's Monthly step
+came out; that step's last part set the month repeat the translator had
+already set. 692 of 692, TypeScript silent.
+
+**Step 3 tightened.** Patrick asked whether the work was patchwork or the
+best way. Claude named six places it was not the best way, five of them
+taken because they were quicker or kept the comparison identical, and fixed
+those five at his go: the weekday short names got one home,
+`constants/day-names.ts`; an untried "Yearly means every 12 months" rule was
+not carried; the rule that both cannot be on moved inside the one keeping
+function, so a saved reminder with both complete now shows neither on the
+quick list, as Save and Restore already did; "complete" is asked rather than
+checked by hand; and "complete" now holds "shuts out" and "picks the day"
+in one part, so TypeScript refuses either without it, proven with a
+throwaway file. An older copy of the weekday names in
+`scheduler/missed-lines.ts` turned up and was left alone.
+
+**The sixth, Patrick's go.** The pair's "keep valid" follows the sheet's
+rule, one rule for everything, as Time zone does: a week or weekday the
+page cannot pick drops the option, and a day-after that is not a whole
+number from 1 to 28 is dropped and reads as the 6th. Only those answers and
+the quick-list one above changed against the record. 692 of 692.
+
+**The code checker.** Nothing new from this work. Its older findings on the
+files touched are noted in the handoff.
+
+**The sitting.** Patrick noted the conversation had reached the point where
+it gets compressed, and closed after Step 3 rather than start Step 4 Part A.
+Next is Step 4 Part A, all of Holidays in one folder.
+
 ## 186-new (2026-12-09): Options plug-in Steps 1 and 2 built; Time zone, Flexible and If it is missed in folders of their own
 
 **Commit.** Patrick said 185-new is committed.

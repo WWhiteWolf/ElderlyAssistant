@@ -10,8 +10,8 @@ import {
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { DAY_NAMES } from '../constants/day-names';
 import {
-    DAY_NAMES,
     format12Hour,
     hourMinuteOf,
     leftOffCalendarOf,

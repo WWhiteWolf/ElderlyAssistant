@@ -486,6 +486,10 @@ function nextByMonthDay(
     return null;
 }
 
+// The Monthly pair's entry in the engine (Options made plug-in): Same Day Nth
+// Week and Day of First Full Week each hand a weekday entry, and this reads
+// it. The options themselves are `modules/options/same-day-nth-week/` and
+// `modules/options/day-of-first-full-week/`.
 function nextMonthlyByWeekday(
     item: ShapedItem,
     now: number,

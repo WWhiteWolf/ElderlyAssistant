@@ -6,7 +6,6 @@
 import {
     dateWriteCodeOf,
     dropRetiredAnswer,
-    exclusiveGroupBitsOf,
     hasQuarterlyStepOf,
     keepsLeadChipsOf,
     keepsBirthYearOf,
@@ -18,7 +17,6 @@ import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
 import {
     applyConnectedOptions,
-    applyExclusiveGroupToItem,
     keepOptionsForCodes,
     type OptionSettings,
 } from './option-cases.ts';
@@ -54,12 +52,12 @@ function writePendingDate(next: ReminderItem, pending: Date, existingDay: number
 
 const SCHEDULE_FIELDS = [
     'kind', 'year', 'month', 'day', 'hour', 'minute', 'intervalMonths', 'intervalDays',
-    'weekdayOrdinal', 'ordinalWeekday', 'afterWeekday', 'afterDayCount',
 ] as const;
 
 /**
  * True when a Save left the schedule as it was: the day and time, and every
- * option that says it is part of the schedule, as Flexible does.
+ * option that says it is part of the schedule, as Flexible and the Monthly
+ * pair do.
  */
 function sameSchedule(before: ReminderItem | null, after: ReminderItem): boolean {
     return before !== null
@@ -197,12 +195,10 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
 
     // Every option is written, then each one this reminder is not offered is
     // taken off: by its kind, or by its own condition, such as If it is
-    // missed asking only a reminder with a time.
+    // missed asking only a reminder with a time. Two options complete that
+    // shut each other out are both taken off there too.
     next = writeOptionValues(applyConnectedOptions(next, parts.optionSettings), parts.optionValues);
     next = keepOptionsForCodes(next, optionsOfferedFor(next));
-    if (exclusiveGroupBitsOf(kind, parts.quarterlyStep)) {
-        next = applyExclusiveGroupToItem(next, parts.optionSettings);
-    }
     next = dropRetiredAnswer(next);
 
     // A new day, time, or timing starts the schedule again, so a flexible

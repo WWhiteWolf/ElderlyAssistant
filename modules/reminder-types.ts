@@ -6,6 +6,8 @@
 import type { TimeZoneSavedFields } from './options/time-zone/meaning.ts';
 import type { FlexibleSavedFields } from './options/flexible/meaning.ts';
 import type { WhenMissedSavedFields } from './options/when-missed/meaning.ts';
+import type { SameDayNthWeekSavedFields } from './options/same-day-nth-week/meaning.ts';
+import type { DayOfFirstFullWeekSavedFields } from './options/day-of-first-full-week/meaning.ts';
 
 export interface LeadReminder {
     id: string;
@@ -38,7 +40,12 @@ export type ReminderKind =
 
 // One row on the saved list `reminder_items`. A page is a filter on this
 // list rather than a store of its own.
-export interface ReminderItem extends TimeZoneSavedFields, FlexibleSavedFields, WhenMissedSavedFields {
+export interface ReminderItem
+    extends TimeZoneSavedFields,
+        FlexibleSavedFields,
+        WhenMissedSavedFields,
+        SameDayNthWeekSavedFields,
+        DayOfFirstFullWeekSavedFields {
     id: string;
     kind: ReminderKind;
     label: string;
@@ -109,9 +116,9 @@ export interface ReminderItem extends TimeZoneSavedFields, FlexibleSavedFields, 
     // alert swiped away or never seen leaves nothing here. An older value
     // answers no later alert, so it is never cleared.
     okedEarlyAt?: number;
-    // Options written from + OPT (#37-new). Holidays, a second Thursday
-    // and a Wednesday after the 6th are read by the translator; Time zone's
-    // fields are described in its own folder and taken in above.
+    // Options written from + OPT (#37-new). Holidays is read by the
+    // translator; Time zone's, Same Day Nth Week's and Day of First Full
+    // Week's fields are described in their own folders and taken in above.
     // Extra tap is Then or Next Day on a shifted banner, not a field.
     // Float is not a row; last existing day is always the engine's rule.
     // The same-week move was dropped (#119-new). A leftover afterSetDay
@@ -131,8 +138,4 @@ export interface ReminderItem extends TimeZoneSavedFields, FlexibleSavedFields, 
     notes?: string;
     floatDay?: boolean;
     shiftedChoice?: 'then' | 'next';
-    weekdayOrdinal?: number;
-    ordinalWeekday?: number;
-    afterWeekday?: number;
-    afterDayCount?: number;
 }
