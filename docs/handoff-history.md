@@ -24,6 +24,8 @@ Appendix.
 - Second review: the Guide check reads every list under every Quarterly step; the proof uses every part of the shape; rows carry `OptionRowWords`; the groups section speaks of choices.
 - Flexible saved as a switch, `flexible`, and handed to the engine as `countsFromDoneBit` (Patrick: a yes-or-no is a bit). Older saves' `weeklyTiming` is read and replaced on Save and Restore; 123,984 answers compared, none differ. Both design documents say how each option is saved; the rule credited as Claude's recommendation agreed by Patrick, the shape now Claude's to choose.
 - TypeScript silent, 734 of 734. Ended on budget; the next work, in order, is in the handoff.
+- Reopened at Patrick's word, with more usage: Time zone saves the zone alone, `dueTimeZoneText`. Nothing outside its folder read `floatsWithPhone`; it is now read only, as Flexible's old word is, and Save and Restore take it off. Old against new, 108 answers: the only two that differ are a zone with no old field, which nothing wrote before and which is now the held shape. TypeScript silent, 735 of 735.
+- Then the out-of-date wording: the design and engine documents no longer say Save asks the option questions, Quarterly and Yearly list If it is missed, and `docs/options.md` says the design is built, its "How it is today" now headed as before the redesign. Then, at his go, its Holidays "Today." paragraph rewritten as how Holidays is now.
 
 ## 189-new (2026-12-09): Options plug-in Step 4 Parts 2 and 3 built; all of Holidays in its folder, the move on bits
 

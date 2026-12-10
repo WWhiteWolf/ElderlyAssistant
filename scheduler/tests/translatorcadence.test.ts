@@ -227,13 +227,12 @@ export function runTranslatorCadenceTests(): void {
         assertSame(shaped.skippedCycleStamp, stamp, 'Skip is a saved stamp the engine already knows how to read');
     });
 
-    test('A named time zone reaches the common shape as a complete pair', () => {
+    test('A named time zone reaches the common shape as held in that zone', () => {
         const shaped = shapeOf(item({
             kind: 'weekly',
             day: 2,
             hour: 18,
             minute: 0,
-            floatsWithPhone: false,
             dueTimeZoneText: 'America/New_York',
         }));
         assertSame(
@@ -243,7 +242,7 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('An incomplete named zone is rejected rather than silently making no reminder', () => {
+    test('An older save with no zone named is rejected rather than silently making no reminder', () => {
         const shaped = shapeOf(item({
             kind: 'weekly',
             day: 2,
@@ -254,7 +253,7 @@ export function runTranslatorCadenceTests(): void {
         assertSame(
             [shaped.floatsWithPhoneBit, shaped.dueTimeZoneText],
             [true, undefined],
-            'the pair is incomplete, so the item keeps floating with the phone',
+            'no zone is named, so the item keeps floating with the phone',
         );
     });
 
@@ -322,7 +321,6 @@ export function runTranslatorCadenceTests(): void {
         const bucket = shapeOf(item({
             kind: 'bucketlist',
             holidayMove: 'after',
-            floatsWithPhone: false,
             dueTimeZoneText: 'America/New_York',
         }));
         assertSame(
@@ -520,8 +518,8 @@ export function runTranslatorCadenceTests(): void {
                 saved?.weekdayOrdinal,
                 saved?.ordinalWeekday,
             ],
-            [undefined, false, 'America/New_York', true, undefined, undefined],
-            'restore keeps Daily time zone and inert shade history, and strips wrong-kind fields',
+            [undefined, undefined, 'America/New_York', true, undefined, undefined],
+            'restore keeps Daily time zone, alone, and inert shade history, and strips wrong-kind fields',
         );
     });
 

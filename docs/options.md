@@ -1,9 +1,9 @@
 # Options — the redesign
 
 This file holds the Options redesign while it is worked out: what is
-decided, what is a plan, and what is open. The Options that exist in the
-app now are described in `docs/designed-implementation.md`, which stays
-as it is until this design is built.
+decided, what is a plan, and what is open. The design is built,
+and the Options in the app now are described in
+`docs/designed-implementation.md`, under Options.
 
 ## Why
 
@@ -185,7 +185,10 @@ All decided by Patrick, 174-new.
   list in a reminder's details when it is tapped. That details view is
   not yet read in the code.
 
-## How it is today (read in the code, 174-new)
+## How it was before the redesign (read in the code, 174-new)
+
+What the app does now is in `docs/designed-implementation.md`, under
+Options.
 
 - `app/item-edit.tsx` has an Options button at the top of Add and Edit,
   shown only when the kind has options. It opens the Options sheet.
@@ -200,12 +203,20 @@ All decided by Patrick, 174-new.
 
 ## Holidays
 
-**Today.** One fixed list of the 11 US federal holidays in
-`scheduler/leadmoments.ts`, with the Friday or Monday observed when a
-fixed-date one falls on a weekend. A reminder chooses only Day before or
-Day after. Holidays is on Monthly, Quarterly, Yearly, Appointments, and
-Birthdays; not on Weekly (#157-new). Which holidays count only changes
-which days are due days, so it sits outside the decision tree.
+**Now.** Holidays is on Monthly, Quarterly, Yearly, and Appointments. It
+came off Birthdays (174-new) and is not on Weekly (#157-new). Nothing is
+ticked until the person opts in. Each reminder ticks its own holidays from
+the federal, state, customary, and religious lists in `docs/holidays.md`,
+and may add up to three days of its own. A reminder saved before the
+redesign, with Holidays on and no list, has the 11 federal holidays
+ticked. A set-date holiday that falls on a weekend keeps the Friday or
+Monday where its place observes one. A date the app cannot work out, such
+as a moon holiday's, is typed by the person once for the whole app, and
+Save stops while a ticked holiday has no date this year. All of it is in
+`modules/options/holidays/`: the lists and their dates in
+`holiday-lists.ts`, and the move, its one entry in the engine, in
+`holiday-move.ts`. Which holidays count only changes which days are due
+days, so it sits outside the decision tree.
 
 **The idea (Patrick, 174-new).** Each reminder with Holidays gets a list
 to choose from. Every holiday starts unticked, the 11 federal ones

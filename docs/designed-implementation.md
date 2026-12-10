@@ -309,9 +309,11 @@ As each option is saved on a reminder:
   `weeklyTiming`, fixed or flexible. Flexible's own file reads that word
   the same way, and Save and Restore put the switch in its place. The
   engine is handed it as `countsFromDoneBit`.
-- **Time zone**: the zone it keeps, `dueTimeZoneText`, with
-  `floatsWithPhone` set off beside it. Both are left off while it follows
-  the phone.
+- **Time zone**: the zone it keeps, `dueTimeZoneText`, saved alone; left
+  off while it follows the phone (190-new). Older saves and backups hold
+  `floatsWithPhone` beside the zone, off when held. Time zone's own file
+  reads it the same way, and Save and Restore take it off. The engine is
+  handed `floatsWithPhoneBit` and the zone.
 - **If it is missed**: a code word, `whenMissed`, one of its four answers.
 - **Holidays**: the move, `holidayMove`, before or after, which is there
   only while Holidays is on; the holidays ticked, `holidayIds`, a list by
@@ -494,12 +496,12 @@ always written. Noon if missing. Done is thisCycle. The mark applies
 to the speaking time nearest the moment it is pressed. The next
 speaking time is put on the phone then, and
 stays while this week is spent. The visible check lasts three days (Patrick, #159-new).
-Adding a Weekly asks Fixed or flexible, at Save, with the missed-reminder question (Patrick, #157-new). Fixed stays on its
+A Weekly is Fixed unless Flexible is turned on in its Options, and Save asks nothing (the Options redesign, 176-new). Fixed stays on its
 weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
-laundry (Patrick, #149-new; not built). Not marked done, the next one
+laundry (Patrick, #149-new). Not marked done, the next one
 comes a week after the one it missed (Patrick, #156-new). A Weekly saved
-before this starts as fixed, and Edit offers the same choice. A new
+before this is Fixed, and its Options offer the same switch. A new
 flexible Weekly starts on the weekday picked, the same as a fixed one,
 and acts differently only after that first time (Patrick, #157-new).
 Weekly has no Holidays, fixed or flexible: it never moves for a holiday,
@@ -531,14 +533,14 @@ is advanceDate. It can be pushed back. Banner set cadenceactions. A
 missing day uses shifteddayactions: Then, Next Day. On Add, the chips
 are selectable. No chip stays every three months. A chip counts that
 many days from the date entered when it is set. One chip at a time.
-The list tile still shows the date. Quarterly gets Holidays and Time
-zone only. Same Day Nth Week and Day of First Full Week are Monthly
+The list tile still shows the date. Quarterly gets Holidays, Time
+zone, and If it is missed, with or without a chip. Same Day Nth Week and Day of First Full Week are Monthly
 only. Its pushed-back source is quarterlydelay.
 
 **yearly** — page Yearly. Repeats every year. Date required. Done is
 advanceDate. It can be pushed back. Banner set cadenceactions. A
 missing day uses shifteddayactions: Then, Next Day. Yearly gets
-Holidays and Time zone only. Same Day Nth Week and Day of First Full
+Holidays, Time zone, and If it is missed. Same Day Nth Week and Day of First Full
 Week are Monthly only. Its pushed-back source is yearlydelay.
 
 **appointments** — page Appointments. No repeat. Something that happens
@@ -669,21 +671,19 @@ and the warning goes, on Daily as well. How long the warning stays is the remind
   and the log keeps that day as missed. Each missed day gets its own
   line. Today's row stands beside it as usual.
 - Appointments: they do not repeat; a yearly physical goes on Yearly.
-- Weekly, Monthly, Quarterly, and Yearly: Weekly also asks Fixed or
-  flexible. Fixed stays on its day, like the garbage; flexible moves
-  around, like the laundry or the yard work. How the questions are
-  asked (Patrick, #157-new): on New, no question has an answer picked,
-  and each must be answered. Save asks whatever is still unanswered, in
-  the one pop-up that already asks to check AM or PM. Edit of a
-  reminder saved before the questions asks them the same way at Save.
-  Weekly's + Add has no pop-up of its own. On Yearly, a warning still
+- Weekly, Monthly, Quarterly, and Yearly: Weekly also has Flexible.
+  Fixed stays on its day, like the garbage; flexible moves
+  around, like the laundry or the yard work. If it is missed and
+  Flexible are chosen in Options. Nothing is picked on New, and Save
+  asks neither; its one pop-up is the AM or PM check. Left alone, a
+  Weekly is Fixed and a missed reminder is dropped. Weekly's + Add has no pop-up of its own. On Yearly, a warning still
   up shows on Daily and on its own page; on its own page Snooze and
   Done sit with the warning, and on Daily it has no buttons. On a fixed
   Weekly, Done while the warning is up marks the missed one. On a
   flexible Weekly, Done goes with the one that was active, because the
   next one is set from Done (Patrick, 2026-12-05).
-- Birthdays: they always pass, and they are asked like every kind with
-  a day.
+- Birthdays: they always pass, and If it is missed is offered as on
+  every kind with a day.
 - Bucket List: never. It has no day.
 
 **Keep or clear** (Patrick, #158-new to #160-new; the question built
@@ -744,9 +744,8 @@ not active, until it is deleted (Patrick, #160-new). The question replaces
 *If missed, does it still need doing?*; an old yes or no is dropped, not
 carried over (Patrick, #160-new). A reminder made before the question,
 until it is answered, kept the length its kind had before; since 179-new
-it reads as Drop it, and those lengths are the short-while answer. It is asked the
-way piece 4's questions are: nothing picked on New, and Save asks it when
-it is unanswered. The Done tick does not follow these answers (#159-new).
+it reads as Drop it, and those lengths are the short-while answer. It is chosen in
+Options: nothing is picked on New, and Save does not ask it. The Done tick does not follow these answers (#159-new).
 
 **Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; the
 engine built 169-new, the line on the screens 170-new). On Appointments and Birthdays, the kinds with ahead-of-time

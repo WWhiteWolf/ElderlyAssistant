@@ -83,13 +83,14 @@ itself (Patrick, #149-new; not built). With no time, it is not armed.
 **weekly** — repeats every week on its weekday. Done is this
 occurrence. It can be pushed back, from weeklysnooze. It does not
 wait. The lead list is the moment itself. The banner set is
-weeklyactions. Adding a Weekly asks Fixed or flexible, at Save, with the
-missed-reminder question (Patrick, #157-new; see **Keep or clear** under
-the decision tree). Fixed stays on its weekday, like trash day.
+weeklyactions. A Weekly is Fixed unless Flexible is turned on in its
+Options, and Save asks nothing (the Options redesign, 176-new; the missed
+answers are under **Keep or clear** under the decision tree). Fixed stays
+on its weekday, like trash day.
 Flexible sets the next one a week from when it is marked done, like
-laundry (Patrick, #149-new; not built). Not marked done, the next one
+laundry (Patrick, #149-new). Not marked done, the next one
 comes a week after the one it missed (Patrick, #156-new). A Weekly saved
-before this starts as fixed, and Edit offers the same choice. A new
+before this is Fixed, and its Options offer the same switch. A new
 flexible Weekly starts on the weekday picked, the same as a fixed one,
 and acts differently only after that first time (Patrick, #157-new).
 Weekly has no Holidays, fixed or flexible: it never moves for a holiday,
@@ -191,7 +192,9 @@ moved for a holiday.
 that fits it, and every option has a default, so the engine reads a
 plain value and never an unanswered one. A yes-or-no is a switch:
 Flexible is saved as `flexible`, on or left off, and handed to the engine
-as `countsFromDoneBit` (190-new). A choice among names is a code word,
+as `countsFromDoneBit` (190-new). Time zone is saved as the zone alone,
+`dueTimeZoneText`, and no zone means it follows the phone (190-new). A
+choice among names is a code word,
 such as "If it is missed". This was Claude's recommendation, agreed by
 Patrick at 174-new; at 190-new Patrick left the shape of each choice to
 Claude. How each option is saved is listed in
@@ -364,21 +367,19 @@ How long the warning stays is the reminder's answer under **Keep or clear** belo
 - One Time: gone from Daily (Patrick, #161-new; built #162-new).
   Something that happens once is an Appointment.
 - Appointments: they do not repeat; a yearly physical goes on Yearly.
-- Weekly, Monthly, Quarterly, and Yearly: Weekly also asks Fixed or
-  flexible. Fixed stays on its day, like the garbage; flexible moves
-  around, like the laundry or the yard work. How the questions are
-  asked (Patrick, #157-new): on New, no question has an answer picked,
-  and each must be answered. Save asks whatever is still unanswered, in
-  the one pop-up that already asks to check AM or PM. Edit of a
-  reminder saved before the questions asks them the same way at Save.
-  Weekly's + Add has no pop-up of its own. On Yearly, a warning still
+- Weekly, Monthly, Quarterly, and Yearly: Weekly also has Flexible.
+  Fixed stays on its day, like the garbage; flexible moves
+  around, like the laundry or the yard work. If it is missed and
+  Flexible are chosen in Options. Nothing is picked on New, and Save
+  asks neither; its one pop-up is the AM or PM check. Left alone, a
+  Weekly is Fixed and a missed reminder is dropped. Weekly's + Add has no pop-up of its own. On Yearly, a warning still
   up shows on Daily and on its own page; on its own page Snooze and
   Done sit with the warning, and on Daily it has no buttons. On a fixed
   Weekly, Done while the warning is up marks the missed one. On a
   flexible Weekly, Done goes with the one that was active, because the
   next one is set from Done (Patrick, 2026-12-05).
-- Birthdays: they always pass, and they are asked like every kind with
-  a day.
+- Birthdays: they always pass, and If it is missed is offered as on
+  every kind with a day.
 - Bucket List: never. It has no day.
 
 **Keep or clear** (Patrick, #158-new to #160-new; built #160-new). How long
@@ -478,9 +479,9 @@ with nothing chosen reads as Drop it, and those lengths are the answer
 "The missed line stays a short while"; a kind that is not asked
 (Appointments, Bucket List, a reminder with no time) keeps its own. That
 length is a fact in the kinds table, `unansweredWarningLastsCode`
-(172-new). It is asked the way piece 4's
-questions are: nothing picked on New, and Save asks it when it is
-unanswered. The words on the form (Patrick, #160-new): the heading
+(172-new). It is chosen in Options:
+nothing is picked on New, and Save does not ask it. The words on its
+page (Patrick, #160-new): the heading
 **If it is missed**, and under it **Hold it until I delete it.**, **Hold
 it until the next one comes, then let it go.**, **The missed line stays a
 short while.** (179-new; its words come back to Patrick with the Options

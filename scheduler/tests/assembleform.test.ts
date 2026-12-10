@@ -399,8 +399,8 @@ export function runAssembleFormTests(): void {
                 next.afterWeekday,
                 next.afterDayCount,
             ],
-            [undefined, false, 'America/New_York', undefined, undefined, undefined, undefined],
-            'Save reads Daily’s allowed-code list from the table',
+            [undefined, undefined, 'America/New_York', undefined, undefined, undefined, undefined],
+            'Save reads Daily’s allowed-code list from the table, and saves the zone alone',
         );
     });
 

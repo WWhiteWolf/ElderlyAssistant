@@ -3,20 +3,28 @@
 // Left alone, a reminder follows the phone. Keep this zone holds it to the
 // zone it was set in. Its one entry in the engine is `calendarFor` in
 // `scheduler/leadmoments.ts`, with a one-off's moment in `nextBase` there.
+//
+// The zone's name says everything, so it is saved alone: a zone named means
+// held, and no zone means it follows the phone (190-new). Before that a held
+// reminder also saved `floatsWithPhone: false` beside the zone. An older save
+// or backup may still hold that field, so it is read here, and the next Save
+// or Restore takes it off.
 
 import type { ReminderItem } from '../../reminder-types.ts';
 import type { ShapedItem } from '../../../scheduler/inputshape.ts';
 import type { OptionMeaning, OptionWords } from '../option-shape.ts';
 
-/**
- * The fields Time zone owns on a saved reminder. `ReminderItem` takes them
- * from here. A held reminder saves `floatsWithPhone: false` with the zone's
- * name; one that follows the phone saves neither.
- */
+/** The fields Time zone owns on a saved reminder. `ReminderItem` takes them from here. */
 export type TimeZoneSavedFields = {
-    floatsWithPhone?: boolean;
-    /** An IANA zone name, for example `America/New_York`. */
+    /** The zone a held reminder keeps, as an IANA name, for example `America/New_York`. */
     dueTimeZoneText?: string;
+    /**
+     * The old field saved beside the zone, from before the zone was saved
+     * alone (to 190-new): false when held. Nothing writes it now. It is read
+     * only so an older save or backup keeps its answer, and Save and Restore
+     * take it off.
+     */
+    floatsWithPhone?: boolean;
 };
 
 /** What the Edit page holds: the zone the reminder is held to, or none. */
@@ -29,11 +37,16 @@ export function phoneTimeZone(): string {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
-/** True when a saved reminder holds a zone that can be read. */
+/**
+ * True when a saved reminder holds a zone that can be read: a zone named,
+ * and no old field beside it saying anything but held. An older save that
+ * named a zone with the old field on, or with anything but off, followed the
+ * phone, and still does.
+ */
 function holdsAZone(item: ReminderItem): boolean {
-    return item.floatsWithPhone === false
-        && typeof item.dueTimeZoneText === 'string'
-        && item.dueTimeZoneText.length > 0;
+    return typeof item.dueTimeZoneText === 'string'
+        && item.dueTimeZoneText.length > 0
+        && (item.floatsWithPhone === undefined || item.floatsWithPhone === false);
 }
 
 const WORDS: OptionWords = {
@@ -50,7 +63,7 @@ const WORDS: OptionWords = {
 export const timeZoneOption: OptionMeaning<'timezone', TimeZoneValue> = {
     id: 'timezone',
     words: WORDS,
-    savedFields: ['floatsWithPhone', 'dueTimeZoneText'],
+    savedFields: ['dueTimeZoneText', 'floatsWithPhone'],
 
     empty() {
         return {};
@@ -62,21 +75,18 @@ export const timeZoneOption: OptionMeaning<'timezone', TimeZoneValue> = {
 
     write(item, value) {
         const out = { ...item };
-        if (value.heldZone !== undefined) {
-            out.floatsWithPhone = false;
-            out.dueTimeZoneText = value.heldZone;
-        } else {
-            delete out.floatsWithPhone;
-            delete out.dueTimeZoneText;
-        }
+        delete out.floatsWithPhone;
+        if (value.heldZone !== undefined) out.dueTimeZoneText = value.heldZone;
+        else delete out.dueTimeZoneText;
         return out;
     },
 
+    // A held zone is kept, and the old field beside it taken off; anything
+    // else follows the phone, so both fields go.
     keepValid(item) {
-        if (holdsAZone(item)) return item;
         const out = { ...item };
         delete out.floatsWithPhone;
-        delete out.dueTimeZoneText;
+        if (!holdsAZone(item)) delete out.dueTimeZoneText;
         return out;
     },
 
@@ -86,7 +96,7 @@ export const timeZoneOption: OptionMeaning<'timezone', TimeZoneValue> = {
             : undefined;
     },
 
-    // A named zone goes across only as a complete pair, by the same rule as
+    // A named zone goes across only when it is held, by the same rule as
     // saving. Anything else leaves the reminder following the phone rather
     // than silently producing no reminder.
     toEngine(saved, shaped): ShapedItem {

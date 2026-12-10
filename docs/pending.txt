@@ -145,8 +145,9 @@ docs/handoff-history.md.
 
 264. 190-new (2026-12-09) — Options made plug-in finished: Step 5
     built, then checked twice at your asking and the shortcuts put right.
-    Flexible is now saved as a simple on-or-off switch; older reminders and
-    backups read the same. Nothing you see changes. 734 of 734 tests pass.
+    Flexible is now saved as a simple on-or-off switch, and Time zone as
+    the zone alone; older reminders and backups read the same. Nothing you
+    see changes. 735 of 735 tests pass.
 
 263. 189-new (2026-12-09) — Options made plug-in, Step 4 Parts 2 and 3
     built: the rest of Holidays moved into its folder, the holiday lists,

@@ -178,7 +178,7 @@ export function runOptionSheetTests(): void {
     test('Scheduled Reminders\' details show the same quick list as Edit', () => {
         const weekly: ReminderItem = {
             id: 'w', kind: 'weekly', label: 'Trash', hour: 7, minute: 0, day: 2,
-            flexible: true, whenMissed: 'holdAWhile', floatsWithPhone: false, dueTimeZoneText: 'America/New_York',
+            flexible: true, whenMissed: 'holdAWhile', dueTimeZoneText: 'America/New_York',
         } as ReminderItem;
         const fromItem = chosenOptionLinesOfItem(weekly);
         assertSame(

@@ -84,15 +84,13 @@ have to fit the option shape; if it does not, it becomes a feature of its
 own. Behind it, on `docs/pending.txt`: What's Next 6, backups carrying the
 logs.
 
-**Next, in order (190-new):**
-1. Time zone saves `floatsWithPhone` off beside `dueTimeZoneText`, where the
-   zone alone may say it. Check that nothing else reads it; if not, save the
-   zone alone, with older saves read correctly, as Flexible was done.
-2. Out-of-date wording in the kind sections of
-   `docs/designed-implementation.md` and `docs/reminder-shape.md` (Weekly's
-   Fixed-or-flexible and the missed question asked at Save; Quarterly and
-   Yearly "Holidays and Time zone only"), and `docs/options.md`'s "stays as
-   it is until this design is built" and "How it is today".
+**Time zone saves the zone alone (190-new).** The old `floatsWithPhone` is
+read only, as Flexible's old word is, and Save and Restore take it off.
+
+**The documents caught up with Options (190-new).** The design and engine
+documents no longer say Save asks Fixed or flexible or If it is missed, and
+Quarterly and Yearly list If it is missed; `docs/options.md` says the design
+is built, and its Holidays paragraph describes Holidays as it is now.
 
 **The files each option touches, counted again at Step 5.** App code only,
 not the tests, outside the option's own folder:
