@@ -24,12 +24,26 @@ import {
     MOST_OWN_DAYS,
     holidaysOption,
     tickedHolidayIds,
+    tickedHolidayIdsOfSaved,
 } from '../../modules/options/holidays/meaning.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import { FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates, tickedHolidaysWithoutDate } from '../../modules/options/holidays/holiday-lists.ts';
-import { newYearNoticeHolidays } from '../../modules/options/holidays/new-year.ts';
-import { sanitizeCurrentReminderItem, translateReminderItem } from '../translators/translate.ts';
-import { assertSame, test } from './runner.ts';
+import {
+    FEDERAL_HOLIDAY_IDS,
+    holidayById,
+    setEnteredHolidayDates,
+    tickedHolidaysWithoutDate,
+    undoTypedDateWords,
+    watchEnteredHolidayDates,
+} from '../../modules/options/holidays/holiday-lists.ts';
+import { newYearNoticeHolidays, tickedHolidaysOf } from '../../modules/options/holidays/new-year.ts';
+import { QUARTERLY_STEP_CODES } from '../inputshape.ts';
+import {
+    allowedOptionIdsOf,
+    comesOnceOf,
+    sanitizeCurrentReminderItem,
+    translateReminderItem,
+} from '../translators/translate.ts';
+import { assert, assertSame, test } from './runner.ts';
 
 const base: ReminderItem = {
     id: 'm', kind: 'monthly', label: 'L', year: 2026, month: 5, day: 10, hour: 8, minute: 30, intervalMonths: 1,
@@ -230,5 +244,64 @@ export function runHolidaysOptionTests(): void {
             [],
             'a reminder saved before the redesign gives the notice nothing to say',
         );
+    });
+
+    test('A saved reminder is read by Holidays before its ticked holidays are counted', () => {
+        const restored = sanitizeCurrentReminderItem(SAVED.damaged);
+        assertSame(tickedHolidayIdsOfSaved(SAVED.damaged), ['federal-christmas', 'easter'], 'no repeat and no number');
+        assertSame(tickedHolidayIdsOfSaved(SAVED.damaged), restored ? tickedHolidayIds(holidaysOption.read(restored)) : null, 'as Restore keeps it');
+        assertSame(tickedHolidayIdsOfSaved(SAVED.notLists), [...FEDERAL_HOLIDAY_IDS], 'a ticked list that is not a list reads as none');
+        assertSame(tickedHolidayIdsOfSaved(SAVED.badMove), [], 'off counts nothing, whatever is ticked');
+        assertSame(tickedHolidaysOf(SAVED.damaged), ['federal-christmas', 'easter'], 'the New Year notice reads it the same way');
+        assertSame(tickedHolidaysOf({ ...SAVED.full, kind: 'weekly', day: 2 }), [], 'a kind without Holidays has none');
+    });
+
+    test('Whether a person\'s own days come once is the kinds\' table\'s to say, and the words agree', () => {
+        const offering = new Map<string, boolean>();
+        for (const kind of ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'] as const) {
+            if (QUARTERLY_STEP_CODES.some((step) => allowedOptionIdsOf(kind, step).includes('holidays'))) {
+                offering.set(kind, comesOnceOf(kind));
+            }
+        }
+        // More about says: "On a Monthly, Quarterly, or Yearly reminder they
+        // come every year; on an Appointment, once."
+        assertSame(
+            [...offering],
+            [['monthly', false], ['quarterly', false], ['yearly', false], ['appointments', true]],
+            'every kind with Holidays, and whether it comes once',
+        );
+        assert(holidaysOption.words.more.includes('On a Monthly, Quarterly, or Yearly reminder they come every year; on an Appointment, once.'), 'the words say so');
+    });
+
+    test('A typed date is taken away in words that say what comes back (Patrick, 188-new reopened)', () => {
+        const easter = holidayById('easter');
+        const ramadan = holidayById('ramadan');
+        if (easter === undefined || ramadan === undefined) throw new Error('Easter and Ramadan are on the lists');
+        const typed = [
+            { holidayIdText: 'easter', year: 2027, month: 2, day: 30 },
+            { holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 },
+        ];
+        assertSame(undoTypedDateWords(easter, 2027, typed), "Use the app's date", 'the app has its own date for Easter');
+        assertSame(undoTypedDateWords(ramadan, 2027, typed), 'Clear this date', 'the app has none for Ramadan');
+        assertSame(undoTypedDateWords(ramadan, 2028, typed), undefined, 'nothing typed for that year, no button');
+        assertSame(undoTypedDateWords(easter, 2027, []), undefined, 'nothing typed at all, no button');
+    });
+
+    test('Whoever watches the typed dates is told each time they are replaced, until it stops', () => {
+        let told = 0;
+        const stop = watchEnteredHolidayDates(() => {
+            told += 1;
+        });
+        try {
+            setEnteredHolidayDates([{ holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 }]);
+            assertSame(told, 1, 'told of a saved date');
+            setEnteredHolidayDates([]);
+            assertSame(told, 2, 'told of a cleared one');
+        } finally {
+            stop();
+        }
+        setEnteredHolidayDates([{ holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 }]);
+        setEnteredHolidayDates([]);
+        assertSame(told, 2, 'not told once it has stopped');
     });
 }

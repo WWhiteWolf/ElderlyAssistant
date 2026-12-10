@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -18,6 +18,9 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
+NEXT, in a new session (your word, 188-new reopened): If it is missed
+takes its short while from the kinds' table (7 below).
+
 THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
    b. Expo, one version at a time (2 below).
@@ -88,6 +91,16 @@ THE ORDER (your word, 174-new), one at a time:
    the app loses them for good. Open for when it is built: Replace would
    put the backup's logs in place of the phone's; Merge needs a rule for
    combining the two, not yet decided.
+7. IF IT IS MISSED TAKES ITS SHORT WHILE FROM THE KINDS' TABLE. Found
+   when 188-new was reopened. Its words, "3 days" or "a week", are picked
+   by naming Daily and Weekly, while the reminders themselves take the
+   length from the kinds' table, so the two could drift apart. The plan,
+   described to you and not yet given its go: one rule in the kinds'
+   table for each kind's short while, used by both the reminders and the
+   words; the options told what the table says about a kind instead of
+   the kind itself, so no option can name one; and a test that checks the
+   More about words against the table. Nothing you see changes. The
+   handoff carries the details for the new session.
 
 
 PENDING
@@ -112,6 +125,13 @@ NOTED, NOT STARTED
 9. A backup offer after a delete.
 10. The two time boxes on add and edit, one for AM and PM and one for
     24-hour time, are easy to mix up.
+11. The short month names (Jan, Feb, and so on) are written out in six
+    places in the code; one shared list would do. Nothing you see
+    changes.
+12. If saving a typed holiday date to the phone fails, nobody is told;
+    the date box just stays open.
+13. Which kinds can be without a time is decided in one place by naming
+    Daily, not by the kinds' table. Nothing you see changes.
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
@@ -143,6 +163,18 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+265. 188-new, reopened (2026-12-10) — Step 4 Part 1 checked at your
+    asking for easier routes taken where a better one existed. Four were,
+    and are put right: the Holidays page no longer names Appointments to
+    know that your own days come once, the New Year notice reads a
+    reminder through Holidays before counting, and two checks are made the
+    same way everywhere. Nothing you see changes. Then two more shortcuts
+    from earlier sittings were traced, and one is fixed: the Holidays page
+    and the page of date boxes share one date row, where each had its own
+    copy. A saved or cleared date moves every reminder at once from
+    either page, and the button that takes a typed date away says "Use
+    the app's date" or "Clear this date", as you chose. 739 of 739 tests
+    pass. Not yet on your phone.
 264. 190-new (2026-12-09) — Options made plug-in finished: Step 5
     built, then checked twice at your asking and the shortcuts put right.
     Flexible is now saved as a simple on-or-off switch, and Time zone as

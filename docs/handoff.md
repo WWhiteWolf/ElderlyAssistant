@@ -55,6 +55,28 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
+**Next, in a new session: If it is missed takes its short while from the
+kinds' table** (Patrick, 188-new reopened; What's Next 7 on
+`docs/pending.txt`). A moderate build.
+- The fault: `whenMissedWordsOf` in `modules/options/when-missed/meaning.ts`
+  names Daily and Weekly to pick "3 days" or "a week". The engine takes the
+  length from the table instead: `warningLasts` in `scheduler/tree.ts`
+  gives `shortWhileLasts ?? unansweredWarningLasts`, from
+  `shortWhileLastsCode` (Daily only) and `unansweredWarningLastsCode` in
+  `scheduler/translators/translate.ts`. The words are used by the option's
+  page and by its quick-list line, which `chosenOptionLines` in
+  `modules/options/all-options.ts` gathers for `modules/chosen-options.ts`.
+- The plan, described to Patrick and not yet given its go: one rule in the
+  table for a kind's short while, used by both the engine and the words;
+  the options handed what the table says about the kind instead of the
+  kind itself, through the page's props and the quick-list line's parts,
+  so no option is ever told a kind (`comesOnce` moves in with it, and
+  `offeredWhen`'s `kind` is used by no option); the words made from the
+  length; a test checking the More about text against the table, as
+  `guideTableProblems` in `scheduler/tests/optionsheet.test.ts` checks the
+  Guide lines; and the before-and-after recorder showing the engine's
+  answers unchanged. The words he sees do not change.
+
 **The order is decided.** One at a time.
 
 1. **The Options redesign, holidays included.** The design is in
@@ -113,6 +135,10 @@ hook-ups: the stand-in screen, `app/_layout.tsx`, the opening sequence's New
 Year step in `scheduler/opening.ts`, `app/backup.tsx`, and the backup's key.
 The 185-new survey counted 9, 6, 9, 9, 8 and 6 in all, before there were
 folders, so the two sets of numbers are not counted the same way.
+
+**The Holidays page and the dates screen share one date row**
+(`modules/options/holidays/holiday-date-row.tsx`, 188-new reopened), as
+`docs/options.md` describes. Checked on the Mac only; not yet on the phone.
 
 **One by-hand naming is left:** Save clears Flexible's saved Done stamp,
 `flexibleFrom`, by name when the schedule starts again

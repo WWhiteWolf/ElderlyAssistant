@@ -66,21 +66,38 @@ function isWholeNumber(value: unknown): value is number {
     return typeof value === 'number' && Number.isInteger(value);
 }
 
-/** True when Holidays is on: a move is chosen. */
-export function holidaysAreOn(fields: HolidaysSavedFields): boolean {
+/**
+ * True when Holidays is on: a move is chosen. TypeScript then knows the move
+ * is there, so everything that asks whether Holidays is on asks here.
+ */
+export function holidaysAreOn<Fields extends HolidaysSavedFields>(
+    fields: Fields,
+): fields is Fields & { holidayMove: HolidayMove } {
     return isMove(fields.holidayMove);
 }
 
 /**
- * The holidays ticked. A list, once there is one, is the reminder's own,
- * even empty. With Holidays on and no list, the reminder was saved before the
- * redesign and moves for the 11 federal holidays, so they count as ticked
- * (Patrick, 176-new). The one place this rule is written: the page, the quick
- * list, Save's check, the engine and the New Year notice all ask here.
+ * The holidays ticked, in a value Holidays holds: what the page holds, or a
+ * saved reminder once Holidays has read it. A list, once there is one, is the
+ * reminder's own, even empty. With Holidays on and no list, the reminder was
+ * saved before the redesign and moves for the 11 federal holidays, so they
+ * count as ticked (Patrick, 176-new). The one place this rule is written: the
+ * page, the quick list, Save's check, the engine and the New Year notice all
+ * ask here.
  */
-export function tickedHolidayIds(fields: HolidaysSavedFields): string[] {
-    if (Array.isArray(fields.holidayIds)) return fields.holidayIds.filter(isText);
-    return holidaysAreOn(fields) ? [...FEDERAL_HOLIDAY_IDS] : [];
+export function tickedHolidayIds(value: HolidaysValue): string[] {
+    if (value.holidayIds !== undefined) return [...value.holidayIds];
+    return holidaysAreOn(value) ? [...FEDERAL_HOLIDAY_IDS] : [];
+}
+
+/**
+ * The holidays a saved reminder has ticked while Holidays is on, nothing
+ * while it is off. The reminder is read by Holidays first, so a saved choice
+ * of the wrong shape counts as Restore keeps it.
+ */
+export function tickedHolidayIdsOfSaved(item: ReminderItem): string[] {
+    const value = read(item);
+    return holidaysAreOn(value) ? tickedHolidayIds(value) : [];
 }
 
 /** A day of the person's own that can be read: a name, a real month and day, and a year if any. */
@@ -125,7 +142,7 @@ function read(item: ReminderItem): HolidaysValue {
 /** Write: each of the four that has a value is set, and each without is taken off. */
 function write(item: ReminderItem, value: HolidaysValue): ReminderItem {
     const out = { ...item };
-    if (value.holidayMove) out.holidayMove = value.holidayMove;
+    if (value.holidayMove !== undefined) out.holidayMove = value.holidayMove;
     else delete out.holidayMove;
     if (value.holidayState !== undefined) out.holidayState = value.holidayState;
     else delete out.holidayState;
@@ -238,7 +255,7 @@ export const holidaysOption: OptionMeaning<'holidays', HolidaysValue> = {
     // app's one copy, handed to every reminder.
     toEngine(saved, shaped): ShapedItem {
         const value = read(saved);
-        if (!isMove(value.holidayMove)) return shaped;
+        if (!holidaysAreOn(value)) return shaped;
         const custom = (value.customHolidays ?? []).map((one) => ({
             nameText: one.name,
             month: one.month,

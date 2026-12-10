@@ -1325,7 +1325,8 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
   holding `meaning.ts`, what it means, which the Mac tests can reach, and
   `page.tsx`, its page on the sheet. A folder may hold more: all of
   Holidays is in `modules/options/holidays/`, its lists, its typed dates
-  and their screen, the New Year notice, and the holiday move.
+  and their screen, the date row that screen shares with the Holidays
+  page, the New Year notice, and the holiday move.
 - **The shape.** Every meaning fills the same shape,
   `modules/options/option-shape.ts`: its words (the icon, the name, the
   short line, the More about text, and its Guide line); its saved fields;

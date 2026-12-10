@@ -101,6 +101,14 @@ Options decision.
   page of date boxes; "Later" puts it off until the first opening on the
   following day, not the next opening (Patrick, 181-new). It stops once
   every ticked one has this year's date.
+- **A typed date works the same wherever it is typed** (Patrick, 188-new
+  reopened). The Holidays page and the page of date boxes show each
+  holiday in the one date row. Saving a date, or taking a typed one away,
+  runs the scheduler again at once, so every reminder with that holiday
+  moves for it. The button that takes a typed date away shows once one is
+  typed, on both: "Use the app's date" where the app has its own date for
+  that year, and "Clear this date", which brings the question marks back,
+  where it has none.
 - **A ticked holiday needs its date before Save** (Patrick, 182-new). A
   reminder with a holiday ticked that shows question marks for this year
   cannot be saved. A warning names the holiday and says to pick its date
@@ -214,7 +222,8 @@ Monday where its place observes one. A date the app cannot work out, such
 as a moon holiday's, is typed by the person once for the whole app, and
 Save stops while a ticked holiday has no date this year. All of it is in
 `modules/options/holidays/`: the lists and their dates in
-`holiday-lists.ts`, and the move, its one entry in the engine, in
+`holiday-lists.ts`, the date row both pages share in
+`holiday-date-row.tsx`, and the move, its one entry in the engine, in
 `holiday-move.ts`. Which holidays count only changes which days are due
 days, so it sits outside the decision tree.
 

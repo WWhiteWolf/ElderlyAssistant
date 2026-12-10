@@ -138,4 +138,10 @@ export type OptionPageProps<Value> = {
     value: Value;
     onChange: (next: Value) => void;
     kind: ReminderKind;
+    /**
+     * True when the reminder comes once rather than repeating, as an
+     * Appointment does. The kinds' table says so, and the sheet asks it and
+     * hands it in, so a page never names a kind to find out.
+     */
+    comesOnce: boolean;
 };

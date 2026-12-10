@@ -722,8 +722,10 @@ function nthWeekdayOfMonth(year: number, month: number, weekdayNumber: number, n
 // read into this copy when the app opens, and saving a typed date writes the
 // storage and this copy together (`holiday-dates.ts`). The
 // translator hands this copy to every reminder, so it never waits on
-// storage.
+// storage. Whoever shows the dates watches the copy, and is told each time
+// it is replaced, so a saved, cleared or restored date shows at once.
 let typedDates: readonly EnteredHolidayDate[] = [];
+const typedDateWatchers = new Set<() => void>();
 
 /** The typed dates the translator hands to every reminder. */
 export function enteredHolidayDates(): readonly EnteredHolidayDate[] {
@@ -733,6 +735,33 @@ export function enteredHolidayDates(): readonly EnteredHolidayDate[] {
 /** Replace the in-memory copy, after a read or a write of the storage. */
 export function setEnteredHolidayDates(list: readonly EnteredHolidayDate[]): void {
     typedDates = sanitizeEnteredHolidayDates(list);
+    for (const watcher of [...typedDateWatchers]) watcher();
+}
+
+/**
+ * Be told each time the typed dates are replaced. The answer stops the
+ * telling, as a screen does when it closes.
+ */
+export function watchEnteredHolidayDates(watcher: () => void): () => void {
+    typedDateWatchers.add(watcher);
+    return () => {
+        typedDateWatchers.delete(watcher);
+    };
+}
+
+/**
+ * The words of the button that takes a typed date away, or nothing when no
+ * date is typed for the year. Where the app has its own date for the year,
+ * the holiday goes back to it; where it has none, back to question marks
+ * (Patrick, 188-new reopened).
+ */
+export function undoTypedDateWords(
+    holiday: Holiday,
+    year: number,
+    enteredList: readonly EnteredHolidayDate[],
+): string | undefined {
+    if (typedDateIn(holiday, year, enteredList) === null) return undefined;
+    return appDateIn(holiday, year) !== null ? "Use the app's date" : 'Clear this date';
 }
 
 function isRealDay(year: number, month: number, day: number): boolean {

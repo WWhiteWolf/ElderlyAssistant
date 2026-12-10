@@ -4,14 +4,13 @@
 // state's own days with Select all; customary; religious; and up to three
 // days of the person's own. A date the app does not know shows question
 // marks and is typed here, once for the whole app (Patrick, 176-new and
-// 178-new).
+// 178-new), in the date row the dates screen shares (`holiday-date-row.tsx`).
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { Theme, useTheme } from '../../../constants/Themes';
-import { clearEnteredHolidayDate, saveEnteredHolidayDate } from './holiday-dates';
+import HolidayDateRow, { noonOf } from './holiday-date-row';
 import { HOLIDAY_PLACES, placeNameOf } from './holiday-places';
 import type { OptionPageProps } from '../option-shape';
 import {
@@ -22,24 +21,9 @@ import {
     type HolidaysValue,
     type SavedCustomHoliday,
 } from './meaning';
-import {
-    HOLIDAYS,
-    enteredHolidayDates,
-    holidayDateIn,
-    holidayDateIsEditableBit,
-    holidayIsHeldIn,
-    type Holiday,
-} from './holiday-lists';
+import { HOLIDAYS, type Holiday } from './holiday-lists';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function noonOf(year: number, month: number, day: number): Date {
-    return new Date(year, month, day, 12, 0, 0, 0);
-}
-
-export default function HolidaysPage({ value, onChange, kind }: OptionPageProps<HolidaysValue>) {
-    // An Appointment's own days come once; the others' every year.
-    const ownDaysOnce = kind === 'appointments';
+export default function HolidaysPage({ value, onChange, comesOnce }: OptionPageProps<HolidaysValue>) {
     const theme = useTheme();
     const styles = makeStyles(theme);
     // The page shows and takes this year's dates only (Patrick, 181-new).
@@ -47,14 +31,9 @@ export default function HolidaysPage({ value, onChange, kind }: OptionPageProps<
     const year = thisYear;
     const [pickingPlace, setPickingPlace] = useState(false);
     const [typingId, setTypingId] = useState<string | null>(null);
-    const [typedDraft, setTypedDraft] = useState<Date>(() => noonOf(thisYear, 0, 1));
-    // The typed dates live outside the reminder; a count makes the page
-    // read them again after one is saved or cleared.
-    const [, setDatesRead] = useState(0);
 
     const ticked = new Set(tickedHolidayIds(value));
     const ownDays = value.customHolidays ?? [];
-    const entered = enteredHolidayDates();
     const change = (part: HolidayChange) => onChange(withHolidayChange(value, part));
 
     const federal = HOLIDAYS.filter((one) => one.listCode === 'federal');
@@ -79,75 +58,22 @@ export default function HolidaysPage({ value, onChange, kind }: OptionPageProps<
         setTicked(next);
     };
 
-    const dateWords = (holiday: Holiday): string => {
-        if (!holidayIsHeldIn(holiday, year)) return '';
-        const on = holidayDateIn(holiday, year, entered);
-        return on === null ? '?? ??' : `${MONTHS[on.month]} ${on.day}`;
-    };
-
-    const startTyping = (holiday: Holiday) => {
-        const on = holidayDateIn(holiday, year, entered);
-        setTypedDraft(on === null ? noonOf(year, 0, 1) : noonOf(year, on.month, on.day));
-        setTypingId(holiday.holidayIdText);
-    };
-
-    const saveTyped = async (holidayIdText: string) => {
-        await saveEnteredHolidayDate(AsyncStorage, {
-            holidayIdText,
-            year,
-            month: typedDraft.getMonth(),
-            day: typedDraft.getDate(),
-        });
-        setTypingId(null);
-        setDatesRead((n) => n + 1);
-    };
-
-    const clearTyped = async (holidayIdText: string) => {
-        await clearEnteredHolidayDate(AsyncStorage, holidayIdText, year);
-        setTypingId(null);
-        setDatesRead((n) => n + 1);
-    };
-
     const row = (holiday: Holiday, index: number) => {
         const on = ticked.has(holiday.holidayIdText);
-        const editable = holidayDateIsEditableBit(holiday) && holidayIsHeldIn(holiday, year);
-        const typing = typingId === holiday.holidayIdText;
-        const hasTyped = entered.some((one) => one.holidayIdText === holiday.holidayIdText && one.year === year);
         return (
-            <View key={holiday.holidayIdText} style={index > 0 ? styles.rowBorder : undefined}>
-                <View style={styles.row}>
-                    <TouchableOpacity style={styles.tickArea} onPress={() => toggle(holiday.holidayIdText)}>
-                        <Text style={styles.tick}>{on ? '☑' : '☐'}</Text>
-                        <Text style={styles.rowName}>{holiday.nameText}</Text>
-                    </TouchableOpacity>
-                    {editable ? (
-                        <TouchableOpacity onPress={() => (typing ? setTypingId(null) : startTyping(holiday))}>
-                            <Text style={styles.dateEditable}>{dateWords(holiday)}</Text>
+            <View key={holiday.holidayIdText} style={[styles.inset, index > 0 && styles.rowBorder]}>
+                <HolidayDateRow
+                    holiday={holiday}
+                    year={year}
+                    leading={
+                        <TouchableOpacity style={styles.tickArea} onPress={() => toggle(holiday.holidayIdText)}>
+                            <Text style={styles.tick}>{on ? '☑' : '☐'}</Text>
+                            <Text style={styles.rowName}>{holiday.nameText}</Text>
                         </TouchableOpacity>
-                    ) : (
-                        <Text style={styles.dateSet}>{dateWords(holiday)}</Text>
-                    )}
-                </View>
-                {typing && (
-                    <View style={styles.typeBox}>
-                        <Text style={styles.hint}>{`The date of ${holiday.nameText} in ${year}, for every reminder:`}</Text>
-                        <DateTimeControl
-                            mode="date"
-                            value={typedDraft}
-                            onChange={(d) => setTypedDraft(noonOf(year, d.getMonth(), d.getDate()))}
-                        />
-                        <View style={styles.buttonRow}>
-                            {hasTyped && (
-                                <TouchableOpacity style={styles.plainBtn} onPress={() => void clearTyped(holiday.holidayIdText)}>
-                                    <Text style={styles.plainBtnText}>{"Use the app's date"}</Text>
-                                </TouchableOpacity>
-                            )}
-                            <TouchableOpacity style={styles.solidBtn} onPress={() => void saveTyped(holiday.holidayIdText)}>
-                                <Text style={styles.solidBtnText}>Save date</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                )}
+                    }
+                    typing={typingId === holiday.holidayIdText}
+                    onTypingChange={(open) => setTypingId(open ? holiday.holidayIdText : null)}
+                />
             </View>
         );
     };
@@ -175,9 +101,11 @@ export default function HolidaysPage({ value, onChange, kind }: OptionPageProps<
         change({ customHolidays: days });
     };
 
+    // A day of the person's own comes once on a reminder that comes once, so
+    // it keeps its year; on one that repeats, it comes every year.
     const addOwnDay = () => {
         const today = new Date();
-        const fresh: SavedCustomHoliday = ownDaysOnce
+        const fresh: SavedCustomHoliday = comesOnce
             ? { name: '', month: today.getMonth(), day: today.getDate(), year: today.getFullYear() }
             : { name: '', month: today.getMonth(), day: today.getDate() };
         change({ customHolidays: [...ownDays, fresh] });
@@ -235,7 +163,7 @@ export default function HolidaysPage({ value, onChange, kind }: OptionPageProps<
             <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Days of your own</Text>
                 <Text style={styles.hint}>
-                    {ownDaysOnce ? 'Each one comes once, on its date.' : 'Each one comes every year on its date.'}
+                    {comesOnce ? 'Each one comes once, on its date.' : 'Each one comes every year on its date.'}
                 </Text>
                 {ownDays.map((one, index) => (
                     <View key={index} style={[styles.card, styles.ownDay]}>
@@ -249,7 +177,7 @@ export default function HolidaysPage({ value, onChange, kind }: OptionPageProps<
                         <DateTimeControl
                             mode="date"
                             value={noonOf(one.year ?? thisYear, one.month, one.day)}
-                            onChange={(d) => setOwnDay(index, ownDaysOnce
+                            onChange={(d) => setOwnDay(index, comesOnce
                                 ? { name: one.name, month: d.getMonth(), day: d.getDate(), year: d.getFullYear() }
                                 : { name: one.name, month: d.getMonth(), day: d.getDate() })}
                         />
@@ -287,13 +215,9 @@ const makeStyles = (t: Theme) =>
         rowName: { flex: 1, fontSize: 16, color: t.cardTitle },
         picked: { fontWeight: '700' },
         arrow: { fontSize: 22, color: t.settingArrow },
-        dateSet: { fontSize: 15, color: t.mutedText },
-        dateEditable: { fontSize: 15, color: t.headerButton, fontWeight: '600', textDecorationLine: 'underline' },
+        // A holiday's row sits in from the card's edge, as the other rows do.
+        inset: { paddingHorizontal: 12 },
         hint: { fontSize: 15, color: t.bodyText, lineHeight: 21, marginTop: 6 },
-        typeBox: { paddingHorizontal: 12, paddingBottom: 12, gap: 6 },
-        buttonRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
-        solidBtn: { backgroundColor: t.buttonPrimary, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14 },
-        solidBtnText: { color: t.buttonPrimaryText, fontSize: 15, fontWeight: '600' },
         plainBtn: {
             borderWidth: 1,
             borderColor: t.headerButton,

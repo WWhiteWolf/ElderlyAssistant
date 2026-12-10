@@ -812,6 +812,14 @@ export function repeatUnitCodeOf(kind: ReminderItem['kind']): RepeatUnitCode | u
     return rulesByKind[kind].repeatUnitCode;
 }
 
+/**
+ * True when this saved kind comes once rather than repeating, as an
+ * Appointment does: its row has no unit to repeat in.
+ */
+export function comesOnceOf(kind: ReminderItem['kind']): boolean {
+    return repeatUnitCodeOf(kind) === undefined;
+}
+
 /** What Done does for this saved kind, from the translator's table. */
 export function doneActionCodeOf(kind: ReminderItem['kind']): DoneActionCode {
     return rulesByKind[kind].doneActionCode;

@@ -20,7 +20,7 @@
 // other as the app starts.
 
 import type { ReminderItem } from '../../reminder-types.ts';
-import { holidaysAreOn, tickedHolidayIds } from './meaning.ts';
+import { tickedHolidayIdsOfSaved } from './meaning.ts';
 import { quarterlyStepCodeOf } from '../../../scheduler/inputshape.ts';
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
 import { HOLIDAYS, tickedHolidaysWithoutDate, type Holiday } from './holiday-lists.ts';
@@ -38,14 +38,13 @@ export function dayKeyOf(when: Date): string {
 
 /**
  * The holidays a reminder has ticked, where its kind has Holidays and
- * Holidays is on, by Holidays' own rule. A reminder saved before the
+ * Holidays is on, read by Holidays' own rule. A reminder saved before the
  * redesign has no list and moves for the 11 federal holidays, whose dates
  * are always set, so they never have anything to ask for.
  */
 export function tickedHolidaysOf(item: ReminderItem): string[] {
     const allowed = allowedOptionIdsOf(item.kind, quarterlyStepCodeOf(item.intervalDays));
-    if (!allowed.includes('holidays') || !holidaysAreOn(item)) return [];
-    return tickedHolidayIds(item);
+    return allowed.includes('holidays') ? tickedHolidayIdsOfSaved(item) : [];
 }
 
 /**

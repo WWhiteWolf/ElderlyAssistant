@@ -521,6 +521,18 @@ there to catch. So Holidays joins the lists first.
 - Old and new compared: 6,272 recorded answers. 76 changed, all on saved
   values of the wrong shape: the engine reading them as Restore does, and
   the error above gone. 703 of 703.
+- Reopened later, to check the work for easier routes taken where a better
+  one existed. Four were, and are fixed. The page decided "own days come
+  once" by naming Appointments; the kinds' table now answers it,
+  `comesOnceOf`, from a kind having no unit to repeat in, and the sheet
+  hands every page `comesOnce`. The New Year notice counted ticked
+  holidays on the raw saved reminder; `tickedHolidayIdsOfSaved` reads it
+  through Holidays first, and `tickedHolidayIds` no longer repeats the
+  cleaning. `holidaysAreOn` tells TypeScript the move is there, so the
+  engine hand-off uses it rather than checking by hand. Write asks the move
+  as it asks the other three. 1,192 answers compared; the one that changed
+  is a repeated holiday no longer counted twice in the notice's own list.
+  737 of 737.
 
 **For Part 2:** the files in the folder that reach outside it today, and
 point inside once the rest moves in: `meaning.ts` to
