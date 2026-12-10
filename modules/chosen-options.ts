@@ -9,14 +9,7 @@ import type { ReminderItem, ReminderKind } from './reminder-types';
 import type { OptionCaseCode, QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { quarterlyStepCodeOf } from '../scheduler/inputshape.ts';
 import { allowedOptionCaseCodesOf } from '../scheduler/translators/translate.ts';
-import {
-    chosenOptionLines,
-    keepOptionSettingsForCodes,
-    optionCasesForCodes,
-    optionsFromItem,
-    type OptionCase,
-    type OptionSettings,
-} from './option-cases.ts';
+import { chosenOptionLines, optionCasesForCodes, type OptionCase } from './option-cases.ts';
 import {
     keepOptionValuesForCodes,
     offeredOf,
@@ -58,16 +51,10 @@ export function chosenOptionLinesFor(parts: {
     kind: ReminderKind;
     quarterlyStep: QuarterlyStepCode;
     hasTime: boolean;
-    settings: OptionSettings;
     values: OptionValues;
 }): string[] {
     const { cases } = sheetCasesOfReminder(parts);
-    return chosenOptionLines({
-        settings: parts.settings,
-        values: parts.values,
-        cases,
-        kind: parts.kind,
-    });
+    return chosenOptionLines({ values: parts.values, cases, kind: parts.kind });
 }
 
 /**
@@ -81,7 +68,6 @@ export function chosenOptionLinesOfItem(item: ReminderItem): string[] {
         kind: item.kind,
         quarterlyStep,
         hasTime: typeof item.hour === 'number',
-        settings: keepOptionSettingsForCodes(optionsFromItem(item), kindList),
         values: keepOptionValuesForCodes(optionValuesFromItem(item), kindList),
     });
 }

@@ -15,6 +15,7 @@
 // `modules/new-year-notice.ts`.
 
 import type { ReminderItem } from '../modules/reminder-types.ts';
+import { holidaysAreOn, tickedHolidayIds } from '../modules/options/holidays/meaning.ts';
 import { quarterlyStepCodeOf } from './inputshape.ts';
 import type { EnteredHolidayDate } from './inputshape.ts';
 import { HOLIDAYS, tickedHolidaysWithoutDate, type Holiday } from './holidays.ts';
@@ -32,16 +33,14 @@ export function dayKeyOf(when: Date): string {
 
 /**
  * The holidays a reminder has ticked, where its kind has Holidays and
- * Holidays is on. A reminder saved before the redesign has no list and moves
- * for the 11 federal holidays, whose dates are always set, so it has nothing
- * to ask for.
+ * Holidays is on, by Holidays' own rule. A reminder saved before the
+ * redesign has no list and moves for the 11 federal holidays, whose dates
+ * are always set, so they never have anything to ask for.
  */
 export function tickedHolidaysOf(item: ReminderItem): string[] {
     const allowed = allowedOptionCaseCodesOf(item.kind, quarterlyStepCodeOf(item.intervalDays));
-    if (!allowed.includes('holidays')) return [];
-    if (item.holidayMove !== 'before' && item.holidayMove !== 'after') return [];
-    if (!Array.isArray(item.holidayIds)) return [];
-    return item.holidayIds.filter((id): id is string => typeof id === 'string');
+    if (!allowed.includes('holidays') || !holidaysAreOn(item)) return [];
+    return tickedHolidayIds(item);
 }
 
 /**

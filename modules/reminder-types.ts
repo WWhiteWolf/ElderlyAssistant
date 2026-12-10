@@ -1,8 +1,9 @@
 // The one saved reminder list. Pages and banners write this shape.
 // The scheduler reads it. Nothing here touches storage or the phone.
 
-// An option moved into a folder of its own describes its own saved fields
-// there, and the reminder takes them by name below.
+// Each option describes its own saved fields in its folder, and the
+// reminder takes them by name below.
+import type { HolidaysSavedFields } from './options/holidays/meaning.ts';
 import type { TimeZoneSavedFields } from './options/time-zone/meaning.ts';
 import type { FlexibleSavedFields } from './options/flexible/meaning.ts';
 import type { WhenMissedSavedFields } from './options/when-missed/meaning.ts';
@@ -18,16 +19,6 @@ export interface LeadReminder {
     timeOfDay?: 'morning' | 'midday' | 'evening';
 }
 
-// A day of the person's own on a reminder's Holidays. Months count from 0.
-// A year makes it once only, as on an Appointment; without one it comes
-// every year. The page decides which, with nobody asked.
-export interface SavedCustomHoliday {
-    name: string;
-    month: number;
-    day: number;
-    year?: number;
-}
-
 export type ReminderKind =
     | 'daily'
     | 'weekly'
@@ -41,7 +32,8 @@ export type ReminderKind =
 // One row on the saved list `reminder_items`. A page is a filter on this
 // list rather than a store of its own.
 export interface ReminderItem
-    extends TimeZoneSavedFields,
+    extends HolidaysSavedFields,
+        TimeZoneSavedFields,
         FlexibleSavedFields,
         WhenMissedSavedFields,
         SameDayNthWeekSavedFields,
@@ -116,24 +108,11 @@ export interface ReminderItem
     // alert swiped away or never seen leaves nothing here. An older value
     // answers no later alert, so it is never cleared.
     okedEarlyAt?: number;
-    // Options written from + OPT (#37-new). Holidays is read by the
-    // translator; Time zone's, Same Day Nth Week's and Day of First Full
-    // Week's fields are described in their own folders and taken in above.
-    // Extra tap is Then or Next Day on a shifted banner, not a field.
+    // Every option's fields are described in its own folder and taken in
+    // above. Extra tap is Then or Next Day on a shifted banner, not a field.
     // Float is not a row; last existing day is always the engine's rule.
     // The same-week move was dropped (#119-new). A leftover afterSetDay
     // bit on an older save is ignored and stripped on the next Save.
-    holidayMove?: 'before' | 'after';
-    // Holidays, chosen per reminder (Options redesign, 176-new). Present
-    // `holidayMove` means Holidays is on, and `after` is Day after. The
-    // state picked, the holidays ticked by id in `scheduler/holidays.ts`,
-    // and up to three days of the person's own. A reminder set up on the
-    // new Options page always saves its ticked list, even an empty one; a
-    // reminder with a move and no list was saved before the redesign and
-    // moves for the 11 federal holidays.
-    holidayState?: string;
-    holidayIds?: string[];
-    customHolidays?: SavedCustomHoliday[];
     shadeCalendar?: boolean;
     notes?: string;
     floatDay?: boolean;

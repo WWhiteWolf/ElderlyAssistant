@@ -15,11 +15,7 @@ import {
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
-import {
-    applyConnectedOptions,
-    keepOptionsForCodes,
-    type OptionSettings,
-} from './option-cases.ts';
+import { keepOptionsForCodes } from './option-cases.ts';
 import { listedScheduleChanged, writeOptionValues, type OptionValues } from './options/all-options.ts';
 import type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types.ts';
 
@@ -77,8 +73,7 @@ export type AssembleFormParts = {
     reminders: LeadReminder[];
     intervalMonths: number;
     quarterlyStep: QuarterlyStepCode;
-    optionSettings: OptionSettings;
-    /** The one value store: each option moved into a folder of its own. */
+    /** The one value store: each option's value, under its name. */
     optionValues: OptionValues;
     note: string;
     nowMs?: number;
@@ -197,7 +192,7 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     // taken off: by its kind, or by its own condition, such as If it is
     // missed asking only a reminder with a time. Two options complete that
     // shut each other out are both taken off there too.
-    next = writeOptionValues(applyConnectedOptions(next, parts.optionSettings), parts.optionValues);
+    next = writeOptionValues(next, parts.optionValues);
     next = keepOptionsForCodes(next, optionsOfferedFor(next));
     next = dropRetiredAnswer(next);
 

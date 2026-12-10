@@ -3,7 +3,6 @@
 // Fixed or flexible (#157-new), and a flexible Weekly's timing.
 
 import { assembleFormItem, type AssembleFormParts } from '../../modules/assemble-form-item.ts';
-import { emptyOptionSettings } from '../../modules/option-cases.ts';
 import { emptyOptionValues } from '../../modules/options/all-options.ts';
 import { WHEN_MISSED_ANSWERS } from '../../modules/options/when-missed/meaning.ts';
 import type { WeeklyTimingCode, WhenMissedCode } from '../inputshape.ts';
@@ -53,7 +52,6 @@ function weeklyParts(changes: Partial<AssembleFormParts> = {}): AssembleFormPart
         reminders: [],
         intervalMonths: 3,
         quarterlyStep: 'none',
-        optionSettings: emptyOptionSettings(),
         optionValues: emptyOptionValues(),
         note: '',
         nowMs: at(2, 12),

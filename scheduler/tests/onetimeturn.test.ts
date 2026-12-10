@@ -11,7 +11,6 @@ import {
     type StoredReminderItem,
 } from '../../modules/one-time-to-appointment.ts';
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
-import { emptyOptionSettings } from '../../modules/option-cases.ts';
 import { emptyOptionValues } from '../../modules/options/all-options.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { sanitizeCurrentReminderItems, translateReminderItem } from '../translators/translate.ts';
@@ -117,7 +116,6 @@ export function runOneTimeTurnTests(): void {
             reminders: [],
             intervalMonths: 6,
             quarterlyStep: 'none',
-            optionSettings: emptyOptionSettings(),
             optionValues: emptyOptionValues(),
             note: '',
         });

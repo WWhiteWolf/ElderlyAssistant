@@ -17,6 +17,50 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 188-new (2026-12-09): Options plug-in Step 4 split into three parts; Part 1 built, Holidays on the option lists
+
+**Commit.** Patrick said 187-new is committed.
+
+**The goal, in Patrick's words.** Memory Options module build Step 4, from
+the build sheet `docs-ref/build-sheets/build-sheet-options-plugin.md`.
+Patrick asked for solid coding, no patchwork, and no easy route taken where
+a better one exists.
+
+**Step 4 split into three.** The guard test takes every folder under
+`modules/options/` as an option, so the sheet's Part A, moving everything
+in first, would have failed it three ways until Part B was done. Asked what
+other routes there were, Claude laid out seven; Patrick chose three parts,
+each one kind of work: Part 1, Holidays joins the lists; Part 2, the rest
+of Holidays moves in with nothing else changing; Part 3, the holiday move
+gets its control bits. The sheet says why.
+
+**Part 1 built.** Holidays in `modules/options/holidays/`, its `page.tsx`
+made from `components/HolidaysCaseBody.tsx`, on both lists. The option
+shape gained `stopsSave`, and `saveStopOf` asks each offered option, so
+Edit names no option. The old settings bundle, `OptionSettings`, is gone:
+it held only Holidays and a calendar-shading value nothing read. When
+Holidays is on, and "no list means the 11 federal", are said once; the New
+Year notice asks them too, with its words unchanged. Holidays' engine spots
+carry their comment. Before any change, 6,272 of the old code's answers
+were recorded; 76 changed, all on saved values of the wrong shape. 703 of
+703, TypeScript silent, and nothing new from the code checker.
+
+**Found and mended.** Edit and Scheduled Reminders' details stopped with an
+error on a reminder whose own days were not a list. Save and Restore never
+write one, so it was never seen in use.
+
+**Patrick's word.** Holidays' "keep valid" follows one rule everywhere, as
+Time zone and the Monthly pair do, so the engine reads a damaged choice as
+Restore does. With three options decided alike, it is now a ruling in
+`docs/rulings.md`.
+
+**Found, not changed.** The Options section of
+`docs/designed-implementation.md` does not describe the option folders, is
+older than Flexible and If it is missed, and still gives Birthdays
+Holidays.
+
+**The sitting.** Closed after Part 1. Next is Step 4 Part 2.
+
 ## 187-new (2026-12-09): Options plug-in Step 3 built; the Monthly pair in folders of their own
 
 **Commit.** Patrick said 186-new is committed.

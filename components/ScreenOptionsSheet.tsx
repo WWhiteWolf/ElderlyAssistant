@@ -4,15 +4,13 @@ import { Cover } from './Cover';
 import OptionCaseBody from './OptionCaseBody';
 import { HeaderButton, PageFrame } from './PageFrame';
 import { Theme, useTheme } from '../constants/Themes';
-import { OPTIONS_GUIDE_TEXT, type OptionCase, type OptionSettings } from '../modules/option-cases';
+import { OPTIONS_GUIDE_TEXT, type OptionCase } from '../modules/option-cases';
 import type { OptionValues } from '../modules/options/all-options';
 import type { ReminderKind } from '../modules/reminder-types';
 
 export default function ScreenOptionsSheet({
     visible,
     cases,
-    settings,
-    onChange,
     values,
     onValuesChange,
     kind,
@@ -23,8 +21,6 @@ export default function ScreenOptionsSheet({
 }: {
     visible: boolean;
     cases: OptionCase[];
-    settings: OptionSettings;
-    onChange: (next: OptionSettings) => void;
     values: OptionValues;
     onValuesChange: (next: OptionValues) => void;
     /** The kind of the reminder being edited. */
@@ -86,8 +82,6 @@ export default function ScreenOptionsSheet({
                         <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
                             <OptionCaseBody
                                 openCase={openCase}
-                                settings={settings}
-                                onChange={onChange}
                                 values={values}
                                 onValuesChange={onValuesChange}
                                 kind={kind}

@@ -42,21 +42,14 @@ import {
 } from '../scheduler/translators/translate';
 import { chosenOptionLinesFor, sheetCasesOfReminder } from '../modules/chosen-options';
 import {
-    emptyOptionSettings,
-    optionsFromItem,
-    keepOptionSettingsForCodes,
-    tickedHolidayIds,
-    type OptionSettings,
-} from '../modules/option-cases';
-import {
     clearDayPickers,
     dayPickedByOption,
     emptyOptionValues,
     keepOptionValuesForCodes,
     optionValuesFromItem,
+    saveStopOf,
     type OptionValues,
 } from '../modules/options/all-options';
-import { enteredHolidayDates, tickedHolidaysWithoutDate } from '../scheduler/holidays';
 
 type ReminderPreset = {
     label: string;
@@ -204,14 +197,11 @@ export default function ItemEditScreen() {
     if (editingId) writtenIdRef.current = editingId;
     const [showOptions, setShowOptions] = useState(false);
     const [optionsStartId, setOptionsStartId] = useState<string | null>(null);
-    const [optionSettings, setOptionSettings] = useState<OptionSettings>(emptyOptionSettings);
-    // The one value store, for the options moved into folders of their own
-    // (Options made plug-in). The bundle above keeps the rest until theirs.
+    // The one value store: each option's value, under its name (Options
+    // made plug-in).
     const [optionValues, setOptionValues] = useState<OptionValues>(emptyOptionValues);
     const [note, setNote] = useState('');
     const [showSaveCheck, setShowSaveCheck] = useState(false);
-    const optionSettingsRef = useRef(optionSettings);
-    optionSettingsRef.current = optionSettings;
     const optionValuesRef = useRef(optionValues);
     optionValuesRef.current = optionValues;
     const noteRef = useRef(note);
@@ -274,7 +264,6 @@ export default function ItemEditScreen() {
                     const foundStep = quarterlyStepCodeOf(found.intervalDays);
                     setQuarterlyStep(foundStep);
                     const foundOffered = allowedOptionCaseCodesOf(found.kind, foundStep);
-                    setOptionSettings(keepOptionSettingsForCodes(optionsFromItem(found), foundOffered));
                     setOptionValues(keepOptionValuesForCodes(optionValuesFromItem(found), foundOffered));
                     if (typeof found.day === 'number' && found.kind === 'weekly') setPendingDay(found.day);
                     if (typeof found.hour === 'number' && typeof found.minute === 'number') {
@@ -317,7 +306,6 @@ export default function ItemEditScreen() {
             } else {
                 const nextKind = kindFrom(asParam(kind), page);
                 setEditKind(nextKind);
-                setOptionSettings(emptyOptionSettings());
                 setOptionValues(emptyOptionValues());
                 setNote('');
                 setQuarterlyStep('none');
@@ -407,7 +395,6 @@ export default function ItemEditScreen() {
             reminders,
             intervalMonths,
             quarterlyStep,
-            optionSettings: optionSettingsRef.current,
             optionValues: optionValuesRef.current,
             note: noteRef.current,
         });
@@ -432,11 +419,7 @@ export default function ItemEditScreen() {
     // Reminders' details (Step 5).
     const optionParts = { kind: editKind, quarterlyStep, hasTime: pendingTime !== null };
     const { offeredCodes, cases: sheetCases } = sheetCasesOfReminder(optionParts);
-    const chosenLines = chosenOptionLinesFor({
-        ...optionParts,
-        settings: optionSettings,
-        values: optionValues,
-    });
+    const chosenLines = chosenOptionLinesFor({ ...optionParts, values: optionValues });
 
     // The one pop-up at Save is the AM or PM check.
     const finishSave = () => {
@@ -465,29 +448,19 @@ export default function ItemEditScreen() {
             Alert.alert('Check Date & Time', 'The typed date or time is not a real one. Fix the box outlined in red, then save.');
             return;
         }
-        // A ticked holiday showing question marks for this year stops Save
-        // until its date is picked or it is unticked (Patrick, 182-new).
-        const year = new Date().getFullYear();
-        const missing = offeredCodes.includes('holidays') && optionSettings.holidayMove
-            ? tickedHolidaysWithoutDate(tickedHolidayIds(optionSettings), year, enteredHolidayDates())
-            : [];
-        if (missing.length > 0) {
-            const names = missing.map((one) => one.nameText);
-            const one = names.length === 1;
-            const listed = one
-                ? names[0]
-                : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+        // An option can stop Save until it is put right; its button opens
+        // that option's page.
+        const stopping = saveStopOf(optionValues, offeredCodes, { year: new Date().getFullYear() });
+        if (stopping) {
             Alert.alert(
-                'Holiday Date Needed',
-                one
-                    ? `${listed} has no date for ${year} yet. Pick its date on the Holidays page, or untick it, then save.`
-                    : `${listed} have no dates for ${year} yet. Pick their dates on the Holidays page, or untick them, then save.`,
+                stopping.stop.title,
+                stopping.stop.message,
                 [
                     { text: 'Go Back', style: 'cancel' },
                     {
-                        text: one ? 'Pick the Date' : 'Pick the Dates',
+                        text: stopping.stop.fixLabel,
                         onPress: () => {
-                            setOptionsStartId('holidays');
+                            setOptionsStartId(stopping.id);
                             setShowOptions(true);
                         },
                     },
@@ -653,7 +626,6 @@ export default function ItemEditScreen() {
                                     const nextStep = quarterlyStep === step ? 'none' : step;
                                     setQuarterlyStep(nextStep);
                                     const nextOffered = allowedOptionCaseCodesOf(editKind, nextStep);
-                                    setOptionSettings((current) => keepOptionSettingsForCodes(current, nextOffered));
                                     setOptionValues((current) => keepOptionValuesForCodes(current, nextOffered));
                                 }}
                             >
@@ -742,9 +714,7 @@ export default function ItemEditScreen() {
             <ScreenOptionsSheet
                 visible={showOptions}
                 cases={sheetCases}
-                settings={optionSettings}
                 kind={editKind}
-                onChange={setOptionSettings}
                 values={optionValues}
                 onValuesChange={setOptionValues}
                 startId={optionsStartId}

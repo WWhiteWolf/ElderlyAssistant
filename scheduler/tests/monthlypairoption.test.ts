@@ -10,7 +10,7 @@
 
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
-import { emptyOptionSettings, optionCasesForCodes } from '../../modules/option-cases.ts';
+import { optionCasesForCodes } from '../../modules/option-cases.ts';
 import {
     clearDayPickers,
     dayPickedByOption,
@@ -53,7 +53,6 @@ function saveMonthly(values: OptionValues, existing: ReminderItem | null = null)
         reminders: [],
         intervalMonths: 3,
         quarterlyStep: 'none',
-        optionSettings: emptyOptionSettings(),
         optionValues: values,
         note: '',
         nowMs: 777,

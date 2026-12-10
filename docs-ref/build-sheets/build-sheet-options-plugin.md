@@ -10,7 +10,9 @@ what Options does.
 **Its three open questions are settled** (185-new); they are at the end.
 Patrick agreed the whole sheet in detail at 185-new. Steps 1 and 2 are
 built (186-new), and Step 3 (187-new); what the build settled that the
-sheet did not say is under each of those steps, as "Built".
+sheet did not say is under each of those steps, as "Built". Step 4 was
+re-split into three parts before any of it was built; the reason is under
+Step 4. Its Part 1 is built, with its own "Built" note.
 
 ## The aim
 
@@ -450,28 +452,93 @@ two files. The folder is `modules/options/holidays/`, so it is found
 where the other options are. It holds more than the two files every
 option has; the guard test asks only that those two are there.
 
-The biggest step, so it goes in two parts, each its own go.
+The biggest step, so it goes in three parts, each its own go and each
+one kind of work: Holidays joins the lists; the rest of Holidays moves in;
+the move gets its control bits. The Mac checks pass after each part, and
+no part mixes moving files with changing them.
 
-**Part A — everything moves in, nothing else changes.**
-- The files listed under "All of Holidays, file by file" move into the
-  folder. `components/HolidaysCaseBody.tsx` becomes its `page.tsx`.
+**Why three, and in this order.** The sheet first had two parts:
+everything moved in, then Holidays joining the lists along with the
+control bits. That order cannot pass the Mac checks between its parts. The
+guard test takes every folder in `modules/options/` as an option, so a
+`holidays` folder holding its page but no `meaning.ts`, and on neither
+list, fails it three ways until the second part is done. Letting the guard
+skip Holidays would be patchwork, and loosening it to check only listed
+folders would let a forgotten option folder through, which is what it is
+there to catch. So Holidays joins the lists first.
+
+**Part 1 — Holidays joins the lists.**
+- Its folder, `modules/options/holidays/`, with its `meaning.ts` and its
+  `page.tsx`. `components/HolidaysCaseBody.tsx` becomes the `page.tsx`,
+  taking the props every option's page takes.
+- Its `meaning.ts` takes `tickedHolidayIds`, `withHolidayChange`,
+  `keepHolidayChoices`, and its parts of the blocks in `option-cases.ts`.
+  The rule "no list means the 11 federal" is written there once, and the
+  limit of three own days once, instead of twice each today.
+- Holidays goes on both lists, so the Edit page holds the one value store
+  only.
+- The translator hands Holidays to the engine through its `meaning.ts`,
+  the typed dates included.
+- Edit's Save check, line 473, becomes a question any option can answer:
+  whether anything stops Save, and the words to show. Holidays is the only
+  option that answers it today. Edit then names no option.
+- The rest of Holidays stays where it is for this part: the lists and how
+  the dates are worked out, the states to pick from, the typed dates and
+  their screen, and the New Year notice. The two new files reach them
+  where they are.
+- Old and new compared, as in Steps 2 and 3: the old code's answers are
+  recorded first, and the new code gives the same.
+
+**Built.** Where it went past the sheet:
+- The shape gained one part, `stopsSave`: what stops Save, its words, and
+  the label of the button that opens the option's page. `saveStopOf` in
+  `all-options.ts` asks each offered option, so Edit names no option.
+- The old bundle, `OptionSettings`, is gone, with `applyConnectedOptions`,
+  `optionsFromItem` and the rest: it held only Holidays and a
+  calendar-shading value that nothing read. The saved `shadeCalendar` field
+  stays. Edit, Save, the sheet and the quick list carry the one value store.
+  What is left in `option-cases.ts` is for Step 5: the sheet's rows, the
+  Guide's words, the quick list, and taking off the fields no page writes.
+- Holidays' read is its "keep valid": one rule for the sheet, Save,
+  Restore, the quick list and the engine. `holidaysAreOn` and
+  `tickedHolidayIds` say once when Holidays is on and that no list means
+  the 11 federal. The New Year notice asks them too; its words are
+  unchanged, because the federal days always have a date, which a test
+  checks for 1990 to 2100.
+- `SavedCustomHoliday` and the four saved fields moved into the meaning;
+  `ReminderItem` takes them. Holidays is first on both lists, in the order
+  the kinds name it.
+- The engine spots `applyHolidayMove` and `carriedHolidayFire` carry the
+  comment.
+- Found and mended: Edit and Scheduled Reminders' details stopped with an
+  error on a reminder whose own days were not a list. Save and Restore
+  never write one, so it was never seen in use.
+- Decided: "keep valid" follows one rule for Holidays, as with Time zone
+  and the Monthly pair, so the engine reads a damaged choice as Restore
+  does: no repeated holiday, only real days of the person's own, at most
+  three.
+- Old and new compared: 6,272 recorded answers. 76 changed, all on saved
+  values of the wrong shape: the engine reading them as Restore does, and
+  the error above gone. 703 of 703.
+
+**For Part 2:** the files in the folder that reach outside it today, and
+point inside once the rest moves in: `meaning.ts` to
+`scheduler/holidays.ts`; `page.tsx` to `modules/holiday-dates.ts`,
+`modules/holiday-places.ts` and `scheduler/holidays.ts`. And
+`scheduler/newyear.ts` now asks the meaning.
+
+**Part 2 — the rest of Holidays moves in, nothing else changes.**
+- The other files listed under "All of Holidays, file by file" move into
+  the folder: `scheduler/holidays.ts`, `modules/holiday-places.ts`,
+  `modules/holiday-dates.ts`, `app/holiday-dates.tsx`,
+  `scheduler/newyear.ts`, and `modules/new-year-notice.ts`.
 - `app/holiday-dates.tsx` stays as a five-line stand-in that hands off to
   the screen in the folder, because the app keeps its screens in `app/`.
   The reminder pages already work this way.
 - Every file that called into Holidays now points into the folder. No
   behaviour changes; the tests change only where they find the files.
 
-**Part B — Holidays joins the lists, and the move gets its control
-bits.**
-- Its `meaning.ts` takes `tickedHolidayIds`, `withHolidayChange`,
-  `keepHolidayChoices`, and its parts of the blocks. The rule "no list
-  means the 11 federal" is written there once, and the limit of three own
-  days once, instead of twice each today.
-- The translator hands Holidays to the engine through its `meaning.ts`,
-  the typed dates included.
-- Edit's Save check, line 473, becomes a question any option can answer:
-  whether anything stops Save, and the words to show. Holidays is the only
-  option that answers it today. Edit then names no option.
+**Part 3 — the move gets its control bits.**
 - **The move gets its own file, with control bits (Patrick, 185-new).**
   Today about nine yes-or-no facts decide the move, spread over
   `applyHolidayMove`, `carriedHolidayFire` and `fireOfSetMoment` in
@@ -490,6 +557,8 @@ bits.**
   - New tests read the bits alone, the Day after carried case among them.
   - `leadmoments.ts` calls the new file where it called the three
     functions.
+
+**Once all three parts are in:**
 - **One direction, inside the folder.** The files the engine and the
   translator use — `meaning.ts`, the lists, and the move — never ask the
   kinds' table or the translator. The New Year notice does ask the table
@@ -518,8 +587,8 @@ bits.**
 
 ## Sittings
 
-About four: Steps 1 and 2; Step 3 and Step 4 Part A; Step 4 Part B;
-Step 5. Each step, and each part of Step 4, is its own go.
+Steps 1 and 2 took one sitting, and Step 3 another. Step 4's three parts
+and Step 5 remain. Each step, and each part of Step 4, is its own go.
 
 ## Not in this sheet
 

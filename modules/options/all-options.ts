@@ -5,15 +5,13 @@
 // through this list instead of naming options. A test checks that the
 // folders and both lists agree (`scheduler/tests/optionfolders.test.ts`).
 //
-// Options not yet moved into folders are still written out in
-// `modules/option-cases.ts`, which asks this list first.
-//
 // Like every option file, this one never asks the kinds' table or the
 // translator: which options a kind offers is handed in.
 
 import type { ReminderItem, ReminderKind } from '../reminder-types.ts';
 import type { OptionCaseCode, ShapedItem } from '../../scheduler/inputshape.ts';
-import type { AnyOptionMeaning, OptionMeaning } from './option-shape.ts';
+import type { AnyOptionMeaning, OptionMeaning, SaveStop } from './option-shape.ts';
+import { holidaysOption } from './holidays/meaning.ts';
 import { timeZoneOption } from './time-zone/meaning.ts';
 import { flexibleOption } from './flexible/meaning.ts';
 import { whenMissedOption } from './when-missed/meaning.ts';
@@ -21,6 +19,7 @@ import { sameDayNthWeekOption } from './same-day-nth-week/meaning.ts';
 import { dayOfFirstFullWeekOption } from './day-of-first-full-week/meaning.ts';
 
 export const ALL_OPTIONS = [
+    holidaysOption,
     timeZoneOption,
     flexibleOption,
     whenMissedOption,
@@ -190,6 +189,23 @@ export function keepOptionValuesForCodes(
 ): OptionValues {
     const stub: ReminderItem = { id: '', kind: 'quarterly', label: '' };
     return optionValuesFromItem(keepListedOptionsForCodes(writeOptionValues(stub, values), offered));
+}
+
+/**
+ * The first option offered this reminder that stops Save, with what it says;
+ * nothing when Save may go ahead. `offered` is what the sheet shows, handed
+ * in, and `parts.year` the year being saved for, worked out by whoever asks.
+ */
+export function saveStopOf(
+    values: OptionValues,
+    offered: readonly OptionCaseCode[],
+    parts: { year: number },
+): { id: OptionCaseCode; stop: SaveStop } | undefined {
+    for (const id of offered) {
+        const stop = listedOption(id)?.stopsSave?.(listedValueOf(values, id), parts);
+        if (stop) return { id, stop };
+    }
+    return undefined;
 }
 
 /** A listed option's line for the quick list, or nothing when it is not on. */

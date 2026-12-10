@@ -64,7 +64,12 @@ THE ORDER (your word, 174-new), one at a time:
    built (186-new): Flexible and If it is missed are in folders of their
    own. Step 3 is built (187-new): Same Day Nth Week and Day of First Full
    Week are in folders of their own, and the rule that both cannot be on is
-   said once. Next is Step 4 Part A, all of Holidays moved into one folder.
+   said once. Step 4, all of Holidays in one folder, is now three parts:
+   first Holidays joins the lists, then the rest of Holidays moves into
+   its folder with nothing else changing, then the holiday move gets its
+   own file. Part 1 is built: Holidays is in a folder of its own and on
+   both lists, and the check that stops Save when a ticked holiday has no
+   date is now a question any option can answer. Next is Step 4 Part 2.
    Each option gets a folder of its own, and
    all of Holidays goes in one folder. The medicine log does not have to fit; if it does not,
    it becomes a feature of its own.
@@ -128,6 +133,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+262. 188-new (2026-12-09) — Options made plug-in, Step 4 split into three
+    parts, and Part 1 built: Holidays has a folder of its own and is on
+    both option lists, and the check that stops Save when a ticked holiday
+    has no date is now a question any option can answer. An old crash on
+    a damaged saved reminder was found and mended, and, at your word, a
+    damaged Holidays choice is cleaned by the same rule everywhere.
+    Nothing you see in normal use changes. 703 of 703 tests pass. Next is
+    Step 4 Part 2.
 261. 187-new (2026-12-09) — Options made plug-in, Step 3 built: Same Day
     Nth Week and Day of First Full Week each live in a folder of their own,
     and the rule that both cannot be on is written once. The five shortcuts

@@ -32,6 +32,10 @@ instead.
 
 - **Build modular.** Each piece goes in or comes out whole, with no
   patchwork spread across the code.
+- **A saved option value of the wrong shape is dropped, by one rule.** The
+  same rule for the Options sheet, Save, Restore, the quick list and the
+  engine; nothing is guessed. Decided for Time zone, the Monthly pair and
+  Holidays in turn, so it governs every option.
 - **These Settings go in the backup** (Patrick, #116-new): the name,
   the app theme, the popup colors, Letters and Page for Light and for Dark, the morning,
   midday, and evening reminder times. Export saves them. Replace

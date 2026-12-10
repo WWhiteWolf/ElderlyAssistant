@@ -6,7 +6,7 @@
 
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
-import { emptyOptionSettings, optionCasesForCodes } from '../../modules/option-cases.ts';
+import { optionCasesForCodes } from '../../modules/option-cases.ts';
 import { emptyOptionValues, optionValuesFromItem, writeOptionValues } from '../../modules/options/all-options.ts';
 import { WHEN_MISSED_ANSWERS, whenMissedWordsOf } from '../../modules/options/when-missed/meaning.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
@@ -51,7 +51,6 @@ function saveNew(kind: ReminderKind, hasTime: boolean, whenMissed: WhenMissedCod
         reminders: [],
         intervalMonths: 3,
         quarterlyStep: 'none',
-        optionSettings: emptyOptionSettings(),
         optionValues: { ...emptyOptionValues(), whenMissed },
         note: '',
         nowMs: 0,

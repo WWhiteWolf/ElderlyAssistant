@@ -1,7 +1,6 @@
 // Tests that Save writes from the table.
 
 import { assembleFormItem, type AssembleFormParts } from '../../modules/assemble-form-item.ts';
-import { emptyOptionSettings } from '../../modules/option-cases.ts';
 import { emptyOptionValues } from '../../modules/options/all-options.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -18,7 +17,6 @@ function parts(changes: Partial<AssembleFormParts> & Pick<AssembleFormParts, 'ed
         reminders: [{ id: 'r1', amount: 30, unit: 'minutes', kind: 'offset' }],
         intervalMonths: 6,
         quarterlyStep: 'none',
-        optionSettings: emptyOptionSettings(),
         optionValues: emptyOptionValues(),
         note: '',
         ...changes,
@@ -204,9 +202,9 @@ export function runAssembleFormTests(): void {
         const next = assembleFormItem(parts({
             editKind: 'quarterly',
             quarterlyStep: 'days90',
-            optionSettings: { ...emptyOptionSettings(), holidayMove: 'after' },
             optionValues: {
                 ...emptyOptionValues(),
+                holidays: { holidayMove: 'after' },
                 secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
                 wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
             },
@@ -266,9 +264,9 @@ export function runAssembleFormTests(): void {
     test('Birthdays Save keeps no Holidays and stays outside the monthly weekday group', () => {
         const next = assembleFormItem(parts({
             editKind: 'birthdays',
-            optionSettings: { ...emptyOptionSettings(), holidayMove: 'after' },
             optionValues: {
                 ...emptyOptionValues(),
+                holidays: { holidayMove: 'after' },
                 secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
                 wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
             },
@@ -350,9 +348,9 @@ export function runAssembleFormTests(): void {
                 label: 'Call Pat',
                 shadeCalendar: true,
             },
-            optionSettings: { ...emptyOptionSettings(), holidayMove: 'before' },
             optionValues: {
                 ...emptyOptionValues(),
+                holidays: { holidayMove: 'before' },
                 timezone: { heldZone: 'America/New_York' },
                 secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
                 wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
@@ -383,9 +381,9 @@ export function runAssembleFormTests(): void {
     test('Daily Save keeps its allowed time zone and strips other Options', () => {
         const next = assembleFormItem(parts({
             editKind: 'daily',
-            optionSettings: { ...emptyOptionSettings(), holidayMove: 'before' },
             optionValues: {
                 ...emptyOptionValues(),
+                holidays: { holidayMove: 'before' },
                 timezone: { heldZone: 'America/New_York' },
                 secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
                 wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
@@ -416,22 +414,22 @@ export function runAssembleFormTests(): void {
     });
 
     test('Save writes the Holidays choices from Options, and a kind without Holidays keeps none (179-new)', () => {
-        const settings = {
-            ...emptyOptionSettings(),
+        const holidays = {
             holidayMove: 'after' as const,
             holidayState: 'NY',
             holidayIds: ['christmas', 'ny-lincolns-birthday'],
             customHolidays: [{ name: 'Mum', month: 4, day: 9 }],
         };
-        const monthly = assembleFormItem(parts({ editKind: 'monthly', optionSettings: settings }));
+        const withHolidays = (value: typeof holidays) => ({ ...emptyOptionValues(), holidays: value });
+        const monthly = assembleFormItem(parts({ editKind: 'monthly', optionValues: withHolidays(holidays) }));
         assertSame(
             [monthly.holidayMove, monthly.holidayState, monthly.holidayIds, monthly.customHolidays],
             ['after', 'NY', ['christmas', 'ny-lincolns-birthday'], [{ name: 'Mum', month: 4, day: 9 }]],
             'Monthly keeps them',
         );
-        const empty = assembleFormItem(parts({ editKind: 'yearly', optionSettings: { ...settings, holidayIds: [] } }));
+        const empty = assembleFormItem(parts({ editKind: 'yearly', optionValues: withHolidays({ ...holidays, holidayIds: [] }) }));
         assertSame(empty.holidayIds, [], 'an empty ticked list is saved as empty');
-        const weekly = assembleFormItem(parts({ editKind: 'weekly', optionSettings: settings }));
+        const weekly = assembleFormItem(parts({ editKind: 'weekly', optionValues: withHolidays(holidays) }));
         assertSame(
             [weekly.holidayMove, weekly.holidayState, weekly.holidayIds, weekly.customHolidays],
             [undefined, undefined, undefined, undefined],

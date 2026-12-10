@@ -2,15 +2,10 @@
 // which cases a reminder sees, the answers to "If it is missed", and how a
 // tap on the Holidays page turns Holidays on and off.
 
-import {
-    chosenOptionLines,
-    emptyOptionSettings,
-    optionCasesForCodes,
-    tickedHolidayIds,
-    withHolidayChange,
-} from '../../modules/option-cases.ts';
+import { chosenOptionLines, optionCasesForCodes } from '../../modules/option-cases.ts';
 import { chosenOptionLinesFor, chosenOptionLinesOfItem, sheetCasesOfReminder } from '../../modules/chosen-options.ts';
 import { emptyOptionValues } from '../../modules/options/all-options.ts';
+import { holidaysOption, tickedHolidayIds, withHolidayChange } from '../../modules/options/holidays/meaning.ts';
 import { WHEN_MISSED_ANSWERS, whenMissedWordsOf } from '../../modules/options/when-missed/meaning.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
 import type { WeeklyTimingCode, WhenMissedCode } from '../inputshape.ts';
@@ -45,7 +40,7 @@ export function runOptionSheetTests(): void {
     });
 
     test('Holidays is off until something is ticked, and saves its list once used', () => {
-        const start = emptyOptionSettings();
+        const start = holidaysOption.empty();
         assertSame(tickedHolidayIds(start), [], 'nothing ticked at the start');
         const on = withHolidayChange(start, { holidayIds: ['federal-christmas'] });
         assertSame(on.holidayMove, 'before', 'a tick turns it on, Day before');
@@ -55,25 +50,25 @@ export function runOptionSheetTests(): void {
     });
 
     test('Day after is the side a person opts into', () => {
-        const after = withHolidayChange(emptyOptionSettings(), { holidayIds: ['federal-christmas'], dayAfter: true });
+        const after = withHolidayChange(holidaysOption.empty(), { holidayIds: ['federal-christmas'], dayAfter: true });
         assertSame(after.holidayMove, 'after', 'Day after');
         assertSame(withHolidayChange(after, { dayAfter: false }).holidayMove, 'before', 'back to Day before');
     });
 
     test('A day of the person\'s own turns Holidays on by itself', () => {
-        const own = withHolidayChange(emptyOptionSettings(), { customHolidays: [{ name: 'Anniversary', month: 5, day: 14 }] });
+        const own = withHolidayChange(holidaysOption.empty(), { customHolidays: [{ name: 'Anniversary', month: 5, day: 14 }] });
         assertSame(own.holidayMove, 'before', 'on with no holiday ticked');
     });
 
     test('A reminder saved before the redesign shows the 11 federal days ticked', () => {
-        const old = { ...emptyOptionSettings(), holidayMove: 'before' as const };
+        const old = { holidayMove: 'before' as const };
         assertSame(tickedHolidayIds(old), [...FEDERAL_HOLIDAY_IDS], 'federal carry-over');
         const changed = withHolidayChange(old, { dayAfter: true });
         assertSame(changed.holidayIds, [...FEDERAL_HOLIDAY_IDS], 'the carried list is saved as its own');
     });
 
     test('A new state unticks the old state\'s own days and keeps the rest', () => {
-        const texas = withHolidayChange(emptyOptionSettings(), {
+        const texas = withHolidayChange(holidaysOption.empty(), {
             holidayState: 'TX',
         });
         const ticked = withHolidayChange(texas, { holidayIds: ['tx-san-jacinto-day', 'federal-christmas', 'easter'] });
@@ -85,20 +80,20 @@ export function runOptionSheetTests(): void {
 
     test('Edit\'s quick list names only what was opted into', () => {
         const cases = optionCasesForCodes(['timezone', 'flexible', 'whenMissed']);
-        assertSame(chosenOptionLines({ settings: emptyOptionSettings(), values: emptyOptionValues(), cases, kind: 'weekly' }), [], 'nothing chosen');
+        assertSame(chosenOptionLines({ values: emptyOptionValues(), cases, kind: 'weekly' }), [], 'nothing chosen');
         assertSame(
-            chosenOptionLines({ settings: emptyOptionSettings(), values: answered('fixed', 'drop'), cases, kind: 'weekly' }),
+            chosenOptionLines({ values: answered('fixed', 'drop'), cases, kind: 'weekly' }),
             [],
             'Fixed and Drop it are what nothing chosen reads as',
         );
         assertSame(
-            chosenOptionLines({ settings: emptyOptionSettings(), values: answered('flexible', 'holdAWhile'), cases, kind: 'weekly' }),
+            chosenOptionLines({ values: answered('flexible', 'holdAWhile'), cases, kind: 'weekly' }),
             ['Flexible', 'If it is missed: The missed line stays a short while: 3 days'],
             'Flexible and the short while',
         );
-        const holidays = withHolidayChange(emptyOptionSettings(), { holidayIds: ['federal-christmas', 'easter'] });
+        const holidays = withHolidayChange(holidaysOption.empty(), { holidayIds: ['federal-christmas', 'easter'] });
         assertSame(
-            chosenOptionLines({ settings: holidays, values: emptyOptionValues(), cases: optionCasesForCodes(['holidays', 'timezone']), kind: 'appointments' }),
+            chosenOptionLines({ values: { ...emptyOptionValues(), holidays }, cases: optionCasesForCodes(['holidays', 'timezone']), kind: 'appointments' }),
             ['Holidays: Day before · 2 days'],
             'Holidays with its count',
         );
@@ -114,7 +109,6 @@ export function runOptionSheetTests(): void {
             fromItem,
             chosenOptionLinesFor({
                 kind: 'weekly', quarterlyStep: 'none', hasTime: true,
-                settings: emptyOptionSettings(),
                 values: { ...answered('flexible', 'holdAWhile'), timezone: { heldZone: 'America/New_York' } },
             }),
             'the details and Edit agree',

@@ -1,4 +1,4 @@
-// The Holidays case on the Options sheet (Options build sheet, Step 3).
+// Holidays: its page on the Options sheet (Options made plug-in, Step 4).
 //
 // Day after; the federal list with Select all; the state picker, then that
 // state's own days with Select all; customary; religious; and up to three
@@ -9,12 +9,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import DateTimeControl from './DateTimeControl';
-import { Theme, useTheme } from '../constants/Themes';
-import { clearEnteredHolidayDate, saveEnteredHolidayDate } from '../modules/holiday-dates';
-import { HOLIDAY_PLACES, placeNameOf } from '../modules/holiday-places';
-import { tickedHolidayIds, withHolidayChange, type OptionSettings } from '../modules/option-cases';
-import type { SavedCustomHoliday } from '../modules/reminder-types';
+import DateTimeControl from '../../../components/DateTimeControl';
+import { Theme, useTheme } from '../../../constants/Themes';
+import { clearEnteredHolidayDate, saveEnteredHolidayDate } from '../../holiday-dates';
+import { HOLIDAY_PLACES, placeNameOf } from '../../holiday-places';
+import type { OptionPageProps } from '../option-shape';
+import {
+    MOST_OWN_DAYS,
+    tickedHolidayIds,
+    withHolidayChange,
+    type HolidayChange,
+    type HolidaysValue,
+    type SavedCustomHoliday,
+} from './meaning';
 import {
     HOLIDAYS,
     enteredHolidayDates,
@@ -22,25 +29,17 @@ import {
     holidayDateIsEditableBit,
     holidayIsHeldIn,
     type Holiday,
-} from '../scheduler/holidays';
+} from '../../../scheduler/holidays';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const MOST_OWN_DAYS = 3;
 
 function noonOf(year: number, month: number, day: number): Date {
     return new Date(year, month, day, 12, 0, 0, 0);
 }
 
-export default function HolidaysCaseBody({
-    settings,
-    onChange,
-    ownDaysOnce,
-}: {
-    settings: OptionSettings;
-    onChange: (next: OptionSettings) => void;
-    /** An Appointment's own days come once; the others' every year. */
-    ownDaysOnce: boolean;
-}) {
+export default function HolidaysPage({ value, onChange, kind }: OptionPageProps<HolidaysValue>) {
+    // An Appointment's own days come once; the others' every year.
+    const ownDaysOnce = kind === 'appointments';
     const theme = useTheme();
     const styles = makeStyles(theme);
     // The page shows and takes this year's dates only (Patrick, 181-new).
@@ -53,13 +52,13 @@ export default function HolidaysCaseBody({
     // read them again after one is saved or cleared.
     const [, setDatesRead] = useState(0);
 
-    const ticked = new Set(tickedHolidayIds(settings));
-    const ownDays = settings.customHolidays ?? [];
+    const ticked = new Set(tickedHolidayIds(value));
+    const ownDays = value.customHolidays ?? [];
     const entered = enteredHolidayDates();
-    const change = (part: Parameters<typeof withHolidayChange>[1]) => onChange(withHolidayChange(settings, part));
+    const change = (part: HolidayChange) => onChange(withHolidayChange(value, part));
 
     const federal = HOLIDAYS.filter((one) => one.listCode === 'federal');
-    const placeDays = HOLIDAYS.filter((one) => one.listCode === 'state' && one.placeCode === settings.holidayState);
+    const placeDays = HOLIDAYS.filter((one) => one.listCode === 'state' && one.placeCode === value.holidayState);
     const customary = HOLIDAYS.filter((one) => one.listCode === 'customary');
     const religious = HOLIDAYS.filter((one) => one.listCode === 'religious');
 
@@ -189,9 +188,9 @@ export default function HolidaysCaseBody({
             <View style={styles.card}>
                 <TouchableOpacity
                     style={styles.row}
-                    onPress={() => change({ dayAfter: settings.holidayMove !== 'after' })}
+                    onPress={() => change({ dayAfter: value.holidayMove !== 'after' })}
                 >
-                    <Text style={styles.tick}>{settings.holidayMove === 'after' ? '☑' : '☐'}</Text>
+                    <Text style={styles.tick}>{value.holidayMove === 'after' ? '☑' : '☐'}</Text>
                     <Text style={styles.rowName}>Day after</Text>
                 </TouchableOpacity>
             </View>
@@ -205,7 +204,7 @@ export default function HolidaysCaseBody({
                 <Text style={styles.sectionTitle}>Your state</Text>
                 <View style={styles.card}>
                     <TouchableOpacity style={styles.row} onPress={() => setPickingPlace(!pickingPlace)}>
-                        <Text style={styles.rowName}>{placeNameOf(settings.holidayState) ?? 'Pick your state'}</Text>
+                        <Text style={styles.rowName}>{placeNameOf(value.holidayState) ?? 'Pick your state'}</Text>
                         <Text style={styles.arrow}>{pickingPlace ? '⌄' : '›'}</Text>
                     </TouchableOpacity>
                     {pickingPlace && HOLIDAY_PLACES.map((place) => (
@@ -217,16 +216,16 @@ export default function HolidaysCaseBody({
                                 setPickingPlace(false);
                             }}
                         >
-                            <Text style={[styles.rowName, place.code === settings.holidayState && styles.picked]}>
+                            <Text style={[styles.rowName, place.code === value.holidayState && styles.picked]}>
                                 {place.name}
                             </Text>
                         </TouchableOpacity>
                     ))}
                 </View>
             </View>
-            {settings.holidayState !== undefined && !pickingPlace && (
+            {value.holidayState !== undefined && !pickingPlace && (
                 placeDays.length > 0
-                    ? list(`${placeNameOf(settings.holidayState) ?? ''}'s own days`, placeDays, true)
+                    ? list(`${placeNameOf(value.holidayState) ?? ''}'s own days`, placeDays, true)
                     : <Text style={styles.hint}>It has no days of its own beyond the federal and common lists.</Text>
             )}
 

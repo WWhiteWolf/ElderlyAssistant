@@ -6,7 +6,7 @@
 
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
-import { emptyOptionSettings, optionCasesForCodes } from '../../modules/option-cases.ts';
+import { optionCasesForCodes } from '../../modules/option-cases.ts';
 import { emptyOptionValues, optionValuesFromItem, writeOptionValues } from '../../modules/options/all-options.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import type { WeeklyTimingCode } from '../inputshape.ts';
@@ -34,7 +34,6 @@ function saveWeekly(weeklyTiming: WeeklyTimingCode | undefined, existing: Remind
         reminders: [],
         intervalMonths: 3,
         quarterlyStep: 'none',
-        optionSettings: emptyOptionSettings(),
         optionValues: { ...emptyOptionValues(), flexible: weeklyTiming },
         note: '',
         nowMs: T(2, 12),

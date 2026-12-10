@@ -1,0 +1,256 @@
+// Holidays: what it means (Options made plug-in, Step 4).
+//
+// Moves a reminder off the holidays ticked for it: to the day before, or to
+// the day after when Day after is chosen. Nothing is on until the person
+// opts in. The lists, and how each year's dates are worked out, are in
+// `scheduler/holidays.ts`, with the app's one copy of the typed moon-holiday
+// dates. Its entries in the engine are `applyHolidayMove` and
+// `carriedHolidayFire` in `scheduler/leadmoments.ts`.
+
+import type { ReminderItem } from '../../reminder-types.ts';
+import type { ShapedItem } from '../../../scheduler/inputshape.ts';
+import {
+    FEDERAL_HOLIDAY_IDS,
+    enteredHolidayDates,
+    holidayById,
+    tickedHolidaysWithoutDate,
+} from '../../../scheduler/holidays.ts';
+import type { OptionMeaning, OptionWords, SaveStop } from '../option-shape.ts';
+
+/** Which way a reminder moves off a ticked holiday. */
+export type HolidayMove = 'before' | 'after';
+
+/**
+ * A day of the person's own on a reminder's Holidays. Months count from 0.
+ * A year makes it once only, as on an Appointment; without one it comes
+ * every year. The page decides which, with nobody asked.
+ */
+export interface SavedCustomHoliday {
+    name: string;
+    month: number;
+    day: number;
+    year?: number;
+}
+
+/**
+ * The fields Holidays owns on a saved reminder. `ReminderItem` takes them
+ * from here. A present `holidayMove` means Holidays is on, and `after` is Day
+ * after. Then the state picked, the holidays ticked by id in
+ * `scheduler/holidays.ts`, and up to three days of the person's own. A
+ * reminder set up on the Options page always saves its ticked list, even an
+ * empty one; a reminder with a move and no list was saved before the
+ * redesign and moves for the 11 federal holidays (176-new).
+ */
+export type HolidaysSavedFields = {
+    holidayMove?: HolidayMove;
+    holidayState?: string;
+    holidayIds?: string[];
+    customHolidays?: SavedCustomHoliday[];
+};
+
+/** What the Edit page holds: the same four, as the page sets them. */
+export type HolidaysValue = HolidaysSavedFields;
+
+/** The most days of the person's own one reminder can have. */
+export const MOST_OWN_DAYS = 3;
+
+function isMove(value: unknown): value is HolidayMove {
+    return value === 'before' || value === 'after';
+}
+
+function isText(value: unknown): value is string {
+    return typeof value === 'string';
+}
+
+function isWholeNumber(value: unknown): value is number {
+    return typeof value === 'number' && Number.isInteger(value);
+}
+
+/** True when Holidays is on: a move is chosen. */
+export function holidaysAreOn(fields: HolidaysSavedFields): boolean {
+    return isMove(fields.holidayMove);
+}
+
+/**
+ * The holidays ticked. A list, once there is one, is the reminder's own,
+ * even empty. With Holidays on and no list, the reminder was saved before the
+ * redesign and moves for the 11 federal holidays, so they count as ticked
+ * (Patrick, 176-new). The one place this rule is written: the page, the quick
+ * list, Save's check, the engine and the New Year notice all ask here.
+ */
+export function tickedHolidayIds(fields: HolidaysSavedFields): string[] {
+    if (Array.isArray(fields.holidayIds)) return fields.holidayIds.filter(isText);
+    return holidaysAreOn(fields) ? [...FEDERAL_HOLIDAY_IDS] : [];
+}
+
+/** A day of the person's own that can be read: a name, a real month and day, and a year if any. */
+function realCustomHoliday(value: unknown): SavedCustomHoliday | undefined {
+    if (!value || typeof value !== 'object') return undefined;
+    const one = value as Partial<SavedCustomHoliday>;
+    if (typeof one.name !== 'string' || !isWholeNumber(one.month) || !isWholeNumber(one.day)) {
+        return undefined;
+    }
+    if (one.year !== undefined && !isWholeNumber(one.year)) return undefined;
+    // 2000 is a leap year, so 29 February is allowed when no year is set.
+    const year = one.year ?? 2000;
+    const last = new Date(Date.UTC(year, one.month + 1, 0)).getUTCDate();
+    if (one.month < 0 || one.month > 11 || one.day < 1 || one.day > last) return undefined;
+    return one.year !== undefined
+        ? { name: one.name, month: one.month, day: one.day, year: one.year }
+        : { name: one.name, month: one.month, day: one.day };
+}
+
+/**
+ * Read: the Holidays choices on a saved reminder, in a shape the page and the
+ * engine can read. A move of either side; a state as text; the ticked ids as
+ * text with no repeats; and up to three real days of the person's own. A
+ * field of the wrong shape is dropped rather than guessed at. This is also
+ * "keep valid": one rule for the sheet, Save, Restore, the quick list and the
+ * engine.
+ */
+function read(item: ReminderItem): HolidaysValue {
+    const value: HolidaysValue = {};
+    if (isMove(item.holidayMove)) value.holidayMove = item.holidayMove;
+    if (isText(item.holidayState) && item.holidayState.length > 0) value.holidayState = item.holidayState;
+    if (Array.isArray(item.holidayIds)) value.holidayIds = [...new Set(item.holidayIds.filter(isText))];
+    if (Array.isArray(item.customHolidays)) {
+        value.customHolidays = item.customHolidays
+            .map(realCustomHoliday)
+            .filter((one): one is SavedCustomHoliday => one !== undefined)
+            .slice(0, MOST_OWN_DAYS);
+    }
+    return value;
+}
+
+/** Write: each of the four that has a value is set, and each without is taken off. */
+function write(item: ReminderItem, value: HolidaysValue): ReminderItem {
+    const out = { ...item };
+    if (value.holidayMove) out.holidayMove = value.holidayMove;
+    else delete out.holidayMove;
+    if (value.holidayState !== undefined) out.holidayState = value.holidayState;
+    else delete out.holidayState;
+    if (value.holidayIds !== undefined) out.holidayIds = [...value.holidayIds];
+    else delete out.holidayIds;
+    if (value.customHolidays !== undefined) out.customHolidays = value.customHolidays.map((one) => ({ ...one }));
+    else delete out.customHolidays;
+    return out;
+}
+
+/** What the Holidays page changes in one tap. */
+export type HolidayChange = {
+    holidayIds?: string[];
+    customHolidays?: SavedCustomHoliday[];
+    dayAfter?: boolean;
+    /** A new state: the old state's own days come unticked with it. */
+    holidayState?: string;
+};
+
+/**
+ * Apply one change from the Holidays page. Holidays is on while anything is
+ * ticked, a day of the person's own is set, or Day after is chosen; nothing
+ * is on until the person opts in (Patrick, 176-new). Once the page has been
+ * used, the ticked list is saved even when empty.
+ */
+export function withHolidayChange(value: HolidaysValue, change: HolidayChange): HolidaysValue {
+    let ids = change.holidayIds ?? tickedHolidayIds(value);
+    let state = value.holidayState;
+    if (change.holidayState !== undefined && change.holidayState !== state) {
+        state = change.holidayState;
+        ids = ids.filter((id) => {
+            const placeCode = holidayById(id)?.placeCode;
+            return placeCode === undefined || placeCode === state;
+        });
+    }
+    const custom = change.customHolidays ?? value.customHolidays ?? [];
+    const dayAfter = change.dayAfter ?? value.holidayMove === 'after';
+    const anyChosen = ids.length > 0 || custom.length > 0;
+    const holidayMove: HolidayMove | undefined = dayAfter ? 'after' : anyChosen ? 'before' : undefined;
+    return {
+        ...value,
+        holidayMove,
+        holidayIds: ids,
+        customHolidays: custom,
+        ...(state !== undefined ? { holidayState: state } : {}),
+    };
+}
+
+/** "A, B and C", for the words that name holidays. */
+function namesInWords(names: readonly string[]): string {
+    return names.length === 1
+        ? names[0]
+        : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+const WORDS: OptionWords = {
+    icon: '🎉',
+    name: 'Holidays',
+    body: 'Moves this reminder off the holidays you tick: to the day before, or to the day after if you choose Day after.',
+    more: [
+        'Tick the holidays this reminder should step around. When it falls on one, it moves to the day before. Choose Day after for things like trash pickup, which come the day after a holiday instead. If the move would land on another holiday you ticked, it goes the other way.',
+        'Pick your state to see its own holidays. Select all ticks a whole list, and any one can still be unticked.',
+        'Six holidays follow the moon: Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year. You type their dates in. Any date showing question marks is one the app does not know; tap it to type the date. A date is typed once, and every reminder with that holiday ticked uses it. At the start of each year a notice asks for the new dates. Until a date is in, that holiday moves no reminder.',
+        'You can also add up to three days of your own, each with a name and a date. On a Monthly, Quarterly, or Yearly reminder they come every year; on an Appointment, once.',
+    ].join('\n\n'),
+};
+
+export const holidaysOption: OptionMeaning<'holidays', HolidaysValue> = {
+    id: 'holidays',
+    words: WORDS,
+    savedFields: ['holidayMove', 'holidayState', 'holidayIds', 'customHolidays'],
+    read,
+    write,
+
+    empty() {
+        return {};
+    },
+
+    keepValid(item) {
+        return write(item, read(item));
+    },
+
+    summary(value) {
+        if (!holidaysAreOn(value)) return undefined;
+        const count = tickedHolidayIds(value).length + (value.customHolidays?.length ?? 0);
+        const side = value.holidayMove === 'before' ? 'Day before' : 'Day after';
+        return `${WORDS.name}: ${side} · ${count} ${count === 1 ? 'day' : 'days'}`;
+    },
+
+    // A ticked holiday showing question marks for the year stops Save until
+    // its date is picked or it is unticked (Patrick, 182-new).
+    stopsSave(value, { year }): SaveStop | undefined {
+        if (!holidaysAreOn(value)) return undefined;
+        const missing = tickedHolidaysWithoutDate(tickedHolidayIds(value), year, enteredHolidayDates());
+        if (missing.length === 0) return undefined;
+        const listed = namesInWords(missing.map((one) => one.nameText));
+        const one = missing.length === 1;
+        return {
+            title: 'Holiday Date Needed',
+            message: one
+                ? `${listed} has no date for ${year} yet. Pick its date on the Holidays page, or untick it, then save.`
+                : `${listed} have no dates for ${year} yet. Pick their dates on the Holidays page, or untick them, then save.`,
+            fixLabel: one ? 'Pick the Date' : 'Pick the Dates',
+        };
+    },
+
+    // When on, the move, the ticked list, the days of the person's own, and
+    // the app's typed dates go across together. The typed dates are the
+    // app's one copy, handed to every reminder.
+    toEngine(saved, shaped): ShapedItem {
+        const value = read(saved);
+        if (!isMove(value.holidayMove)) return shaped;
+        const custom = (value.customHolidays ?? []).map((one) => ({
+            nameText: one.name,
+            month: one.month,
+            day: one.day,
+            ...(one.year !== undefined ? { year: one.year } : {}),
+        }));
+        const entered = enteredHolidayDates();
+        return {
+            ...shaped,
+            holidayMoveCode: value.holidayMove,
+            chosenHolidayIdList: tickedHolidayIds(value),
+            ...(custom.length > 0 ? { customHolidayDayList: custom } : {}),
+            ...(entered.length > 0 ? { enteredHolidayDateList: [...entered] } : {}),
+        };
+    },
+};

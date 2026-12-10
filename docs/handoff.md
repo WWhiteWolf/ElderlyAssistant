@@ -74,13 +74,15 @@ These are the rulings needed every session. The rest are in
 
 **Next: Options made plug-in (What's Next 5).** The build sheet is
 `docs-ref/build-sheets/build-sheet-options-plugin.md`, agreed by Patrick in
-detail. **Steps 1 to 3 are built:** Time zone, Flexible, If it is
-missed, Same Day Nth Week and Day of First Full Week are in folders of their
-own under `modules/options/`. **Next is Step 4 Part A**, all of Holidays
-moved into one folder with no change in behaviour. The sheet's "Built" notes
-under Steps 1 to 3 say what the build settled that the sheet did not; Step 4
-reads them first. Effort: high for Step 4 Part A; extra high for Step 4
-Part B, where the Holidays move is rewritten. The Edit
+detail. **Steps 1 to 3 are built, and Step 4 Part 1:** all six options are
+in folders of their own under `modules/options/` and on both lists. Step 4
+is three parts: Part 1, Holidays joins the lists; Part 2, the rest of
+Holidays moves into its folder with no change in behaviour; Part 3, the
+holiday move gets its control bits. **Next is Step 4 Part 2.** The sheet's
+"Built" notes say what each build settled that the sheet did not, and Part
+1's lists the files Part 2 repoints; Part 2 reads them first. Effort: light
+for Part 2, a pure move; extra high for Part 3, where the Holidays move is
+rewritten. The Edit
 page and the option pages are checked only by TypeScript until a phone
 build. Each option becomes a folder of its own, and all of Holidays goes in
 one folder. The medicine log does

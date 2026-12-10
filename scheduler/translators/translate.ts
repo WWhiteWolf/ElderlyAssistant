@@ -42,7 +42,6 @@ import type {
 } from '../inputshape.ts';
 import { quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
 import type { ReminderListSourceCode } from '../sources.ts';
-import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS } from '../holidays.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import {
     birthdayReminderLine,
@@ -791,13 +790,10 @@ export function translateReminderItems(items: ReminderItem[], _now?: number): Sh
 /**
  * Carry the Options fields the engine already knows how to read.
  *
- * The kind's row decides which fields are allowed, with a Quarterly's step
+ * The kind's row decides which options are allowed, with a Quarterly's step
  * by days taken into account. Each option on the option list hands its own
- * part across through its file: Time zone, Flexible, If it is missed, and
- * the Monthly pair are there. Holidays are absent when unused; when on, the
- * move, the ticked list, the custom days, and the app's typed dates go
- * across together. Then or Next Day is the table's missing-day button set,
- * not a saved preference.
+ * part across through its file. Then or Next Day is the table's missing-day
+ * button set, not a saved preference.
  */
 function withSavedOptions(
     rules: ScreenRules,
@@ -805,40 +801,7 @@ function withSavedOptions(
     shaped: ShapedItem,
 ): ShapedItem {
     const kindList = allowedOptionCaseCodesOf(saved.kind, rules.quarterlyStepOf?.(saved) ?? 'none');
-    let out = listedOptionsToEngine(saved, shaped, kindList);
-    const allowed = new Set<OptionCaseCode>(rules.allowedOptionCaseCodes);
-    if (
-        allowed.has('holidays')
-        && (saved.holidayMove === 'before' || saved.holidayMove === 'after')
-    ) {
-        // Holidays is on. The reminder's own ticked list, saved even when
-        // empty; with no list saved, it was saved before the redesign and
-        // moves for the 11 federal holidays, so it keeps behaving the same
-        // (Patrick, 176-new and 179-new). The typed dates are the app's one
-        // copy, handed to every reminder.
-        const chosen = Array.isArray(saved.holidayIds)
-            ? saved.holidayIds.filter((id): id is string => typeof id === 'string')
-            : [...FEDERAL_HOLIDAY_IDS];
-        const custom = Array.isArray(saved.customHolidays)
-            ? saved.customHolidays.map((one) => ({
-                nameText: one.name,
-                month: one.month,
-                day: one.day,
-                ...(one.year !== undefined ? { year: one.year } : {}),
-            }))
-            : [];
-        out = {
-            ...out,
-            holidayMoveCode: saved.holidayMove,
-            chosenHolidayIdList: chosen,
-            ...(custom.length > 0 ? { customHolidayDayList: custom } : {}),
-        };
-        const entered = enteredHolidayDates();
-        if (entered.length > 0) {
-            out = { ...out, enteredHolidayDateList: [...entered] };
-        }
-    }
-    return out;
+    return listedOptionsToEngine(saved, shaped, kindList);
 }
 
 /** The unit this saved kind repeats in, from the translator's table. */

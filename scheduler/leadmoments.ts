@@ -129,6 +129,9 @@ export function shadedDaysInMonth(item: ShapedItem, year: number, month: number)
     return days;
 }
 
+// Holidays' entry in the engine (Options made plug-in): the move below, and
+// its second spot, `carriedHolidayFire`, for a Day after whose set time has
+// passed. The option itself is `modules/options/holidays/`.
 /**
  * One calendar block: if this occurrence falls on one of the reminder's
  * chosen days, move it one day before or after. If that move lands on
@@ -163,6 +166,7 @@ function applyHolidayMove(
 
 /**
  * The day-after fire that is still ahead, after its set time has passed.
+ * Holidays' second spot; its entry is `applyHolidayMove` above.
  *
  * Day after puts the speech on the next day. Once the set clock has
  * passed, the following occurrence is a week or a month ahead, and

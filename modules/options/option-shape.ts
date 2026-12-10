@@ -93,11 +93,26 @@ export interface OptionMeaning<Id extends OptionCaseCode, Value> {
      */
     changesSchedule?(before: ReminderItem, after: ReminderItem): boolean;
     /**
+     * Stops Save: what keeps the reminder from being saved while its value is
+     * as it is, and the words to show; nothing when Save may go ahead. `year`
+     * is the year being saved for, worked out by whoever asks. Left off, it
+     * never stops Save.
+     */
+    stopsSave?(value: Value, parts: { year: number }): SaveStop | undefined;
+    /**
      * To the engine: what it hands the translator for a saved reminder whose
      * kind offers it.
      */
     toEngine(saved: ReminderItem, shaped: ShapedItem): ShapedItem;
 }
+
+/** What an option says when it stops Save. */
+export type SaveStop = {
+    title: string;
+    message: string;
+    /** The button that opens the option's own page, so it can be put right. */
+    fixLabel: string;
+};
 
 /** Any option at all, for the code that goes through the list alike. */
 export type AnyOptionMeaning = OptionMeaning<OptionCaseCode, unknown>;
