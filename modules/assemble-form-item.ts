@@ -4,19 +4,17 @@
 // decides which saved fields belong. It does not import React.
 
 import {
-    allowedOptionCaseCodesOf,
-    asksWeeklyTimingOf,
     dateWriteCodeOf,
+    dropRetiredAnswer,
     exclusiveGroupBitsOf,
     hasQuarterlyStepOf,
     keepsLeadChipsOf,
     keepsBirthYearOf,
-    keepAnswersForKind,
+    optionsOfferedFor,
     timeWriteCodeOf,
-    weeklyTimingOf,
 } from '../scheduler/translators/translate.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
-import type { QuarterlyStepCode, WeeklyTimingCode, WhenMissedCode } from '../scheduler/inputshape.ts';
+import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
 import {
     applyConnectedOptions,
@@ -24,6 +22,7 @@ import {
     keepOptionsForCodes,
     type OptionSettings,
 } from './option-cases.ts';
+import { listedScheduleChanged, writeOptionValues, type OptionValues } from './options/all-options.ts';
 import type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types.ts';
 
 function hourMinuteOf(saved: { hour?: number | null; minute?: number | null }): { hour?: number; minute?: number } {
@@ -59,14 +58,13 @@ const SCHEDULE_FIELDS = [
 ] as const;
 
 /**
- * True when a Save left the day and time as they were. Fixed or flexible is
- * part of the schedule; an older Weekly answered fixed is no change, because
- * it already read as fixed (#157-new).
+ * True when a Save left the schedule as it was: the day and time, and every
+ * option that says it is part of the schedule, as Flexible does.
  */
 function sameSchedule(before: ReminderItem | null, after: ReminderItem): boolean {
     return before !== null
         && SCHEDULE_FIELDS.every((field) => before[field] === after[field])
-        && weeklyTimingOf(before) === weeklyTimingOf(after);
+        && !listedScheduleChanged(before, after);
 }
 
 export type AssembleFormParts = {
@@ -82,11 +80,9 @@ export type AssembleFormParts = {
     intervalMonths: number;
     quarterlyStep: QuarterlyStepCode;
     optionSettings: OptionSettings;
+    /** The one value store: each option moved into a folder of its own. */
+    optionValues: OptionValues;
     note: string;
-    // The questions (#157-new, #160-new). Left off while unanswered; Save
-    // asks them before it gets here.
-    whenMissed?: WhenMissedCode;
-    weeklyTiming?: WeeklyTimingCode;
     nowMs?: number;
 };
 
@@ -199,27 +195,15 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
         delete next.birthYear;
     }
 
-    next = keepOptionsForCodes(
-        applyConnectedOptions(next, parts.optionSettings),
-        allowedOptionCaseCodesOf(kind, parts.quarterlyStep),
-    );
+    // Every option is written, then each one this reminder is not offered is
+    // taken off: by its kind, or by its own condition, such as If it is
+    // missed asking only a reminder with a time.
+    next = writeOptionValues(applyConnectedOptions(next, parts.optionSettings), parts.optionValues);
+    next = keepOptionsForCodes(next, optionsOfferedFor(next));
     if (exclusiveGroupBitsOf(kind, parts.quarterlyStep)) {
         next = applyExclusiveGroupToItem(next, parts.optionSettings);
     }
-
-    // Kept only where this reminder is asked: keepAnswersForKind below drops
-    // it on a kind that does not ask, or with no time.
-    if (parts.whenMissed !== undefined) {
-        next.whenMissed = parts.whenMissed;
-    } else {
-        delete next.whenMissed;
-    }
-    if (asksWeeklyTimingOf(kind) && parts.weeklyTiming !== undefined) {
-        next.weeklyTiming = parts.weeklyTiming;
-    } else {
-        delete next.weeklyTiming;
-    }
-    next = keepAnswersForKind(next);
+    next = dropRetiredAnswer(next);
 
     // A new day, time, or timing starts the schedule again, so a flexible
     // Weekly counts from the day picked, not from an older Done.

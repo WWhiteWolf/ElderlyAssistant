@@ -2,6 +2,7 @@
 
 import { assembleFormItem, type AssembleFormParts } from '../../modules/assemble-form-item.ts';
 import { emptyOptionSettings } from '../../modules/option-cases.ts';
+import { emptyOptionValues } from '../../modules/options/all-options.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 function parts(changes: Partial<AssembleFormParts> & Pick<AssembleFormParts, 'editKind'>): AssembleFormParts {
@@ -18,6 +19,7 @@ function parts(changes: Partial<AssembleFormParts> & Pick<AssembleFormParts, 'ed
         intervalMonths: 6,
         quarterlyStep: 'none',
         optionSettings: emptyOptionSettings(),
+        optionValues: emptyOptionValues(),
         note: '',
         ...changes,
     };
@@ -365,13 +367,12 @@ export function runAssembleFormTests(): void {
             optionSettings: {
                 ...emptyOptionSettings(),
                 holidayMove: 'before',
-                floatsWithPhone: false,
-                dueTimeZoneText: 'America/New_York',
                 weekdayOrdinal: 2,
                 ordinalWeekday: 4,
                 afterWeekday: 3,
                 afterDayCount: 6,
             },
+            optionValues: { ...emptyOptionValues(), timezone: { heldZone: 'America/New_York' } },
         }));
         assertSame(
             [next.year, next.month, next.day, next.hour, next.minute, next.reminders],
@@ -401,13 +402,12 @@ export function runAssembleFormTests(): void {
             optionSettings: {
                 ...emptyOptionSettings(),
                 holidayMove: 'before',
-                floatsWithPhone: false,
-                dueTimeZoneText: 'America/New_York',
                 weekdayOrdinal: 2,
                 ordinalWeekday: 4,
                 afterWeekday: 3,
                 afterDayCount: 6,
             },
+            optionValues: { ...emptyOptionValues(), timezone: { heldZone: 'America/New_York' } },
         }));
         assertSame(
             [

@@ -4,15 +4,17 @@
 
 import { assembleFormItem, type AssembleFormParts } from '../../modules/assemble-form-item.ts';
 import { emptyOptionSettings } from '../../modules/option-cases.ts';
+import { emptyOptionValues } from '../../modules/options/all-options.ts';
+import { WHEN_MISSED_ANSWERS } from '../../modules/options/when-missed/meaning.ts';
+import type { WeeklyTimingCode, WhenMissedCode } from '../inputshape.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
 import { clearSpentTicks } from '../dailyreset.ts';
 import { fireAfter } from '../leadmoments.ts';
 import { reminderFactsOf, tickLasts, warningLasts } from '../tree.ts';
 import {
-    asksWeeklyTimingOf,
+    allowedOptionCaseCodesOf,
     sanitizeCurrentReminderItems,
     translateReminderItem,
-    whenMissedChoicesOf,
 } from '../translators/translate.ts';
 
 /** A leftover yes or no of the old question, which is not carried over. */
@@ -33,6 +35,11 @@ function monthly(changes: Partial<ReminderItem> = {}): ReminderItem {
     return { id: 'm', label: 'Pay the rent', kind: 'monthly', year: 2026, month: 8, day: 10, hour: 9, minute: 0, ...changes };
 }
 
+/** The two answers as the Options sheet holds them, in the one value store. */
+function answered(whenMissed?: WhenMissedCode, weeklyTiming?: WeeklyTimingCode): Partial<AssembleFormParts> {
+    return { optionValues: { ...emptyOptionValues(), whenMissed, flexible: weeklyTiming } };
+}
+
 function weeklyParts(changes: Partial<AssembleFormParts> = {}): AssembleFormParts {
     return {
         existing: null,
@@ -47,6 +54,7 @@ function weeklyParts(changes: Partial<AssembleFormParts> = {}): AssembleFormPart
         intervalMonths: 3,
         quarterlyStep: 'none',
         optionSettings: emptyOptionSettings(),
+        optionValues: emptyOptionValues(),
         note: '',
         nowMs: at(2, 12),
         ...changes,
@@ -64,10 +72,11 @@ export function runQuestionTests(): void {
     test('Every kind that repeats asks if it is missed; Appointments and Bucket List do not', () => {
         const all: ReminderKind[] = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'];
         const four = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'];
-        assertSame(all.map((kind) => [...whenMissedChoicesOf(kind)]), [
+        const offers = (kind: ReminderKind, id: 'whenMissed' | 'flexible') => allowedOptionCaseCodesOf(kind).includes(id);
+        assertSame(all.map((kind) => (offers(kind, 'whenMissed') ? [...WHEN_MISSED_ANSWERS] : [])), [
             four, four, four, four, four, [], four, [],
         ], 'the answers each kind offers, longest first (179-new)');
-        assertSame(all.filter(asksWeeklyTimingOf), ['weekly'], 'only Weekly asks Fixed or flexible');
+        assertSame(all.filter((kind) => offers(kind, 'flexible')), ['weekly'], 'only Weekly asks Fixed or flexible');
     });
 
     // ---- if it is missed, to the tree ----
@@ -189,34 +198,33 @@ export function runQuestionTests(): void {
     // ---- save ----
 
     test('Save writes both answers on a Weekly, and on a Daily only if it is missed', () => {
-        const saved = assembleFormItem(weeklyParts({ whenMissed: 'drop', weeklyTiming: 'flexible' }));
+        const saved = assembleFormItem(weeklyParts(answered('drop', 'flexible')));
         assertSame([saved.whenMissed, saved.weeklyTiming], ['drop', 'flexible'], 'both written');
         const daily = assembleFormItem(weeklyParts({
             editKind: 'daily',
-            whenMissed: 'holdUntilNext',
-            weeklyTiming: 'flexible',
+            ...answered('holdUntilNext', 'flexible'),
         }));
         assertSame([daily.whenMissed, daily.weeklyTiming], ['holdUntilNext', undefined], 'Daily asks only if it is missed');
-        const noTime = assembleFormItem(weeklyParts({ editKind: 'daily', pendingTime: null, whenMissed: 'drop' }));
+        const noTime = assembleFormItem(weeklyParts({ editKind: 'daily', pendingTime: null, ...answered('drop') }));
         assertSame(noTime.whenMissed, undefined, 'a Daily with no time is not asked');
     });
 
     test('Save drops an old yes or no', () => {
         const existing = { ...monthly(), stillNeedsDoing: true } as ReminderItem;
-        const saved = assembleFormItem(weeklyParts({ existing, whenMissed: 'drop', weeklyTiming: 'fixed' }));
+        const saved = assembleFormItem(weeklyParts({ existing, ...answered('drop', 'fixed') }));
         assertSame((saved as OldAnswer).stillNeedsDoing, undefined, 'the old answer is gone');
     });
 
     test('Changing fixed to flexible starts the schedule again', () => {
         const existing = weekly({ weeklyTiming: 'fixed', whenMissed: 'drop', flexibleFrom: at(1, 9) });
-        const saved = assembleFormItem(weeklyParts({ existing, whenMissed: 'drop', weeklyTiming: 'flexible' }));
+        const saved = assembleFormItem(weeklyParts({ existing, ...answered('drop', 'flexible') }));
         assertSame(saved.timeSetAt, at(2, 12), 'the set time is now');
         assertSame(saved.flexibleFrom, undefined, 'no older Done to count from');
     });
 
     test('An older Weekly answered fixed is not a change of schedule', () => {
         const existing = weekly();
-        const saved = assembleFormItem(weeklyParts({ existing, whenMissed: 'holdUntilNext', weeklyTiming: 'fixed' }));
+        const saved = assembleFormItem(weeklyParts({ existing, ...answered('holdUntilNext', 'fixed') }));
         assertSame(saved.timeSetAt, at(1, 7), 'it already read as fixed');
         assertSame([saved.whenMissed, saved.weeklyTiming], ['holdUntilNext', 'fixed'], 'the answers are saved');
     });

@@ -609,19 +609,19 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('Weekly Options has Time zone only', () => {
+    test('Weekly Options has Time zone, Flexible and If it is missed', () => {
         assertSame(
             optionCaseIdsFor('weekly'),
-            ['timezone'],
+            ['timezone', 'flexible', 'whenMissed'],
             'Weekly has no Holidays (Patrick, #157-new)',
         );
     });
 
-    test('Daily has only time zone', () => {
+    test('Daily has Time zone and If it is missed', () => {
         assertSame(
             optionCaseIdsFor('daily'),
-            ['timezone'],
-            'Daily New and Edit get only time zone',
+            ['timezone', 'whenMissed'],
+            'Daily New and Edit get Time zone, and If it is missed once it has a time',
         );
     });
 
@@ -633,10 +633,10 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('Birthdays have Time zone only; a birthday stays on its date (174-new)', () => {
+    test('Birthdays have Time zone and If it is missed; a birthday stays on its date (174-new)', () => {
         assertSame(
             optionCaseIdsFor('birthdays'),
-            ['timezone'],
+            ['timezone', 'whenMissed'],
             'Holidays came off Birthdays',
         );
     });
@@ -644,23 +644,23 @@ export function runTranslatorCadenceTests(): void {
     test('Monthly Options has no extra tap', () => {
         assertSame(
             optionCaseIdsFor('monthly'),
-            ['holidays', 'timezone', 'secondThursday', 'wednesdayAfter'],
+            ['holidays', 'timezone', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
             'Then and Next Day are the missing-day banner, not an Options case',
         );
     });
 
-    test('Quarterly and Yearly have Holidays and Time zone only', () => {
+    test('Quarterly and Yearly have Holidays, Time zone and If it is missed', () => {
         assertSame(
             [optionCaseIdsFor('quarterly'), optionCaseIdsFor('yearly')],
             [
-                ['holidays', 'timezone'],
-                ['holidays', 'timezone'],
+                ['holidays', 'timezone', 'whenMissed'],
+                ['holidays', 'timezone', 'whenMissed'],
             ],
             'a second Thursday and a Wednesday after the 6th are Monthly only',
         );
     });
 
-    test('A Quarterly day-count chip has Holidays and Time zone only', () => {
+    test('A Quarterly day-count chip has Holidays, Time zone and If it is missed', () => {
         assertSame(
             [
                 optionCaseIdsFor('quarterly', 'days30'),
@@ -669,9 +669,9 @@ export function runTranslatorCadenceTests(): void {
                 exclusiveGroupBitsOf('quarterly', 'days90'),
             ],
             [
-                ['holidays', 'timezone'],
-                ['holidays', 'timezone'],
-                ['holidays', 'timezone'],
+                ['holidays', 'timezone', 'whenMissed'],
+                ['holidays', 'timezone', 'whenMissed'],
+                ['holidays', 'timezone', 'whenMissed'],
                 undefined,
             ],
             'a 30, 60, or 90 day item does not offer a weekday pattern',

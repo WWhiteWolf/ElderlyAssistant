@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Cover } from './Cover';
-import OptionCaseBody, { type SheetAnswers } from './OptionCaseBody';
+import OptionCaseBody from './OptionCaseBody';
 import { HeaderButton, PageFrame } from './PageFrame';
 import { Theme, useTheme } from '../constants/Themes';
 import { OPTIONS_GUIDE_TEXT, type OptionCase, type OptionSettings } from '../modules/option-cases';
+import type { OptionValues } from '../modules/options/all-options';
+import type { ReminderKind } from '../modules/reminder-types';
 
 export default function ScreenOptionsSheet({
     visible,
     cases,
     settings,
     onChange,
-    answers,
+    values,
+    onValuesChange,
+    kind,
     startId,
     warning,
     onClose,
@@ -21,7 +25,10 @@ export default function ScreenOptionsSheet({
     cases: OptionCase[];
     settings: OptionSettings;
     onChange: (next: OptionSettings) => void;
-    answers: SheetAnswers;
+    values: OptionValues;
+    onValuesChange: (next: OptionValues) => void;
+    /** The kind of the reminder being edited. */
+    kind: ReminderKind;
     startId?: string | null;
     warning?: string;
     onClose: () => void;
@@ -81,7 +88,9 @@ export default function ScreenOptionsSheet({
                                 openCase={openCase}
                                 settings={settings}
                                 onChange={onChange}
-                                answers={answers}
+                                values={values}
+                                onValuesChange={onValuesChange}
+                                kind={kind}
                                 onMore={() => setExplaining('case')}
                             />
                         </ScrollView>

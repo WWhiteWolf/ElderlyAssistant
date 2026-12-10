@@ -58,10 +58,12 @@ THE ORDER (your word, 174-new), one at a time:
    sittings: a build sheet, then the options moved one at a time with
    the Mac checks after each, all on the Mac. Nothing you see changes.
    The build sheet is written (185-new):
-   docs-ref/build-sheets/build-sheet-options-plugin.md. Its three
-   questions are settled. Next is your look over the whole sheet, then
-   Step 1. Each option gets a folder of its own, and all of Holidays goes
-   in one folder. The medicine log does not have to fit; if it does not,
+   docs-ref/build-sheets/build-sheet-options-plugin.md, and you agreed it
+   in detail. Step 1 is built (186-new): Time zone is in a folder of its
+   own, with the two lists and the test that guards them. Step 2 is
+   built (186-new): Flexible and If it is missed are in folders of their
+   own. Next is Step 3, the Monthly pair. Each option gets a folder of its own, and
+   all of Holidays goes in one folder. The medicine log does not have to fit; if it does not,
    it becomes a feature of its own.
 6. BACKUPS CARRY THE LOGS, AND A RESTORE BRINGS THEM BACK. Today a
    backup holds the reminder list and settings, not the logs, so deleting
@@ -123,6 +125,12 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+260. 186-new (2026-12-09) — Options made plug-in, Steps 1 and 2 built:
+    Time zone, Flexible and If it is missed each live in a folder of their
+    own, with the two lists and the test that guards them. Your ruling: a
+    damaged saved time zone follows the phone. The old answers were
+    recorded first and the new code gives the same ones. Nothing you see
+    changes. 680 of 680 tests pass. Next is Step 3, the Monthly pair.
 259. 185-new (2026-12-09) — The modularity survey is done, reading only:
     Options is the part that gains most, then the backup if the logs go
     in; the engine, the banners and the pages are in good order already.
@@ -130,6 +138,7 @@ docs/handoff-history.md.
     its three questions: a folder per option with two lists, all of
     Holidays in one folder with its move on control bits, and the step
     order, which you left to me. Nothing built; 652 of 652 unchanged.
+    Committed (you, 186-new).
 258. 184-new (2026-12-09) — Expo 57 is in on the Mac: Expo 57.0.34,
     which has the fix for 56's memory problem. The text-size patch fitted
     unchanged. Expo's health check passes 21 of 21, TypeScript is

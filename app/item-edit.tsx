@@ -41,10 +41,8 @@ import {
     keepsBirthYearOf,
     timeWriteCodeOf,
 } from '../scheduler/translators/translate';
-import type { WeeklyTimingCode, WhenMissedCode } from '../scheduler/inputshape';
 import { chosenOptionLinesFor, sheetCasesOfReminder } from '../modules/chosen-options';
 import {
-    whenMissedAnswersOf,
     emptyOptionSettings,
     optionsFromItem,
     weekdayPatternComplete,
@@ -54,6 +52,12 @@ import {
     tickedHolidayIds,
     type OptionSettings,
 } from '../modules/option-cases';
+import {
+    emptyOptionValues,
+    keepOptionValuesForCodes,
+    optionValuesFromItem,
+    type OptionValues,
+} from '../modules/options/all-options';
 import { enteredHolidayDates, tickedHolidaysWithoutDate } from '../scheduler/holidays';
 
 type ReminderPreset = {
@@ -203,13 +207,15 @@ export default function ItemEditScreen() {
     const [showOptions, setShowOptions] = useState(false);
     const [optionsStartId, setOptionsStartId] = useState<string | null>(null);
     const [optionSettings, setOptionSettings] = useState<OptionSettings>(emptyOptionSettings);
+    // The one value store, for the options moved into folders of their own
+    // (Options made plug-in). The bundle above keeps the rest until theirs.
+    const [optionValues, setOptionValues] = useState<OptionValues>(emptyOptionValues);
     const [note, setNote] = useState('');
-    // The two questions, set in Options (Step 4). Unanswered reads as Fixed or Drop it.
-    const [whenMissed, setWhenMissed] = useState<WhenMissedCode | undefined>(undefined);
-    const [weeklyTiming, setWeeklyTiming] = useState<WeeklyTimingCode | undefined>(undefined);
     const [showSaveCheck, setShowSaveCheck] = useState(false);
     const optionSettingsRef = useRef(optionSettings);
     optionSettingsRef.current = optionSettings;
+    const optionValuesRef = useRef(optionValues);
+    optionValuesRef.current = optionValues;
     const noteRef = useRef(note);
     noteRef.current = note;
     const offsetChipsAsleep = timeWriteCodeOf(editKind) === 'ifTimeSet' && !timeSet;
@@ -269,10 +275,9 @@ export default function ItemEditScreen() {
                     if (typeof found.intervalMonths === 'number') setIntervalMonths(found.intervalMonths);
                     const foundStep = quarterlyStepCodeOf(found.intervalDays);
                     setQuarterlyStep(foundStep);
-                    setOptionSettings(keepOptionSettingsForCodes(
-                        optionsFromItem(found),
-                        allowedOptionCaseCodesOf(found.kind, foundStep),
-                    ));
+                    const foundOffered = allowedOptionCaseCodesOf(found.kind, foundStep);
+                    setOptionSettings(keepOptionSettingsForCodes(optionsFromItem(found), foundOffered));
+                    setOptionValues(keepOptionValuesForCodes(optionValuesFromItem(found), foundOffered));
                     if (typeof found.day === 'number' && found.kind === 'weekly') setPendingDay(found.day);
                     if (typeof found.hour === 'number' && typeof found.minute === 'number') {
                         const t = new Date(new Date().setHours(found.hour, found.minute, 0, 0));
@@ -310,16 +315,13 @@ export default function ItemEditScreen() {
                         setTimeSet(typeof found.hour === 'number');
                     }
                     setNote(found.notes ?? '');
-                    setWhenMissed(found.whenMissed);
-                    setWeeklyTiming(found.weeklyTiming);
                 }
             } else {
                 const nextKind = kindFrom(asParam(kind), page);
                 setEditKind(nextKind);
                 setOptionSettings(emptyOptionSettings());
+                setOptionValues(emptyOptionValues());
                 setNote('');
-                setWhenMissed(undefined);
-                setWeeklyTiming(undefined);
                 setQuarterlyStep('none');
                 if (nextKind === 'monthly' || nextKind === 'quarterly' || nextKind === 'yearly') {
                     const d = new Date();
@@ -408,9 +410,8 @@ export default function ItemEditScreen() {
             intervalMonths,
             quarterlyStep,
             optionSettings: optionSettingsRef.current,
+            optionValues: optionValuesRef.current,
             note: noteRef.current,
-            whenMissed,
-            weeklyTiming,
         });
 
         await applyReminderChange((list) =>
@@ -426,18 +427,17 @@ export default function ItemEditScreen() {
     };
 
     const checkAmPm = formHasTimeSet(editKind, pendingTime, timeSet) && !timeVia24h;
-    // The sheet holds the kind's options and the two questions; Save asks
-    // neither, and an unanswered one reads as Fixed or Drop it (Options
-    // build sheet, Step 4). "If it is missed" is asked only of a reminder
-    // with a time (#160-new). The quick list comes from the same place as
-    // Scheduled Reminders' details (Step 5).
+    // The sheet holds the options this reminder is offered; Save asks none of
+    // them, and an unanswered one reads as Fixed or Drop it (Options build
+    // sheet, Step 4). "If it is missed" is asked only of a reminder with a
+    // time (#160-new). The quick list comes from the same place as Scheduled
+    // Reminders' details (Step 5).
     const optionParts = { kind: editKind, quarterlyStep, hasTime: pendingTime !== null };
-    const { allowedCodes, missedChoices, cases: sheetCases } = sheetCasesOfReminder(optionParts);
+    const { offeredCodes, cases: sheetCases } = sheetCasesOfReminder(optionParts);
     const chosenLines = chosenOptionLinesFor({
         ...optionParts,
         settings: optionSettings,
-        weeklyTiming,
-        whenMissed,
+        values: optionValues,
     });
 
     // The one pop-up at Save is the AM or PM check.
@@ -470,7 +470,7 @@ export default function ItemEditScreen() {
         // A ticked holiday showing question marks for this year stops Save
         // until its date is picked or it is unticked (Patrick, 182-new).
         const year = new Date().getFullYear();
-        const missing = allowedCodes.includes('holidays') && optionSettings.holidayMove
+        const missing = offeredCodes.includes('holidays') && optionSettings.holidayMove
             ? tickedHolidaysWithoutDate(tickedHolidayIds(optionSettings), year, enteredHolidayDates())
             : [];
         if (missing.length > 0) {
@@ -654,10 +654,9 @@ export default function ItemEditScreen() {
                                 onPress={() => {
                                     const nextStep = quarterlyStep === step ? 'none' : step;
                                     setQuarterlyStep(nextStep);
-                                    setOptionSettings((current) => keepOptionSettingsForCodes(
-                                        current,
-                                        allowedOptionCaseCodesOf(editKind, nextStep),
-                                    ));
+                                    const nextOffered = allowedOptionCaseCodesOf(editKind, nextStep);
+                                    setOptionSettings((current) => keepOptionSettingsForCodes(current, nextOffered));
+                                    setOptionValues((current) => keepOptionValuesForCodes(current, nextOffered));
                                 }}
                             >
                                 <Text style={[styles.recurBtnText, quarterlyStep === step && styles.recurBtnTextActive]}>
@@ -746,14 +745,7 @@ export default function ItemEditScreen() {
                 visible={showOptions}
                 cases={sheetCases}
                 settings={optionSettings}
-                answers={{
-                    kind: editKind,
-                    weeklyTiming,
-                    onWeeklyTiming: setWeeklyTiming,
-                    whenMissedAnswers: whenMissedAnswersOf(editKind, missedChoices),
-                    whenMissed,
-                    onWhenMissed: setWhenMissed,
-                }}
+                kind={editKind}
                 onChange={(next) => {
                     setOptionSettings(withExclusiveGroup(
                         optionSettings,
@@ -761,6 +753,8 @@ export default function ItemEditScreen() {
                         exclusiveGroupBitsOf(editKind, quarterlyStep),
                     ));
                 }}
+                values={optionValues}
+                onValuesChange={setOptionValues}
                 startId={optionsStartId}
                 onClose={() => setShowOptions(false)}
                 onDone={() => setShowOptions(false)}

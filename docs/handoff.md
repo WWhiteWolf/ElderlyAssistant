@@ -72,12 +72,17 @@ These are the rulings needed every session. The rest are in
    matches the Xcode to each. He tries each one on his phone before the
    next. **Expo 57 is on his phone as build 137. Then 58.** Each step may need the text-size patch fitted again.
 
-**Next: Options made plug-in (What's Next 5).** The modularity survey is
-done. Its plan for Options is the build sheet
-`docs-ref/build-sheets/build-sheet-options-plugin.md`. Its three questions
-are settled; the rest of its shape is a proposal. **Patrick reviews the
-sheet as a whole before Step 1 is built.** Each option becomes a folder
-of its own, and all of Holidays goes in one folder. The medicine log does
+**Next: Options made plug-in (What's Next 5).** The build sheet is
+`docs-ref/build-sheets/build-sheet-options-plugin.md`, agreed by Patrick in
+detail. **Steps 1 and 2 are built:** Time zone, Flexible and If it is
+missed are in folders of their own under `modules/options/`. **Next is
+Step 3, the Monthly pair.** The sheet's "Built" notes under Steps 1 and 2
+say what the build settled that the sheet did not; Step 3 reads them first.
+Effort: high for Step 3 and Step 4 Part A, which copy the proven shape;
+extra high for Step 4 Part B, where the Holidays move is rewritten. The Edit
+page and the option pages are checked only by TypeScript until a phone
+build. Each option becomes a folder of its own, and all of Holidays goes in
+one folder. The medicine log does
 not have to fit the option shape; if it does not, it becomes a feature of
 its own. Behind it, on `docs/pending.txt`: What's Next 6, backups carrying
 the logs.
@@ -106,9 +111,12 @@ The other noted items, and the tester's join link, are on
 
 ## Facts worth carrying
 
-**Two quiet files changed, for the next session only.**
-`docs/parked-items.md` and `docs/roadmap.md` no longer carry Siri, which is
-out of the app.
+**The code checker reports older findings.** Run on the files Options
+plug-in touched, eslint reports some that predate it: the Edit page reading
+its kept-latest values while drawing, and `Date.now` in its presets; the
+Options sheet clearing its state in an effect; two test-file warnings. None
+is a fault seen in use. Changing them is a piece of its own, if Patrick
+wants it.
 
 **The hour fix leaves a tail.** Any time set by spinning through noon or
 midnight before #27-new is stored in the wrong half of the day and needs

@@ -1,0 +1,89 @@
+// The shape every option fills (Options made plug-in, Step 1).
+//
+// Each option lives in a folder of its own under `modules/options/`, holding
+// two files: `meaning.ts`, what the option means, which the Mac tests can
+// reach; and `page.tsx`, its page on the Options sheet. The meaning fills in
+// the shape below, so every option answers the same questions.
+//
+// One direction only: an option file never asks the kinds' table or the
+// translator anything. They ask the options, and the options answer from
+// what they are handed. Which options a kind offers is the table's to say,
+// never the option's.
+
+import type { ReminderItem, ReminderKind } from '../reminder-types.ts';
+import type { OptionCaseCode, ShapedItem } from '../../scheduler/inputshape.ts';
+
+/** The words the sheet shows for an option. */
+export type OptionWords = {
+    icon: string;
+    name: string;
+    /** The short line at the top of its page. */
+    body: string;
+    /** Its own explanation, opened from its "More about" link. */
+    more: string;
+};
+
+/**
+ * What one option means. `Id` is its name on the kinds' table, one of the
+ * engine's option names, so the TypeScript check refuses a misspelling.
+ * `Value` is what the Edit page holds for it while the form is open.
+ *
+ * The answers are written as methods rather than as function fields, so the
+ * list can hold options whose values differ and still be gone through alike.
+ */
+export interface OptionMeaning<Id extends OptionCaseCode, Value> {
+    id: Id;
+    /** Its words: the icon, the name, the short line, and the More about text. */
+    words: OptionWords;
+    /**
+     * The fields it owns on a saved reminder. Clearing an option is taking
+     * these off, so the clearing is written once for every option.
+     */
+    savedFields: readonly (keyof ReminderItem)[];
+    /** Its value when nothing is chosen, as a new reminder starts. */
+    empty(): Value;
+    /** Read: its value, from a saved reminder. */
+    read(item: ReminderItem): Value;
+    /** Write: its value, back onto a reminder being saved. */
+    write(item: ReminderItem, value: Value): ReminderItem;
+    /** Keep valid: drop a saved value of the wrong shape rather than guess. */
+    keepValid(item: ReminderItem): ReminderItem;
+    /**
+     * Summary line: the one line for Edit's quick list and Scheduled
+     * Reminders' details, or nothing when it is not on.
+     */
+    summary(value: Value, kind: ReminderKind): string | undefined;
+    /**
+     * Offered when: any condition beyond the kind's list. Left off, the
+     * option is offered wherever the kind lists it. `hasTime` says whether
+     * the reminder comes due at a time; whoever asks works it out and hands
+     * it in, so the option never asks the kinds' table.
+     */
+    offeredWhen?(parts: { kind: ReminderKind; hasTime: boolean }): boolean;
+    /**
+     * Shuts out: the options it cannot be on with. When one becomes
+     * complete, the ones it shuts out are cleared. Left off, none.
+     */
+    shutsOut?: readonly string[];
+    /**
+     * Changes the schedule: true when a Save from `before` to `after` changes
+     * it in a way that starts the reminder's schedule again. Left off, a
+     * change to it never does.
+     */
+    changesSchedule?(before: ReminderItem, after: ReminderItem): boolean;
+    /**
+     * To the engine: what it hands the translator for a saved reminder whose
+     * kind offers it.
+     */
+    toEngine(saved: ReminderItem, shaped: ShapedItem): ShapedItem;
+}
+
+/** Any option at all, for the code that goes through the list alike. */
+export type AnyOptionMeaning = OptionMeaning<OptionCaseCode, unknown>;
+
+/** What an option's page is handed on the Options sheet. */
+export type OptionPageProps<Value> = {
+    value: Value;
+    onChange: (next: Value) => void;
+    kind: ReminderKind;
+};

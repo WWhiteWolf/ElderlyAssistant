@@ -82,6 +82,8 @@ export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number)
         void _priorMonth;
         void _priorDay;
         void _doneOnDaily;
+        // Flexible's spot in the daily roll: a flexible Weekly keeps the Done
+        // it counts from when its tick is cleared.
         const countsFrom = flexibleCountsFrom(item);
         if (countsFrom !== undefined) return { ...rest, flexibleFrom: countsFrom } as T;
         return rest as T;

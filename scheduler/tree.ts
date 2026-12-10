@@ -336,7 +336,8 @@ export type HowLong = HowLongCode;
 
 /** How long the not-done warning lasts after the day. The answer to "If it
  *  is missed" decides, not the kind (Patrick, #159-new). Where it is not
- *  asked, the kind keeps its own length (Patrick, #160-new). */
+ *  asked, the kind keeps its own length (Patrick, #160-new). One of If it
+ *  is missed's spots; its entry is `reminderFactsOf`. */
 export function warningLasts(r: ReminderFacts): HowLong {
     if (!r.canBeDone) return 'never';
     switch (r.whenMissed) {
@@ -397,7 +398,8 @@ function lastsTill(lasts: HowLong, d: DayFacts): boolean {
 // ---------------------------------------------------------------------------
 // Stage one never writes these. The check lists them so they are seen.
 
-/** Why the reminder's facts cannot happen, or null. */
+/** Why the reminder's facts cannot happen, or null. One of If it is
+ *  missed's spots; its entry is `reminderFactsOf`. */
 export function reminderImpossible(r: ReminderFacts): string | null {
     if (r.whenMissed === 'unanswered') return null;
     if (!r.repeats) return 'only a reminder that repeats is asked if it is missed';
@@ -477,7 +479,8 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
         hasTime: shaped.hasDueTimeBit,
         waitsUntilNear: shaped.waitsUntilNearDays !== undefined,
         // The saved answer (#160-new). The translator leaves it off where it
-        // is not asked.
+        // is not asked. If it is missed's entry in the engine (Options made
+        // plug-in); the option itself is `modules/options/when-missed/`.
         whenMissed: shaped.whenMissedCode ?? 'unanswered',
     };
 }
@@ -859,7 +862,9 @@ function coversDay(fire: number | null, stamp: number): boolean {
 // time is nearer. These say which time that is, from the calendar in
 // leadmoments.ts, and decide nothing else.
 
-/** True when this reminder is a flexible Weekly. */
+/** True when this reminder is a flexible Weekly. Flexible's entry in the
+ *  engine (Options made plug-in); the option itself is
+ *  `modules/options/flexible/`. */
 function isFlexibleWeekly(shaped: ShapedItem): boolean {
     return shaped.repeatUnitCode === 'week' && shaped.weeklyTimingCode === 'flexible';
 }

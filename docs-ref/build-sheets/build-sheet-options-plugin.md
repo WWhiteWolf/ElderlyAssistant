@@ -8,8 +8,9 @@ itself is `docs/options.md`; this sheet changes where the code lives, not
 what Options does.
 
 **Its three open questions are settled** (185-new); they are at the end.
-The rest of the shape is Claude's proposal, not yet approved as a whole.
-Patrick reviews the sheet before Step 1 is built.
+Patrick agreed the whole sheet in detail at 185-new. Steps 1 and 2 are
+built (186-new); what the build settled that the sheet did not say is under
+each of those steps, as "Built".
 
 ## The aim
 
@@ -335,6 +336,24 @@ button, no partner.
 - New tests: Time zone's read, write, clear, keep valid and summary line,
   each against the old answer.
 
+**Built (186-new).** Where it went past the sheet:
+- Time zone has a second engine spot, `nextBase` in
+  `scheduler/leadmoments.ts`, a one-off reminder's road. Both spots carry
+  the comment.
+- Clearing an option is written once, in `all-options.ts`, from the saved
+  fields each option names. No option writes its own clearing.
+- `ReminderItem` takes each option's saved fields by extending its
+  SavedFields type, one import and one name per option.
+- An option's id must be one of the engine's option names
+  (`OptionCaseCode` in `scheduler/inputshape.ts`), so TypeScript refuses a
+  misspelling.
+- The shared page buttons, `OneButton` and `ChipRow`, are in
+  `components/OptionPageParts.tsx`.
+- The guard test reads folders on the Mac with Node's real descriptions,
+  `@types/node` for Node 24, a declared development package.
+- Patrick's decision: Time zone has one rule for "holds a zone", for saving
+  and for the engine alike, so a damaged saved zone follows the phone.
+
 ## Step 2 — Flexible and If it is missed join the road
 
 - Their two folders, each with its `meaning.ts` and `page.tsx`. If it is
@@ -350,6 +369,32 @@ button, no partner.
   into each kind's one option list. `keepAnswersForKind` keeps doing
   what it does for the saved Done stamp Flexible counts from.
 - The engine spots in the tree get their comments.
+
+**Built (186-new).** Where it went past the sheet:
+- `flexibleFrom`, the Done stamp Flexible counts from, is Flexible's own
+  saved field, kept or dropped by Flexible's "keep valid".
+  `keepAnswersForKind` is gone; `dropRetiredAnswer` in the translator only
+  drops the old retired yes or no.
+- "Changes the schedule" is a question each option answers itself,
+  `changesSchedule(before, after)`, not a list of fields. Save asks it of
+  every listed option after `SCHEDULE_FIELDS`.
+- An option says when it is offered, `offeredWhen`: If it is missed only on
+  a reminder with a time. `offeredOf` in `all-options.ts` applies it, and
+  `optionsOfferedFor` in the translator gives a saved reminder's offered
+  options.
+- The kinds' option lists now name `flexible` and `whenMissed` where they
+  are offered; `asksWhenMissedBit` and `asksWeeklyTimingBit` are gone.
+- If it is missed's four answers and their words are in its folder.
+- The sheet's page gets the option's kind as a prop, in place of the old
+  answers bundle. The pages list is looked up as a fixed table,
+  `OPTION_PAGE_BY_ID`, so the code checker's rule against making a page
+  while drawing is met.
+- Old and new compared: the old code's answers for the sheet, the engine,
+  Restore, the quick lists and Save were recorded first, and the new code
+  gave the same 953 lines.
+
+**For Step 3:** "changes the schedule" is the method above, so the pair's
+fields come out of `SCHEDULE_FIELDS` and into their own `changesSchedule`.
 
 ## Step 3 — The Monthly pair
 
@@ -467,8 +512,7 @@ Step 5. Each step, and each part of Step 4, is its own go.
 - **The User's Guide.** Nothing the person sees changes, so nothing in the
   guide changes.
 - **The other survey findings** — the kinds' hand-written lists, and the
-  backup's entries — are on the day's pad, for the handoff, not built
-  here.
+  backup's entries — are in the handoff, not built here.
 
 ## Open questions, for Patrick
 

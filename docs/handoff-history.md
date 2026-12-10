@@ -17,6 +17,63 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 186-new (2026-12-09): Options plug-in Steps 1 and 2 built; Time zone, Flexible and If it is missed in folders of their own
+
+**Commit.** Patrick said 185-new is committed.
+
+**The goal, in Patrick's words.** Options modularity build, Step 1, from
+the build sheet `docs-ref/build-sheets/build-sheet-options-plugin.md`.
+Patrick said he had agreed the sheet in detail at 185-new. He asked whether
+the sitting wanted high or extra high effort; Claude advised extra high for
+Steps 1 and 2 and Step 4 Part B, high for Step 3 and Step 4 Part A.
+
+**Step 1 built.** The shape every option fills
+(`modules/options/option-shape.ts`), the two lists (`all-options.ts` for
+meanings, `all-option-pages.ts` for pages), the guard test that the folders
+and both lists agree (`scheduler/tests/optionfolders.test.ts`), and Time
+zone in `modules/options/time-zone/`. The Edit page began its one value
+store. Turned up: Time zone's second engine spot, `nextBase` in
+`scheduler/leadmoments.ts`; clearing written once from each option's saved
+fields; `ReminderItem` taking each option's fields by one import and one
+name; the shared page buttons moved to `components/OptionPageParts.tsx`.
+665 of 665.
+
+**Step 1 tightened.** Patrick asked that the work be the best way and not
+the easiest, solid and not patchwork. Claude found four places it had taken
+the easier road, and fixed them at his go: Time zone had two rules for
+"holds a zone", now one, so a damaged saved zone follows the phone
+(Patrick's decision); an option's id is now tied to the engine's option
+names, so TypeScript refuses a misspelling (proven with a misspelled copy
+in a scratch folder); a hand-written stand-in for Node's file tools was
+replaced by `@types/node` for Node 24 as a development package, which
+changed `package.json` and the lock file; a weak text count in the guard
+came out. 665 of 665.
+
+**Step 2 built.** Patrick's go: "do it the right way first." Flexible and
+If it is missed in `modules/options/flexible/` and
+`modules/options/when-missed/`. Before changing anything, the old code's
+answers were recorded (the sheet for every kind, step and time case, the
+engine, Restore, the quick lists and Save); the new code gave the same 953
+lines. Past the sheet: `flexibleFrom` became Flexible's own saved field, so
+`keepAnswersForKind` gave way to `dropRetiredAnswer`; "changes the
+schedule" became a before-and-after question each option answers; an
+option says when it is offered, If it is missed only at a time; the kinds'
+lists name both options; the four If it is missed answers moved into its
+folder. The details are in the build sheet's "Built" notes. 680 of 680,
+TypeScript silent.
+
+**The code checker.** eslint, run on every touched file, found two faults
+from this work, both fixed: an unused import, and the sheet's page lookup,
+now a fixed table. The rest it reports predates the sitting and is noted
+in the handoff.
+
+**The sitting.** Step 2 took more than twice as long as expected, and the
+conversation was compressed once during it. The full record was checked at
+the close against the pad: nothing decided was lost; three small facts were
+added (the effort advice, the lock-file change, and that Step 2's Edit page
+changes are also checked only by TypeScript until a phone build). Patrick
+closed after Step 2. Next is Step 3, the Monthly pair.
+
 ## 185-new (2026-12-09): Modularity survey; Options plug-in build sheet written and its questions settled
 
 **Commit.** Patrick said 184-new is committed.

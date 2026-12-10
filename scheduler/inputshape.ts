@@ -55,12 +55,17 @@ export interface EnteredHolidayDate {
     day: number;
 }
 
-/** The named cases an Options sheet can offer. */
+/**
+ * The options a kind can offer on its Options sheet. Each kind's list on the
+ * kinds' table names them in the order the sheet shows them.
+ */
 export type OptionCaseCode =
     | 'holidays'
     | 'timezone'
     | 'secondThursday'
-    | 'wednesdayAfter';
+    | 'wednesdayAfter'
+    | 'flexible'
+    | 'whenMissed';
 
 /**
  * The unit a repeating item counts in.

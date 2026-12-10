@@ -39,8 +39,6 @@ import type {
     RepeatUnitCode,
     ShapedItem,
     TimeWriteCode,
-    WeeklyTimingCode,
-    WhenMissedCode,
 } from '../inputshape.ts';
 import { MONTHLY_WEEKDAY_EXCLUSIVE_GROUP, quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
 import type { ReminderListSourceCode } from '../sources.ts';
@@ -58,6 +56,8 @@ import {
     secondThursdayComplete,
     wednesdayAfterComplete,
 } from '../../modules/option-cases.ts';
+import { listedOptionsToEngine, offeredOf } from '../../modules/options/all-options.ts';
+import { weeklyTimingOf } from '../../modules/options/flexible/meaning.ts';
 
 // ---------------------------------------------------------------------------
 // One: what a reminder kind's rules are
@@ -113,7 +113,12 @@ export interface ScreenRules {
     dateWriteCode: DateWriteCode;
     /** What Save writes for hour and minute. */
     timeWriteCode: TimeWriteCode;
-    /** The Options cases this kind is allowed to carry. */
+    /**
+     * The options this kind offers, in the order its Options sheet shows
+     * them. An option may also have its own condition, such as If it is
+     * missed asking only a reminder with a time; `optionsOfferedFor` says
+     * what one reminder is offered.
+     */
     allowedOptionCaseCodes: readonly OptionCaseCode[];
     /**
      * Options this kind may carry when a Quarterly day-count chip is on.
@@ -215,15 +220,6 @@ export interface ScreenRules {
      * entered date.
      */
     quarterlyStepOf?: (saved: ReminderItem) => QuarterlyStepCode;
-    /**
-     * True when this kind asks "If it is missed" (#160-new): every kind that
-     * repeats. Appointments happen once and are not asked; a
-     * missed one stays until it is deleted. A reminder with no time is not
-     * asked either. Left off, it does not ask, and no answer is kept.
-     */
-    asksWhenMissedBit?: boolean;
-    /** True when this kind asks Fixed or flexible (#157-new). Weekly only. */
-    asksWeeklyTimingBit?: boolean;
 
     // ---- read from the saved item ----
 
@@ -256,7 +252,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : undefined;
     const quarterlyStep = rules.quarterlyStepOf?.(saved);
     const quarterlyDays = quarterlyStep !== undefined ? quarterlyStepDaysOf(quarterlyStep) : undefined;
-    const whenMissed = whenMissedRead(saved);
     // Only real stamps are carried; anything else on an older or hand-made
     // save is passed over.
     const missedDays = Array.isArray(saved.missedDays)
@@ -292,11 +287,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             }),
         ...(quarterlyStep !== undefined ? { quarterlyStepCode: quarterlyStep } : {}),
         ...(repeatWeekdayList !== undefined ? { repeatWeekdayList } : {}),
-        ...(rules.asksWeeklyTimingBit
-            ? { weeklyTimingCode: weeklyTimingOf(saved) }
-            : {}),
-        // Default is float with the phone. The one-list translator overwrites
-        // this from the saved Options fields when a named zone is present.
+        // Default is float with the phone. Time zone's own file,
+        // `modules/options/time-zone/meaning.ts`, overwrites this when a
+        // named zone is saved.
         floatsWithPhoneBit: true,
 
         // ---- capability bits: what this kind of item is allowed to do ----
@@ -316,7 +309,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : {}),
         doneActionCode: rules.doneActionCode,
         standsForGroupBit: rules.standsForGroupBit,
-        ...(whenMissed !== undefined ? { whenMissedCode: whenMissed } : {}),
         ...(rules.waitsUntilNearDays !== undefined
             ? { waitsUntilNearDays: rules.waitsUntilNearDays }
             : {}),
@@ -483,10 +475,9 @@ const dailyCadenceRules: ScreenRules = {
     doneActionCode: 'thisCycle',
     dateWriteCode: 'none',
     timeWriteCode: 'ifPendingTime',
-    allowedOptionCaseCodes: ['timezone'],
+    allowedOptionCaseCodes: ['timezone', 'whenMissed'],
     keepsLeadChipsBit: false,
     standsForGroupBit: false,
-    asksWhenMissedBit: true,
     bannerTitleTextOf: () => 'Daily Routine',
     bannerButtonsCode: 'routineactions',
     idOf: (item) => item.id,
@@ -512,13 +503,11 @@ const weeklyCadenceRules: ScreenRules = {
     doneActionCode: 'thisCycle',
     dateWriteCode: 'weekday',
     timeWriteCode: 'alwaysPendingTime',
-    // Weekly has no Holidays, fixed or flexible (Patrick, #157-new, in place
-    // of the #119-new Thanksgiving move).
-    allowedOptionCaseCodes: ['timezone'],
+    // Weekly has no Holidays; it has Fixed or flexible (Patrick, #157-new,
+    // in place of the #119-new Thanksgiving move).
+    allowedOptionCaseCodes: ['timezone', 'flexible', 'whenMissed'],
     keepsLeadChipsBit: false,
     standsForGroupBit: false,
-    asksWhenMissedBit: true,
-    asksWeeklyTimingBit: true,
     bannerTitleTextOf: () => 'Weekly Chore',
     bannerButtonsCode: 'weeklyactions',
     idOf: (item) => item.id,
@@ -558,12 +547,10 @@ const datedCadenceRules: ScreenRules = {
     doneActionCode: 'advanceDate',
     dateWriteCode: 'calendar',
     timeWriteCode: 'alwaysPendingDate',
-    allowedOptionCaseCodes: ['holidays', 'timezone', 'secondThursday', 'wednesdayAfter'],
+    allowedOptionCaseCodes: ['holidays', 'timezone', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
     keepsLeadChipsBit: false,
     exclusiveGroupBits: MONTHLY_WEEKDAY_EXCLUSIVE_GROUP,
     standsForGroupBit: false,
-    // Quarterly and Yearly are built from this row and ask it too.
-    asksWhenMissedBit: true,
     waitsUntilNearDays: 30,
     bannerTitleTextOf: () => 'Monthly',
     bannerButtonsCode: 'cadenceactions',
@@ -588,8 +575,8 @@ const quarterlyCadenceRules: ScreenRules = {
     bannerTitleTextOf: () => 'Quarterly',
     quarterlyStepOf: (item) => quarterlyStepCodeOf(item.intervalDays),
     repeatIntervalCount: 3,
-    allowedOptionCaseCodes: ['holidays', 'timezone'],
-    allowedOptionCaseCodesWhenDayStep: ['holidays', 'timezone'],
+    allowedOptionCaseCodes: ['holidays', 'timezone', 'whenMissed'],
+    allowedOptionCaseCodesWhenDayStep: ['holidays', 'timezone', 'whenMissed'],
     exclusiveGroupBits: undefined,
 };
 
@@ -600,7 +587,7 @@ const yearlyCadenceRules: ScreenRules = {
     pushBackSourceCode: 'yearlydelay',
     waitsUntilNearDays: 60,
     bannerTitleTextOf: () => 'Yearly',
-    allowedOptionCaseCodes: ['holidays', 'timezone'],
+    allowedOptionCaseCodes: ['holidays', 'timezone', 'whenMissed'],
     exclusiveGroupBits: undefined,
 };
 
@@ -691,12 +678,11 @@ const birthdaysCadenceRules: ScreenRules = {
     dateWriteCode: 'required',
     timeWriteCode: 'ifTimeSet',
     // Holidays came off Birthdays: a birthday stays on its date (174-new).
-    allowedOptionCaseCodes: ['timezone'],
+    allowedOptionCaseCodes: ['timezone', 'whenMissed'],
     keepsLeadChipsBit: true,
     keepsBirthYearBit: true,
     dateLabelText: 'Birthdate',
     standsForGroupBit: false,
-    asksWhenMissedBit: true,
     waitsUntilNearDays: 60,
     bannerButtonsCode: 'appointmentactions',
     beforeBannerButtonsCode: 'appointmentsok',
@@ -781,7 +767,7 @@ export function sanitizeCurrentReminderItem(
     const saved = value as ReminderItem;
     const rules = rulesByKind[candidate.kind];
     const step = rules.quarterlyStepOf?.(saved) ?? 'none';
-    let out = keepAnswersForKind(keepOptionsForCodes(saved, allowedOptionCaseCodesOf(candidate.kind, step)));
+    let out = dropRetiredAnswer(keepOptionsForCodes(saved, optionsOfferedFor(saved)));
     if (exclusiveGroupBitsOf(candidate.kind, step)) {
         out = applyExclusiveGroupToItem(out, optionsFromItem(out));
     }
@@ -825,9 +811,8 @@ export function translateReminderItems(items: ReminderItem[], _now?: number): Sh
 /**
  * Carry the Options fields the engine already knows how to read.
  *
- * The kind's row decides which fields are allowed. A named zone is written
- * only as a complete pair. An incomplete pair is rejected: the item keeps
- * floating with the phone rather than silently producing no reminder.
+ * The kind's row decides which fields are allowed. Each option on the option
+ * list hands its own part across through its file; Time zone is there.
  * Holidays are absent when unused; when on, the move, the ticked list, the
  * custom days, and the app's typed dates go across together. A
  * complete second Thursday or Wednesday after the 6th becomes the engine's
@@ -843,19 +828,8 @@ function withSavedOptions(
     saved: ReminderItem,
     shaped: ShapedItem,
 ): ShapedItem {
-    let out = shaped;
+    let out = listedOptionsToEngine(saved, shaped, rules.allowedOptionCaseCodes);
     const allowed = new Set<OptionCaseCode>(rules.allowedOptionCaseCodes);
-    if (
-        allowed.has('timezone')
-        && saved.floatsWithPhone === false
-        && saved.dueTimeZoneText
-    ) {
-        out = {
-            ...out,
-            floatsWithPhoneBit: false,
-            dueTimeZoneText: saved.dueTimeZoneText,
-        };
-    }
     if (
         allowed.has('holidays')
         && (saved.holidayMove === 'before' || saved.holidayMove === 'after')
@@ -1014,63 +988,19 @@ export function waitsUntilNearDaysOf(kind: ReminderItem['kind']): number | undef
     return rulesByKind[kind].waitsUntilNearDays;
 }
 
-const ALL_WHEN_MISSED: readonly WhenMissedCode[] = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'];
-
-/**
- * The answers "If it is missed" offers on this kind, in the form's order, or
- * none when it is not asked (#160-new).
- */
-export function whenMissedChoicesOf(kind: ReminderItem['kind']): readonly WhenMissedCode[] {
-    return rulesByKind[kind].asksWhenMissedBit === true ? ALL_WHEN_MISSED : [];
-}
-
-/** True when this kind asks "If it is missed" (#160-new). */
-export function asksWhenMissedOf(kind: ReminderItem['kind']): boolean {
-    return whenMissedChoicesOf(kind).length > 0;
-}
-
-/**
- * The saved answer, when it is one this reminder is asked: a choice its kind
- * offers, on a reminder with a time. Otherwise nothing.
- */
-function whenMissedKept(item: ReminderItem): WhenMissedCode | undefined {
-    const answer = item.whenMissed;
-    if (answer === undefined || !whenMissedChoicesOf(item.kind).includes(answer)) return undefined;
-    return rulesByKind[item.kind].dueOf(item).hasDueTimeBit ? answer : undefined;
-}
-
-/**
- * How "If it is missed" reads for the engine. A saved answer where it is
- * asked; where it is asked and nothing is chosen, Drop it (Patrick,
- * 176-new). Where it is not asked, nothing, so the kind keeps its own
- * length: Appointments, Bucket List, and a reminder with no time.
- */
-function whenMissedRead(item: ReminderItem): WhenMissedCode | undefined {
-    const kept = whenMissedKept(item);
-    if (kept !== undefined) return kept;
-    if (!asksWhenMissedOf(item.kind)) return undefined;
-    return rulesByKind[item.kind].dueOf(item).hasDueTimeBit ? 'drop' : undefined;
-}
-
-/** True when this kind asks Fixed or flexible (#157-new). */
-export function asksWeeklyTimingOf(kind: ReminderItem['kind']): boolean {
-    return rulesByKind[kind].asksWeeklyTimingBit === true;
-}
-
-/** A Weekly's timing as it reads: an unanswered one is fixed. */
-export function weeklyTimingOf(item: ReminderItem): WeeklyTimingCode {
-    return item.weeklyTiming === 'flexible' ? 'flexible' : 'fixed';
-}
-
 /**
  * The moment a flexible Weekly counts its week from, or nothing (#157-new).
+ * Flexible's spot in the translator: the Weekly row's weekday and the daily
+ * roll in `scheduler/dailyreset.ts` both ask here. The option itself is
+ * `modules/options/flexible/`.
  *
  * That is its latest Done: the Done time while the tick shows, or the one
  * kept once the tick was cleared. A Done from before the day or time was
  * last set belongs to the old schedule and is not counted.
  */
 export function flexibleCountsFrom(item: ReminderItem): number | undefined {
-    if (!asksWeeklyTimingOf(item.kind) || weeklyTimingOf(item) !== 'flexible') return undefined;
+    if (!rulesByKind[item.kind].allowedOptionCaseCodes.includes('flexible')) return undefined;
+    if (weeklyTimingOf(item) !== 'flexible') return undefined;
     const stamps = [item.doneAt, item.flexibleFrom].filter(
         (one): one is number => typeof one === 'number',
     );
@@ -1081,27 +1011,13 @@ export function flexibleCountsFrom(item: ReminderItem): number | undefined {
 }
 
 /**
- * Keep only the answers this reminder is asked, and only real answers
- * (#157-new, #160-new). A flexible Weekly's kept Done goes when it is no
- * longer flexible. The yes or no of the old "If missed, does it still need
- * doing?" is not carried over; it is dropped, and the reminder reads as
- * unanswered (Patrick, #160-new).
+ * Drop the yes or no of the old "If missed, does it still need doing?". It
+ * is not carried over, and the reminder reads as unanswered (Patrick,
+ * #160-new).
  */
-export function keepAnswersForKind(item: ReminderItem): ReminderItem {
+export function dropRetiredAnswer(item: ReminderItem): ReminderItem {
     const out: ReminderItem & { stillNeedsDoing?: unknown } = { ...item };
     delete out.stillNeedsDoing;
-    if (whenMissedKept(out) === undefined) {
-        delete out.whenMissed;
-    }
-    if (
-        !asksWeeklyTimingOf(out.kind)
-        || (out.weeklyTiming !== 'fixed' && out.weeklyTiming !== 'flexible')
-    ) {
-        delete out.weeklyTiming;
-    }
-    if (out.weeklyTiming !== 'flexible' || typeof out.flexibleFrom !== 'number') {
-        delete out.flexibleFrom;
-    }
     return out;
 }
 
@@ -1123,6 +1039,19 @@ export function allowedOptionCaseCodesOf(
         return rules.allowedOptionCaseCodesWhenDayStep;
     }
     return rules.allowedOptionCaseCodes;
+}
+
+/**
+ * The options one saved reminder is offered: its kind's list, less any whose
+ * own condition it does not meet. Whether it comes due at a time is the
+ * kind's own rule.
+ */
+export function optionsOfferedFor(item: ReminderItem): OptionCaseCode[] {
+    const rules = rulesByKind[item.kind];
+    return offeredOf(
+        allowedOptionCaseCodesOf(item.kind, rules.quarterlyStepOf?.(item) ?? 'none'),
+        { kind: item.kind, hasTime: rules.dueOf(item).hasDueTimeBit },
+    );
 }
 
 /** The exclusive group for this saved kind, if it has one. */

@@ -25,6 +25,10 @@ import { runLeadMomentsTests } from './leadmoments.test.ts';
 import { runHolidayTests } from './holidays.test.ts';
 import { runNewYearTests } from './newyear.test.ts';
 import { runOptionSheetTests } from './optionsheet.test.ts';
+import { runOptionFolderTests } from './optionfolders.test.ts';
+import { runTimeZoneOptionTests } from './timezoneoption.test.ts';
+import { runFlexibleOptionTests } from './flexibleoption.test.ts';
+import { runWhenMissedOptionTests } from './whenmissedoption.test.ts';
 import { runRemindersForTests } from './remindersfor.test.ts';
 import { runApplyTests } from './apply.test.ts';
 import { runRunGateTests } from './rungate.test.ts';
@@ -97,6 +101,12 @@ runWaitTests();
     console.log('\nHolidays as a list');
     runHolidayTests();
     runOptionSheetTests();
+
+    console.log('\nOptions made plug-in');
+    runOptionFolderTests();
+    runTimeZoneOptionTests();
+    runFlexibleOptionTests();
+    runWhenMissedOptionTests();
 
     console.log('\nThe New Year notice');
     runNewYearTests();

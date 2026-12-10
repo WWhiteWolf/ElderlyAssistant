@@ -1,18 +1,18 @@
 import type { ReminderItem, ReminderKind, SavedCustomHoliday } from './reminder-types';
-import type { OptionCaseCode, WhenMissedCode } from '../scheduler/inputshape.ts';
+import type { OptionCaseCode } from '../scheduler/inputshape.ts';
 import { FEDERAL_HOLIDAY_IDS, holidayById } from '../scheduler/holidays.ts';
+import {
+    keepListedOptionsForCodes,
+    listedOption,
+    listedSummaryLine,
+    type OptionValues,
+} from './options/all-options.ts';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-/**
- * Everything the Options sheet can show: the kind table's cases, and the two
- * questions that moved off the form into Options (Patrick, 174-new). The two
- * are not engine options, so they stay out of `OptionCaseCode`.
- */
-export type SheetCaseId = OptionCaseCode | 'flexible' | 'whenMissed';
-
+/** One option as the Options sheet shows it: its name and its words. */
 export type OptionCase = {
-    id: SheetCaseId;
+    id: OptionCaseCode;
     icon: string;
     name: string;
     body: string;
@@ -22,11 +22,11 @@ export type OptionCase = {
 
 export type HolidayMove = 'before' | 'after';
 
-// The values the Options case pages hold. Weekly's + OPT writes the
-// cases that apply onto the item. Daily's every-day item gets only
-// time zone. Notes is a field on New and Edit, not
-// an Options case. Then and Next Day are the missing-day banner, not
-// an Options case.
+// The values the Options case pages hold, for the options not yet moved
+// into folders of their own; the moved ones are in the one value store,
+// `OptionValues` in `modules/options/all-options.ts`. Notes is a field on
+// New and Edit, not an Options case. Then and Next Day are the missing-day
+// banner, not an Options case.
 export type OptionSettings = {
     holidayMove?: HolidayMove;
     // Holidays, chosen per reminder (176-new). The ticked list is saved
@@ -34,8 +34,6 @@ export type OptionSettings = {
     holidayState?: string;
     holidayIds?: string[];
     customHolidays?: SavedCustomHoliday[];
-    floatsWithPhone: boolean;
-    dueTimeZoneText?: string;
     shadeCalendar: boolean;
     weekdayOrdinal?: number;
     ordinalWeekday?: number;
@@ -43,13 +41,8 @@ export type OptionSettings = {
     afterDayCount: number;
 };
 
-export function phoneTimeZone(): string {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
-
 export function emptyOptionSettings(): OptionSettings {
     return {
-        floatsWithPhone: true,
         shadeCalendar: false,
         afterDayCount: 6,
     };
@@ -70,38 +63,10 @@ export const OPTIONS_GUIDE_TEXT = [
     'Tap an option to set it. Each one has its own "More about" link that explains it in full.',
 ].join('\n\n');
 
-/** The question "If it is missed" asks, in Patrick's words (171-new). */
-export const WHEN_MISSED_LABEL = 'Choose how long a Missed & Done message should persist afterwards.';
-
-/** The words of each answer to "If it is missed" (Patrick, #160-new and 179-new). */
-export function whenMissedWordsOf(code: WhenMissedCode, kind: ReminderKind): string {
-    switch (code) {
-        case 'holdUntilDeleted':
-            return 'Hold it until I delete it.';
-        case 'holdUntilNext':
-            return 'Hold it until the next one comes, then let it go.';
-        case 'holdAWhile':
-            return kind === 'weekly' || kind === 'daily'
-                ? 'The missed line stays a short while: 3 days.'
-                : 'The missed line stays a short while: a week.';
-        case 'drop':
-            return 'Drop it.';
-    }
-}
-
 /**
- * The answers the sheet offers, longest first. Daily offers all four, its
- * short while being 3 days (Patrick, 181-new).
+ * The words of the options not yet moved into folders of their own. A moved
+ * option's words are in its `meaning.ts`.
  */
-export function whenMissedAnswersOf(
-    kind: ReminderKind,
-    offered: readonly WhenMissedCode[],
-): WhenMissedCode[] {
-    const order: WhenMissedCode[] = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'];
-    void kind;
-    return order.filter((code) => offered.includes(code));
-}
-
 export const OPTION_CASES: OptionCase[] = [
     {
         id: 'holidays',
@@ -113,39 +78,6 @@ export const OPTION_CASES: OptionCase[] = [
             'Pick your state to see its own holidays. Select all ticks a whole list, and any one can still be unticked.',
             'Six holidays follow the moon: Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year. You type their dates in. Any date showing question marks is one the app does not know; tap it to type the date. A date is typed once, and every reminder with that holiday ticked uses it. At the start of each year a notice asks for the new dates. Until a date is in, that holiday moves no reminder.',
             'You can also add up to three days of your own, each with a name and a date. On a Monthly, Quarterly, or Yearly reminder they come every year; on an Appointment, once.',
-        ].join('\n\n'),
-    },
-    {
-        id: 'timezone',
-        icon: '🌐',
-        name: 'Time zone',
-        body: 'Keeps this reminder on the time zone it was set in. Left alone, it follows the phone.',
-        more: [
-            'When you travel, a reminder normally follows the phone: 8 in the morning stays 8 in the morning wherever you are.',
-            'Keep this zone holds the reminder to the zone shown. A call set for 3 o\'clock New York time still comes at 3 o\'clock New York time when you are in Chicago, which is 2 o\'clock there.',
-        ].join('\n\n'),
-    },
-    {
-        id: 'flexible',
-        icon: '🔄',
-        name: 'Flexible',
-        body: 'Counts the next one from when this one is marked done, like laundry. Left alone, it stays on its day, like trash day.',
-        more: [
-            'A weekly reminder normally stays on its weekday. Trash day is Tuesday whether or not last week\'s was done on time.',
-            'A Flexible one comes a week after it was last marked done. If the laundry set for Monday is done on Thursday, the next one comes the following Thursday.',
-        ].join('\n\n'),
-    },
-    {
-        id: 'whenMissed',
-        icon: '⏳',
-        name: 'If it is missed',
-        body: WHEN_MISSED_LABEL,
-        more: [
-            'When a reminder goes by without being marked done, the app tells you the next time it opens. These answers say what happens after that.',
-            'Hold it until I delete it: the missed line stays until the reminder is done or deleted.',
-            'Hold it until the next one comes, then let it go: the missed line stays until the next one is due.',
-            'The missed line stays a short while: 3 days on Daily and Weekly, and a week on Monthly, Quarterly, Yearly, and Birthdays.',
-            'Drop it: the opening message names it, and then it is gone. With nothing chosen, a missed reminder is dropped.',
         ].join('\n\n'),
     },
     {
@@ -164,31 +96,16 @@ export const OPTION_CASES: OptionCase[] = [
     },
 ];
 
-function casesFor(ids: readonly SheetCaseId[]): OptionCase[] {
-    return ids.map((id) => OPTION_CASES.find((one) => one.id === id)).filter(
-        (one): one is OptionCase => one != null,
-    );
+/** One case's words: from the option list first, then the ones written here. */
+function caseOf(id: OptionCaseCode): OptionCase | undefined {
+    const listed = listedOption(id);
+    if (listed) return { id, ...listed.words };
+    return OPTION_CASES.find((one) => one.id === id);
 }
 
-/** Turn the kind table's allowed codes into their visible Options rows. */
+/** Turn the options a reminder is offered into their rows on the sheet, in order. */
 export function optionCasesForCodes(codes: readonly OptionCaseCode[]): OptionCase[] {
-    return casesFor(codes);
-}
-
-/**
- * Every case the sheet shows for a reminder: the kind's own, then Flexible
- * where the kind asks it, then "If it is missed" where it is asked.
- */
-export function sheetCasesFor(
-    codes: readonly OptionCaseCode[],
-    asksTiming: boolean,
-    asksMissed: boolean,
-): OptionCase[] {
-    return casesFor([
-        ...codes,
-        ...(asksTiming ? ['flexible' as const] : []),
-        ...(asksMissed ? ['whenMissed' as const] : []),
-    ]);
+    return codes.map(caseOf).filter((one): one is OptionCase => one != null);
 }
 
 // ---- Holidays on the sheet ----
@@ -250,7 +167,7 @@ export type AppliedOption = {
 
 export function appliedOptionRows(settings: OptionSettings): AppliedOption[] {
     const rows: AppliedOption[] = [];
-    const named = (id: SheetCaseId) => OPTION_CASES.find((one) => one.id === id);
+    const named = (id: OptionCaseCode) => OPTION_CASES.find((one) => one.id === id);
     if (settings.holidayMove) {
         const one = named('holidays');
         if (one) {
@@ -261,18 +178,6 @@ export function appliedOptionRows(settings: OptionSettings): AppliedOption[] {
                 icon: one.icon,
                 name: one.name,
                 value: `${side} · ${count} ${count === 1 ? 'day' : 'days'}`,
-            });
-        }
-    }
-    if (!settings.floatsWithPhone) {
-        const one = named('timezone');
-        if (one) {
-            const zone = settings.dueTimeZoneText ?? phoneTimeZone();
-            rows.push({
-                id: 'timezone',
-                icon: one.icon,
-                name: one.name,
-                value: `Keep this zone · ${zone}`,
             });
         }
     }
@@ -311,25 +216,26 @@ export function appliedOptionRows(settings: OptionSettings): AppliedOption[] {
 /**
  * The options chosen on one reminder, one line each: the quick list Edit
  * shows, and Scheduled Reminders' details (Options build sheet, Steps 4 and
- * 5). Only what was opted into is listed; Fixed and Drop it are what a
- * reminder is when nothing is chosen.
+ * 5). Only what was opted into is listed. The lines come in the order the
+ * sheet shows the cases. Each case asks the option list first.
  */
 export function chosenOptionLines(parts: {
     settings: OptionSettings;
+    values: OptionValues;
     cases: readonly OptionCase[];
     kind: ReminderKind;
-    weeklyTiming?: 'fixed' | 'flexible';
-    whenMissed?: WhenMissedCode;
 }): string[] {
-    const shown = new Set(parts.cases.map((one) => one.id));
-    const lines = appliedOptionRows(parts.settings)
-        .filter((row) => shown.has(row.id))
-        .map((row) => `${row.name}: ${row.value}`);
-    if (shown.has('flexible') && parts.weeklyTiming === 'flexible') {
-        lines.push('Flexible');
-    }
-    if (shown.has('whenMissed') && parts.whenMissed !== undefined && parts.whenMissed !== 'drop') {
-        lines.push(`If it is missed: ${whenMissedWordsOf(parts.whenMissed, parts.kind).replace(/\.$/, '')}`);
+    const rows = appliedOptionRows(parts.settings);
+    const lines: string[] = [];
+    for (const { id } of parts.cases) {
+        const listed = listedOption(id);
+        if (listed) {
+            const line = listedSummaryLine(listed, parts.values, parts.kind);
+            if (line !== undefined) lines.push(line);
+            continue;
+        }
+        const row = rows.find((one) => one.id === id);
+        if (row) lines.push(`${row.name}: ${row.value}`);
     }
     return lines;
 }
@@ -343,8 +249,6 @@ export function optionsFromItem(item: ReminderItem): OptionSettings {
         ...(item.customHolidays !== undefined
             ? { customHolidays: item.customHolidays.map((one) => ({ ...one })) }
             : {}),
-        floatsWithPhone: item.floatsWithPhone !== false,
-        dueTimeZoneText: item.dueTimeZoneText,
         shadeCalendar: !!item.shadeCalendar,
         weekdayOrdinal: item.weekdayOrdinal,
         ordinalWeekday: item.ordinalWeekday,
@@ -367,13 +271,6 @@ export function applyConnectedOptions(item: ReminderItem, settings: OptionSettin
         delete out.customHolidays;
     }
     delete (out as { afterSetDay?: boolean }).afterSetDay;
-    if (!settings.floatsWithPhone) {
-        out.floatsWithPhone = false;
-        out.dueTimeZoneText = settings.dueTimeZoneText;
-    } else {
-        delete out.floatsWithPhone;
-        delete out.dueTimeZoneText;
-    }
     delete out.floatDay;
     delete out.shiftedChoice;
     if (settings.weekdayOrdinal != null && settings.ordinalWeekday != null) {
@@ -502,13 +399,16 @@ export function applyExclusiveGroupToItem(
     return out;
 }
 
-/** Strip every live Options field the kind table does not allow. */
+/**
+ * Strip every live Options field the kind table does not allow. The option
+ * list keeps its own options first; the lines below are for the rest.
+ */
 export function keepOptionsForCodes(
     item: ReminderItem,
     allowedCodes: readonly OptionCaseCode[],
 ): ReminderItem {
     const ids = new Set<OptionCaseCode>(allowedCodes);
-    const out = { ...item };
+    const out = keepListedOptionsForCodes(item, allowedCodes);
     delete out.floatDay;
     delete out.shiftedChoice;
     if (
@@ -525,15 +425,6 @@ export function keepOptionsForCodes(
         delete out.customHolidays;
     }
     delete (out as { afterSetDay?: boolean }).afterSetDay;
-    if (
-        !ids.has('timezone')
-        || out.floatsWithPhone !== false
-        || typeof out.dueTimeZoneText !== 'string'
-        || out.dueTimeZoneText.length === 0
-    ) {
-        delete out.floatsWithPhone;
-        delete out.dueTimeZoneText;
-    }
     // The calendar page replaced the shading row, but the saved field stays.
     if (!ids.has('secondThursday')) {
         delete out.weekdayOrdinal;

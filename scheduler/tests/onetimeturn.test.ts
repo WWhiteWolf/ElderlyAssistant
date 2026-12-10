@@ -12,6 +12,7 @@ import {
 } from '../../modules/one-time-to-appointment.ts';
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import { emptyOptionSettings } from '../../modules/option-cases.ts';
+import { emptyOptionValues } from '../../modules/options/all-options.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { sanitizeCurrentReminderItems, translateReminderItem } from '../translators/translate.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -117,6 +118,7 @@ export function runOneTimeTurnTests(): void {
             intervalMonths: 6,
             quarterlyStep: 'none',
             optionSettings: emptyOptionSettings(),
+            optionValues: emptyOptionValues(),
             note: '',
         });
         assertSame(appointmentWarningLines(saved), [], 'no lines once it is saved');

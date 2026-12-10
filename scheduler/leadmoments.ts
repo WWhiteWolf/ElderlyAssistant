@@ -365,6 +365,7 @@ function nextBase(item: ShapedItem, now: number, calendar: CivilCalendar): BaseM
         // translator packed as a local Date. When the item floats, that
         // instant is the fire. When a zone is named, those same numbers
         // are that zone's wall clock, the way a daily item already works.
+        // Time zone's second spot; its entry is `calendarFor` below.
         if (item.floatsWithPhoneBit) {
             return { moment: item.dueMoment, shiftedForMissingDayBit: false };
         }
@@ -617,6 +618,9 @@ interface CivilCalendar {
     at(year: number, month: number, day: number, hour: number, minute: number): number;
 }
 
+// Time zone's entry in the engine (Options made plug-in): the calendar a
+// reminder's dates and times are read in. Its other spot is a one-off's
+// moment in `nextBase`. The option itself is `modules/options/time-zone/`.
 function calendarFor(item: ShapedItem): CivilCalendar | null {
     if (item.floatsWithPhoneBit) {
         return localCalendar;

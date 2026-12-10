@@ -5,31 +5,43 @@
 import {
     chosenOptionLines,
     emptyOptionSettings,
-    sheetCasesFor,
+    optionCasesForCodes,
     tickedHolidayIds,
-    whenMissedAnswersOf,
-    whenMissedWordsOf,
     withHolidayChange,
 } from '../../modules/option-cases.ts';
-import { chosenOptionLinesFor, chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
-import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { chosenOptionLinesFor, chosenOptionLinesOfItem, sheetCasesOfReminder } from '../../modules/chosen-options.ts';
+import { emptyOptionValues } from '../../modules/options/all-options.ts';
+import { WHEN_MISSED_ANSWERS, whenMissedWordsOf } from '../../modules/options/when-missed/meaning.ts';
+import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
+import type { WeeklyTimingCode, WhenMissedCode } from '../inputshape.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../holidays.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 const ALL_ANSWERS = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'] as const;
 
+/** The options the sheet shows for a reminder of this kind. */
+function sheetIds(kind: ReminderKind, hasTime = true): string[] {
+    return sheetCasesOfReminder({ kind, quarterlyStep: 'none', hasTime }).cases.map((one) => one.id);
+}
+
+/** The two answers as the sheet holds them, in the one value store. */
+function answered(weeklyTiming?: WeeklyTimingCode, whenMissed?: WhenMissedCode) {
+    return { ...emptyOptionValues(), flexible: weeklyTiming, whenMissed };
+}
+
 export function runOptionSheetTests(): void {
     test('The sheet shows the kind\'s cases, then Flexible and If it is missed where asked', () => {
-        assertSame(sheetCasesFor(['timezone'], true, true).map((one) => one.id), ['timezone', 'flexible', 'whenMissed'], 'Weekly');
-        assertSame(sheetCasesFor(['holidays', 'timezone'], false, false).map((one) => one.id), ['holidays', 'timezone'], 'Appointments');
-        assertSame(sheetCasesFor([], false, false).length, 0, 'Bucket List has none');
+        assertSame(sheetIds('weekly'), ['timezone', 'flexible', 'whenMissed'], 'Weekly');
+        assertSame(sheetIds('appointments'), ['holidays', 'timezone'], 'Appointments');
+        assertSame(sheetIds('bucketlist').length, 0, 'Bucket List has none');
+        assertSame(sheetIds('daily', false), ['timezone'], 'a Daily with no time is not asked if it is missed');
     });
 
     test('If it is missed offers four answers, longest first, on Daily too (Patrick, 181-new)', () => {
-        assertSame(whenMissedAnswersOf('weekly', ALL_ANSWERS), [...ALL_ANSWERS], 'Weekly has all four');
-        assertSame(whenMissedAnswersOf('daily', ALL_ANSWERS), [...ALL_ANSWERS], 'Daily has all four');
+        assertSame([...WHEN_MISSED_ANSWERS], [...ALL_ANSWERS], 'all four, longest first');
+        assert(sheetIds('daily').includes('whenMissed'), 'Daily with a time is asked');
         assertSame(whenMissedWordsOf('holdAWhile', 'daily'), 'The missed line stays a short while: 3 days.', 'Daily\'s short while');
-        assertSame(whenMissedAnswersOf('appointments', []), [], 'not asked');
+        assert(!sheetIds('appointments').includes('whenMissed'), 'not asked');
     });
 
     test('Holidays is off until something is ticked, and saves its list once used', () => {
@@ -72,21 +84,21 @@ export function runOptionSheetTests(): void {
     });
 
     test('Edit\'s quick list names only what was opted into', () => {
-        const cases = sheetCasesFor(['timezone'], true, true);
-        assertSame(chosenOptionLines({ settings: emptyOptionSettings(), cases, kind: 'weekly' }), [], 'nothing chosen');
+        const cases = optionCasesForCodes(['timezone', 'flexible', 'whenMissed']);
+        assertSame(chosenOptionLines({ settings: emptyOptionSettings(), values: emptyOptionValues(), cases, kind: 'weekly' }), [], 'nothing chosen');
         assertSame(
-            chosenOptionLines({ settings: emptyOptionSettings(), cases, kind: 'weekly', weeklyTiming: 'fixed', whenMissed: 'drop' }),
+            chosenOptionLines({ settings: emptyOptionSettings(), values: answered('fixed', 'drop'), cases, kind: 'weekly' }),
             [],
             'Fixed and Drop it are what nothing chosen reads as',
         );
         assertSame(
-            chosenOptionLines({ settings: emptyOptionSettings(), cases, kind: 'weekly', weeklyTiming: 'flexible', whenMissed: 'holdAWhile' }),
+            chosenOptionLines({ settings: emptyOptionSettings(), values: answered('flexible', 'holdAWhile'), cases, kind: 'weekly' }),
             ['Flexible', 'If it is missed: The missed line stays a short while: 3 days'],
             'Flexible and the short while',
         );
         const holidays = withHolidayChange(emptyOptionSettings(), { holidayIds: ['federal-christmas', 'easter'] });
         assertSame(
-            chosenOptionLines({ settings: holidays, cases: sheetCasesFor(['holidays', 'timezone'], false, false), kind: 'appointments' }),
+            chosenOptionLines({ settings: holidays, values: emptyOptionValues(), cases: optionCasesForCodes(['holidays', 'timezone']), kind: 'appointments' }),
             ['Holidays: Day before · 2 days'],
             'Holidays with its count',
         );
@@ -102,8 +114,8 @@ export function runOptionSheetTests(): void {
             fromItem,
             chosenOptionLinesFor({
                 kind: 'weekly', quarterlyStep: 'none', hasTime: true,
-                settings: { ...emptyOptionSettings(), floatsWithPhone: false, dueTimeZoneText: 'America/New_York' },
-                weeklyTiming: 'flexible', whenMissed: 'holdAWhile',
+                settings: emptyOptionSettings(),
+                values: { ...answered('flexible', 'holdAWhile'), timezone: { heldZone: 'America/New_York' } },
             }),
             'the details and Edit agree',
         );

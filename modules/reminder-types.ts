@@ -1,6 +1,12 @@
 // The one saved reminder list. Pages and banners write this shape.
 // The scheduler reads it. Nothing here touches storage or the phone.
 
+// An option moved into a folder of its own describes its own saved fields
+// there, and the reminder takes them by name below.
+import type { TimeZoneSavedFields } from './options/time-zone/meaning.ts';
+import type { FlexibleSavedFields } from './options/flexible/meaning.ts';
+import type { WhenMissedSavedFields } from './options/when-missed/meaning.ts';
+
 export interface LeadReminder {
     id: string;
     amount: number;
@@ -32,7 +38,7 @@ export type ReminderKind =
 
 // One row on the saved list `reminder_items`. A page is a filter on this
 // list rather than a store of its own.
-export interface ReminderItem {
+export interface ReminderItem extends TimeZoneSavedFields, FlexibleSavedFields, WhenMissedSavedFields {
     id: string;
     kind: ReminderKind;
     label: string;
@@ -86,17 +92,8 @@ export interface ReminderItem {
     // Skip: the due moment of the cycle that was skipped. The engine drops
     // that cycle and arms the next. Not Done.
     skippedCycleStamp?: number;
-    // "If it is missed" (#160-new): on every kind with a day but Bucket List,
-    // and only when it has a time. Left off until it is answered. With
-    // nothing chosen it reads as Drop it (Patrick, 176-new and 179-new).
-    whenMissed?: 'holdUntilDeleted' | 'holdUntilNext' | 'holdAWhile' | 'drop';
-    // Weekly only: fixed stays on its weekday; flexible counts a week from
-    // Done (#157-new). Left off until it is answered, and then it reads as
-    // fixed.
-    weeklyTiming?: 'fixed' | 'flexible';
-    // A flexible Weekly's last Done, kept when the tick and its Done time are
-    // cleared, so the week goes on counting from it (#157-new).
-    flexibleFrom?: number;
+    // "If it is missed" and Flexible's fields are described in their own
+    // folders and taken in above.
     // The days this reminder was missed, each a moment at noon on that day
     // (piece 5a). The morning roll writes a day when the tree calls it
     // missed; deleting its missed line takes it off; a day whose warning no
@@ -112,8 +109,9 @@ export interface ReminderItem {
     // alert swiped away or never seen leaves nothing here. An older value
     // answers no later alert, so it is never cleared.
     okedEarlyAt?: number;
-    // Options written from + OPT (#37-new). Time zone, holidays, a second
-    // Thursday and a Wednesday after the 6th are read by the translator.
+    // Options written from + OPT (#37-new). Holidays, a second Thursday
+    // and a Wednesday after the 6th are read by the translator; Time zone's
+    // fields are described in its own folder and taken in above.
     // Extra tap is Then or Next Day on a shifted banner, not a field.
     // Float is not a row; last existing day is always the engine's rule.
     // The same-week move was dropped (#119-new). A leftover afterSetDay
@@ -129,8 +127,6 @@ export interface ReminderItem {
     holidayState?: string;
     holidayIds?: string[];
     customHolidays?: SavedCustomHoliday[];
-    floatsWithPhone?: boolean;
-    dueTimeZoneText?: string;
     shadeCalendar?: boolean;
     notes?: string;
     floatDay?: boolean;
