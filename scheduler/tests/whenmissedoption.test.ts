@@ -15,7 +15,7 @@ import {
 import { WHEN_MISSED_ANSWERS, whenMissedWordsOf } from '../../modules/options/when-missed/meaning.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
 import type { WhenMissedCode } from '../inputshape.ts';
-import { sanitizeCurrentReminderItem, translateReminderItem } from '../translators/translate.ts';
+import { kindFactsOf, sanitizeCurrentReminderItem, translateReminderItem } from '../translators/translate.ts';
 import { assertSame, test } from './runner.ts';
 
 const SAVED: Record<string, ReminderItem> = {
@@ -70,7 +70,7 @@ export function runWhenMissedOptionTests(): void {
             'the row and the page\'s short line',
         );
         assertSame(WHEN_MISSED_ANSWERS.length, 4, 'four answers');
-        assertSame(whenMissedWordsOf('holdAWhile', 'monthly'), 'The missed line stays a short while: a week.', 'Monthly\'s short while');
+        assertSame(whenMissedWordsOf('holdAWhile', kindFactsOf('monthly').shortWhileLasts), 'The missed line stays a short while: a week.', 'Monthly\'s short while');
     });
 
     test('If it is missed read and write: the answer, or nothing', () => {

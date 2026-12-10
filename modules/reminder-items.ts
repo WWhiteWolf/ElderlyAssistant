@@ -1,5 +1,5 @@
 import { PAGE_LABELS } from '../constants/page-names';
-import { DAY_NAMES } from '../constants/day-names';
+import { DAY_NAMES, MONTH_NAMES, daysInMonth } from '../constants/dates';
 import {
     runDailyReset,
     runScheduler,
@@ -36,16 +36,12 @@ import {
 } from './reminder-list-storage';
 export { advanceDatedItem };
 
-const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
-
 export type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types';
 export {
     quarterlyStepDaysOf,
     QUARTERLY_STEP_CHIPS,
 } from '../scheduler/inputshape';
 export type { QuarterlyStepCode } from '../scheduler/inputshape';
-
-export const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** The tag on a visitor's Daily label. A kind with none is never tagged. */
 export const FROM_PAGE: Partial<Record<ReminderKind, string>> = {

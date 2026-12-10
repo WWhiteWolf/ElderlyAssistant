@@ -13,10 +13,10 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { Theme, useTheme } from '../../../constants/Themes';
+import { MONTH_NAMES } from '../../../constants/dates';
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape';
 import { runScheduler } from '../../../scheduler/scheduler';
 import { warnIfFull } from '../../../scheduler/warn';
-import { MONTH_NAMES } from '../../reminder-items';
 import { clearEnteredHolidayDate, saveEnteredHolidayDate } from './holiday-dates';
 import {
     enteredHolidayDates,

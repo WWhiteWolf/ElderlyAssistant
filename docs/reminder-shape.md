@@ -405,9 +405,10 @@ decided, and a missed Daily's line never has buttons.
   the new one, and goes once the new one is marked Done or snoozed.
   Missed times pile up, one line each, and all go together.
 - **The missed line stays a short while.** Added at 179-new (Patrick). The
-  missed line keeps the kind's own short length: 3 days on Weekly, a week
-  on Monthly, Quarterly, Yearly and Birthdays, none on Daily. These are
-  the lengths a reminder with no answer kept before 179-new.
+  missed line keeps the kind's own short length: 3 days on Daily and
+  Weekly, a week on Monthly, Quarterly, Yearly and Birthdays. Apart from
+  Daily's 3 days, these are the lengths a reminder with no answer kept
+  before 179-new.
 - **Drop it if it is missed.** For things that do not matter if missed,
   like the daily text to the family. The missed notice names it when the
   app opens, and then it is gone: no missed line on any kind, and so no
@@ -479,7 +480,10 @@ with nothing chosen reads as Drop it, and those lengths are the answer
 "The missed line stays a short while"; a kind that is not asked
 (Appointments, Bucket List, a reminder with no time) keeps its own. That
 length is a fact in the kinds table, `unansweredWarningLastsCode`
-(172-new). It is chosen in Options:
+(172-new). The short while is the table's one rule, `shortWhileOf`: a
+row's own `shortWhileLastsCode` where it has one, as Daily does, and that
+length otherwise. The engine and the words of the answer both read it.
+It is chosen in Options:
 nothing is picked on New, and Save does not ask it. The words on its
 page (Patrick, #160-new): the heading
 **If it is missed**, and under it **Hold it until I delete it.**, **Hold

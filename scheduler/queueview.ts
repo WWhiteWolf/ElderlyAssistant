@@ -12,6 +12,7 @@
 // Reminders screen reads, so that a reminder which has quietly gone can be
 // found on a quiet afternoon instead of on the morning it lets you down.
 
+import { FULL_DAY_NAMES, FULL_MONTH_NAMES } from '../constants/dates.ts';
 import { PAGE_LABELS } from '../constants/page-names.ts';
 import { nextFireTime } from './reconcile.ts';
 import type { QueueEntry } from './reconcile.ts';
@@ -193,13 +194,6 @@ export function groupByWhen(reminders: PendingReminder[], now: number): Group[] 
     return groups;
 }
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-const MONTH_NAMES = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-];
-
 /**
  * A moment's time of day, as the rest of the app writes it — "8:00 AM".
  *
@@ -218,7 +212,7 @@ export function formatClock(at: number): string {
 /** A moment's day — "Friday, August 21". */
 export function formatDay(at: number): string {
     const d = new Date(at);
-    return `${DAY_NAMES[d.getDay()]}, ${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;
+    return `${FULL_DAY_NAMES[d.getDay()]}, ${FULL_MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;
 }
 
 /** A whole moment — "Friday, August 21 at 4:15 PM". */
@@ -239,7 +233,7 @@ export function describeWhenNext(reminder: PendingReminder, now: number): string
     const group = groupFor(reminder, now);
     if (group === 'Today' || group === 'Tomorrow') return formatClock(reminder.nextDue);
     if (group === 'This Week') {
-        return `${DAY_NAMES[new Date(reminder.nextDue).getDay()]} at ${formatClock(reminder.nextDue)}`;
+        return `${FULL_DAY_NAMES[new Date(reminder.nextDue).getDay()]} at ${formatClock(reminder.nextDue)}`;
     }
     return formatMoment(reminder.nextDue);
 }
@@ -256,7 +250,7 @@ export function describeTrigger(trigger: WantedTrigger | null): string {
         return `Every day at ${formatClock(momentOf(trigger.hour, trigger.minute))}`;
     }
     if (trigger.kind === 'weekly') {
-        return `Every ${DAY_NAMES[trigger.weekday - 1]} at ${formatClock(momentOf(trigger.hour, trigger.minute))}`;
+        return `Every ${FULL_DAY_NAMES[trigger.weekday - 1]} at ${formatClock(momentOf(trigger.hour, trigger.minute))}`;
     }
     return `Once, on ${formatMoment(trigger.at)}`;
 }

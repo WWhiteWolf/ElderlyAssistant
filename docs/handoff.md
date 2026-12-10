@@ -55,48 +55,10 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Next, in a new session: the date words and the length of a month, each
-kept in one place** (What's Next 8 on `docs/pending.txt`). Decided: these
-three go next, joined as one piece, ahead of If it is missed. Nothing he
-sees changes. Where each is today, from a search at the close of the sitting
-that fixed the option shortcuts:
-- The length of a month, worked out in twelve places: `app/calendar.tsx`
-  (twice), `app/item-edit.tsx`, `components/DateTimeControl.tsx`,
-  `modules/assemble-form-item.ts`, `modules/advance-dated-item.ts`,
-  `modules/birth-year.ts`, `modules/reminder-items.ts`,
-  `scheduler/leadmoments.ts` (twice), `scheduler/translators/translate.ts`,
-  and Holidays' one in `modules/options/holidays/holiday-lists.ts`. Some
-  count in the phone's own time and some in UTC; both give the same number
-  of days.
-- The weekday short names: their home is `constants/day-names.ts`;
-  `scheduler/missed-lines.ts` keeps its own.
-- The short month names: in `components/DateTimeControl.tsx`,
-  `modules/birth-year.ts`, `modules/reminder-items.ts`, which exports them,
-  and `scheduler/missed-lines.ts`. The old note counted six. The full day
-  and month names are in `scheduler/queueview.ts`, once each.
-- Not yet chosen: where the month names and the month's length live.
-
-**Then: If it is missed takes its short while from the
-kinds' table** (Patrick, 188-new reopened; What's Next 7 on
-`docs/pending.txt`). A moderate build.
-- The fault: `whenMissedWordsOf` in `modules/options/when-missed/meaning.ts`
-  names Daily and Weekly to pick "3 days" or "a week". The engine takes the
-  length from the table instead: `warningLasts` in `scheduler/tree.ts`
-  gives `shortWhileLasts ?? unansweredWarningLasts`, from
-  `shortWhileLastsCode` (Daily only) and `unansweredWarningLastsCode` in
-  `scheduler/translators/translate.ts`. The words are used by the option's
-  page and by its quick-list line, which `chosenOptionLines` in
-  `modules/options/all-options.ts` gathers for `modules/chosen-options.ts`.
-- The plan, described to Patrick and not yet given its go: one rule in the
-  table for a kind's short while, used by both the engine and the words;
-  the options handed what the table says about the kind instead of the
-  kind itself, through the page's props and the quick-list line's parts,
-  so no option is ever told a kind (`comesOnce` moves in with it, and
-  `offeredWhen`'s `kind` is used by no option); the words made from the
-  length; a test checking the More about text against the table, as
-  `guideTableProblems` in `scheduler/tests/optionsheet.test.ts` checks the
-  Guide lines; and the before-and-after recorder showing the engine's
-  answers unchanged. The words he sees do not change.
+**Nothing is named next.** What's Next 7 and 8 are built (193-new): the date
+words and a month's length live once, in `constants/dates.ts`, and If it is
+missed takes its short while from the kinds' table. Patrick chooses what
+comes next.
 
 **The order is decided.** One at a time.
 
@@ -196,7 +158,10 @@ its kept-latest values while drawing, and `Date.now` in its presets; the
 Options sheet clearing its state in an effect; two test-file warnings; the
 calendar page setting its state in an effect; the reminder list file's
 imports out of order; and in `scheduler/tree.ts` a name,
-`doneAction`, given a value and never used. None is a fault seen in use.
+`doneAction`, given a value and never used. The date picker,
+`components/DateTimeControl.tsx`, has older ones too: parts of the picker
+made while it draws, and two names given a value and never used. None is a
+fault seen in use.
 Changing them is a piece of its own, if Patrick wants it.
 
 **The hour fix leaves a tail.** Any time set by spinning through noon or

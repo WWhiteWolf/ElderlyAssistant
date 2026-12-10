@@ -7,8 +7,7 @@
 // how the page draws the record, not a limit on it. Nothing here touches
 // storage or the phone.
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+import { DAY_NAMES, MONTH_NAMES } from '../constants/dates.ts';
 
 /** How many missed days keep a line of their own before the rest fold. */
 export const MISSED_LINES_OF_THEIR_OWN = 7;

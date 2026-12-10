@@ -10,15 +10,27 @@
 // One direction only: an option file never asks the kinds' table or the
 // translator anything. They ask the options, and the options answer from
 // what they are handed. Which options a kind offers is the table's to say,
-// never the option's.
+// never the option's. Nor is an option told a reminder's kind: it is handed
+// what the table says about the kind, `KindFacts`, so no option can name one.
 //
 // An option's name is its own. The list in `all-options.ts` gathers the
 // names, and the kinds' table and the pages list take only names on it, so
 // the TypeScript check refuses a misspelling there. "Shuts out" names other
 // options, and the guard test checks that each one named is on the list.
 
-import type { ReminderItem, ReminderKind } from '../reminder-types.ts';
-import type { ShapedItem } from '../../scheduler/inputshape.ts';
+import type { ReminderItem } from '../reminder-types.ts';
+import type { HowLongCode, ShapedItem } from '../../scheduler/inputshape.ts';
+
+/**
+ * What the kinds' table says about a reminder's kind, as an option is handed
+ * it. Whoever asks the option asks the table for these and hands them in.
+ */
+export type KindFacts = {
+    /** True when the reminder comes once rather than repeating, as an Appointment does. */
+    comesOnce: boolean;
+    /** How long the missed line stays for the answer "The missed line stays a short while". */
+    shortWhileLasts: HowLongCode;
+};
 
 /** The words the sheet shows for an option, on its row and its page. */
 export type OptionRowWords = {
@@ -70,16 +82,17 @@ export interface OptionMeaning<Id extends string, Value> {
     keepValid(item: ReminderItem): ReminderItem;
     /**
      * Summary line: the one line for Edit's quick list and Scheduled
-     * Reminders' details, or nothing when it is not on.
+     * Reminders' details, or nothing when it is not on. `kindFacts` is what
+     * the kinds' table says about the reminder's kind.
      */
-    summary(value: Value, kind: ReminderKind): string | undefined;
+    summary(value: Value, kindFacts: KindFacts): string | undefined;
     /**
      * Offered when: any condition beyond the kind's list. Left off, the
      * option is offered wherever the kind lists it. `hasTime` says whether
      * the reminder comes due at a time; whoever asks works it out and hands
      * it in, so the option never asks the kinds' table.
      */
-    offeredWhen?(parts: { kind: ReminderKind; hasTime: boolean }): boolean;
+    offeredWhen?(parts: { hasTime: boolean }): boolean;
     /**
      * For an option that acts once it is complete: how it says so, and what
      * follows from it. They are one part so neither of the two that follow
@@ -144,11 +157,9 @@ export type AnyOptionMeaning = OptionMeaning<string, unknown>;
 export type OptionPageProps<Value> = {
     value: Value;
     onChange: (next: Value) => void;
-    kind: ReminderKind;
     /**
-     * True when the reminder comes once rather than repeating, as an
-     * Appointment does. The kinds' table says so, and the sheet asks it and
-     * hands it in, so a page never names a kind to find out.
+     * What the kinds' table says about the reminder's kind. The sheet asks
+     * the table and hands it in, so a page never names a kind to find out.
      */
-    comesOnce: boolean;
+    kindFacts: KindFacts;
 };

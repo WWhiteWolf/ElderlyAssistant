@@ -6,7 +6,7 @@
 // the kinds' table, and they must not.
 
 import type { ReminderItem, ReminderKind } from './reminder-types';
-import { allowedOptionIdsOf } from '../scheduler/translators/translate.ts';
+import { allowedOptionIdsOf, kindFactsOf } from '../scheduler/translators/translate.ts';
 import {
     chosenOptionLines,
     keepOfferedOptions,
@@ -37,7 +37,6 @@ export function sheetCasesOfReminder(parts: {
     hasTime: boolean;
 }): SheetCasesOfReminder {
     const offeredIds = offeredOf(allowedOptionIdsOf(parts.kind), {
-        kind: parts.kind,
         hasTime: parts.kind !== 'daily' || parts.hasTime,
     });
     return { offeredIds, cases: optionCasesFor(offeredIds) };
@@ -53,7 +52,7 @@ export function chosenOptionLinesFor(parts: {
     values: OptionValues;
 }): string[] {
     const { cases } = sheetCasesOfReminder(parts);
-    return chosenOptionLines({ values: parts.values, cases, kind: parts.kind });
+    return chosenOptionLines({ values: parts.values, cases, kindFacts: kindFactsOf(parts.kind) });
 }
 
 /**

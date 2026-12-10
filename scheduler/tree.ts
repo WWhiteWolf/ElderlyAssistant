@@ -68,13 +68,13 @@ export interface ReminderFacts {
     hasNoDay: boolean;
     // How long the Done tick on its own page lasts.
     tickLasts: HowLong;
-    // The kind's own short length for the not-done warning: the answer "The
-    // missed line stays a short while", and the length where "If it is
+    // The kind's own length for the not-done warning where "If it is
     // missed" is not asked.
     unansweredWarningLasts: HowLong;
-    // The short while, where it differs from the length above: Daily's 3
-    // days (Patrick, 181-new). Left off, the short while is that length.
-    shortWhileLasts?: HowLong;
+    // How long the missed line stays for the answer "The missed line stays
+    // a short while", by the kinds' table's one rule (Patrick, 179-new and
+    // 181-new).
+    shortWhileLasts: HowLong;
     canBeDone: boolean;
     canBeSnoozed: boolean;
     repeats: boolean;
@@ -348,10 +348,10 @@ export function warningLasts(r: ReminderFacts): HowLong {
             // one is marked Done or snoozed (Patrick, #160-new; piece 5a).
             return 'untilNewOneDoneOrSnoozed';
         case 'holdAWhile':
-            // The kind's own short length: 3 days on Weekly, a week on the
-            // others (Patrick, 179-new), and 3 days on Daily, past the next
-            // day's one (Patrick, 181-new).
-            return r.shortWhileLasts ?? r.unansweredWarningLasts;
+            // The kind's own short while, from the kinds' table: 3 days on
+            // Weekly, a week on the others (Patrick, 179-new), and 3 days on
+            // Daily, past the next day's one (Patrick, 181-new).
+            return r.shortWhileLasts;
         case 'drop':
             // The opening message names it, and then it is gone: no missed
             // line on any kind (Patrick, 179-new).
@@ -471,7 +471,7 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
         hasNoDay: shaped.hasNoDayBit === true,
         tickLasts: shaped.tickLastsCode,
         unansweredWarningLasts: shaped.unansweredWarningLastsCode,
-        ...(shaped.shortWhileLastsCode !== undefined ? { shortWhileLasts: shaped.shortWhileLastsCode } : {}),
+        shortWhileLasts: shaped.shortWhileLastsCode,
         canBeDone: shaped.canBeDoneBit,
         canBeSnoozed: shaped.canBePushedBackBit,
         repeats: shaped.repeatUnitCode !== undefined,

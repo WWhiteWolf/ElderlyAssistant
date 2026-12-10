@@ -31,7 +31,7 @@ import {
     emptyOptionValues as appEmptyOptionValues,
     optionListOf,
 } from '../../modules/options/all-options.ts';
-import { translateReminderItem } from '../translators/translate.ts';
+import { kindFactsOf, translateReminderItem } from '../translators/translate.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 /** The pretend options' saved fields. */
@@ -178,7 +178,7 @@ const MONTHLY: ReminderItem = {
 
 /** What the sheet offers a Monthly, with or without a time. */
 function offeredForMonthly(hasTime: boolean) {
-    return withPretend.offeredOf(MONTHLY_OFFERS, { kind: 'monthly', hasTime });
+    return withPretend.offeredOf(MONTHLY_OFFERS, { hasTime });
 }
 
 export function runOptionProofTests(): void {
@@ -268,12 +268,12 @@ export function runOptionProofTests(): void {
         };
         const cases = withPretend.optionCasesFor(MONTHLY_OFFERS);
         assertSame(
-            withPretend.chosenOptionLines({ values, cases, kind: 'monthly' }),
+            withPretend.chosenOptionLines({ values, cases, kindFacts: kindFactsOf('monthly') }),
             ['Time zone: Keep this zone · America/New_York', 'Pretend: feed the fish', 'Pretend day A: the 5'],
             'each line, in the sheet\'s order',
         );
         assertSame(
-            withPretend.chosenOptionLines({ values: withPretend.emptyOptionValues(), cases, kind: 'monthly' }),
+            withPretend.chosenOptionLines({ values: withPretend.emptyOptionValues(), cases, kindFacts: kindFactsOf('monthly') }),
             [],
             'nothing chosen shows nothing',
         );

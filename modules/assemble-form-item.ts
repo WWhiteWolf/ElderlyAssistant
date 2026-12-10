@@ -12,6 +12,7 @@ import {
     optionsOfferedFor,
     timeWriteCodeOf,
 } from '../scheduler/translators/translate.ts';
+import { daysInMonth } from '../constants/dates.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
@@ -30,13 +31,9 @@ function hourMinuteOf(saved: { hour?: number | null; minute?: number | null }): 
     return {};
 }
 
-function lastDayOfMonth(year: number, month: number): number {
-    return new Date(year, month + 1, 0).getDate();
-}
-
 /** The day of the month the series is for, not the last day of a short month on the picker. */
 function seriesDayOf(pending: Date, existingDay: number | undefined): number {
-    const last = lastDayOfMonth(pending.getFullYear(), pending.getMonth());
+    const last = daysInMonth(pending.getFullYear(), pending.getMonth());
     const pendingDay = pending.getDate();
     if (typeof existingDay === 'number' && existingDay > last && pendingDay === last) {
         return existingDay;

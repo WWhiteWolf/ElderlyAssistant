@@ -23,7 +23,8 @@ import {
 } from './meaning';
 import { HOLIDAYS, type Holiday } from './holiday-lists';
 
-export default function HolidaysPage({ value, onChange, comesOnce }: OptionPageProps<HolidaysValue>) {
+export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageProps<HolidaysValue>) {
+    const { comesOnce } = kindFacts;
     const theme = useTheme();
     const styles = makeStyles(theme);
     // The page shows and takes this year's dates only (Patrick, 181-new).

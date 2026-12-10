@@ -37,6 +37,7 @@ import { newYearNoticeHolidays, tickedHolidaysOf } from '../../modules/options/h
 import {
     allowedOptionIdsOf,
     comesOnceOf,
+    kindFactsOf,
     sanitizeCurrentReminderItem,
     translateReminderItem,
 } from '../translators/translate.ts';
@@ -145,7 +146,7 @@ export function runHolidaysOptionTests(): void {
         assertSame(chosenOptionLinesOfItem(SAVED.badMove), [], 'off shows nothing');
         assertSame(chosenOptionLinesOfItem(SAVED.nothing), [], 'nothing chosen shows nothing');
         assertSame(
-            holidaysOption.summary({ holidayMove: 'before', holidayIds: ['easter'] }, 'monthly'),
+            holidaysOption.summary({ holidayMove: 'before', holidayIds: ['easter'] }, kindFactsOf('monthly')),
             'Holidays: Day before · 1 day',
             'one day',
         );

@@ -10,13 +10,12 @@ import {
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
-import { DAY_NAMES } from '../constants/day-names';
+import { DAY_NAMES, MONTH_NAMES, daysInMonth } from '../constants/dates';
 import {
     format12Hour,
     hourMinuteOf,
     leftOffCalendarOf,
     loadReminderItems,
-    MONTH_NAMES,
     shadedDaysForItem,
     type ReminderItem,
 } from '../modules/reminder-items';
@@ -51,7 +50,7 @@ function sortByTimeThenLabel(items: ReminderItem[]): ReminderItem[] {
 }
 
 function eventsForMonth(items: ReminderItem[], year: number, month: number): ReminderItem[][] {
-    const lastDay = new Date(year, month + 1, 0).getDate();
+    const lastDay = daysInMonth(year, month);
     const byDay: ReminderItem[][] = Array.from({ length: lastDay + 1 }, () => []);
     for (const item of items) {
         if (leftOffCalendarOf(item.kind)) continue;
@@ -64,7 +63,7 @@ function eventsForMonth(items: ReminderItem[], year: number, month: number): Rem
 
 function monthCells(year: number, month: number): (number | null)[][] {
     const startPad = new Date(year, month, 1).getDay();
-    const lastDay = new Date(year, month + 1, 0).getDate();
+    const lastDay = daysInMonth(year, month);
     const cells: (number | null)[] = [
         ...Array.from({ length: startPad }, () => null),
         ...Array.from({ length: lastDay }, (_, i) => i + 1),

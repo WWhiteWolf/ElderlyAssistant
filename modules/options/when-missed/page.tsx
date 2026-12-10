@@ -8,7 +8,7 @@ import type { WhenMissedCode } from '../../../scheduler/inputshape';
 import type { OptionPageProps } from '../option-shape';
 import { WHEN_MISSED_ANSWERS, whenMissedWordsOf, type WhenMissedValue } from './meaning';
 
-export default function WhenMissedPage({ value, onChange, kind }: OptionPageProps<WhenMissedValue>) {
+export default function WhenMissedPage({ value, onChange, kindFacts }: OptionPageProps<WhenMissedValue>) {
     const styles = makeStyles(useTheme());
     const shown: WhenMissedCode = value ?? 'drop';
     return (
@@ -22,7 +22,7 @@ export default function WhenMissedPage({ value, onChange, kind }: OptionPageProp
                         onPress={() => onChange(on && code !== 'drop' ? 'drop' : code)}
                     >
                         <Text style={[styles.answerText, on && styles.answerTextOn]}>
-                            {whenMissedWordsOf(code, kind)}
+                            {whenMissedWordsOf(code, kindFacts.shortWhileLasts)}
                         </Text>
                     </TouchableOpacity>
                 );

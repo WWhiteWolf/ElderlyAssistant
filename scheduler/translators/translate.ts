@@ -28,6 +28,7 @@
 // tree is asked about. Which year a Birthday falls in next is the calendar
 // code's work, walked from the saved year.
 
+import { daysInMonth } from '../../constants/dates.ts';
 import type {
     BannerButtonsCode,
     DateWriteCode,
@@ -54,6 +55,7 @@ import {
     type OptionId,
 } from '../../modules/options/all-options.ts';
 import { isFlexible } from '../../modules/options/flexible/meaning.ts';
+import type { KindFacts } from '../../modules/options/option-shape.ts';
 
 // ---------------------------------------------------------------------------
 // One: what a reminder kind's rules are
@@ -176,7 +178,8 @@ export interface ScreenRules {
     /**
      * The short while, where it differs from the length above: Daily keeps
      * the line 3 days, though its next one comes the next day (Patrick,
-     * 181-new).
+     * 181-new). `shortWhileOf` reads the two as one rule, for the engine and
+     * for the words of If it is missed alike.
      */
     shortWhileLastsCode?: HowLongCode;
     /** Which registered button set the banner carries. */
@@ -283,9 +286,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         ...(rules.hasNoDayBit ? { hasNoDayBit: true } : {}),
         tickLastsCode: rules.tickLastsCode,
         unansweredWarningLastsCode: rules.unansweredWarningLastsCode,
-        ...(rules.shortWhileLastsCode !== undefined
-            ? { shortWhileLastsCode: rules.shortWhileLastsCode }
-            : {}),
+        shortWhileLastsCode: shortWhileOf(rules),
         ...(rules.pushBackSourceCode !== undefined
             ? { pushBackSourceCode: rules.pushBackSourceCode }
             : {}),
@@ -383,10 +384,6 @@ function twoDigits(n: number): string {
     return n < 10 ? `0${n}` : `${n}`;
 }
 
-function lastDayOfMonth(year: number, month: number): number {
-    return new Date(year, month + 1, 0).getDate();
-}
-
 /** A dated item's due fields. The day of the month stays the saved day. */
 function datedDueOf(item: ReminderItem, hour: number | undefined, minute: number | undefined): DueFields {
     if (typeof item.year !== 'number'
@@ -399,7 +396,7 @@ function datedDueOf(item: ReminderItem, hour: number | undefined, minute: number
     }
     const h = hour ?? 0;
     const m = minute ?? 0;
-    const day = Math.min(item.day, lastDayOfMonth(item.year, item.month));
+    const day = Math.min(item.day, daysInMonth(item.year, item.month));
     return {
         hasDueTimeBit: true,
         dueMoment: new Date(item.year, item.month, day, h, m, 0, 0).getTime(),
@@ -811,6 +808,24 @@ export function comesOnceOf(kind: ReminderItem['kind']): boolean {
     return repeatUnitCodeOf(kind) === undefined;
 }
 
+/**
+ * How long the missed line stays for the answer "The missed line stays a
+ * short while": the row's own short while where it gives one, and its
+ * unanswered length otherwise. The one rule for it: the engine and the words
+ * of If it is missed both read it here, so the two cannot drift apart.
+ */
+function shortWhileOf(rules: ScreenRules): HowLongCode {
+    return rules.shortWhileLastsCode ?? rules.unansweredWarningLastsCode;
+}
+
+/**
+ * What the kinds' table says about a kind, as an option is handed it, so no
+ * option is ever told the kind itself.
+ */
+export function kindFactsOf(kind: ReminderItem['kind']): KindFacts {
+    return { comesOnce: comesOnceOf(kind), shortWhileLasts: shortWhileOf(rulesByKind[kind]) };
+}
+
 /** What Done does for this saved kind, from the translator's table. */
 export function doneActionCodeOf(kind: ReminderItem['kind']): DoneActionCode {
     return rulesByKind[kind].doneActionCode;
@@ -962,6 +977,6 @@ export function optionsOfferedFor(item: ReminderItem): OptionId[] {
     const rules = rulesByKind[item.kind];
     return offeredOf(
         rules.allowedOptionIds,
-        { kind: item.kind, hasTime: rules.dueOf(item).hasDueTimeBit },
+        { hasTime: rules.dueOf(item).hasDueTimeBit },
     );
 }

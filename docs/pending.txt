@@ -18,9 +18,7 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-NEXT, in a new session (your word): the date words and the length of a
-month, each kept in one place (8 below). Then If it is missed takes its
-short while from the kinds' table (7 below).
+NEXT: not chosen yet.
 
 THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
@@ -92,26 +90,6 @@ THE ORDER (your word, 174-new), one at a time:
    the app loses them for good. Open for when it is built: Replace would
    put the backup's logs in place of the phone's; Merge needs a rule for
    combining the two, not yet decided.
-7. IF IT IS MISSED TAKES ITS SHORT WHILE FROM THE KINDS' TABLE. Found
-   when 188-new was reopened. Its words, "3 days" or "a week", are picked
-   by naming Daily and Weekly, while the reminders themselves take the
-   length from the kinds' table, so the two could drift apart. The plan,
-   described to you and not yet given its go: one rule in the kinds'
-   table for each kind's short while, used by both the reminders and the
-   words; the options told what the table says about a kind instead of
-   the kind itself, so no option can name one; and a test that checks the
-   More about words against the table. Nothing you see changes. The
-   handoff carries the details for the new session.
-8. THE DATE WORDS AND THE LENGTH OF A MONTH, EACH KEPT IN ONE PLACE. Your
-   word: these three go next, joined as one piece, ahead of 7. Each is
-   written out more than once in the code, so one copy could drift from
-   the others:
-   a. How many days a month has, worked out in twelve places.
-   b. The weekday short names (Sun, Mon, and so on), kept a second time
-      for the missed lines.
-   c. The short month names (Jan, Feb, and so on), written out in four
-      places. This was Noted 11.
-   Nothing you see changes. The handoff says where each one is.
 
 
 PENDING
@@ -171,6 +149,12 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+268. 193-new (2026-12-10) — The date words and the length of a month are
+    each kept in one place, constants/dates.ts. If it is missed takes its
+    short while from the kinds' table, the same rule the reminders use, and
+    no option is told a reminder's kind any more; a test checks its More
+    about words against the table. Nothing you see changes. Checked on the
+    Mac; 745 tests pass.
 267. 192-new (2026-12-10) — The seven shortcuts found in the option
     work are fixed, in four pieces. Saving a Monthly without changing it no
     longer counts as a new schedule, even when its saved numbers were

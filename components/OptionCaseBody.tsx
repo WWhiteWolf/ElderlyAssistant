@@ -3,7 +3,7 @@ import { Theme, useTheme } from '../constants/Themes';
 import { listedValueOf, withOptionChange, type OptionCase, type OptionValues } from '../modules/options/all-options';
 import { OPTION_PAGE_BY_ID } from '../modules/options/all-option-pages';
 import type { ReminderKind } from '../modules/reminder-types';
-import { comesOnceOf } from '../scheduler/translators/translate';
+import { kindFactsOf } from '../scheduler/translators/translate';
 
 export default function OptionCaseBody({
     openCase,
@@ -38,8 +38,7 @@ export default function OptionCaseBody({
                     <ListedPage
                         value={listedValueOf(values, openCase.id)}
                         onChange={(next) => onValuesChange(withOptionChange(values, openCase.id, next))}
-                        kind={kind}
-                        comesOnce={comesOnceOf(kind)}
+                        kindFacts={kindFactsOf(kind)}
                     />
                 )}
             </View>

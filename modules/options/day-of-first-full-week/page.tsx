@@ -3,7 +3,7 @@
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ChipRow } from '../../../components/OptionPageParts';
-import { DAY_NAMES } from '../../../constants/day-names';
+import { DAY_NAMES } from '../../../constants/dates';
 import { Theme, useTheme } from '../../../constants/Themes';
 import type { OptionPageProps } from '../option-shape';
 import { AFTER_DAY_LIMITS, type DayOfFirstFullWeekValue } from './meaning';

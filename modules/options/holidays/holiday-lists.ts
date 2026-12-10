@@ -22,6 +22,7 @@
 // Months count from 0 for January, as JavaScript's dates do. The file reads
 // nothing and knows nothing of the phone, so Node tests it.
 
+import { daysInMonth } from '../../../constants/dates.ts';
 import type { CustomHolidayDay, EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
 
 /** One day on the calendar. Months count from 0. */
@@ -703,11 +704,6 @@ function addDays(on: CivilDay, count: number): CivilDay {
     const noon = new Date(Date.UTC(on.year, on.month, on.day, 12, 0, 0));
     noon.setUTCDate(noon.getUTCDate() + count);
     return { year: noon.getUTCFullYear(), month: noon.getUTCMonth(), day: noon.getUTCDate() };
-}
-
-/** The number of days in a month, months counted from 0. */
-function daysInMonth(year: number, month: number): number {
-    return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 }
 
 function nthWeekdayOfMonth(year: number, month: number, weekdayNumber: number, nth: number): number {

@@ -2,9 +2,8 @@
 // reminder read birthYear. The next fire date is derived from the birthdate.
 // Done must not move this year.
 
+import { MONTH_NAMES, daysInMonth } from '../constants/dates.ts';
 import type { ReminderItem } from './reminder-types.ts';
-
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function firstNameOf(label: string): string {
     const t = label.trim();
@@ -24,16 +23,12 @@ export function birthYearOf(item: ReminderItem, nowYear: number): number | undef
     return undefined;
 }
 
-function lastDayOfMonth(year: number, month: number): number {
-    return new Date(year, month + 1, 0).getDate();
-}
-
 /** The birthdate as a line, or nothing when the year of birth is not known. */
 export function birthDateText(item: ReminderItem, nowYear: number): string | null {
     if (typeof item.month !== 'number' || typeof item.day !== 'number') return null;
     const year = birthYearOf(item, nowYear);
     if (typeof year !== 'number') return null;
-    const day = Math.min(item.day, lastDayOfMonth(year, item.month));
+    const day = Math.min(item.day, daysInMonth(year, item.month));
     return `${MONTH_NAMES[item.month]} ${day}, ${year}`;
 }
 
@@ -58,7 +53,7 @@ export function nextBirthdayYear(
 ): number {
     const now = new Date(nowMs);
     const year = now.getFullYear();
-    const due = new Date(year, month, Math.min(day, lastDayOfMonth(year, month)), hour, minute, 0, 0);
+    const due = new Date(year, month, Math.min(day, daysInMonth(year, month)), hour, minute, 0, 0);
     if (thisCycleDone || due.getTime() <= nowMs) return year + 1;
     return year;
 }

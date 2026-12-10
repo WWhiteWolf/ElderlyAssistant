@@ -92,8 +92,8 @@ export interface SavedDate {
  * holdUntilNext — "Hold it until the next one comes, then let it go."
  *   Offered only on a kind that comes round again.
  * holdAWhile — "The missed line stays a short while." The kind's own short
- *   length: 3 days on Weekly, a week on the others, none on Daily
- *   (Patrick, 179-new).
+ *   while, from the kinds' table: 3 days on Daily and Weekly, a week on the
+ *   others (Patrick, 179-new and 181-new).
  * drop — "Drop it." The opening message names it, and then it is gone; no
  *   missed line on any kind (Patrick, 179-new). Nothing chosen reads as
  *   this (Patrick, 176-new).
@@ -463,10 +463,10 @@ export interface ShapedItem {
 
     /**
      * How long the missed line lasts for the answer "The missed line stays
-     * a short while", where it differs from the kind's own length: Daily's
-     * 3 days (Patrick, 181-new). Left off elsewhere. Set from the table.
+     * a short while": the kind's short while, by the table's one rule, which
+     * the words of If it is missed read too (Patrick, 179-new and 181-new).
      */
-    shortWhileLastsCode?: HowLongCode;
+    shortWhileLastsCode: HowLongCode;
 
     /**
      * The answer to "If it is missed" (#160-new). Left off while unanswered,

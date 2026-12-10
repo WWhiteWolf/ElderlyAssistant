@@ -14,11 +14,16 @@ import {
     shutOutSentence,
 } from '../../modules/options/all-options.ts';
 import { PAGE_LABELS } from '../../constants/page-names.ts';
-import { allowedOptionIdsOf, isCurrentSavedKind } from '../translators/translate.ts';
+import { allowedOptionIdsOf, isCurrentSavedKind, kindFactsOf } from '../translators/translate.ts';
 import { holidaysOption, tickedHolidayIds, withHolidayChange } from '../../modules/options/holidays/meaning.ts';
-import { WHEN_MISSED_ANSWERS, whenMissedWordsOf } from '../../modules/options/when-missed/meaning.ts';
+import {
+    shortWhileWordsOf,
+    WHEN_MISSED_ANSWERS,
+    whenMissedOption,
+    whenMissedWordsOf,
+} from '../../modules/options/when-missed/meaning.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
-import type { WhenMissedCode } from '../inputshape.ts';
+import type { HowLongCode, WhenMissedCode } from '../inputshape.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -87,6 +92,56 @@ function guideTableProblems(
     return problems;
 }
 
+/** The More about paragraph of If it is missed that says how long a short while is. */
+const SHORT_WHILE_OPENING = 'The missed line stays a short while: ';
+
+/**
+ * Everything wrong between If it is missed's More about words for a short
+ * while and the kinds' table. The paragraph names each length and then the
+ * kinds it is on: "3 days on Daily and Weekly, and a week on Monthly, ...".
+ * Each kind that offers If it is missed must be named once, under the words
+ * of its own short while, and no other kind named. The table's lists and its
+ * short while are handed in, so the check can also be run on made-up ones.
+ */
+function shortWhileMoreProblems(
+    more: string,
+    listsOf: KindLists,
+    shortWhileOf: (kind: ReminderKind) => HowLongCode,
+): string[] {
+    const paragraph = more.split('\n\n').find((one) => one.startsWith(SHORT_WHILE_OPENING));
+    if (paragraph === undefined) return ['the More about words do not say how long a short while is'];
+    const problems: string[] = [];
+    const parts = paragraph.slice(SHORT_WHILE_OPENING.length).replace(/\.$/, '').split(' on ');
+    const named = new Map<ReminderKind, string>();
+    let length = parts[0];
+    for (let i = 1; i < parts.length; i++) {
+        const last = i === parts.length - 1;
+        const cut = parts[i].lastIndexOf(', and ');
+        if (!last && cut === -1) return [...problems, 'the short while words cannot be read'];
+        const { kinds, notKinds } = kindsNamedIn(last ? parts[i] : parts[i].slice(0, cut));
+        for (const name of notKinds) problems.push(`the short while names ${name}, which is not a kind`);
+        for (const kind of kinds) {
+            if (named.has(kind)) problems.push(`the short while names ${PAGE_LABELS[kind]} twice`);
+            named.set(kind, length);
+        }
+        if (!last) length = parts[i].slice(cut + ', and '.length);
+    }
+    const offering = KINDS.filter((kind) => listsOf(kind).includes('whenMissed'));
+    for (const kind of offering) {
+        const said = named.get(kind);
+        const table = shortWhileWordsOf(shortWhileOf(kind));
+        if (said === undefined) problems.push(`the short while leaves out ${PAGE_LABELS[kind]}`);
+        else if (said !== table) problems.push(`the short while says ${said} on ${PAGE_LABELS[kind]}, and the table says ${table}`);
+    }
+    for (const kind of named.keys()) {
+        if (!offering.includes(kind)) problems.push(`the short while names ${PAGE_LABELS[kind]}, which does not offer If it is missed`);
+    }
+    return problems;
+}
+
+/** The kinds' table's own short while. */
+const tableShortWhile = (kind: ReminderKind) => kindFactsOf(kind).shortWhileLasts;
+
 export function runOptionSheetTests(): void {
     test('The sheet shows the kind\'s cases, then Flexible and If it is missed where asked', () => {
         assertSame(sheetIds('weekly'), ['timezone', 'flexible', 'whenMissed'], 'Weekly');
@@ -98,7 +153,7 @@ export function runOptionSheetTests(): void {
     test('If it is missed offers four answers, longest first, on Daily too (Patrick, 181-new)', () => {
         assertSame([...WHEN_MISSED_ANSWERS], [...ALL_ANSWERS], 'all four, longest first');
         assert(sheetIds('daily').includes('whenMissed'), 'Daily with a time is asked');
-        assertSame(whenMissedWordsOf('holdAWhile', 'daily'), 'The missed line stays a short while: 3 days.', 'Daily\'s short while');
+        assertSame(whenMissedWordsOf('holdAWhile', kindFactsOf('daily').shortWhileLasts), 'The missed line stays a short while: 3 days.', 'Daily\'s short while');
         assert(!sheetIds('appointments').includes('whenMissed'), 'not asked');
     });
 
@@ -143,20 +198,20 @@ export function runOptionSheetTests(): void {
 
     test('Edit\'s quick list names only what was opted into', () => {
         const cases = optionCasesFor(['timezone', 'flexible', 'whenMissed']);
-        assertSame(chosenOptionLines({ values: emptyOptionValues(), cases, kind: 'weekly' }), [], 'nothing chosen');
+        assertSame(chosenOptionLines({ values: emptyOptionValues(), cases, kindFacts: kindFactsOf('weekly') }), [], 'nothing chosen');
         assertSame(
-            chosenOptionLines({ values: answered(false, 'drop'), cases, kind: 'weekly' }),
+            chosenOptionLines({ values: answered(false, 'drop'), cases, kindFacts: kindFactsOf('weekly') }),
             [],
             'Fixed and Drop it are what nothing chosen reads as',
         );
         assertSame(
-            chosenOptionLines({ values: answered(true, 'holdAWhile'), cases, kind: 'weekly' }),
+            chosenOptionLines({ values: answered(true, 'holdAWhile'), cases, kindFacts: kindFactsOf('weekly') }),
             ['Flexible', 'If it is missed: The missed line stays a short while: 3 days'],
             'Flexible and the short while',
         );
         const holidays = withHolidayChange(holidaysOption.empty(), { holidayIds: ['federal-christmas', 'easter'] });
         assertSame(
-            chosenOptionLines({ values: { ...emptyOptionValues(), holidays }, cases: optionCasesFor(['holidays', 'timezone']), kind: 'appointments' }),
+            chosenOptionLines({ values: { ...emptyOptionValues(), holidays }, cases: optionCasesFor(['holidays', 'timezone']), kindFacts: kindFactsOf('appointments') }),
             ['Holidays: Day before · 2 days'],
             'Holidays with its count',
         );
@@ -206,6 +261,38 @@ export function runOptionSheetTests(): void {
                 'Tap an option to set it. Each one has its own "More about" link that explains it in full.',
             ].join('\n\n'),
             'the Guide',
+        );
+    });
+
+    test('If it is missed\'s More about says each kind\'s short while as the table gives it', () => {
+        assertSame(shortWhileMoreProblems(whenMissedOption.words.more, allowedOptionIdsOf, tableShortWhile), [], 'nothing wrong');
+    });
+
+    test('The short while check fails where it should', () => {
+        const opening = SHORT_WHILE_OPENING;
+        assertSame(
+            shortWhileMoreProblems(`${opening}3 days on Daily, and a week on Weekly, Monthly, Quarterly, Yearly, and Birthdays.`, allowedOptionIdsOf, tableShortWhile),
+            ['the short while says a week on Weekly, and the table says 3 days'],
+            'the wrong length',
+        );
+        assertSame(
+            shortWhileMoreProblems(`${opening}3 days on Daily and Weekly, and a week on Monthly, Quarterly, and Yearly.`, allowedOptionIdsOf, tableShortWhile),
+            ['the short while leaves out Birthdays'],
+            'one kind left out',
+        );
+        assertSame(
+            shortWhileMoreProblems(`${opening}3 days on Daily and Weekly, and a week on Monthly, Quarterly, Yearly, Birthdays, and Appointments.`, allowedOptionIdsOf, tableShortWhile),
+            ['the short while names Appointments, which does not offer If it is missed'],
+            'one kind too many',
+        );
+        assertSame(
+            shortWhileMoreProblems(
+                whenMissedOption.words.more,
+                allowedOptionIdsOf,
+                (kind) => (kind === 'weekly' ? 'aWeek' : tableShortWhile(kind)),
+            ),
+            ['the short while says 3 days on Weekly, and the table says a week'],
+            'the table changed and the words did not',
         );
     });
 

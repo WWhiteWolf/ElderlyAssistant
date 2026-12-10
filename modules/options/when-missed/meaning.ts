@@ -4,9 +4,11 @@
 // that comes due at a time. Its entry in the engine is `reminderFactsOf` in
 // `scheduler/tree.ts`, which reads the answer into the facts; `warningLasts`
 // and `reminderImpossible` there act on it.
+//
+// How long "a short while" is comes from the kinds' table, handed in, the
+// same length the engine reads, so the words say what the reminder does.
 
-import type { ReminderKind } from '../../reminder-types.ts';
-import type { ShapedItem, WhenMissedCode } from '../../../scheduler/inputshape.ts';
+import type { HowLongCode, ShapedItem, WhenMissedCode } from '../../../scheduler/inputshape.ts';
 import type { OptionMeaning, OptionWords } from '../option-shape.ts';
 
 /** The field If it is missed owns on a saved reminder. `ReminderItem` takes it from here. */
@@ -28,17 +30,45 @@ function isAnswer(value: unknown): value is WhenMissedCode {
     return WHEN_MISSED_ANSWERS.includes(value as WhenMissedCode);
 }
 
-/** The words of each answer (Patrick, #160-new and 179-new). */
-export function whenMissedWordsOf(code: WhenMissedCode, kind: ReminderKind): string {
+/**
+ * A length, in the words of "The missed line stays a short while". Every
+ * kind that asks has 3 days or a week; the other lengths have words here only
+ * so that every length has its own.
+ */
+export function shortWhileWordsOf(lasts: HowLongCode): string {
+    switch (lasts) {
+        case 'threeDays':
+        case 'threeDaysPastTheNext':
+            return '3 days';
+        case 'aWeek':
+            return 'a week';
+        case 'never':
+            return 'not at all';
+        case 'thatDay':
+            return 'that day only';
+        case 'untilDealtWith':
+            return 'until it is done or deleted';
+        case 'untilDeleted':
+            return 'until it is deleted';
+        case 'untilNextComesDue':
+            return 'until the next one comes due';
+        case 'untilNewOneDoneOrSnoozed':
+            return 'until the new one is done or snoozed';
+    }
+}
+
+/**
+ * The words of each answer (Patrick, #160-new and 179-new). `shortWhileLasts`
+ * is the kind's short while, from the kinds' table.
+ */
+export function whenMissedWordsOf(code: WhenMissedCode, shortWhileLasts: HowLongCode): string {
     switch (code) {
         case 'holdUntilDeleted':
             return 'Hold it until I delete it.';
         case 'holdUntilNext':
             return 'Hold it until the next one comes, then let it go.';
         case 'holdAWhile':
-            return kind === 'weekly' || kind === 'daily'
-                ? 'The missed line stays a short while: 3 days.'
-                : 'The missed line stays a short while: a week.';
+            return `The missed line stays a short while: ${shortWhileWordsOf(shortWhileLasts)}.`;
         case 'drop':
             return 'Drop it.';
     }
@@ -87,9 +117,9 @@ export const whenMissedOption: OptionMeaning<'whenMissed', WhenMissedValue> = {
     },
 
     // Drop it is what a reminder is when nothing is chosen, so it shows nothing.
-    summary(value, kind) {
+    summary(value, kindFacts) {
         return value !== undefined && value !== 'drop'
-            ? `${WORDS.name}: ${whenMissedWordsOf(value, kind).replace(/\.$/, '')}`
+            ? `${WORDS.name}: ${whenMissedWordsOf(value, kindFacts.shortWhileLasts).replace(/\.$/, '')}`
             : undefined;
     },
 

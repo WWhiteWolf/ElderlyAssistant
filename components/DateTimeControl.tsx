@@ -3,6 +3,7 @@ import { Cover } from './Cover';
 import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Theme, useTheme } from '../constants/Themes';
+import { MONTH_NAMES, daysInMonth } from '../constants/dates';
 
 // Shared date/time control (#58). One control for every page's date and
 // time entry, built from Look Ahead's proven spinners (sized smaller)
@@ -42,9 +43,7 @@ import { Theme, useTheme } from '../constants/Themes';
 //   stays in view. The page lets a tap on a button through without closing
 //   the keypad, so opening the wheels closes it here.
 
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 

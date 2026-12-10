@@ -46,40 +46,41 @@ interface KindRow {
     hasNoDay: boolean;
     tickLasts: HowLong;
     unansweredWarningLasts: HowLong;
+    shortWhileLasts: HowLong;
 }
 
 const KINDS: KindRow[] = [
     {
         kind: 'daily', name: 'Daily', repeats: true, doneAction: 'thisTimeOnly', livesOnDaily: true,
-        hasNoDay: false, tickLasts: 'thatDay', unansweredWarningLasts: 'never',
+        hasNoDay: false, tickLasts: 'thatDay', unansweredWarningLasts: 'never', shortWhileLasts: 'threeDaysPastTheNext',
     },
     {
         kind: 'weekly', name: 'Weekly', repeats: true, doneAction: 'thisTimeOnly', livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'threeDays', unansweredWarningLasts: 'threeDays',
+        hasNoDay: false, tickLasts: 'threeDays', unansweredWarningLasts: 'threeDays', shortWhileLasts: 'threeDays',
     },
     {
         kind: 'monthly', name: 'Monthly', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek',
+        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
         kind: 'quarterly', name: 'Quarterly', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek',
+        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
         kind: 'yearly', name: 'Yearly', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek',
+        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
         kind: 'appointments', name: 'Appointments', repeats: false, doneAction: 'ends', livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'untilDeleted', unansweredWarningLasts: 'untilDealtWith',
+        hasNoDay: false, tickLasts: 'untilDeleted', unansweredWarningLasts: 'untilDealtWith', shortWhileLasts: 'untilDealtWith',
     },
     {
         kind: 'birthdays', name: 'Birthdays', repeats: true, doneAction: 'movesDate', livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek',
+        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
         kind: 'bucketlist', name: 'Bucket List', repeats: false, doneAction: 'ends', livesOnDaily: false,
-        hasNoDay: true, tickLasts: 'untilDeleted', unansweredWarningLasts: 'never',
+        hasNoDay: true, tickLasts: 'untilDeleted', unansweredWarningLasts: 'never', shortWhileLasts: 'never',
     },
 ];
 
@@ -184,6 +185,7 @@ function walk(wantRows: boolean): WalkResult {
                             hasNoDay: k.hasNoDay,
                             tickLasts: k.tickLasts,
                             unansweredWarningLasts: k.unansweredWarningLasts,
+                            shortWhileLasts: k.shortWhileLasts,
                             canBeDone: true,
                             canBeSnoozed,
                             repeats: k.repeats,
@@ -313,6 +315,7 @@ function reminderOf(kind: ReminderKind, over: Partial<ReminderFacts> = {}): Remi
         hasNoDay: k.hasNoDay,
         tickLasts: k.tickLasts,
         unansweredWarningLasts: k.unansweredWarningLasts,
+        shortWhileLasts: k.shortWhileLasts,
         canBeDone: true,
         canBeSnoozed: true,
         repeats: k.repeats,
@@ -467,7 +470,7 @@ export function runTreeTests(printRows = false): void {
     });
 
     test('A short while on Daily: three days, even after the next day\'s one comes due (Patrick, 181-new)', () => {
-        const daily = reminderOf('daily', { whenMissed: 'holdAWhile', shortWhileLasts: 'threeDaysPastTheNext' });
+        const daily = reminderOf('daily', { whenMissed: 'holdAWhile' });
         const nextCame = { nextOneHasComeDue: true };
         assert(ask(daily, dayOf('past', { ...THREE_DAYS_PAST, ...nextCame })).carriesNotDoneWarning, 'within three days, past the next one');
         assert(!ask(daily, dayOf('past', { ...A_WEEK_PAST, ...nextCame })).carriesNotDoneWarning, 'gone after three days');

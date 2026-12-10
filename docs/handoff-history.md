@@ -17,6 +17,17 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 193-new (2026-12-10): the date words and a month's length kept once; If it is missed takes its short while from the kinds' table
+
+- **Commit.** Patrick said 192-new is committed. This sitting waits for his commit after the close.
+- **The goal, in his words.** "Memory code fix for lazy builds Part 2": What's Next 8, then What's Next 7.
+- **What's Next 8.** `constants/dates.ts` replaces `constants/day-names.ts`, at Patrick's go on that home. It holds the weekday and month names, short and full, `isWeekday`, and `daysInMonth`, which counts in UTC and gives the same number as the phone's own time. The twelve month-length workings, the missed lines' second weekday list, the four short-month lists, and the queue view's full names all read from it; `reminder-items.ts` no longer exports `MONTH_NAMES`. Seventeen files.
+- **What's Next 7.** `shortWhileOf` in `translate.ts` is the one rule for a kind's short while: the row's `shortWhileLastsCode` where it has one, its `unansweredWarningLastsCode` otherwise. The engine's `shortWhileLastsCode` and the tree's `shortWhileLasts` are always set from it, and `warningLasts` reads it with no fallback of its own. Options are handed `KindFacts` from `kindFactsOf`, its `comesOnce` and `shortWhileLasts`, on the page's props and the quick-list line, in place of the kind; `offeredWhen` takes `hasTime` only. The words are made from the length by `shortWhileWordsOf`, which words every length; only 3 days and a week are ever shown.
+- **Checked.** A scratch recorder compared, for every kind and answer, with and without a time, the engine's 80 answers, the quick-list lines, the sheet's rows, the page words, and the Guide. All unchanged except the If it is missed page words on Appointments and Bucket List, which neither kind shows: they had said "a week", and now say what the engine would do. New tests: the More about words checked against each kind's short while on the table, and four made-up failures. The tree test's kinds table carries each kind's short while, so Daily's test no longer sets it by hand.
+- **Results.** 745 of 745, from 743; TypeScript silent; the code checker shows only older findings on the files touched, among them some on the date picker not listed before. Checked on the Mac only.
+- **Docs.** The short while in `reminder-shape.md` and `designed-implementation.md` corrected to 3 days on Daily and Weekly and a week on the others; both had said none on Daily. `reminder-shape.md` names the one rule. The design document's option shape says an option is handed the table's facts, not the kind, and names the new check.
+- **The sitting.** Closed with the docs refresh, at Patrick's go. Nothing is named next.
+
 ## 192-new (2026-12-10): the seven option shortcuts fixed in four pieces; one options list per kind; the date words and a month's length set next
 
 - **Commit.** Patrick said 191-new is committed.

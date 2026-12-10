@@ -2,7 +2,7 @@
 // Step 3). The week, then the weekday.
 
 import { ChipRow } from '../../../components/OptionPageParts';
-import { DAY_NAMES } from '../../../constants/day-names';
+import { DAY_NAMES } from '../../../constants/dates';
 import type { OptionPageProps } from '../option-shape';
 import { WEEK_CHOICES, type SameDayNthWeekValue } from './meaning';
 

@@ -15,6 +15,7 @@
 
 import { movedOccurrence, nextHolidayFire, type MoveCalendar } from '../modules/options/holidays/holiday-move.ts';
 import type { LeadTime, RepeatWeekday, ShapedItem } from './inputshape.ts';
+import { daysInMonth } from '../constants/dates.ts';
 
 /** A time of day, as Settings holds it. */
 export interface TimeOfDay {
@@ -118,7 +119,7 @@ export function baseMoment(item: ShapedItem, now: number): BaseMoment | null {
  * the weekday alone.
  */
 export function shadedDaysInMonth(item: ShapedItem, year: number, month: number): number[] {
-    const last = new Date(year, month + 1, 0).getDate();
+    const last = daysInMonth(year, month);
     const days: number[] = [];
     for (let day = 1; day <= last; day++) {
         const before = new Date(year, month, day, 0, 0, 0, 0).getTime() - 1;
@@ -498,7 +499,7 @@ function weekdayMomentsInMonth(
 
 function daysMatching(year: number, month: number, weekday: RepeatWeekday): number[] {
     const dates: number[] = [];
-    const last = lastDayOfMonth(year, month);
+    const last = daysInMonth(year, month);
     for (let day = 1; day <= last; day++) {
         if (weekdayOfCivilDate(year, month, day) === weekday.weekdayNumber) {
             dates.push(day);
@@ -525,16 +526,12 @@ function civilAt(
     hour: number,
     minute: number,
 ): BaseMoment {
-    const lastDay = lastDayOfMonth(year, month);
+    const lastDay = daysInMonth(year, month);
     const day = Math.min(seedDay, lastDay);
     return {
         moment: calendar.at(year, month, day, hour, minute),
         shiftedForMissingDayBit: day !== seedDay,
     };
-}
-
-function lastDayOfMonth(year: number, month: number): number {
-    return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 }
 
 function weekdayOfCivilDate(year: number, month: number, day: number): number {

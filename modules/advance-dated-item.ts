@@ -1,11 +1,10 @@
 // Roll a dated item to its next month. A 31st stays the 31st.
 
+import { daysInMonth } from '../constants/dates.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import { withoutWait } from '../scheduler/shown-on-date.ts';
 import { keepsBirthYearOf, quarterlyStepOfItem, repeatUnitCodeOf } from '../scheduler/translators/translate.ts';
 import type { ReminderItem } from './reminder-types.ts';
-
-const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
 
 // A 31st stays the 31st. A shorter month still uses the last day that
 // exists for that month only.

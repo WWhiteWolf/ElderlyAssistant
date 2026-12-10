@@ -15,9 +15,9 @@
 // Like every option file, this one never asks the kinds' table or the
 // translator: which options a kind offers is handed in.
 
-import type { ReminderItem, ReminderKind } from '../reminder-types.ts';
+import type { ReminderItem } from '../reminder-types.ts';
 import type { ShapedItem } from '../../scheduler/inputshape.ts';
-import type { AnyOptionMeaning, OptionMeaning, OptionRowWords, SaveStop } from './option-shape.ts';
+import type { AnyOptionMeaning, KindFacts, OptionMeaning, OptionRowWords, SaveStop } from './option-shape.ts';
 import { holidaysOption } from './holidays/meaning.ts';
 import { timeZoneOption } from './time-zone/meaning.ts';
 import { flexibleOption } from './flexible/meaning.ts';
@@ -112,7 +112,7 @@ export function optionListOf<L extends OptionList>(list: L) {
      * option whose own condition is not met. `parts.hasTime` is whether the
      * reminder comes due at a time, worked out by whoever asks.
      */
-    function offeredOf(kindList: readonly Id[], parts: { kind: ReminderKind; hasTime: boolean }): Id[] {
+    function offeredOf(kindList: readonly Id[], parts: { hasTime: boolean }): Id[] {
         return kindList.filter((id) => listedOption(id)?.offeredWhen?.(parts) ?? true);
     }
 
@@ -277,7 +277,7 @@ export function optionListOf<L extends OptionList>(list: L) {
      * option complete alongside one it shuts out goes across with neither.
      */
     function listedOptionsToEngine(saved: ReminderItem, shaped: ShapedItem, kindList: readonly Id[]): ShapedItem {
-        const ids = new Set<string>(offeredOf(kindList, { kind: saved.kind, hasTime: shaped.hasDueTimeBit }));
+        const ids = new Set<string>(offeredOf(kindList, { hasTime: shaped.hasDueTimeBit }));
         const clash = clashingIds(saved, ids);
         let out = shaped;
         for (const one of list) {
@@ -300,15 +300,17 @@ export function optionListOf<L extends OptionList>(list: L) {
      * The options chosen on one reminder, one line each: the quick list Edit
      * shows, and Scheduled Reminders' details. Only what was opted into is
      * listed. The lines come in the order the sheet shows the cases.
+     * `kindFacts` is what the kinds' table says about the reminder's kind,
+     * handed in.
      */
     function chosenOptionLines(parts: {
         values: Values;
         cases: readonly OptionCase<Id>[];
-        kind: ReminderKind;
+        kindFacts: KindFacts;
     }): string[] {
         const lines: string[] = [];
         for (const { id } of parts.cases) {
-            const line = listedOption(id)?.summary(listedValueOf(parts.values, id), parts.kind);
+            const line = listedOption(id)?.summary(listedValueOf(parts.values, id), parts.kindFacts);
             if (line !== undefined) lines.push(line);
         }
         return lines;

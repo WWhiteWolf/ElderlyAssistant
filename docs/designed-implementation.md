@@ -710,8 +710,8 @@ let it go.**, **The missed line stays a short while.** (179-new), and
   one is marked Done or snoozed. Missed times pile up, one line each, and
   all go together.
 - **The missed line stays a short while.** Added at 179-new (Patrick). The
-  kind's own short length: 3 days on Weekly, a week on Monthly, Quarterly,
-  Yearly and Birthdays, none on Daily.
+  kind's own short length: 3 days on Daily and Weekly, a week on Monthly,
+  Quarterly, Yearly and Birthdays.
 - **Drop it.** For things that do not matter if missed, like the daily
   text to the family. The missed notice names it when the app opens, and
   then it is gone: no missed line on any kind (Patrick, 179-new,
@@ -1358,7 +1358,10 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
   translator; they ask the options. Which options a kind offers is the
   table's to say. The one exception is Holidays' New Year notice, which
   asks the table which kinds offer Holidays; nothing the engine uses
-  reaches it.
+  reaches it. Nor is an option told a reminder's kind: its page and its
+  quick-list line are handed what the table says about the kind, whether
+  it comes once and its short while (`kindFactsOf` in `translate.ts`), so
+  no option can name a kind.
 - **Its entry in the engine.** Where an option acts in the engine, the
   spot carries a comment naming it as that option's entry: Time zone and
   the Monthly pair in `scheduler/leadmoments.ts`, If it is missed and
@@ -1368,7 +1371,8 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
 - **The tests.** A guard test fails when a folder lacks either file, when
   the folders and the two lists disagree, or when an option shuts out one
   that does not shut it out in return. Another checks each Guide line
-  against the kinds' table, each kind's one list. A proof puts pretend options on the list, a seventh and a pair
+  against the kinds' table, each kind's one list, and another checks If it
+  is missed's More about words against each kind's short while. A proof puts pretend options on the list, a seventh and a pair
   that shut each other out, and shows they go everywhere a real one goes,
   using every part of the shape: `scheduler/tests/optionproof.test.ts`.
 

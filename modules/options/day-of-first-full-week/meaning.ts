@@ -5,7 +5,7 @@
 // them is said once, in `all-options.ts`. Its entry in the engine is
 // `nextMonthlyByWeekday` in `scheduler/leadmoments.ts`.
 
-import { DAY_NAMES, isWeekday } from '../../../constants/day-names.ts';
+import { DAY_NAMES, isWeekday } from '../../../constants/dates.ts';
 import type { ReminderItem } from '../../reminder-types.ts';
 import type { ShapedItem } from '../../../scheduler/inputshape.ts';
 import type { OptionMeaning, OptionWords } from '../option-shape.ts';
