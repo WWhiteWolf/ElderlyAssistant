@@ -5,6 +5,8 @@
 // and no simulator. Everything the scheduler works with is built from these
 // two pieces.
 
+import type { ReminderSourceCode } from './inputshape.ts';
+
 /**
  * When a reminder fires: once, at one moment, and then it is spent. The
  * engine asks the phone only for single moments, never for a repeat.
@@ -32,9 +34,10 @@ export function readTrigger(value: unknown): WantedTrigger | null {
 export interface WantedReminder {
     // Names this one reminder and nothing else. See makeKey below.
     key: string;
-    // Which screen the reminder belongs to. The app already routes a tapped
-    // banner by this, so it is carried unchanged.
-    source: string;
+    // The source word: the saved kind, or its pushed-back word. The scheduler
+    // owns an alert by it, and Scheduled Reminders names its page by it. A
+    // tapped banner finds its page by the item, not by this.
+    source: ReminderSourceCode;
     // Which item on that screen.
     itemId: string;
     // The item's own name, as the banner shows it.
@@ -55,6 +58,12 @@ export interface WantedReminder {
      * step only makes the bit available.
      */
     shiftedForMissingDayBit?: boolean;
+    /**
+     * The alert is a reminder-before, one of the person's chips, rather than
+     * the alert at the moment itself. Left off on the moment itself. An OK
+     * tapped on it is written down, so the "Coming up" line clears.
+     */
+    reminderBeforeBit?: boolean;
 }
 
 /**

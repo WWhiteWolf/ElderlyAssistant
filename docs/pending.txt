@@ -18,7 +18,8 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-NEXT: not chosen yet. The code analysis (7 below) is under way.
+NEXT: finding 4 of the code analysis (7 below), a snooze judged once
+for every kind, in a fresh sitting.
 
 THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
@@ -137,8 +138,21 @@ THE ORDER (your word, 174-new), one at a time:
    build's own check found five places where the easier way was
    taken, and they are fixed. "A day past the month's end is the
    month's last day" is now written once; eight places had it by
-   hand. Next in your order is step 4, the rules written in several
-   places. What comes after the engine is yours to say.
+   hand. Step 4, the rules written in several places, has begun: its
+   first piece, finding 7, is built on the Mac. The list of reminder
+   sources now comes from the kinds' table instead of being typed by
+   hand, and nothing you see changes. Snooze and delay stay as two
+   words, your decision. Its second piece, finding 8, is built too:
+   each kind's row in the table now says everything about that kind
+   itself, instead of Quarterly and Yearly copying Monthly's, and
+   what is the same for every kind is written once. Nothing you see
+   changes. The third piece, findings 5 and 6, is built too: the
+   alert is made one way for every kind, and an early alert says
+   itself that it is early, so an OK on it is written down by that
+   and not by guessing from its buttons. Early alerts already on your
+   phone are made again once, on the first run. 756 tests pass. Next
+   in step 4 is a snooze judged once for every kind, finding 4. What
+   comes after the engine is yours to say.
 8. DROP THE TIME ZONE OPTION. Your decision: nobody uses it, and it is
    not worth the trouble it carries. Every reminder follows the phone.
    Built on the Mac, not yet on the phone: Time zone is gone from
@@ -164,6 +178,27 @@ THE ORDER (your word, 174-new), one at a time:
     the 31st keeps the last day that exists. Built on the Mac, not yet
     on your phone. Tapped on January 30 or 31, Delay 1 Month comes up
     on March 1 or 2, 30 days on.
+11. TAKE OUT EVERYTHING TO DO WITH THE TIMER. Your decision: the Timer
+    is not coming back. First a search of the whole app for anything
+    Timer, then the list brought to you. Known so far: the spare room
+    the reconcile keeps on the phone, which gives a running Timer as
+    its reason; the clean-up at opening, which cancels Timer alerts;
+    and a reconcile test that uses a Timer alert as its example. Part
+    of the spare room also lets a new alert be made before the old one
+    is cancelled, so its size is a question for you. After the code
+    analysis's piece in hand.
+12. EARLY REMINDERS GET ONLY OK. Your decision: every early reminder,
+    on every kind, gets only OK, meaning you've seen it. Today, when a
+    reminder falls on a day the month does not have, the 31st in a
+    short month or February 29 in most years, the app sounds it on the
+    last day there is, and those reminders, early ones included, get
+    two buttons, Then and Next Day, in place of the usual ones. Then
+    does nothing. Next Day sounds it again the next day, except on a
+    birthday, where it does nothing. Also your decision: a February
+    29 birthday's own reminder on February 28 gets the same buttons
+    as any other year, Done, OK and the snoozes, and Done moves it on
+    to next year as always. Then and Next Day no longer appear on
+    birthdays at all. Not built yet.
 
 
 PENDING
@@ -227,6 +262,12 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+275. 202-new (2026-12-11) — Step 4's first three pieces built on the
+    Mac: the reminder sources read from the kinds' table, each row of
+    the table written in full, and the alert built one way, knowing
+    itself whether it is early. Snooze and delay kept. The Timer to
+    come out, and every early reminder to get only OK, both your
+    decisions, waiting on the list. 756 tests pass.
 274. 201-new (2026-12-11) — Finding 3 built with your answers to A and
     C: the saved days in one fixed form, the notice naming the day a
     reminder was missed, the Appointment alert as "Due: Dec 5, 2026 at

@@ -188,12 +188,15 @@ translator and banner boundaries are:
 - **How a push-back target is calculated** — 15, 30, or 60 elapsed
   minutes; 1 or 7 calendar days; 1 calendar month; or the next
   calendar day at the item's saved hour and minute.
-- **Which source carries a pushed-back reminder** — dailysnooze,
-  weeklysnooze, monthlydelay, quarterlydelay, yearlydelay, or
-  appointmentssnooze. One Time's old oneTime and oneTimesnooze are
-  retired: nothing makes them, and the scheduler still owns them, so an
-  alert left waiting under them is cancelled (#161-new). The kind row leaves this off when push-back is not
-  allowed.
+- **How a kind is pushed back** — snooze on Daily, Weekly,
+  Appointments and Birthdays; delay on Monthly, Quarterly and Yearly.
+  The two differ only in their names, and both stay. The
+  kind row leaves this off when push-back is not allowed. A pushed-back
+  alert's source is the kind's word and this word, as dailysnooze and
+  monthlydelay, made in one place. The sources the scheduler owns, and
+  their names on Scheduled Reminders, are read from the rows: each
+  kind's word, and each pushed-back word. One Time's old words are no
+  longer owned: data from an earlier build is not carried over.
 - **What Done does** — thisCycle, advanceDate, endItem. This code is
   on the translator's table. The two-way bit is not enough, because
   there are three actions. The code replaces that bit.
@@ -589,8 +592,11 @@ built 169-new; the row's Snooze 170-new, with Appointments' 1, 5, 10,
 Done, OK, Delay 15 / 30 / 60 min. A before-chip alert uses appointmentsok
 (Patrick, #149-new; built 169-new). Same Reminders before chips as Appointments. The
 form can have any and all on at once. The phone holds only the soonest
-still ahead. Save does not ask again when none of them is on. A missing
-day uses shifteddayactions: Then, Next Day. An item on Birthdays is not
+still ahead. Save does not ask again when none of them is on. A
+February 29 birthday falls on February 28 in other years, with the same
+buttons as any year: Done, OK and the snoozes, and Done moves it on to
+next year. Then and Next Day are not on Birthdays. Decided, not built;
+today it still uses shifteddayactions. An item on Birthdays is not
 also on Appointments or Yearly. The birthdate belongs with the name, not
 with the reminder setting. Done does not move it. The next fire date is
 derived from that birthdate. A Birthday saved before the year of birth
@@ -1041,6 +1047,9 @@ The six registered sets, and no others, are:
   month. Then keeps the last day that exists. Next Day is a one-day
   push-back for this occurrence only. Dated rows name this set for
   that occurrence. It is not an Options choice.
+- **Every early reminder gets only OK**, meaning "I've seen it", on
+  every kind, a missing day's included. Decided, not built: today a
+  missing day's early reminders carry Then and Next Day.
 
 A response is looked up in the category carried by that notification.
 Before an effect changes anything, the housing loads the item by id

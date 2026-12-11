@@ -13,23 +13,29 @@
 // Skip, a snooze, a missing time and a kind that waits are all facts the
 // tree reads.
 //
-// Nothing here goes by page. A push-back's source name stays tied to the
-// current source of the saved kind, so a tapped banner still finds its page.
-// That is output naming, not a second judgment.
+// Nothing here goes by page. An alert carries the source word the
+// translator set, the kind's or its pushed-back one; that is output naming,
+// not a second judgment.
 //
 // `now` is handed in rather than read from the clock. The file reads nothing,
 // writes nothing, and knows nothing about the phone, so Node can check it.
 
 import { baseAfter, baseMoment, leadMomentsOf } from './leadmoments.ts';
-import type { ClockTimes } from './leadmoments.ts';
+import type { BaseMoment, ClockTimes } from './leadmoments.ts';
 import { armDepthFor } from './armdepth.ts';
-import type { ShapedItem } from './inputshape.ts';
+import type { BannerButtonsCode, LeadTime, ReminderSourceCode, ShapedItem } from './inputshape.ts';
 import { answerOn } from './tree.ts';
 import { translateReminderItem } from './translators/translate.ts';
 import { makeKey } from './types.ts';
 import type { WantedReminder } from './types.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { dayKeyOf, noonOn } from '../constants/dates.ts';
+
+/**
+ * The key's third part for an alert at one moment of its own: a one-off's
+ * moment itself, and a snooze or delay. The alerts on the phone carry it.
+ */
+const ONE_MOMENT_PART = 'base';
 
 /** How many due days the loop asks about at most, to guard against a fault. */
 const MOST_STEPS = 10;
@@ -65,9 +71,8 @@ export function remindersFor(
 }
 
 /**
- * A one-off has one due day. Depth is one reminder, including among an
- * appointment's several lead times: the soonest still ahead stands. When it
- * has fired, the next run arms the next.
+ * A one-off has one due day, asked about at its saved date. When it has
+ * fired, the next run arms the next of its lead times.
  */
 function oneOffAlert(shaped: ShapedItem, now: number, clockTimes: ClockTimes): WantedReminder[] {
     const base = baseMoment(shaped, now);
@@ -78,13 +83,7 @@ function oneOffAlert(shaped: ShapedItem, now: number, clockTimes: ClockTimes): W
         ? noonOn(saved.yearNumber, saved.monthNumber, saved.dayNumber)
         : base.moment;
     if (!answerOn(shaped, day, now).setsUsualAlert) return [];
-    const leads: { at: number; part: string }[] = [];
-    shaped.leadTimeList.forEach((lead, index) => {
-        const at = leadMomentsOf(shaped, base.moment, clockTimes)[index];
-        if (at > now) leads.push({ at, part: lead.leadPartText ?? 'base' });
-    });
-    leads.sort((a, b) => a.at - b.at);
-    return leads.slice(0, armDepthFor()).map((one) => baseReminder(shaped, one.at, one.part));
+    return alertsForDue(shaped, base, now, clockTimes);
 }
 
 /**
@@ -96,63 +95,70 @@ function repeatingAlert(shaped: ShapedItem, now: number, clockTimes: ClockTimes)
     let due = baseAfter(shaped, now);
     for (let step = 0; step < MOST_STEPS && due !== null; step++) {
         if (answerOn(shaped, due.moment, now).setsUsualAlert) {
-            const shifted = due.shiftedForMissingDayBit;
-            // Each fire keeps whether it is a reminder-before, so a Birthday's
-            // early alert carries OK alone (piece 6).
-            return leadMomentsOf(shaped, due.moment, clockTimes)
-                .map((at, index) => ({ at, before: isBeforeLead(shaped.leadTimeList[index]?.leadPartText) }))
-                .filter((one) => one.at > now)
-                .sort((a, b) => a.at - b.at)
-                .slice(0, armDepthFor())
-                .map((one) => baseReminder(shaped, one.at, undefined, shifted, one.before));
+            return alertsForDue(shaped, due, now, clockTimes);
         }
         due = baseAfter(shaped, due.moment);
     }
     return [];
 }
 
-/** True when a lead is a reminder-before; the moment itself has no part, or `base`. */
-function isBeforeLead(partText: string | undefined): boolean {
-    return partText !== undefined && partText !== 'base';
+/**
+ * The alerts for one due fire, one-off or repeating alike: its lead times
+ * still ahead, the soonest first, as many as the arm depth. Depth is one, so
+ * among an appointment's several lead times the soonest still ahead stands.
+ */
+function alertsForDue(
+    shaped: ShapedItem,
+    due: BaseMoment,
+    now: number,
+    clockTimes: ClockTimes,
+): WantedReminder[] {
+    const moments = leadMomentsOf(shaped, due.moment, clockTimes);
+    return shaped.leadTimeList
+        .map((lead, index) => ({ lead, at: moments[index] }))
+        .filter((one) => one.at > now)
+        .sort((a, b) => a.at - b.at)
+        .slice(0, armDepthFor())
+        .map((one) => usualAlert(shaped, one.lead, one.at, due.shiftedForMissingDayBit));
 }
 
+/**
+ * One alert of the due fire. A reminder-before carries the kind's own
+ * before set where it names one, and says it is a reminder-before; a
+ * missing-day fire carries the kind's Then or Next Day set.
+ */
+function usualAlert(shaped: ShapedItem, lead: LeadTime, at: number, shiftedBit: boolean): WantedReminder {
+    const beforeBit = lead.leadIsBeforeBit;
+    const usualSet = beforeBit && shaped.beforeBannerButtonsCode !== undefined
+        ? shaped.beforeBannerButtonsCode
+        : shaped.bannerButtonsCode;
+    const buttons = shiftedBit && shaped.shiftedBannerButtonsCode !== undefined
+        ? shaped.shiftedBannerButtonsCode
+        : usualSet;
+    return {
+        ...alertOf(shaped, shaped.sourceScreenCode, keyPartOf(shaped, lead, at), at, buttons),
+        ...(shiftedBit ? { shiftedForMissingDayBit: true } : {}),
+        ...(beforeBit ? { reminderBeforeBit: true } : {}),
+    };
+}
+
+/** The alert at the moment a snooze or delay was set to. */
 function pushBackReminder(item: ShapedItem, at: number): WantedReminder {
     const source = item.pushBackSourceCode;
     if (source === undefined) {
         throw new Error('A pushed-back item must name its reminder source');
     }
-    return {
-        key: makeKey(source, item.itemIdText, 'base'),
-        source,
-        itemId: item.itemIdText,
-        label: item.itemNameText,
-        title: item.bannerTitleText ?? '',
-        body: item.bannerBodyText ?? '',
-        categoryIdentifier: item.bannerButtonsCode,
-        trigger: { kind: 'date', at },
-    };
+    return alertOf(item, source, ONE_MOMENT_PART, at, item.bannerButtonsCode);
 }
 
-function baseReminder(
+/** What every alert of an item carries: its name, its words, its buttons and its moment. */
+function alertOf(
     item: ShapedItem,
+    source: ReminderSourceCode,
+    part: string,
     at: number,
-    partText?: string,
-    shiftedForMissingDayBit?: boolean,
-    beforeBit?: boolean,
+    buttons: BannerButtonsCode | undefined,
 ): WantedReminder {
-    const source = item.sourceScreenCode;
-    // A repeating item is named for the day it falls on. A one-off with one
-    // moment uses `base`. An appointment with several lead times uses each
-    // reminder's own id.
-    const part = partText
-        ?? (item.repeatUnitCode === undefined ? 'base' : dayStamp(at));
-    // A reminder-before alert carries its own set where the kind names one;
-    // `base` is the moment itself (#161-new). A repeating kind names its
-    // fires by day, so it says itself whether this one is before (piece 6).
-    const isBefore = beforeBit ?? isBeforeLead(partText);
-    const usualSet = isBefore && item.beforeBannerButtonsCode !== undefined
-        ? item.beforeBannerButtonsCode
-        : item.bannerButtonsCode;
     return {
         key: makeKey(source, item.itemIdText, part),
         source,
@@ -160,12 +166,19 @@ function baseReminder(
         label: item.itemNameText,
         title: item.bannerTitleText ?? '',
         body: item.bannerBodyText ?? '',
-        categoryIdentifier: shiftedForMissingDayBit && item.shiftedBannerButtonsCode
-            ? item.shiftedBannerButtonsCode
-            : usualSet,
+        categoryIdentifier: buttons,
         trigger: { kind: 'date', at },
-        ...(shiftedForMissingDayBit ? { shiftedForMissingDayBit: true } : {}),
     };
+}
+
+/**
+ * The third part of an alert's key. A one-off is named by its chip, or
+ * `base` for the moment itself, so two leads on one appointment never share
+ * a name. A repeating item is named for the day it falls on.
+ */
+function keyPartOf(shaped: ShapedItem, lead: LeadTime, at: number): string {
+    if (shaped.repeatUnitCode !== undefined) return dayStamp(at);
+    return lead.leadPartText ?? ONE_MOMENT_PART;
 }
 
 /**

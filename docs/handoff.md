@@ -66,11 +66,31 @@ These are the rulings needed every session. The rest are in
 **What the next sitting picks up, in this order unless Patrick says
 otherwise.** Nothing below has had his go to build.
 
-1. **Step 4 of the order: the rules written in several places**, one
-   finding per piece, the ones others lean on first: the kinds' table as
-   the single source, findings 7 and 8. Patrick will run it on Opus 5.5
-   on max.
-2. **The engine's calendar hand-off. Not decided.** Every calendar sum in
+1. **Step 4 of the order carries on with finding 4: a snooze judged once
+   for every kind.** It changes how every kind behaves and takes out two
+   files whose behaviour must carry over exactly. Patrick chose to start
+   it in a fresh sitting. Its reading and plan are heavy work, on high;
+   the setting for its build is named once the plan shows what must
+   carry over. Then findings 9, 10, 12, 13 and 14.
+2. **Take out everything to do with the Timer** (Patrick: it is not
+   coming back; What's Next 11). First a search of the whole app, then
+   the list brought to him. Known: `ROOM_FOR_OTHERS` in
+   `scheduler/reconcile.ts`, whose reason is a running Timer and whose
+   spare also lets a new alert be made before the old one is cancelled,
+   so its size is his question; the Timer clean-up in `dropLeftPages`,
+   `app/_layout.tsx`; and a reconcile test that uses a Timer alert as its
+   example.
+3. **Early reminders get only OK** (Patrick; What's Next 12). Decided, not
+   built. Every early reminder, on every kind, gets only OK, meaning "I've
+   seen it", the missing days included; today a missing day's early
+   reminders get Then and Next Day (`usualAlert` in
+   `scheduler/remindersfor.ts`). A February 29 Birthday's own reminder on
+   February 28 gets Done, OK and the snoozes, as on any other year; Then
+   and Next Day no longer appear on Birthdays. Found by reading, not run:
+   Then does nothing on any kind, and Next Day, a one-day delay from the
+   tap, is never saved on a Birthday. Patrick had never heard of the two
+   buttons.
+4. **The engine's calendar hand-off. Not decided.** Every calendar sum in
    `scheduler/leadmoments.ts` is told which calendar to use, on roughly
    thirty lines, and the phone's own, `localCalendar`, is the only one
    left. Taking the hand-off out is a rewrite of the engine's central
@@ -86,6 +106,18 @@ lines, decided: every time the app writes on screen is the 12-hour time,
 copy found by finding 3's check: the date picker's typed box checks by hand
 whether a typed day exists (`components/DateTimeControl.tsx` lines 70 and
 71), where `isRealDay` in `constants/dates.ts` already says it.
+
+**Seen in passing, not placed.** "A day at a set time, on the last day that
+exists" is built by hand in six places (`translate.ts` twice,
+`leadmoments.ts`, `modules/advance-dated-item.ts`, `modules/birth-year.ts`,
+`app/item-edit.tsx`); it belongs in `constants/dates.ts`, as a piece of its
+own, done whole. Three places still read old saves, against the standing
+ruling: the One Time to Appointment turn
+(`modules/one-time-to-appointment.ts`), `dropRetiredFields` in
+`translate.ts`, and the left-pages clean-up in `app/_layout.tsx`. The
+missing-day mark an alert carries is read back by the reconcile and by
+nothing else. The ahead-of-time passage is written word for word in both
+`reminder-shape.md` and `designed-implementation.md`.
 
 **A code analysis has begun: every file read against the design, for
 shortcuts.** Its findings, its method, and what is left to read are in
@@ -110,7 +142,13 @@ two: the opening notice names the day a reminder was missed when it was not
 yesterday, and the Appointment alert says "Due: Dec 5, 2026 at 2:00 PM".
 Finding 2 went out with the Time zone option. Finding 3's build left five
 shortcuts, all fixed; the check found one older copy outside it, noted
-below.
+above. **Step 4's first three pieces are built too, on the Mac only:
+findings 7, 8, 5 and 6.** The alert sources are read from the kinds'
+table, each row written in full, and an alert is built one way and says
+itself whether it is early. Nothing he sees changes; the names on the
+phone are unchanged, and early alerts already on it are made again once,
+on the first run of the next build. Snooze and delay stay as two words
+(Patrick).
 
 **What Patrick asked for: an analysis that tells him what code was built
 the easy way rather than the right way.** The work now is the engine's
@@ -119,7 +157,7 @@ leads under "Found and not checked" wait until later; they are not the
 analysis he asked for. What comes after the engine is his to say. Not yet
 read: the option folders and the rest of `modules/`, then the pages in
 `app/` and `components/`, and `constants/`. Nothing already read needs
-reading again. The test set runs 755 of 755.
+reading again. The test set runs 756 of 756.
 
 **The engine's fixes have an order, approved by Patrick.** It is written
 in full in `docs/code-analysis.md`, under "The order of the fixes":
@@ -127,7 +165,8 @@ in full in `docs/code-analysis.md`, under "The order of the fixes":
 2. one home for dates and times, done
 3. the two remaining faults; finding 2 is gone with the Time zone option,
    and finding 3 is built
-4. the rules written in several places, one finding per piece
+4. the rules written in several places, one finding per piece; 7, 8, 5
+   and 6 done, 4 next
 5. comments and documents fixed with their code.
 Each piece is checked on the Mac and stops for his review; the phone
 build waits for several. **Patrick wants this work done on Opus 5.5 on

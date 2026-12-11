@@ -8,12 +8,11 @@
 //
 // There is one translator because nothing in the engine goes by page.
 // The decision tree (`tree.ts`) branches on the capability bits, the state
-// fields and `hasDueTimeBit`; it reads the screen code only for whether a
-// kind lives on Daily.
-// `armdepth.ts` answers one for every item. The screen code is carried
-// only so a tapped banner can be routed home. That is what the codes and the
-// bits were designed to do: turn each reminder kind's difference into data,
-// set once at the boundary. The differences live in a table of rules below,
+// fields and `hasDueTimeBit`; no branch reads the screen code.
+// `armdepth.ts` answers one for every item. The screen code is carried as
+// the source word an alert is owned and named by. That is what the codes and
+// the bits were designed to do: turn each reminder kind's difference into
+// data, set once at the boundary. The differences live in a table of rules below,
 // and the translating work itself is written once.
 //
 // The rules are written as accessors rather than as field-name strings, so the
@@ -35,14 +34,16 @@ import type {
     DoneActionCode,
     HowLongCode,
     LeadTime,
+    PushBackSourceCode,
+    PushBackWordCode,
     QuarterlyStepCode,
+    ReminderSourceCode,
     RepeatUnitCode,
     ShapedItem,
     TimeWriteCode,
 } from '../inputshape.ts';
 import { quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
-import type { ReminderListSourceCode } from '../sources.ts';
-import type { ReminderItem } from '../../modules/reminder-types.ts';
+import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
 import {
     birthdayReminderLine,
     birthdayRowName,
@@ -101,10 +102,12 @@ export interface ScreenRules {
     weekdayNumberOf?: (saved: ReminderItem) => number | undefined;
     /** The items can be marked done at all. */
     canBeDoneBit: boolean;
-    /** They can be snoozed, postponed or delayed. */
-    canBePushedBackBit: boolean;
-    /** The source used for a pushed-back reminder, when this kind allows one. */
-    pushBackSourceCode?: ReminderListSourceCode;
+    /**
+     * How the kind is pushed back: snoozed or delayed. Left off, it cannot
+     * be pushed back. Its pushed-back alerts' source word is made from it,
+     * `pushBackSourceCodeOf`.
+     */
+    pushBackWordCode?: PushBackWordCode;
     /** What Done does for this kind. */
     doneActionCode: DoneActionCode;
     /** What Save writes for year, month, and day. */
@@ -205,11 +208,12 @@ export interface ScreenRules {
     quarterlyStepOf?: (saved: ReminderItem) => QuarterlyStepCode;
 
     // ---- read from the saved item ----
+    //
+    // The id, Done and the push-back time are read the same way for every
+    // kind, once, in the translating work below.
 
-    idOf: (saved: ReminderItem) => string;
-    nameOf: (saved: ReminderItem) => string;
-    isDoneOf: (saved: ReminderItem) => boolean;
-    pushedBackStampOf: (saved: ReminderItem) => number | undefined;
+    /** The name the banner and the rows show. Left off, the saved label. */
+    nameOf?: (saved: ReminderItem) => string;
     dueOf: (saved: ReminderItem) => DueFields;
     leadTimesOf: (saved: ReminderItem) => LeadTime[];
     bannerTitleTextOf: (saved: ReminderItem) => string;
@@ -225,7 +229,8 @@ export interface ScreenRules {
  */
 function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
     const due = rules.dueOf(saved);
-    const pushedBackToStamp = rules.pushedBackStampOf(saved);
+    // Only a kind that can be pushed back carries a push-back time.
+    const pushedBackToStamp = rules.pushBackWordCode !== undefined ? saved.snoozedUntil : undefined;
     const weekdayNumber = rules.weekdayNumberOf?.(saved);
     // The weekday list is written only when the weekly item has a complete
     // weekday and time.
@@ -245,8 +250,8 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         // ---- what the item is ----
 
         sourceScreenCode: saved.kind,
-        itemIdText: rules.idOf(saved),
-        itemNameText: rules.nameOf(saved),
+        itemIdText: saved.id,
+        itemNameText: nameOfItem(rules, saved),
 
         // ---- when it comes due ----
 
@@ -274,15 +279,14 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         // ---- capability bits: what this kind of item is allowed to do ----
 
         canBeDoneBit: rules.canBeDoneBit,
-        canBePushedBackBit: rules.canBePushedBackBit,
         ...(rules.snoozeStaysInItsDayBit ? { snoozeStaysInItsDayBit: true } : {}),
         ...(rules.livesOnDailyBit ? { livesOnDailyBit: true } : {}),
         ...(rules.hasNoDayBit ? { hasNoDayBit: true } : {}),
         tickLastsCode: rules.tickLastsCode,
         unansweredWarningLastsCode: rules.unansweredWarningLastsCode,
         shortWhileLastsCode: shortWhileOf(rules),
-        ...(rules.pushBackSourceCode !== undefined
-            ? { pushBackSourceCode: rules.pushBackSourceCode }
+        ...(rules.pushBackWordCode !== undefined
+            ? { pushBackSourceCode: pushBackSourceCodeOf(saved.kind, rules.pushBackWordCode) }
             : {}),
         doneActionCode: rules.doneActionCode,
         ...(rules.waitsUntilNearDays !== undefined
@@ -291,7 +295,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
 
         // ---- state: what has actually happened to this occurrence ----
 
-        isDoneBit: rules.isDoneOf(saved),
+        isDoneBit: saved.completed === true,
         doneOnDailyBit: saved.doneOnDaily === true,
         ...(typeof saved.timeSetAt === 'number'
             ? { timeSetAtStamp: saved.timeSetAt }
@@ -356,6 +360,11 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
     };
 }
 
+/** The name the banner and the rows show: the row's own, or the saved label. */
+function nameOfItem(rules: ScreenRules, saved: ReminderItem): string {
+    return rules.nameOf?.(saved) ?? saved.label;
+}
+
 // ---------------------------------------------------------------------------
 // Three: the one saved list, by kind
 // ---------------------------------------------------------------------------
@@ -367,7 +376,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
  * special case later on — zero taken from the base is the base.
  */
 const atTheMomentItself: LeadTime[] = [
-    { leadFormCode: 'offset', leadAmount: 0, leadUnitCode: 'minutes' },
+    { leadFormCode: 'offset', leadAmount: 0, leadUnitCode: 'minutes', leadIsBeforeBit: false },
 ];
 
 /** A dated item's due fields. The day of the month stays the saved day. */
@@ -413,6 +422,7 @@ function leadTimesFromReminders(item: ReminderItem): LeadTime[] {
                 leadFormCode: 'clock' as const,
                 leadDaysBefore: reminder.daysBefore ?? 0,
                 leadNamedTimeCode: named,
+                leadIsBeforeBit: true,
                 leadPartText: reminder.id,
             };
         }
@@ -420,285 +430,300 @@ function leadTimesFromReminders(item: ReminderItem): LeadTime[] {
             leadFormCode: 'offset' as const,
             leadAmount: reminder.amount,
             leadUnitCode: reminder.unit,
+            leadIsBeforeBit: true,
             leadPartText: reminder.id,
         };
     });
 }
 
-const dailyCadenceRules: ScreenRules = {
-    tickLastsCode: 'thatDay',
-    // It comes round again the next day.
-    unansweredWarningLastsCode: 'never',
-    // The short while is 3 days, past the next day's one (Patrick, 181-new).
-    shortWhileLastsCode: 'threeDaysPastTheNext',
-    repeatUnitCode: 'day',
-    repeatIntervalCount: 1,
-    canBeDoneBit: true,
-    canBePushedBackBit: true,
-    pushBackSourceCode: 'dailysnooze',
-    livesOnDailyBit: true,
-    asksShortSnoozeMinutesBit: true,
-    leftOffCalendarBit: true,
-    doneActionCode: 'thisCycle',
-    dateWriteCode: 'none',
-    timeWriteCode: 'ifPendingTime',
-    allowedOptionIds: ['whenMissed'],
-    keepsLeadChipsBit: false,
-    bannerTitleTextOf: () => 'Daily Routine',
-    bannerButtonsCode: 'routineactions',
-    idOf: (item) => item.id,
-    nameOf: (item) => item.label,
-    isDoneOf: (item) => !!item.completed,
-    pushedBackStampOf: (item) => item.snoozedUntil,
-    dueOf: (item) =>
-        typeof item.hour === 'number' && typeof item.minute === 'number'
-            ? { hasDueTimeBit: true, dueHour: item.hour, dueMinute: item.minute }
-            : { hasDueTimeBit: false },
-    leadTimesOf: () => atTheMomentItself,
-    bannerBodyTextOf: (item) => `Time for ${item.label}!`,
-};
+/**
+ * The lead times of a kind that speaks at the moment itself and nothing
+ * before.
+ */
+function speaksAtTheMoment(): LeadTime[] {
+    return atTheMomentItself;
+}
 
-const weeklyCadenceRules: ScreenRules = {
-    tickLastsCode: 'threeDays',
-    unansweredWarningLastsCode: 'threeDays',
-    repeatUnitCode: 'week',
-    repeatIntervalCount: 1,
-    canBeDoneBit: true,
-    canBePushedBackBit: true,
-    pushBackSourceCode: 'weeklysnooze',
-    doneActionCode: 'thisCycle',
-    dateWriteCode: 'weekday',
-    timeWriteCode: 'alwaysPendingTime',
-    // Weekly has no Holidays; it has Fixed or flexible (Patrick, #157-new,
-    // in place of the #119-new Thanksgiving move).
-    allowedOptionIds: ['flexible', 'whenMissed'],
-    keepsLeadChipsBit: false,
-    bannerTitleTextOf: () => 'Weekly Chore',
-    bannerButtonsCode: 'weeklyactions',
-    idOf: (item) => item.id,
-    nameOf: (item) => item.label,
-    isDoneOf: (item) => !!item.completed,
-    pushedBackStampOf: (item) => item.snoozedUntil,
-    // A flexible Weekly comes on the weekday of its last Done, so the calendar
-    // steps a week at a time from that Done. Before any Done it is the
-    // weekday picked, as a fixed one is (Patrick, #157-new).
-    weekdayNumberOf: (item) => {
-        if (typeof item.day !== 'number') return undefined;
-        const from = flexibleCountsFrom(item);
-        return from === undefined ? item.day : new Date(from).getDay();
-    },
-    dueOf: (item) =>
-        typeof item.day === 'number'
-            && typeof item.hour === 'number'
-            && typeof item.minute === 'number'
-            ? {
-                hasDueTimeBit: true,
-                dueHour: item.hour,
-                dueMinute: item.minute,
-            }
-            : { hasDueTimeBit: false },
-    leadTimesOf: () => atTheMomentItself,
-    bannerBodyTextOf: (item) => `Time for ${item.label}!`,
-};
+/**
+ * The set time itself, then any reminders-before chips. An empty chip list
+ * still speaks at the moment itself (#74-new; reverses #52-new).
+ */
+function speaksAtTheMomentAndChips(item: ReminderItem): LeadTime[] {
+    return [...atTheMomentItself, ...leadTimesFromReminders(item)];
+}
 
-const datedCadenceRules: ScreenRules = {
-    tickLastsCode: 'aWeek',
-    unansweredWarningLastsCode: 'aWeek',
-    repeatUnitCode: 'month',
-    repeatIntervalCount: 1,
-    canBeDoneBit: true,
-    canBePushedBackBit: true,
-    pushBackSourceCode: 'monthlydelay',
-    doneActionCode: 'advanceDate',
-    dateWriteCode: 'calendar',
-    timeWriteCode: 'alwaysPendingDate',
-    allowedOptionIds: ['holidays', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
-    keepsLeadChipsBit: false,
-    waitsUntilNearDays: 30,
-    bannerTitleTextOf: () => 'Monthly',
-    bannerButtonsCode: 'cadenceactions',
-    shiftedBannerButtonsCode: 'shifteddayactions',
-    idOf: (item) => item.id,
-    nameOf: (item) => item.label,
-    isDoneOf: (item) => !!item.completed,
-    pushedBackStampOf: (item) => item.snoozedUntil,
-    dueOf: (item) => {
-        const hour = typeof item.hour === 'number' ? item.hour : undefined;
-        const minute = typeof item.minute === 'number' ? item.minute : undefined;
-        return datedDueOf(item, hour, minute);
-    },
-    leadTimesOf: () => atTheMomentItself,
-    bannerBodyTextOf: (item) => `Time for ${item.label}!`,
-};
+/** The alert sentence of the kinds that come round on their own. */
+function timeForSentence(item: ReminderItem): string {
+    return `Time for ${item.label}!`;
+}
 
-const quarterlyCadenceRules: ScreenRules = {
-    ...datedCadenceRules,
-    pushBackSourceCode: 'quarterlydelay',
-    waitsUntilNearDays: 60,
-    bannerTitleTextOf: () => 'Quarterly',
-    quarterlyStepOf: (item) => quarterlyStepCodeOf(item.intervalDays),
-    repeatIntervalCount: 3,
-    allowedOptionIds: ['holidays', 'whenMissed'],
-};
+/** The alert heading that names the reminder. */
+function reminderHeading(item: ReminderItem): string {
+    return `📋 Reminder: ${item.label}`;
+}
 
-const yearlyCadenceRules: ScreenRules = {
-    ...datedCadenceRules,
-    repeatUnitCode: 'year',
-    repeatIntervalCount: 1,
-    pushBackSourceCode: 'yearlydelay',
-    waitsUntilNearDays: 60,
-    bannerTitleTextOf: () => 'Yearly',
-    allowedOptionIds: ['holidays', 'whenMissed'],
-};
-
-// The alert at an Appointment's own time has Done, OK and the delays; a
-// reminder-before alert has OK alone. An Appointment can be snoozed, from its
-// alert and from its row (Patrick, #161-new).
-const appointmentsCadenceRules: ScreenRules = {
-    tickLastsCode: 'untilDeleted',
-    // Not asked; it stays until it is deleted.
-    unansweredWarningLastsCode: 'untilDealtWith',
-    canBeDoneBit: true,
-    canBePushedBackBit: true,
-    pushBackSourceCode: 'appointmentssnooze',
-    // The same 1 to 60 minutes as Daily (#161-new).
-    asksShortSnoozeMinutesBit: true,
-    doneActionCode: 'endItem',
-    dateWriteCode: 'required',
-    // An Appointment must have a time (Patrick, #161-new).
-    timeWriteCode: 'alwaysPendingDate',
-    allowedOptionIds: ['holidays'],
-    keepsLeadChipsBit: true,
-    bannerButtonsCode: 'appointmentactions',
-    beforeBannerButtonsCode: 'appointmentsok',
-    idOf: (item) => item.id,
-    nameOf: (item) => item.label,
-    isDoneOf: (item) => !!item.completed,
-    pushedBackStampOf: (item) => item.snoozedUntil,
-    dueOf: (item) => {
-        if (typeof item.year === 'number'
-            && typeof item.month === 'number'
-            && typeof item.day === 'number') {
-            return {
-                hasDueTimeBit: true,
-                dueMoment: new Date(
-                    item.year,
-                    item.month,
-                    item.day,
-                    item.hour ?? NO_TIME_HOUR,
-                    item.minute ?? NO_TIME_MINUTE,
-                    0,
-                    0,
-                ).getTime(),
-            };
-        }
-        return { hasDueTimeBit: false };
-    },
-    // The set time itself, then any reminders-before chips. An empty chip
-    // list still speaks at the appointment (#74-new; reverses #52-new).
-    leadTimesOf: (item) => [...atTheMomentItself, ...leadTimesFromReminders(item)],
-    bannerTitleTextOf: (item) => `📋 Reminder: ${item.label}`,
-    bannerBodyTextOf: (item) => {
-        if (typeof item.year !== 'number'
-            || typeof item.month !== 'number'
-            || typeof item.day !== 'number') {
-            return '';
-        }
-        return dueSentence(
-            item.year,
-            item.month,
-            item.day,
-            item.hour ?? NO_TIME_HOUR,
-            item.minute ?? NO_TIME_MINUTE,
-        );
-    },
-};
+/** The due fields of a Monthly, Quarterly or Yearly: its saved date and time. */
+function cadenceDueOf(item: ReminderItem): DueFields {
+    const hour = typeof item.hour === 'number' ? item.hour : undefined;
+    const minute = typeof item.minute === 'number' ? item.minute : undefined;
+    return datedDueOf(item, hour, minute);
+}
 
 /** The seed year for a Birthday saved with no year. A leap year. */
 const BIRTHDAY_SEED_YEAR = 2000;
 
-// The alert at the birthday itself has Done, OK and the delays, by minutes
-// only; a reminder-before alert has OK alone, as on Appointments. The row's
-// Snooze waits for the alert at the birthday itself (piece 6, #149-new).
-const birthdaysCadenceRules: ScreenRules = {
-    tickLastsCode: 'aWeek',
-    unansweredWarningLastsCode: 'aWeek',
-    repeatUnitCode: 'year',
-    repeatIntervalCount: 1,
-    canBeDoneBit: true,
-    canBePushedBackBit: true,
-    pushBackSourceCode: 'birthdayssnooze',
-    // The same choices as Appointments (170-new).
-    asksShortSnoozeMinutesBit: true,
-    // By minutes, to later the same day, never by days (#149-new). Over
-    // midnight it is not saved, and the birthday is missed (169-new).
-    snoozeStaysInItsDayBit: true,
-    doneActionCode: 'advanceDate',
-    dateWriteCode: 'required',
-    timeWriteCode: 'ifTimeSet',
-    // Holidays came off Birthdays: a birthday stays on its date (174-new).
-    allowedOptionIds: ['whenMissed'],
-    keepsLeadChipsBit: true,
-    keepsBirthYearBit: true,
-    dateLabelText: 'Birthdate',
-    waitsUntilNearDays: 60,
-    bannerButtonsCode: 'appointmentactions',
-    beforeBannerButtonsCode: 'appointmentsok',
-    shiftedBannerButtonsCode: 'shifteddayactions',
-    idOf: (item) => item.id,
-    nameOf: (item) => birthdayRowName(item),
-    isDoneOf: (item) => !!item.completed,
-    pushedBackStampOf: (item) => item.snoozedUntil,
-    // The saved year is the seed, as saved; the calendar code walks on from
-    // it to the next birthday after whatever moment it is asked about, so a
-    // past day still finds its own. Done moves the saved year on. With no
-    // saved year, a leap year seeds it, so a 29 February keeps its day.
-    dueOf: (item) => {
-        if (typeof item.month !== 'number' || typeof item.day !== 'number') {
-            return { hasDueTimeBit: false };
-        }
-        const year = typeof item.year === 'number' ? item.year : BIRTHDAY_SEED_YEAR;
-        return datedDueOf({ ...item, year }, item.hour ?? NO_TIME_HOUR, item.minute ?? NO_TIME_MINUTE);
-    },
-    // The set time itself, then any reminders-before chips. An empty chip
-    // list still speaks at the birthday.
-    leadTimesOf: (item) => [...atTheMomentItself, ...leadTimesFromReminders(item)],
-    bannerTitleTextOf: (item) => `📋 Reminder: ${item.label}`,
-    bannerBodyTextOf: (item) => birthdayReminderLine(item),
-};
-
-const bucketlistCadenceRules: ScreenRules = {
-    tickLastsCode: 'untilDeleted',
-    // It has no day.
-    unansweredWarningLastsCode: 'never',
-    canBeDoneBit: true,
-    canBePushedBackBit: false,
-    leftOffCalendarBit: true,
-    hasNoDayBit: true,
-    doneActionCode: 'endItem',
-    dateWriteCode: 'none',
-    timeWriteCode: 'none',
-    allowedOptionIds: [],
-    keepsLeadChipsBit: false,
-    idOf: (item) => item.id,
-    nameOf: (item) => item.label,
-    isDoneOf: (item) => !!item.completed,
-    pushedBackStampOf: () => undefined,
-    dueOf: () => ({ hasDueTimeBit: false }),
-    leadTimesOf: () => [],
-    bannerTitleTextOf: (item) => `📋 Reminder: ${item.label}`,
-    bannerBodyTextOf: () => '',
-};
-
+/**
+ * The kinds' table: one row for each saved kind, each stating its own facts
+ * in full. No row is made from another.
+ */
 const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
-    daily: dailyCadenceRules,
-    weekly: weeklyCadenceRules,
-    monthly: datedCadenceRules,
-    quarterly: quarterlyCadenceRules,
-    yearly: yearlyCadenceRules,
-    appointments: appointmentsCadenceRules,
-    birthdays: birthdaysCadenceRules,
-    bucketlist: bucketlistCadenceRules,
+    daily: {
+        tickLastsCode: 'thatDay',
+        // It comes round again the next day.
+        unansweredWarningLastsCode: 'never',
+        // The short while is 3 days, past the next day's one (Patrick, 181-new).
+        shortWhileLastsCode: 'threeDaysPastTheNext',
+        repeatUnitCode: 'day',
+        repeatIntervalCount: 1,
+        canBeDoneBit: true,
+        pushBackWordCode: 'snooze',
+        livesOnDailyBit: true,
+        asksShortSnoozeMinutesBit: true,
+        leftOffCalendarBit: true,
+        doneActionCode: 'thisCycle',
+        dateWriteCode: 'none',
+        timeWriteCode: 'ifPendingTime',
+        allowedOptionIds: ['whenMissed'],
+        keepsLeadChipsBit: false,
+        bannerTitleTextOf: () => 'Daily Routine',
+        bannerButtonsCode: 'routineactions',
+        dueOf: (item) =>
+            typeof item.hour === 'number' && typeof item.minute === 'number'
+                ? { hasDueTimeBit: true, dueHour: item.hour, dueMinute: item.minute }
+                : { hasDueTimeBit: false },
+        leadTimesOf: speaksAtTheMoment,
+        bannerBodyTextOf: timeForSentence,
+    },
+
+    weekly: {
+        tickLastsCode: 'threeDays',
+        unansweredWarningLastsCode: 'threeDays',
+        repeatUnitCode: 'week',
+        repeatIntervalCount: 1,
+        canBeDoneBit: true,
+        pushBackWordCode: 'snooze',
+        doneActionCode: 'thisCycle',
+        dateWriteCode: 'weekday',
+        timeWriteCode: 'alwaysPendingTime',
+        // Weekly has no Holidays; it has Fixed or flexible (Patrick, #157-new,
+        // in place of the #119-new Thanksgiving move).
+        allowedOptionIds: ['flexible', 'whenMissed'],
+        keepsLeadChipsBit: false,
+        bannerTitleTextOf: () => 'Weekly Chore',
+        bannerButtonsCode: 'weeklyactions',
+        // A flexible Weekly comes on the weekday of its last Done, so the calendar
+        // steps a week at a time from that Done. Before any Done it is the
+        // weekday picked, as a fixed one is (Patrick, #157-new).
+        weekdayNumberOf: (item) => {
+            if (typeof item.day !== 'number') return undefined;
+            const from = flexibleCountsFrom(item);
+            return from === undefined ? item.day : new Date(from).getDay();
+        },
+        dueOf: (item) =>
+            typeof item.day === 'number'
+                && typeof item.hour === 'number'
+                && typeof item.minute === 'number'
+                ? {
+                    hasDueTimeBit: true,
+                    dueHour: item.hour,
+                    dueMinute: item.minute,
+                }
+                : { hasDueTimeBit: false },
+        leadTimesOf: speaksAtTheMoment,
+        bannerBodyTextOf: timeForSentence,
+    },
+
+    monthly: {
+        tickLastsCode: 'aWeek',
+        unansweredWarningLastsCode: 'aWeek',
+        repeatUnitCode: 'month',
+        repeatIntervalCount: 1,
+        canBeDoneBit: true,
+        pushBackWordCode: 'delay',
+        doneActionCode: 'advanceDate',
+        dateWriteCode: 'calendar',
+        timeWriteCode: 'alwaysPendingDate',
+        allowedOptionIds: ['holidays', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
+        keepsLeadChipsBit: false,
+        waitsUntilNearDays: 30,
+        bannerTitleTextOf: () => 'Monthly',
+        bannerButtonsCode: 'cadenceactions',
+        shiftedBannerButtonsCode: 'shifteddayactions',
+        dueOf: cadenceDueOf,
+        leadTimesOf: speaksAtTheMoment,
+        bannerBodyTextOf: timeForSentence,
+    },
+
+    quarterly: {
+        tickLastsCode: 'aWeek',
+        unansweredWarningLastsCode: 'aWeek',
+        repeatUnitCode: 'month',
+        repeatIntervalCount: 3,
+        canBeDoneBit: true,
+        pushBackWordCode: 'delay',
+        doneActionCode: 'advanceDate',
+        dateWriteCode: 'calendar',
+        timeWriteCode: 'alwaysPendingDate',
+        allowedOptionIds: ['holidays', 'whenMissed'],
+        keepsLeadChipsBit: false,
+        waitsUntilNearDays: 60,
+        bannerTitleTextOf: () => 'Quarterly',
+        bannerButtonsCode: 'cadenceactions',
+        shiftedBannerButtonsCode: 'shifteddayactions',
+        quarterlyStepOf: (item) => quarterlyStepCodeOf(item.intervalDays),
+        dueOf: cadenceDueOf,
+        leadTimesOf: speaksAtTheMoment,
+        bannerBodyTextOf: timeForSentence,
+    },
+
+    yearly: {
+        tickLastsCode: 'aWeek',
+        unansweredWarningLastsCode: 'aWeek',
+        repeatUnitCode: 'year',
+        repeatIntervalCount: 1,
+        canBeDoneBit: true,
+        pushBackWordCode: 'delay',
+        doneActionCode: 'advanceDate',
+        dateWriteCode: 'calendar',
+        timeWriteCode: 'alwaysPendingDate',
+        allowedOptionIds: ['holidays', 'whenMissed'],
+        keepsLeadChipsBit: false,
+        waitsUntilNearDays: 60,
+        bannerTitleTextOf: () => 'Yearly',
+        bannerButtonsCode: 'cadenceactions',
+        shiftedBannerButtonsCode: 'shifteddayactions',
+        dueOf: cadenceDueOf,
+        leadTimesOf: speaksAtTheMoment,
+        bannerBodyTextOf: timeForSentence,
+    },
+
+    // The alert at an Appointment's own time has Done, OK and the delays; a
+    // reminder-before alert has OK alone. An Appointment can be snoozed, from its
+    // alert and from its row (Patrick, #161-new).
+    appointments: {
+        tickLastsCode: 'untilDeleted',
+        // Not asked; it stays until it is deleted.
+        unansweredWarningLastsCode: 'untilDealtWith',
+        canBeDoneBit: true,
+        pushBackWordCode: 'snooze',
+        // The same 1 to 60 minutes as Daily (#161-new).
+        asksShortSnoozeMinutesBit: true,
+        doneActionCode: 'endItem',
+        dateWriteCode: 'required',
+        // An Appointment must have a time (Patrick, #161-new).
+        timeWriteCode: 'alwaysPendingDate',
+        allowedOptionIds: ['holidays'],
+        keepsLeadChipsBit: true,
+        bannerButtonsCode: 'appointmentactions',
+        beforeBannerButtonsCode: 'appointmentsok',
+        dueOf: (item) => {
+            if (typeof item.year === 'number'
+                && typeof item.month === 'number'
+                && typeof item.day === 'number') {
+                return {
+                    hasDueTimeBit: true,
+                    dueMoment: new Date(
+                        item.year,
+                        item.month,
+                        item.day,
+                        item.hour ?? NO_TIME_HOUR,
+                        item.minute ?? NO_TIME_MINUTE,
+                        0,
+                        0,
+                    ).getTime(),
+                };
+            }
+            return { hasDueTimeBit: false };
+        },
+        leadTimesOf: speaksAtTheMomentAndChips,
+        bannerTitleTextOf: reminderHeading,
+        bannerBodyTextOf: (item) => {
+            if (typeof item.year !== 'number'
+                || typeof item.month !== 'number'
+                || typeof item.day !== 'number') {
+                return '';
+            }
+            return dueSentence(
+                item.year,
+                item.month,
+                item.day,
+                item.hour ?? NO_TIME_HOUR,
+                item.minute ?? NO_TIME_MINUTE,
+            );
+        },
+    },
+
+    // The alert at the birthday itself has Done, OK and the delays, by minutes
+    // only; a reminder-before alert has OK alone, as on Appointments. The row's
+    // Snooze waits for the alert at the birthday itself (piece 6, #149-new).
+    birthdays: {
+        tickLastsCode: 'aWeek',
+        unansweredWarningLastsCode: 'aWeek',
+        repeatUnitCode: 'year',
+        repeatIntervalCount: 1,
+        canBeDoneBit: true,
+        pushBackWordCode: 'snooze',
+        // The same choices as Appointments (170-new).
+        asksShortSnoozeMinutesBit: true,
+        // By minutes, to later the same day, never by days (#149-new). Over
+        // midnight it is not saved, and the birthday is missed (169-new).
+        snoozeStaysInItsDayBit: true,
+        doneActionCode: 'advanceDate',
+        dateWriteCode: 'required',
+        timeWriteCode: 'ifTimeSet',
+        // Holidays came off Birthdays: a birthday stays on its date (174-new).
+        allowedOptionIds: ['whenMissed'],
+        keepsLeadChipsBit: true,
+        keepsBirthYearBit: true,
+        dateLabelText: 'Birthdate',
+        waitsUntilNearDays: 60,
+        bannerButtonsCode: 'appointmentactions',
+        beforeBannerButtonsCode: 'appointmentsok',
+        shiftedBannerButtonsCode: 'shifteddayactions',
+        nameOf: birthdayRowName,
+        // The saved year is the seed, as saved; the calendar code walks on from
+        // it to the next birthday after whatever moment it is asked about, so a
+        // past day still finds its own. Done moves the saved year on. With no
+        // saved year, a leap year seeds it, so a 29 February keeps its day.
+        dueOf: (item) => {
+            if (typeof item.month !== 'number' || typeof item.day !== 'number') {
+                return { hasDueTimeBit: false };
+            }
+            const year = typeof item.year === 'number' ? item.year : BIRTHDAY_SEED_YEAR;
+            return datedDueOf({ ...item, year }, item.hour ?? NO_TIME_HOUR, item.minute ?? NO_TIME_MINUTE);
+        },
+        leadTimesOf: speaksAtTheMomentAndChips,
+        bannerTitleTextOf: reminderHeading,
+        bannerBodyTextOf: birthdayReminderLine,
+    },
+
+    bucketlist: {
+        tickLastsCode: 'untilDeleted',
+        // It has no day.
+        unansweredWarningLastsCode: 'never',
+        canBeDoneBit: true,
+        leftOffCalendarBit: true,
+        hasNoDayBit: true,
+        doneActionCode: 'endItem',
+        dateWriteCode: 'none',
+        timeWriteCode: 'none',
+        allowedOptionIds: [],
+        keepsLeadChipsBit: false,
+        dueOf: () => ({ hasDueTimeBit: false }),
+        leadTimesOf: () => [],
+        bannerTitleTextOf: reminderHeading,
+        bannerBodyTextOf: () => '',
+    },
 };
 
 /** True when a value names one row in the current saved-kind table. */
@@ -856,7 +881,7 @@ export function leftOffCalendarOf(kind: ReminderItem['kind']): boolean {
 
 /** The visible name from the translator's table. */
 export function itemNameOf(item: ReminderItem): string {
-    return rulesByKind[item.kind].nameOf(item);
+    return nameOfItem(rulesByKind[item.kind], item);
 }
 
 /** The date line on New and Edit, or Due Date when the table leaves it off. */
@@ -951,4 +976,54 @@ export function optionsOfferedFor(item: ReminderItem): OptionId[] {
         rules.allowedOptionIds,
         { hasTime: rules.dueOf(item).hasDueTimeBit },
     );
+}
+
+// ---------------------------------------------------------------------------
+// Four: the alert sources, read from the table
+// ---------------------------------------------------------------------------
+
+/**
+ * The source word a kind's pushed-back alerts carry: the kind's word, then
+ * its push-back word, as "dailysnooze" and "monthlydelay". Made here only.
+ */
+function pushBackSourceCodeOf(kind: ReminderKind, word: PushBackWordCode): PushBackSourceCode {
+    return `${kind}${word}`;
+}
+
+/** What one source word stands for: its kind, and how it was pushed back. */
+export interface ReminderSource {
+    kind: ReminderKind;
+    /** Left off on the alert at the kind's own time. */
+    pushBackWordCode?: PushBackWordCode;
+}
+
+/**
+ * Every source word, from the table's rows: each kind's own, and each
+ * pushed-back one. A kind added to the table brings its words with it.
+ * Bucket List's word is here too, though it never makes an alert.
+ */
+const sourcePairs: readonly [ReminderSourceCode, ReminderSource][] =
+    (Object.keys(rulesByKind) as ReminderKind[]).flatMap((kind) => {
+        const word = rulesByKind[kind].pushBackWordCode;
+        const own: [ReminderSourceCode, ReminderSource] = [kind, { kind }];
+        return word === undefined
+            ? [own]
+            : [own, [pushBackSourceCodeOf(kind, word), { kind, pushBackWordCode: word }]];
+    });
+
+/** The same, looked up by any word the phone hands back. */
+const sourcesByCode: ReadonlyMap<string, ReminderSource> = new Map(sourcePairs);
+
+/**
+ * The sources the scheduler answers for. A reminder carrying any other
+ * source is never cancelled and never counted as one of the app's: it is
+ * left where it is and counted against the room the phone has. When the
+ * saved list cannot be read, reminders carrying these are left on the phone,
+ * since unknown is not empty.
+ */
+export const REMINDER_SOURCE_CODES: readonly ReminderSourceCode[] = sourcePairs.map(([code]) => code);
+
+/** What a source word stands for, or nothing when it is not one of these. */
+export function reminderSourceOf(code: string): ReminderSource | undefined {
+    return sourcesByCode.get(code);
 }

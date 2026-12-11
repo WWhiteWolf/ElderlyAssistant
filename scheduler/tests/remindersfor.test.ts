@@ -96,6 +96,44 @@ export function runRemindersForTests(): void {
         );
     });
 
+    test('A Bucket List item gives no reminder, whatever is saved on it', () => {
+        const paris = reminderItem({
+            kind: 'bucketlist', label: 'Paris', year: 2026, month: 7, day: 26, hour: 9, minute: 0, completed: false,
+        });
+        assertSame(wantedOf(paris), [], 'Bucket List has no day, so nothing is armed');
+    });
+
+    test('A one-off reminder-before says so; the alert at its own time does not', () => {
+        const dentist = reminderItem({
+            kind: 'appointments', label: 'Dentist', year: 2026, month: 7, day: 25, hour: 10, minute: 0,
+            reminders: [{ id: 'r1', amount: 30, unit: 'minutes' }],
+        });
+        const early = wantedOf(dentist);
+        assertSame(
+            early.map((one) => [one.key, one.reminderBeforeBit, one.categoryIdentifier]),
+            [['appointments:a1:r1', true, 'appointmentsok']],
+            'half past nine: the chip, named by its own id, with OK alone',
+        );
+        const own = wantedOf(dentist, new Date(2026, 7, 25, 9, 45, 0, 0).getTime());
+        assertSame(
+            own.map((one) => [one.key, one.reminderBeforeBit, one.categoryIdentifier]),
+            [['appointments:a1:base', undefined, 'appointmentactions']],
+            'ten o\'clock: the moment itself, named base, with Done, OK and the delays',
+        );
+    });
+
+    test('A repeating reminder-before says so, through the same road', () => {
+        const pat = reminderItem({
+            kind: 'birthdays', id: 'b1', label: 'Pat', year: 2026, month: 7, day: 27, hour: 9, minute: 0,
+            reminders: [{ id: 'r1', amount: 1, unit: 'days' }],
+        });
+        assertSame(
+            wantedOf(pat).map((one) => [one.key, one.reminderBeforeBit, one.categoryIdentifier]),
+            [['birthdays:b1:20260826', true, 'appointmentsok']],
+            'the day before: named by its day, with OK alone',
+        );
+    });
+
     test('An empty list gives nothing', () => {
         assert(wantedOf([]).length === 0, 'expected no reminders');
     });

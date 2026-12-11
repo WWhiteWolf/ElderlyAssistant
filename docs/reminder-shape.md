@@ -201,8 +201,10 @@ Claude. How each option is saved is listed in
 Options". The Options redesign is in `docs/options.md`.
 
 **What the kind is allowed to do.** `canBeDoneBit`.
-`canBePushedBackBit`. `pushBackSourceCode`, left off when a push-back
-is not allowed. `doneActionCode`, the three words. `waitsUntilNearDays`,
+`pushBackSourceCode`, left off when a push-back is not allowed; the tree
+reads "can be snoozed" from whether it is there. The translator makes it
+from the kind and the row's push-back word, snooze or delay, as
+"dailysnooze" and "monthlydelay". `doneActionCode`, the three words. `waitsUntilNearDays`,
 left off when the kind does not wait. There is no group banner.
 `livesOnDailyBit`, Daily only, rides on the shape: the tree's
 `livesOnDaily` and the time a Daily's Done and alert mark read it.
@@ -229,7 +231,11 @@ pressed.
 amount and a unit: minutes, hours, or days. A clock lead carries how
 many days before, and morning, midday, or evening. An empty list
 means nothing to say. The engine does not guess that from the kind.
-Each row writes its own leads.
+Each row writes its own leads. Each lead says whether it is a
+reminder-before, `leadIsBeforeBit`: yes on one of the person's chips,
+no on the moment itself. The alert carries it as `reminderBeforeBit`,
+and an OK tapped on such an alert is written down. One function builds
+the alerts of a due fire for every kind.
 
 **The banner.** `bannerTitleText`, `bannerBodyText`, and
 `bannerButtonsCode`. `shiftedBannerButtonsCode` is the Then / Next

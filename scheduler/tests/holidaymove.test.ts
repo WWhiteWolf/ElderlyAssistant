@@ -52,7 +52,7 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
         hasDueTimeBit: true,
         dueMoment: at(2026, 11, 25, 9, 0),
         canBeDoneBit: false,
-        canBePushedBackBit: true,
+        pushBackSourceCode: 'appointmentssnooze',
         doneActionCode: 'advanceDate',
         tickLastsCode: 'aWeek',
         unansweredWarningLastsCode: 'aWeek',

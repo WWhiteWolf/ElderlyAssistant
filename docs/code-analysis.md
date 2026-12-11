@@ -100,7 +100,8 @@ the next one smaller.
    3 is built, with questions A and C.
 4. **The rules written in several places, one finding per piece, the
    ones others lean on first.** The kinds' table as the single source,
-   findings 7 and 8; the alert built one way, findings 5 and 6; a snooze
+   findings 7 and 8, both done; the alert built one way, findings 5 and 6,
+   both done; a snooze
    judged once for every kind, finding 4; then 9, 10, 12, 13 and 14.
 5. **Wrong comments and documents, findings 23 and 24,** are fixed in
    the same piece as the code they describe, not as a pass of their own.
@@ -291,7 +292,13 @@ kind.**
   whole.
 
 **5. Whether an alert is "the moment itself" or a reminder-before is
-worked out three ways.**
+worked out three ways. Fixed.** Each lead time carries `leadIsBeforeBit`,
+set once by the translator; the join and the tree read it, and the alert
+carries it to the phone as `reminderBeforeBit`, which the banner's OK
+reads in place of the button set. The reconcile compares it, and the
+missing-day mark, so a change to either reaches the phone. `base` is left
+only as the name of an alert at one moment of its own, written once. As it
+was found:
 - Where: `scheduler/remindersfor.ts` lines 84, 116, 125 and 148;
   `scheduler/tree.ts` line 756; and `withEarlyOk` in
   `scheduler/shown-on-date.ts` lines 125 to 130.
@@ -301,7 +308,12 @@ worked out three ways.**
 - Better way: the lead time says it itself, as a named yes-or-no the
   translator sets once. The alert carries that fact, and all three read it.
 
-**6. The alert for a due time is built twice.**
+**6. The alert for a due time is built twice. Fixed.** `alertsForDue` in
+`scheduler/remindersfor.ts` builds the alerts of one due fire for one-off
+and repeating kinds alike, and every alert, a push-back's included, takes
+its common parts from `alertOf`. The two roads keep only their own gate:
+a one-off is asked about on its saved date, a repeating kind walks its
+coming days. Names on the phone are unchanged. As it was found:
 - Where: `oneOffAlert` and `repeatingAlert` in
   `scheduler/remindersfor.ts`, lines 72 to 112, and the five-part
   `baseReminder` they share, lines 136 to 142.
@@ -312,7 +324,19 @@ worked out three ways.**
   road works out.
 - Better way: one function, handed a due time, for both.
 
-**7. The list of alert sources is kept by hand beside the kinds' table.**
+**7. The list of alert sources is kept by hand beside the kinds' table.
+Fixed.** Each row says how its kind is pushed back, snooze or delay, in
+place of the two fields that had to agree. The translator makes the
+pushed-back word from the kind and that word, so the words on the phone
+are unchanged. `REMINDER_SOURCE_CODES` and `reminderSourceOf`, at the end
+of `scheduler/translators/translate.ts`, read every source from the rows;
+the scheduler owns those, and Scheduled Reminders names each one from it,
+`pageNameOfSource` in `scheduler/queueview.ts`. `sources.ts` is gone, with
+its three names and One Time's retired words, and so is the engine's own
+copy of the kinds list, `SourceScreenCode`; an alert's source is now one of
+the table's words. Bucket List's word is on the list, though it makes no
+alert. Five comments that said a tapped banner finds its page by the
+source were corrected; it goes by the item. As it was found:
 - Where: `scheduler/sources.ts` lines 8 to 23; `PAGE_NAMES` in
   `scheduler/queueview.ts` lines 34 to 49; and each kind's row in the
   translator.
@@ -328,7 +352,16 @@ worked out three ways.**
   source is typed as one of the listed words so TypeScript refuses a
   missing one.
 
-**8. The kinds' table is not a plain statement of each kind.**
+**8. The kinds' table is not a plain statement of each kind. Fixed.**
+`rulesByKind` is the table itself, one row per kind written in place, and
+no row is made from another. The id, Done and the push-back time are read
+once in the translating work, the push-back time only on a kind that can
+be pushed back; the name is the saved label unless a row gives its own,
+which only Birthdays does. "Time for …!", the "📋 Reminder:" heading, the
+two lead-time lists and the Monthly, Quarterly and Yearly due fields are
+each written once, and the rows point at them. `canBeDoneBit`, yes on
+every row, stays for finding 28. `standsForGroupBit` had already gone with
+the leftovers. As it was found:
 - Where: `scheduler/translators/translate.ts`, lines 440 to 720.
 - What, first: Quarterly's and Yearly's rows are made by copying Monthly's
   row and writing over parts of it (lines 549 to 567). Anything added to

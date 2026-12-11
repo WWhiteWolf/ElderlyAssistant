@@ -16,41 +16,31 @@ import { FULL_DAY_NAMES, FULL_MONTH_NAMES, startOfDayAhead, twelveHourTime } fro
 import { PAGE_LABELS } from '../constants/page-names.ts';
 import type { QueueEntry } from './reconcile.ts';
 import type { WantedTrigger } from './types.ts';
-import { isReminderListSourceCode } from './sources.ts';
-import type { ReminderListSourceCode } from './sources.ts';
+import type { PushBackWordCode } from './inputshape.ts';
+import { reminderSourceOf } from './translators/translate.ts';
 
-/**
- * What each page is called on screen.
- *
- * The key is the current source the app tags a reminder with, which is also
- * how a tapped banner finds its way back to the right page. A source that is
- * not here belongs to something the screen cannot name, and those are counted
- * but never listed.
- *
- * Every cadence has its own source. A snoozed or delayed source is named
- * separately so it does not look like a second copy of the base reminder.
- */
-export const PAGE_NAMES: Record<ReminderListSourceCode, string> = {
-    daily: PAGE_LABELS.daily,
-    dailysnooze: `${PAGE_LABELS.daily} — snoozed`,
-    weekly: PAGE_LABELS.weekly,
-    weeklysnooze: `${PAGE_LABELS.weekly} — snoozed`,
-    monthly: PAGE_LABELS.monthly,
-    monthlydelay: `${PAGE_LABELS.monthly} — delayed`,
-    quarterly: PAGE_LABELS.quarterly,
-    quarterlydelay: `${PAGE_LABELS.quarterly} — delayed`,
-    yearly: PAGE_LABELS.yearly,
-    yearlydelay: `${PAGE_LABELS.yearly} — delayed`,
-    appointments: PAGE_LABELS.appointments,
-    appointmentssnooze: `${PAGE_LABELS.appointments} — snoozed`,
-    birthdays: PAGE_LABELS.birthdays,
-    birthdayssnooze: `${PAGE_LABELS.birthdays} — snoozed`,
+/** How a pushed-back reminder is described beside its page's name. */
+const PUSHED_BACK_WORDS: Record<PushBackWordCode, string> = {
+    snooze: 'snoozed',
+    delay: 'delayed',
 };
 
-/** The page name a queue row should show. */
-function pageNameOf(entry: QueueEntry): string | undefined {
-    if (!isReminderListSourceCode(entry.source)) return undefined;
-    return PAGE_NAMES[entry.source];
+/**
+ * What a source is called on screen: its page's name, and for a snoozed or
+ * delayed reminder that word beside it, so it does not look like a second
+ * copy of the reminder at its own time, as "Daily — snoozed".
+ *
+ * The sources come from the kinds' table. A source that is not one of them
+ * belongs to something the screen cannot name, and those are counted but
+ * never listed.
+ */
+export function pageNameOfSource(source: string): string | undefined {
+    const what = reminderSourceOf(source);
+    if (what === undefined) return undefined;
+    const page = PAGE_LABELS[what.kind];
+    return what.pushBackWordCode === undefined
+        ? page
+        : `${page} — ${PUSHED_BACK_WORDS[what.pushBackWordCode]}`;
 }
 
 /** One pending reminder, described for a person rather than for the app. */
@@ -94,7 +84,7 @@ export function lastDueTime(trigger: WantedTrigger, now: number): number | null 
  */
 export function toPending(entry: QueueEntry, now: number): PendingReminder | null {
     if (!entry.source) return null;
-    const page = pageNameOf(entry);
+    const page = pageNameOfSource(entry.source);
     if (!page) return null;
 
     return {

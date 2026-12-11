@@ -460,7 +460,7 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
         unansweredWarningLasts: shaped.unansweredWarningLastsCode,
         shortWhileLasts: shaped.shortWhileLastsCode,
         canBeDone: shaped.canBeDoneBit,
-        canBeSnoozed: shaped.canBePushedBackBit,
+        canBeSnoozed: shaped.pushBackSourceCode !== undefined,
         repeats: shaped.repeatUnitCode !== undefined,
         hasTime: shaped.hasDueTimeBit,
         waitsUntilNear: shaped.waitsUntilNearDays !== undefined,
@@ -731,10 +731,7 @@ export function comingUpWordOf(
     const setAt = shaped.timeSetAtStamp ?? -Infinity;
     const moments = leadMomentsOf(shaped, due, clockTimes);
     const early = moments
-        .filter((at, index) => {
-            const part = shaped.leadTimeList[index]?.leadPartText;
-            return part !== undefined && part !== 'base' && at < due;
-        })
+        .filter((at, index) => shaped.leadTimeList[index]?.leadIsBeforeBit === true && at < due)
         .sort((a, b) => a - b);
     let unanswered = false;
     const gone = early.filter((at) => at <= now && at > setAt);

@@ -23,7 +23,9 @@ import {
     repeatUnitCodeOf,
     sanitizeCurrentReminderItems,
     usesWeeklyCycleStampOf,
+    REMINDER_SOURCE_CODES,
 } from '../translators/translate.ts';
+import { pageNameOfSource } from '../queueview.ts';
 import { QUARTERLY_STEP_CODES } from '../inputshape.ts';
 import { momentsFor } from './helpers.ts';
 import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
@@ -108,7 +110,7 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('Every kind that allows push-back names its source on the table', () => {
+    test('Every kind that allows push-back has its source word made from its row', () => {
         assertSame(
             [
                 shapeOf(item({ kind: 'daily' })).pushBackSourceCode,
@@ -130,7 +132,33 @@ export function runTranslatorCadenceTests(): void {
                 'birthdayssnooze',
                 undefined,
             ],
-            'the join reads table data and never reconstructs a source from kind',
+            'the translator makes each from the kind and its row\'s word; the join only reads it',
+        );
+    });
+
+    test('Every source word a kind\'s alerts carry is owned and named', () => {
+        const kinds: ReminderItem['kind'][] = [
+            'daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist',
+        ];
+        const carried = kinds.flatMap((kind) => {
+            const shaped = shapeOf(item({ kind }));
+            return shaped.pushBackSourceCode === undefined
+                ? [shaped.sourceScreenCode]
+                : [shaped.sourceScreenCode, shaped.pushBackSourceCode];
+        });
+        assertSame(
+            [...REMINDER_SOURCE_CODES].sort(),
+            [...carried].sort(),
+            'the scheduler owns exactly the words the table\'s rows give',
+        );
+        assert(
+            REMINDER_SOURCE_CODES.every((code) => pageNameOfSource(code) !== undefined),
+            'every owned word has a name on Scheduled Reminders',
+        );
+        assertSame(
+            [pageNameOfSource('monthlydelay'), pageNameOfSource('weekly')],
+            ['Monthly — delayed', 'Weekly'],
+            'a pushed-back word says how; a kind\'s own word is its page',
         );
     });
 
@@ -150,8 +178,8 @@ export function runTranslatorCadenceTests(): void {
             'the set time is one lead, and each before-chip is another',
         );
         assertSame(
-            [shaped.beforeBannerButtonsCode, shaped.canBePushedBackBit],
-            ['appointmentsok', true],
+            [shaped.beforeBannerButtonsCode, shaped.pushBackSourceCode],
+            ['appointmentsok', 'appointmentssnooze'],
             'a before alert has OK alone, and an Appointment can be snoozed (#161-new)',
         );
     });

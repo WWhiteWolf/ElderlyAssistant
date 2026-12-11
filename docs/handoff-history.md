@@ -17,6 +17,22 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 202-new (2026-12-11): step 4's first three pieces built on the Mac, findings 7, 8, 5 and 6; snooze and delay kept; the Timer to come out; early reminders to get only OK
+
+- **Commit.** 201-new was committed (Patrick).
+- **The model.** Opus 5.5; the builds on high, at Claude's naming, and Patrick agreed.
+- **Patrick's standing word for code work.** Do not take the easier way over the better one, do not have one thing done in more than one place unless it must be, and bring any question to him.
+- **Finding 7, built.** Each row of the kinds' table says how its kind is pushed back, snooze or delay; the pushed-back source word is made from the kind and that word, so the words on the phone are unchanged. The sources the scheduler owns and their names on Scheduled Reminders are read from the rows. `sources.ts`, its three names, the engine's copy of the kinds list and One Time's retired words are gone, the last by the past-saves ruling. Five wrong comments about a tapped banner finding its page by its source were corrected; it goes by the item.
+- **Snooze and delay stay (Patrick).** They differ only in name; two is more intuitive, and keeping both costs nothing.
+- **Finding 8, built.** The table is one block, a full row per kind; Quarterly and Yearly no longer copy Monthly's. The id, Done and the push-back time are read once; the name is the label unless a row gives its own, which only Birthdays does; the shared sentence, heading, lead lists and dated due fields are each written once.
+- **Findings 5 and 6, built.** Each lead time says whether it is a reminder-before; one function builds the alerts of a due fire for every kind; the alert carries the mark, and the banner's OK reads it in place of the button set. The reconcile compares the mark and the missing-day mark, so early alerts on the phone are remade once on the next build's first run.
+- **The Timer comes out (Patrick).** It is not coming back. Put on the list as What's Next 11, to be done after the analysis's piece in hand.
+- **Then and Next Day.** Read, not run: Then does nothing on any kind; Next Day is a one-day delay from the tap, never saved on a Birthday, so a February 29 Birthday in other years had buttons that did nothing. Patrick had never heard of them. His decisions: every early reminder, on every kind, gets only OK; a February 29 Birthday's own reminder on February 28 gets Done, OK and the snoozes, as any year. What's Next 12, not built.
+- **How it went.** Claude used code names in plain-language answers again, and once ended a step with neither the next step nor a question; Patrick called out both.
+- **Found, not fixed.** A day-at-a-set-time sum built by hand in six places; three places still reading old saves; the missing-day mark read by nothing but the reconcile; the ahead-of-time passage repeated in two design files. In the handoff.
+- **Next.** Finding 4, the snooze judged once for every kind, in a fresh sitting.
+- **Checks.** 756 of 756; TypeScript clean; the code checker reports only older findings.
+
 ## 201-new (2026-12-11): finding 3 built with questions A and C, on the Mac; past saves not worried about; the month's-last-day rule written once; the log lines' 12-hour clock decided
 
 - **Commit.** 200-new was committed (Patrick).

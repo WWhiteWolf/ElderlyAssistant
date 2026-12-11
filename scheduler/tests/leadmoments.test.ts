@@ -38,6 +38,7 @@ const NOTHING_BEFORE: LeadTime = {
     leadFormCode: 'offset',
     leadAmount: 0,
     leadUnitCode: 'minutes',
+    leadIsBeforeBit: false,
 };
 
 /**
@@ -52,7 +53,7 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
         hasDueTimeBit: true,
         dueMoment: at(2026, 5, 3, 14, 0),
         canBeDoneBit: false,
-        canBePushedBackBit: true,
+        pushBackSourceCode: 'monthlydelay',
         doneActionCode: 'advanceDate',
         tickLastsCode: 'aWeek',
         unansweredWarningLastsCode: 'aWeek',
@@ -157,7 +158,7 @@ export function runLeadMomentsTests(): void {
         assertSame(
             momentsOf({
                 leadTimeList: [
-                    { leadFormCode: 'offset', leadAmount: 30, leadUnitCode: 'minutes' },
+                    { leadFormCode: 'offset', leadAmount: 30, leadUnitCode: 'minutes', leadIsBeforeBit: true },
                 ],
             }),
             [at(2026, 5, 3, 13, 30)],
@@ -166,7 +167,7 @@ export function runLeadMomentsTests(): void {
         assertSame(
             momentsOf({
                 leadTimeList: [
-                    { leadFormCode: 'offset', leadAmount: 2, leadUnitCode: 'hours' },
+                    { leadFormCode: 'offset', leadAmount: 2, leadUnitCode: 'hours', leadIsBeforeBit: true },
                 ],
             }),
             [at(2026, 5, 3, 12, 0)],
@@ -176,7 +177,7 @@ export function runLeadMomentsTests(): void {
             momentsOf({
                 dueMoment: at(2026, 5, 10, 14, 0),
                 leadTimeList: [
-                    { leadFormCode: 'offset', leadAmount: 3, leadUnitCode: 'days' },
+                    { leadFormCode: 'offset', leadAmount: 3, leadUnitCode: 'days', leadIsBeforeBit: true },
                 ],
             }),
             [at(2026, 5, 7, 14, 0)],
@@ -188,7 +189,7 @@ export function runLeadMomentsTests(): void {
         assertSame(
             momentsOf({
                 leadTimeList: [
-                    { leadFormCode: 'clock', leadDaysBefore: 2, leadNamedTimeCode: 'midday' },
+                    { leadFormCode: 'clock', leadDaysBefore: 2, leadNamedTimeCode: 'midday', leadIsBeforeBit: true },
                 ],
             }),
             [at(2026, 5, 1, 13, 45)],
@@ -200,7 +201,7 @@ export function runLeadMomentsTests(): void {
         assertSame(
             momentsOf({
                 leadTimeList: [
-                    { leadFormCode: 'clock', leadDaysBefore: 0, leadNamedTimeCode: 'morning' },
+                    { leadFormCode: 'clock', leadDaysBefore: 0, leadNamedTimeCode: 'morning', leadIsBeforeBit: true },
                 ],
             }),
             [at(2026, 5, 3, 7, 15)],
@@ -252,7 +253,7 @@ export function runLeadMomentsTests(): void {
             momentsOf({
                 dueMoment: at(2026, 5, 1, 10, 0),
                 leadTimeList: [
-                    { leadFormCode: 'offset', leadAmount: 2, leadUnitCode: 'hours' },
+                    { leadFormCode: 'offset', leadAmount: 2, leadUnitCode: 'hours', leadIsBeforeBit: true },
                     NOTHING_BEFORE,
                 ],
             }),
@@ -286,8 +287,8 @@ export function runLeadMomentsTests(): void {
         assertSame(
             momentsOf({
                 leadTimeList: [
-                    { leadFormCode: 'offset', leadAmount: 30, leadUnitCode: 'minutes' },
-                    { leadFormCode: 'offset', leadAmount: 2, leadUnitCode: 'hours' },
+                    { leadFormCode: 'offset', leadAmount: 30, leadUnitCode: 'minutes', leadIsBeforeBit: true },
+                    { leadFormCode: 'offset', leadAmount: 2, leadUnitCode: 'hours', leadIsBeforeBit: true },
                 ],
             }),
             [at(2026, 5, 3, 13, 30), at(2026, 5, 3, 12, 0)],

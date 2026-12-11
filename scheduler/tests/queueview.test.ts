@@ -90,10 +90,6 @@ export function runQueueViewTests(): void {
         assertSame(row?.page, 'Daily — snoozed', 'expected the snooze named');
     });
 
-    test('A retired One Time alert is not listed', () => {
-        assertSame(toPending(entry({ source: 'oneTimesnooze' }), NOW), null, 'One Time is gone (#161-new)');
-    });
-
     test('An Appointment snooze is named on Appointments', () => {
         const row = toPending(entry({ source: 'appointmentssnooze' }), NOW);
         assertSame(row?.page, 'Appointments — snoozed', 'expected the Appointment snooze named');
@@ -143,14 +139,6 @@ export function runQueueViewTests(): void {
             toPending(entry({ source: 'birthdays', title: '📋 Reminder: Pat' }), NOW)?.page,
             'Birthdays',
             'expected Birthdays',
-        );
-    });
-
-    test('Bucket List has no notification row', () => {
-        assertSame(
-            toPending(entry({ source: 'bucketlist', title: '📋 Reminder: Paris' }), NOW),
-            null,
-            'Bucket List produces no reminder',
         );
     });
 

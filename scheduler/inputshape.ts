@@ -18,18 +18,27 @@
 // This file touches no storage, no phone, no React Native and no Expo. It is
 // plain data, so Node can read it in a fraction of a second.
 
-import type { ReminderListSourceCode } from './sources.ts';
+import type { ReminderKind } from '../modules/reminder-types.ts';
 
-/** The current source carried from a saved kind into notification data. */
-export type SourceScreenCode =
-    | 'daily'
-    | 'weekly'
-    | 'monthly'
-    | 'quarterly'
-    | 'yearly'
-    | 'appointments'
-    | 'birthdays'
-    | 'bucketlist';
+/**
+ * How a kind's reminder is pushed back: snoozed or delayed. The kinds' table
+ * gives each kind that can be pushed back one of the two; the words differ
+ * only in what they are called.
+ */
+export type PushBackWordCode = 'snooze' | 'delay';
+
+/**
+ * The source word a pushed-back alert carries: its kind's word, then the
+ * push-back word, as "dailysnooze" and "monthlydelay".
+ */
+export type PushBackSourceCode = `${ReminderKind}${PushBackWordCode}`;
+
+/**
+ * The source word an alert from the saved list carries: its kind's word, or,
+ * pushed back, that word with the push-back word. The words in use are read
+ * from the kinds' table, `REMINDER_SOURCE_CODES` in the translator.
+ */
+export type ReminderSourceCode = ReminderKind | PushBackSourceCode;
 
 /**
  * A day of the person's own, for one reminder. Months count from 0 for
@@ -238,25 +247,29 @@ export function quarterlyStepDaysOf(code: QuarterlyStepCode): number | undefined
  * The form code says which of the two sets of fields is the live one, so a
  * lead time can never be half of each.
  */
-export type LeadTime =
+export type LeadTime = {
+    // A reminder-before, one of the person's chips, rather than the alert at
+    // the moment itself. Set once by the translator; the join, the tree and
+    // the alert all read it here.
+    leadIsBeforeBit: boolean;
+    // Which of this item's reminders this is, when the saved list names
+    // them. Used as the third part of a one-off's key so two leads on one
+    // appointment never share a name. The moment itself leaves it off.
+    leadPartText?: string;
+} & (
     | {
         leadFormCode: 'offset';
         // Counted straight back from the due moment.
         leadAmount: number;
         leadUnitCode: LeadUnitCode;
-        // Which of this item's reminders this is, when the saved list names
-        // them. Used as the third part of the key so two leads on one
-        // appointment never share a name. A dated cadence has one moment and
-        // leaves it off.
-        leadPartText?: string;
     }
     | {
         leadFormCode: 'clock';
         // Counted back this many whole days, then set to the named time.
         leadDaysBefore: number;
         leadNamedTimeCode: LeadNamedTimeCode;
-        leadPartText?: string;
-    };
+    }
+);
 
 /**
  * One item, in the shape the engine reads.
@@ -273,8 +286,8 @@ export type LeadTime =
 export interface ShapedItem {
     // ---- what the item is ----
 
-    /** The current source for this saved kind. */
-    sourceScreenCode: SourceScreenCode;
+    /** The saved kind: the source word its alerts carry. */
+    sourceScreenCode: ReminderKind;
     /** The item's own id on that screen. */
     itemIdText: string;
     /** The name the banner shows. */
@@ -391,15 +404,14 @@ export interface ShapedItem {
 
     /** The item can be marked done at all. */
     canBeDoneBit: boolean;
-    /** It can be snoozed, postponed or delayed. */
-    canBePushedBackBit: boolean;
     /**
-     * The notification source for that pushed-back moment.
+     * The source word for a pushed-back moment, made by the translator from
+     * the kind and its row's push-back word, so the join never names kinds.
      *
-     * Left off when this kind cannot be pushed back. The translator carries
-     * the source from the kind's one row so the join never names kinds.
+     * Left off when this kind cannot be pushed back, and that is the whole
+     * of it: the tree reads "can be snoozed" from whether it is here.
      */
-    pushBackSourceCode?: ReminderListSourceCode;
+    pushBackSourceCode?: PushBackSourceCode;
     /**
      * What Done does for this kind.
      *

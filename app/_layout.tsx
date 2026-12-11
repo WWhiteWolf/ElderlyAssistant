@@ -269,7 +269,7 @@ function RootHousing() {
       // last day and changes nothing.
       if (actionDefinition.effectCode === 'acknowledge') {
         const okItemId = data?.itemId as string | undefined;
-        if (okItemId) await recordEarlyOk(okItemId, alertFiredAt(response), categoryCode);
+        if (okItemId) await recordEarlyOk(okItemId, alertFiredAt(response), data?.reminderBeforeBit === true);
         return;
       }
       if (actionDefinition.effectCode === 'keepShiftedDay') return;

@@ -13,7 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { SchedulableTriggerInputTypes } from 'expo-notifications';
 
-import { REMINDER_ITEM_SOURCES, reconcile } from './reconcile.ts';
+import { reconcile } from './reconcile.ts';
 import type { Plan, QueueEntry } from './reconcile.ts';
 import { clearGivenWaySnoozes, clearSpentMisses, clearSpentTicks, isNewDay, resetForNewDay } from './dailyreset.ts';
 import { resetForNewCycle } from './weeklyreset.ts';
@@ -26,6 +26,7 @@ import { readTrigger } from './types.ts';
 import type { WantedReminder, WantedTrigger } from './types.ts';
 
 import {
+    REMINDER_SOURCE_CODES,
     keepsBirthYearOf,
     livesOnDailyOf,
     translateReminderItem,
@@ -48,36 +49,10 @@ import {
 import { applyOpsFor, runApplyOps, type ApplyResult } from './apply.ts';
 import { oneSchedulerRun } from './rungate.ts';
 import { oneDailyReset } from './resetgate.ts';
-import { OWNED_REMINDER_LIST_SOURCE_CODES } from './sources.ts';
 import {
     doneItemIdsOf,
     presentedIdentifiersToDismiss,
 } from './presented.ts';
-
-/**
- * The current notification sources the scheduler answers for.
- *
- * A reminder from anywhere else — the Timer's alerts above all — is never
- * cancelled and never re-created. It is simply left where it is and counted
- * against the room the phone has.
- *
- * Daily, Weekly and Appointments each have a base source and a snoozed source.
- * Monthly, Quarterly and Yearly each have a base source and a delayed source.
- * One Time's two old sources are retired but still owned, so an alert left
- * waiting under them is cancelled (#161-new).
- * Every source names its current page directly, so the same word travels
- * through translation, reconciliation, the phone and a banner return.
- *
- * Those pushed-back moments are written on the saved item itself. The
- * scheduler can therefore answer for them like any other reminder and can
- * move one without leaving a duplicate behind.
- *
- * Bucket List produces no reminder, so it has no owned notification source.
- *
- * This set is also the boundary used by reconciliation: anything outside it
- * is left untouched.
- */
-export const OWNED_SOURCES = OWNED_REMINDER_LIST_SOURCE_CODES.slice();
 
 /**
  * Roll the day over, if it has not been rolled yet.
@@ -387,7 +362,7 @@ export async function gatherWanted(
 ): Promise<{
     wanted: WantedReminder[];
     faults: RunFault[];
-    unreadSources: string[];
+    unreadSources: readonly string[];
     doneItemIds: string[];
 }> {
     const [saved, times] = await Promise.all([
@@ -404,7 +379,7 @@ export async function gatherWanted(
     return {
         wanted: fromList,
         faults,
-        unreadSources: saved.failed ? [...REMINDER_ITEM_SOURCES] : [],
+        unreadSources: saved.failed ? REMINDER_SOURCE_CODES : [],
         doneItemIds: saved.failed ? [] : doneItemIdsOf(saved.items, now),
     };
 }
@@ -433,6 +408,8 @@ export async function readQueue(): Promise<QueueEntry[]> {
             title: request.content.title ?? undefined,
             body: request.content.body ?? undefined,
             categoryIdentifier: request.content.categoryIdentifier ?? undefined,
+            ...(data.shiftedForMissingDayBit === true ? { shiftedForMissingDayBit: true } : {}),
+            ...(data.reminderBeforeBit === true ? { reminderBeforeBit: true } : {}),
         };
     });
 }
@@ -468,6 +445,7 @@ export async function applyPlan(plan: Plan): Promise<ApplyResult> {
                         itemId: reminder.itemId,
                         label: reminder.label,
                         ...(reminder.shiftedForMissingDayBit ? { shiftedForMissingDayBit: true } : {}),
+                        ...(reminder.reminderBeforeBit ? { reminderBeforeBit: true } : {}),
                     },
                     ...(reminder.categoryIdentifier ? { categoryIdentifier: reminder.categoryIdentifier } : {}),
                     sound: 'default',
@@ -565,7 +543,7 @@ async function runOnce(): Promise<Plan | null> {
         const plan = reconcile(
             gathered.wanted,
             queue,
-            OWNED_SOURCES,
+            REMINDER_SOURCE_CODES,
             gathered.unreadSources,
             gathered.doneItemIds,
         );

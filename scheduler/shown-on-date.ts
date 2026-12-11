@@ -114,13 +114,12 @@ export function comingUpOf(item: ReminderItem, now: number, clockTimes: ClockTim
 
 /**
  * The saved item with the OK on an ahead-of-time alert written down, or the
- * item as it was (piece 6). The alert is ahead of time when it carries the
- * kind's reminder-before button set. An OK on any other alert only
+ * item as it was (piece 6). The alert says itself whether it is a
+ * reminder-before, its `reminderBeforeBit`. An OK on any other alert only
  * acknowledges, as before.
  */
-export function withEarlyOk(item: ReminderItem, firedAt: number, buttonsCode: string): ReminderItem {
-    const before = translateReminderItem(item).beforeBannerButtonsCode;
-    if (before === undefined || before !== buttonsCode) return item;
+export function withEarlyOk(item: ReminderItem, firedAt: number, reminderBeforeBit: boolean): ReminderItem {
+    if (!reminderBeforeBit) return item;
     if (item.okedEarlyAt === firedAt) return item;
     return { ...item, okedEarlyAt: firedAt };
 }

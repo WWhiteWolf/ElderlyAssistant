@@ -9,7 +9,6 @@
 // so Node can check every case of it in a fraction of a second.
 
 import type { WantedReminder, WantedTrigger } from './types.ts';
-import { OWNED_REMINDER_LIST_SOURCE_CODES } from './sources.ts';
 
 /** One reminder the phone is holding, described plainly. */
 export interface QueueEntry {
@@ -35,6 +34,10 @@ export interface QueueEntry {
     body?: string;
     // Which set of buttons it carries when pressed and held.
     categoryIdentifier?: string;
+    // The two marks an alert carries: its day did not exist and the last
+    // one was used, and it is a reminder-before.
+    shiftedForMissingDayBit?: boolean;
+    reminderBeforeBit?: boolean;
 }
 
 /** What the reconcile decided. */
@@ -65,14 +68,6 @@ export const CEILING = 64;
 export const ROOM_FOR_OTHERS = 8;
 
 /**
- * Sources that come from the one saved reminder list.
- *
- * When that list cannot be read, held reminders from these sources stay
- * on the phone. They are unknown, not empty.
- */
-export const REMINDER_ITEM_SOURCES = OWNED_REMINDER_LIST_SOURCE_CODES;
-
-/**
  * Work out what to change so the phone holds exactly the wanted reminders.
  *
  * Anything already right is left alone, which matters: it means a save that
@@ -88,8 +83,8 @@ export const REMINDER_ITEM_SOURCES = OWNED_REMINDER_LIST_SOURCE_CODES;
 export function reconcile(
     wanted: WantedReminder[],
     queue: QueueEntry[],
-    ownedSources: string[],
-    unreadSources: string[] = [],
+    ownedSources: readonly string[],
+    unreadSources: readonly string[] = [],
     doneItemIds: string[] = [],
 ): Plan {
     const done = new Set(doneItemIds);
@@ -170,5 +165,7 @@ function sameHeld(already: QueueEntry, reminder: WantedReminder): boolean {
     if ((already.categoryIdentifier ?? undefined) !== (reminder.categoryIdentifier ?? undefined)) {
         return false;
     }
+    if ((already.shiftedForMissingDayBit === true) !== (reminder.shiftedForMissingDayBit === true)) return false;
+    if ((already.reminderBeforeBit === true) !== (reminder.reminderBeforeBit === true)) return false;
     return true;
 }
