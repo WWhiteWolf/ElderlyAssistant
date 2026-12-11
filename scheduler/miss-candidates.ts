@@ -15,7 +15,7 @@
 // Nothing here touches storage or the phone.
 
 import { sameCalendarDay } from './leadmoments.ts';
-import { controlWordOn, decide, givenWayFireOf } from './tree.ts';
+import { controlWordOn, decide, snoozeStandingOf } from './tree.ts';
 import type { MissableItem } from './health.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { noonOfDay, noonOfDayKey, startOfDayAhead } from '../constants/dates.ts';
@@ -71,13 +71,23 @@ export function missablesDueOnDays(items: ReminderItem[], days: Date[]): Missabl
  * day of the time the snooze moved (piece 5c). At the start of the next due
  * day a snooze still waiting never goes off, and the old one is missed
  * (Patrick, #155-new). The tree's calledMissed answers it, as for any day.
+ *
+ * It is written once, by the first roll on or after the day it gave way.
+ * The snooze stays saved until its next one has come due, so a later roll
+ * still finds it; one that gave way on or before the last reset day was
+ * written by that day's roll. With no last reset day, or one that cannot be
+ * read, nothing has been written yet.
  */
-export function missablesGivenWay(items: ReminderItem[], now: number): MissableItem[] {
+export function missablesGivenWay(items: ReminderItem[], savedDay: string | null, now: number): MissableItem[] {
+    const lastRolled = savedDay === null ? null : noonOfDayKey(savedDay);
+    const writtenBefore = lastRolled === null ? -Infinity : startOfDayAhead(lastRolled, 1);
     const missed: MissableItem[] = [];
     for (const item of items) {
         const shaped = translateReminderItem(item);
-        const fire = givenWayFireOf(shaped, now);
-        if (fire === null) continue;
+        const snooze = snoozeStandingOf(shaped, now);
+        if (snooze === null || !snooze.gaveWay || snooze.movedFire === null) continue;
+        if (snooze.givesWayAt! < writtenBefore) continue;
+        const fire = snooze.movedFire;
         if (!decide(controlWordOn(shaped, new Date(fire), now)).calledMissed) continue;
         missed.push({ id: item.id, label: item.label, missedDays: [fire] });
     }

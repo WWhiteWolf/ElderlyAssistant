@@ -26,6 +26,9 @@ instead.
   (Patrick, 169-new). Once the day is past, the answer to "If it is
   missed", or the kind's usual length when unanswered, ends the button
   as it ends the line. An alert's Delay tapped after that does nothing.
+- **A new day or time saved while a snooze waits replaces the snooze.**
+  Taking the time off takes the snooze away too. In his words: "Have the
+  new time replace the snooze," and "The snooze should go away also."
 - **Do not connect `floatDay`** unless Patrick says otherwise.
 
 ## The app's design

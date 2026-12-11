@@ -100,7 +100,9 @@ or Restore. This replaces the Thanksgiving move of #119-new (Patrick,
 day, the new one takes over and the snooze goes (on every kind since
 #155-new: The new one wins, under the decision tree). The clean-up that drops
 an old snooze asks the calendar code for the real latest fire, not the
-plain weekday (Patrick, #149-new; built #156-new).
+plain weekday (Patrick, #149-new; built #156-new). That clean-up is the
+one for every kind: it takes a snooze off once the tree says it is over,
+under A snooze, judged once.
 
 **monthly** — repeats every month. Done moves the date. It can be
 pushed back, from monthlydelay. It waits thirty days. The lead list
@@ -259,12 +261,12 @@ stamp holds through the end of that calendar day.
 
 **A push-back, next.** The stamp adds a reminder. It does not move
 the base occurrence. A stamp already in the past is spent. A kind
-that cannot be pushed back ignores the stamp. If the time was
-cleared after a snooze was promised, the promised moment still
-stands and there is no base beside it.
+that cannot be pushed back ignores the stamp. A snooze belongs to the
+time it was made on: a new day or time saved after it, or the time
+taken off, takes it away, and the new time is the one that sounds.
 
-**A time, last.** An item with no time has nothing to arm. This is
-asked last so a promised snooze is not thrown away.
+**A time, last.** An item with no time has nothing to arm. No promised
+snooze is left on it, since taking the time off took that away too.
 
 ## The decision tree
 
@@ -343,10 +345,24 @@ on the 18th. A Daily at 11 PM snoozed to midnight does not sound at
 midnight; it becomes the warning line. The snoozed line already goes on
 the new day (#155-new).
 
+**A snooze, judged once.** The tree alone says which time a saved
+snooze belongs to and when it is over, the same way on every kind. It is
+over once the next one after the time it moved has come due, or once a
+new day or time was saved after it was tapped. Every reader asks the
+tree: the rows, Daily, the alerts, the missed lines, the row's Snooze
+and the alert's Delay. One clean-up takes off a snooze the tree says is
+over; the new day itself clears none. An Appointment has no next one, so
+its snooze is over only by a new day or time, and Done takes it off. A
+snooze that would already have given way when it is tapped is not saved:
+a Delay tapped after midnight on last night's Daily, or a Snooze on the
+old one once the new one's day has started. Nothing changes, and a held
+missed line stays.
+
 **What stays outside it.** The calendar, holiday moves, and the
 last-day-of-month rule. Lead times. Fitting into the
-phone's 64 places. The saves for Done, Skip, and Snooze, and the
-overnight clearing; the tree only reads what they store. Which
+phone's 64 places. The saves for Done, Skip, and Snooze; the tree only
+reads what they store, and the clean-up after them asks the tree what
+has run its time. Which
 holidays count only changes which days are due days, so the holidays
 can come after the tree without undoing it.
 
@@ -658,9 +674,12 @@ A skipped reminder is not called missed, and the notice says nothing
 about it (Patrick, #147-new; not built). A reminder snoozed to a later
 time the same day, and not done, is still called missed. One snoozed to
 another day is not called missed on the day it left (Patrick, #149-new).
+A snooze that gave way to the new one is written as missed once, by the
+first roll after it gave way, though it stays saved until its next one
+has come due.
 
-Daily's tick no longer shows on the new day, and a Daily snooze that
-has already fired comes off. One still waiting comes off too: the new one wins at the
+Daily's tick no longer shows on the new day. A snooze still waiting
+from the time before no longer sounds: the new one wins at the
 start of its day, and the old one becomes a missed line (Patrick,
 #155-new, in place of #149-new's one still waiting stays). The visible
 check no longer shows on One Time either. On Weekly and the dated kinds it comes
@@ -668,8 +687,10 @@ off when its time is up: three days on Weekly, a week on the
 dated kinds (Patrick, #149-new and #159-new). Nothing
 wipes the ticks: the row asks the tree whether its tick shows, and every
 Done saves its time so the tree can tell (Patrick, #155-new; built
-#156-new).
-Appointments and Bucket List stay finished. A Weekly snooze stays.
+#156-new). Nothing wipes a snooze either, on any kind: it comes off when
+the tree says it is over, once its next one has come due, so a Daily
+snooze comes off at the new one's time rather than at midnight.
+Appointments and Bucket List stay finished.
 The Weekly spent-week stamp stays until the next speaking time.
 
 On opening, one notice says what failed and what was missed. A fault

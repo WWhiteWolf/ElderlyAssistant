@@ -351,7 +351,8 @@ export function runWaitTests(): void {
     });
 
     test('A new date saved after a snooze has fired waits for its own alert', () => {
-        const fired = dated('monthly', { day: 25, snoozedUntil: at(17, 9), leftCycleStamp: at(16), timeSetAt: at(17, 10) });
+        const moved = snooze(dated('monthly'), at(16, 9), DAY);
+        const fired = { ...moved, day: 25, timeSetAt: at(17, 10) };
         assert(!canSnooze(fired, at(17, 11)), 'the 25th has not come');
         assert(canSnooze(fired, at(25, 8)), 'and then it has');
     });

@@ -22,7 +22,6 @@ import {
     waitsUntilNearDaysOf,
     repeatUnitCodeOf,
     sanitizeCurrentReminderItems,
-    usesWeeklyCycleStampOf,
     REMINDER_SOURCE_CODES,
 } from '../translators/translate.ts';
 import { pageNameOfSource } from '../queueview.ts';
@@ -695,23 +694,6 @@ export function runTranslatorCadenceTests(): void {
                 'endItem',
             ],
             'each kind names what Done does, so the pages do not remember the kind',
-        );
-    });
-
-    test('Weekly alone writes and clears a cycle stamp from the existing field group', () => {
-        assertSame(
-            [
-                usesWeeklyCycleStampOf('daily'),
-                usesWeeklyCycleStampOf('weekly'),
-                usesWeeklyCycleStampOf('monthly'),
-                usesWeeklyCycleStampOf('quarterly'),
-                usesWeeklyCycleStampOf('yearly'),
-                usesWeeklyCycleStampOf('birthdays'),
-                usesWeeklyCycleStampOf('appointments'),
-                usesWeeklyCycleStampOf('bucketlist'),
-            ],
-            [false, true, false, false, false, false, false, false],
-            'thisCycle together with week is the shared answer; Daily does not gain a stamp',
         );
     });
 

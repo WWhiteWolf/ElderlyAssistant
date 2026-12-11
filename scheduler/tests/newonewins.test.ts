@@ -7,7 +7,7 @@
 
 import { pushBackStampOf } from '../banneractions.ts';
 import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
-import { clearGivenWaySnoozes } from '../dailyreset.ts';
+import { clearSpentSnoozes } from '../dailyreset.ts';
 import { joinMissables, missablesGivenWay } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
 import {
@@ -46,7 +46,7 @@ function snoozedAMonth(changes: Partial<ReminderItem> = {}): ReminderItem {
 
 /** The item as the morning roll leaves it on the new one's day. */
 function rolled(item: ReminderItem, now: number): ReminderItem {
-    const missed = missablesGivenWay([item], now);
+    const missed = missablesGivenWay([item], null, now);
     return withMissedDays(item, missed.find((one) => one.id === item.id)?.missedDays ?? []);
 }
 
@@ -64,7 +64,7 @@ export function runNewOneWinsTests(): void {
         const armed = alerts(item, at(15, 12, 0, 9));
         assert(armed.includes(at(16, 8, 0, 9)), '16 October at eight is armed');
         assert(!armed.includes(at(18, 9, 0, 9)), 'the snooze is never put on the phone');
-        assertSame(missablesGivenWay([item], at(15, 12, 0, 9)), [], 'nothing is missed yet');
+        assertSame(missablesGivenWay([item], null, at(15, 12, 0, 9)), [], 'nothing is missed yet');
     });
 
     test('From the start of the new one\'s day, the old one is missed and has no buttons', () => {
@@ -72,7 +72,7 @@ export function runNewOneWinsTests(): void {
         const item = snoozedAMonth();
         assert(!snoozedLineShows(item, now), 'no snoozed line');
         assert(alertInFront(item, now, 'list') === null, 'no Snooze until the new one speaks');
-        const missed = missablesGivenWay([item], now);
+        const missed = missablesGivenWay([item], null, now);
         assertSame(missed.map((one) => one.missedDays), [[at(16)]], 'September\'s time is missed');
         const after = rolled(item, now);
         assertSame(liveMissedDay(after, now), null, 'the missed line has no buttons');
@@ -86,20 +86,20 @@ export function runNewOneWinsTests(): void {
         const snoozed = withWait(item, at(23, 9), at(17, 9), 'list');
         assert(alertInFront(snoozed, at(22, 12), 'list') === null, 'Tuesday: the snooze still waits');
         const now = at(23, 0, 30);
-        assertSame(missablesGivenWay([snoozed], now).map((one) => one.missedDays), [[at(16)]], 'last Wednesday is missed');
+        assertSame(missablesGivenWay([snoozed], null, now).map((one) => one.missedDays), [[at(16)]], 'last Wednesday is missed');
         assertSame(rowFireOfItem(snoozed, now), at(23), 'the row is about this Wednesday');
         assertSame(alerts(snoozed, now), [at(23)], 'only this Wednesday at eight sounds');
     });
 
     test('Once the new one has come due, the snooze is taken off, with its tap time', () => {
         const item = rolled(snoozedAMonth(), at(16, 0, 30, 9));
-        assertSame(clearGivenWaySnoozes([item], at(16, 7, 59, 9))[0], item, 'kept until eight, so the old one has no buttons');
-        const cleared = clearGivenWaySnoozes([item], at(16, 8, 0, 9))[0];
+        assertSame(clearSpentSnoozes([item], at(16, 7, 59, 9))[0], item, 'kept until eight, so the old one has no buttons');
+        const cleared = clearSpentSnoozes([item], at(16, 8, 0, 9))[0];
         assert(cleared.snoozedUntil === undefined && cleared.leftCycleStamp === undefined, 'the snooze is gone');
         assert(cleared.doneOrSnoozedAt === undefined, 'its tap was the old one\'s');
         assertSame(cleared.missedDays, [at(16, 12)], 'the missed day stays on the record');
         const plain = monthly();
-        assertSame(clearGivenWaySnoozes([plain], at(16, 9, 0, 9))[0], plain, 'an item with no snooze is untouched');
+        assertSame(clearSpentSnoozes([plain], at(16, 9, 0, 9))[0], plain, 'an item with no snooze is untouched');
     });
 
     test('How long the old one\'s line lasts is its answer to "If it is missed"', () => {
@@ -109,11 +109,11 @@ export function runNewOneWinsTests(): void {
 
         const deleted = held('holdUntilDeleted');
         assertSame(missedDaysShowing(deleted, dayOne).length, 1, 'held until deleted: the line shows');
-        assertSame(missedDaysShowing(clearGivenWaySnoozes([deleted], later)[0], later).length, 1, 'and stays');
+        assertSame(missedDaysShowing(clearSpentSnoozes([deleted], later)[0], later).length, 1, 'and stays');
 
         const untilNext = held('holdUntilNext');
         assertSame(missedDaysShowing(untilNext, dayOne).length, 1, 'held until the next: the old snooze does not take it away');
-        const stillThere = clearGivenWaySnoozes([untilNext], later)[0];
+        const stillThere = clearSpentSnoozes([untilNext], later)[0];
         assertSame(missedDaysShowing(stillThere, later).length, 1, 'still there beside the new one');
         const newOneActed = { ...stillThere, doneOrSnoozedAt: later };
         assertSame(missedDaysShowing(newOneActed, later).length, 0, 'gone once the new one is done or snoozed');
@@ -126,8 +126,8 @@ export function runNewOneWinsTests(): void {
         const tapped = at(18, 9);
         const shortly = withWait(item, at(25, 9), tapped, 'list');
         assert(alerts(shortly, tapped).includes(at(25, 9)), 'the snooze is armed');
-        assertSame(missablesGivenWay([shortly], at(16, 0, 30, 9)), [], 'nothing gives way');
-        assertSame(clearGivenWaySnoozes([shortly], at(26, 9))[0], shortly, 'nothing is taken off');
+        assertSame(missablesGivenWay([shortly], null, at(16, 0, 30, 9)), [], 'nothing gives way');
+        assertSame(clearSpentSnoozes([shortly], at(26, 9))[0], shortly, 'nothing is taken off');
     });
 
     test('A Daily snoozed past midnight never sounds, and that day is missed', () => {
@@ -135,7 +135,7 @@ export function runNewOneWinsTests(): void {
         const tapped = at(16, 23, 50);
         const pastMidnight = withWait(item, at(17, 0, 20), tapped, 'alert');
         assert(!alerts(pastMidnight, tapped).includes(at(17, 0, 20)), 'twenty past midnight is not armed');
-        const missed = missablesGivenWay([pastMidnight], at(17, 6));
+        const missed = missablesGivenWay([pastMidnight], null, at(17, 6));
         assertSame(missed.map((one) => one.missedDays), [[at(16, 23)]], 'the 16th is missed');
         const sameNight = withWait(item, at(16, 23, 55), tapped, 'alert');
         assert(alerts(sameNight, tapped).includes(at(16, 23, 55)), 'a snooze before midnight still sounds');

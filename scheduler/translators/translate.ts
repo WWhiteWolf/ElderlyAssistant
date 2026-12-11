@@ -828,17 +828,6 @@ export function doneActionCodeOf(kind: ReminderItem['kind']): DoneActionCode {
     return rulesByKind[kind].doneActionCode;
 }
 
-/**
- * True when Done is for this cycle and that cycle repeats by week.
- *
- * This is derived from the two existing table facts. It is not another
- * Weekly capability bit.
- */
-export function usesWeeklyCycleStampOf(kind: ReminderItem['kind']): boolean {
-    return doneActionCodeOf(kind) === 'thisCycle'
-        && repeatUnitCodeOf(kind) === 'week';
-}
-
 /** What Save writes for year, month, and day, from the translator's table. */
 export function dateWriteCodeOf(kind: ReminderItem['kind']): DateWriteCode {
     return rulesByKind[kind].dateWriteCode;

@@ -107,3 +107,11 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   others.
 - Each is changed there once Patrick has read it; the User's Guide then
   gives Options its brief description only.
+
+## A new time takes a waiting snooze away
+
+- A new day or time saved while a snooze is waiting takes the snooze
+  away, and so does taking the time off; the new time is the one that
+  sounds. The guide's Snooze section says nothing of it, in
+  `docs/user-guide.md` and in the in-app copy, `constants/user-guide.ts`.
+  A sentence goes in at the end of its Snooze section.

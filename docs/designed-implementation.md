@@ -375,10 +375,11 @@ change, and writes that result before the next change starts. A read
 waits for every transaction already in the queue, then returns the
 finished list.
 
-`applyReminderChange` completes the day and week rollovers first. It
+`applyReminderChange` completes the day roll and the clean-up of what
+has run its time first. It
 then puts the person's change through that transaction. Publishing the
 Daily names and running the scheduler happen after the transaction has
-released the queue. The daily rollover and weekly reset also make their
+released the queue. The day roll and the clean-up also make their
 saved-list changes through this same transaction, with their calculation
 inside it against the latest list.
 
@@ -440,11 +441,11 @@ Done is a code, `doneActionCode`. The three words are:
 Done removes nothing for good, so it asks nothing extra (Patrick,
 #148-new).
 
-Weekly's cycle stamp is not a private check for the saved kind. The
-shared answer is the existing field group: Done is thisCycle and the
-repeat unit is week. The Done door uses that answer to write `doneAt`,
-and the weekly rollover uses the same answer to choose and clear its
-items. Daily does not gain a cycle stamp.
+A Weekly's Done needs no stamp of its own. Every Done saves its time in
+`doneAt`, and the tree reads which week's time it covers from the
+existing field group: Done is thisCycle and the repeat unit is week.
+The tick's own clean-up takes it off once the tree says the tick no
+longer shows. Daily does not gain a cycle stamp.
 
 Skip is not Done. Skip drops this cycle and arms the next. A one-off
 has no next cycle, so Skip does not apply.
@@ -512,7 +513,9 @@ or Restore. This replaces the Thanksgiving move of #119-new (Patrick,
 #157-new). When a fixed Weekly's snooze runs into
 its next due day, the new one takes over and the snooze goes. The clean-up
 that drops an old snooze asks the calendar code for the real latest fire,
-not the plain weekday (Patrick, #149-new; built #156-new).
+not the plain weekday (Patrick, #149-new; built #156-new). That clean-up
+is the one for every kind: it takes a snooze off once the tree says it
+is over.
 This week stays spent until that next speaking time arrives. It can be
 pushed
 back. Banner set weeklyactions: Done, OK, Skip, Delay 15 / 30 / 60 min,
@@ -927,10 +930,17 @@ replaces the early Snooze kept after build 106, where both alerts fired.
 - Where it is snoozed to is where it shows and fires, and nowhere else.
   Its usual day does not change. That is under Visitors, above.
 - To change when a coming reminder shows, change its time.
+- A snooze belongs to the time it was made on. A new day or time saved
+  while it waits takes its place, and taking the time off takes it away
+  too.
 - Done can be marked ahead of time. Once it is done there is no Snooze
   button, and a delay tapped on an old alert does nothing. A Weekly
   marked done ahead of its day stays off Daily that day and is not called
   missed.
+- A snooze that could never sound is not saved: a Delay tapped after
+  midnight on last night's Daily, or a Snooze on the old one once the new
+  one's day has started. The new one has already won, so nothing
+  changes, and a held missed line stays.
 - Skip finishes this time too. There is no Snooze button after it until the
   reminder comes up again.
 - An undone reminder keeps its button while it hangs, and loses it when
@@ -946,8 +956,8 @@ replaces the early Snooze kept after build 106, where both alerts fired.
 Save writes `timeSetAt` when the day or time is new or changed, or an
 option that is part of the schedule changes, as Flexible and the Monthly
 pair are. A moment before it never spoke, so a reminder added after its
-time has no Snooze until it comes up, and a Skip from before it belongs
-to the old time. The options are compared as the engine reads them, both
+time has no Snooze until it comes up, and a Skip or a snooze from before
+it belongs to the old time. The options are compared as the engine reads them, both
 reminders kept by the same rule Save and Restore use, so a reminder saved
 unchanged keeps its stamp, damaged or stray saved fields included.
 
@@ -963,6 +973,10 @@ whether there is an alert to snooze. The row's button, the list and the
 alert's delay all use it, and `withWait` saves the Snooze for both. The
 one app-facing `snoozeReminder` door saves the list's choice and runs the
 scheduler. The shared page supplies only the item and chosen delay.
+`snoozeStandingOf` in `scheduler/tree.ts` is the one judgment of a saved
+snooze: which time it moved, whether it has given way to the new one, and
+whether it is over. The tree's answers, `withWait`, the missed lines and
+the one clean-up, `clearSpentSnoozes`, all ask it.
 
 The log is one piece. Daily, the shared list, and the banner all write
 it. They do not each write their own. The list does not show it. Log in
@@ -1076,7 +1090,7 @@ notification library to make it work early.
 The root housing owns one opening sequence for launch and every return
 to the foreground. It waits until the saved appearance, root
 navigation, and launch preparation are ready. It then awaits the
-scheduler, which completes the day and week rollover before bringing
+scheduler, which completes the day roll and the clean-up before bringing
 the phone reminders up to date.
 
 One scheduler run has one shared promise. A caller arriving during the

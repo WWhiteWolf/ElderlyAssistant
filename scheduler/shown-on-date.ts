@@ -14,7 +14,7 @@
 
 import { fireAfter, sameCalendarDay } from './leadmoments.ts';
 import type { ClockTimes } from './leadmoments.ts';
-import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, fireDealtWith, givenWayFireOf, missedFireOf, reminderFactsOf, rowFireOf, tickShowsAt, type SnoozeTap } from './tree.ts';
+import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, fireDealtWith, missedFireOf, reminderFactsOf, rowFireOf, snoozeStandingOf, tickShowsAt, type Snooze, type SnoozeTap } from './tree.ts';
 import { livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
 import type { ShapedItem } from './inputshape.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
@@ -149,11 +149,18 @@ export function withWait(item: ReminderItem, destination: number, now: number, t
     // at midnight, and its missed line carries its buttons for the length the
     // design sets (Patrick, 169-new).
     if (shaped.snoozeStaysInItsDayBit && !sameCalendarDay(now, destination)) return item;
+    const left = alert.fire === null || sameCalendarDay(alert.fire, destination) ? undefined : alert.fire;
+    // A snooze that has already given way to the new one's day would never
+    // sound, so it is not saved: a Delay tapped on last night's Daily after
+    // midnight leaves its missed line as it was. The tree judges it as it
+    // judges a saved one.
+    const snooze: Snooze = { toStamp: destination, tappedAtStamp: now, ...(left !== undefined ? { leftStamp: left } : {}) };
+    const standing = snoozeStandingOf(shaped, now, snooze);
+    if (standing !== null && (standing.gaveWay || standing.over)) return item;
     // The tap time is kept: a missed line held until the next one comes goes
     // once the new one is snoozed (piece 5a).
     const waited = { ...withoutWait(item), snoozedUntil: destination, doneOrSnoozedAt: now };
-    if (alert.fire === null || sameCalendarDay(alert.fire, destination)) return waited;
-    return { ...waited, leftCycleStamp: alert.fire };
+    return left === undefined ? waited : { ...waited, leftCycleStamp: left };
 }
 
 /** The saved item with its wait taken off, destination and left fire together. */
@@ -318,8 +325,8 @@ export function fireIsLive(item: ReminderItem, fire: number, now: number): boole
 
 function shapedFireIsLive(shaped: ShapedItem, fire: number, now: number): boolean {
     if (shaped.repeatUnitCode === undefined) return true;
-    const gaveWay = givenWayFireOf(shaped, now);
-    if (gaveWay !== null && sameCalendarDay(gaveWay, fire)) return false;
+    const snooze = snoozeStandingOf(shaped, now);
+    if (snooze !== null && snooze.gaveWay && snooze.movedFire !== null && sameCalendarDay(snooze.movedFire, fire)) return false;
     const next = fireAfter(shaped, fire);
     return next === null || next > now;
 }

@@ -54,8 +54,8 @@ export function remindersFor(
         // Translated once, and every day the loop asks about reads it.
         const shaped = translateReminderItem(item);
 
-        // The snooze alert, asked on its own day. A promised snooze stands
-        // even when the time was cleared.
+        // The snooze alert, asked on its own day. The tree says whether the
+        // snooze still stands.
         const waitedTo = shaped.pushedBackToStamp;
         if (waitedTo !== undefined && waitedTo > now && answerOn(shaped, waitedTo, now).setsSnoozeAlert) {
             wanted.push(pushBackReminder(shaped, waitedTo));

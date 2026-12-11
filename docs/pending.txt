@@ -18,8 +18,10 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-NEXT: finding 4 of the code analysis (7 below), a snooze judged once
-for every kind, in a fresh sitting.
+NEXT: your review of finding 4 of the code analysis (7 below), built
+on the Mac. One question is yours: what the old one's Snooze button
+should do once the new one's day has begun, since a snooze from it can
+never sound.
 
 THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
@@ -150,8 +152,17 @@ THE ORDER (your word, 174-new), one at a time:
    alert is made one way for every kind, and an early alert says
    itself that it is early, so an OK on it is written down by that
    and not by guessing from its buttons. Early alerts already on your
-   phone are made again once, on the first run. 756 tests pass. Next
-   in step 4 is a snooze judged once for every kind, finding 4. What
+   phone are made again once, on the first run. The fourth piece,
+   finding 4, is built too: when a snooze is over is decided in one
+   place for every kind, and one clean-up takes it off; the weekly
+   reset and the midnight wipe are gone. Two faults went with it: a
+   Delay tapped after midnight on last night's Daily no longer saves a
+   snooze that could never sound, and a new day or time saved while a
+   snooze waits now replaces it, as does taking the time off, your
+   ruling. The check against the old engine found that a missed
+   reminder could be written down twice; that is fixed too, and a miss
+   is written once. 747 tests pass. Then step 4 goes on with findings
+   9, 10, 12, 13 and 14. What
    comes after the engine is yours to say.
 8. DROP THE TIME ZONE OPTION. Your decision: nobody uses it, and it is
    not worth the trouble it carries. Every reminder follows the phone.
@@ -262,6 +273,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+276. (2026-12-11) — Finding 4 built on the Mac: when a snooze is over
+    is decided in one place for every kind, and one clean-up takes it
+    off; the weekly reset and the midnight wipe are gone. Your ruling: a
+    new day or time replaces a waiting snooze, and taking the time off
+    takes it away. A late Delay that could never sound saves nothing,
+    and a miss is written down once. 747 tests pass; not yet on the
+    phone.
 275. 202-new (2026-12-11) — Step 4's first three pieces built on the
     Mac: the reminder sources read from the kinds' table, each row of
     the table written in full, and the alert built one way, knowing

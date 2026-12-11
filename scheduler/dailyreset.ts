@@ -1,10 +1,11 @@
-// The daily reset, and the clean-up of ticks whose time is up, as plain
-// arithmetic.
+// The daily reset's day check, and the clean-up of what has run its time, as
+// plain arithmetic.
 //
 // Nothing wipes the ticks (Patrick, #155-new). A tick shows for as long as the
 // tree says, from the Done time saved with it. Once it no longer shows, it is
 // cleared together with the notes that went with it, so nothing stale is left
-// (Patrick, #156-new). The new day takes a Daily snooze off; nothing else.
+// (Patrick, #156-new). A saved missed day and a snooze are taken off the same
+// way, once the tree says they are spent. The new day itself clears nothing.
 // The deciding is done here, where Node can check it; the reading and writing
 // is done by the module.
 //
@@ -12,16 +13,8 @@
 
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { missedDaysShowing, tickShowsNow, withoutWait } from './shown-on-date.ts';
-import { givenWayFireOf, snoozeGivesWayAt } from './tree.ts';
-import { fireAfter } from './leadmoments.ts';
+import { snoozeStandingOf } from './tree.ts';
 import { flexibleCountsFrom, translateReminderItem } from './translators/translate.ts';
-
-/** What the new day needs of a Daily item. */
-export interface ResettableItem {
-    id: string;
-    // A snooze belongs to the day it was made, so a new day clears it.
-    snoozedUntil?: number;
-}
 
 /**
  * Is the saved day different from today?
@@ -33,22 +26,6 @@ export interface ResettableItem {
  */
 export function isNewDay(savedDate: string | null, today: string): boolean {
     return savedDate !== today;
-}
-
-/**
- * Yesterday's Daily list, made ready for today.
- *
- * A snooze still waiting comes off: the new one wins at the start of its day
- * (Patrick, #155-new). The tick stays; the tree says whether it shows, from
- * its Done time. Nothing else about an item is touched.
- */
-export function resetForNewDay<T extends ResettableItem>(items: T[]): T[] {
-    return items.map((item) => {
-        if (item.snoozedUntil === undefined) return item;
-        const { snoozedUntil: _snoozedUntil, ...rest } = item;
-        void _snoozedUntil;
-        return rest as T;
-    });
 }
 
 /**
@@ -111,24 +88,24 @@ export function clearSpentMisses<T extends ReminderItem>(items: T[], now: number
 }
 
 /**
- * The list with every snooze that gave way to the new one taken off, once the
- * new one has come due (piece 5c). The morning roll has already written the
- * old time as missed. The notes stay until the new one's time, so the old one
- * has no buttons from the start of the new one's day. The snooze's tap time
- * goes with it: it was the old one's, not the new one snoozed. An item with
- * nothing to take off is handed back exactly as it was.
+ * The list with every snooze the tree says is over taken off, on every kind
+ * alike: its next one has come due, or a new day or time was saved after it
+ * was made. Until then the tree reads it, so a snooze that gave way to the new
+ * one's day leaves the old one with no buttons until the new one's time
+ * (piece 5c); the morning roll has already written the old time as missed. A
+ * snooze that gave way takes its tap time with it: the tap was the old one's,
+ * not the new one snoozed. An item with nothing to take off is handed back
+ * exactly as it was.
  */
-export function clearGivenWaySnoozes<T extends ReminderItem>(items: T[], now: number): T[] {
+export function clearSpentSnoozes<T extends ReminderItem>(items: T[], now: number): T[] {
     return items.map((item) => {
         if (item.snoozedUntil === undefined) return item;
-        const shaped = translateReminderItem(item);
-        const fire = givenWayFireOf(shaped, now);
-        if (fire === null) return item;
-        const next = fireAfter(shaped, fire);
-        if (next === null || next > now) return item;
+        const snooze = snoozeStandingOf(translateReminderItem(item), now);
+        if (snooze === null || !snooze.over) return item;
         const rest = withoutWait(item) as T;
-        const givesWay = snoozeGivesWayAt(shaped);
-        if (rest.doneOrSnoozedAt === undefined || givesWay === null || rest.doneOrSnoozedAt >= givesWay) return rest;
+        const tappedOnTheOldOne = snooze.gaveWay && snooze.givesWayAt !== null
+            && rest.doneOrSnoozedAt !== undefined && rest.doneOrSnoozedAt < snooze.givesWayAt;
+        if (!tappedOnTheOldOne) return rest;
         const { doneOrSnoozedAt: _doneOrSnoozedAt, ...plain } = rest;
         void _doneOrSnoozedAt;
         return plain as T;

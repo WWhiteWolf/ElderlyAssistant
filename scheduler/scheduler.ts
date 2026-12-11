@@ -15,9 +15,7 @@ import { SchedulableTriggerInputTypes } from 'expo-notifications';
 
 import { reconcile } from './reconcile.ts';
 import type { Plan, QueueEntry } from './reconcile.ts';
-import { clearGivenWaySnoozes, clearSpentMisses, clearSpentTicks, isNewDay, resetForNewDay } from './dailyreset.ts';
-import { resetForNewCycle } from './weeklyreset.ts';
-import type { ResettableChore } from './weeklyreset.ts';
+import { clearSpentMisses, clearSpentSnoozes, clearSpentTicks, isNewDay } from './dailyreset.ts';
 import { HEALTH_KEY, MISSES_KEY, addRun, faultSignature, mergeMisses, missesForRollover } from './health.ts';
 import type { Miss, MissableItem, RunFault, RunRecord } from './health.ts';
 import { joinMissables, missablesDueOnDays, missablesGivenWay, unprocessedDays } from './miss-candidates.ts';
@@ -25,20 +23,13 @@ import { readLastRolledDay, writeLastRolledDay } from './last-rolled-day.ts';
 import { readTrigger } from './types.ts';
 import type { WantedReminder, WantedTrigger } from './types.ts';
 
-import {
-    REMINDER_SOURCE_CODES,
-    keepsBirthYearOf,
-    livesOnDailyOf,
-    translateReminderItem,
-    usesWeeklyCycleStampOf,
-} from './translators/translate.ts';
+import { REMINDER_SOURCE_CODES, keepsBirthYearOf } from './translators/translate.ts';
 import { remindersFor } from './remindersfor.ts';
 import { DEFAULT_CLOCK_TIMES } from './clocktimes.ts';
-import { fireBefore } from './leadmoments.ts';
-import { withMissedDays, withoutWait } from './shown-on-date.ts';
+import { withMissedDays } from './shown-on-date.ts';
 import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { NO_TIME_HOUR, NO_TIME_MINUTE, dayKeyOf, startOfDay, twentyFourHourTime } from '../constants/dates.ts';
+import { dayKeyOf, startOfDay, twentyFourHourTime } from '../constants/dates.ts';
 import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
 import { needsBirthYearSplit, withDerivedBirthdaySetting } from '../modules/birth-year.ts';
 import { historyKeyFor, writeHistoryLines, type HistoryLine } from '../modules/history-log.ts';
@@ -64,10 +55,9 @@ import {
  * Misses for every kind that has a day are written first; the tree says, from
  * each item's saved Done time, whether Done covered the day. Each missed day
  * is written on the item itself and as a line on its own log, dated that day
- * (piece 5a). Then a Daily snooze still waiting comes off, and a missed day
- * whose warning does not show is taken off again. Nothing wipes the ticks
- * (#156-new): the cycle reset that follows clears a tick once the tree says
- * it no longer shows.
+ * (piece 5a). Then a missed day whose warning does not show is taken off
+ * again. Nothing wipes the ticks or the snoozes (#156-new): the cycle reset
+ * that follows clears each once the tree says it has run its time.
  *
  * It is safe to call at any time: on a day that has already been rolled over it
  * reads the date and does nothing else.
@@ -145,19 +135,16 @@ async function rollTheDayOver(): Promise<RunFault[]> {
                 missed = missablesDueOnDays(items, days);
             }
             // A snooze that ran into the new one's day gave way at its start:
-            // the time it moved is missed, the same as any other (piece 5c).
-            missed = joinMissables(missed, missablesGivenWay(items, now.getTime()));
+            // the time it moved is missed, the same as any other (piece 5c),
+            // and written once, by the first roll after it gave way.
+            missed = joinMissables(missed, missablesGivenWay(items, savedDay, now.getTime()));
             if (missed.length > 0) {
                 await recordMisses(missed);
                 const byMissed = new Map(missed.map((one) => [one.id, one.missedDays]));
                 next = items.map((one) => withMissedDays(one, byMissed.get(one.id) ?? []));
             }
 
-            if (next.length === 0) return next;
-            const daily = next.filter((one) => livesOnDailyOf(one.kind));
-            const resetDaily = resetForNewDay(daily);
-            const byId = new Map(resetDaily.map((one) => [one.id, one]));
-            rolled = clearSpentMisses(next.map((one) => byId.get(one.id) ?? one), now.getTime());
+            rolled = clearSpentMisses(next, now.getTime());
             return rolled;
         });
         await writeLastRolledDay(today);
@@ -206,10 +193,11 @@ async function logMisses(missed: MissableItem[], items: ReminderItem[]): Promise
  *
  * A Done tick is cleared, with its notes, once the tree says it no longer
  * shows (Patrick, #156-new). A saved missed day is taken off once the tree
- * says its warning no longer shows (piece 5a). A Weekly postpone from a cycle that has come
- * round again is dropped, against the real latest fire, holiday move
- * included. Neither turns on midnight, so there is no saved date here and no
- * guard like `isNewDay`: the items themselves carry what is needed.
+ * says its warning no longer shows (piece 5a). A snooze is taken off once
+ * the tree says it is over, on every kind alike: its next one has come due,
+ * holiday moves included, or a new day or time was saved after it. None of
+ * them turns on midnight, so there is no saved date here and no guard like
+ * `isNewDay`: the items themselves carry what is needed.
  *
  * It runs after the day roll, so the misses are written from the ticks as they
  * were. It is safe to call at any time. When nothing has run its time the
@@ -223,27 +211,7 @@ export async function runCycleReset(): Promise<void> {
     try {
         await changeSavedReminderItems((items) => {
             const now = Date.now();
-            const ticked = clearSpentMisses(clearSpentTicks(clearGivenWaySnoozes(items, now), now), now);
-
-            const weekly = ticked.filter((one) => usesWeeklyCycleStampOf(one.kind));
-            if (weekly.length === 0) return ticked;
-            const asChores: ResettableChore[] = weekly.map((one) => {
-                const lastFire = fireBefore(translateReminderItem(one), now + 1);
-                return {
-                    id: one.id,
-                    day: one.day ?? 0,
-                    hour: typeof one.hour === 'number' ? one.hour : NO_TIME_HOUR,
-                    minute: typeof one.minute === 'number' ? one.minute : NO_TIME_MINUTE,
-                    ...(lastFire !== null ? { lastFire } : {}),
-                    ...(typeof one.snoozedUntil === 'number' ? { postponedTo: one.snoozedUntil } : {}),
-                };
-            });
-            const rolled = resetForNewCycle(asChores, now);
-            const stale = new Set(
-                rolled.filter((chore, index) => chore !== asChores[index]).map((chore) => chore.id),
-            );
-            if (stale.size === 0) return ticked;
-            return ticked.map((one) => (stale.has(one.id) ? withoutWait(one) : one));
+            return clearSpentMisses(clearSpentTicks(clearSpentSnoozes(items, now), now), now);
         });
     } catch {
         // Quiet: it tries again the next time the app opens.
@@ -530,8 +498,8 @@ async function runOnce(): Promise<Plan | null> {
 
         const faults: RunFault[] = [];
 
-        // The reset has to happen before the list is read, or a snooze made
-        // yesterday would be armed for today.
+        // The day is rolled over first, so the misses are written from the
+        // list as it was; then what has run its time is cleared.
         faults.push(...(await runDailyReset()));
         await runCycleReset();
 

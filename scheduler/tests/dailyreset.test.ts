@@ -1,6 +1,7 @@
-// Tests for the daily reset, and the clean-up of ticks whose time is up.
+// Tests for the daily reset's day check, and the clean-up of ticks and
+// missed days whose time is up.
 
-import { clearSpentMisses, clearSpentTicks, isNewDay, resetForNewDay } from '../dailyreset.ts';
+import { clearSpentMisses, clearSpentTicks, isNewDay } from '../dailyreset.ts';
 import { missedDaysShowing, tickShowsNow, withMissedDays, withWait } from '../shown-on-date.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -52,31 +53,6 @@ export function runDailyResetTests(): void {
 
     test('A day never written down at all counts as a new day', () => {
         assert(isNewDay(null, '8/21/2026'), 'expected a new day');
-    });
-
-    // ---- the new day ----
-
-    test('A new day takes yesterday\'s snooze off with it', () => {
-        const after = resetForNewDay([daily({ snoozedUntil: 1 })]);
-        assert(after[0].snoozedUntil === undefined, 'expected the snooze gone');
-    });
-
-    test('A new day leaves the tick and its Done time alone', () => {
-        const after = resetForNewDay([daily({ ...DONE_WEDNESDAY, snoozedUntil: 1 })]);
-        assertSame(
-            { completed: after[0].completed, doneAt: after[0].doneAt },
-            DONE_WEDNESDAY,
-            'nothing wipes the ticks; the tree says whether it shows',
-        );
-    });
-
-    test('An item with no snooze is left exactly as it was', () => {
-        const before = daily({ ...DONE_WEDNESDAY });
-        assert(resetForNewDay([before])[0] === before, 'expected the same item back');
-    });
-
-    test('An empty list resets to an empty list', () => {
-        assert(resetForNewDay([]).length === 0, 'expected nothing');
     });
 
     // ---- how long the tick shows, and the clean-up after it ----

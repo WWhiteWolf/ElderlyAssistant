@@ -17,6 +17,22 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## (2026-12-11): finding 4 built on the Mac, a snooze judged once for every kind; a new time replaces a waiting snooze; a miss written once
+
+- **Commit.** 202-new was committed (Patrick).
+- **The model.** Opus 5.5 on high, at Patrick's word.
+- **Patrick's word for code work held.** Not the easier way over the better one, one thing done in one place, and any question brought to him. He also said: no edit without an explicit go.
+- **Finding 4, built.** `snoozeStandingOf` in `scheduler/tree.ts` is the one judgment of a saved snooze on every kind: the time it moved, the next one, whether it overruns into that one's day, whether it has given way, and whether it is over. It is over once that next one has come due, or once a new day or time was saved after it was tapped. Every reader asks it: the tree's answers, `withWait`, the missed lines, the alerts. One clean-up, `clearSpentSnoozes`, takes off what it says is over. Out: `weeklyreset.ts` and its 14 tests, `resetForNewDay` and the midnight wipe with its four tests, and `usesWeeklyCycleStampOf` with its one. Nine new tests in `scheduler/tests/snoozeover.test.ts`, and one more for the miss written once.
+- **Ruling (Patrick).** A new day or time saved while a snooze waits replaces the snooze: "Have the new time replace the snooze." Taking the time off takes it away too: "The snooze should go away also." It replaces the engine design's line that a promised snooze still sounds when the time is cleared. In `docs/rulings.md`.
+- **Faults fixed with it.** A Delay tapped after midnight on last night's Daily saved a snooze that never sounded and hid the held missed line; now nothing is saved. A Snooze on the old one once the new one's day has begun is likewise not saved. A new schedule saved while a snooze waited, or after it had sounded, left the old snooze to sound or to count as the alert in front; now it is gone. A schedule option Save counts as new, Flexible and the Monthly pair, does the same.
+- **Found by the comparison and fixed, with Patrick's go.** A snooze that gave way stays saved until its next one comes due, and every day roll before the clean-up wrote its miss again: the notice repeated it, a deleted missed line came back, the log got it twice. Weekly and the other repeating kinds already did this; the midnight wipe hid it on Daily. `missablesGivenWay` now takes the last rolled day and writes a given-way miss once, by the first roll after it gives way.
+- **The comparison.** The old engine against the new, every kind, "If it is missed" answer, delay, lag, tap and a second snooze, in the app's order of roll then snooze, about 25,000 runs, and saves made while a snooze waited. Differences: the late taps, the schedule changes, and the double miss above. Not rerun after that fix (Patrick).
+- **Open for Patrick.** On the old one, held by "If it is missed", from the start of the new one's day until its time, the Snooze button still shows, though a snooze from it could never sound; a tap saves nothing and the pop-up closes quietly. What should that button do then?
+- **Seen, not checked.** In the comparison, a Birthday opened and saved unchanged after its time on its day moved to next year's date, which counts as a new schedule; whether the Save moving the year is right was not checked.
+- **How it went.** Claude wrote the pending list and the code analysis, and began the fix, while a "Go?" was open; Patrick called it out. Twice it asked for more after he had said to stop.
+- **Next.** Patrick's review of finding 4, his answer on the window's Snooze button, then findings 9, 10, 12, 13 and 14.
+- **Checks.** 747 of 747; TypeScript clean; lint clean on the touched files.
+
 ## 202-new (2026-12-11): step 4's first three pieces built on the Mac, findings 7, 8, 5 and 6; snooze and delay kept; the Timer to come out; early reminders to get only OK
 
 - **Commit.** 201-new was committed (Patrick).

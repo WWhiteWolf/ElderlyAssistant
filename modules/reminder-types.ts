@@ -75,7 +75,9 @@ export interface ReminderItem
     priorMonth?: number;
     priorDay?: number;
     // When this day and time were saved. A moment before it never spoke, so
-    // there is no alert there to snooze. Absent on an older save.
+    // there is no alert there to snooze, and a snooze tapped before it
+    // belonged to the old time, so the tree counts it as over. Absent on an
+    // older save.
     timeSetAt?: number;
     // A One Time turned into an Appointment, or an Appointment saved with no
     // time, had its time set to 12 noon or its date set to the day it came

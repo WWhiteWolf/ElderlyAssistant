@@ -66,12 +66,15 @@ These are the rulings needed every session. The rest are in
 **What the next sitting picks up, in this order unless Patrick says
 otherwise.** Nothing below has had his go to build.
 
-1. **Step 4 of the order carries on with finding 4: a snooze judged once
-   for every kind.** It changes how every kind behaves and takes out two
-   files whose behaviour must carry over exactly. Patrick chose to start
-   it in a fresh sitting. Its reading and plan are heavy work, on high;
-   the setting for its build is named once the plan shows what must
-   carry over. Then findings 9, 10, 12, 13 and 14.
+1. **Finding 4 is built on the Mac and waits for Patrick's review.** A
+   snooze is judged once, by `snoozeStandingOf` in `scheduler/tree.ts`,
+   and one clean-up, `clearSpentSnoozes`, takes it off. The comparison
+   with the old engine was not rerun after the last fix, the miss written
+   once (Patrick). **One question is his:** on the old one, held by "If it
+   is missed", from the start of the new one's day until its time, the
+   Snooze button still shows, though a snooze from it could never sound;
+   a tap saves nothing and the pop-up closes quietly. What should that
+   button do then? Then findings 9, 10, 12, 13 and 14.
 2. **Take out everything to do with the Timer** (Patrick: it is not
    coming back; What's Next 11). First a search of the whole app, then
    the list brought to him. Known: `ROOM_FOR_OTHERS` in
@@ -148,7 +151,12 @@ table, each row written in full, and an alert is built one way and says
 itself whether it is early. Nothing he sees changes; the names on the
 phone are unchanged, and early alerts already on it are made again once,
 on the first run of the next build. Snooze and delay stay as two words
-(Patrick).
+(Patrick). **Finding 4 is built too, on the Mac only.** Things he will
+see: a new day or time saved while a snooze waits replaces it, and
+taking the time off takes it away (his ruling, in `docs/rulings.md`); a
+Delay after midnight on last night's Daily, or a Snooze on the old one
+once the new one's day has begun, saves nothing, so a held missed line
+stays; a miss is written into the notice and the log once.
 
 **What Patrick asked for: an analysis that tells him what code was built
 the easy way rather than the right way.** The work now is the engine's
@@ -157,7 +165,7 @@ leads under "Found and not checked" wait until later; they are not the
 analysis he asked for. What comes after the engine is his to say. Not yet
 read: the option folders and the rest of `modules/`, then the pages in
 `app/` and `components/`, and `constants/`. Nothing already read needs
-reading again. The test set runs 756 of 756.
+reading again. The test set runs 747 of 747.
 
 **The engine's fixes have an order, approved by Patrick.** It is written
 in full in `docs/code-analysis.md`, under "The order of the fixes":
@@ -166,15 +174,15 @@ in full in `docs/code-analysis.md`, under "The order of the fixes":
 3. the two remaining faults; finding 2 is gone with the Time zone option,
    and finding 3 is built
 4. the rules written in several places, one finding per piece; 7, 8, 5
-   and 6 done, 4 next
+   and 6 done, 4 built and waiting for his review, then 9, 10, 12, 13
+   and 14
 5. comments and documents fixed with their code.
 Each piece is checked on the Mac and stops for his review; the phone
 build waits for several. **Patrick wants this work done on Opus 5.5 on
 high.** A Fable 5.2 trial on extra high used most of his model allowance;
 do not suggest a higher setting on trust. The judgment given him, not his
 ruling: finding 3 and step 4's pieces are routine on high; the calendar
-hand-off is better on extra high; finding 4, the snooze, is judged again
-when it is reached. Name the load and the setting before each piece,
+hand-off is better on extra high. Name the load and the setting before each piece,
 unasked.
 
 **The Time zone option is dropped, on the Mac only, and checked clean:**

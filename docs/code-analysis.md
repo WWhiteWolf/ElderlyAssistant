@@ -102,7 +102,8 @@ the next one smaller.
    ones others lean on first.** The kinds' table as the single source,
    findings 7 and 8, both done; the alert built one way, findings 5 and 6,
    both done; a snooze
-   judged once for every kind, finding 4; then 9, 10, 12, 13 and 14.
+   judged once for every kind, finding 4, built and waiting for Patrick's
+   review; then 9, 10, 12, 13 and 14.
 5. **Wrong comments and documents, findings 23 and 24,** are fixed in
    the same piece as the code they describe, not as a pass of their own.
 
@@ -114,11 +115,9 @@ The phone build waits until several pieces are done, when he chooses.
 
 The model: Patrick wants this work done on Opus 5.5 on high. The
 judgment given him, not his ruling: finding 3 and step 4's pieces are
-routine on high; the calendar hand-off is better on extra high. Finding
-4, the snooze, changes how every kind behaves and takes out two files
-whose behaviour must carry over exactly; it was planned for Fable 5.2 on
-extra high, and that is judged again when it is reached, since a Fable
-trial used most of his allowance.
+routine on high; the calendar hand-off is better on extra high. A Fable
+trial used most of his allowance, so a higher setting is not suggested
+on trust.
 
 ## What has been read
 
@@ -268,7 +267,24 @@ the way the phone writes a date. Built on the Mac, with questions A and C.**
 ### One rule made in more than one place
 
 **4. Whether a snooze is spent is judged in four places, two of them by
-kind.**
+kind. Fixed.** `snoozeStandingOf` in `scheduler/tree.ts` is the one
+judgment of a saved snooze on every kind: the time it moved, the next one
+after it, whether it overruns into that one's day, whether it has given
+way, and whether it is over. It is over once that next one has come due,
+or once a new day or time was saved after it was tapped. Every reader
+asks it, and one clean-up, `clearSpentSnoozes` in
+`scheduler/dailyreset.ts`, takes off what it says is over; the new day
+clears nothing. `weeklyreset.ts`, `resetForNewDay` and
+`usesWeeklyCycleStampOf` came out with their tests, and with them the
+lead on whether the new day's clear left every kind but Daily alone.
+Faults that went with it: a Delay after midnight on last night's Daily,
+or a Snooze on the old one once the new one's day had begun, saved a
+snooze that could never sound; a new schedule saved while a snooze
+waited left the old snooze standing; and a snooze that gave way had its
+miss written again at every day roll until it was cleared, which the
+midnight wipe hid on Daily. A comparison with the engine as it was,
+across every kind, answer and delay, differed only in those, and was not
+run again after the last of them was fixed. As it was found:
 - Where: Daily's at the day roll, `scheduler/scheduler.ts` lines 153 to
   156 and `resetForNewDay` in `scheduler/dailyreset.ts` lines 45 to 52.
   Weekly's through `scheduler/weeklyreset.ts`, called from
@@ -774,8 +790,9 @@ above says can come out, and comes out with it.
   `weeklyDoneHoldsUntil`, used only here (lines 952 to 977), both
   checked by searching the app. The tree's check carries the second set
   of words for Done in its table (`tree.test.ts` line 44 and its rows).
-- Finding 4: all 14 tests in `weeklyreset.test.ts`, and the four new-day
-  tests in `dailyreset.test.ts` (lines 59 to 80).
+- Finding 4, fixed: all 14 tests in `weeklyreset.test.ts` and the four
+  new-day tests in `dailyreset.test.ts` went with it, and so did the one
+  test of `usesWeeklyCycleStampOf`.
 - Finding 12: the Quarterly steps' list, `QUARTERLY_STEP_CODES`, which
   nothing in the app uses, is kept by one test
   (`translatorcadence.test.ts` lines 915 to 921), checked by searching.
@@ -953,9 +970,6 @@ searching or by running, before it moves up or is left out.
   (finding 26).
 - **Whether the Snooze checks in `wait.test.ts` hold for a Birthday**
   (finding 33).
-- **Whether the new day's clear leaves every kind but Daily alone.** The
-  design hands it to Daily items only, and its tests try Daily items only
-  (`dailyreset.test.ts` lines 59 to 80).
 - **What a February 29 birthday does in other years** (finding 37). The
   other half of this lead, a held zone at a time the clock change skips or
   repeats, went with the Time zone option.
