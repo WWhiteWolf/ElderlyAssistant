@@ -24,9 +24,9 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   the how-often list becomes "Daily". Both the Helper section and the
   Helper pop-ups words at the end.
 - Daily: New opens the Daily form straight away; there is no choice.
-- Appointments: a time is required. A before reminder's alert has only
-  OK. The alert at the Appointment's own time has Done, OK, Delay 15,
-  Delay 30 and Delay 60. Its row on the Appointments page has Snooze.
+- Appointments: a time is required. Every alert, before and at its own
+  time, has only OK, and there is no Snooze on its alert or its row
+  (see "Snooze and Delay" below).
   Saved One Times became Appointments, with a warning where the time
   was set to 12 noon or the date to the day it came in.
 
@@ -115,3 +115,20 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   sounds. The guide's Snooze section says nothing of it, in
   `docs/user-guide.md` and in the in-app copy, `constants/user-guide.ts`.
   A sentence goes in at the end of its Snooze section.
+
+## Snooze and Delay
+
+- Every push-back is named by its word: a Snooze moves it by minutes,
+  "Snooze 15 min", and a Delay by days, "Delay 1 Day". The guide's
+  banner-button lines still say "Delay 15 min", "Delay 30 min" and
+  "Delay 60 min", in `docs/user-guide.md` and in `constants/user-guide.ts`.
+- The Snooze pop-up shows the Snoozes on their lines and the Delays on
+  theirs, and offers only what a tap would save.
+- A snooze does not carry a missed reminder past its day. A Snooze ends
+  at midnight: one that would run past it is not offered, and the day
+  after, a missed line keeps no Snooze. A Delay stays as long as the
+  missed line does. On Weekly, the day after, only Delay 1 Day is left.
+- Appointments have no Snooze: their every alert has OK alone. The
+  guide's Snooze section already says "Appointments, Birthdays, and Bucket
+  List cannot be snoozed"; that is right again for Appointments, but not
+  for Birthdays, whose alert at the birthday itself has Snooze by minutes.

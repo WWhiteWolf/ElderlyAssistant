@@ -427,12 +427,6 @@ export interface ShapedItem {
      * and measures from the due date. Left off means this kind does not wait.
      */
     waitsUntilNearDays?: number;
-    /**
-     * A snooze must land later the same day it is tapped; one that would go
-     * over into the next day is not saved, so the day is missed (Patrick,
-     * 169-new). Set from the table; Birthdays only.
-     */
-    snoozeStaysInItsDayBit?: boolean;
     /** The reminder lives on Daily, not a visitor there. Set from the table (piece 7). */
     livesOnDailyBit?: boolean;
     /** The reminder has no day: it never comes due. Set from the table; Bucket List only. */
@@ -595,10 +589,10 @@ export interface ShapedItem {
     shiftedBannerButtonsCode?: BannerButtonsCode;
     /**
      * Which registered button set a reminder-before alert carries, when it
-     * differs from the alert at the moment itself. Appointments and
-     * Birthdays: a before alert has OK alone, and the alert at its own time
-     * has Done, OK and the delays (Patrick, #161-new; piece 6). Left off,
-     * every alert carries the one set.
+     * differs from the alert at the moment itself. Birthdays: a before alert
+     * has OK alone, and the alert at its own time has Done, OK and the
+     * snoozes (piece 6). Left off, every alert carries the one set, as on
+     * Appointments, whose every alert has OK alone (Patrick).
      */
     beforeBannerButtonsCode?: BannerButtonsCode;
 }

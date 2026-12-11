@@ -15,8 +15,10 @@
 import { fireAfter, sameCalendarDay } from './leadmoments.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, fireDealtWith, missedFireOf, reminderFactsOf, rowFireOf, snoozeStandingOf, tickShowsAt, type Snooze, type SnoozeTap } from './tree.ts';
-import { livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
-import type { ShapedItem } from './inputshape.ts';
+import { asksShortSnoozeMinutesOf, livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
+import { pushBackChoicesOf } from './banneractions.ts';
+import type { PushBackWordCode, ShapedItem } from './inputshape.ts';
+import { dailyListSnoozeChoices } from '../modules/daily-snooze.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { isSameDate, noonOfDay } from '../constants/dates.ts';
 
@@ -76,6 +78,9 @@ export function withDoneOnDaily(before: ReminderItem, after: ReminderItem, now: 
 /** The alert a Snooze is about. Daily has no day to leave, so no fire. */
 export interface AlertInFront {
     fire: number | null;
+    // Its Snooze choices, by minutes, are taken: it is today's alert. A
+    // Delay, by days, needs only the alert (Patrick).
+    takesSnooze: boolean;
 }
 
 /**
@@ -96,7 +101,46 @@ export function alertInFront(item: ReminderItem, now: number, tap: SnoozeTap): A
 
 function shapedAlertInFront(shaped: ShapedItem, now: number, tap: SnoozeTap): AlertInFront | null {
     const asked = alertWordOf(shaped, now, tap);
-    return decide(asked.word).hasSnoozeButton ? { fire: asked.fire } : null;
+    const answer = decide(asked.word);
+    return answer.hasSnoozeButton ? { fire: asked.fire, takesSnooze: answer.takesSnooze } : null;
+}
+
+/**
+ * True when a push of this word to `destination`, tapped at `now`, is taken
+ * on this alert. A Delay, by days, stands. A Snooze, by minutes, is taken only
+ * on today's alert and lands later the same day: at midnight a snooze is
+ * gone, and the missed line stays (Patrick).
+ */
+function pushTakes(alert: AlertInFront, wordCode: PushBackWordCode, destination: number, now: number): boolean {
+    if (wordCode === 'delay') return true;
+    return alert.takesSnooze && sameCalendarDay(now, destination);
+}
+
+/** One choice in the Snooze pop-up: its name, its word, and where it moves
+ *  the reminder from the tap. */
+export interface PushBackChoice {
+    label: string;
+    wordCode: PushBackWordCode;
+    stampAt: (from: number) => number;
+}
+
+/**
+ * The choices the Snooze pop-up offers at `now`, each one a choice the save
+ * takes: on a past day only a Delay, and no Snooze that would run past
+ * midnight. Daily and Birthdays ask 1, 5 and 10 minutes first (#161-new,
+ * piece 7); the table says which. Nothing when there is no alert to push back.
+ */
+export function pushBackChoicesNow(item: ReminderItem, now: number): PushBackChoice[] {
+    const shaped = translateReminderItem(item);
+    const alert = shapedAlertInFront(shaped, now, 'list');
+    if (alert === null || shaped.bannerButtonsCode === undefined) return [];
+    const own: PushBackChoice[] = pushBackChoicesOf(shaped.bannerButtonsCode, item).map((choice) => ({
+        label: choice.buttonTitle,
+        wordCode: choice.pushBackWordCode,
+        stampAt: choice.stampAt,
+    }));
+    const offered = asksShortSnoozeMinutesOf(item.kind) ? dailyListSnoozeChoices(own) : own;
+    return offered.filter((choice) => pushTakes(alert, choice.wordCode, choice.stampAt(now), now));
 }
 
 /**
@@ -138,17 +182,22 @@ export function snoozedLineShows(item: ReminderItem, now: number): boolean {
  * there is no alert to snooze. The list and the alert both save through here.
  *
  * Where it is snoozed to is where it shows and fires, and nowhere else. A
- * fire on another day is written down as left, so that day stays quiet.
+ * fire on another day is written down as left, so that day stays quiet. The
+ * word is the choice's: a Snooze, by minutes, or a Delay, by days.
  */
-export function withWait(item: ReminderItem, destination: number, now: number, tap: SnoozeTap): ReminderItem {
+export function withWait(
+    item: ReminderItem,
+    destination: number,
+    wordCode: PushBackWordCode,
+    now: number,
+    tap: SnoozeTap,
+): ReminderItem {
     const shaped = translateReminderItem(item);
     const alert = shapedAlertInFront(shaped, now, tap);
     if (alert === null) return item;
-    // A Birthday snooze stays in the day it is tapped. One that would go over
-    // into the next day is not saved: it never sounds, the birthday is missed
-    // at midnight, and its missed line carries its buttons for the length the
-    // design sets (Patrick, 169-new).
-    if (shaped.snoozeStaysInItsDayBit && !sameCalendarDay(now, destination)) return item;
+    // A Snooze from yesterday's alert, or one that would run past midnight, is
+    // not saved: it never sounds, and the missed line stays (Patrick).
+    if (!pushTakes(alert, wordCode, destination, now)) return item;
     const left = alert.fire === null || sameCalendarDay(alert.fire, destination) ? undefined : alert.fire;
     // A snooze that has already given way to the new one's day would never
     // sound, so it is not saved: a Delay tapped on last night's Daily after

@@ -142,12 +142,6 @@ export interface ScreenRules {
      */
     waitsUntilNearDays?: number;
     /**
-     * A snooze must land later the same day it is tapped. One that would go
-     * over into the next day is not saved, so the day is missed (Patrick,
-     * 169-new). Birthdays only. Left off, a snooze may go to another day.
-     */
-    snoozeStaysInItsDayBit?: boolean;
-    /**
      * The reminder lives on Daily: its row there has buttons and opens Edit.
      * Left off, it is a visitor on Daily, with no buttons, and a tap opens its
      * own page (piece 7). Daily only.
@@ -155,7 +149,7 @@ export interface ScreenRules {
     livesOnDailyBit?: boolean;
     /**
      * The Snooze pop-up from the row offers 1, 5 and 10 minutes first, then
-     * the alert's own delays (piece 7). Daily, Appointments and Birthdays.
+     * the alert's own snoozes (piece 7). Daily and Birthdays.
      */
     asksShortSnoozeMinutesBit?: boolean;
     /**
@@ -193,10 +187,10 @@ export interface ScreenRules {
     shiftedBannerButtonsCode?: BannerButtonsCode;
     /**
      * Which registered button set a reminder-before alert carries, when it
-     * differs from the alert at the moment itself. Appointments only: a
-     * before alert has OK alone, and the alert at its own time has Done, OK
-     * and the delays (Patrick, #161-new). Left off, every alert carries
-     * the one set.
+     * differs from the alert at the moment itself. Birthdays only: a before
+     * alert has OK alone, and the alert at its own time has Done, OK and the
+     * snoozes (piece 6). Left off, every alert carries the one set, as on
+     * Appointments, whose every alert has OK alone (Patrick).
      */
     beforeBannerButtonsCode?: BannerButtonsCode;
     /**
@@ -279,7 +273,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         // ---- capability bits: what this kind of item is allowed to do ----
 
         canBeDoneBit: rules.canBeDoneBit,
-        ...(rules.snoozeStaysInItsDayBit ? { snoozeStaysInItsDayBit: true } : {}),
         ...(rules.livesOnDailyBit ? { livesOnDailyBit: true } : {}),
         ...(rules.hasNoDayBit ? { hasNoDayBit: true } : {}),
         tickLastsCode: rules.tickLastsCode,
@@ -607,25 +600,22 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         bannerBodyTextOf: timeForSentence,
     },
 
-    // The alert at an Appointment's own time has Done, OK and the delays; a
-    // reminder-before alert has OK alone. An Appointment can be snoozed, from its
-    // alert and from its row (Patrick, #161-new).
+    // Every Appointment alert, at its own time and before it, has OK alone, to
+    // make it go away. It has no Snooze: by its own time it is too late, and
+    // the reminders before it are the ones that matter. Done does not delete
+    // it; only Delete does (Patrick).
     appointments: {
         tickLastsCode: 'untilDeleted',
         // Not asked; it stays until it is deleted.
         unansweredWarningLastsCode: 'untilDealtWith',
         canBeDoneBit: true,
-        pushBackWordCode: 'snooze',
-        // The same 1 to 60 minutes as Daily (#161-new).
-        asksShortSnoozeMinutesBit: true,
         doneActionCode: 'endItem',
         dateWriteCode: 'required',
         // An Appointment must have a time (Patrick, #161-new).
         timeWriteCode: 'alwaysPendingDate',
         allowedOptionIds: ['holidays'],
         keepsLeadChipsBit: true,
-        bannerButtonsCode: 'appointmentactions',
-        beforeBannerButtonsCode: 'appointmentsok',
+        bannerButtonsCode: 'appointmentsok',
         dueOf: (item) => {
             if (typeof item.year === 'number'
                 && typeof item.month === 'number'
@@ -663,7 +653,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         },
     },
 
-    // The alert at the birthday itself has Done, OK and the delays, by minutes
+    // The alert at the birthday itself has Done, OK and the snoozes, by minutes
     // only; a reminder-before alert has OK alone, as on Appointments. The row's
     // Snooze waits for the alert at the birthday itself (piece 6, #149-new).
     birthdays: {
@@ -673,11 +663,9 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         repeatIntervalCount: 1,
         canBeDoneBit: true,
         pushBackWordCode: 'snooze',
-        // The same choices as Appointments (170-new).
+        // The same choices as Daily: 1 to 60 minutes, never by days (#149-new).
+        // A snooze ends at midnight, as on every kind (Patrick).
         asksShortSnoozeMinutesBit: true,
-        // By minutes, to later the same day, never by days (#149-new). Over
-        // midnight it is not saved, and the birthday is missed (169-new).
-        snoozeStaysInItsDayBit: true,
         doneActionCode: 'advanceDate',
         dateWriteCode: 'required',
         timeWriteCode: 'ifTimeSet',

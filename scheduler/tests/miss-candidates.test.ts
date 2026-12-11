@@ -1,6 +1,7 @@
 // Tests for which items were due on the days that rolled over, and so which
 // misses the day-roll should write.
 
+import type { PushBackWordCode } from '../inputshape.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
 import { missesForRollover } from '../health.ts';
@@ -13,8 +14,8 @@ import { dayKeyOf } from '../../constants/dates.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 /** This item waited to one exact moment, from the alert. */
-function waitedTo(item: ReminderItem, destination: number, now: number): ReminderItem {
-    return withWait(item, destination, now, 'alert');
+function waitedTo(item: ReminderItem, destination: number, wordCode: PushBackWordCode, now: number): ReminderItem {
+    return withWait(item, destination, wordCode, now, 'alert');
 }
 
 const WEDNESDAY = new Date(2026, 8, 2, 9, 0, 0, 0);
@@ -51,6 +52,7 @@ export function runMissCandidateTests(): void {
         const weekly = waitedTo(
             item({ kind: 'weekly', day: WEDNESDAY.getDay() }),
             new Date(2026, 8, 3, 8, 0, 0, 0).getTime(),
+            'delay',
             WEDNESDAY.getTime(),
         );
         assert(!shownOnDate(weekly, WEDNESDAY), 'expected the usual Wednesday quiet');
@@ -61,6 +63,7 @@ export function runMissCandidateTests(): void {
         const weekly = waitedTo(
             item({ kind: 'weekly', day: WEDNESDAY.getDay() }),
             new Date(2026, 8, 2, 9, 0, 0, 0).getTime(),
+            'snooze',
             new Date(2026, 8, 2, 8, 30, 0, 0).getTime(),
         );
         assert(weekly.leftCycleStamp === undefined, 'a same-day wait leaves no fire');
@@ -74,6 +77,7 @@ export function runMissCandidateTests(): void {
         const weekly = waitedTo(
             item({ kind: 'weekly', day: WEDNESDAY.getDay(), hour: 18, minute: 0 }),
             nextWednesday.getTime(),
+            'delay',
             new Date(2026, 8, 2, 19, 0, 0, 0).getTime(),
         );
         assert(!shownOnDate(weekly, WEDNESDAY), 'expected this Wednesday quiet');
@@ -86,6 +90,7 @@ export function runMissCandidateTests(): void {
         const weekly = waitedTo(
             item({ kind: 'weekly', day: WEDNESDAY.getDay() }),
             new Date(2026, 8, 3, 8, 0, 0, 0).getTime(),
+            'delay',
             WEDNESDAY.getTime(),
         );
         assert(shownOnDate(weekly, nextWednesday), 'expected the next Wednesday on its usual day');
@@ -292,6 +297,7 @@ export function runMissCandidateTests(): void {
             [waitedTo(
                 item({ kind: 'weekly', day: WEDNESDAY.getDay(), label: 'Sit Weekly' }),
                 new Date(2026, 8, 3, 8, 0, 0, 0).getTime(),
+                'delay',
                 WEDNESDAY.getTime(),
             )],
             [WEDNESDAY]
@@ -304,6 +310,7 @@ export function runMissCandidateTests(): void {
             [waitedTo(
                 item({ kind: 'weekly', day: WEDNESDAY.getDay(), label: 'Sit Weekly' }),
                 THURSDAY.getTime(),
+                'delay',
                 WEDNESDAY.getTime(),
             )],
             [THURSDAY]

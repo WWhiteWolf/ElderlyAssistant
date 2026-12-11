@@ -38,6 +38,7 @@ import {
     weeklyDoneCovers,
     weeklyHoldsUntilAfter,
 } from './leadmoments.ts';
+import { pushBackActionsOf } from './banneractions.ts';
 import type { HowLongCode, ShapedItem, WhenMissedCode } from './inputshape.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
@@ -73,6 +74,9 @@ export interface ReminderFacts {
     shortWhileLasts: HowLong;
     canBeDone: boolean;
     canBeSnoozed: boolean;
+    // Its choices include a Delay, by days, which stands past midnight; a
+    // Snooze, by minutes, ends at midnight (Patrick).
+    canBeDelayed: boolean;
     repeats: boolean;
     hasTime: boolean;
     waitsUntilNear: boolean;
@@ -151,6 +155,9 @@ export interface TreeAnswer {
     setsSnoozeAlert: boolean;
     calledMissed: boolean;
     hasSnoozeButton: boolean;
+    // Its Snooze choices, by minutes, are taken: the button is there and the
+    // alert is today's. A Delay, by days, needs only the button (Patrick).
+    takesSnooze: boolean;
     // The line under a row that says where a waiting snooze will speak:
     // "Snoozed till" today, "Snoozed to" another day (#155-new).
     showsSnoozedLine: boolean;
@@ -178,6 +185,7 @@ export function decide(word: ControlWord): TreeAnswer {
         setsSnoozeAlert: setsSnoozeAlert(r, d),
         calledMissed: calledMissed(r, d),
         hasSnoozeButton: hasSnoozeButton(r, d, m),
+        takesSnooze: takesSnooze(r, d, m),
         showsSnoozedLine: showsSnoozedLine(r, m),
         carriesNotDoneWarning: warning,
         showsComingUpLine: showsComingUpLine(r, d, m),
@@ -250,17 +258,25 @@ function setsSnoozeAlert(r: ReminderFacts, d: DayFacts): boolean {
 // once done or after a Skip. The day asked is the live firing's, so an
 // undone reminder keeps its button while it hangs, until the next one
 // fires (#151-new, in place of the test of the next being nearer). Once its
-// day is past, it hangs on only as long as its missed line would, by the
-// answer to "If it is missed", and then goes (Patrick, 169-new).
+// day is past, a snooze by minutes is gone at midnight, so the button stays
+// only where a Delay, by days, can be chosen, and only as long as its missed
+// line would, by the answer to "If it is missed" (Patrick).
 function hasSnoozeButton(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean {
     if (!r.canBeSnoozed) return false;
     if (!r.hasTime) return false;
     if (!isItsDay(d)) return false;
     if (d.snoozedAwayFromThisDay) return false;
     if (dealtWith(d)) return false;
-    if (d.place === 'past' && !lastsTill(warningLasts(r), d)) return false;
+    if (d.place === 'past' && !(r.canBeDelayed && lastsTill(warningLasts(r), d))) return false;
     if (!m.alertHasCome) return false;
     return !m.snoozeWaiting;
+}
+
+// A Snooze, by minutes, is taken only on today's alert: at midnight a snooze
+// is gone (Patrick). A Delay, by days, needs only the button.
+function takesSnooze(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean {
+    if (d.place === 'past') return false;
+    return hasSnoozeButton(r, d, m);
 }
 
 // The snoozed line shows while a snooze waits on a reminder that can be
@@ -393,9 +409,10 @@ function lastsTill(lasts: HowLong, d: DayFacts): boolean {
 // ---------------------------------------------------------------------------
 // Stage one never writes these. The check lists them so they are seen.
 
-/** Why the reminder's facts cannot happen, or null. One of If it is
- *  missed's spots; its entry is `reminderFactsOf`. */
+/** Why the reminder's facts cannot happen, or null. Its If it is missed
+ *  lines are one of that option's spots; its entry is `reminderFactsOf`. */
 export function reminderImpossible(r: ReminderFacts): string | null {
+    if (r.canBeDelayed && !r.canBeSnoozed) return 'a Delay is one of the ways it is pushed back';
     if (r.whenMissed === 'unanswered') return null;
     if (!r.repeats) return 'only a reminder that repeats is asked if it is missed';
     if (!r.hasTime) return 'a reminder with no time is not asked if it is missed';
@@ -462,6 +479,8 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
         shortWhileLasts: shaped.shortWhileLastsCode,
         canBeDone: shaped.canBeDoneBit,
         canBeSnoozed: shaped.pushBackSourceCode !== undefined,
+        canBeDelayed: shaped.bannerButtonsCode !== undefined
+            && pushBackActionsOf(shaped.bannerButtonsCode).some((action) => action.pushBackWordCode === 'delay'),
         repeats: shaped.repeatUnitCode !== undefined,
         hasTime: shaped.hasDueTimeBit,
         waitsUntilNear: shaped.waitsUntilNearDays !== undefined,

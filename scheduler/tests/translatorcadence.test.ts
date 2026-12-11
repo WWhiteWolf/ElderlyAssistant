@@ -109,7 +109,7 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('Every kind that allows push-back has its source word made from its row', () => {
+    test('Every kind that allows push-back has its source word made from its row; Appointments have none (Patrick)', () => {
         assertSame(
             [
                 shapeOf(item({ kind: 'daily' })).pushBackSourceCode,
@@ -127,7 +127,7 @@ export function runTranslatorCadenceTests(): void {
                 'monthlydelay',
                 'quarterlydelay',
                 'yearlydelay',
-                'appointmentssnooze',
+                undefined,
                 'birthdayssnooze',
                 undefined,
             ],
@@ -173,13 +173,13 @@ export function runTranslatorCadenceTests(): void {
         }));
         assertSame(
             [shaped.sourceScreenCode, shaped.doneActionCode, shaped.leadTimeList.length, shaped.bannerButtonsCode],
-            ['appointments', 'endItem', 2, 'appointmentactions'],
+            ['appointments', 'endItem', 2, 'appointmentsok'],
             'the set time is one lead, and each before-chip is another',
         );
         assertSame(
             [shaped.beforeBannerButtonsCode, shaped.pushBackSourceCode],
-            ['appointmentsok', 'appointmentssnooze'],
-            'a before alert has OK alone, and an Appointment can be snoozed (#161-new)',
+            [undefined, undefined],
+            'every alert carries the one set, OK alone, and an Appointment has no Snooze (Patrick)',
         );
     });
 
@@ -999,8 +999,8 @@ export function runTranslatorCadenceTests(): void {
         assertSame(kindsWhere(livesOnDailyOf), ['daily'], 'lives on Daily');
     });
 
-    test('Daily, Appointments and Birthdays ask for the short minutes (piece 7)', () => {
-        assertSame(kindsWhere(asksShortSnoozeMinutesOf), ['daily', 'appointments', 'birthdays'], 'short minutes');
+    test('Daily and Birthdays ask for the short minutes (piece 7)', () => {
+        assertSame(kindsWhere(asksShortSnoozeMinutesOf), ['daily', 'birthdays'], 'short minutes');
     });
 
     test('The calendar leaves out Daily and Bucket List (piece 7)', () => {

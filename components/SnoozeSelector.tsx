@@ -5,38 +5,49 @@ import {
     View,
 } from 'react-native';
 import { Theme, useTheme } from '../constants/Themes';
+import type { SnoozeChoice } from '../modules/reminder-items';
 import { Cover } from './Cover';
 
-export type SnoozeSelection = {
-    label: string;
-    stampAt: (startsAt: number) => number;
-};
+// The most buttons on one line; a longer group goes on to the next line.
+const CHOICES_PER_LINE = 3;
 
+/** The choices in lines of at most three. */
+function linesOf(these: SnoozeChoice[]): SnoozeChoice[][] {
+    const lines: SnoozeChoice[][] = [];
+    for (let at = 0; at < these.length; at += CHOICES_PER_LINE) {
+        lines.push(these.slice(at, at + CHOICES_PER_LINE));
+    }
+    return lines;
+}
+
+/**
+ * The Snooze pop-up: the Snooze choices, by minutes, on their lines, then the
+ * Delay choices, by days, on theirs (Patrick). Each choice's name says which.
+ */
 export default function SnoozeSelector({
     visible,
     itemLabel,
     choices,
-    firstRowCount,
     onChoose,
     onSkip,
     onCancel,
 }: {
     visible: boolean;
     itemLabel: string;
-    choices: SnoozeSelection[];
-    firstRowCount?: number;
-    onChoose: (choice: SnoozeSelection) => void;
+    choices: SnoozeChoice[];
+    onChoose: (choice: SnoozeChoice) => void;
     /** Skip sits here, wherever Snooze is, when there is a time to skip (Patrick, 166-new). */
     onSkip?: () => void;
     onCancel: () => void;
 }) {
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const split = typeof firstRowCount === 'number'
-        && firstRowCount > 0
-        && firstRowCount < choices.length;
+    const groups = [
+        choices.filter((choice) => choice.wordCode === 'snooze'),
+        choices.filter((choice) => choice.wordCode === 'delay'),
+    ].filter((group) => group.length > 0);
 
-    const buttons = (these: SnoozeSelection[]) =>
+    const buttons = (these: SnoozeChoice[]) =>
         these.map((choice) => (
             <TouchableOpacity
                 key={choice.label}
@@ -56,20 +67,17 @@ export default function SnoozeSelector({
                         {itemLabel} — remind me again in:
                     </Text>
 
-                    {split ? (
-                        <View style={styles.choiceRows}>
-                            <View style={styles.choiceLine}>
-                                {buttons(choices.slice(0, firstRowCount))}
+                    <View style={styles.choiceGroups}>
+                        {groups.map((group) => (
+                            <View key={group[0].wordCode} style={styles.choiceRows}>
+                                {linesOf(group).map((line) => (
+                                    <View key={line[0].label} style={styles.choiceLine}>
+                                        {buttons(line)}
+                                    </View>
+                                ))}
                             </View>
-                            <View style={styles.choiceLine}>
-                                {buttons(choices.slice(firstRowCount))}
-                            </View>
-                        </View>
-                    ) : (
-                        <View style={styles.choiceRow}>
-                            {buttons(choices)}
-                        </View>
-                    )}
+                        ))}
+                    </View>
 
                     {onSkip ? (
                         <TouchableOpacity style={styles.skipButton} onPress={onSkip}>
@@ -114,14 +122,12 @@ const makeStyles = (t: Theme) =>
             fontSize: 14,
             marginBottom: 4,
         },
-        choiceRow: {
-            flexDirection: 'row',
-            justifyContent: 'space-between',
+        choiceGroups: {
+            gap: 16,
             marginVertical: 12,
         },
         choiceRows: {
             gap: 8,
-            marginVertical: 12,
         },
         choiceLine: {
             flexDirection: 'row',

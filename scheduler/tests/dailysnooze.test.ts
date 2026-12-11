@@ -11,9 +11,9 @@ const NOW = new Date(2026, 9, 5, 17, 20, 0, 0).getTime();
 export function runDailySnoozeTests(): void {
     test('Daily asks for 1, 5, and 10, then the choices it already had', () => {
         const asked = dailyListSnoozeChoices([
-            { label: 'Delay 15 min' },
-            { label: 'Delay 30 min' },
-            { label: 'Delay 60 min' },
+            { label: 'Snooze 15 min' },
+            { label: 'Snooze 30 min' },
+            { label: 'Snooze 60 min' },
         ]);
         assertSame(
             [
@@ -22,7 +22,7 @@ export function runDailySnoozeTests(): void {
                 DAILY_SHORT_SNOOZE_MINUTES[2],
                 asked.map((one) => one.label),
             ],
-            [1, 5, 10, ['Delay 1 min', 'Delay 5 min', 'Delay 10 min', 'Delay 15 min', 'Delay 30 min', 'Delay 60 min']],
+            [1, 5, 10, ['Snooze 1 min', 'Snooze 5 min', 'Snooze 10 min', 'Snooze 15 min', 'Snooze 30 min', 'Snooze 60 min']],
             'Daily must ask for 1, 5, 10, and the rest, with no wheel',
         );
     });
@@ -41,11 +41,11 @@ export function runDailySnoozeTests(): void {
                 NOW + 1 * 60 * 1000,
                 NOW + 5 * 60 * 1000,
                 NOW + 10 * 60 * 1000,
-                'Delay 1 min',
-                'Delay 5 min',
-                'Delay 10 min',
+                'Snooze 1 min',
+                'Snooze 5 min',
+                'Snooze 10 min',
             ],
-            '1, 5, and 10 must add that delay and keep the same kind of words as the rest',
+            '1, 5, and 10 must add that much and be named as the rest are',
         );
     });
 }

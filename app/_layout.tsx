@@ -305,7 +305,8 @@ function RootHousing() {
       }
 
       const calculationCode = actionDefinition.pushBackCalculationCode;
-      if (!calculationCode) return;
+      const wordCode = actionDefinition.pushBackWordCode;
+      if (!calculationCode || !wordCode) return;
       const startedAt = Date.now();
       await applyReminderChange((currentItems) => {
         const current = currentItems.find((one) => one.id === itemId);
@@ -314,7 +315,7 @@ function RootHousing() {
         }
         return currentItems.map((one) =>
           one.id === itemId
-            ? withWait(one, pushBackStampOf(calculationCode, startedAt, one), startedAt, 'alert')
+            ? withWait(one, pushBackStampOf(calculationCode, startedAt, one), wordCode, startedAt, 'alert')
             : one
         );
       });

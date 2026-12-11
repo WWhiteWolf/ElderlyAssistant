@@ -5,7 +5,7 @@
 // action sets and their calendar arithmetic without a phone.
 
 import { MONTH_DELAY_DAYS, NO_TIME_HOUR, NO_TIME_MINUTE, daysLater } from '../constants/dates.ts';
-import type { BannerButtonsCode } from './inputshape.ts';
+import type { BannerButtonsCode, PushBackWordCode } from './inputshape.ts';
 
 /** Every action identifier Expo may register and return. */
 export type BannerActionCode =
@@ -51,6 +51,9 @@ export type BannerActionDefinition =
     | (BannerActionDefinitionBase & {
         effectCode: 'pushBack' | 'moveShiftedOccurrenceToNextDay';
         pushBackCalculationCode: PushBackCalculationCode;
+        /** Snooze moves it by minutes and ends at midnight; Delay moves it
+         *  by days and stands (Patrick). */
+        pushBackWordCode: PushBackWordCode;
     })
     | (BannerActionDefinitionBase & {
         effectCode: Exclude<
@@ -58,12 +61,38 @@ export type BannerActionDefinition =
             'pushBack' | 'moveShiftedOccurrenceToNextDay'
         >;
         pushBackCalculationCode?: never;
+        pushBackWordCode?: never;
     });
 
 export type PushBackBannerActionDefinition = Extract<
     BannerActionDefinition,
     { pushBackCalculationCode: PushBackCalculationCode }
 >;
+
+/**
+ * A push-back's name, from its word: "Snooze 15 min", "Delay 1 Day". The
+ * alerts and the list's pop-up both read it, so the two never drift apart.
+ */
+export function pushBackTitleOf(wordCode: PushBackWordCode, amountText: string): string {
+    return `${wordCode === 'snooze' ? 'Snooze' : 'Delay'} ${amountText}`;
+}
+
+/** One push-back action, its name built from its word. */
+function pushBackAction(
+    actionCode: BannerActionCode,
+    wordCode: PushBackWordCode,
+    amountText: string,
+    calculationCode: PushBackCalculationCode,
+): BannerActionDefinition {
+    return {
+        actionCode,
+        buttonTitle: pushBackTitleOf(wordCode, amountText),
+        leavesAppClosedBit: false,
+        effectCode: 'pushBack',
+        pushBackCalculationCode: calculationCode,
+        pushBackWordCode: wordCode,
+    };
+}
 
 /**
  * Each action's words and meaning, written once even when several button sets
@@ -88,48 +117,12 @@ export const BANNER_ACTION_DEFINITIONS: Record<BannerActionCode, BannerActionDef
         leavesAppClosedBit: true,
         effectCode: 'skip',
     },
-    snooze15: {
-        actionCode: 'snooze15',
-        buttonTitle: 'Delay 15 min',
-        leavesAppClosedBit: false,
-        effectCode: 'pushBack',
-        pushBackCalculationCode: 'after15ElapsedMinutes',
-    },
-    snooze30: {
-        actionCode: 'snooze30',
-        buttonTitle: 'Delay 30 min',
-        leavesAppClosedBit: false,
-        effectCode: 'pushBack',
-        pushBackCalculationCode: 'after30ElapsedMinutes',
-    },
-    snooze60: {
-        actionCode: 'snooze60',
-        buttonTitle: 'Delay 60 min',
-        leavesAppClosedBit: false,
-        effectCode: 'pushBack',
-        pushBackCalculationCode: 'after60ElapsedMinutes',
-    },
-    delayday: {
-        actionCode: 'delayday',
-        buttonTitle: 'Delay 1 Day',
-        leavesAppClosedBit: false,
-        effectCode: 'pushBack',
-        pushBackCalculationCode: 'after1CalendarDay',
-    },
-    delayweek: {
-        actionCode: 'delayweek',
-        buttonTitle: 'Delay 1 Week',
-        leavesAppClosedBit: false,
-        effectCode: 'pushBack',
-        pushBackCalculationCode: 'after7CalendarDays',
-    },
-    delaymonth: {
-        actionCode: 'delaymonth',
-        buttonTitle: 'Delay 1 Month',
-        leavesAppClosedBit: false,
-        effectCode: 'pushBack',
-        pushBackCalculationCode: 'after30CalendarDays',
-    },
+    snooze15: pushBackAction('snooze15', 'snooze', '15 min', 'after15ElapsedMinutes'),
+    snooze30: pushBackAction('snooze30', 'snooze', '30 min', 'after30ElapsedMinutes'),
+    snooze60: pushBackAction('snooze60', 'snooze', '60 min', 'after60ElapsedMinutes'),
+    delayday: pushBackAction('delayday', 'delay', '1 Day', 'after1CalendarDay'),
+    delayweek: pushBackAction('delayweek', 'delay', '1 Week', 'after7CalendarDays'),
+    delaymonth: pushBackAction('delaymonth', 'delay', '1 Month', 'after30CalendarDays'),
     then: {
         actionCode: 'then',
         buttonTitle: 'Then',
@@ -142,6 +135,8 @@ export const BANNER_ACTION_DEFINITIONS: Record<BannerActionCode, BannerActionDef
         leavesAppClosedBit: false,
         effectCode: 'moveShiftedOccurrenceToNextDay',
         pushBackCalculationCode: 'nextCalendarDayAtSavedTime',
+        // A move to the next day, so it stands as a Delay does.
+        pushBackWordCode: 'delay',
     },
 };
 
@@ -219,6 +214,7 @@ export interface SavedBannerClock {
 export interface BannerPushBackChoice {
     actionCode: BannerActionCode;
     buttonTitle: string;
+    pushBackWordCode: PushBackWordCode;
     stampAt: (now: number) => number;
 }
 
@@ -258,6 +254,7 @@ export function pushBackChoicesOf(
     return pushBackActionsOf(categoryCode).map((action) => ({
         actionCode: action.actionCode,
         buttonTitle: action.buttonTitle,
+        pushBackWordCode: action.pushBackWordCode,
         stampAt: (now) => pushBackStampOf(action.pushBackCalculationCode, now, item),
     }));
 }

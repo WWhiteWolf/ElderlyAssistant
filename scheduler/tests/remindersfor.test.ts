@@ -7,13 +7,14 @@ import { withWait } from '../shown-on-date.ts';
 import { remindersFor } from '../remindersfor.ts';
 import { controlWordOn } from '../tree.ts';
 import { translateReminderItem } from '../translators/translate.ts';
+import type { PushBackWordCode } from '../inputshape.ts';
 import type { ClockTimes } from '../leadmoments.ts';
 import type { LeadReminder, ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 /** This item waited to one exact moment, from the alert. */
-function waitedTo(item: ReminderItem, destination: number, now: number): ReminderItem {
-    return withWait(item, destination, now, 'alert');
+function waitedTo(item: ReminderItem, destination: number, wordCode: PushBackWordCode, now: number): ReminderItem {
+    return withWait(item, destination, wordCode, now, 'alert');
 }
 
 const NOW = new Date(2026, 7, 25, 6, 0, 0, 0).getTime();
@@ -117,8 +118,8 @@ export function runRemindersForTests(): void {
         const own = wantedOf(dentist, new Date(2026, 7, 25, 9, 45, 0, 0).getTime());
         assertSame(
             own.map((one) => [one.key, one.reminderBeforeBit, one.categoryIdentifier]),
-            [['appointments:a1:base', undefined, 'appointmentactions']],
-            'ten o\'clock: the moment itself, named base, with Done, OK and the delays',
+            [['appointments:a1:base', undefined, 'appointmentsok']],
+            'ten o\'clock: the moment itself, named base, with OK alone (Patrick)',
         );
     });
 
@@ -356,7 +357,7 @@ export function runRemindersForTests(): void {
 
     test('A Weekly wait onto the next day fires there, then on the usual day', () => {
         const at = new Date(2026, 7, 26, 19, 0, 0, 0).getTime();
-        const wanted = weekWanted(waitedTo(weekly(), at, AFTER_ALERT), AFTER_ALERT);
+        const wanted = weekWanted(waitedTo(weekly(), at, 'delay', AFTER_ALERT), AFTER_ALERT);
         const usual = wanted.filter((reminder) => reminder.source === 'weekly');
         assertSame(
             usual.map((one) => readable((one.trigger as { at: number }).at)),
@@ -369,7 +370,7 @@ export function runRemindersForTests(): void {
 
     test('A wait that lands on the next usual day never sounds; that day sounds as usual', () => {
         const at = new Date(2026, 8, 1, 19, 0, 0, 0).getTime();
-        const wanted = weekWanted(waitedTo(weekly(), at, AFTER_ALERT), AFTER_ALERT);
+        const wanted = weekWanted(waitedTo(weekly(), at, 'delay', AFTER_ALERT), AFTER_ALERT);
         // The new one wins (Patrick, #155-new; piece 5c): the snooze gives way
         // at the start of next Tuesday, and next Tuesday speaks at six.
         assertSame(
@@ -687,7 +688,7 @@ export function runRemindersForTests(): void {
         );
     });
 
-    test('An Appointment before alert has OK alone; the alert at its time has Done and the delays', () => {
+    test('Every Appointment alert has OK alone, before and at its time (Patrick)', () => {
         const early = appointmentWanted(appointment());
         assertSame(
             [early[0].key, early[0].categoryIdentifier],
@@ -697,21 +698,8 @@ export function runRemindersForTests(): void {
         const atItsTime = appointmentWanted(appointment(), new Date(2026, 5, 10, 13, 45, 0, 0).getTime());
         assertSame(
             [atItsTime[0].key, atItsTime[0].categoryIdentifier],
-            ['appointments:t1:base', 'appointmentactions'],
-            'at two o\'clock: Done, OK and the delays',
-        );
-    });
-
-    test('A snoozed Appointment reaches the phone under its own source', () => {
-        const now = new Date(2026, 5, 10, 14, 5, 0, 0).getTime();
-        const at = new Date(2026, 5, 10, 14, 35, 0, 0).getTime();
-        const snoozed = appointmentWanted(appointment({ snoozedUntil: at }), now)
-            .find((reminder) => reminder.source === 'appointmentssnooze');
-        assert(snoozed != null, 'the promised Appointment snooze must not be dropped');
-        assertSame(
-            [snoozed!.key, snoozed!.trigger, snoozed!.categoryIdentifier],
-            ['appointmentssnooze:t1:base', { kind: 'date', at }, 'appointmentactions'],
-            'the snooze alert has Done, OK and the delays again',
+            ['appointments:t1:base', 'appointmentsok'],
+            'at two o\'clock: OK alone',
         );
     });
 

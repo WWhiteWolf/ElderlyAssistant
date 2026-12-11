@@ -247,7 +247,7 @@ A code word is the right shape when the thing is a choice of names.
 
 **What a reminder is comes from the table, not its kind's name** (piece
 7, built 170-new). Whether it lives on Daily or visits there, whether its
-Snooze offers 1, 5 and 10 first, whether the calendar leaves it out, and
+Snooze offers 1, 5 and 10 first (Daily and Birthdays), whether the calendar leaves it out, and
 whether it has no day are facts on the translator's table. The pages ask
 those, never the kind's name. The facts are listed in
 `docs/reminder-shape.md`.
@@ -554,15 +554,14 @@ does not offer to take the date off. Things with no date belong on
 Bucket List. Time required: one cannot be saved without one, and the
 form has no way to clear it. A new one opens at 12 noon on today's date,
 as Monthly, Quarterly and Yearly do, and Save asks AM or PM (Patrick,
-#162-new). Done is endItem. It can be snoozed, from its alert and from
-its row; the row's Snooze offers 1, 5, 10, 15, 30 or 60 minutes and
-comes once the alert at its own time has come. Its pushed-back source
-is appointmentssnooze. The alert at its own time says when it is due in
+#162-new). Done is endItem: it marks it finished and does not delete it;
+only Delete does. It has no Snooze, on its alert or its row: by its own
+time it is too late to snooze, and the reminders before it are the ones
+that matter (Patrick). The alert at its own time says when it is due in
 the pages' own words, "Due: Dec 5, 2026 at 2:00 PM": the date as the lists
-and Birthdays write it, and the 12-hour time. The alert at its own time, and its snooze alert,
-carry appointmentactions: Done, OK, Delay 15 / 30 / 60 min. A
-before-reminder alert carries appointmentsok: OK only, which closes
-without opening the app (#161-new, built #162-new). The form can have
+and Birthdays write it, and the 12-hour time. Every alert, before and at
+its own time, carries appointmentsok: OK only, to make it go away, which
+closes without opening the app (Patrick). The form can have
 any and all Reminders before chips on at once. Save does not ask again
 when none of them is on. Morning of is not the set time. The phone
 holds only the soonest of those times still ahead.
@@ -585,15 +584,14 @@ screen, and a yearly reminder on the one list. Date required. The date
 line is Birthdate. Time is optional. After a time is set, there is a
 way back to none. If no time is entered, 12:00 pm is the default. Done is advanceDate. It
 can be pushed back by minutes, to later that same day, never by days,
-so a busy moment does not lose it. A snooze that would go over into the next day is not saved: it never
-sounds, the birthday is missed at midnight, and the next day its missed
-line shows with its buttons for the length the design sets (Patrick,
-169-new). The Snooze is on the alert at the
-moment itself; a before-chip alert carries only OK (Patrick, #149-new;
-built 169-new; the row's Snooze 170-new, with Appointments' 1, 5, 10,
-15, 30 and 60 minutes). Banner set appointmentactions:
-Done, OK, Delay 15 / 30 / 60 min. A before-chip alert uses appointmentsok
-(Patrick, #149-new; built 169-new). Same Reminders before chips as Appointments. The
+so a busy moment does not lose it. A snooze that would go over into the
+next day is not saved, as on every kind: it never sounds, the birthday is
+missed at midnight, and the next day its missed line shows with Done and
+no Snooze, for the length the design sets (Patrick). The Snooze is on the
+alert at the moment itself; a before-chip alert carries only OK (Patrick,
+#149-new; the row's Snooze with Daily's 1, 5, 10, 15, 30 and 60
+minutes). Banner set appointmentactions: Done, OK, Snooze 15 / 30 / 60
+min. A before-chip alert uses appointmentsok (Patrick, #149-new). Same Reminders before chips as Appointments. The
 form can have any and all on at once. The phone holds only the soonest
 still ahead. Save does not ask again when none of them is on. A
 February 29 birthday falls on February 28 in other years, with the same
@@ -831,12 +829,16 @@ is never done is ended by its warning length. On Daily, today's is the
 one that fires, and a missed day hangs only as its line. The Snooze
 button belongs to the live firing: it comes when that firing's alert
 comes, is gone while a snooze waits, stays while the firing hangs
-undone, and goes when it is done, skipped, or ended by its warning
-length: once its day is past, it hangs on only as long as its missed
-line would, by the answer to "If it is missed", and then goes. A delay
-tapped on that alert afterwards does nothing (Patrick, 169-new). Then
-the next one comes alive and its button waits for its own
-alert. This replaces the test of whether the next one is nearer than
+undone, and goes when it is done, skipped, or its day is past. A
+snooze does not carry a missed reminder past its day (Patrick): a
+Snooze, by minutes, ends at midnight, so once its day is past the button
+stays only where a Delay, by days, can be chosen, and only as long as
+its missed line would, by the answer to "If it is missed". On Weekly the
+day after, the Snooze choices go and Delay 1 Day stays; on Daily and
+Birthdays the button goes, and the missed line stays. A Snooze that
+would run past midnight is neither offered nor saved. A tap after that
+does nothing. Then the next one comes alive and its button waits for its
+own alert. This replaces the test of whether the next one is nearer than
 the last (Patrick, #151-new).
 
 **A late Done is taken, not missed** (Patrick, #151-new; built 166-new).
@@ -944,14 +946,14 @@ replaces the early Snooze kept after build 106, where both alerts fired.
 - Skip finishes this time too. There is no Snooze button after it until the
   reminder comes up again.
 - An undone reminder keeps its button while it hangs, and loses it when
-  it is done, skipped, or ended by its warning length; then the next
-  one comes alive (Patrick, #151-new, in place of the nearer-the-next
-  test). The warning length is the missed line's: the same answer to
-  "If it is missed" ends both (Patrick, 169-new).
-- An early reminder on an Appointment is not the alert. It carries only
-  OK, from the appointmentsok set, and the row's Snooze waits for the
-  alert at the moment itself (Patrick, #149-new and #161-new; built
-  #162-new). Birthdays are to work the same way (piece 6).
+  it is done or skipped; then the next one comes alive (Patrick,
+  #151-new, in place of the nearer-the-next test). Once its day is past,
+  only a Delay, by days, keeps it, for as long as the missed line lasts:
+  a Snooze, by minutes, ends at midnight (Patrick).
+- An early reminder on a Birthday is not the alert. It carries only OK,
+  from the appointmentsok set, and the row's Snooze waits for the alert
+  at the moment itself (Patrick, #149-new; piece 6). An Appointment has
+  no Snooze at all (Patrick).
 
 Save writes `timeSetAt` when the day or time is new or changed, or an
 option that is part of the schedule changes, as Flexible and the Monthly
@@ -1044,19 +1046,28 @@ first launch.
 
 The six registered sets, and no others, are:
 
-- **routineactions** — Done, OK, Skip, Delay 15 / 30 / 60 min.
-- **appointmentactions** — Done, OK, Delay 15 / 30 / 60 min. No Skip.
-  The alert at an Appointment's own time and its snooze alert
-  (#161-new). Birthdays are to use it at the moment itself (piece 6).
-- **weeklyactions** — Done, OK, Skip, Delay 15 / 30 / 60 min, and
+**Each push-back is named by its word** (Patrick). A Snooze moves a
+reminder by minutes and ends at midnight; a Delay moves it by days and
+stands. Each push-back in the catalog carries its word, and its name is
+built from it: "Snooze 15 min", "Delay 1 Day". The alerts and the list's
+pop-up read the same names. The pop-up shows the Snooze choices on their
+lines and the Delay choices on theirs, and offers only the choices a tap
+would save.
+
+- **routineactions** — Done, OK, Skip, Snooze 15 / 30 / 60 min.
+- **appointmentactions** — Done, OK, Snooze 15 / 30 / 60 min. No Skip.
+  The alert at a Birthday's own time and its snooze alert (piece 6). Its
+  name is older than the ruling that Appointments have no Snooze; the
+  name is the phone's category name, so it was left.
+- **weeklyactions** — Done, OK, Skip, Snooze 15 / 30 / 60 min, and
   Delay 1 Day.
 - **cadenceactions** — Done, Delay 1 Day / 1 Week / 1 Month. **Delay 1
   Month moves the reminder 30 days** (Patrick), at the same time of
   day. Built. Tapped on January 30 or 31, it comes up on March 1 or 2.
 - **February 29 in a year that is not a leap year goes to February 28**
   (Patrick), wherever a date lands on it.
-- **appointmentsok** — OK, which closes without opening the app. An
-  Appointment's before-reminder alerts, and Birthdays for now.
+- **appointmentsok** — OK, which closes without opening the app. Every
+  Appointment alert, and a Birthday's before-reminder alerts.
 - **shifteddayactions** — Then, Next Day. For a missing day of the
   month. Then keeps the last day that exists. Next Day is a one-day
   push-back for this occurrence only. Dated rows name this set for

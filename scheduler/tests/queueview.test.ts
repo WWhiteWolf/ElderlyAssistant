@@ -90,11 +90,6 @@ export function runQueueViewTests(): void {
         assertSame(row?.page, 'Daily — snoozed', 'expected the snooze named');
     });
 
-    test('An Appointment snooze is named on Appointments', () => {
-        const row = toPending(entry({ source: 'appointmentssnooze' }), NOW);
-        assertSame(row?.page, 'Appointments — snoozed', 'expected the Appointment snooze named');
-    });
-
     test('A reminder with no name of its own still makes a readable row', () => {
         const row = toPending(entry({ label: '  ' }), NOW);
         assertSame(row?.label, 'Unnamed reminder', 'expected the fallback');

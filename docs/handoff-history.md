@@ -17,7 +17,22 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
-## (2026-12-11): finding 4 built on the Mac, a snooze judged once for every kind; a new time replaces a waiting snooze; a miss written once
+## 204-new (2026-12-11): 203's close checked and mended; finding 4 approved; a Snooze ends at midnight, a Delay stands; Appointments have no Snooze; Snooze and Delay built on the Mac
+
+- **Commit.** 203-new was committed (Patrick).
+- **The model.** Opus 5.5 on high.
+- **203's close, checked at Patrick's asking.** 203 was one piece that kept growing and was never weighed out. Its code was sound: finding 4 as described, 747 of 747, TypeScript clean. Its close missed three things, mended with his go: the history heading and Done line 276 had no session number, the master handoff still said finding 4 was next with 756 tests, and pending's What's Next 2 still called Expo 57 ready for the phone.
+- **Finding 4, approved (Patrick).** The four changes he will see are what he wants.
+- **Ruling (Patrick): a snooze does not carry a missed reminder past its day.** A Snooze, by minutes, ends at midnight; a push of a day or more stands, whatever the button is called. On Daily the missed line stays and its Snooze button goes; a snooze set on purpose to a later day is a move, not a miss. It replaces the ruling that a Snooze button hangs on as long as its missed line would. In `docs/rulings.md`.
+- **Ruling (Patrick): an Appointment has no Snooze.** By its own time it is too late; the reminders before it are the ones that matter. Every alert has OK alone. Done does not delete an Appointment; only Delete does.
+- **Patrick's idea, built: the pop-up groups Snoozes and Delays.** Each choice carries its word, and its name is built from it, "Snooze 15 min", "Delay 1 Day", on the alerts too, at Claude's suggestion, so the two never drift apart.
+- **Built on the Mac, waiting for Patrick's review.** In the catalog, `scheduler/banneractions.ts`, each push-back carries its word and its name comes from it. The tree gained `canBeDelayed` and `takesSnooze`: once its day is past, the button stays only where a Delay can be chosen, for as long as the missed line lasts. One rule in `scheduler/shown-on-date.ts`, `pushTakes`, decides what a tap saves, and `pushBackChoicesNow` offers only those choices; the pop-up and the alert both pass the word to `withWait`. Birthday's `snoozeStaysInItsDayBit` is retired, now the one rule. Appointments carry `appointmentsok` alone, with no separate before-alert set. `components/SnoozeSelector.tsx` shows the Snoozes on their lines and the Delays on theirs. The rulings, `docs/reminder-shape.md`, `docs/designed-implementation.md` and `docs/guide-changes.md` are brought current.
+- **Turned up, not changed.** Birthdays alone now use the set named `appointmentactions`; the name is the phone's category name, so renaming it is a piece of its own. On Monthly the row's button still says Snooze and opens only Delays. The User's Guide says Birthdays cannot be snoozed, which is wrong; noted in the guide changes.
+- **How it went.** Patrick had to point out that the ask was unclear, that four questions were laid out at once, and that a finished piece sat without the next one named. A sentence carried from the old ruling went into his new one as if his; it was caught and replaced. The build was weighed before starting and stopped once when it grew, as promised.
+- **Next.** Patrick's review of Snooze and Delay, then findings 9, 10, 12, 13 and 14, in a fresh sitting.
+- **Checks.** 749 of 749; TypeScript clean; lint on the touched files shows only older findings.
+
+## 203-new (2026-12-11): finding 4 built on the Mac, a snooze judged once for every kind; a new time replaces a waiting snooze; a miss written once
 
 - **Commit.** 202-new was committed (Patrick).
 - **The model.** Opus 5.5 on high, at Patrick's word.

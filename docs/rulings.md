@@ -22,10 +22,26 @@ instead.
   of item is the other thing.
 - **Exclusive groups cannot both be true.** Turning one on turns the
   others off. There is no both-true case for the translator to handle.
-- **A Snooze button hangs on as long as its missed line would**
-  (Patrick, 169-new). Once the day is past, the answer to "If it is
-  missed", or the kind's usual length when unanswered, ends the button
-  as it ends the line. An alert's Delay tapped after that does nothing.
+- **A snooze does not carry a missed reminder past its day.** On Daily,
+  once the new day begins, the missed one's Snooze button goes; its line
+  stays, hanging from the day before and showing it was snoozed, because
+  the next day's reminder takes its place. On the other kinds, a snooze to
+  another day goes to that day as a whole reminder, and a snooze of
+  minutes, late in the day, disappears the next day. A snooze set on
+  purpose to a later day is a move, not a miss, and it stands. What
+  counts is the length, whatever the button is called: minutes end at
+  midnight, and a Delay by a day, a week or a month keeps its button on a
+  missed line as long as the line lasts. Each push-back is named by its
+  word, Snooze for minutes and Delay for days, on the alerts and in the
+  pop-up, which shows the Snoozes on their lines and the Delays on theirs.
+  This replaces the earlier ruling that a Snooze button hangs on as long
+  as its missed line would. Built on the Mac.
+- **An Appointment has no Snooze.** By its own time it is too late to
+  snooze; the early reminders are the ones that matter. The alert at its
+  own time offers only OK, to make it go away, as the early reminders do.
+  Done does not delete an Appointment, only Delete does, so the alert
+  needs nothing else. This replaces the earlier ruling that an Appointment
+  can be snoozed from its alert and its row. Built on the Mac.
 - **A new day or time saved while a snooze waits replaces the snooze.**
   Taking the time off takes the snooze away too. In his words: "Have the
   new time replace the snooze," and "The snooze should go away also."

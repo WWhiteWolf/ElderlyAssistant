@@ -8,7 +8,7 @@
 import { pushBackStampOf } from '../banneractions.ts';
 import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
 import { clearSpentSnoozes } from '../dailyreset.ts';
-import { joinMissables, missablesGivenWay } from '../miss-candidates.ts';
+import { joinMissables, missablesDueOnDays, missablesGivenWay } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
 import {
     alertInFront,
@@ -41,7 +41,7 @@ function monthly(changes: Partial<ReminderItem> = {}): ReminderItem {
 function snoozedAMonth(changes: Partial<ReminderItem> = {}): ReminderItem {
     const item = monthly(changes);
     const tapped = at(18, 9);
-    return withWait(item, pushBackStampOf('after30CalendarDays', tapped, item), tapped, 'list');
+    return withWait(item, pushBackStampOf('after30CalendarDays', tapped, item), 'delay', tapped, 'list');
 }
 
 /** The item as the morning roll leaves it on the new one's day. */
@@ -83,7 +83,7 @@ export function runNewOneWinsTests(): void {
     test('A Weekly snoozed onto its next Wednesday: that Wednesday is the row\'s, and sounds at eight', () => {
         // Snoozed a day late, so it needs a missed line to snooze from.
         const item: ReminderItem = { id: 'w', label: 'Bins', kind: 'weekly', day: 3, hour: 8, minute: 0, whenMissed: 'holdAWhile' };
-        const snoozed = withWait(item, at(23, 9), at(17, 9), 'list');
+        const snoozed = withWait(item, at(23, 9), 'delay', at(17, 9), 'list');
         assert(alertInFront(snoozed, at(22, 12), 'list') === null, 'Tuesday: the snooze still waits');
         const now = at(23, 0, 30);
         assertSame(missablesGivenWay([snoozed], null, now).map((one) => one.missedDays), [[at(16)]], 'last Wednesday is missed');
@@ -124,20 +124,21 @@ export function runNewOneWinsTests(): void {
     test('A snooze that speaks before the new one\'s day stands', () => {
         const item = monthly();
         const tapped = at(18, 9);
-        const shortly = withWait(item, at(25, 9), tapped, 'list');
+        const shortly = withWait(item, at(25, 9), 'delay', tapped, 'list');
         assert(alerts(shortly, tapped).includes(at(25, 9)), 'the snooze is armed');
         assertSame(missablesGivenWay([shortly], null, at(16, 0, 30, 9)), [], 'nothing gives way');
         assertSame(clearSpentSnoozes([shortly], at(26, 9))[0], shortly, 'nothing is taken off');
     });
 
-    test('A Daily snoozed past midnight never sounds, and that day is missed', () => {
+    test('A Daily snooze past midnight is not saved, and that day is missed (Patrick)', () => {
         const item: ReminderItem = { id: 'p', label: 'Pill', kind: 'daily', hour: 23, minute: 0 };
         const tapped = at(16, 23, 50);
-        const pastMidnight = withWait(item, at(17, 0, 20), tapped, 'alert');
+        const pastMidnight = withWait(item, at(17, 0, 20), 'snooze', tapped, 'alert');
+        assert(pastMidnight === item, 'a snooze ends at midnight, so nothing is saved');
         assert(!alerts(pastMidnight, tapped).includes(at(17, 0, 20)), 'twenty past midnight is not armed');
-        const missed = missablesGivenWay([pastMidnight], null, at(17, 6));
-        assertSame(missed.map((one) => one.missedDays), [[at(16, 23)]], 'the 16th is missed');
-        const sameNight = withWait(item, at(16, 23, 55), tapped, 'alert');
+        const missed = missablesDueOnDays([pastMidnight], [new Date(at(16, 12))]);
+        assertSame(missed.map((one) => one.missedDays.length), [1], 'the morning roll calls the 16th missed');
+        const sameNight = withWait(item, at(16, 23, 55), 'snooze', tapped, 'alert');
         assert(alerts(sameNight, tapped).includes(at(16, 23, 55)), 'a snooze before midnight still sounds');
     });
 

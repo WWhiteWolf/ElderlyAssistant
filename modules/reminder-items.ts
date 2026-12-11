@@ -5,7 +5,6 @@ import {
     runScheduler,
     runCycleReset,
 } from '../scheduler/scheduler';
-import { pushBackChoicesOf } from '../scheduler/banneractions';
 import { sameCalendarDay } from '../scheduler/leadmoments';
 import { warnIfFull } from '../scheduler/warn';
 import {
@@ -13,14 +12,13 @@ import {
     doneActionCodeOf,
     itemNameOf,
     keepsBirthYearOf,
-    asksShortSnoozeMinutesOf,
     hasNoDayOf,
     leftOffCalendarOf,
     livesOnDailyOf,
 } from '../scheduler/translators/translate';
-export { asksShortSnoozeMinutesOf, doneActionCodeOf, hasNoDayOf, itemNameOf, keepsBirthYearOf, leftOffCalendarOf, livesOnDailyOf };
+export { doneActionCodeOf, hasNoDayOf, itemNameOf, keepsBirthYearOf, leftOffCalendarOf, livesOnDailyOf };
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertActionApplies, alertFireOfItem, alertInFront, comingUpOf, doneOnDate, fireIsLive, isDateOf, liveMissedDay, missedDaysShowing, missedFireOfItem, onDailyToday, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withEarlyOk, withWait, withoutMissedDays, withoutWait, withSkip } from '../scheduler/shown-on-date';
+import { alertActionApplies, alertFireOfItem, alertInFront, comingUpOf, doneOnDate, fireIsLive, isDateOf, liveMissedDay, missedDaysShowing, missedFireOfItem, onDailyToday, pushBackChoicesNow, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withDoneOnDaily, withEarlyOk, withWait, withoutMissedDays, withoutWait, withSkip, type PushBackChoice } from '../scheduler/shown-on-date';
 import { comingUpWordsOf, missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
 import type { ClockTimes } from '../scheduler/leadmoments';
 export { withoutMissedDays };
@@ -65,19 +63,11 @@ export function canSnoozeNow(item: ReminderItem): boolean {
     return alertInFront(item, Date.now(), 'list') !== null;
 }
 
-export type SnoozeChoice = {
-    label: string;
-    stampAt: (now: number) => number;
-};
+export type SnoozeChoice = PushBackChoice;
 
-/** Snooze distances from the banner set the table already gave this item. */
+/** The Snooze pop-up's choices now: each one the save will take. */
 export function snoozeChoicesOf(item: ReminderItem): SnoozeChoice[] {
-    const shaped = translateReminderItem(item);
-    if (!shaped.bannerButtonsCode) return [];
-    return pushBackChoicesOf(shaped.bannerButtonsCode, item).map((choice) => ({
-        label: choice.buttonTitle,
-        stampAt: choice.stampAt,
-    }));
+    return pushBackChoicesNow(item, Date.now());
 }
 
 /**
@@ -132,18 +122,19 @@ export type SnoozeReminderResult = {
     item: ReminderItem;
 };
 
-// One app-facing Snooze door. The delay starts at the tap. The page supplies
-// only the item and the chosen delay. When there is no alert to snooze any
-// more, nothing changes and the answer is null.
+// One app-facing Snooze door. The push starts at the tap. The page supplies
+// only the item and the chosen Snooze or Delay. When there is no alert to
+// push back any more, or the choice is no longer taken, nothing changes and
+// the answer is null.
 export async function snoozeReminder(
     id: string,
-    stampAt: SnoozeChoice['stampAt'],
+    choice: SnoozeChoice,
     now: number = Date.now(),
 ): Promise<SnoozeReminderResult | null> {
     let changed: ReminderItem | undefined;
     const items = await applyReminderChange((list) => list.map((one) => {
         if (one.id !== id) return one;
-        const waited = withWait(one, stampAt(now), now, 'list');
+        const waited = withWait(one, choice.stampAt(now), choice.wordCode, now, 'list');
         if (waited !== one) changed = waited;
         return waited;
     }));

@@ -161,7 +161,7 @@ export function runDailyResetTests(): void {
 
     test('Hold until the next: a Snooze on the new one takes the lines away too', () => {
         const held = daily({ whenMissed: 'holdUntilNext', missedDays: [at(15, 12)] });
-        const snoozed = withWait(held, at(16, 8, 30), at(16, 8, 5), 'alert');
+        const snoozed = withWait(held, at(16, 8, 30), 'snooze', at(16, 8, 5), 'alert');
         assert(snoozed.doneOrSnoozedAt === at(16, 8, 5), 'the Snooze keeps its tap time');
         assertSame(missedDaysShowing(snoozed, at(16, 8, 10)), [], 'expected the line gone');
     });

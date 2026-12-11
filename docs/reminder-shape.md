@@ -216,7 +216,7 @@ reminder is comes from the table, not from its kind's name. Each is true
 where it holds and left off elsewhere, with a reader by kind:
 `livesOnDailyOf` (Daily; every other kind is a visitor on Daily, with no
 buttons, and a tap opens its own page), `asksShortSnoozeMinutesOf`
-(Daily, Appointments and Birthdays: the row's Snooze offers 1, 5 and 10
+(Daily and Birthdays: the row's Snooze offers 1, 5 and 10
 first), `leftOffCalendarOf` (Daily and Bucket List), and `hasNoDayOf`
 (Bucket List: Daily draws no missed line for it). The tree reads no kind
 name; it decides by facts (172-new). `hasNoDayBit` rides on the shape for
@@ -573,12 +573,16 @@ is the live one (Patrick, #160-new). On Daily, today's is the
 one that fires, and a missed day hangs only as its line. The Snooze
 button belongs to the live firing: it comes when that firing's alert
 comes, is gone while a snooze waits, stays while the firing hangs
-undone, and goes when it is done, skipped, or ended by its warning
-length: once its day is past, it hangs on only as long as its missed
-line would, by the answer to "If it is missed", and then goes. A delay
-tapped on that alert afterwards does nothing (Patrick, 169-new). Then
-the next one comes alive and its button waits for its own
-alert. This replaces the test of whether the next one is nearer than
+undone, and goes when it is done, skipped, or its day is past. A
+snooze does not carry a missed reminder past its day (Patrick): a
+Snooze, by minutes, ends at midnight, so once its day is past the button
+stays only where a Delay, by days, can be chosen, and only as long as
+its missed line would, by the answer to "If it is missed". On Weekly the
+day after, the Snooze choices go and Delay 1 Day stays; on Daily and
+Birthdays the button goes, and the missed line stays. A Snooze that
+would run past midnight is neither offered nor saved. A tap after that
+does nothing. Then the next one comes alive and its button waits for its
+own alert. This replaces the test of whether the next one is nearer than
 the last (Patrick, #151-new).
 
 **A late Done is taken, not missed** (Patrick, #151-new; built 166-new).
@@ -589,12 +593,18 @@ so the log never says both. Patrick's tap is the final word: Done means
 taken, and deleting the missed line means missed. The banner is not
 dropped at midnight, because a late dose could not then be recorded.
 
-**Birthday Snooze** (Patrick, #149-new; the engine built 169-new, the row's Snooze not yet). A Birthday alert at
+**Birthday Snooze** (Patrick, #149-new). A Birthday alert at
 the moment itself gets a Snooze by minutes, to later that same day,
-never by days. A before-chip alert still carries only OK. A snooze that would go over into the next day is not saved: it never
+never by days. A before-chip alert still carries only OK. A snooze that
+would go over into the next day is not saved, as on every kind: it never
 sounds, the birthday is missed at midnight, and the next day its missed
-line shows with its buttons for the length the design sets (Patrick,
-169-new).
+line shows with Done and no Snooze, for the length the design sets
+(Patrick).
+
+**Appointments have no Snooze** (Patrick). By an Appointment's own time
+it is too late to snooze; the reminders before it are the ones that
+matter. Every Appointment alert, before and at its time, has OK alone,
+to make it go away. Done does not delete it; only Delete does.
 
 **Letting it go** (Patrick, #149-new; not built). A missed One Time or
 Appointment is let go by deleting it, which asks first. A repeating one

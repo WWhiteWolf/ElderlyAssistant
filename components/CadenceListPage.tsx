@@ -20,7 +20,6 @@ import { twelveHourTime } from '../constants/dates';
 import { PAGE_LABELS, pageLabelFor } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { dayListLine } from '../modules/birth-year';
-import { DAILY_SHORT_SNOOZE_MINUTES, dailyListSnoozeChoices } from '../modules/daily-snooze';
 import { appointmentWarningLines } from '../modules/one-time-to-appointment';
 import { placeInList, rowUnderPlace } from '../modules/list-place';
 import { DEFAULT_CLOCK_TIMES } from '../scheduler/clocktimes';
@@ -33,7 +32,6 @@ import {
     FROM_PAGE,
     hasNoDayOf,
     applyReminderChange,
-    asksShortSnoozeMinutesOf,
     canSkipNow,
     canSnoozeNow,
     comingUpLineNow,
@@ -56,6 +54,7 @@ import {
     type MissedLine,
     type ReminderItem,
     type ReminderKind,
+    type SnoozeChoice,
 } from '../modules/reminder-items';
 
 type SnoozeLook = Record<string, { canSnooze: boolean; line: string | null; ticked: boolean }>;
@@ -154,11 +153,7 @@ export default function CadenceListPage({
     itemsRef.current = items;
     const visible = visibleFor(kind, items);
     const snoozeTarget = snoozeItemId ? items.find((one) => one.id === snoozeItemId) : undefined;
-    const snoozeRest = snoozeTarget ? snoozeChoicesOf(snoozeTarget) : [];
-    // Daily, Appointments and Birthdays offer 1, 5 and 10 minutes first; the
-    // table says which (#161-new, piece 7).
-    const asksShortMinutes = snoozeTarget !== undefined && asksShortSnoozeMinutesOf(snoozeTarget.kind);
-    const snoozeChoices = asksShortMinutes ? dailyListSnoozeChoices(snoozeRest) : snoozeRest;
+    const snoozeChoices = snoozeTarget ? snoozeChoicesOf(snoozeTarget) : [];
     const snoozeCanSkip = snoozeTarget ? canSkipNow(snoozeTarget) : false;
     const visibleRef = useRef(visible);
     visibleRef.current = visible;
@@ -331,13 +326,13 @@ export default function CadenceListPage({
         ]);
     };
 
-    const chooseSnooze = (stampAt: (from: number) => number) => {
+    const chooseSnooze = (choice: SnoozeChoice) => {
         if (!snoozeItemId) return;
         const item = items.find((one) => one.id === snoozeItemId);
         if (!item) { setSnoozeItemId(null); return; }
         const startedAt = Date.now();
         setSnoozeItemId(null);
-        void snoozeReminder(item.id, stampAt, startedAt).then((result) => {
+        void snoozeReminder(item.id, choice, startedAt).then((result) => {
             if (result === null) {
                 void refreshFromStorage();
                 return;
@@ -697,8 +692,7 @@ export default function CadenceListPage({
                 visible={snoozeItemId !== null}
                 itemLabel={snoozeTarget?.label ?? ''}
                 choices={snoozeChoices}
-                firstRowCount={asksShortMinutes ? DAILY_SHORT_SNOOZE_MINUTES.length : undefined}
-                onChoose={(choice) => chooseSnooze(choice.stampAt)}
+                onChoose={chooseSnooze}
                 onSkip={snoozeCanSkip ? chooseSkip : undefined}
                 onCancel={() => setSnoozeItemId(null)}
             />

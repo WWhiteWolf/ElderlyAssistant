@@ -103,49 +103,49 @@ export function runComingUpTests(): void {
         assert(alertInFront(birthday(), at(12, 14, 5), 'list') !== null, 'once it has spoken: Snooze');
     });
 
-    test('Last year\'s unanswered Birthday or Yearly does not keep a Snooze all year (Patrick, 169-new)', () => {
+    test('Last year\'s unanswered Birthday or Yearly does not keep a Snooze all year', () => {
         const old = birthday({ year: 2025, timeSetAt: new Date(2025, 0, 5).getTime() });
-        assert(alertInFront(old, new Date(2025, 11, 15, 9).getTime(), 'list') !== null, 'three days on: still there');
+        const threeDaysOn = new Date(2025, 11, 15, 9).getTime();
+        assert(alertInFront(old, threeDaysOn, 'list') === null, 'a Birthday, three days on: gone, its snoozes ending at midnight (Patrick)');
         assert(alertInFront(old, at(1), 'list') === null, 'a year on: gone');
         const yearly: ReminderItem = { ...old, kind: 'yearly' };
-        assert(alertInFront(yearly, at(1), 'list') === null, 'the same on a Yearly');
+        assert(alertInFront(yearly, threeDaysOn, 'list') !== null, 'a Yearly, three days on: its Delay stays while the missed line does');
+        assert(alertInFront(yearly, at(1), 'list') === null, 'and a year on it is gone too');
     });
 
     test('A snoozed Birthday reaches the phone under its own source', () => {
         const now = at(12, 14, 5);
-        const snoozed = withWait(birthday(), at(12, 14, 20), now, 'alert');
+        const snoozed = withWait(birthday(), at(12, 14, 20), 'snooze', now, 'alert');
         assertSame(snoozed.snoozedUntil, at(12, 14, 20), 'the snooze is saved');
         const wanted = armed(snoozed, now).find((one) => one.source === 'birthdayssnooze');
         assert(wanted !== undefined, 'the snooze is armed');
         assertSame(
             [wanted!.key, wanted!.trigger, wanted!.categoryIdentifier],
             ['birthdayssnooze:b1:base', { kind: 'date', at: at(12, 14, 20) }, 'appointmentactions'],
-            'a quarter past two, with Done, OK and the delays',
+            'a quarter past two, with Done, OK and the snoozes',
         );
         assertSame(pageNameOfSource('birthdayssnooze'), 'Birthdays — snoozed', 'its name in Scheduled Reminders');
     });
 
     test('A Birthday snooze later the same day is saved and sounds', () => {
         const late = birthday({ hour: 23, minute: 30 });
-        const snoozed = withWait(late, at(12, 23, 50), at(12, 23, 35), 'alert');
+        const snoozed = withWait(late, at(12, 23, 50), 'snooze', at(12, 23, 35), 'alert');
         assertSame(snoozed.snoozedUntil, at(12, 23, 50), 'ten to midnight is the same day');
         assert(armed(snoozed, at(12, 23, 40)).some((one) => one.source === 'birthdayssnooze'), 'it is armed');
     });
 
-    test('A Birthday snooze over midnight is not saved, and the birthday is missed (Patrick, 169-new)', () => {
+    test('A Birthday snooze over midnight is not saved, and the birthday is missed (Patrick)', () => {
         const late = birthday({ hour: 23, minute: 30 });
-        const tapped = withWait(late, at(13, 0, 35), at(12, 23, 35), 'alert');
+        const tapped = withWait(late, at(13, 0, 35), 'snooze', at(12, 23, 35), 'alert');
         assert(tapped === late, 'half past midnight is the next day: nothing is saved');
         assert(!armed(tapped, at(12, 23, 40)).some((one) => one.source === 'birthdayssnooze'), 'it never sounds');
         const missed = missablesDueOnDays([tapped], [new Date(2026, 11, 12)]);
         assertSame(missed.map((one) => one.missedDays.length), [1], 'the morning roll calls the 12th missed');
         const rolled = withMissedDays(tapped, missed[0].missedDays);
-        assert(liveMissedDay(rolled, at(13, 9)) !== null, 'the 13th: the missed line carries its buttons');
-        assert(alertInFront(rolled, at(13, 9), 'list') !== null, 'and Snooze is there for it');
-        const fromLine = withWait(rolled, at(13, 9, 15), at(13, 9), 'list');
-        assertSame(fromLine.snoozedUntil, at(13, 9, 15), 'a snooze from the missed line, later that day, is saved');
-        assertSame(liveMissedDay(rolled, at(20, 9)), null, 'a week on: the buttons have gone with the line');
-        assertSame(alertInFront(rolled, at(20, 9), 'list'), null, 'and so has Snooze');
+        assert(liveMissedDay(rolled, at(13, 9)) !== null, 'the 13th: the missed line stays, with Done');
+        assert(alertInFront(rolled, at(13, 9), 'list') === null, 'but no Snooze: a snooze ends at midnight');
+        assert(withWait(rolled, at(13, 9, 15), 'snooze', at(13, 9), 'list') === rolled, 'a snooze from the missed line saves nothing');
+        assertSame(liveMissedDay(rolled, at(20, 9)), null, 'a week on: the line has gone');
     });
 
     test('No Coming up line before an early reminder has gone off', () => {

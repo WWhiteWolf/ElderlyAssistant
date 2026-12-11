@@ -40,6 +40,8 @@ interface KindRow {
     kind: ReminderKind;
     name: string;
     repeats: boolean;
+    // Its choices include a Delay, by days (Patrick).
+    canBeDelayed: boolean;
     livesOnDaily: boolean;
     hasNoDay: boolean;
     tickLasts: HowLong;
@@ -49,35 +51,35 @@ interface KindRow {
 
 const KINDS: KindRow[] = [
     {
-        kind: 'daily', name: 'Daily', repeats: true, livesOnDaily: true,
+        kind: 'daily', name: 'Daily', repeats: true, canBeDelayed: false, livesOnDaily: true,
         hasNoDay: false, tickLasts: 'thatDay', unansweredWarningLasts: 'never', shortWhileLasts: 'threeDaysPastTheNext',
     },
     {
-        kind: 'weekly', name: 'Weekly', repeats: true, livesOnDaily: false,
+        kind: 'weekly', name: 'Weekly', repeats: true, canBeDelayed: true, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'threeDays', unansweredWarningLasts: 'threeDays', shortWhileLasts: 'threeDays',
     },
     {
-        kind: 'monthly', name: 'Monthly', repeats: true, livesOnDaily: false,
+        kind: 'monthly', name: 'Monthly', repeats: true, canBeDelayed: true, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
-        kind: 'quarterly', name: 'Quarterly', repeats: true, livesOnDaily: false,
+        kind: 'quarterly', name: 'Quarterly', repeats: true, canBeDelayed: true, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
-        kind: 'yearly', name: 'Yearly', repeats: true, livesOnDaily: false,
+        kind: 'yearly', name: 'Yearly', repeats: true, canBeDelayed: true, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
-        kind: 'appointments', name: 'Appointments', repeats: false, livesOnDaily: false,
+        kind: 'appointments', name: 'Appointments', repeats: false, canBeDelayed: false, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'untilDeleted', unansweredWarningLasts: 'untilDealtWith', shortWhileLasts: 'untilDealtWith',
     },
     {
-        kind: 'birthdays', name: 'Birthdays', repeats: true, livesOnDaily: false,
+        kind: 'birthdays', name: 'Birthdays', repeats: true, canBeDelayed: false, livesOnDaily: false,
         hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
     },
     {
-        kind: 'bucketlist', name: 'Bucket List', repeats: false, livesOnDaily: false,
+        kind: 'bucketlist', name: 'Bucket List', repeats: false, canBeDelayed: false, livesOnDaily: false,
         hasNoDay: true, tickLasts: 'untilDeleted', unansweredWarningLasts: 'never', shortWhileLasts: 'never',
     },
 ];
@@ -119,6 +121,7 @@ const ANSWER_FIELDS: (keyof TreeAnswer)[] = [
     'setsSnoozeAlert',
     'calledMissed',
     'hasSnoozeButton',
+    'takesSnooze',
     'showsSnoozedLine',
     'carriesNotDoneWarning',
     'showsComingUpLine',
@@ -174,6 +177,7 @@ function walk(wantRows: boolean): WalkResult {
         }
 
         for (const canBeSnoozed of YES_NO) {
+          for (const canBeDelayed of YES_NO) {
             for (const hasTime of YES_NO) {
                 for (const waitsUntilNear of YES_NO) {
                     for (const whenMissed of WHEN_MISSED) {
@@ -186,6 +190,7 @@ function walk(wantRows: boolean): WalkResult {
                             shortWhileLasts: k.shortWhileLasts,
                             canBeDone: true,
                             canBeSnoozed,
+                            canBeDelayed,
                             repeats: k.repeats,
                             hasTime,
                             waitsUntilNear,
@@ -198,11 +203,12 @@ function walk(wantRows: boolean): WalkResult {
                             count(rWhy, wordsPerReminder);
                             continue;
                         }
-                        const head = `snooze ${yn(canBeSnoozed)} time ${yn(hasTime)} waits ${yn(waitsUntilNear)} missed ${whenMissed.padEnd(16)}`;
+                        const head = `snooze ${yn(canBeSnoozed)} delay ${yn(canBeDelayed)} time ${yn(hasTime)} waits ${yn(waitsUntilNear)} missed ${whenMissed.padEnd(16)}`;
                         walkDays(r, head, tally, count, problems, wantRows ? rows : null);
                     }
                 }
             }
+          }
         }
     }
     return { tallies, reasons, problems, rows };
@@ -252,7 +258,7 @@ function walkDays(
                 if (dayAnswer === null) dayAnswer = a;
                 else {
                     for (const f of ANSWER_FIELDS) {
-                        if (f !== 'hasSnoozeButton' && f !== 'showsSnoozedLine' && f !== 'showsComingUpLine' && a[f] !== dayAnswer[f]) {
+                        if (f !== 'hasSnoozeButton' && f !== 'takesSnooze' && f !== 'showsSnoozedLine' && f !== 'showsComingUpLine' && a[f] !== dayAnswer[f]) {
                             problems.push(`${tally.name}: ${f} changed with the moment for ${JSON.stringify(word)}`);
                         }
                     }
@@ -287,6 +293,9 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
     if (a.hasSnoozeButton && (dealt || !w.moment.alertHasCome || w.moment.snoozeWaiting)) {
         return 'a Snooze button where Snooze waits';
     }
+    if (a.takesSnooze && !a.hasSnoozeButton) return 'a Snooze taken with no button';
+    if (a.takesSnooze && d.place === 'past') return 'a Snooze taken after its day';
+    if (a.hasSnoozeButton && d.place === 'past' && !w.reminder.canBeDelayed) return 'a button after its day with no Delay';
     if (a.showsSnoozedLine && !w.moment.snoozeWaiting) return 'a snoozed line with no snooze waiting';
     if (a.tickShows && !d.doneCoversThisDay) return 'a tick without Done';
     if (a.showsComingUpLine && !w.moment.earlyAlertUnanswered) return 'a Coming up line with no early alert unanswered';
@@ -315,6 +324,7 @@ function reminderOf(kind: ReminderKind, over: Partial<ReminderFacts> = {}): Remi
         shortWhileLasts: k.shortWhileLasts,
         canBeDone: true,
         canBeSnoozed: true,
+        canBeDelayed: k.canBeDelayed,
         repeats: k.repeats,
         hasTime: true,
         waitsUntilNear: false,
@@ -590,11 +600,17 @@ export function runTreeTests(printRows = false): void {
         assert(ask(reminderOf('weekly'), dayOf('past', THREE_DAYS_PAST)).hasSnoozeButton, 'undone, it keeps its button while it hangs');
     });
 
-    test('A past Snooze hangs on as long as its missed line would, then goes (Patrick, 169-new)', () => {
+    test('A past button stays for a Delay as long as its missed line would, then goes; a Snooze ends at midnight (Patrick)', () => {
         const weekly = reminderOf('weekly', { whenMissed: 'holdAWhile' });
         assert(snoozes(weekly, dayOf('past', THREE_DAYS_PAST)), 'Weekly, a short while: within three days');
         assert(!snoozes(weekly, dayOf('past', A_WEEK_PAST)), 'Weekly, a short while: gone after three days');
-        for (const kind of ['monthly', 'quarterly', 'yearly', 'birthdays'] as const) {
+        assert(!ask(weekly, dayOf('past', THREE_DAYS_PAST)).takesSnooze, 'Weekly: its Snooze choices are gone; its Delay stays');
+        assert(ask(weekly, dayOf('today')).takesSnooze, 'Weekly, today: its Snooze choices are taken');
+        for (const kind of ['daily', 'birthdays'] as const) {
+            const held = reminderOf(kind, { whenMissed: 'holdUntilDeleted' });
+            assert(!snoozes(held, dayOf('past', THREE_DAYS_PAST)), `${kind}: no Delay, so no button once its day is past`);
+        }
+        for (const kind of ['monthly', 'quarterly', 'yearly'] as const) {
             const held = reminderOf(kind, { whenMissed: 'holdAWhile' });
             assert(snoozes(held, dayOf('past', A_WEEK_PAST)), `${kind}, a short while: within a week`);
             assert(!snoozes(held, dayOf('past')), `${kind}, a short while: gone after a week`);
@@ -606,8 +622,8 @@ export function runTreeTests(printRows = false): void {
         const beside = reminderOf('yearly', { whenMissed: 'holdUntilNext' });
         assert(snoozes(beside, dayOf('past')), 'kept beside the new one: it stays');
         assert(!snoozes(beside, dayOf('past', { doneOrSnoozedSince: true })), 'until the new one is done or snoozed');
-        const appointment = reminderOf('appointments');
-        assert(snoozes(appointment, dayOf('past')), 'an Appointment stays until it is dealt with');
+        const appointment = reminderOf('appointments', { canBeSnoozed: false });
+        assert(!snoozes(appointment, dayOf('today')), 'an Appointment has no Snooze (Patrick)');
         assert(snoozes(weekly, dayOf('today')), 'on its own day the length does not count yet');
     });
 

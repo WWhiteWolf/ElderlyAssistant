@@ -66,15 +66,19 @@ These are the rulings needed every session. The rest are in
 **What the next sitting picks up, in this order unless Patrick says
 otherwise.** Nothing below has had his go to build.
 
-1. **Finding 4 is built on the Mac and waits for Patrick's review.** A
+1. **Finding 4 is built on the Mac and approved by Patrick; it is not on the phone yet.** A
    snooze is judged once, by `snoozeStandingOf` in `scheduler/tree.ts`,
    and one clean-up, `clearSpentSnoozes`, takes it off. The comparison
    with the old engine was not rerun after the last fix, the miss written
-   once (Patrick). **One question is his:** on the old one, held by "If it
-   is missed", from the start of the new one's day until its time, the
-   Snooze button still shows, though a snooze from it could never sound;
-   a tap saves nothing and the pop-up closes quietly. What should that
-   button do then? Then findings 9, 10, 12, 13 and 14.
+   once (Patrick). **Built on the Mac and waiting for Patrick's review:
+   Snooze and Delay, and Appointments with no Snooze.** A Snooze, by
+   minutes, ends at midnight; a Delay, by days, stands, and keeps its
+   button on a missed line as long as the line lasts. Each push-back is
+   named by its word, "Snooze 15 min", "Delay 1 Day", on the alerts and in
+   the pop-up, which shows the Snoozes on their lines and the Delays on
+   theirs, and offers only what a tap would save. Every Appointment alert
+   has OK alone. The rulings are in `docs/rulings.md`. Then findings 9,
+   10, 12, 13 and 14.
 2. **Take out everything to do with the Timer** (Patrick: it is not
    coming back; What's Next 11). First a search of the whole app, then
    the list brought to him. Known: `ROOM_FOR_OTHERS` in
@@ -108,7 +112,10 @@ lines, decided: every time the app writes on screen is the 12-hour time,
 "9:15 AM"; the typed 24-hour box and the stored Settings times stay. And a
 copy found by finding 3's check: the date picker's typed box checks by hand
 whether a typed day exists (`components/DateTimeControl.tsx` lines 70 and
-71), where `isRealDay` in `constants/dates.ts` already says it.
+71), where `isRealDay` in `constants/dates.ts` already says it. And the
+button set Birthdays use at their own time is still named
+`appointmentactions`, though Appointments no longer use it; the name is
+the phone's category name, so renaming it is a piece of its own.
 
 **Seen in passing, not placed.** "A day at a set time, on the last day that
 exists" is built by hand in six places (`translate.ts` twice,

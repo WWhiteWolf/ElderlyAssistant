@@ -102,8 +102,7 @@ the next one smaller.
    ones others lean on first.** The kinds' table as the single source,
    findings 7 and 8, both done; the alert built one way, findings 5 and 6,
    both done; a snooze
-   judged once for every kind, finding 4, built and waiting for Patrick's
-   review; then 9, 10, 12, 13 and 14.
+   judged once for every kind, finding 4, built and approved; then 9, 10, 12, 13 and 14.
 5. **Wrong comments and documents, findings 23 and 24,** are fixed in
    the same piece as the code they describe, not as a pass of their own.
 

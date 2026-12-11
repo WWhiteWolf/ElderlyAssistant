@@ -18,10 +18,12 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-NEXT: your review of finding 4 of the code analysis (7 below), built
-on the Mac. One question is yours: what the old one's Snooze button
-should do once the new one's day has begun, since a snooze from it can
-never sound.
+NEXT: your review of Snooze and Delay, built on the Mac. A Snooze, by
+minutes, ends at midnight; a Delay, by days, stands, and keeps its
+button on a missed line as long as the line lasts. The buttons say
+"Snooze 15 min" and "Delay 1 Day", and the pop-up shows the Snoozes on
+their lines and the Delays on theirs. Appointments have no Snooze (13
+below). Not yet on your phone.
 
 THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
@@ -37,9 +39,8 @@ THE ORDER (your word, 174-new), one at a time:
    words wait for it.
    It is checked on the Mac and goes on your phone with a later Expo
    build.
-2. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is in on
-   the Mac, and 652 of 652 tests pass. It is ready to go on your phone
-   with your build. Then 58. Starting April 2027, Apple
+2. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on
+   your phone as build 137. Then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
@@ -210,6 +211,12 @@ THE ORDER (your word, 174-new), one at a time:
     as any other year, Done, OK and the snoozes, and Done moves it on
     to next year as always. Then and Next Day no longer appear on
     birthdays at all. Not built yet.
+13. APPOINTMENTS HAVE NO SNOOZE. Your decision: by the appointment's
+    own time it is too late to snooze; the early reminders are the
+    ones that matter. The alert at its own time offers only OK, to make
+    it go away. Done does not delete an appointment, only Delete does.
+    Snooze is off its alert and its row. Built on the Mac, not yet on
+    your phone.
 
 
 PENDING
@@ -273,7 +280,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
-276. (2026-12-11) — Finding 4 built on the Mac: when a snooze is over
+277. 204-new (2026-12-11) — 203's close checked and mended. Finding 4
+    approved. Your rulings: a Snooze, by minutes, ends at midnight, and a
+    Delay, by days, stands; Appointments have no Snooze, every alert OK
+    alone. Built on the Mac, with your idea of Snoozes and Delays
+    grouped in the pop-up and each named by its word. 749 tests pass;
+    waiting for your review, not yet on the phone.
+276. 203-new (2026-12-11) — Finding 4 built on the Mac: when a snooze is over
     is decided in one place for every kind, and one clean-up takes it
     off; the weekly reset and the midnight wipe are gone. Your ruling: a
     new day or time replaces a waiting snooze, and taking the time off
