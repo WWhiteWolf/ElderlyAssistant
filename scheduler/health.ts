@@ -10,6 +10,8 @@
 // build and no simulator — the same shape as the six readers and the reconcile.
 // The scheduler writes the record; the housing reads it and speaks.
 
+import { dayKeyOf, noonOfDayKey, startOfDayAhead, weekdayDateText } from '../constants/dates.ts';
+
 /** Where the record of the last several runs is kept. */
 export const HEALTH_KEY = 'reminder_health';
 
@@ -83,13 +85,13 @@ export interface Miss {
     itemId: string;
     /** The item's own name, as the page shows it. */
     label: string;
-    /** The day it was for, as the phone writes a date. */
+    /** The most recent day it was missed, in the fixed form 2026-12-10. */
     forDay: string;
 }
 
 /** What has already been said, and on which day. */
 export interface NoticeSeen {
-    /** The day it was said on, as the phone writes a date. */
+    /** The day it was said on, in the fixed form 2026-12-10. */
     day: string;
     /** Which faults were tapped away that day. */
     dismissed: string[];
@@ -181,13 +183,23 @@ export function faultSentence(fault: RunFault): string {
 /**
  * The sentence one miss puts on screen.
  *
- * Patrick's own wording, carried across whole from Still To Do. `yesterday` is
- * handed in rather than worked out, so that nothing here has to parse a date
- * the phone wrote in its own way.
+ * Patrick's own wording, carried across whole from Still To Do. The day is
+ * "yesterday" only when it was yesterday, and otherwise the day as the pages
+ * write it, "Mon Dec 9" (Patrick). A day that cannot be read is left out:
+ * "Take pills is hanging!" (Patrick). `today` is today in the fixed form.
  */
-export function missSentence(miss: Miss, yesterday: string): string {
-    const when = miss.forDay === yesterday ? 'yesterday' : miss.forDay;
-    return `${miss.label} from ${when} is hanging!`;
+export function missSentence(miss: Miss, today: string): string {
+    const when = missedDayWords(miss.forDay, today);
+    return when === null ? `${miss.label} is hanging!` : `${miss.label} from ${when} is hanging!`;
+}
+
+/** "yesterday", the day itself, or nothing when the day cannot be read. */
+function missedDayWords(forDay: string, today: string): string | null {
+    const day = noonOfDayKey(forDay);
+    const now = noonOfDayKey(today);
+    if (day === null || now === null) return null;
+    if (forDay === dayKeyOf(new Date(startOfDayAhead(now, -1)))) return 'yesterday';
+    return weekdayDateText(new Date(day), new Date(now));
 }
 
 /** One item the tree called missed, with the days it was missed. */
@@ -205,17 +217,15 @@ export interface MissableItem {
  * Done time (piece 5a). Nothing here decides again: no tick, and no rule for a
  * stretch away. An item with no missed day is not a miss.
  *
- * Every miss is dated yesterday: after a stretch away, yesterday is simply the
- * most recent of the days that went by, and one miss per item is the rule.
+ * One miss per item is the rule, dated the most recent day it was missed, so
+ * a Weekly missed on Monday and told on Friday says Monday (Patrick).
  */
-export function missesForRollover(
-    items: MissableItem[],
-    yesterday: string,
-): Miss[] {
+export function missesForRollover(items: MissableItem[]): Miss[] {
     const misses: Miss[] = [];
     for (const item of items) {
         if (item.missedDays.length === 0) continue;
-        misses.push({ itemId: item.id, label: item.label, forDay: yesterday });
+        const latest = Math.max(...item.missedDays);
+        misses.push({ itemId: item.id, label: item.label, forDay: dayKeyOf(new Date(latest)) });
     }
     return misses;
 }
@@ -266,7 +276,6 @@ export function noticeFor(
     seen: NoticeSeen | null,
     today: string,
     misses: Miss[] = [],
-    yesterday = '',
 ): Notice | null {
     const speaking = latest ? latest.faults.filter(faultSpeaks) : [];
     const alreadySaid = seen && seen.day === today ? seen.dismissed : [];
@@ -282,7 +291,7 @@ export function noticeFor(
             : NOTICE_TITLE,
         lines: [
             ...toSay.map(faultSentence),
-            ...misses.map((miss) => missSentence(miss, yesterday)),
+            ...misses.map((miss) => missSentence(miss, today)),
         ],
         footer: NOTICE_FOOTER,
         signatures: toSay.map(faultSignature),

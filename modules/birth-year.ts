@@ -3,7 +3,7 @@
 // from the birthdate. The next fire date is derived from the birthdate.
 // Done must not move the year of birth.
 
-import { MONTH_NAMES, NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth } from '../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, dayThatExists, fullDateText } from '../constants/dates.ts';
 import type { ReminderItem } from './reminder-types.ts';
 
 export function firstNameOf(label: string): string {
@@ -35,8 +35,7 @@ export function birthDateText(item: ReminderItem): string | null {
     if (typeof item.month !== 'number' || typeof item.day !== 'number') return null;
     const year = item.birthYear;
     if (typeof year !== 'number') return null;
-    const day = Math.min(item.day, daysInMonth(year, item.month));
-    return `${MONTH_NAMES[item.month]} ${day}, ${year}`;
+    return fullDateText(year, item.month, item.day);
 }
 
 /** The row name is the person's name and their birthdate. */
@@ -60,7 +59,7 @@ export function nextBirthdayYear(
 ): number {
     const now = new Date(nowMs);
     const year = now.getFullYear();
-    const due = new Date(year, month, Math.min(day, daysInMonth(year, month)), hour, minute, 0, 0);
+    const due = new Date(year, month, dayThatExists(year, month, day), hour, minute, 0, 0);
     if (thisCycleDone || due.getTime() <= nowMs) return year + 1;
     return year;
 }

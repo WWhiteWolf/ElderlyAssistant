@@ -9,6 +9,7 @@ import {
     unprocessedDays,
 } from '../miss-candidates.ts';
 import { shownOnDate, withWait } from '../shown-on-date.ts';
+import { dayKeyOf } from '../../constants/dates.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 /** This item waited to one exact moment, from the alert. */
@@ -18,7 +19,7 @@ function waitedTo(item: ReminderItem, destination: number, now: number): Reminde
 
 const WEDNESDAY = new Date(2026, 8, 2, 9, 0, 0, 0);
 const THURSDAY = new Date(2026, 8, 3, 9, 0, 0, 0);
-const YESTERDAY = WEDNESDAY.toLocaleDateString();
+const YESTERDAY = dayKeyOf(WEDNESDAY);
 
 function item(changes: Partial<ReminderItem> & Pick<ReminderItem, 'kind'>): ReminderItem {
     return {
@@ -31,7 +32,7 @@ function item(changes: Partial<ReminderItem> & Pick<ReminderItem, 'kind'>): Remi
 }
 
 function missesOn(items: ReminderItem[], days: Date[]) {
-    return missesForRollover(missablesDueOnDays(items, days), YESTERDAY);
+    return missesForRollover(missablesDueOnDays(items, days));
 }
 
 export function runMissCandidateTests(): void {
@@ -164,7 +165,7 @@ export function runMissCandidateTests(): void {
 
     test('A Birthday on the last day of the year is missed on the first', () => {
         const eve = item({ kind: 'birthdays', year: 2026, month: 11, day: 31, hour: 9, minute: 0 });
-        const days = unprocessedDays(new Date(2026, 11, 31, 12).toLocaleDateString(), new Date(2027, 0, 1, 8));
+        const days = unprocessedDays('2026-12-31', new Date(2027, 0, 1, 8));
         assertSame(missablesDueOnDays([eve], days).length, 1, 'missed across the new year');
     });
 
@@ -230,22 +231,45 @@ export function runMissCandidateTests(): void {
     test('The ordinary next morning is only yesterday', () => {
         const days = unprocessedDays(YESTERDAY, THURSDAY);
         assertSame(
-            days.map((d) => d.toLocaleDateString()),
+            days.map((d) => dayKeyOf(d)),
             [YESTERDAY],
             'expected yesterday alone',
         );
     });
 
+    test('A last reset day of today or later gives no days at all', () => {
+        assertSame(unprocessedDays(dayKeyOf(THURSDAY), THURSDAY), [], 'expected none for today');
+        assertSame(unprocessedDays('2026-09-04', THURSDAY), [], 'expected none for tomorrow, as after a clock put right');
+        assertSame(unprocessedDays('2027-09-03', THURSDAY), [], 'expected none for a year ahead');
+    });
+
+    test('A last reset day that cannot be read gives no days at all', () => {
+        assertSame(unprocessedDays('9/2/2026', THURSDAY), [], 'expected none from a date written another way');
+        assertSame(unprocessedDays('', THURSDAY), [], 'expected none from nothing');
+    });
+
+    test('No more than a year of days is given', () => {
+        const days = unprocessedDays('2020-01-01', THURSDAY);
+        assertSame(days.length, 366, 'expected a year of days');
+        assertSame(dayKeyOf(days[0]), YESTERDAY, 'expected yesterday first');
+    });
+
+    test('Each unopened day is at its noon, across a clock change', () => {
+        // November 1, 2026 is the day the clocks move back.
+        const days = unprocessedDays('2026-10-31', new Date(2026, 10, 2, 9, 0));
+        assertSame(
+            days.map((d) => [dayKeyOf(d), d.getHours()]),
+            [['2026-11-01', 12], ['2026-10-31', 12]],
+            'expected Sunday and Saturday, each at noon',
+        );
+    });
+
     test('A stretch away includes the last reset day', () => {
         const monday = new Date(2026, 7, 31, 12, 0, 0, 0);
-        const days = unprocessedDays(monday.toLocaleDateString(), THURSDAY);
+        const days = unprocessedDays(dayKeyOf(monday), THURSDAY);
         assertSame(
-            days.map((d) => d.toLocaleDateString()),
-            [
-                new Date(2026, 8, 2, 12, 0, 0, 0).toLocaleDateString(),
-                new Date(2026, 8, 1, 12, 0, 0, 0).toLocaleDateString(),
-                monday.toLocaleDateString(),
-            ],
+            days.map((d) => dayKeyOf(d)),
+            ['2026-09-02', '2026-09-01', '2026-08-31'],
             'expected Wednesday back through Monday',
         );
     });
@@ -388,17 +412,17 @@ export function runMissCandidateTests(): void {
         assert(misses.length === 0, 'expected no miss the day before it falls');
     });
 
-    test('A Weekly miss from a stretch away is still one notice line, dated yesterday', () => {
+    test('A Weekly miss from a stretch away is one notice line, dated the day it was missed', () => {
         const monday = new Date(2026, 7, 31, 12, 0, 0, 0);
-        const days = unprocessedDays(monday.toLocaleDateString(), THURSDAY);
+        const days = unprocessedDays(dayKeyOf(monday), THURSDAY);
         const misses = missesOn(
             [item({ kind: 'weekly', day: monday.getDay(), label: 'Sit Monday' })],
             days
         );
         assertSame(
             misses.map((m) => [m.label, m.forDay]),
-            [['Sit Monday', YESTERDAY]],
-            'expected one miss dated yesterday',
+            [['Sit Monday', '2026-08-31']],
+            'expected one miss dated Monday',
         );
     });
 
@@ -414,7 +438,7 @@ export function runMissCandidateTests(): void {
     // Piece 5a: the tree alone decides, after a stretch away as on an ordinary morning.
     test('After a stretch away, a day that was done is not missed, and each missed day is kept', () => {
         const monday = new Date(2026, 7, 31, 12, 0, 0, 0);
-        const days = unprocessedDays(monday.toLocaleDateString(), THURSDAY);
+        const days = unprocessedDays(dayKeyOf(monday), THURSDAY);
         const doneMonday = item({ kind: 'daily', completed: true, doneAt: new Date(2026, 7, 31, 9).getTime() });
         const missed = missablesDueOnDays([doneMonday], days);
         assertSame(
@@ -426,7 +450,7 @@ export function runMissCandidateTests(): void {
 
     test('A Weekly done on its day is not missed after a stretch away', () => {
         const monday = new Date(2026, 7, 31, 12, 0, 0, 0);
-        const days = unprocessedDays(monday.toLocaleDateString(), THURSDAY);
+        const days = unprocessedDays(dayKeyOf(monday), THURSDAY);
         const undone = item({ kind: 'weekly', day: monday.getDay() });
         assertSame(missablesDueOnDays([undone], days).length, 1, 'expected Monday missed when not done');
         const done = { ...undone, completed: true, doneAt: new Date(2026, 7, 31, 9).getTime() };

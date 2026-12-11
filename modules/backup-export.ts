@@ -5,19 +5,17 @@ import { Alert, Platform } from 'react-native';
 import { readBackupSettings } from './backup-settings';
 import { homeOrderText, readHomeArrangement } from './home-badges';
 import { readSavedReminderItems } from './reminder-list-storage';
+import { dayKeyOf, twentyFourHourTime } from '../constants/dates';
+import { LAST_ROLLED_DAY_KEY, readLastRolledDay } from '../scheduler/last-rolled-day';
 
 // Bump this only when the backup shape changes, so Restore can reject a file
 // whose shape this version does not understand.
 export const BACKUP_VERSION = 3;
 
+/** The file's name, such as Daily-Reminders-Backup-2026-12-10-0905.json. */
 function backupFileName(now: Date): string {
-    const stamp =
-        `${now.getFullYear()}-` +
-        `${String(now.getMonth() + 1).padStart(2, '0')}-` +
-        `${String(now.getDate()).padStart(2, '0')}-` +
-        `${String(now.getHours()).padStart(2, '0')}` +
-        `${String(now.getMinutes()).padStart(2, '0')}`;
-    return `Daily-Reminders-Backup-${stamp}.json`;
+    const time = twentyFourHourTime(now.getHours(), now.getMinutes()).replace(':', '');
+    return `Daily-Reminders-Backup-${dayKeyOf(now)}-${time}.json`;
 }
 
 function pickerWasCancelled(error: unknown): boolean {
@@ -87,7 +85,7 @@ export async function exportBackup(): Promise<void> {
     try {
         const [saved, lastDate, settings, arrangement] = await Promise.all([
             readSavedReminderItems(),
-            AsyncStorage.getItem('reminder_last_date'),
+            readLastRolledDay(),
             readBackupSettings(AsyncStorage),
             readHomeArrangement(AsyncStorage),
         ]);
@@ -96,7 +94,7 @@ export async function exportBackup(): Promise<void> {
         }
         const data: Record<string, string | null> = {
             reminder_items: saved.raw,
-            reminder_last_date: lastDate,
+            [LAST_ROLLED_DAY_KEY]: lastDate,
             home_badge_order: homeOrderText(arrangement),
             ...settings,
         };

@@ -7,7 +7,7 @@
 // how the page draws the record, not a limit on it. Nothing here touches
 // storage or the phone.
 
-import { DAY_NAMES, MONTH_NAMES, twelveHourTime } from '../constants/dates.ts';
+import { dateText, twelveHourTime, weekdayDateText } from '../constants/dates.ts';
 
 /** How many missed days keep a line of their own before the rest fold. */
 export const MISSED_LINES_OF_THEIR_OWN = 7;
@@ -20,22 +20,6 @@ export interface MissedLine {
     words: string;
 }
 
-function yearIfNotThis(when: Date, now: Date): string {
-    return when.getFullYear() === now.getFullYear() ? '' : `, ${when.getFullYear()}`;
-}
-
-/** "Mon Dec 7", with the year when it is not this year's. */
-function dayWords(day: number, now: Date): string {
-    const when = new Date(day);
-    return `${DAY_NAMES[when.getDay()]} ${MONTH_NAMES[when.getMonth()]} ${when.getDate()}${yearIfNotThis(when, now)}`;
-}
-
-/** "Nov 30", with the year when it is not this year's. */
-function shortDayWords(day: number, now: Date): string {
-    const when = new Date(day);
-    return `${MONTH_NAMES[when.getMonth()]} ${when.getDate()}${yearIfNotThis(when, now)}`;
-}
-
 /**
  * The lines for these missed days, newest first. The newest seven keep a
  * line each; the older ones come last, folded into one line. The days are
@@ -46,12 +30,12 @@ export function missedLinesOf(days: number[], now: number): MissedLine[] {
     const sorted = days.slice().sort((a, b) => a - b);
     const own = sorted.slice(-MISSED_LINES_OF_THEIR_OWN).reverse();
     const folded = sorted.slice(0, Math.max(0, sorted.length - MISSED_LINES_OF_THEIR_OWN));
-    const lines: MissedLine[] = own.map((day) => ({ days: [day], words: `Missed ${dayWords(day, today)}` }));
+    const lines: MissedLine[] = own.map((day) => ({ days: [day], words: `Missed ${weekdayDateText(new Date(day), today)}` }));
     if (folded.length === 1) {
-        lines.push({ days: folded, words: `Missed 1 more day, ${shortDayWords(folded[0], today)}` });
+        lines.push({ days: folded, words: `Missed 1 more day, ${dateText(new Date(folded[0]), today)}` });
     } else if (folded.length > 1) {
-        const first = shortDayWords(folded[0], today);
-        const last = shortDayWords(folded[folded.length - 1], today);
+        const first = dateText(new Date(folded[0]), today);
+        const last = dateText(new Date(folded[folded.length - 1]), today);
         lines.push({ days: folded, words: `Missed ${folded.length} more days, ${first} to ${last}` });
     }
     return lines;
@@ -66,6 +50,6 @@ export function missedLinesOf(days: number[], now: number): MissedLine[] {
  */
 export function comingUpWordsOf(due: number, hasTime: boolean, now: number): string {
     const when = new Date(due);
-    const day = dayWords(due, new Date(now));
+    const day = weekdayDateText(when, new Date(now));
     return hasTime ? `Coming up ${day}, ${twelveHourTime(when.getHours(), when.getMinutes())}` : `Coming up ${day}`;
 }

@@ -1,7 +1,7 @@
 // Tests for when the New Year notice speaks, and what it names.
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import { dayKeyOf, newYearNoticeHolidays, newYearNoticeText } from '../../modules/options/holidays/new-year.ts';
+import { newYearNoticeHolidays, newYearNoticeText } from '../../modules/options/holidays/new-year.ts';
 import { assertSame, test } from './runner.ts';
 
 function reminder(id: string, parts: Partial<ReminderItem>): ReminderItem {
@@ -61,8 +61,7 @@ export function runNewYearTests(): void {
         assertSame(named(items, { laterDayKey: TODAY, todayKey: '2027-01-02' }), ['ramadan'], 'the next day it comes back');
     });
 
-    test('The day is the phone\'s own, and the words name each one', () => {
-        assertSame(dayKeyOf(new Date(2027, 0, 5, 23, 30)), '2027-01-05', 'late evening is still that day');
+    test('The words name each one', () => {
         assertSame(
             newYearNoticeText(['Start of Ramadan', 'Lundi Gras']),
             'It\'s a new year. Please enter this year\'s dates for: Start of Ramadan, Lundi Gras.',

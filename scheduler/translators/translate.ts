@@ -28,7 +28,7 @@
 // tree is asked about. Which year a Birthday falls in next is the calendar
 // code's work, walked from the saved year.
 
-import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth } from '../../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, dayThatExists, fullDateText, twelveHourTime } from '../../constants/dates.ts';
 import type {
     BannerButtonsCode,
     DateWriteCode,
@@ -370,13 +370,6 @@ const atTheMomentItself: LeadTime[] = [
     { leadFormCode: 'offset', leadAmount: 0, leadUnitCode: 'minutes' },
 ];
 
-/**
- * The banner's due sentence for an appointment.
- */
-function twoDigits(n: number): string {
-    return n < 10 ? `0${n}` : `${n}`;
-}
-
 /** A dated item's due fields. The day of the month stays the saved day. */
 function datedDueOf(item: ReminderItem, hour: number | undefined, minute: number | undefined): DueFields {
     if (typeof item.year !== 'number'
@@ -389,7 +382,7 @@ function datedDueOf(item: ReminderItem, hour: number | undefined, minute: number
     }
     const h = hour ?? 0;
     const m = minute ?? 0;
-    const day = Math.min(item.day, daysInMonth(item.year, item.month));
+    const day = dayThatExists(item.year, item.month, item.day);
     return {
         hasDueTimeBit: true,
         dueMoment: new Date(item.year, item.month, day, h, m, 0, 0).getTime(),
@@ -399,10 +392,12 @@ function datedDueOf(item: ReminderItem, hour: number | undefined, minute: number
     };
 }
 
+/**
+ * The banner's due sentence for an appointment, in the pages' own words:
+ * "Due: Dec 5, 2026 at 2:00 PM" (Patrick).
+ */
 function dueSentence(year: number, month: number, day: number, hour: number, minute: number): string {
-    const date = `${twoDigits(month + 1)}/${twoDigits(day)}/${twoDigits(year % 100)}`;
-    const time = `${twoDigits(hour)}:${twoDigits(minute)}`;
-    return `Due: ${date} at ${time}`;
+    return `Due: ${fullDateText(year, month, day)} at ${twelveHourTime(hour, minute)}`;
 }
 
 function leadTimesFromReminders(item: ReminderItem): LeadTime[] {

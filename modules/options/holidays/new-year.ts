@@ -25,15 +25,8 @@ import type { EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
 import { HOLIDAYS, tickedHolidaysWithoutDate, type Holiday } from './holiday-lists.ts';
 import { allowedOptionIdsOf } from '../../../scheduler/translators/translate.ts';
 
-/** Where the day Later was tapped is kept. */
+/** Where the day Later was tapped is kept, in the fixed form `dayKeyOf` writes. */
 export const NEW_YEAR_LATER_KEY = 'new_year_later_day';
-
-/** A day on the phone's own calendar, written as year-month-day. */
-export function dayKeyOf(when: Date): string {
-    const month = String(when.getMonth() + 1).padStart(2, '0');
-    const day = String(when.getDate()).padStart(2, '0');
-    return `${when.getFullYear()}-${month}-${day}`;
-}
 
 /**
  * The holidays a reminder has ticked, where its kind has Holidays and

@@ -21,6 +21,7 @@ import type { ResettableChore } from './weeklyreset.ts';
 import { HEALTH_KEY, MISSES_KEY, addRun, faultSignature, mergeMisses, missesForRollover } from './health.ts';
 import type { Miss, MissableItem, RunFault, RunRecord } from './health.ts';
 import { joinMissables, missablesDueOnDays, missablesGivenWay, unprocessedDays } from './miss-candidates.ts';
+import { readLastRolledDay, writeLastRolledDay } from './last-rolled-day.ts';
 import { readTrigger } from './types.ts';
 import type { WantedReminder, WantedTrigger } from './types.ts';
 
@@ -36,7 +37,7 @@ import { fireBefore } from './leadmoments.ts';
 import { withMissedDays, withoutWait } from './shown-on-date.ts';
 import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { NO_TIME_HOUR, NO_TIME_MINUTE, startOfDay, twentyFourHourTime, yesterdaysPhoneDate } from '../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, dayKeyOf, startOfDay, twentyFourHourTime } from '../constants/dates.ts';
 import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
 import { needsBirthYearSplit, withDerivedBirthdaySetting } from '../modules/birth-year.ts';
 import { historyKeyFor, writeHistoryLines, type HistoryLine } from '../modules/history-log.ts';
@@ -149,12 +150,12 @@ async function turnOneTimesIntoAppointments(): Promise<void> {
 
 async function rollTheDayOver(): Promise<RunFault[]> {
     const now = new Date();
-    const today = now.toLocaleDateString();
+    const today = dayKeyOf(now);
     const faults: RunFault[] = [];
 
     try {
-        const savedDate = await AsyncStorage.getItem('reminder_last_date');
-        if (!isNewDay(savedDate, today)) return [];
+        const savedDay = await readLastRolledDay();
+        if (!isNewDay(savedDay, today)) return [];
 
         let missed: MissableItem[] = [];
         let rolled: ReminderItem[] = [];
@@ -164,8 +165,8 @@ async function rollTheDayOver(): Promise<RunFault[]> {
             // same pre-clear snapshot. Bucket List has no day and is not in this
             // set.
             let next = items;
-            if (savedDate) {
-                const days = unprocessedDays(savedDate, now);
+            if (savedDay) {
+                const days = unprocessedDays(savedDay, now);
                 missed = missablesDueOnDays(items, days);
             }
             // A snooze that ran into the new one's day gave way at its start:
@@ -184,7 +185,7 @@ async function rollTheDayOver(): Promise<RunFault[]> {
             rolled = clearSpentMisses(next.map((one) => byId.get(one.id) ?? one), now.getTime());
             return rolled;
         });
-        await AsyncStorage.setItem('reminder_last_date', today);
+        await writeLastRolledDay(today);
         await logMisses(missed, rolled);
     } catch {
         faults.push({ kind: 'reset' });
@@ -282,8 +283,7 @@ export async function runCycleReset(): Promise<void> {
  */
 async function recordMisses(items: MissableItem[]): Promise<void> {
     try {
-        const yesterday = yesterdaysPhoneDate();
-        const fresh = missesForRollover(items, yesterday);
+        const fresh = missesForRollover(items);
         if (fresh.length === 0) return;
 
         const raw = await AsyncStorage.getItem(MISSES_KEY);

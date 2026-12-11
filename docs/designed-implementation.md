@@ -381,7 +381,8 @@ inside it against the latest list.
 
 Backup Export reads the saved list through the queued reader, so an
 export requested during a list change receives the finished result.
-The backup shape and `reminder_last_date` stay unchanged.
+The last-rolled day rides in the backup under `reminder_last_rolled_day`,
+in the fixed form.
 
 A list page keeps the result of that read. A successful read with no
 items for the page is genuinely empty. A failed read is unknown, not
@@ -552,8 +553,7 @@ its row; the row's Snooze offers 1, 5, 10, 15, 30 or 60 minutes and
 comes once the alert at its own time has come. Its pushed-back source
 is appointmentssnooze. The alert at its own time says when it is due in
 the pages' own words, "Due: Dec 5, 2026 at 2:00 PM": the date as the lists
-and Birthdays write it, and the 12-hour time. Decided, not built; today it
-says "Due: 12/05/26 at 14:00". The alert at its own time, and its snooze alert,
+and Birthdays write it, and the 12-hour time. The alert at its own time, and its snooze alert,
 carry appointmentactions: Done, OK, Delay 15 / 30 / 60 min. A
 before-reminder alert carries appointmentsok: OK only, which closes
 without opening the app (#161-new, built #162-new). The form can have
@@ -988,6 +988,11 @@ when the "Missed" line comes off. The due day is saved as `due` on the
 log line (`modules/history-log.ts`), and `doneLogDays` in
 `scheduler/done-log.ts` decides both days.
 
+**The time on a log line is to be the 12-hour time**, "9:15 AM", the
+same as every other time the app writes, with no leading zero. Decided,
+not built; today it is the 24-hour "09:15". The typed 24-hour box and
+the stored Settings times keep the 24-hour form.
+
 ## New and Edit
 
 The one form is `app/item-edit.tsx`. Cancel and Save stay at the top
@@ -1084,23 +1089,26 @@ the day on each miss waiting to be told, and the day the notice was tapped
 away — are saved in one fixed form, 2026-12-10, never in the phone's own
 way of writing a date, so a change of the phone's region setting changes
 nothing. The form is written and read back in `constants/dates.ts`, where
-the Holidays day key moves too. The unopened days are counted by
-arithmetic, none when the saved day is today or later. The old saved day
-is carried over once; one that cannot be read means nothing has been
-rolled yet, so no misses are claimed that once. Decided, not built.
+the Holidays day key lives too. The unopened days are counted by
+arithmetic, none when the saved day is today or later. A saved day that
+cannot be read means nothing has been rolled yet, so no misses are claimed
+that once. The last-rolled day is kept under `reminder_last_rolled_day`,
+and a backup carries it under that name in the same form. Days saved by an
+earlier build are not read (Patrick: do not worry about past saves).
 
 **What the notice calls the missed day.** "from yesterday" only when it
-was yesterday; otherwise the day itself, as the pages write it, "Pills from
-Mon Dec 9 is hanging!". Decided, not built; today every miss is dated
-yesterday.
+was yesterday; otherwise the most recent day it was missed, as the pages
+write it, "Pills from Mon Dec 9 is hanging!", with the year when it is not
+this year's. A day that cannot be read is left out: "Pills is hanging!".
 
-**Dates the pages write** — "Dec 5, 2026", "Mon Dec 9", and the 12-hour
-time — are the app's own words, built from the month and day names and the
-12-hour time in `constants/dates.ts`, and do not follow the phone's region;
-only the log lines' short date follows the phone. The two date forms are
-decided to be written there once as well: "Dec 5, 2026" from its two
-hand-written copies, in the reminder lists and in Birthdays, and "Mon Dec
-9" from the reminder lists, since the notice will use it too. Not built.
+**Dates the pages write** — "Dec 5, 2026", "Mon Dec 9", "Dec 9", and the
+12-hour time — are the app's own words, each written once in
+`constants/dates.ts`, and do not follow the phone's region; only the log
+lines' short date follows the phone. A day in another year carries its
+year: "Mon Dec 9, 2027". A day past its month's end is written as the
+month's last day. The reminder lists, Birthdays, the Calendar's day title,
+the missed and Coming up lines, the snooze line, the Holidays date row, the
+Appointment alert and the notice all read them there.
 
 ## Home
 

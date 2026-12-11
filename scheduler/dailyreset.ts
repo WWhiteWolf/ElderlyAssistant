@@ -26,8 +26,8 @@ export interface ResettableItem {
 /**
  * Is the saved day different from today?
  *
- * The saved day is whatever the screens have always written — the phone's own
- * short date for the day the list was last reset. A key that has never been
+ * Both are days in the one fixed form, 2026-12-10, so the same day is always
+ * the same text whatever the phone's region setting. A day that has never been
  * written counts as a new day, which is right: the reset is harmless when
  * there is nothing to clear.
  */

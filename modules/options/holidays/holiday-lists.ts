@@ -22,7 +22,7 @@
 // Months count from 0 for January, as JavaScript's dates do. The file reads
 // nothing and knows nothing of the phone, so Node tests it.
 
-import { daysInMonth } from '../../../constants/dates.ts';
+import { daysInMonth, isRealDay } from '../../../constants/dates.ts';
 import type { CustomHolidayDay, EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
 
 /** One day on the calendar. Months count from 0. */
@@ -763,20 +763,6 @@ export function undoTypedDateWords(
 ): string | undefined {
     if (typedDateIn(holiday, year, enteredList) === null) return undefined;
     return appDateIn(holiday, year) !== null ? "Use the app's date" : 'Clear this date';
-}
-
-/**
- * True when the year, month and day make a day that exists, months counted
- * from 0. The typed dates and a person's own days are both checked here.
- */
-export function isRealDay(year: number, month: number, day: number): boolean {
-    return Number.isInteger(year)
-        && Number.isInteger(month)
-        && Number.isInteger(day)
-        && month >= 0
-        && month <= 11
-        && day >= 1
-        && day <= daysInMonth(year, month);
 }
 
 /**

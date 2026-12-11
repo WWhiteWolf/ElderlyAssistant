@@ -640,12 +640,12 @@ export function runRemindersForTests(): void {
         assertSame(appointmentWanted(appointment({ completed: true })).length, 0, 'done ends the item');
     });
 
-    test('An appointment banner keeps the existing words and source', () => {
+    test('An appointment banner says when it is due in the pages\' own words', () => {
         const wanted = appointmentWanted(appointment({ label: 'Dentist' }));
         assertSame(
             [wanted[0].source, wanted[0].title, wanted[0].body, wanted[0].categoryIdentifier],
-            ['appointments', '📋 Reminder: Dentist', 'Due: 06/10/26 at 14:00', 'appointmentsok'],
-            'the one-list path must preserve the live banner',
+            ['appointments', '📋 Reminder: Dentist', 'Due: Jun 10, 2026 at 2:00 PM', 'appointmentsok'],
+            'the date as the lists write it, and the 12-hour time',
         );
     });
 

@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 201-new (2026-12-11): finding 3 built with questions A and C, on the Mac; past saves not worried about; the month's-last-day rule written once; the log lines' 12-hour clock decided
+
+- **Commit.** 200-new was committed (Patrick).
+- **The model.** Opus 5.5 on high. Step 4's next piece is to run on Opus 5.5 on max (Patrick).
+- **The 12-hour clock (Patrick).** The 24-hour log was first chosen to save space; there is room now, so every time the app writes on screen is the 12-hour time, "9:15 AM", the log lines included. The typed 24-hour box and the stored Settings times stay. Decided, not built, not yet placed in the order.
+- **Finding 3 with A and C, built on the Mac.** The three saved days are in the fixed form from `constants/dates.ts`; the last-rolled day has its own file, `scheduler/last-rolled-day.ts`, under `reminder_last_rolled_day`, which the backup carries under the same name. The notice names the day a reminder was missed when it was not yesterday, "Mon Dec 9", with the year when not this year's; a day that cannot be read is left out, "Pills is hanging!" (Patrick). The Appointment alert says "Due: Dec 5, 2026 at 2:00 PM". Every date form the pages write has one home, and more hand-made copies turned up than C named.
+- **How it went.** The first build was reported without its own shortcut check. When Patrick asked whether it complied with his rule against the easier way, five shortcuts were found. He asked that the reasons be kept and the habit changed; they are in memory, and the check runs before every report.
+- **Do not worry about past saves (Patrick).** He had said it before and it was not written down; it is now a standing ruling in the handoff. It takes the place of the carry-over agreed at 200-new: days saved by an earlier build are not read, so the first opening after the update claims no misses that once. Four of the five shortcuts went out with the carry-over.
+- **One home for two date facts.** "A day past the month's end is the month's last day" is `dayThatExists`, read by all eight places that had it by hand; whether a day exists, `isRealDay`, moved from Holidays. The backup's version is not raised, since Restore turns away any other version.
+- **Found, not fixed.** The date picker's typed box checks by hand whether a day exists, a copy of `isRealDay`; noted in the handoff.
+- **Checks.** 755 of 755; TypeScript clean; the code checker reports only older findings.
+- **The sitting.** Closed with the docs refresh, at Patrick's go.
+
 ## 200-new (2026-12-10): light work only — the last close done, finding 3 and questions A to C answered, the Time zone drop checked clean; no code
 
 - **Commit.** Not asked at the start; Patrick commits at this close.

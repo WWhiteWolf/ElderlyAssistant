@@ -14,10 +14,11 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Theme, useTheme } from '../../../constants/Themes';
+import { dayKeyOf } from '../../../constants/dates';
 import { loadReminderItems } from '../../reminder-items';
 import HolidayDateRow from './holiday-date-row';
 import { enteredHolidayDates, type Holiday } from './holiday-lists';
-import { dayKeyOf, newYearNoticeHolidays } from './new-year';
+import { newYearNoticeHolidays } from './new-year';
 
 export default function HolidayDatesScreen() {
     const router = useRouter();

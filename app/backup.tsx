@@ -22,6 +22,7 @@ import { loadEnteredHolidayDates } from '../modules/options/holidays/holiday-dat
 import { homeArrangementFromBackup, writeHomeArrangement } from '../modules/home-badges';
 import { applyReminderChange, type ReminderItem } from '../modules/reminder-items';
 import { HEALTH_KEY, MISSES_KEY, NOTICE_SEEN_KEY } from '../scheduler/health.ts';
+import { LAST_ROLLED_DAY_KEY, mergeLastRolledDay, replaceLastRolledDay } from '../scheduler/last-rolled-day.ts';
 import { sanitizeCurrentReminderItems } from '../scheduler/translators/translate.ts';
 import { oneTimesAsAppointmentsIn } from '../modules/one-time-to-appointment';
 
@@ -64,11 +65,7 @@ export default function BackupScreen() {
         try {
             await applyReminderChange(() => backup.reminderItems);
             const { data } = backup;
-            if (typeof data.reminder_last_date === 'string') {
-                await AsyncStorage.setItem('reminder_last_date', data.reminder_last_date);
-            } else {
-                await AsyncStorage.removeItem('reminder_last_date');
-            }
+            await replaceLastRolledDay(data[LAST_ROLLED_DAY_KEY]);
             await writeReplacedBackupSettings(AsyncStorage, data);
             // The typed holiday dates came with the settings; read them into
             // the app's copy so every reminder sees them at once.
@@ -94,11 +91,7 @@ export default function BackupScreen() {
             await applyReminderChange((current) =>
                 mergeReminderLists(current, backup.reminderItems)
             );
-            const { data } = backup;
-            const existingDate = await AsyncStorage.getItem('reminder_last_date');
-            if (existingDate == null && typeof data.reminder_last_date === 'string') {
-                await AsyncStorage.setItem('reminder_last_date', data.reminder_last_date);
-            }
+            await mergeLastRolledDay(backup.data[LAST_ROLLED_DAY_KEY]);
             Alert.alert('Merge complete', 'Your backup has been merged.', [
                 { text: 'OK', onPress: () => router.replace('/home') },
             ]);

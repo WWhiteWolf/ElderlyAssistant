@@ -1,7 +1,8 @@
-// The words for the days and months, how many days a month has, and how the
-// app writes a time: the 12-hour way ("2:05 PM") and the 24-hour way
-// ("09:05"). Each is kept here once, and the app and the engine both read
-// them from here. This file asks nothing of any other, so any file can use it
+// The words for the days and months, how many days a month has, how the
+// app writes a date ("Dec 5, 2026", "Mon Dec 9") and a time, the 12-hour way
+// ("2:05 PM") and the 24-hour way ("09:05"), and the one fixed form the app
+// saves a day in for itself (2026-12-10). Each is kept here once, and the app
+// and the engine both read them from here. This file asks nothing of any other, so any file can use it
 // without making a loop, and Node tests can read it.
 //
 // The days count from Sunday as 0 through Saturday as 6, and the months from
@@ -66,13 +67,28 @@ export function startOfDayAhead(stamp: number, days: number): number {
 }
 
 /**
- * Yesterday, written the way the phone writes a date: 8/25/2026 here,
- * 25/08/2026 elsewhere. It counts back from the clock rather than reading a
- * saved date, because a date in the phone's own form cannot be safely read
- * back into a day.
+ * A day as the app saves it for itself: 2026-12-10, the day on the phone's
+ * own calendar that `when` falls on. It is always this one fixed form, never
+ * the phone's own way of writing a date, so a change of the phone's region
+ * setting changes nothing, and it reads back with `noonOfDayKey`.
  */
-export function yesterdaysPhoneDate(now: number = Date.now()): string {
-    return new Date(startOfDayAhead(now, -1)).toLocaleDateString();
+export function dayKeyOf(when: Date): string {
+    const month = String(when.getMonth() + 1).padStart(2, '0');
+    const day = String(when.getDate()).padStart(2, '0');
+    return `${when.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * Noon on the day a saved day names, read back from its fixed form. Nothing
+ * when the text is not that form or names no real day.
+ */
+export function noonOfDayKey(key: string): number | null {
+    const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+    if (parts === null) return null;
+    const year = Number(parts[1]);
+    const month = Number(parts[2]) - 1;
+    const day = Number(parts[3]);
+    return isRealDay(year, month, day) ? noonOn(year, month, day) : null;
 }
 
 /**
@@ -108,6 +124,57 @@ export function isWeekday(value: unknown): value is number {
  */
 export function daysInMonth(year: number, month: number): number {
     return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+}
+
+/**
+ * True when the year, month and day make a day that exists, months counted
+ * from 0. The typed holiday dates, a person's own days and a saved day are
+ * all checked here.
+ */
+export function isRealDay(year: number, month: number, day: number): boolean {
+    return Number.isInteger(year)
+        && Number.isInteger(month)
+        && Number.isInteger(day)
+        && month >= 0
+        && month <= 11
+        && day >= 1
+        && day <= daysInMonth(year, month);
+}
+
+/**
+ * The day itself, or the month's last day when the month is shorter: a
+ * Monthly on the 31st comes on February 28, or the 29th in a leap year.
+ * Every place that turns a saved day of the month into a date reads this.
+ * Months count from 0.
+ */
+export function dayThatExists(year: number, month: number, day: number): number {
+    return Math.min(day, daysInMonth(year, month));
+}
+
+/** "Dec 9": the month's short name and the day. Months count from 0. */
+export function monthDayText(month: number, day: number): string {
+    return `${MONTH_NAMES[month]} ${day}`;
+}
+
+/**
+ * "Dec 5, 2026": a year, month and day as the pages write them. A day past
+ * the end of its month, as a Monthly saved on the 31st in a shorter month, is
+ * written as the month's last day, the day it comes on. Months count from 0.
+ */
+export function fullDateText(year: number, month: number, day: number): string {
+    return `${monthDayText(month, dayThatExists(year, month, day))}, ${year}`;
+}
+
+/** "Dec 9" for a day in this year, and "Dec 9, 2027" for a day in another. */
+export function dateText(when: Date, now: Date): string {
+    return when.getFullYear() === now.getFullYear()
+        ? monthDayText(when.getMonth(), when.getDate())
+        : fullDateText(when.getFullYear(), when.getMonth(), when.getDate());
+}
+
+/** "Mon Dec 9", with the year when it is not this year's: "Mon Dec 9, 2027". */
+export function weekdayDateText(when: Date, now: Date): string {
+    return `${DAY_NAMES[when.getDay()]} ${dateText(when, now)}`;
 }
 
 /** The hour as the 12-hour clock shows it: 1 through 12, midnight and noon both 12. */

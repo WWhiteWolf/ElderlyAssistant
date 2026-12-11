@@ -11,10 +11,10 @@ import { Alert } from 'react-native';
 import { enteredHolidayDates } from './holiday-lists';
 import {
     NEW_YEAR_LATER_KEY,
-    dayKeyOf,
     newYearNoticeHolidays,
     newYearNoticeText,
 } from './new-year';
+import { dayKeyOf } from '../../../constants/dates';
 import { sharePresentation } from '../../../scheduler/opening';
 import { loadReminderItems } from '../../reminder-items';
 

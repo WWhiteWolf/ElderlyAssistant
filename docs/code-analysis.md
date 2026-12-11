@@ -55,7 +55,8 @@ Each part is done the same way, so the parts can be trusted alike.
   free month is 31 days. A Monthly on the 31st keeps the last day that
   exists. Written in `docs/designed-implementation.md`. Built on the Mac,
   with step 2.
-- **Questions A to C are answered.** Not built. Written in
+- **Questions A to C are answered.** A and C are built on the Mac, with
+  finding 3; B needed no building. Written in
   `docs/designed-implementation.md`.
   - A: the notice says "from yesterday" only when it was yesterday, and
     otherwise the day itself as the pages write it, "Mon Dec 9". Built
@@ -66,6 +67,16 @@ Each part is done the same way, so the parts can be trusted alike.
   - C: the "Dec 5, 2026" form gets one home in `constants/dates.ts`, read
     by the reminder lists, Birthdays and the Appointment alert, whose
     sentence becomes "Due: Dec 5, 2026 at 2:00 PM" in the 12-hour time.
+- **Do not worry about past saves.** Data saved by an earlier build is
+  not carried over, and no code reads it in its old form. It takes the
+  place of the carry-over agreed under finding 3.
+- **Every time the app writes on screen is the 12-hour time, the log
+  lines included**, with no leading zero: "9:15 AM". The 24-hour form
+  was first chosen for the log to save space, and there is room now, so
+  the app is made consistent. The typed 24-hour box and the stored
+  Settings times keep the 24-hour form; they are not the app writing a
+  time for the person to read. Not built, and not yet placed in the
+  order of the fixes. Written in `docs/designed-implementation.md`.
 - **The work now is the engine's code findings, 2 to 25.** The findings
   about the tests and the leads under "Found and not checked" wait until
   later. They are not the analysis asked for, which is what code was
@@ -86,7 +97,7 @@ the next one smaller.
 3. **The two remaining faults, which stand on step 2.** The saved day in
    one fixed form, finding 3, and one rule for "holds a zone", finding 2.
    Finding 2 went out with the Time zone option, which is dropped. Finding
-   3 is left.
+   3 is built, with questions A and C.
 4. **The rules written in several places, one finding per piece, the
    ones others lean on first.** The kinds' table as the single source,
    findings 7 and 8; the alert built one way, findings 5 and 6; a snooze
@@ -165,7 +176,7 @@ and nothing says so. Gone with the Time zone option.**
   as a guard that can no longer trip quietly.
 
 **3. A hazard, not seen in use: the day the list was last rolled is saved
-the way the phone writes a date.**
+the way the phone writes a date. Built on the Mac, with questions A and C.**
 - Where: `scheduler/scheduler.ts`, lines 124, 128 and 159, and
   `unprocessedDays` in `scheduler/miss-candidates.ts`, lines 30 to 40.
 - What: the saved day is text such as 12/10/2026, in the phone's own
@@ -177,9 +188,8 @@ the way the phone writes a date.**
   days. The code's own comments say this text cannot be safely read back.
 - Better way: save the day in one fixed form, and read the old form once
   to carry it over.
-- Read again for the fix, by reading the code and not by running it. Not
-  fixed, and nothing about it is decided. The read need not be done again;
-  what it found:
+- Read again for the fix, by reading the code and not by running it. The
+  read need not be done again; what it found:
   - Three days are saved in the phone's own form, not one. The last-rolled
     day, under `reminder_last_date`. The day on each waiting miss,
     `Miss.forDay`, which the notice's sentence compares with yesterday's
@@ -214,6 +224,42 @@ the way the phone writes a date.**
   log lines' short date. So with the fixed form a change of region needs
   no trigger and no button. Whether the pages should follow the phone's
   region is a separate question, not raised for this fix.
+- **Built, on the Mac, with questions A and C.** Not on the phone. 755
+  tests pass and TypeScript is clean.
+  - The three saved days are in the fixed form, `dayKeyOf` and
+    `noonOfDayKey` in `constants/dates.ts`. `dayKeyOf` moved there from
+    Holidays, and the alerts' day names are built from it with the dashes
+    taken out, so their form stays.
+  - Past saves are not carried over (Patrick: do not worry about past
+    saves). This takes the place of the carry-over agreed above. A day
+    saved the old way is not read, so the first opening after the update
+    claims no misses that once. A missed day that cannot be read is said
+    without a day: "Take pills is hanging!" (Patrick).
+  - The last-rolled day is kept under `reminder_last_rolled_day`, and every
+    read and write of it goes through `scheduler/last-rolled-day.ts`. A
+    backup carries it under that same name, in the fixed form; Replace
+    takes it, and Merge takes it only when this phone has none. The
+    backup's version is not raised: Restore turns away any other version,
+    and an older build reads a new backup as one with no day.
+  - The unopened days run from yesterday back to the saved day, none when
+    it is today or later, and no more than a year of them.
+  - More hand-made copies of the date forms turned up than C named, and
+    all now read `constants/dates.ts`: the Calendar's day title, the snooze
+    line, the missed and Coming up lines, the Holidays date row, and the
+    backup file's name.
+- **Fixed: the shortcuts the build's own check found.** The one-year
+  limit written twice, the phone's date form read in one file and written
+  in another, the notice reading two forms, and one name for two things
+  went out with the carry-over. "A day past the month's end is the month's
+  last day" is written once, `dayThatExists` in `constants/dates.ts`, and
+  all eight places that had it by hand read it: the date words, the Edit
+  page, the date picker's month and year spinners, moving a dated reminder
+  on, Birthdays, the engine's dated reminders, and the engine's calendar.
+  The check of whether a day exists, `isRealDay`, moved there from
+  Holidays, so the saved day's reader does not repeat it.
+- **Found, not fixed:** the date picker's typed box checks by hand whether
+  a typed day exists (`components/DateTimeControl.tsx` lines 70 and 71), a
+  copy of `isRealDay`.
 - Left for the backup's part of the analysis: whether a backup should carry
   the last-rolled day at all, since restoring an old one could count every
   day since the backup as unopened.
@@ -885,8 +931,8 @@ searching or by running, before it moves up or is left out.
 
 ## Questions that are Patrick's, not shortcuts
 
-**A. "From yesterday", whichever day it was. Answered; see "What Patrick
-has decided".** The opening notice dates
+**A. "From yesterday", whichever day it was. Answered and built; see "What
+Patrick has decided".** The opening notice dates
 every miss yesterday (`missesForRollover`, `scheduler/health.ts` lines
 226 to 237). After four days away, a Weekly missed on Monday is told on
 Friday as "from yesterday". The engine has the real day in its hand. The
@@ -896,8 +942,8 @@ design gives that sentence, so this is a choice of words.
 comes due? Answered: yes, it stays, for snoozes.** The tree says so (`scheduler/tree.ts` lines 383 to 388). That
 clause is the only reason Daily needed a three-day word of its own.
 
-**C. The Appointment alert's sentence uses the 24-hour clock. Answered;
-see "What Patrick has decided".** "Due:
+**C. The Appointment alert's sentence uses the 24-hour clock. Answered and
+built; see "What Patrick has decided".** "Due:
 12/05/26 at 14:00" (`scheduler/translators/translate.ts` lines 409 to
 413). The pages use the 12-hour clock.
 

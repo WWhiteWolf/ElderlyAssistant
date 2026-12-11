@@ -57,23 +57,19 @@ These are the rulings needed every session. The rest are in
   birthdate. The age is out of the code: the reminder, the Calendar
   day's list and a Birthday on Daily say Birthday and the first name.
   Do not raise it again.
+- **Do not worry about past saves.** Data saved by an earlier build of
+  the app is not carried over, and no code reads it in its old form. Do
+  not raise it again.
 
 ## What is open in front of it
 
 **What the next sitting picks up, in this order unless Patrick says
 otherwise.** Nothing below has had his go to build.
 
-1. **Finding 3, the saved day, with questions A and C.** Every decision is
-   made and written, under finding 3 and "What Patrick has decided" in
-   `docs/code-analysis.md`, and in `docs/designed-implementation.md`. The
-   three saved days, the last-rolled day, the miss's day and the day the
-   notice was tapped away, go into one fixed form, 2026-12-10, written and
-   read back in `constants/dates.ts`; an old saved day that cannot be read
-   means nothing has been rolled yet. A: the notice says "from yesterday"
-   only when it was, and otherwise the day as the pages write it, "Mon Dec
-   9". C: the "Dec 5, 2026" and "Mon Dec 9" forms get one home in
-   `constants/dates.ts`, and the Appointment alert says "Due: Dec 5, 2026 at
-   2:00 PM". Heavy work, routine at Opus 5.5 on high.
+1. **Step 4 of the order: the rules written in several places**, one
+   finding per piece, the ones others lean on first: the kinds' table as
+   the single source, findings 7 and 8. Patrick will run it on Opus 5.5
+   on max.
 2. **The engine's calendar hand-off. Not decided.** Every calendar sum in
    `scheduler/leadmoments.ts` is told which calendar to use, on roughly
    thirty lines, and the phone's own, `localCalendar`, is the only one
@@ -83,6 +79,13 @@ otherwise.** Nothing below has had his go to build.
    so that Holidays' own file never asks the engine, and that reason has
    nothing to do with Time zone. A piece of its own, heavy work, better on
    Opus 5.5 on extra high.
+
+**Also waiting, not placed in the order.** The 12-hour clock on the log
+lines, decided: every time the app writes on screen is the 12-hour time,
+"9:15 AM"; the typed 24-hour box and the stored Settings times stay. And a
+copy found by finding 3's check: the date picker's typed box checks by hand
+whether a typed day exists (`components/DateTimeControl.tsx` lines 70 and
+71), where `isRealDay` in `constants/dates.ts` already says it.
 
 **A code analysis has begun: every file read against the design, for
 shortcuts.** Its findings, its method, and what is left to read are in
@@ -94,16 +97,20 @@ phone cannot read never goes off and says nothing, which is gone with the
 Time zone option; and Delay 1 Month tapped on January 29 to 31 comes up in
 March.
 
-**Steps 1 and 2 of the order are done: the leftovers, findings 15 to 22,
-and one home for dates and times, finding 11, with question D's answer,
-finding 25.** Each is marked in the findings file. None is on the phone
+**Steps 1 to 3 of the order are built: the leftovers, findings 15 to 22;
+one home for dates and times, finding 11, with question D's answer,
+finding 25; and the saved day in one fixed form, finding 3, with questions
+A and C.** Each is marked in the findings file. None is on the phone
 yet. Finding 20 changes a road the app runs, the plan walk, so it wants
 trying in the next phone build. Code only the tests use is kept in
 `scheduler/tests/helpers.ts`, or marked as the tests'. Step 2 brings three
 things he will see on the phone: every log line writes its time as "09:05",
-Delay 1 Month moves 30 days, and the free month runs 31 days. Next in the
-order is the fault left in step 3: the saved day in one fixed form, finding
-3. The other, finding 2, went out with the Time zone option.
+Delay 1 Month moves 30 days, and the free month runs 31 days. Step 3 brings
+two: the opening notice names the day a reminder was missed when it was not
+yesterday, and the Appointment alert says "Due: Dec 5, 2026 at 2:00 PM".
+Finding 2 went out with the Time zone option. Finding 3's build left five
+shortcuts, all fixed; the check found one older copy outside it, noted
+below.
 
 **What Patrick asked for: an analysis that tells him what code was built
 the easy way rather than the right way.** The work now is the engine's
@@ -112,14 +119,14 @@ leads under "Found and not checked" wait until later; they are not the
 analysis he asked for. What comes after the engine is his to say. Not yet
 read: the option folders and the rest of `modules/`, then the pages in
 `app/` and `components/`, and `constants/`. Nothing already read needs
-reading again. The test set runs 739 of 739.
+reading again. The test set runs 755 of 755.
 
 **The engine's fixes have an order, approved by Patrick.** It is written
 in full in `docs/code-analysis.md`, under "The order of the fixes":
 1. the leftovers, done
 2. one home for dates and times, done
 3. the two remaining faults; finding 2 is gone with the Time zone option,
-   and finding 3 is left
+   and finding 3 is built
 4. the rules written in several places, one finding per piece
 5. comments and documents fixed with their code.
 Each piece is checked on the Mac and stops for his review; the phone
@@ -144,11 +151,12 @@ on the list of retired fields (Patrick). Do not raise it again. The
 User's Guide still describes Time zone; the change waits in
 `docs/guide-changes.md` for the guide rewrite. Still open inside it:
 whether the engine's calendar hand-off in `scheduler/leadmoments.ts`, which
-now carries only the phone's own calendar, comes out as well. Questions A
-to C are answered, not built; the answers are in the findings file and
-the designed implementation.
+now carries only the phone's own calendar, comes out as well.
 
-**Dates and times have one home, `constants/dates.ts`.** The clock's words,
+**Dates and times have one home, `constants/dates.ts`.** The date words,
+"Dec 5, 2026", "Mon Dec 9" and "Dec 9", the fixed form a day is saved in,
+2026-12-10, whether a day exists, and "a day past the month's end is the
+month's last day" are there too. The clock's words,
 noon for a reminder with no time, noon on a day, the start of a day,
 "so many days later", and the 30-day delay and 31-day free month are each
 written there once, with their tests in `scheduler/tests/dates.test.ts`. A

@@ -29,7 +29,7 @@ import { translateReminderItem } from './translators/translate.ts';
 import { makeKey } from './types.ts';
 import type { WantedReminder } from './types.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { noonOn } from '../constants/dates.ts';
+import { dayKeyOf, noonOn } from '../constants/dates.ts';
 
 /** How many due days the loop asks about at most, to guard against a fault. */
 const MOST_STEPS = 10;
@@ -177,12 +177,10 @@ function baseReminder(
  * would point at a different day tomorrow, and every run would take the
  * alerts down and put them back.
  *
- * It is built from the date's own parts, because a written-out date comes in
- * the phone's own region form.
+ * It is the app's fixed day form without its dashes. The alerts already on
+ * the phone carry names in this form, so changing it would take every one
+ * down and put it back once.
  */
 function dayStamp(at: number): string {
-    const when = new Date(at);
-    const month = String(when.getMonth() + 1).padStart(2, '0');
-    const day = String(when.getDate()).padStart(2, '0');
-    return `${when.getFullYear()}${month}${day}`;
+    return dayKeyOf(new Date(at)).replaceAll('-', '');
 }

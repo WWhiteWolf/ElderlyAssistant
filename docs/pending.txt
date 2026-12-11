@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -122,17 +122,23 @@ THE ORDER (your word, 174-new), one at a time:
    saved date this day" is written once, and every "same day" check in
    the app reads it. Done eighth: "yesterday" is written once. Done
    last: the day counts, your answer to question D (10 below). Step 2
-   is done. Next in your order is step 3, the two faults. The time
-   zone fault went out with the option (8 below), so the saved day is
-   the one left. 739 tests pass. The saved day has been read and its
-   fix worked out, not built. Your two answers: all three saved days
-   go into one fixed form, 2026-12-10; and an old saved day that
-   cannot be read means nothing has been checked yet, so no missed
-   reminders are claimed that once. What comes after the engine is
-   yours to say. Questions A to C are answered, not built: the
-   notice names the real day when it was not yesterday; the missed
-   line's second rule stays, for snoozes; and the Appointment alert
-   says "Due: Dec 5, 2026 at 2:00 PM", from one home for that date.
+   is done. Step 3, the two faults: the time zone fault went out with
+   the option (8 below), and the saved day is built on the Mac, not
+   yet on your phone. All three saved days are in one fixed form,
+   2026-12-10, so a change of the phone's region setting changes
+   nothing. Your ruling: do not worry about past saves, so days saved
+   before the update are not read, and the first opening after it
+   claims no missed reminders that once. With it, your answers to
+   questions A and C are built: the opening notice names the day a
+   reminder was missed when it was not yesterday, "Pills from Mon Dec
+   9 is hanging!", and the Appointment alert says "Due: Dec 5, 2026 at
+   2:00 PM". Every date the pages write now comes from one place. Your
+   answer to question B needed no building. 755 tests pass. The
+   build's own check found five places where the easier way was
+   taken, and they are fixed. "A day past the month's end is the
+   month's last day" is now written once; eight places had it by
+   hand. Next in your order is step 4, the rules written in several
+   places. What comes after the engine is yours to say.
 8. DROP THE TIME ZONE OPTION. Your decision: nobody uses it, and it is
    not worth the trouble it carries. Every reminder follows the phone.
    Built on the Mac, not yet on the phone: Time zone is gone from
@@ -186,6 +192,10 @@ NOTED, NOT STARTED
     the date box just stays open.
 12. Which kinds can be without a time is decided in one place by naming
     Daily, not by the kinds' table. Nothing you see changes.
+13. The log lines show the time the 24-hour way, "09:15". Your
+    decision: every time the app writes uses the 12-hour clock, "9:15
+    AM", the same as the pages. The typed 24-hour box and the saved
+    Settings times stay as they are. Not yet placed in the order.
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
@@ -217,6 +227,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+274. 201-new (2026-12-11) — Finding 3 built with your answers to A and
+    C: the saved days in one fixed form, the notice naming the day a
+    reminder was missed, the Appointment alert as "Due: Dec 5, 2026 at
+    2:00 PM", and every date the pages write from one place. Your
+    ruling: do not worry about past saves. "A day past the month's end
+    is its last day" written once. The 12-hour clock on the log lines
+    decided, not built. 755 tests pass; not yet on the phone.
 273. 198-new (2026-12-10) — Step 2 of the engine's fixes done, one thing
     at a time: every date and time sum and word the engine and the pages
     shared is written once, in the dates file. Things you will see: every

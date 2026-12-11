@@ -13,9 +13,9 @@ import {
     FEDERAL_HOLIDAY_IDS,
     enteredHolidayDates,
     holidayById,
-    isRealDay,
     tickedHolidaysWithoutDate,
 } from './holiday-lists.ts';
+import { isRealDay } from '../../../constants/dates.ts';
 import type { OptionMeaning, OptionWords, SaveStop } from '../option-shape.ts';
 
 /** Which way a reminder moves off a ticked holiday. */

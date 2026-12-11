@@ -15,7 +15,7 @@
 
 import { movedOccurrence, nextHolidayFire, type MoveCalendar } from '../modules/options/holidays/holiday-move.ts';
 import type { LeadTime, RepeatWeekday, ShapedItem } from './inputshape.ts';
-import { daysInMonth, isSameDate, startOfDay } from '../constants/dates.ts';
+import { dayThatExists, daysInMonth, isSameDate, startOfDay } from '../constants/dates.ts';
 
 /** A time of day, as Settings holds it. */
 export interface TimeOfDay {
@@ -445,8 +445,7 @@ function civilAt(
     hour: number,
     minute: number,
 ): BaseMoment {
-    const lastDay = daysInMonth(year, month);
-    const day = Math.min(seedDay, lastDay);
+    const day = dayThatExists(year, month, seedDay);
     return {
         moment: calendar.at(year, month, day, hour, minute),
         shiftedForMissingDayBit: day !== seedDay,

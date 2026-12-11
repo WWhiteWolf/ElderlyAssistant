@@ -1,5 +1,5 @@
 import { PAGE_LABELS } from '../constants/page-names';
-import { DAY_NAMES, MONTH_NAMES, daysInMonth, twelveHourTime, twentyFourHourTime } from '../constants/dates';
+import { DAY_NAMES, fullDateText, twelveHourTime, twentyFourHourTime, weekdayDateText } from '../constants/dates';
 import {
     runDailyReset,
     runScheduler,
@@ -471,8 +471,7 @@ export function formatItemWhen(item: ReminderItem): string {
         && typeof item.day === 'number'
         && typeof item.year === 'number'
     ) {
-        const shownDay = Math.min(item.day, daysInMonth(item.year, item.month));
-        const date = `${MONTH_NAMES[item.month]} ${shownDay}, ${item.year}`;
+        const date = fullDateText(item.year, item.month, item.day);
         return time ? `${date} · ${time}` : date;
     }
     return time;
@@ -485,11 +484,6 @@ export function snoozeLineOf(item: ReminderItem): string | null {
     if (!snoozedLineShows(item, now) || item.snoozedUntil == null) return null;
     const when = new Date(item.snoozedUntil);
     const time = twelveHourTime(when.getHours(), when.getMinutes());
-    const today = new Date(now);
     if (sameCalendarDay(item.snoozedUntil, now)) return `Snoozed till: ${time}`;
-    const day = `${DAY_NAMES[when.getDay()]} ${MONTH_NAMES[when.getMonth()]} ${when.getDate()}`;
-    const withYear = when.getFullYear() === today.getFullYear()
-        ? day
-        : `${day}, ${when.getFullYear()}`;
-    return `Snoozed to ${withYear} at ${time}`;
+    return `Snoozed to ${weekdayDateText(when, new Date(now))} at ${time}`;
 }

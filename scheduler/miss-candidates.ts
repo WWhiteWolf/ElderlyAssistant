@@ -7,10 +7,10 @@
 // due only on the day they fall, so the same loop has to pick the ones that
 // actually fell. Bucket List never falls; it has no day.
 //
-// The last reset day is a locale date string, the same form `isNewDay` already
-// compares, and is not parsed. The unprocessed days are walked back from
-// yesterday until that string matches, so a stretch away still sees a Monday
-// weekly item when Friday is the first open.
+// The last reset day is saved in the one fixed form, 2026-12-10, and read
+// back into a day. The unprocessed days run from yesterday back to that day,
+// so a stretch away still sees a Monday weekly item when Friday is the first
+// open.
 //
 // Nothing here touches storage or the phone.
 
@@ -18,23 +18,28 @@ import { sameCalendarDay } from './leadmoments.ts';
 import { controlWordOn, decide, givenWayFireOf } from './tree.ts';
 import type { MissableItem } from './health.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { noonOfDay, startOfDayAhead } from '../constants/dates.ts';
+import { noonOfDay, noonOfDayKey, startOfDayAhead } from '../constants/dates.ts';
 import { translateReminderItem } from './translators/translate.ts';
 
 /**
- * The days whose occurrences have not yet been written as misses.
+ * The days whose occurrences have not yet been written as misses, each at its
+ * noon, newest first.
  *
- * Yesterday is always first. Walking stops when the cursor's locale date is
- * the last reset day, and that day is included: Monday's reset recorded
- * Sunday, so Monday's own items are still waiting.
+ * They run from yesterday back to the last reset day, and that day is
+ * included: Monday's reset was made on Monday and covered Sunday, so Monday's
+ * own items are still waiting. A last reset day of today or later gives none,
+ * as after flying across the date line or a clock put right, and so does one
+ * that cannot be read. No more than a year of days is ever given.
  */
-export function unprocessedDays(savedDate: string, today: Date, maxDays = 366): Date[] {
+export function unprocessedDays(savedDay: string, today: Date, maxDays = 366): Date[] {
+    const saved = noonOfDayKey(savedDay);
+    if (saved === null) return [];
     const days: Date[] = [];
     const cursor = new Date(noonOfDay(today.getTime()));
     for (let i = 0; i < maxDays; i++) {
         cursor.setDate(cursor.getDate() - 1);
+        if (cursor.getTime() < saved) break;
         days.push(new Date(cursor));
-        if (cursor.toLocaleDateString() === savedDate) break;
     }
     return days;
 }

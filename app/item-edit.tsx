@@ -20,7 +20,7 @@ import ScreenOptionsSheet from '../components/ScreenOptionsSheet';
 import { Theme, useTheme } from '../constants/Themes';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
-import { DAY_NAMES, daysInMonth } from '../constants/dates';
+import { DAY_NAMES, dayThatExists } from '../constants/dates';
 import {
     applyReminderChange,
     loadReminderItems,
@@ -58,8 +58,7 @@ type ReminderPreset = {
 };
 
 function civilDate(year: number, month: number, day: number, hour: number, minute: number): Date {
-    const last = daysInMonth(year, month);
-    return new Date(year, month, Math.min(day, last), hour, minute, 0, 0);
+    return new Date(year, month, dayThatExists(year, month, day), hour, minute, 0, 0);
 }
 
 const BEFORE_PRESETS: ReminderPreset[] = [

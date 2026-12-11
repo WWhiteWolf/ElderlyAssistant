@@ -3,7 +3,7 @@ import { Cover } from './Cover';
 import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Theme, useTheme } from '../constants/Themes';
-import { MONTH_NAMES, daysInMonth, halfOfDay, twelveHourOf, twentyFourHourTime } from '../constants/dates';
+import { MONTH_NAMES, dayThatExists, daysInMonth, halfOfDay, twelveHourOf, twentyFourHourTime } from '../constants/dates';
 
 // Shared date/time control (#58). One control for every page's date and
 // time entry, built from Look Ahead's proven spinners (sized smaller)
@@ -196,7 +196,7 @@ export default function DateTimeControl({
 
     const adjustMonth = (delta: number) => spin('date', d => {
         const m = (d.getMonth() + delta + 12) % 12;
-        d.setMonth(m, Math.min(d.getDate(), daysInMonth(d.getFullYear(), m)));
+        d.setMonth(m, dayThatExists(d.getFullYear(), m, d.getDate()));
     });
 
     const adjustDay = (delta: number) => spin('date', d => {
@@ -206,7 +206,7 @@ export default function DateTimeControl({
 
     const adjustYear = (delta: number) => spin('date', d => {
         const y = d.getFullYear() + delta;
-        d.setFullYear(y, d.getMonth(), Math.min(d.getDate(), daysInMonth(y, d.getMonth())));
+        d.setFullYear(y, d.getMonth(), dayThatExists(y, d.getMonth(), d.getDate()));
     });
 
     // Step the hour on the 24-hour clock, which is the only place the true

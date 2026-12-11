@@ -1,7 +1,25 @@
 // The dates and times written once in constants/dates.ts, which every page
 // and the engine read.
 
-import { halfOfDay, isSameDate, noonOfDay, noonOn, startOfDay, startOfDayAhead, twelveHourOf, twelveHourTime, twentyFourHourTime, yesterdaysPhoneDate } from '../../constants/dates.ts';
+import {
+    dateText,
+    dayKeyOf,
+    dayThatExists,
+    fullDateText,
+    halfOfDay,
+    isRealDay,
+    isSameDate,
+    monthDayText,
+    noonOfDay,
+    noonOfDayKey,
+    noonOn,
+    startOfDay,
+    startOfDayAhead,
+    twelveHourOf,
+    twelveHourTime,
+    twentyFourHourTime,
+    weekdayDateText,
+} from '../../constants/dates.ts';
 import { assertSame, test } from './runner.ts';
 
 export function runDatesTests(): void {
@@ -84,10 +102,72 @@ export function runDatesTests(): void {
         assertSame(isSameDate(2026, 11, 10, new Date(2026, 10, 10, 12, 0)), false, 'expected not the same day a month before');
     });
 
-    test('Yesterday is the day before, written as the phone writes a date', () => {
-        const now = new Date(2026, 11, 10, 0, 30).getTime();
-        assertSame(yesterdaysPhoneDate(now), new Date(2026, 11, 9, 12).toLocaleDateString(), 'expected December 9');
-        const newYear = new Date(2027, 0, 1, 23, 30).getTime();
-        assertSame(yesterdaysPhoneDate(newYear), new Date(2026, 11, 31, 12).toLocaleDateString(), 'expected New Year\'s Eve');
+    // The one fixed form the app saves a day in for itself.
+
+    test('A saved day is written in the one fixed form, the day the moment falls on', () => {
+        assertSame(dayKeyOf(new Date(2026, 11, 10, 9, 0)), '2026-12-10', 'expected December 10');
+        assertSame(dayKeyOf(new Date(2027, 0, 5, 23, 30)), '2027-01-05', 'late evening is still that day');
+        assertSame(dayKeyOf(new Date(2027, 0, 5, 0, 0)), '2027-01-05', 'midnight starts that day');
+    });
+
+    test('A saved day reads back as noon on the day it names', () => {
+        assertSame(noonOfDayKey('2026-12-10'), noonOn(2026, 11, 10), 'expected December 10 at noon');
+        assertSame(noonOfDayKey('2028-02-29'), noonOn(2028, 1, 29), 'expected a leap day in a leap year');
+        assertSame(noonOfDayKey(dayKeyOf(new Date(2026, 2, 8, 3, 0))), noonOn(2026, 2, 8), 'expected the clock-change day');
+    });
+
+    test('A saved day that is not the fixed form reads back as nothing', () => {
+        assertSame(noonOfDayKey('12/10/2026'), null, 'expected nothing from a date written another way');
+        assertSame(noonOfDayKey('2027-02-29'), null, 'expected nothing from a leap day outside a leap year');
+        assertSame(noonOfDayKey('2026-13-01'), null, 'expected nothing from a month that does not exist');
+        assertSame(noonOfDayKey(''), null, 'expected nothing from nothing');
+    });
+
+    test('A real day is one the calendar has', () => {
+        assertSame(isRealDay(2026, 11, 31), true, 'expected December 31');
+        assertSame(isRealDay(2028, 1, 29), true, 'expected February 29 in a leap year');
+        assertSame(isRealDay(2027, 1, 29), false, 'expected no February 29 outside a leap year');
+        assertSame(isRealDay(2026, 3, 31), false, 'expected no April 31');
+        assertSame(isRealDay(2026, 12, 1), false, 'expected no thirteenth month');
+        assertSame(isRealDay(2026, 0, 0), false, 'expected no day 0');
+        assertSame(isRealDay(2026, 0, 1.5), false, 'expected no part of a day');
+    });
+
+    test('A day past its month\'s end is the month\'s last day', () => {
+        assertSame(dayThatExists(2027, 1, 31), 28, 'expected February 28');
+        assertSame(dayThatExists(2028, 1, 31), 29, 'expected February 29 in a leap year');
+        assertSame(dayThatExists(2026, 3, 31), 30, 'expected April 30');
+        assertSame(dayThatExists(2026, 0, 31), 31, 'expected January 31 to stay');
+        assertSame(dayThatExists(2026, 1, 15), 15, 'expected a day inside the month to stay');
+    });
+
+    // The dates the pages write.
+
+    test('A month and day read the way the pages write them', () => {
+        assertSame(monthDayText(11, 9), 'Dec 9', 'expected December 9');
+        assertSame(monthDayText(0, 31), 'Jan 31', 'expected January 31');
+    });
+
+    test('A full date reads the way the pages write it', () => {
+        assertSame(fullDateText(2026, 11, 5), 'Dec 5, 2026', 'expected December 5, 2026');
+    });
+
+    test('A full date past its month\'s end is written as the month\'s last day', () => {
+        assertSame(fullDateText(2027, 1, 31), 'Feb 28, 2027', 'expected February 28');
+        assertSame(fullDateText(2028, 1, 31), 'Feb 29, 2028', 'expected February 29 in a leap year');
+        assertSame(fullDateText(2026, 3, 31), 'Apr 30, 2026', 'expected April 30');
+    });
+
+    test('A date this year leaves the year off, and one in another year keeps it', () => {
+        const now = new Date(2026, 11, 10, 9, 0);
+        assertSame(dateText(new Date(2026, 10, 30, 12), now), 'Nov 30', 'expected no year this year');
+        assertSame(dateText(new Date(2027, 0, 2, 12), now), 'Jan 2, 2027', 'expected the year next year');
+        assertSame(dateText(new Date(2025, 11, 31, 12), now), 'Dec 31, 2025', 'expected the year last year');
+    });
+
+    test('A day reads with its weekday, and with its year when not this year\'s', () => {
+        const now = new Date(2026, 11, 10, 9, 0);
+        assertSame(weekdayDateText(new Date(2026, 11, 7, 12), now), 'Mon Dec 7', 'expected Monday December 7');
+        assertSame(weekdayDateText(new Date(2027, 0, 4, 12), now), 'Mon Jan 4, 2027', 'expected the year next year');
     });
 }

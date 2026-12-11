@@ -13,7 +13,7 @@ import { Alert } from 'react-native';
 
 import { HEALTH_KEY, MISSES_KEY, NOTICE_SEEN_KEY, markSeen, noticeFor } from './health.ts';
 import type { Miss, NoticeSeen, RunRecord } from './health.ts';
-import { yesterdaysPhoneDate } from '../constants/dates.ts';
+import { dayKeyOf } from '../constants/dates.ts';
 import { sharePresentation } from './opening.ts';
 
 /** The last run the module wrote down, or nothing if it has never run. */
@@ -49,10 +49,10 @@ async function readMisses(): Promise<Miss[]> {
  */
 async function presentHealthNotice(): Promise<void> {
     try {
-        const today = new Date().toLocaleDateString();
+        const today = dayKeyOf(new Date());
         const seen = await readSeen();
         const misses = await readMisses();
-        const notice = noticeFor(await readLatestRun(), seen, today, misses, yesterdaysPhoneDate());
+        const notice = noticeFor(await readLatestRun(), seen, today, misses);
         if (!notice) return;
 
         const message = [...notice.lines, notice.footer].join('\n\n');

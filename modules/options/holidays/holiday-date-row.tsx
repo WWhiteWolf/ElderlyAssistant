@@ -13,7 +13,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { Theme, useTheme } from '../../../constants/Themes';
-import { MONTH_NAMES, noonOn } from '../../../constants/dates';
+import { monthDayText, noonOn } from '../../../constants/dates';
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape';
 import { runScheduler } from '../../../scheduler/scheduler';
 import { warnIfFull } from '../../../scheduler/warn';
@@ -37,7 +37,7 @@ export function useEnteredHolidayDates(): readonly EnteredHolidayDate[] {
 function dateWordsOf(holiday: Holiday, year: number, entered: readonly EnteredHolidayDate[]): string {
     if (!holidayIsHeldIn(holiday, year)) return '';
     const on = holidayDateIn(holiday, year, entered);
-    return on === null ? '?? ??' : `${MONTH_NAMES[on.month]} ${on.day}`;
+    return on === null ? '?? ??' : monthDayText(on.month, on.day);
 }
 
 export default function HolidayDateRow({

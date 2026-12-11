@@ -10,7 +10,7 @@ import {
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
-import { DAY_NAMES, MONTH_NAMES, daysInMonth, twelveHourTime } from '../constants/dates';
+import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, twelveHourTime } from '../constants/dates';
 import {
     hourMinuteOf,
     leftOffCalendarOf,
@@ -159,7 +159,7 @@ export default function CalendarScreen() {
 
     const monthTitle = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
     const dayTitle = selectedDay
-        ? `${MONTH_NAMES[selectedDay.month]} ${selectedDay.date}, ${selectedDay.year}`
+        ? fullDateText(selectedDay.year, selectedDay.month, selectedDay.date)
         : '';
 
     const header = (
