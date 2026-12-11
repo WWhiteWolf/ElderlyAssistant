@@ -550,7 +550,10 @@ as Monthly, Quarterly and Yearly do, and Save asks AM or PM (Patrick,
 #162-new). Done is endItem. It can be snoozed, from its alert and from
 its row; the row's Snooze offers 1, 5, 10, 15, 30 or 60 minutes and
 comes once the alert at its own time has come. Its pushed-back source
-is appointmentssnooze. The alert at its own time, and its snooze alert,
+is appointmentssnooze. The alert at its own time says when it is due in
+the pages' own words, "Due: Dec 5, 2026 at 2:00 PM": the date as the lists
+and Birthdays write it, and the 12-hour time. Decided, not built; today it
+says "Due: 12/05/26 at 14:00". The alert at its own time, and its snooze alert,
 carry appointmentactions: Done, OK, Delay 15 / 30 / 60 min. A
 before-reminder alert carries appointmentsok: OK only, which closes
 without opening the app (#161-new, built #162-new). The form can have
@@ -713,7 +716,12 @@ let it go.**, **The missed line stays a short while.** (179-new), and
   all go together.
 - **The missed line stays a short while.** Added at 179-new (Patrick). The
   kind's own short length: 3 days on Daily and Weekly, a week on Monthly,
-  Quarterly, Yearly and Birthdays.
+  Quarterly, Yearly and Birthdays. On every kind but Daily the line also
+  ends when the next one comes due, and that includes a snooze that runs
+  into the next one's day and gives way to it; that is why the rule stays,
+  though the next regular one never comes inside the short while. Daily
+  keeps its 3 days past the next day's one, since its next one comes the
+  very next day.
 - **Drop it.** For things that do not matter if missed, like the daily
   text to the family. The missed notice names it when the app opens, and
   then it is gone: no missed line on any kind (Patrick, 179-new,
@@ -1070,6 +1078,29 @@ the correct page and highlighted item wait behind OK. The persisted
 notification-id and action pair prevents an old response from replaying
 after a cold launch. Banner action buttons still perform their catalog
 effect. A save runs scheduling but does not present the opening notice.
+
+**The days the app saves for itself** — the last day the list was rolled,
+the day on each miss waiting to be told, and the day the notice was tapped
+away — are saved in one fixed form, 2026-12-10, never in the phone's own
+way of writing a date, so a change of the phone's region setting changes
+nothing. The form is written and read back in `constants/dates.ts`, where
+the Holidays day key moves too. The unopened days are counted by
+arithmetic, none when the saved day is today or later. The old saved day
+is carried over once; one that cannot be read means nothing has been
+rolled yet, so no misses are claimed that once. Decided, not built.
+
+**What the notice calls the missed day.** "from yesterday" only when it
+was yesterday; otherwise the day itself, as the pages write it, "Pills from
+Mon Dec 9 is hanging!". Decided, not built; today every miss is dated
+yesterday.
+
+**Dates the pages write** — "Dec 5, 2026", "Mon Dec 9", and the 12-hour
+time — are the app's own words, built from the month and day names and the
+12-hour time in `constants/dates.ts`, and do not follow the phone's region;
+only the log lines' short date follows the phone. The two date forms are
+decided to be written there once as well: "Dec 5, 2026" from its two
+hand-written copies, in the reminder lists and in Birthdays, and "Mon Dec
+9" from the reminder lists, since the notice will use it too. Not built.
 
 ## Home
 

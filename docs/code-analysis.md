@@ -37,8 +37,9 @@ Each part is done the same way, so the parts can be trusted alike.
   and it was not worth the trouble it carried; every reminder follows the
   phone. Finding 2 went out with it and was not fixed on its own. The zone
   cases in finding 37, and the held-zone lead under "Found and not
-  checked", went with it. Nothing is built to take a saved zone off
-  existing reminders. This takes the place of the earlier decision to take
+  checked", went with it. No reminder on any phone has a saved zone, so
+  nothing is needed to take one off, and the two old zone fields do not go
+  on the list of retired fields. This takes the place of the earlier decision to take
   Time zone off Birthdays, which is no longer needed. Still open: whether
   the engine's calendar hand-off in `scheduler/leadmoments.ts`, which now
   carries only the phone's own calendar, comes out as well.
@@ -54,7 +55,17 @@ Each part is done the same way, so the parts can be trusted alike.
   free month is 31 days. A Monthly on the 31st keeps the last day that
   exists. Written in `docs/designed-implementation.md`. Built on the Mac,
   with step 2.
-- Questions A to C are not answered yet.
+- **Questions A to C are answered.** Not built. Written in
+  `docs/designed-implementation.md`.
+  - A: the notice says "from yesterday" only when it was yesterday, and
+    otherwise the day itself as the pages write it, "Mon Dec 9". Built
+    with finding 3, since the miss's day changes form there.
+  - B: the second rule stays. "The next one has come due" includes a
+    snooze that runs into the next one's day and gives way, so the rule
+    does work inside the short while; Daily keeps its own word.
+  - C: the "Dec 5, 2026" form gets one home in `constants/dates.ts`, read
+    by the reminder lists, Birthdays and the Appointment alert, whose
+    sentence becomes "Due: Dec 5, 2026 at 2:00 PM" in the 12-hour time.
 - **The work now is the engine's code findings, 2 to 25.** The findings
   about the tests and the leads under "Found and not checked" wait until
   later. They are not the analysis asked for, which is what code was
@@ -89,10 +100,13 @@ check and every test pass. Tests that only held up code taken out go
 with it, as part of the fix. Then the sitting stops for Patrick's review.
 The phone build waits until several pieces are done, when he chooses.
 
-The model: Opus 5.5 on extra high for every piece but one. Finding 4,
-the snooze, changes how every kind behaves and takes out two files whose
-behaviour must carry over exactly, so it gets Fable 5.2 on extra high,
-or Opus 5.5 on max if Fable is not to hand.
+The model: Patrick wants this work done on Opus 5.5 on high. The
+judgment given him, not his ruling: finding 3 and step 4's pieces are
+routine on high; the calendar hand-off is better on extra high. Finding
+4, the snooze, changes how every kind behaves and takes out two files
+whose behaviour must carry over exactly; it was planned for Fable 5.2 on
+extra high, and that is judged again when it is reached, since a Fable
+trial used most of his allowance.
 
 ## What has been read
 
@@ -184,18 +198,22 @@ the way the phone writes a date.**
     2026-12-10, and `dayStamp` in `scheduler/remindersfor.ts`, as 20261210
     inside an alert's name. Changing the alert's form would cancel and
     make again every waiting alert once, so its form would stay.
-- The fuller better way, proposed and not agreed: one fixed form, written
+- The fuller better way, agreed by Patrick: one fixed form, written
   and read back in `constants/dates.ts`, with `dayKeyOf` moved there. The
   last-rolled day kept under a new name, so the backup's shape and an
   older build are left alone. The old day carried over once, by the
   matching walk the code has now, and then removed. The unopened days
   counted by arithmetic, none when the saved day is today or later.
-- Waiting for Patrick, one at a time. First, asked and not answered: what
-  is done with the two days the notice saves in the phone's form; the
-  miss's day touches question A. Then: what an old saved day that cannot
-  be matched should mean. Today a missing saved day means nothing has
-  been rolled yet, so no misses are claimed; the same meaning would be the
-  quiet one.
+- Decided by Patrick. The two days the notice saves, the miss's day and
+  the day the notice was tapped away, go into the same fixed form, so no
+  day is saved two ways; the miss's day touches question A. An old saved
+  day that cannot be matched means nothing has been rolled yet, as a
+  missing saved day does today, so no misses are claimed that once.
+- Checked with it: no installed tool hears a change of the phone's region,
+  and the pages write dates the app's own way, not the phone's, except the
+  log lines' short date. So with the fixed form a change of region needs
+  no trigger and no button. Whether the pages should follow the phone's
+  region is a separate question, not raised for this fix.
 - Left for the backup's part of the analysis: whether a backup should carry
   the last-rolled day at all, since restoring an old one could count every
   day since the backup as unopened.
@@ -867,17 +885,19 @@ searching or by running, before it moves up or is left out.
 
 ## Questions that are Patrick's, not shortcuts
 
-**A. "From yesterday", whichever day it was.** The opening notice dates
+**A. "From yesterday", whichever day it was. Answered; see "What Patrick
+has decided".** The opening notice dates
 every miss yesterday (`missesForRollover`, `scheduler/health.ts` lines
 226 to 237). After four days away, a Weekly missed on Monday is told on
 Friday as "from yesterday". The engine has the real day in its hand. The
 design gives that sentence, so this is a choice of words.
 
 **B. Does a three-day or one-week missed line also end when the next one
-comes due?** The tree says so (`scheduler/tree.ts` lines 383 to 388). That
+comes due? Answered: yes, it stays, for snoozes.** The tree says so (`scheduler/tree.ts` lines 383 to 388). That
 clause is the only reason Daily needed a three-day word of its own.
 
-**C. The Appointment alert's sentence uses the 24-hour clock**: "Due:
+**C. The Appointment alert's sentence uses the 24-hour clock. Answered;
+see "What Patrick has decided".** "Due:
 12/05/26 at 14:00" (`scheduler/translators/translate.ts` lines 409 to
 413). The pages use the 12-hour clock.
 

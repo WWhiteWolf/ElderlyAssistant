@@ -113,9 +113,8 @@ the file format. The settled engine write-up is
 thing from a missing day, and JSCalendar's own `skip` property is about
 dates that do not exist, not about skipping an occurrence.
 
-**When you open Options, you see** holidays, the float button,
-Skip, an extra tap on a shifted day, calendar shading, a notes row, a
-Same Day Nth Week, and Day of First Full Week. Those two are on
-Monthly only. Reminders-before is not
+**When you open Options, you see** the options the reminder's kind
+carries, out of five: Holidays, Flexible, If it is missed, Same Day Nth
+Week, and Day of First Full Week. The last two are on Monthly only. Reminders-before is not
 a row; it already lives on One Time. Each row opens that case. Options
 has no + Add.

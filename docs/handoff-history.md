@@ -17,6 +17,31 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 200-new (2026-12-10): light work only — the last close done, finding 3 and questions A to C answered, the Time zone drop checked clean; no code
+
+- **Commit.** Not asked at the start; Patrick commits at this close.
+- **The goal.** The engine's fixes, on Opus 5.5 on high. Patrick reported the Fable 5.2 trial at 199-new: it used more than three quarters of his other model allowance, and its two mistakes were in what it told him about the setting. He asked for the light work first, the document updates and the questions he could answer.
+- **How it went.** Patrick was aggravated, and said so, by questions put to him without the information that decided them: the region change was explained only after he asked, and that the pages do not follow the phone's region came out only on a check. Each answer was then given with what it turned on. Lesson kept in memory: name the load and the setting before each piece, unasked.
+- **The two old zone fields (Patrick).** Not put on the list of retired fields: no reminder on any phone has a saved zone, so there is nothing to clear.
+- **The 199-new close.** Its history entry written; the Options sentence in `docs/spec-pages.md` brought into line with the five options; the Word copy made and the docs check run.
+- **Finding 3 (Patrick).** All three saved days in one fixed form; an old saved day that cannot be read means nothing has been rolled yet. His idea of a trigger, or a button, when the region changes was laid out: no installed tool hears a region change, and the pages write dates the app's own way, so the fixed form needs neither.
+- **Questions A to C (Patrick).** A: the notice names the real day when it was not yesterday. B: the missed line's second rule stays; Patrick saw it was there for snoozes, and the code confirms a snooze that gives way counts as the next one come due. C: one home for the "Dec 5, 2026" form, and the Appointment alert in the 12-hour time. Written into the findings file and the designed implementation, with the "Mon Dec 9" form given the same home.
+- **The Time zone drop checked.** Nothing of it is left in the code but the User's Guide's lines and the calendar hand-off; TypeScript clean; 739 of 739.
+- **The User's Guide.** Raised again and set aside: it waits for Patrick's review of the whole guide, as the notes already said. Nothing changed.
+- **The model.** Opus 5.5 on high. Judged routine on high: finding 3 with A and C, and step 4's pieces; the calendar hand-off better on extra high; finding 4 judged again when reached.
+- **The sitting.** Closed with the docs refresh, at Patrick's go.
+
+## 199-new (2026-12-10): the Time zone option dropped, on the Mac; finding 3 read and not fixed; closed early without its close
+
+- **The model.** Fable 5.2 on extra high, through Cursor, as a test for finding 4. Patrick reported at 200-new that it used more than three quarters of his other model allowance and made two mistakes, one on top of the other, and that he closed it early to limit the damage. The two mistakes were in what it told him, not in the code: asked to say when he could move off Fable 5.2 on extra high, it said it would tell him, then said nothing; asked, it said the next piece needed the higher setting. The code check at 200-new found the Time zone drop clean.
+- **The Time zone option dropped (Patrick).** Two people use the app, nobody uses the option, and it was not worth the trouble it carried. Every reminder follows the phone.
+- **Built on the Mac.** Its folder, its lines on the two lists, its saved fields, its name on the kinds' table, the engine's zone arithmetic and its tests are out. The design documents brought into line; the User's Guide change waits in `docs/guide-changes.md`.
+- **What went with it.** Finding 2 is met by the dropping and not fixed on its own. Taking Time zone off Birthdays, decided earlier, is no longer needed.
+- **Left open.** Whether the engine's calendar hand-off in `scheduler/leadmoments.ts`, which now carries only the phone's own calendar, comes out as well. A recommendation to put the two old zone fields on the list of retired fields; settled at 200-new as not wanted, since no reminder on any phone has a saved zone.
+- **Finding 3, the saved day.** Read for its fix and not fixed. The read, the proposed better way and two questions for Patrick are under finding 3 in `docs/code-analysis.md`; the first question was asked and not answered.
+- **Results.** TypeScript clean; 739 of 739 on the Mac, 13 fewer, the option's own tests and the zone tests of the engine and the translator. Not on the phone. Not reviewed by Patrick.
+- **The sitting.** Ended early without its close. The master handoff was brought up to date; this entry, the Word copy of the pending list and the docs check were done at 200-new.
+
 ## 198-new (2026-12-10): step 2 of the engine's fixes done, one home for dates and times, with question D's answer built
 
 - **Commit.** Asked whether 197-new is committed; not answered.

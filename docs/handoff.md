@@ -61,44 +61,28 @@ These are the rulings needed every session. The rest are in
 ## What is open in front of it
 
 **What the next sitting picks up, in this order unless Patrick says
-otherwise.** The last sitting ended early, to save his model allowance, so
-nothing below has had his go.
+otherwise.** Nothing below has had his go to build.
 
-1. **His review of the Time zone drop.** It is built on the Mac, described
-   further down, and he has not reviewed it. Ask whether it was committed.
-2. **The two saved zone fields. Recommended, not decided.** A reminder that
-   has `dueTimeZoneText` or the older `floatsWithPhone` keeps them, and
-   nothing reads them. The design's place for saved fields nothing writes
-   any more is `dropRetiredFields` in `scheduler/translators/translate.ts`,
-   which Save and Restore both run. The recommendation was to put the two
-   fields on it, so the design's rule has no exception and an old saved
-   zone can never come back to life. He asked what the work was and closed
-   before answering. The piece, light work: one short search for where that
-   list is tested; the two fields added to the list; a check added that
-   both go on Save and on Restore; the design's sentence naming the list's
-   fields, in `docs/designed-implementation.md` under Options; and the
-   sentence "nothing is built to take a saved zone off existing reminders"
-   changed here, in `docs/code-analysis.md`, `docs/pending.txt` and
-   `docs/in-flight.md`. Then the TypeScript check and the test set.
-3. **The engine's calendar hand-off. Not decided.** Every calendar sum in
+1. **Finding 3, the saved day, with questions A and C.** Every decision is
+   made and written, under finding 3 and "What Patrick has decided" in
+   `docs/code-analysis.md`, and in `docs/designed-implementation.md`. The
+   three saved days, the last-rolled day, the miss's day and the day the
+   notice was tapped away, go into one fixed form, 2026-12-10, written and
+   read back in `constants/dates.ts`; an old saved day that cannot be read
+   means nothing has been rolled yet. A: the notice says "from yesterday"
+   only when it was, and otherwise the day as the pages write it, "Mon Dec
+   9". C: the "Dec 5, 2026" and "Mon Dec 9" forms get one home in
+   `constants/dates.ts`, and the Appointment alert says "Due: Dec 5, 2026 at
+   2:00 PM". Heavy work, routine at Opus 5.5 on high.
+2. **The engine's calendar hand-off. Not decided.** Every calendar sum in
    `scheduler/leadmoments.ts` is told which calendar to use, on roughly
    thirty lines, and the phone's own, `localCalendar`, is the only one
    left. Taking the hand-off out is a rewrite of the engine's central
    calendar file; leaving it is a leftover. Before anything comes out, look
    at `moveCalendarOf` there: it hands the holiday move its calendar sums
    so that Holidays' own file never asks the engine, and that reason has
-   nothing to do with Time zone. A piece of its own, heavy work.
-4. **Finding 3, the saved day.** The read for it is done and written under
-   finding 3 in `docs/code-analysis.md`, with the proposed better way. Two
-   questions wait for him there, one at a time; the first was asked and
-   not answered.
-5. **The close the last sitting did not get.** Its entry in
-   `docs/handoff-history.md` is not written; `docs/in-flight.md` holds what
-   it did and is not cleared. `docs/pending.docx` is not made again from
-   the text. `docs/check-docs.py` was not run. The master handoff is
-   brought up to date. One sentence in `docs/spec-pages.md`, the one that lists
-   what Options shows, still names the float button, Skip and calendar
-   shading; only Time zone was taken out of it.
+   nothing to do with Time zone. A piece of its own, heavy work, better on
+   Opus 5.5 on extra high.
 
 **A code analysis has begun: every file read against the design, for
 shortcuts.** Its findings, its method, and what is left to read are in
@@ -139,22 +123,30 @@ in full in `docs/code-analysis.md`, under "The order of the fixes":
 4. the rules written in several places, one finding per piece
 5. comments and documents fixed with their code.
 Each piece is checked on the Mac and stops for his review; the phone
-build waits for several. Opus 5.5 on extra high for every piece but
-finding 4, the snooze, which gets Fable 5.2 on extra high, or Opus 5.5
-on max.
+build waits for several. **Patrick wants this work done on Opus 5.5 on
+high.** A Fable 5.2 trial on extra high used most of his model allowance;
+do not suggest a higher setting on trust. The judgment given him, not his
+ruling: finding 3 and step 4's pieces are routine on high; the calendar
+hand-off is better on extra high; finding 4, the snooze, is judged again
+when it is reached. Name the load and the setting before each piece,
+unasked.
 
-**The Time zone option is dropped, on the Mac only.** Nobody used it, and
+**The Time zone option is dropped, on the Mac only, and checked clean:**
+nothing of it is left in the code but the User's Guide's lines and the
+calendar hand-off. Nobody used it, and
 it was not worth the trouble it carried; every reminder follows the phone.
 Its folder, its lines on the two lists, its saved fields, its name on the
 kinds' table, the engine's zone arithmetic and its tests are out, and
 finding 2 went out with it. Taking Time zone off Birthdays, decided
-earlier, is no longer needed. Nothing is built to take a saved zone off
-existing reminders: one that has a zone keeps it, and nothing reads it. The
+earlier, is no longer needed. No reminder on any phone has a saved zone,
+so nothing is needed to take one off, and the two old zone fields do not go
+on the list of retired fields (Patrick). Do not raise it again. The
 User's Guide still describes Time zone; the change waits in
 `docs/guide-changes.md` for the guide rewrite. Still open inside it:
 whether the engine's calendar hand-off in `scheduler/leadmoments.ts`, which
 now carries only the phone's own calendar, comes out as well. Questions A
-to C in the findings file are still open.
+to C are answered, not built; the answers are in the findings file and
+the designed implementation.
 
 **Dates and times have one home, `constants/dates.ts`.** The clock's words,
 noon for a reminder with no time, noon on a day, the start of a day,
