@@ -62,7 +62,6 @@ function save(
         pendingDate: new Date(nowMs),
         timeSet: true,
         reminders: existing.reminders ?? [],
-        intervalMonths: 3,
         quarterlyStep: 'none',
         optionValues: emptyOptionValues(),
         note: '',

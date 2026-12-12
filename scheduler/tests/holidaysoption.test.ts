@@ -44,7 +44,7 @@ import {
 import { assert, assertSame, test } from './runner.ts';
 
 const base: ReminderItem = {
-    id: 'm', kind: 'monthly', label: 'L', year: 2026, month: 5, day: 10, hour: 8, minute: 30, intervalMonths: 1,
+    id: 'm', kind: 'monthly', label: 'L', year: 2026, month: 5, day: 10, hour: 8, minute: 30,
 };
 
 /** The saved shapes the old answers were recorded for. */

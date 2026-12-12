@@ -50,7 +50,6 @@ function weeklyParts(changes: Partial<AssembleFormParts> = {}): AssembleFormPart
         pendingDate: new Date(2026, 8, 1, 12, 0, 0, 0),
         timeSet: true,
         reminders: [],
-        intervalMonths: 3,
         quarterlyStep: 'none',
         optionValues: emptyOptionValues(),
         note: '',

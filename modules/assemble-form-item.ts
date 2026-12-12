@@ -48,7 +48,7 @@ function writePendingDate(next: ReminderItem, pending: Date, existingDay: number
 }
 
 const SCHEDULE_FIELDS = [
-    'kind', 'year', 'month', 'day', 'hour', 'minute', 'intervalMonths', 'intervalDays',
+    'kind', 'year', 'month', 'day', 'hour', 'minute', 'intervalDays',
 ] as const;
 
 /**
@@ -76,7 +76,6 @@ export type AssembleFormParts = {
     pendingDate: Date;
     timeSet: boolean;
     reminders: LeadReminder[];
-    intervalMonths: number;
     quarterlyStep: QuarterlyStepCode;
     /** The one value store: each option's value, under its name. */
     optionValues: OptionValues;
@@ -164,16 +163,14 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     }
 
     if (hasQuarterlyStepOf(kind)) {
+        // With no step, the kinds' table's own step stands.
         const days = quarterlyStepDaysOf(parts.quarterlyStep);
         if (days !== undefined) {
             next.intervalDays = days;
-            delete next.intervalMonths;
         } else {
-            next.intervalMonths = 3;
             delete next.intervalDays;
         }
     } else {
-        delete next.intervalMonths;
         delete next.intervalDays;
     }
 

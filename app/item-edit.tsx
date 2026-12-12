@@ -176,7 +176,6 @@ export default function ItemEditScreen() {
 
     const [loaded, setLoaded] = useState(false);
     const [editKind, setEditKind] = useState<ReminderKind>(startKind);
-    const [intervalMonths, setIntervalMonths] = useState(3);
     const [quarterlyStep, setQuarterlyStep] = useState<QuarterlyStepCode>('none');
     const [tempName, setTempName] = useState('');
     const [pendingDay, setPendingDay] = useState(() => new Date().getDay());
@@ -256,7 +255,6 @@ export default function ItemEditScreen() {
                     setExisting(found);
                     setEditKind(found.kind);
                     setTempName(found.label);
-                    if (typeof found.intervalMonths === 'number') setIntervalMonths(found.intervalMonths);
                     setQuarterlyStep(quarterlyStepOfItem(found));
                     setOptionValues(optionValuesOfSaved(found));
                     if (typeof found.day === 'number' && found.kind === 'weekly') setPendingDay(found.day);
@@ -387,7 +385,6 @@ export default function ItemEditScreen() {
             pendingDate,
             timeSet,
             reminders,
-            intervalMonths,
             quarterlyStep,
             optionValues: optionValuesRef.current,
             note: noteRef.current,

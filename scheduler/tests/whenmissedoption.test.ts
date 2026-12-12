@@ -53,7 +53,6 @@ function saveNew(kind: ReminderKind, hasTime: boolean, whenMissed: WhenMissedCod
         pendingDate: new Date(2026, 8, 10, 9, 0, 0, 0),
         timeSet: hasTime,
         reminders: [],
-        intervalMonths: 3,
         quarterlyStep: 'none',
         optionValues: { ...emptyOptionValues(), whenMissed },
         note: '',

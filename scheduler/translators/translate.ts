@@ -781,6 +781,11 @@ export function repeatUnitCodeOf(kind: ReminderItem['kind']): RepeatUnitCode | u
     return rulesByKind[kind].repeatUnitCode;
 }
 
+/** How many of its unit this saved kind steps each time, from the translator's table. */
+export function repeatIntervalCountOf(kind: ReminderItem['kind']): number | undefined {
+    return rulesByKind[kind].repeatIntervalCount;
+}
+
 /**
  * True when this saved kind comes once rather than repeating, as an
  * Appointment does: its row has no unit to repeat in.

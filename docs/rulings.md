@@ -164,6 +164,10 @@ instead.
   thrown away. A run is not kept.
 - **Commit names and the session number are not one series.** Do not
   try to line them up.
+- **This file and the design documents have separate jobs.** A ruling
+  here is looked up when its subject comes up; the design documents are
+  what the code is built from. A ruling that also appears in a design
+  document is not a copy to merge, and the two are not compared.
 - **The separate Reminder Engine folder is history at Reminder Engine
   4.** Students-Assistant is going away, so Memory's own documents are
   the one live engine design. Do not maintain a second current copy in

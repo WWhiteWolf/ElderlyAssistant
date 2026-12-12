@@ -49,9 +49,9 @@ export interface ReminderItem
     // Year of birth. Stays put when Done moves the next date. Left off
     // when this kind does not keep a birth year.
     birthYear?: number;
-    intervalMonths?: number;
     // The Quarterly step's day count, from the entered date; the steps are
-    // the table in scheduler/inputshape.ts. Left off means every three months.
+    // the table in scheduler/inputshape.ts. Left off means the kinds'
+    // table's own step.
     intervalDays?: number;
     reminders?: LeadReminder[];
     // The Done tick, and when Done was pressed. Every kind saves both. The

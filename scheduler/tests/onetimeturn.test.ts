@@ -114,7 +114,6 @@ export function runOneTimeTurnTests(): void {
             pendingDate: new Date(2026, 11, 6, 12, 0, 0, 0),
             timeSet: true,
             reminders: [],
-            intervalMonths: 6,
             quarterlyStep: 'none',
             optionValues: emptyOptionValues(),
             note: '',

@@ -51,7 +51,6 @@ function saveMonthly(values: OptionValues, existing: ReminderItem | null = null)
         pendingDate: new Date(2026, 5, 10, 8, 30, 0, 0),
         timeSet: true,
         reminders: [],
-        intervalMonths: 3,
         quarterlyStep: 'none',
         optionValues: values,
         note: '',

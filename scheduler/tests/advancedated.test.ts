@@ -102,7 +102,6 @@ export function runAdvanceDatedTests(): void {
                 kind: 'quarterly',
                 month: 5,
                 day: 10,
-                intervalMonths: 3,
                 afterWeekday: 3,
                 afterDayCount: 6,
             }),
@@ -133,5 +132,15 @@ export function runAdvanceDatedTests(): void {
             [[2, 4], [3, 6], [2, 4]],
             'Done keeps the weekday pattern while moving its calendar anchor',
         );
+    });
+
+    test('A kind whose step is not months or years is not moved', () => {
+        let refused = false;
+        try {
+            advanceDatedItem(monthly31({ kind: 'weekly' }), new Date(2026, 0, 31, 20, 0, 0, 0).getTime());
+        } catch {
+            refused = true;
+        }
+        assertSame(refused, true, 'the kinds\' table gives a Weekly no month or year step');
     });
 }

@@ -15,7 +15,6 @@ function parts(changes: Partial<AssembleFormParts> & Pick<AssembleFormParts, 'ed
         pendingDate,
         timeSet: true,
         reminders: [{ id: 'r1', amount: 30, unit: 'minutes', kind: 'offset' }],
-        intervalMonths: 6,
         quarterlyStep: 'none',
         optionValues: emptyOptionValues(),
         note: '',
@@ -173,27 +172,30 @@ export function runAssembleFormTests(): void {
         );
     });
 
-    test('Quarterly none writes intervalMonths 3 and no intervalDays', () => {
+    test('Quarterly none takes the day step off, so the table\'s three months stand', () => {
         const next = assembleFormItem(parts({
             editKind: 'quarterly',
             quarterlyStep: 'none',
-            intervalMonths: 6,
+            existing: {
+                id: 'i1', kind: 'quarterly', label: 'Take the tablets',
+                year: 2026, month: 5, day: 10, hour: 9, minute: 30, intervalDays: 90,
+            },
         }));
         assertSame(
-            [next.intervalMonths, next.intervalDays],
-            [3, undefined],
-            'no chip is every three months',
+            next.intervalDays,
+            undefined,
+            'no chip is every three months, from the kinds\' table',
         );
     });
 
-    test('Quarterly 90 writes intervalDays 90 and no intervalMonths', () => {
+    test('Quarterly 90 writes intervalDays 90', () => {
         const next = assembleFormItem(parts({
             editKind: 'quarterly',
             quarterlyStep: 'days90',
         }));
         assertSame(
-            [next.intervalDays, next.intervalMonths],
-            [90, undefined],
+            next.intervalDays,
+            90,
             'a day chip is the only step',
         );
     });

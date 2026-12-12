@@ -18,19 +18,11 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-FOR YOUR REVIEW: one home for what the two design documents share.
-Every passage the two carried is now written once, with a pointer from
-the other document, and the out-of-date lines in them were checked
-against the code. Documents only; nothing in the app changes.
+Next: findings 13 and 14.
 
-FOR YOUR REVIEW: finding 12. The three Quarterly steps, 30, 60 and 90
-days, were written out four times in one file; now they are written
-once, in one table. Nothing you see changes.
-
-Next, as its own piece, your choice: "every three months" is written by
-hand in three places, and the code that moves the date on after Done
-writes each kind's step by hand instead of reading it from the table.
-Then findings 13 and 14.
+Also waiting, not placed in the order: the Options document compared with
+the two design documents, to find anything said in both that could drift
+apart and steer the code wrong.
 
 Waiting on you: about ten test files each keep their own small helper for
 writing a date. Your rule says one home; you also said the findings about
@@ -185,6 +177,10 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+283. 210-new (2026-12-12) — The design documents' merge, finding 12 and
+    "every three months" in one place approved; the last built on the
+    Mac. The code analysis now makes three checks. Rules by kind of work
+    begun in App-Docs.
 282. 209-new (2026-12-11) — The two design documents' shared passages
     are each written once. Finding 10 accepted. Finding 12 built on the
     Mac. This list and the handoff trimmed to what is still to do.

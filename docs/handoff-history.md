@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 210-new (2026-12-11 to 12): the rules-by-kind-of-work trial begun in App-Docs; the design documents' merge, finding 12 and "every three months" in one place approved; the code analysis given three checks
+
+- **Commit.** Whether 209-new was committed was not asked; the sitting opened on Patrick's note for the App-Docs work.
+- **The model.** Opus 5.5.
+- **The rules by kind of work, steps 1 and 2 of `App-Docs/rules-by-kind-of-work.md`.** Every rules file, rulings file, handoff and memory note across the Projects folder was read, and the rules were copied, not moved, into four files in `App-Docs/rules/`: reading, analysis, writing and code. Each opens with Patrick's paragraph word for word. The trigger lines are at the end of rule 8 of `Projects/CLAUDE.md`, so no rule number moved. Patrick: nothing is done in any other project yet; their files may be used as a source. Claude drafts the commit texts at the close of a session, when he asks.
+- **The merge of the two design documents approved.** Patrick asked what the two documents were and what the piece had done, so the build sheet was read and the documents checked; the edits are in them.
+- **Decided in discussion.** `rulings.md` is looked up when a subject comes up and the design documents are what the code is built from: they are not compared (written in `rulings.md`). `options.md` and the two design documents both say what the app does and are compared for drift; it waits, not placed in the order. The aim of one place is no conflicts and no drift, not fewer words: it holds for the code and the documents the code is built from (written in `App-Docs/rules/code.md` and `writing.md`). The code analysis reads each part once and makes three checks, each under its own heading from part two on: not as the design says, done in more than one place, and tangled (written in `docs/code-analysis.md`). The thirteen sections of the app's design that share nothing with the engine document are read with their pages' code in the analysis, not on their own.
+- **Finding 12 approved,** after its code was read again, the whole app searched for another copy of the steps, and the tests run. The User's Guide's "30, 60, or 90 days" is not one: the code is not built from it.
+- **"Every three months" in one place, built on the Mac and approved.** The date move after Done, `modules/advance-dated-item.ts`, reads each kind's unit and count from the kinds' table, through `repeatIntervalCountOf` beside `repeatUnitCodeOf` in `scheduler/translators/translate.ts`; it names no kind and writes no 1, 3 or 12, and refuses a kind that does not step by months or years. The saved `intervalMonths` is gone: Save no longer writes it, and the Edit page's unused copy and the saved-reminder description's field went with it. Nine test files lost it; the two Save tests were rewritten; one test was added for the refusal. Claude's own check found a forced type assertion and two comments that said "three months" in words, and fixed them.
+- **How it went.** Claude offered a commit text mid-session, when commit texts belong to the close; writing.md now says so. Claude mentioned Mystery Tracker as a source without saying plainly that nothing in it would change, and Patrick had to ask. He had to ask what the two design documents were, and what was left to review on a piece he had already been shown.
+- **Next.** Findings 13 and 14, with the three checks, in a fresh sitting; then the Timer.
+- **Checks.** TypeScript clean; 750 of 750.
+
 ## 209-new (2026-12-11): the two design documents' merge applied; finding 10 accepted; finding 12 built on the Mac; the pending list and the handoff trimmed to what is still to do
 
 - **Commit.** 208-new was committed (Patrick).

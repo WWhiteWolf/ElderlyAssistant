@@ -18,9 +18,26 @@ Each part is done the same way, so the parts can be trusted alike.
 1. The design is read first, so the code is measured against what was
    designed and not against itself.
 2. Every file of the part is read whole, not only what was touched lately.
-3. A shortcut is anything kept in two places, anything named by hand that
-   a table should supply, anything that goes around the engine, and
-   anything left over that nothing uses.
+3. Each part is read once, and three checks are made while it is fresh.
+   From part two on, their findings go under headings of their own, so
+   the kinds do not blur:
+   - **Not as the design says.** The code does not do what the design
+     says. Each page's section of `docs/designed-implementation.md` is
+     read with that page's code. The design and the code saying the same
+     thing is how it should be, not a finding. A rule the design says
+     twice, in two of its own sections, is a finding here: the two can
+     drift, and a sitting can build from the stale one.
+   - **Done in more than one place.** The same fact, rule or sum made in
+     two places in the code, searched for across the whole app, not only
+     the part in hand. What matters is that the copies can drift into a
+     conflict, not that words repeat.
+   - **Tangled.** One piece depending on, or changing, another it has no
+     business with, so that a change in one quietly bends or breaks the
+     other.
+
+   Also looked for, as before: anything named by hand that a table should
+   supply, anything that goes around the engine, anything left over that
+   nothing uses, and comments or documents that say the wrong thing.
 4. Each candidate is checked before it is written down: by searching the
    whole app for its other uses, or by running the engine from a scratch
    folder outside the project. A candidate that does not hold is left out.
@@ -100,9 +117,10 @@ the next one smaller.
    Finding 2 went out with the Time zone option, which is dropped. Finding
    3 is built, with questions A and C.
 4. **The rules written in several places, one finding per piece, the
-   ones others lean on first.** What is left is the "every three months"
-   copies, next as their own piece by Patrick's choice, then findings 13
-   and 14.
+   ones others lean on first.** The "every three months" copies are
+   fixed, as their own piece by Patrick's choice: each kind's step is read
+   from the kinds' table alone, and the saved `intervalMonths` is gone.
+   What is left is findings 13 and 14.
    Each finding already done says so at its own heading below.
 5. **Wrong comments and documents, findings 23 and 24,** are fixed in
    the same piece as the code they describe, not as a pass of their own.

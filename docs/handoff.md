@@ -74,24 +74,9 @@ These are the rulings needed every session. The rest are in
 **What the next sitting picks up, in this order unless Patrick says
 otherwise.** Nothing below has had his go to build.
 
-1. **Two pieces wait for Patrick's review.** One home for what the two
-   design documents share, documents only: each passage both carried is
-   written once, with a pointer from the other; what changed, and why, is
-   in `docs-ref/build-sheets/build-sheet-one-home-design-docs.md`. And
-   finding 12: the three Quarterly steps are written once, in one table,
-   `QUARTERLY_STEPS` in `scheduler/inputshape.ts`; nothing he sees changes.
-2. **"Every three months" in one place, a piece of its own (Patrick's
-   choice).** A Quarterly with no step is written by hand in three places:
-   the kinds' table (`repeatIntervalCount: 3` on the quarterly row in
-   `scheduler/translators/translate.ts`), Save (`intervalMonths = 3` in
-   `modules/assemble-form-item.ts`), and the date move after Done
-   (`item.intervalMonths ?? 3` in `modules/advance-dated-item.ts`). The
-   date move also writes Monthly's one month and Yearly's twelve by hand
-   instead of reading the kinds' table. The saved `intervalMonths` is read
-   by nothing but the date move, and the Edit page's own `intervalMonths`
-   (`app/item-edit.tsx`) is handed to Save, which ignores it. Then findings
-   13 and 14, in `docs/code-analysis.md`.
-3. **Take out everything to do with the Timer** (Patrick: it is not
+1. **Findings 13 and 14,** in `docs/code-analysis.md`, made with the
+   analysis's three checks.
+2. **Take out everything to do with the Timer** (Patrick: it is not
    coming back; What's Next 7). First a search of the whole app, then
    the list brought to him. Known: `ROOM_FOR_OTHERS` in
    `scheduler/reconcile.ts`, whose reason is a running Timer and whose
@@ -99,7 +84,7 @@ otherwise.** Nothing below has had his go to build.
    so its size is his question; the Timer clean-up in `dropLeftPages`,
    `app/_layout.tsx`; and a reconcile test that uses a Timer alert as its
    example.
-4. **Early reminders get only OK** (Patrick; What's Next 8). Decided, not
+3. **Early reminders get only OK** (Patrick; What's Next 8). Decided, not
    built. Every early reminder, on every kind, gets only OK, meaning "I've
    seen it", the missing days included; today a missing day's early
    reminders get Then and Next Day (`usualAlert` in
@@ -109,7 +94,7 @@ otherwise.** Nothing below has had his go to build.
    Then does nothing on any kind, and Next Day, a one-day delay from the
    tap, is never saved on a Birthday. Patrick had never heard of the two
    buttons.
-5. **The engine's calendar hand-off. Not decided.** Every calendar sum in
+4. **The engine's calendar hand-off. Not decided.** Every calendar sum in
    `scheduler/leadmoments.ts` is told which calendar to use, on roughly
    thirty lines, and the phone's own, `localCalendar`, is the only one
    left. Taking the hand-off out is a rewrite of the engine's central
@@ -137,7 +122,10 @@ setting on trust. The judgment given him, not his ruling: step 4's pieces
 are routine on high; the calendar hand-off is better on extra high. Name the
 load and the setting before each piece, unasked.
 
-**Also waiting, not placed in the order.** The 12-hour clock on the log
+**Also waiting, not placed in the order.** `docs/options.md` compared with
+`docs/reminder-shape.md` and `docs/designed-implementation.md`, for
+passages that could drift into a conflict, as the two design documents
+were with each other. The 12-hour clock on the log
 lines, decided: every time the app writes on screen is the 12-hour time,
 "9:15 AM"; the typed 24-hour box and the stored Settings times stay. And a
 copy found by finding 3's check: the date picker's typed box checks by hand

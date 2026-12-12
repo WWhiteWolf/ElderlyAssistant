@@ -46,7 +46,6 @@ function saveWeekly(flexible: boolean, existing: ReminderItem | null): ReminderI
         pendingDate: new Date(2026, 8, 10, 9, 0, 0, 0),
         timeSet: true,
         reminders: [],
-        intervalMonths: 3,
         quarterlyStep: 'none',
         optionValues: { ...emptyOptionValues(), flexible },
         note: '',
