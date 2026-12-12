@@ -62,32 +62,6 @@ function alertFiredAt(response: Notifications.NotificationResponse): number {
 
 const LIST_PAGE = { headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false } as const;
 
-const LEFT_PAGE_KEYS = [
-  'shopping_items',
-  'memtest_session',
-  'memtest_history',
-  'vault_items',
-  'vault_categories',
-  'vault_pin_enabled',
-];
-
-async function dropLeftPages() {
-  await AsyncStorage.multiRemove(LEFT_PAGE_KEYS);
-  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-  await Promise.all(
-    scheduled
-      .filter((n) => {
-        const data = (n.content.data ?? {}) as Record<string, unknown>;
-        return (
-          data.source === 'memorytest' ||
-          data.timerId != null ||
-          n.content.categoryIdentifier === 'timer'
-        );
-      })
-      .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
-  );
-}
-
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
@@ -130,13 +104,6 @@ function RootHousing() {
     let cancelled = false;
 
     void (async () => {
-      try {
-        await dropLeftPages();
-      } catch {
-        // The four pages' keys may linger; reminders still need to arm.
-      }
-      if (cancelled) return;
-
       // The holiday dates the person typed, read once before the first
       // scheduler run, so every reminder is armed with them.
       await loadEnteredHolidayDates(AsyncStorage);

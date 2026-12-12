@@ -18,9 +18,8 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: the clean-up (What's Next 7). Findings 13 and 14 are done on the
-Mac; nothing you see changes. Your next phone build waits for the
-clean-up and carries them with it.
+Next: your phone build, when you choose (Pending 1). Then early reminders
+get only OK (What's Next 7).
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -42,7 +41,8 @@ the tests wait until later. Which way is yours to say.
    weekday shown and a new one starts the schedule again.
 3. THE USER'S GUIDE REWRITE. The guide has fallen behind the app: it
    still describes One Time and Time zone, says a Birthday reminder
-   tells the age, and may still say Weekly has Holidays. The Options
+   tells the age, says the app leaves 8 places free instead of 3, and
+   may still say Weekly has Holidays. The Options
    page's own words wait for it too. Everything it needs is gathered in
    docs/guide-changes.md, for the whole rewrite at once.
 4. A LOG FOR MEDICINES THAT DOES NOT CLEAR SO EASILY. A second kind of
@@ -59,20 +59,11 @@ the tests wait until later. Which way is yours to say.
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file is being read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md, each with where it is and the better way.
-   Part one, the engine and its tests, is read. The fixes go in your
-   order, one piece at a time, each checked on the Mac and stopped for
-   your review. The engine's code fixes are built on the Mac, except
-   its calendar code, which is a decision for you. The test findings and the leads wait until later. What
-   comes after the engine is yours to say.
-7. THE CLEAN-UP. Your decision: the Timer, Memory Test, Vault and
-   Shopping are gone from this app for good, and nothing of them is
-   kept or carried over. Every trace comes out, as one piece: in the
-   code, the theme colours, and the features document. With it, your
-   decision on alerts: the ones no longer wanted are taken off the
-   phone first, then the changed and new ones go on, and the app keeps
-   3 places free on the phone instead of 8. Nothing you see changes.
-8. EARLY REMINDERS GET ONLY OK. Your decision: every early reminder,
+   docs/code-analysis.md. Part one, the engine and its tests, is read,
+   and its fixes are built on the Mac, except its calendar code, which
+   is a decision for you (Decisions 2). The test findings and the leads
+   wait until later. What comes after the engine is yours to say.
+7. EARLY REMINDERS GET ONLY OK. Your decision: every early reminder,
    on every kind, gets only OK, meaning you've seen it. Today, when a
    reminder falls on a day the month does not have, the 31st in a
    short month or February 29 in most years, the app sounds it on the
@@ -91,8 +82,8 @@ PENDING
 Things waiting on something — mostly on a build.
 
 1. YOUR NEXT PHONE BUILD. Everything built since build 137 is on the
-   Mac only, and goes on your phone together after the clean-up
-   (What's Next 7). What you will see:
+   Mac only, and goes on your phone together when you choose. What you
+   will see:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -121,6 +112,8 @@ Things waiting on something — mostly on a build.
    evening time and come back to it; export a backup and Replace from it,
    and see that your name, look, times and Home arrangement come back;
    and mark something Done or Skip and see its line on that page's log.
+   And since alerts now come off the phone before new ones go on: change
+   a reminder's time and see that it sounds once, at its new time.
 
 
 NOTED, NOT STARTED
@@ -149,6 +142,11 @@ NOTED, NOT STARTED
 14. The design's list of what a backup carries leaves out the typed
     holiday dates, which a backup does carry. A wording fix in the
     documents; nothing you see changes.
+15. The features document (docs/Memory features.docx) is behind the app.
+    It says the backup carries the logs, describes One Time as its own
+    page, calls the someday page Extended rather than Bucket List, and
+    lists Time zone under Options; there may be more. Your decision:
+    left for later.
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
@@ -183,6 +181,14 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+286. 213-new (2026-12-12) — The clean-up done on the Mac: the Timer,
+    Memory Test, Vault and Shopping are out of the code, the theme
+    colours and the features document. Alerts no longer wanted come off
+    first, then the changed and new ones go on, and 3 places are kept
+    free instead of 8. The colours and the two add-on packages nothing
+    used are gone too. The parked list and the roadmap are retired to
+    the history folder; nothing in them was still open.
 
 285. 212-new (2026-12-12) — Finding 13 done on the Mac: every name the
     app saves under is in one list, with what a backup does with each.

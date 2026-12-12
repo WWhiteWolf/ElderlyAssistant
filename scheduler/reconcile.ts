@@ -3,7 +3,7 @@
 // It is handed the reminders the saved lists call for, and a plain description
 // of what the phone is holding right now. It works out what to cancel, what to
 // create, and what to leave exactly as it is — and it leaves alone anything the
-// scheduler does not own, such as the Timer's alerts.
+// scheduler does not own.
 //
 // Nothing here touches storage or the phone. It is arithmetic and comparison,
 // so Node can check every case of it in a fraction of a second.
@@ -53,8 +53,8 @@ export interface Plan {
     keep: number;
     // Wanted reminders that did not fit under the ceiling. The furthest away.
     trimmed: WantedReminder[];
-    // How many of the phone's reminders belong to something else, such as the
-    // Timer. They are never touched, but they do take up room.
+    // How many of the phone's reminders belong to something else. They are
+    // never touched, but they do take up room.
     others: number;
 }
 
@@ -62,10 +62,10 @@ export interface Plan {
 // the soonest and throws the rest away without saying so.
 export const CEILING = 64;
 
-// Room left free for the reminders the scheduler does not own — a running
-// Timer sets three of its own, and a few spare on top of that. The spare is
-// also what lets a replacement be created before the old one is cancelled.
-export const ROOM_FOR_OTHERS = 8;
+// The places held back from the ceiling. Why three is in
+// `docs/reminder-shape.md` under "How far ahead". A reminder the scheduler
+// does not own takes a place as well, counted in `others`.
+export const PLACES_HELD_BACK = 3;
 
 /**
  * Work out what to change so the phone holds exactly the wanted reminders.
@@ -95,7 +95,7 @@ export function reconcile(
     const others = queue.length - owned.length;
 
     // Trim to what the phone can actually hold, furthest away first.
-    const allowance = Math.max(0, CEILING - ROOM_FOR_OTHERS - others);
+    const allowance = Math.max(0, CEILING - PLACES_HELD_BACK - others);
     const sorted = [...wanted].sort((a, b) => a.trigger.at - b.trigger.at);
     const fits = sorted.slice(0, allowance);
     const trimmed = sorted.slice(allowance);

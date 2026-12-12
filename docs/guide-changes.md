@@ -132,3 +132,15 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   guide's Snooze section already says "Appointments, Birthdays, and Bucket
   List cannot be snoozed"; that is right again for Appointments, but not
   for Birthdays, whose alert at the birthday itself has Snooze by minutes.
+
+## The places the app leaves free
+
+- The app now leaves 3 of the phone's 64 places free, not 8, so it keeps
+  to 61. The guide's Scheduled Reminders bullets still say "This app
+  leaves 8 free, so it keeps to 56", in `docs/user-guide.md` and in
+  `constants/user-guide.ts`.
+- In the in-app copy, both numbers are taken from the engine, `CEILING`
+  and `PLACES_HELD_BACK` in `scheduler/reconcile.ts`, as the Scheduled
+  Reminders page already takes `CEILING`, so the guide cannot drift from
+  them again. `docs/user-guide.md` says the same sentence with the
+  numbers and notes that the app takes them from the engine.

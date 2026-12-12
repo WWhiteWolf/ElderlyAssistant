@@ -90,6 +90,9 @@ instead.
 - **The build sheets are the pattern for a new page** — each
   self-contained, carrying the answers themselves rather than pointing
   at other documents.
+- **The morning, midday and evening times are set once in Settings and
+  apply to every reminder.** A single reminder has no times of its own;
+  Patrick weighed that for Appointments and chose the one set.
 
 ## The User's Guide
 
@@ -139,6 +142,9 @@ instead.
 
 ## Scrapped, not to be raised
 
+- **The Timer, Memory Test, Vault and Shopping are gone from this app for
+  good.** Nothing of them is kept, moved or carried over; Shopping is an
+  app of its own.
 - **Scrapped, decided not to happen (Patrick, #156-new):** whole-file
   backup encryption, the Watch List overhaul, and helping a user check
   why a reminder is not working — the run record on Scheduled

@@ -28,14 +28,15 @@ iOS 27. Build 128 does not have to be replaced for it.
 **Expo goes up one version at a time, in a session of its own.** Expo
 matches the Xcode to each. He tries each one on his phone before the next.
 Expo 57 is on his phone as build 137; 58 is next. Each step may need the
-text-size patch fitted again.
+text-size patch fitted again. A clean install reports six security warnings,
+all inside Expo's own packages; the report's fix is Expo 58's router, so they
+go with that step.
 
 **Everything built since build 137 is on the Mac only.** What it brings
 that Patrick will see, and what to try on purpose, is listed for him under
 Pending in `docs/pending.txt`. The Options redesign, Steps 1 to 6, is on
 build 137; whether he has tried it there is not recorded. **The next phone
-build waits until the clean-up below is done** (Patrick: each build costs
-him), and carries finding 13 with it.
+build is ready, when he chooses.**
 
 ## Standing rulings
 
@@ -66,9 +67,6 @@ These are the rulings needed every session. The rest are in
   from the sheet alone, reading nothing else** (Patrick). It carries the
   changes themselves, word for word, checked before it is called done.
   When Patrick is told a sheet is done, it is done, not half done.
-- **The Timer, Memory Test, Vault and Shopping are gone from this app
-  for good.** Nothing of them is kept, moved or carried over; Shopping is
-  an app of its own. Every trace of them comes out.
 - **Bucket List is not a reminder.** It is a list. Nothing on it fires,
   so nothing on it is ever missed, and there is no Done. It has no part
   in any work on alerts, missed lines, Done or snoozes. Do not bring it
@@ -77,40 +75,10 @@ These are the rulings needed every session. The rest are in
 ## What is open in front of it
 
 **What the next sitting picks up, in this order unless Patrick says
-otherwise.** Nothing below has had his go to build.
+otherwise.** Nothing below has had his go to build. First, the phone build
+when he chooses.
 
-1. **The clean-up: everything of the Timer, Memory Test, Vault and
-   Shopping comes out, as one piece** (What's Next 7). Planned with
-   Patrick, not yet given its go; start with the code rules. Light to
-   moderate work, on Opus 5.5 on high. The piece:
-   - Search the whole app, code and documents, the readme included, for
-     all four.
-   - The engine, as Patrick decided: the reminders no longer wanted are
-     cancelled first, then the replacements, then the new ones
-     (`applyOpsFor`, `scheduler/apply.ts`, today makes every new one
-     before any plain cancel); and `ROOM_FOR_OTHERS` in
-     `scheduler/reconcile.ts` goes from 8 to 3, one for the change being
-     made and two spare. Written in `docs/reminder-shape.md`. Its notes
-     and the two reconcile tests that use a Timer alert as their example
-     of an alert that is not the scheduler's lose the Timer; a test pins
-     the new order.
-   - `dropLeftPages` in `app/_layout.tsx` comes out whole: it wipes the
-     old pages' saved data and cancels their alerts, and no code is to
-     deal with old saves.
-   - The theme: `countdown` and `pillSelected` in `constants/Themes.ts`
-     are the Timer's and nothing uses them; they go, and from the
-     snapshot `constants/Themes-fallback.ts`. `pill` and `buttonDone` are
-     used by Settings, the Scheduled Reminders page and the row's Done;
-     only their notes change. A note on `rowReminderBorder` names
-     Shopping's row. Anything kept only for the four goes.
-   - `docs/Memory features.docx` lists Timer Alerts, Memory Test, Vault,
-     Shopping List, the Vault lock in Settings and the Vault part of a
-     backup; those lines come out. `docs/clock-places.md` and
-     `docs/connect-submit.md` name the Timer only to say it is not part
-     of the app. History and review files are not edited.
-   Then the type check, the tests, the report, and the stop for his
-   review. Then the phone build, when he chooses.
-2. **Early reminders get only OK** (Patrick; What's Next 8). Decided, not
+1. **Early reminders get only OK** (Patrick; What's Next 7). Decided, not
    built. Every early reminder, on every kind, gets only OK, meaning "I've
    seen it", the missing days included; today a missing day's early
    reminders get Then and Next Day (`usualAlert` in
@@ -120,7 +88,7 @@ otherwise.** Nothing below has had his go to build.
    Then does nothing on any kind, and Next Day, a one-day delay from the
    tap, is never saved on a Birthday. Patrick had never heard of the two
    buttons.
-3. **The engine's calendar hand-off. Not decided.** Every calendar sum in
+2. **The engine's calendar hand-off. Not decided.** Every calendar sum in
    `scheduler/leadmoments.ts` is told which calendar to use, on roughly
    thirty lines, and the phone's own, `localCalendar`, is the only one
    left. Taking the hand-off out is a rewrite of the engine's central
@@ -145,8 +113,8 @@ phone build waits for several. The test set runs 752 of 752.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
-setting on trust. The judgment given him, not his ruling: step 4's pieces
-are routine on high; the calendar hand-off is better on extra high. Name the
+setting on trust. The judgment given him, not his ruling: the pieces are
+routine on high; the calendar hand-off is better on extra high. Name the
 load and the setting before each piece, unasked.
 
 **Also waiting, not placed in the order.** `docs/options.md` compared with
@@ -187,11 +155,10 @@ exists" is built by hand in six places (`translate.ts` twice,
 own, done whole. The Edit page's own noon, where its picker opens for a new
 reminder, is a different fact from the engine's noon and is written by hand
 seven times in `app/item-edit.tsx`, for the Edit page's part of the
-analysis. Three places still read old saves, against the standing
+analysis. Two places still read old saves, against the standing
 ruling: the One Time to Appointment turn
-(`modules/one-time-to-appointment.ts`), `dropRetiredFields` in
-`translate.ts`, and the left-pages clean-up in `app/_layout.tsx`, which
-goes with the clean-up above. The
+(`modules/one-time-to-appointment.ts`) and `dropRetiredFields` in
+`translate.ts`. The
 missing-day mark an alert carries is read back by the reconcile and by
 nothing else.
 
@@ -224,8 +191,9 @@ calendar page setting its state in an effect; the reminder list file's
 imports out of order; and in `scheduler/tree.ts` a name,
 `doneAction`, given a value and never used. The date picker,
 `components/DateTimeControl.tsx`, has older ones too: parts of the picker
-made while it draws, and two names given a value and never used. None is a
-fault seen in use.
+made while it draws, and two names given a value and never used. The
+startup file, `app/_layout.tsx`, has an unused `ReminderItem` import and its
+opening reading kept values while drawing. None is a fault seen in use.
 Changing them is a piece of its own, if Patrick wants it.
 
 **`elyfont-home/index.html` in THIS project is the SOURCE of the live

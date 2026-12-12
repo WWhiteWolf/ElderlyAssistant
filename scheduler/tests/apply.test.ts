@@ -1,6 +1,7 @@
-// Tests for the apply order and the one walk that carries it out: create a
-// replacement before removing the old one, and read the queue back to judge
-// each cancel. The walk runs on a stand-in phone, the same walk the app runs.
+// Tests for the apply order and the one walk that carries it out: cancel what
+// is no longer wanted first, create a replacement before removing the old one,
+// make the new ones last, and read the queue back to judge each cancel. The
+// walk runs on a stand-in phone, the same walk the app runs.
 
 import { applyOpsFor, runApplyOps, type ApplyPhone } from '../apply.ts';
 import type { Plan } from '../reconcile.ts';
@@ -85,6 +86,21 @@ export async function runApplyTests(): Promise<void> {
             phone.calls,
             ['create:daily:a:base', 'cancel:old1'],
             'the new request exists before the old one is taken off',
+        );
+    });
+
+    await asyncTest('Unwanted reminders go first, then replacements, then new ones (Patrick)', async () => {
+        const phone = standInPhone(['gone1', 'old1']);
+        const plan = emptyPlan({
+            cancel: ['gone1'],
+            replace: [{ identifier: 'old1', reminder: reminder('daily:a:base') }],
+            create: [reminder('daily:b:base')],
+        });
+        await runApplyOps(applyOpsFor(plan), phone);
+        assertSame(
+            phone.calls,
+            ['cancel:gone1', 'create:daily:a:base', 'cancel:old1', 'create:daily:b:base'],
+            'a place is freed before anything is made, so the phone is never asked to hold more than one over',
         );
     });
 

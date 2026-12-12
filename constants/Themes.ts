@@ -29,7 +29,6 @@ export interface Theme {
     tileCircleBorder: string;
     tileCircleBorderWidth: number; // #64: crisp outline — differs per theme (2 light / 3 dark)
     tileLabel: string;
-    cartIcon: string;
     settingsGear: string;
     // page furniture (added #46: backup + watchlist conversion)
     card: string;        // card / list-row background
@@ -40,33 +39,21 @@ export interface Theme {
     headerButton: string; // header pill button border + text
     buttonPrimary: string;     // solid action buttons + selected chip
     buttonPrimaryText: string; // text on those buttons
-    // list & form extras (added #47: shopping + vault conversion)
+    // list & form extras
     buttonNeutral: string;       // quiet button (Cancel) (light: solid grey; dark: outlined gold)
     buttonNeutralBorder: string;
     buttonNeutralText: string;
-    chip: string;                // unselected preset-chip background (Vault form)
+    chip: string;                // an unselected choice, such as Dark when Light is on
     buttonDelete: string;       // swipe-delete (red in BOTH themes — red means delete)
     buttonDeleteText: string;
-    stockedButton: string;       // Shopping "Stocked" state (light: solid bridge teal; dark: outlined gold)
-    stockedButtonBorder: string;
-    stockedButtonText: string;
-    rowSelected: string;        // selected list-row background (Shopping move-arrows)
-    rowSelectedBorder: string;  // selected list-row border
-    // #13-new: the outline on the row a tapped reminder was about. It has a
-    // name of its own rather than borrowing rowSelectedBorder, because that
-    // one sits on Shopping's pale filled row and needs its darkness to stand
-    // apart from it — while this outline sits on the plain page and reads
-    // better lighter (Patrick, seen on the phone in both themes).
+    rowSelected: string;        // a list row's background while it is dragged
+    // The outline on the row a tapped reminder was about. It sits on the
+    // plain page and reads better lighter (seen on the phone in both themes).
     rowReminderBorder: string;
-    // timer & settings (added #48: timer + settings conversion)
-    pill: string;             // Timer minute-preset pill border + text, unselected (light: teal; dark: outlined gold)
-    pillSelected: string;     // selected pill fill (light: teal; dark: solid orange); text = buttonPrimaryText
-    switchTrackOn: string;    // native Switch track when ON
-    switchTrackOff: string;   // native Switch track when OFF
-    switchThumb: string;      // native Switch thumb (both states)
-    buttonDone: string;       // Timer's green Done (green in BOTH themes — green means done)
+    // settings
+    pill: string;             // small heading lettering on Settings and Scheduled Reminders (light: teal; dark: gold)
+    buttonDone: string;       // a row's Done when ticked (green in BOTH themes — green means done)
     buttonDoneText: string;
-    countdown: string;        // Timer's big countdown number
     settingValue: string;     // Settings row value (name, times) (light: teal; dark: cream)
     settingArrow: string;     // Settings row "›" chevron
     progressTrack: string;        // bottom-border colour
@@ -78,9 +65,6 @@ export interface Theme {
     // The bold red "Missed Mon Dec 7" line (piece 5a). Red in both themes,
     // lighter on dark so it reads on the brown card.
     missed: string;
-    timeStepper: string;          // New/Edit Entry time-spinner ▲▼ circles (light: solid blue; dark: outlined gold —
-    timeStepperBorder: string;    // a quiet adjust control, so Save stays the only solid-orange action in that popup)
-    timeStepperText: string;
     // typography (the two themes deliberately differ — Patrick's call, #45)
     titleSize: number;
     titleWeight: '500' | '600';
@@ -114,7 +98,6 @@ export const Themes: Record<ThemeName, Theme> = {
         tileCircleBorder: '#1a6e8a', // #64: crisp header-teal outline (was #43a297 — near-identical to the fill)
         tileCircleBorderWidth: 2,    // #64: Patrick's pick — thinner than dark's 3
         tileLabel: '#1a6e8a',
-        cartIcon: '#d8dde3',
         settingsGear: '#4caba1',
         card: '#ffffff',
         cardBorder: '#a8d4e0',
@@ -130,30 +113,19 @@ export const Themes: Record<ThemeName, Theme> = {
         chip: '#ffffff',
         buttonDelete: '#e74c3c',
         buttonDeleteText: '#ffffff',
-        stockedButton: '#2d9e8f',
-        stockedButtonBorder: '#2d9e8f',
-        stockedButtonText: '#ffffff',
         rowSelected: '#d6eef8',
-        rowSelectedBorder: '#1a6e8a',
-        // The same teal at its own hue and strength, with the darkness halved.
+        // The header teal at its own hue and strength, with the darkness
+        // halved.
         rowReminderBorder: '#6dc6e3',
         pill: '#2d9e8f',
-        pillSelected: '#2d9e8f',
-        switchTrackOn: '#1a6e8a',
-        switchTrackOff: '#cccccc',
-        switchThumb: '#ffffff',
         buttonDone: '#27ae60',
         buttonDoneText: '#ffffff',
-        countdown: '#2d9e8f',
         settingValue: '#2d9e8f',
         settingArrow: '#a8d4e0',
         progressTrack: '#e0e0e0',
         delay: '#FF9500',
         delayText: '#ffffff',
         missed: '#d0021b',
-        timeStepper: '#1a6e8a',
-        timeStepperBorder: '#1a6e8a',
-        timeStepperText: '#ffffff',
         titleSize: 28,
         titleWeight: '500',
         subtitleSize: 21,
@@ -178,7 +150,6 @@ export const Themes: Record<ThemeName, Theme> = {
         tileCircleBorder: '#f0a83a', // #64: crisp gold outline (was #a3481f) — matches the outlined-gold convention
         tileCircleBorderWidth: 3,    // #64: Patrick's pick — heavier than light's 2
         tileLabel: '#f0a83a', // #56: gold (was pale cream #f0d9a8) — Patrick's pick
-        cartIcon: '#d8dde3',
         settingsGear: '#c9622e',
         card: '#4a3e30',
         cardBorder: '#a3481f',
@@ -194,31 +165,19 @@ export const Themes: Record<ThemeName, Theme> = {
         chip: '#3a3024',
         buttonDelete: '#e74c3c',
         buttonDeleteText: '#ffffff',
-        stockedButton: '#3a3024',
-        stockedButtonBorder: '#f0a83a',
-        stockedButtonText: '#f0a83a',
         rowSelected: '#5c5044',
-        rowSelectedBorder: '#f0a83a',
-        // Unchanged from rowSelectedBorder: the dark theme's orange was right
-        // on the phone as it stood, so only the light theme was lightened.
+        // The header gold: the dark theme's orange was right on the phone as
+        // it stood, so only the light theme was lightened.
         rowReminderBorder: '#f0a83a',
         pill: '#f0a83a',
-        pillSelected: '#c9622e',
-        switchTrackOn: '#c9622e',
-        switchTrackOff: '#5c5044',
-        switchThumb: '#fff6de',
         buttonDone: '#27ae60',
         buttonDoneText: '#ffffff',
-        countdown: '#fff6de',
         settingValue: '#ccc3ac', // #117-new: same Letters Middle as bodyText
         settingArrow: '#e9dcba',
         progressTrack: '#5c5044',
         delay: '#FF9500',
         delayText: '#4a1f0c',
         missed: '#ff6b5e',
-        timeStepper: '#4a3e30',
-        timeStepperBorder: '#f0a83a',
-        timeStepperText: '#f0a83a',
         titleSize: 28,
         titleWeight: '600',
         subtitleSize: 21,

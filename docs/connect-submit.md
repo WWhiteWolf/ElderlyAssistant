@@ -364,6 +364,3 @@ You can choose Light or Dark in Settings, whichever is easier on your eyes. You 
 - App Privacy data types, when Connect asks them.
 - iPhone screenshots. iPad screenshots only if that binary still
   declares iPad.
-
-Timer, Vault, Shopping List, and Memory Test stay off the listing.
-They left the app.

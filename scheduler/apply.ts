@@ -1,10 +1,10 @@
-// The apply order for a plan, and the one walk that carries it out.
+// The apply order for a plan, and the one walk that carries it out. The
+// order, and why, is in `docs/reminder-shape.md` under "How far ahead".
 //
-// A replacement is created first. The old request is cancelled only after
-// that create succeeds. If the create fails, the old reminder stays and the
-// fault is counted. A request that is simply no longer wanted is cancelled
-// in the ordinary way. Whether a cancel took is read back from the phone's
-// queue afterwards, not taken from the cancel call.
+// A replacement's old request is cancelled only after its new copy is
+// created. If the create fails, the old reminder stays and the fault is
+// counted. Whether a cancel took is read back from the phone's queue
+// afterwards, not taken from the cancel call.
 //
 // Nothing here touches the phone. The scheduler hands the phone's three
 // calls in, so the walk the tests check is the walk the app runs.
@@ -34,17 +34,17 @@ export interface ApplyResult {
     failedToCancel: number;
 }
 
-/** The steps to perform, replacement creates before their cancels. */
+/** The steps to perform: plain cancels, then replacements, then new ones. */
 export function applyOpsFor(plan: Plan): ApplyOp[] {
     const ops: ApplyOp[] = [];
+    for (const identifier of plan.cancel) {
+        ops.push({ kind: 'cancel', identifier });
+    }
     for (const one of plan.replace) {
         ops.push({ kind: 'create', reminder: one.reminder, thenCancel: one.identifier });
     }
     for (const reminder of plan.create) {
         ops.push({ kind: 'create', reminder });
-    }
-    for (const identifier of plan.cancel) {
-        ops.push({ kind: 'cancel', identifier });
     }
     return ops;
 }

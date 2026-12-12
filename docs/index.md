@@ -50,17 +50,17 @@ sheets.
 
 Opened only when needed.
 
-- **`parked-items.md`** — In: the deferred backlog. Out: items brought back when Patrick asks.
 - **`publishing.md`** — In: the pointer to App-Docs and Memory's publishing picture. Out: Patrick's EAS build steps, at the end.
 - **`connect-submit.md`** — In: the App Store Connect journey, beginning to end. Out: what to follow instead of Apple's missing-items list.
 - **`expo-awards.md`** — In: the Expo App Awards form and its words. Out: reference only.
-- **`roadmap.md`** — In: step-back milestones. Out: reference only.
 
 ## Reference and retired — in `docs-ref`
 
 - **`chalendar.md`** — In: the RFC note and the calendar page picture. Out: reference for `build-sheet-chalendar.md`.
 - **`easiest-and-best.md`** — In: a retired sitting brief. Out: nothing; not needed.
 - **`pending.rtf`** — In: an old reading copy, not kept current. Out: nothing; do not edit.
+- **`parked-items.md`** — In: the old backlog of deferred work, not kept current. Out: tracing only; do not edit.
+- **`roadmap.md`** — In: the old step-back milestones and tool list, not kept current. Out: tracing only; do not edit.
 
 ## Build sheets — in `docs-ref/build-sheets`
 

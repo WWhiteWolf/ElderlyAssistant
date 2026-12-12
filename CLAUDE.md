@@ -135,9 +135,7 @@ Do not tag rules or notes with a name or a session number.
   live at the end of `docs/publishing.md` under "Build steps".
 - **TypeScript checks (npx tsc) are fine here.** Git never is —
   that rule lives in App-Docs.
-- **The quiet files** — `docs/parked-items.md`,
-  `docs/publishing.md`, `docs/roadmap.md` — are from before the
-  transition (153 > 0). They stay in place, quiet until needed,
-  and belong to no reading order. A change to one of them is
-  noted in `docs/handoff.md` for the next one session only,
-  then dropped.
+- **The quiet file** `docs/publishing.md` is from before the
+  transition (153 > 0). It stays in place, quiet until needed,
+  and belongs to no reading order. A change to it is noted in
+  `docs/handoff.md` for the next one session only, then dropped.

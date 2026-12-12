@@ -246,21 +246,6 @@ const PALETTE = [
  { name:'settingArrow',  lbl:'Chevron',          where:'the › on a Settings row', light:'#a8d4e0', dark:'#e9dcba' }
 ];
 
-const PICKERLESS = {
-  light: {
-    cartIcon:'#d8dde3', stockedButton:'#2d9e8f', stockedButtonBorder:'#2d9e8f', stockedButtonText:'#ffffff',
-    rowSelectedBorder:'#1a6e8a', pillSelected:'#2d9e8f', switchTrackOn:'#1a6e8a', switchTrackOff:'#cccccc',
-    switchThumb:'#ffffff', countdown:'#2d9e8f', counterMinus:'#ffcc00', counterMinusText:'#ffffff',
-    timeStepper:'#1a6e8a', timeStepperBorder:'#1a6e8a', timeStepperText:'#ffffff'
-  },
-  dark: {
-    cartIcon:'#d8dde3', stockedButton:'#3a3024', stockedButtonBorder:'#f0a83a', stockedButtonText:'#f0a83a',
-    rowSelectedBorder:'#f0a83a', pillSelected:'#c9622e', switchTrackOn:'#c9622e', switchTrackOff:'#5c5044',
-    switchThumb:'#fff6de', countdown:'#fff6de', counterMinus:'#ffcc00', counterMinusText:'#4a1f0c',
-    timeStepper:'#4a3e30', timeStepperBorder:'#f0a83a', timeStepperText:'#f0a83a'
-  }
-};
-
 const STORE_KEYS = { light:'memoryTunerLight', dark:'memoryTunerDark' };
 
 const items = PALETTE.filter(p => p.name);
@@ -388,9 +373,6 @@ function buildOutput(){
     out += theme + ': {\n';
     items.forEach(p=>{
       out += `    ${p.name}: '${palettes[theme][p.name]}',\n`;
-    });
-    Object.entries(PICKERLESS[theme]).forEach(([n,v])=>{
-      out += `    ${n}: '${v}',\n`;
     });
     out += '},\n\n';
   });

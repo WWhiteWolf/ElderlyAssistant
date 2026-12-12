@@ -96,7 +96,6 @@ These will not block a pre/post date of the reminder itself.
   hand
 - The date picker spinning a Date it was given
 - Backup’s export filename
-- Timer and Memory Test, which are not the offering
 
 ## The one fill that would do the most
 

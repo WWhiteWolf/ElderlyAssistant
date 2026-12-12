@@ -3,7 +3,7 @@
 // Each one hands it a wanted list and a pretended queue, and checks what it
 // decided.
 
-import { CEILING, ROOM_FOR_OTHERS, reconcile } from '../reconcile.ts';
+import { CEILING, PLACES_HELD_BACK, reconcile } from '../reconcile.ts';
 import type { QueueEntry } from '../reconcile.ts';
 import { readTrigger } from '../types.ts';
 import type { WantedReminder, WantedTrigger } from '../types.ts';
@@ -78,9 +78,9 @@ export function runReconcileTests(): void {
     });
 
     test('A reminder belonging to something else is never touched', () => {
-        const queue: QueueEntry[] = [{ identifier: 'timer1', source: 'timer', trigger: { kind: 'date', at: NOW + 60000 } }];
+        const queue: QueueEntry[] = [{ identifier: 'other1', source: 'other', trigger: { kind: 'date', at: NOW + 60000 } }];
         const plan = reconcile([], queue, REMINDER_SOURCE_CODES);
-        assertSame(plan.cancel, [], 'the Timer is not ours to cancel');
+        assertSame(plan.cancel, [], 'it is not ours to cancel');
         assertSame(plan.others, 1, 'but it does take up room');
     });
 
@@ -183,7 +183,7 @@ export function runReconcileTests(): void {
     });
 
     test('Past the ceiling, the furthest away are the ones trimmed', () => {
-        const allowance = CEILING - ROOM_FOR_OTHERS;
+        const allowance = CEILING - PLACES_HELD_BACK;
         const wanted = [];
         for (let n = 0; n < allowance + 3; n++) {
             wanted.push(want(`daily:${n}:base`, { kind: 'date', at: NOW + (n + 1) * 60000 }));
@@ -200,15 +200,15 @@ export function runReconcileTests(): void {
     test('Reminders belonging to something else take room from the allowance', () => {
         const queue: QueueEntry[] = [];
         for (let n = 0; n < 5; n++) {
-            queue.push({ identifier: `t${n}`, source: 'timer', trigger: { kind: 'date', at: NOW + 60000 } });
+            queue.push({ identifier: `other${n}`, source: 'other', trigger: { kind: 'date', at: NOW + 60000 } });
         }
-        const allowance = CEILING - ROOM_FOR_OTHERS - 5;
+        const allowance = CEILING - PLACES_HELD_BACK - 5;
         const wanted = [];
         for (let n = 0; n < allowance + 1; n++) {
             wanted.push(want(`daily:${n}:base`, { kind: 'date', at: NOW + (n + 1) * 60000 }));
         }
         const plan = reconcile(wanted, queue, REMINDER_SOURCE_CODES);
-        assertSame(plan.trimmed.length, 1, 'the Timer’s five push one out');
+        assertSame(plan.trimmed.length, 1, 'the five not ours push one out');
     });
 
     test('A reminder the phone holds but cannot describe is replaced', () => {
