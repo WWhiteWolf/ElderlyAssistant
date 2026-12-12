@@ -12,26 +12,19 @@
 // not worked out, so the phone does no more work than the move needs.
 //
 // One direction: this file never asks the engine, the kinds' table or the
-// translator. The engine hands it the occurrence, its calendar arithmetic,
-// and a way to step back to the occurrence before. The engine calls it from
-// two places in `scheduler/leadmoments.ts`: `baseMoment`, for the next fire,
-// and the Weekly Done road, for one known set day.
+// translator. The engine hands it the occurrence and a way to step back to the
+// occurrence before, and it reads its calendar sums from `constants/dates.ts`,
+// which asks nothing of any other file. The engine calls it from one place,
+// `baseMoment` in `scheduler/leadmoments.ts`, for the next fire.
 
+import { civilDayAhead, civilDayOf, daysLater } from '../../../constants/dates.ts';
 import type { ShapedItem } from '../../../scheduler/inputshape.ts';
-import { chosenDaysOn, type CivilDay } from './holiday-lists.ts';
+import { chosenDaysOn } from './holiday-lists.ts';
 
 /** An occurrence as the engine finds it: its moment, and whether a short month moved it. */
 export interface Occurrence {
     moment: number;
     shiftedForMissingDayBit: boolean;
-}
-
-/** The engine's calendar arithmetic, on the phone's own calendar. */
-export interface MoveCalendar {
-    /** The calendar day a moment falls on. */
-    dayOf(moment: number): CivilDay;
-    /** The same clock time, a number of calendar days away. */
-    daysAway(moment: number, count: number): number;
 }
 
 // ---- one occurrence ----
@@ -51,16 +44,15 @@ export interface MoveBits {
 }
 
 /** Gather the facts for one occurrence. */
-export function moveBitsOf(occurrence: Occurrence, item: ShapedItem, calendar: MoveCalendar): MoveBits {
+export function moveBitsOf(occurrence: Occurrence, item: ShapedItem): MoveBits {
     const holidaysOnBit = item.holidayMoveCode !== undefined;
     const dayBeforeBit = item.holidayMoveCode === 'before';
     const shiftedForMissingDayBit = occurrence.shiftedForMissingDayBit;
-    const here = holidaysOnBit && !shiftedForMissingDayBit
-        ? chosenDaysOn(calendar.dayOf(occurrence.moment), item)
-        : [];
+    const on = civilDayOf(occurrence.moment);
+    const here = holidaysOnBit && !shiftedForMissingDayBit ? chosenDaysOn(on, item) : [];
     const onChosenDayBit = here.length > 0;
     const landsOnAnotherBit = onChosenDayBit
-        && chosenDaysOn(calendar.dayOf(calendar.daysAway(occurrence.moment, dayBeforeBit ? -1 : 1)), item)
+        && chosenDaysOn(civilDayAhead(on, dayBeforeBit ? -1 : 1), item)
             .some((name) => !here.includes(name));
     return { holidaysOnBit, shiftedForMissingDayBit, onChosenDayBit, dayBeforeBit, landsOnAnotherBit };
 }
@@ -76,13 +68,13 @@ export function moveStepOf(bits: MoveBits): -1 | 0 | 1 {
     return bits.landsOnAnotherBit ? -1 : 1;
 }
 
-/** One occurrence, moved for Holidays when its bits say so. The Weekly Done road's way in. */
-export function movedOccurrence(occurrence: Occurrence, item: ShapedItem, calendar: MoveCalendar): Occurrence {
-    const step = moveStepOf(moveBitsOf(occurrence, item, calendar));
+/** One occurrence, moved for Holidays when its bits say so: the same time of day, a day away. */
+function movedOccurrence(occurrence: Occurrence, item: ShapedItem): Occurrence {
+    const step = moveStepOf(moveBitsOf(occurrence, item));
     if (step === 0) {
         return occurrence;
     }
-    return { moment: calendar.daysAway(occurrence.moment, step), shiftedForMissingDayBit: false };
+    return { moment: daysLater(occurrence.moment, step), shiftedForMissingDayBit: false };
 }
 
 // ---- the next fire ----
@@ -125,13 +117,12 @@ function gatherCarried(
     previousOf: () => Occurrence | null,
     item: ShapedItem,
     now: number,
-    calendar: MoveCalendar,
 ): { bits: CarriedBits; carried: Occurrence | null } {
     const dayAfterBit = item.holidayMoveCode === 'after';
     const repeatsBit = item.repeatUnitCode !== undefined;
     const previous = dayAfterBit && repeatsBit ? previousOf() : null;
     const previousPassedBit = previous !== null && previous.moment <= now;
-    const carried = previous !== null && previousPassedBit ? movedOccurrence(previous, item, calendar) : null;
+    const carried = previous !== null && previousPassedBit ? movedOccurrence(previous, item) : null;
     const previousMovedBit = previous !== null && carried !== null && carried.moment !== previous.moment;
     const movedStillAheadBit = previousMovedBit && carried !== null && carried.moment > now;
     const earlierThanNextBit = previousMovedBit && carried !== null && carried.moment < upcomingFire.moment;
@@ -152,9 +143,8 @@ export function carriedBitsOf(
     previousOf: () => Occurrence | null,
     item: ShapedItem,
     now: number,
-    calendar: MoveCalendar,
 ): CarriedBits {
-    return gatherCarried(upcomingFire, previousOf, item, now, calendar).bits;
+    return gatherCarried(upcomingFire, previousOf, item, now).bits;
 }
 
 /**
@@ -167,9 +157,8 @@ export function nextHolidayFire(
     previousOf: () => Occurrence | null,
     item: ShapedItem,
     now: number,
-    calendar: MoveCalendar,
 ): Occurrence {
-    const moved = movedOccurrence(upcoming, item, calendar);
-    const { bits, carried } = gatherCarried(moved, previousOf, item, now, calendar);
+    const moved = movedOccurrence(upcoming, item);
+    const { bits, carried } = gatherCarried(moved, previousOf, item, now);
     return carriedIsNextBit(bits) && carried !== null ? carried : moved;
 }

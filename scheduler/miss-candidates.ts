@@ -14,11 +14,10 @@
 //
 // Nothing here touches storage or the phone.
 
-import { sameCalendarDay } from './leadmoments.ts';
 import { controlWordOn, decide, snoozeStandingOf } from './tree.ts';
 import type { MissableItem } from './health.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { noonOfDay, noonOfDayKey, startOfDayAhead } from '../constants/dates.ts';
+import { daysLater, noonOfDay, noonOfDayKey, sameCalendarDay, startOfDayAhead } from '../constants/dates.ts';
 import { translateReminderItem } from './translators/translate.ts';
 
 /**
@@ -35,11 +34,11 @@ export function unprocessedDays(savedDay: string, today: Date, maxDays = 366): D
     const saved = noonOfDayKey(savedDay);
     if (saved === null) return [];
     const days: Date[] = [];
-    const cursor = new Date(noonOfDay(today.getTime()));
-    for (let i = 0; i < maxDays; i++) {
-        cursor.setDate(cursor.getDate() - 1);
-        if (cursor.getTime() < saved) break;
-        days.push(new Date(cursor));
+    const todayNoon = noonOfDay(today.getTime());
+    for (let back = 1; back <= maxDays; back++) {
+        const day = daysLater(todayNoon, -back);
+        if (day < saved) break;
+        days.push(new Date(day));
     }
     return days;
 }

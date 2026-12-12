@@ -12,7 +12,7 @@
 // stage one there writes the word from it, and the tree gives the answer
 // (#154-new).
 
-import { fireAfter, sameCalendarDay } from './leadmoments.ts';
+import { fireAfter } from './leadmoments.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, fireDealtWith, missedFireOf, reminderFactsOf, rowFireOf, snoozeStandingOf, tickShowsAt, type Snooze, type SnoozeTap } from './tree.ts';
 import { asksShortSnoozeMinutesOf, livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
@@ -20,7 +20,7 @@ import { pushBackChoicesOf } from './banneractions.ts';
 import type { PushBackWordCode, ShapedItem } from './inputshape.ts';
 import { dailyListSnoozeChoices } from '../modules/daily-snooze.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { isSameDate, noonOfDay } from '../constants/dates.ts';
+import { isSameDate, noonOfDay, sameCalendarDay } from '../constants/dates.ts';
 
 export type { SnoozeTap } from './tree.ts';
 

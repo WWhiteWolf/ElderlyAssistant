@@ -1,11 +1,10 @@
 import { PAGE_LABELS } from '../constants/page-names';
-import { DAY_NAMES, fullDateText, twelveHourTime, twentyFourHourTime, weekdayDateText } from '../constants/dates';
+import { DAY_NAMES, fullDateText, sameCalendarDay, twelveHourTime, twentyFourHourTime, weekdayDateText } from '../constants/dates';
 import {
     runDailyReset,
     runScheduler,
     runCycleReset,
 } from '../scheduler/scheduler';
-import { sameCalendarDay } from '../scheduler/leadmoments';
 import { warnIfFull } from '../scheduler/warn';
 import {
     translateReminderItem,

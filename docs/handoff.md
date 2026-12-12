@@ -78,26 +78,10 @@ These are the rulings needed every session. The rest are in
 otherwise.** Nothing below has had its go to build. The phone build comes
 when he chooses.
 
-1. **The calendar piece, first thing, with no fresh analysis before it.**
-   Recommended and agreed (What's Next 9); the sitting asks its go to
-   build at the start. What it is, under "What Patrick has decided" in
-   `docs/code-analysis.md`: the calendar hand-off out of
-   `scheduler/leadmoments.ts` and `modules/options/holidays/holiday-move.ts`,
-   with findings 39 and 40 and finding 27's code half. Before building,
-   re-read only these: `scheduler/leadmoments.ts`, `holiday-move.ts`,
-   `constants/dates.ts`, the small calendar helpers at the foot of
-   `modules/options/holidays/holiday-lists.ts`,
-   `scheduler/miss-candidates.ts`, the tests that call what changes, found
-   by searching (`holidaymove.test.ts`, `leadmoments.test.ts` and
-   `dates.test.ts` among them), and findings 27, 39 and 40.
-   `civilAt` is one of the six copies of "a day at a set time, on the last
-   day that exists" under "Seen in passing" below: here it loses only its
-   calendar, and it moves with the other five as their own piece. Not in
-   this piece: finding 41, the year's dates idea, and the week words. Heavy
-   work, on Opus 5.5 on extra high.
-2. **Early reminders get only OK** (Patrick; What's Next 7). Decided, not
-   built. Every early reminder, on every kind, gets only OK, meaning "I've
-   seen it", the missing days included; today a missing day's early
+1. **Early reminders get only OK, first thing** (Patrick; What's Next 7).
+   Decided, not built; the sitting asks its go to build at the start. Light
+   work, on Opus 5.5 on high. Every early reminder, on every kind, gets
+   only OK, meaning "I've seen it", the missing days included; today a missing day's early
    reminders get Then and Next Day (`usualAlert` in
    `scheduler/remindersfor.ts`). A February 29 Birthday's own reminder on
    February 28 gets Done, OK and the snoozes, as on any other year; Then
@@ -111,19 +95,19 @@ What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method, the order
 of the fixes and what is left to read are in `docs/code-analysis.md`; a
 session carrying it on starts there. Part one, the engine and its tests, is
-read, and its code findings are built on the Mac, except the calendar
-piece above and finding 41, a piece of its own after it; the findings
+read, and its code findings are built on the Mac, except finding 41, a
+piece of its own; the findings
 about the tests and the leads under "Found and not checked" wait until
 later. What comes after the engine is his to
 say. Not yet read: the option folders and
 the rest of `modules/`, then the pages in `app/` and `components/`, and
 `constants/`. Each piece is checked on the Mac and stops for his review; the
-phone build waits for several. The test set runs 752 of 752.
+phone build waits for several. The test set runs 764 of 764.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
 setting on trust. The judgment given him, not his ruling: the pieces are
-routine on high; the calendar hand-off is better on extra high. Name the
+routine on high; finding 41 is better on extra high. Name the
 load and the setting before each piece, unasked.
 
 **His idea, not yet weighed: the year's dates worked out once** (What's
@@ -134,7 +118,7 @@ already there: `appDateIn` in `holiday-lists.ts` keeps each holiday's
 date per year, worked out the first time it is asked, while the app is
 open. Checked: it does not reach the engine's year step, since Yearly
 reminders and Birthdays each have their own date, moved by Done and Save.
-Recommended, not yet agreed: after the calendar piece, in its own sitting,
+Recommended, not yet agreed: in its own sitting,
 laid out as what it would take, what it costs, and whether it is the
 better way. To read for it: Holidays' own files, the New Year notice, and
 every place that asks for a year's dates.
@@ -171,9 +155,10 @@ again only when a different day is picked. The Edit page and Flexible's
 file have not been read for it.
 
 **Seen in passing, not placed.** "A day at a set time, on the last day that
-exists" is built by hand in six places (`translate.ts` twice,
+exists" is built in six places (`translate.ts` twice, `civilAt` in
 `leadmoments.ts`, `modules/advance-dated-item.ts`, `modules/birth-year.ts`,
-`app/item-edit.tsx`); it belongs in `constants/dates.ts`, as a piece of its
+`app/item-edit.tsx`); `civilAt` already reads `dayThatExists` and `timeOn`
+from `constants/dates.ts`, and the six belong there as one, a piece of its
 own, done whole. The Edit page's own noon, where its picker opens for a new
 reminder, is a different fact from the engine's noon and is written by hand
 seven times in `app/item-edit.tsx`, for the Edit page's part of the

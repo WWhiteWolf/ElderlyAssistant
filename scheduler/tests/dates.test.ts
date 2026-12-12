@@ -2,23 +2,33 @@
 // and the engine read.
 
 import {
+    civilDayAhead,
+    civilDayOf,
     dateText,
     dayKeyOf,
+    daysLater,
     dayThatExists,
     fullDateText,
     halfOfDay,
     isRealDay,
     isSameDate,
+    monthAhead,
     monthDayText,
+    nearestDayOnWeekday,
     noonOfDay,
     noonOfDayKey,
     noonOn,
+    nthWeekdayInMonth,
+    sameCalendarDay,
     startOfDay,
     startOfDayAhead,
+    timeOn,
     twelveHourOf,
     twelveHourTime,
     twentyFourHourTime,
     weekdayDateText,
+    weekdayOf,
+    weekdaysInMonth,
 } from '../../constants/dates.ts';
 import { assertSame, test } from './runner.ts';
 
@@ -169,5 +179,65 @@ export function runDatesTests(): void {
         const now = new Date(2026, 11, 10, 9, 0);
         assertSame(weekdayDateText(new Date(2026, 11, 7, 12), now), 'Mon Dec 7', 'expected Monday December 7');
         assertSame(weekdayDateText(new Date(2027, 0, 4, 12), now), 'Mon Jan 4, 2027', 'expected the year next year');
+    });
+
+    // ---- the calendar sums ----
+
+    test('A moment\'s calendar day is the day the phone shows, at any hour', () => {
+        assertSame(civilDayOf(new Date(2026, 11, 10, 0, 0).getTime()), { year: 2026, month: 11, day: 10 }, 'expected the day at midnight');
+        assertSame(civilDayOf(new Date(2026, 11, 10, 23, 59).getTime()), { year: 2026, month: 11, day: 10 }, 'expected the day late in the evening');
+    });
+
+    test('A time of day on a calendar day is that moment, and a time the spring change skips comes an hour on', () => {
+        assertSame(timeOn({ year: 2026, month: 11, day: 10 }, 9, 15), new Date(2026, 11, 10, 9, 15).getTime(), 'expected 9:15 that day');
+        const skipped = new Date(timeOn({ year: 2026, month: 2, day: 8 }, 2, 30));
+        assertSame([skipped.getDate(), skipped.getHours(), skipped.getMinutes()], [8, 3, 30], 'expected 3:30 on the change day');
+    });
+
+    test('A day so many days away crosses a month, a year and a clock change, forward and back', () => {
+        assertSame(civilDayAhead({ year: 2026, month: 11, day: 31 }, 1), { year: 2027, month: 0, day: 1 }, 'expected New Year\'s Day');
+        assertSame(civilDayAhead({ year: 2026, month: 2, day: 1 }, -1), { year: 2026, month: 1, day: 28 }, 'expected the last of February');
+        assertSame(civilDayAhead({ year: 2026, month: 2, day: 7 }, 2), { year: 2026, month: 2, day: 9 }, 'expected two days across the spring change');
+        assertSame(civilDayAhead({ year: 2026, month: 10, day: 2 }, -2), { year: 2026, month: 9, day: 31 }, 'expected two days back across the autumn change');
+        assertSame(civilDayAhead({ year: 2026, month: 11, day: 10 }, 0), { year: 2026, month: 11, day: 10 }, 'expected the day itself');
+    });
+
+    test('A month so many months away carries the year, forward and back', () => {
+        assertSame(monthAhead(2026, 10, 3), { year: 2027, month: 1 }, 'expected February 2027');
+        assertSame(monthAhead(2026, 1, -3), { year: 2025, month: 10 }, 'expected November 2025');
+        assertSame(monthAhead(2026, 0, -24), { year: 2024, month: 0 }, 'expected two years back');
+    });
+
+    test('A day\'s weekday counts from Sunday', () => {
+        assertSame(weekdayOf({ year: 2026, month: 11, day: 13 }), 0, 'expected December 13, 2026 a Sunday');
+        assertSame(weekdayOf({ year: 2026, month: 10, day: 26 }), 4, 'expected Thanksgiving 2026 a Thursday');
+    });
+
+    test('A month\'s days on a weekday, and the nth or the last of them', () => {
+        assertSame(weekdaysInMonth(2026, 10, 4), [5, 12, 19, 26], 'expected the Thursdays of November 2026');
+        assertSame(nthWeekdayInMonth(2026, 10, 4, 4), 26, 'expected the fourth Thursday');
+        assertSame(nthWeekdayInMonth(2026, 4, 1, -1), 25, 'expected the last Monday in May 2026');
+        assertSame(nthWeekdayInMonth(2026, 10, 4, 5), null, 'expected no fifth Thursday');
+        assertSame(nthWeekdayInMonth(2026, 10, 4, 0), null, 'expected nothing for a count of nought');
+    });
+
+    test('So many days later keeps the time of day, to the second, across a clock change', () => {
+        const from = new Date(2026, 2, 7, 9, 15, 42, 500).getTime();
+        assertSame(daysLater(from, 2), new Date(2026, 2, 9, 9, 15, 42, 500).getTime(), 'expected Monday at the same time');
+        assertSame(daysLater(from, -7), new Date(2026, 1, 28, 9, 15, 42, 500).getTime(), 'expected a week back, across the month');
+    });
+
+    test('Two moments are the same day only when the phone shows the same date', () => {
+        assertSame(sameCalendarDay(new Date(2026, 11, 10, 0, 0).getTime(), new Date(2026, 11, 10, 23, 59).getTime()), true, 'expected one day');
+        assertSame(sameCalendarDay(new Date(2026, 11, 10, 23, 59).getTime(), new Date(2026, 11, 11, 0, 0).getTime()), false, 'expected two days');
+    });
+
+    test('The nearest day on a weekday counts the day itself, forward or back, and none for no weekday', () => {
+        const thursday = { year: 2026, month: 10, day: 26 };
+        assertSame(nearestDayOnWeekday(thursday, [4], 1), thursday, 'expected the Thursday itself');
+        assertSame(nearestDayOnWeekday(thursday, [1], 1), { year: 2026, month: 10, day: 30 }, 'expected the Monday after');
+        assertSame(nearestDayOnWeekday(thursday, [1], -1), { year: 2026, month: 10, day: 23 }, 'expected the Monday before');
+        assertSame(nearestDayOnWeekday(thursday, [6, 0], 1), { year: 2026, month: 10, day: 28 }, 'expected the nearer of Saturday and Sunday');
+        assertSame(nearestDayOnWeekday(thursday, [9], 1), null, 'expected none for a number that is no weekday');
     });
 }

@@ -13,9 +13,24 @@
 // time it is. The file reads nothing, writes nothing, and knows nothing about
 // the phone, so Node can check it in a fraction of a second.
 
-import { movedOccurrence, nextHolidayFire, type MoveCalendar } from '../modules/options/holidays/holiday-move.ts';
+import { nextHolidayFire } from '../modules/options/holidays/holiday-move.ts';
 import type { LeadTime, RepeatWeekday, ShapedItem } from './inputshape.ts';
-import { dayThatExists, daysInMonth, isSameDate, startOfDay } from '../constants/dates.ts';
+import {
+    civilDayAhead,
+    civilDayOf,
+    dayThatExists,
+    daysInMonth,
+    daysLater,
+    isSameDate,
+    monthAhead,
+    nearestDayOnWeekday,
+    nthWeekdayInMonth,
+    sameCalendarDay,
+    startOfDay,
+    timeOn,
+    weekdaysInMonth,
+    type CivilDay,
+} from '../constants/dates.ts';
 
 /** A time of day, as Settings holds it. */
 export interface TimeOfDay {
@@ -43,22 +58,23 @@ export interface BaseMoment {
  *
  * Every reminder follows the phone: its date and its due clock time are read
  * on the phone's own calendar, and so are the last-existing-day rule and the
- * weekday counts.
+ * weekday counts. Every calendar sum is read from `constants/dates.ts`. Each
+ * step of a walk is the date moved on, at the reminder's own time, so a time
+ * the spring clock change skips moves that one day only.
  */
 export function baseMoment(item: ShapedItem, now: number): BaseMoment | null {
-    const found = nextBase(item, now, localCalendar);
+    const found = nextBase(item, now);
     if (found === null) {
         return null;
     }
-    // Holidays' entry in the engine (Options made plug-in): the move, in
+    // Holidays' one entry in the engine (Options made plug-in): the move, in
     // `modules/options/holidays/holiday-move.ts`. It is handed the step back
     // to the occurrence before, for a Day after whose set time has passed.
     return nextHolidayFire(
         found,
-        () => previousSet(item, found.moment, localCalendar),
+        () => previousSet(item, found.moment),
         item,
         now,
-        moveCalendarOf(localCalendar),
     );
 }
 
@@ -74,7 +90,7 @@ export function shadedDaysInMonth(item: ShapedItem, year: number, month: number)
     const last = daysInMonth(year, month);
     const days: number[] = [];
     for (let day = 1; day <= last; day++) {
-        const before = new Date(year, month, day, 0, 0, 0, 0).getTime() - 1;
+        const before = timeOn({ year, month, day }, 0, 0) - 1;
         const found = baseMoment(item, before);
         if (found === null) {
             continue;
@@ -90,37 +106,29 @@ export function shadedDaysInMonth(item: ShapedItem, year: number, month: number)
  * The occurrence immediately before `upcoming`, in this item's own step.
  * The holiday move is handed it, for a Day after whose set time has passed.
  */
-function previousSet(
-    item: ShapedItem,
-    upcoming: number,
-    calendar: CivilCalendar,
-): BaseMoment | null {
+function previousSet(item: ShapedItem, upcoming: number): BaseMoment | null {
+    if (item.dueHour === undefined || item.dueMinute === undefined) {
+        return null;
+    }
+    const hour = item.dueHour;
+    const minute = item.dueMinute;
     const step = intervalOf(item);
-    const parts = calendar.partsOf(upcoming);
+    const on = civilDayOf(upcoming);
     switch (item.repeatUnitCode) {
         case 'day':
             return {
-                moment: addCalendarDays(calendar, upcoming, -step),
+                moment: timeOn(civilDayAhead(on, -step), hour, minute),
                 shiftedForMissingDayBit: false,
             };
         case 'week':
             return {
-                moment: addCalendarDays(calendar, upcoming, -7 * step),
+                moment: timeOn(civilDayAhead(on, -7 * step), hour, minute),
                 shiftedForMissingDayBit: false,
             };
-        case 'year': {
-            const seedDay = item.dueMonthDay ?? parts.day;
-            return civilAt(
-                calendar,
-                parts.year - step,
-                parts.month,
-                seedDay,
-                parts.hour,
-                parts.minute,
-            );
-        }
+        case 'year':
+            return civilAt(on.year - step, on.month, item.dueMonthDay ?? on.day, hour, minute);
         case 'month':
-            return previousMonthSet(item, upcoming, parts, step, calendar);
+            return previousMonthSet(item, upcoming, on, step, hour, minute);
         default:
             return null;
     }
@@ -129,15 +137,16 @@ function previousSet(
 function previousMonthSet(
     item: ShapedItem,
     upcoming: number,
-    parts: CivilParts,
+    on: CivilDay,
     step: number,
-    calendar: CivilCalendar,
+    hour: number,
+    minute: number,
 ): BaseMoment | null {
+    const prev = monthAhead(on.year, on.month, -step);
     if (item.repeatWeekdayList !== undefined && item.repeatWeekdayList.length > 0) {
-        const sameMonth = weekdayMomentsInMonth(item, parts.year, parts.month, calendar)
+        const sameMonth = weekdayMomentsInMonth(item, on.year, on.month)
             .filter((one) => one.moment < upcoming);
-        const prev = addMonths(parts.year, parts.month, -step);
-        const earlier = weekdayMomentsInMonth(item, prev.year, prev.month, calendar);
+        const earlier = weekdayMomentsInMonth(item, prev.year, prev.month);
         const pool = [...sameMonth, ...earlier];
         if (pool.length === 0) {
             return null;
@@ -145,20 +154,19 @@ function previousMonthSet(
         pool.sort((a, b) => b.moment - a.moment);
         return pool[0];
     }
-    const seedDay = item.dueMonthDay ?? parts.day;
-    const prev = addMonths(parts.year, parts.month, -step);
-    return civilAt(calendar, prev.year, prev.month, seedDay, parts.hour, parts.minute);
+    return civilAt(prev.year, prev.month, item.dueMonthDay ?? on.day, hour, minute);
 }
 
 /**
  * The speaking time a Weekly Done applies to.
  *
- * That is the real fire nearest the moment Done was pressed, holiday
- * move included. Pressed before a coming speech, that speech is the
- * one marked. Pressed after a speech, that speech is the one marked.
+ * That is the fire nearest the moment Done was pressed. Pressed before a
+ * coming speech, that speech is the one marked. Pressed after a speech, that
+ * speech is the one marked. A Weekly has no Holidays, so the one before is its
+ * set weekday and the holiday move is not asked.
  */
 export function weeklyDoneCovers(item: ShapedItem, doneAt: number): number | null {
-    const latest = realFireAtOrBefore(item, doneAt, localCalendar);
+    const latest = setMomentAtOrBefore(item, doneAt);
     const upcoming = baseMoment(item, doneAt);
     if (latest === null) {
         return upcoming === null ? null : upcoming.moment;
@@ -180,53 +188,20 @@ export function weeklyHoldsUntilAfter(item: ShapedItem, covered: number): number
     return next === null ? null : next.moment;
 }
 
-/** The latest real fire at or before `now`, holiday move included. */
-function realFireAtOrBefore(
-    item: ShapedItem,
-    now: number,
-    calendar: CivilCalendar,
-): number | null {
-    const set = setMomentAtOrBefore(item, now, calendar);
-    if (set === null) {
-        return null;
-    }
-    // Holidays' entry in the engine, for one known set day. A set weekday
-    // is never moved by a short month.
-    const fireOf = (setMoment: number): number => movedOccurrence(
-        { moment: setMoment, shiftedForMissingDayBit: false },
-        item,
-        moveCalendarOf(calendar),
-    ).moment;
-    const fire = fireOf(set);
-    if (fire <= now) {
-        return fire;
-    }
-    return fireOf(addCalendarDays(calendar, set, -7));
-}
-
 /** The set weekday at its clock time, on or before `now`. */
-function setMomentAtOrBefore(
-    item: ShapedItem,
-    now: number,
-    calendar: CivilCalendar,
-): number | null {
+function setMomentAtOrBefore(item: ShapedItem, now: number): number | null {
     const weekday = item.repeatWeekdayList?.[0]?.weekdayNumber;
     if (weekday === undefined
         || item.dueHour === undefined
         || item.dueMinute === undefined) {
         return null;
     }
-    const start = calendar.partsOf(now);
-    let moment = calendar.at(start.year, start.month, start.day, item.dueHour, item.dueMinute);
-    let guard = 0;
-    while (calendar.partsOf(moment).weekday !== weekday && guard < 7) {
-        moment = addCalendarDays(calendar, moment, -1);
-        guard++;
+    const day = nearestDayOnWeekday(civilDayOf(now), [weekday], -1);
+    if (day === null) {
+        return null;
     }
-    if (moment > now) {
-        moment = addCalendarDays(calendar, moment, -7);
-    }
-    return moment;
+    const moment = timeOn(day, item.dueHour, item.dueMinute);
+    return moment <= now ? moment : timeOn(civilDayAhead(day, -7), item.dueHour, item.dueMinute);
 }
 
 /** How many units between occurrences, 1 when the count is left off. */
@@ -234,7 +209,7 @@ function intervalOf(item: ShapedItem): number {
     return item.repeatIntervalCount === undefined ? 1 : item.repeatIntervalCount;
 }
 
-function nextBase(item: ShapedItem, now: number, calendar: CivilCalendar): BaseMoment | null {
+function nextBase(item: ShapedItem, now: number): BaseMoment | null {
     if (item.repeatUnitCode === undefined) {
         if (item.dueMoment === undefined) {
             return null;
@@ -245,47 +220,46 @@ function nextBase(item: ShapedItem, now: number, calendar: CivilCalendar): BaseM
     }
     switch (item.repeatUnitCode) {
         case 'day':
-            return nextDaily(item, now, calendar);
+            return nextDaily(item, now);
         case 'week':
-            return nextWeekly(item, now, calendar);
+            return nextWeekly(item, now);
         case 'month':
             return item.repeatWeekdayList !== undefined && item.repeatWeekdayList.length > 0
-                ? nextMonthlyByWeekday(item, now, calendar)
-                : nextByMonthDay(item, now, calendar, false);
+                ? nextMonthlyByWeekday(item, now)
+                : nextByMonthDay(item, now, false);
         case 'year':
-            return nextByMonthDay(item, now, calendar, true);
+            return nextByMonthDay(item, now, true);
     }
 }
 
-function nextDaily(item: ShapedItem, now: number, calendar: CivilCalendar): BaseMoment | null {
+function nextDaily(item: ShapedItem, now: number): BaseMoment | null {
     if (item.dueHour === undefined || item.dueMinute === undefined) {
         return null;
     }
     const step = intervalOf(item);
-    const seedMoment = item.dueMoment !== undefined ? item.dueMoment : now;
-    const seed = calendar.partsOf(seedMoment);
-    let moment = calendar.at(seed.year, seed.month, seed.day, item.dueHour, item.dueMinute);
+    let day = civilDayOf(item.dueMoment !== undefined ? item.dueMoment : now);
+    let moment = timeOn(day, item.dueHour, item.dueMinute);
     while (moment <= now) {
-        moment = addCalendarDays(calendar, moment, step);
+        day = civilDayAhead(day, step);
+        moment = timeOn(day, item.dueHour, item.dueMinute);
     }
     return { moment, shiftedForMissingDayBit: false };
 }
 
-function nextWeekly(item: ShapedItem, now: number, calendar: CivilCalendar): BaseMoment | null {
+function nextWeekly(item: ShapedItem, now: number): BaseMoment | null {
     if (item.dueHour === undefined
         || item.dueMinute === undefined
         || item.repeatWeekdayList === undefined
         || item.repeatWeekdayList.length === 0) {
         return null;
     }
-    const wanted = new Set(item.repeatWeekdayList.map((one) => one.weekdayNumber));
-    const start = calendar.partsOf(now);
-    let moment = calendar.at(start.year, start.month, start.day, item.dueHour, item.dueMinute);
-    while (!wanted.has(calendar.partsOf(moment).weekday)) {
-        moment = addCalendarDays(calendar, moment, 1);
+    const day = nearestDayOnWeekday(civilDayOf(now), item.repeatWeekdayList.map((one) => one.weekdayNumber), 1);
+    if (day === null) {
+        return null;
     }
+    let moment = timeOn(day, item.dueHour, item.dueMinute);
     if (moment <= now) {
-        moment = addCalendarDays(calendar, moment, 7);
+        moment = timeOn(civilDayAhead(day, 7), item.dueHour, item.dueMinute);
     }
     return { moment, shiftedForMissingDayBit: false };
 }
@@ -308,13 +282,12 @@ function nextWeekly(item: ShapedItem, now: number, calendar: CivilCalendar): Bas
 function nextByMonthDay(
     item: ShapedItem,
     now: number,
-    calendar: CivilCalendar,
     yearly: boolean,
 ): BaseMoment | null {
     if (item.dueHour === undefined || item.dueMinute === undefined) {
         return null;
     }
-    const seed = calendar.partsOf(item.dueMoment !== undefined ? item.dueMoment : now);
+    const seed = civilDayOf(item.dueMoment !== undefined ? item.dueMoment : now);
     const seedDay = item.dueMonthDay ?? seed.day;
     const seedMonth = seed.month;
     const step = intervalOf(item);
@@ -323,12 +296,12 @@ function nextByMonthDay(
         // A seed years back, such as a Birthday whose saved year has gone
         // by, starts at last year, in step. Every year before that is
         // already behind `now`, so the walk finds the same fire.
-        const lastYear = calendar.partsOf(now).year - 1;
+        const lastYear = civilDayOf(now).year - 1;
         if (year < lastYear) {
             year += Math.floor((lastYear - year) / step) * step;
         }
         for (let n = 0; n < 8; n++) {
-            const candidate = civilAt(calendar, year, seedMonth, seedDay, item.dueHour, item.dueMinute);
+            const candidate = civilAt(year, seedMonth, seedDay, item.dueHour, item.dueMinute);
             if (candidate.moment > now) {
                 return candidate;
             }
@@ -339,11 +312,11 @@ function nextByMonthDay(
     let year = seed.year;
     let month = seed.month;
     for (let n = 0; n < 48; n++) {
-        const candidate = civilAt(calendar, year, month, seedDay, item.dueHour, item.dueMinute);
+        const candidate = civilAt(year, month, seedDay, item.dueHour, item.dueMinute);
         if (candidate.moment > now) {
             return candidate;
         }
-        const next = addMonths(year, month, step);
+        const next = monthAhead(year, month, step);
         year = next.year;
         month = next.month;
     }
@@ -354,11 +327,7 @@ function nextByMonthDay(
 // Week and Day of First Full Week each hand a weekday entry, and this reads
 // it. The options themselves are `modules/options/same-day-nth-week/` and
 // `modules/options/day-of-first-full-week/`.
-function nextMonthlyByWeekday(
-    item: ShapedItem,
-    now: number,
-    calendar: CivilCalendar,
-): BaseMoment | null {
+function nextMonthlyByWeekday(item: ShapedItem, now: number): BaseMoment | null {
     if (item.dueHour === undefined || item.dueMinute === undefined
         || item.repeatWeekdayList === undefined) {
         return null;
@@ -367,29 +336,24 @@ function nextMonthlyByWeekday(
     // The saved date is the seed, the same as a numbered-day monthly. Done
     // moves that date, so the next occurrence is next month's weekday, not
     // today's. A missing date still starts from now.
-    const seed = calendar.partsOf(item.dueMoment !== undefined ? item.dueMoment : now);
+    const seed = civilDayOf(item.dueMoment !== undefined ? item.dueMoment : now);
     let year = seed.year;
     let month = seed.month;
     for (let n = 0; n < 48; n++) {
-        const candidates = weekdayMomentsInMonth(item, year, month, calendar);
+        const candidates = weekdayMomentsInMonth(item, year, month);
         const later = candidates.filter((one) => one.moment > now);
         if (later.length > 0) {
             later.sort((a, b) => a.moment - b.moment);
             return later[0];
         }
-        const next = addMonths(year, month, step);
+        const next = monthAhead(year, month, step);
         year = next.year;
         month = next.month;
     }
     return null;
 }
 
-function weekdayMomentsInMonth(
-    item: ShapedItem,
-    year: number,
-    month: number,
-    calendar: CivilCalendar,
-): BaseMoment[] {
+function weekdayMomentsInMonth(item: ShapedItem, year: number, month: number): BaseMoment[] {
     if (item.dueHour === undefined
         || item.dueMinute === undefined
         || item.repeatWeekdayList === undefined) {
@@ -408,7 +372,7 @@ function weekdayMomentsInMonth(
         }
         for (const day of days) {
             candidates.push({
-                moment: calendar.at(year, month, day, item.dueHour, item.dueMinute),
+                moment: timeOn({ year, month, day }, item.dueHour, item.dueMinute),
                 shiftedForMissingDayBit: false,
             });
         }
@@ -416,29 +380,16 @@ function weekdayMomentsInMonth(
     return candidates;
 }
 
+/** The days of a month a weekday entry names: every one of them, the nth, or the last. */
 function daysMatching(year: number, month: number, weekday: RepeatWeekday): number[] {
-    const dates: number[] = [];
-    const last = daysInMonth(year, month);
-    for (let day = 1; day <= last; day++) {
-        if (weekdayOfCivilDate(year, month, day) === weekday.weekdayNumber) {
-            dates.push(day);
-        }
-    }
     if (weekday.weekdayOrdinalCount === undefined) {
-        return dates;
+        return weekdaysInMonth(year, month, weekday.weekdayNumber);
     }
-    if (weekday.weekdayOrdinalCount === -1) {
-        return dates.length === 0 ? [] : [dates[dates.length - 1]];
-    }
-    const index = weekday.weekdayOrdinalCount - 1;
-    if (index < 0 || index >= dates.length) {
-        return [];
-    }
-    return [dates[index]];
+    const day = nthWeekdayInMonth(year, month, weekday.weekdayNumber, weekday.weekdayOrdinalCount);
+    return day === null ? [] : [day];
 }
 
 function civilAt(
-    calendar: CivilCalendar,
     year: number,
     month: number,
     seedDay: number,
@@ -447,79 +398,9 @@ function civilAt(
 ): BaseMoment {
     const day = dayThatExists(year, month, seedDay);
     return {
-        moment: calendar.at(year, month, day, hour, minute),
+        moment: timeOn({ year, month, day }, hour, minute),
         shiftedForMissingDayBit: day !== seedDay,
     };
-}
-
-function weekdayOfCivilDate(year: number, month: number, day: number): number {
-    return new Date(Date.UTC(year, month, day)).getUTCDay();
-}
-
-function addMonths(year: number, month: number, count: number): { year: number; month: number } {
-    const total = year * 12 + month + count;
-    return { year: Math.floor(total / 12), month: total % 12 };
-}
-
-/**
- * The calendar a due rule is worked in: a moment's date and clock on it, and
- * the moment a date and clock fall at. There is one, the phone's own,
- * `localCalendar` below.
- */
-interface CivilParts {
-    year: number;
-    month: number;
-    day: number;
-    hour: number;
-    minute: number;
-    weekday: number;
-}
-
-interface CivilCalendar {
-    partsOf(ms: number): CivilParts;
-    at(year: number, month: number, day: number, hour: number, minute: number): number;
-}
-
-/** The phone's own calendar: the dates and clock times the phone shows. */
-const localCalendar: CivilCalendar = {
-    partsOf(ms: number): CivilParts {
-        const when = new Date(ms);
-        return {
-            year: when.getFullYear(),
-            month: when.getMonth(),
-            day: when.getDate(),
-            hour: when.getHours(),
-            minute: when.getMinutes(),
-            weekday: when.getDay(),
-        };
-    },
-    at(year: number, month: number, day: number, hour: number, minute: number): number {
-        return new Date(year, month, day, hour, minute, 0, 0).getTime();
-    },
-};
-
-/**
- * The calendar arithmetic the holiday move is handed, so the move never asks
- * this file.
- */
-function moveCalendarOf(calendar: CivilCalendar): MoveCalendar {
-    return {
-        dayOf: (moment) => calendar.partsOf(moment),
-        daysAway: (moment, count) => addCalendarDays(calendar, moment, count),
-    };
-}
-
-function addCalendarDays(calendar: CivilCalendar, moment: number, count: number): number {
-    const parts = calendar.partsOf(moment);
-    const noon = new Date(Date.UTC(parts.year, parts.month, parts.day, 12, 0, 0));
-    noon.setUTCDate(noon.getUTCDate() + count);
-    return calendar.at(
-        noon.getUTCFullYear(),
-        noon.getUTCMonth(),
-        noon.getUTCDate(),
-        parts.hour,
-        parts.minute,
-    );
 }
 
 /**
@@ -539,11 +420,7 @@ function momentFromLead(lead: LeadTime, base: number, clockTimes: ClockTimes): n
         return base - howLongBefore;
     }
     const which = clockTimes[lead.leadNamedTimeCode];
-    const fire = new Date(base);
-    fire.setHours(0, 0, 0, 0);
-    fire.setDate(fire.getDate() - lead.leadDaysBefore);
-    fire.setHours(which.hour, which.minute, 0, 0);
-    return fire.getTime();
+    return timeOn(civilDayAhead(civilDayOf(base), -lead.leadDaysBefore), which.hour, which.minute);
 }
 
 // ---------------------------------------------------------------------------
@@ -552,12 +429,6 @@ function momentFromLead(lead: LeadTime, base: number, clockTimes: ClockTimes): n
 // Moved here from shown-on-date.ts with the decision tree (#151-new): the
 // tree's stage one and the Snooze save both walk the calendar, and the
 // calendar work lives in this file.
-
-/** True when two moments fall on the same calendar day. */
-export function sameCalendarDay(a: number, b: number): boolean {
-    const one = new Date(a);
-    return isSameDate(one.getFullYear(), one.getMonth(), one.getDate(), new Date(b));
-}
 
 /** True when the item's own schedule fires on that day, holiday moves included. */
 export function occursOn(shaped: ShapedItem, when: Date): boolean {
@@ -579,12 +450,10 @@ export function fireAfter(shaped: ShapedItem, moment: number): number | null {
 
 /** The first fire after this moment, with whether the last-existing-day rule moved it. */
 export function baseAfter(shaped: ShapedItem, moment: number): BaseMoment | null {
-    const from = new Date(moment);
     for (let day = 0; day < 10; day++) {
-        const base = baseMoment(shaped, from.getTime());
+        const base = baseMoment(shaped, daysLater(moment, day));
         if (base === null) return null;
         if (base.moment > moment) return base;
-        from.setDate(from.getDate() + 1);
     }
     return null;
 }
@@ -605,18 +474,17 @@ export function fireBefore(shaped: ShapedItem, moment: number): number | null {
     return latest;
 }
 
+/**
+ * A moment at least two of the item's steps before this one, for the walk up
+ * to the latest fire to start from. A month or a year goes back to the start
+ * of the month's first day, which is earlier still and so walks to the same fire.
+ */
 function twoCyclesBefore(shaped: ShapedItem, moment: number): number {
     const count = 2 * (shaped.repeatIntervalCount ?? 1);
-    const back = new Date(moment);
-    if (shaped.repeatUnitCode === 'week') {
-        back.setDate(back.getDate() - 7 * count);
-    } else if (shaped.repeatUnitCode === 'year') {
-        back.setFullYear(back.getFullYear() - count);
-    } else if (shaped.repeatUnitCode === 'day') {
-        back.setDate(back.getDate() - count);
-    } else {
-        back.setDate(1);
-        back.setMonth(back.getMonth() - count);
-    }
-    return back.getTime();
+    if (shaped.repeatUnitCode === 'week') return daysLater(moment, -7 * count);
+    if (shaped.repeatUnitCode === 'day') return daysLater(moment, -count);
+    const on = civilDayOf(moment);
+    const months = shaped.repeatUnitCode === 'year' ? 12 * count : count;
+    const back = monthAhead(on.year, on.month, -months);
+    return timeOn({ year: back.year, month: back.month, day: 1 }, 0, 0);
 }

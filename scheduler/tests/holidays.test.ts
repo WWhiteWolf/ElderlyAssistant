@@ -15,7 +15,7 @@ import {
     sanitizeEnteredHolidayDates,
     tickedHolidaysWithoutDate,
 } from '../../modules/options/holidays/holiday-lists.ts';
-import type { CivilDay } from '../../modules/options/holidays/holiday-lists.ts';
+import type { CivilDay } from '../../constants/dates.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 function day(year: number, month: number, dayNumber: number): CivilDay {

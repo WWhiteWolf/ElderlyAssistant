@@ -4,7 +4,7 @@
 // (Patrick, 167-new). When the time it marked is on a different day, the line
 // carries that day too, as "Due 12/05". Nothing here touches storage.
 
-import { sameCalendarDay } from './leadmoments.ts';
+import { sameCalendarDay } from '../constants/dates.ts';
 
 export interface DoneLogDays {
     /** The day the line goes under: the day Done was tapped. */

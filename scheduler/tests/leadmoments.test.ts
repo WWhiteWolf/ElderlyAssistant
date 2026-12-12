@@ -1,11 +1,14 @@
 // Tests for the piece that turns a lead time into a moment on the clock.
 
 import {
+    baseMoment,
     shadedDaysInMonth,
     weeklyDoneCovers,
     weeklyHoldsUntilAfter,
 } from '../leadmoments.ts';
 import type { LeadTime, ShapedItem, ShapedItemFields } from '../inputshape.ts';
+import { translateReminderItem } from '../translators/translate.ts';
+import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
 import { CLOCK, momentsFor } from './helpers.ts';
 import { assertSame, test } from './runner.ts';
@@ -51,6 +54,11 @@ function item(changes: Partial<ShapedItemFields> = {}): ShapedItem {
         leadTimeList: [NOTHING_BEFORE],
         ...changes,
     };
+}
+
+/** A reminder as the app saves it, through the app's own translator. */
+function translated(saved: Partial<ReminderItem> & Pick<ReminderItem, 'kind'>): ShapedItem {
+    return translateReminderItem({ id: 'r1', label: 'Take the tablets', ...saved });
 }
 
 function momentsOf(changes: Partial<ShapedItemFields> = {}, now: number = NOW): number[] {
@@ -833,31 +841,35 @@ export function runLeadMomentsTests(): void {
         );
     });
 
-    test('Done after a holiday move holds until the next real fire, not the set weekday', () => {
-        // Thanksgiving 2026 is Thursday 26 November. Day after moves it
-        // to Friday the 27th. Done that Friday. The next week has no
-        // holiday, so the mark holds until Thursday 3 December.
-        const weekly = item({
-            sourceScreenCode: 'weekly',
-            repeatUnitCode: 'week',
-            repeatWeekdayList: [{ weekdayNumber: 4 }],
-            dueHour: 10,
-            dueMinute: 0,
-            holidayMoveCode: 'after',
-            chosenHolidayIdList: FEDERAL,
-            dueMoment: undefined,
-        });
-        const doneAt = at(2026, 10, 27, 11, 0);
-        const covered = weeklyDoneCovers(weekly, doneAt);
-        assertSame(
-            covered,
-            at(2026, 10, 27, 10, 0),
-            'the Friday it spoke is the one marked',
-        );
+    test('Done the day after a weekly speech covers that speech, and holds until the next one', () => {
+        // A Thursday weekly at ten. Done on Friday 27 November 2026 at eleven
+        // is nearer Thursday's speech than the next.
+        const weekly = translated({ kind: 'weekly', day: 4, hour: 10, minute: 0 });
+        const covered = weeklyDoneCovers(weekly, at(2026, 10, 27, 11, 0));
+        assertSame(covered, at(2026, 10, 26, 10, 0), 'the Thursday it spoke is the one marked');
         assertSame(
             covered === null ? null : weeklyHoldsUntilAfter(weekly, covered),
             at(2026, 11, 3, 10, 0),
-            'the mark stays until the next real fire',
+            'the mark stays until the next Thursday',
         );
+        assertSame(
+            weeklyDoneCovers(weekly, at(2026, 11, 2, 20, 0)),
+            at(2026, 11, 3, 10, 0),
+            'Done on the Wednesday evening is nearer the coming speech',
+        );
+    });
+
+    // ---- the spring clock change: each step at the reminder's own time ----
+    // On Sunday 8 March 2026 the clocks skip from two to three in the morning.
+
+    test('A Monday weekly at 2:30 in the morning, worked out before the spring change, is Monday at 2:30', () => {
+        const found = baseMoment(translated({ kind: 'weekly', day: 1, hour: 2, minute: 30 }), at(2026, 2, 7, 12, 0));
+        assertSame(found?.moment, at(2026, 2, 9, 2, 30), 'the walk crossed Sunday, which has no 2:30, and kept its own time');
+    });
+
+    test('A daily at 2:30 in the morning comes at 3:30 on the change day only', () => {
+        const daily = translated({ kind: 'daily', hour: 2, minute: 30 });
+        assertSame(baseMoment(daily, at(2026, 2, 8, 1, 0))?.moment, at(2026, 2, 8, 3, 30), 'Sunday has no 2:30, so the phone gives 3:30');
+        assertSame(baseMoment(daily, at(2026, 2, 8, 23, 0))?.moment, at(2026, 2, 9, 2, 30), 'Monday is back at 2:30');
     });
 }

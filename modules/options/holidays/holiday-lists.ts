@@ -22,15 +22,15 @@
 // Months count from 0 for January, as JavaScript's dates do. The file reads
 // nothing and knows nothing of the phone, so Node tests it.
 
-import { daysInMonth, isRealDay } from '../../../constants/dates.ts';
+import {
+    civilDayAhead,
+    isRealDay,
+    nthWeekdayInMonth,
+    sameCivilDay,
+    weekdayOf,
+    type CivilDay,
+} from '../../../constants/dates.ts';
 import type { CustomHolidayDay, EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
-
-/** One day on the calendar. Months count from 0. */
-export interface CivilDay {
-    year: number;
-    month: number;
-    day: number;
-}
 
 /** Which list a holiday is shown in. */
 export type HolidayListCode = 'federal' | 'state' | 'customary' | 'religious';
@@ -190,7 +190,8 @@ function electionDayIn(year: number): CivilDay | null {
     if (year % 2 !== 0) {
         return null;
     }
-    return addDays({ year, month: NOV, day: nthWeekdayOfMonth(year, NOV, MON, 1) }, 1);
+    const firstMonday = nthWeekdayInMonth(year, NOV, MON, 1);
+    return firstMonday === null ? null : civilDayAhead({ year, month: NOV, day: firstMonday }, 1);
 }
 
 /**
@@ -485,7 +486,7 @@ export function keptDaysIn(
         && weekdayOf(kept) === FRI
         && isFederalHolidayItself(kept)
     ) {
-        return [own, addDays(own, 2)];
+        return [own, civilDayAhead(own, 2)];
     }
     return [own, kept];
 }
@@ -514,7 +515,7 @@ export function chosenDaysOn(on: CivilDay, choice: HolidayChoice): string[] {
         // A kept Friday or Monday can cross into the next or last year, as
         // a Saturday New Year's Day kept on the Friday before.
         for (const year of [on.year - 1, on.year, on.year + 1]) {
-            if (keptDaysIn(holiday, year, entered).some((kept) => sameDay(kept, on))) {
+            if (keptDaysIn(holiday, year, entered).some((kept) => sameCivilDay(kept, on))) {
                 found.push(id);
                 break;
             }
@@ -552,11 +553,11 @@ function workOutAppDate(rule: HolidayRule, year: number): CivilDay | null {
         case 'date':
             return { year, month: rule.month, day: rule.day };
         case 'weekday': {
-            const day = nthWeekdayOfMonth(year, rule.month, rule.weekday, rule.nth);
-            return addDays({ year, month: rule.month, day }, rule.addDayCount ?? 0);
+            const day = nthWeekdayInMonth(year, rule.month, rule.weekday, rule.nth);
+            return day === null ? null : civilDayAhead({ year, month: rule.month, day }, rule.addDayCount ?? 0);
         }
         case 'formula':
-            return addDays(formulaDateIn(rule.formulaCode, year), rule.addDayCount ?? 0);
+            return civilDayAhead(formulaDateIn(rule.formulaCode, year), rule.addDayCount ?? 0);
         case 'table':
             return null;
         case 'partial':
@@ -573,11 +574,11 @@ function formulaDateIn(code: HolidayFormulaCode, year: number): CivilDay {
         case 'roshHashanah':
             return roshHashanahIn(year);
         case 'yomKippur':
-            return addDays(roshHashanahIn(year), 9);
+            return civilDayAhead(roshHashanahIn(year), 9);
         case 'passover':
             // The first day of Passover is always 163 days before the Rosh
             // Hashanah that follows it.
-            return addDays(roshHashanahIn(year), -163);
+            return civilDayAhead(roshHashanahIn(year), -163);
         case 'hanukkah':
             return hanukkahIn(year);
     }
@@ -612,7 +613,7 @@ function orthodoxEasterIn(year: number): CivilDay {
     const monthNumber = Math.floor((d + e + 114) / 31);
     const day = ((d + e + 114) % 31) + 1;
     const julianLag = Math.floor(year / 100) - Math.floor(year / 400) - 2;
-    return addDays({ year, month: monthNumber - 1, day }, julianLag);
+    return civilDayAhead({ year, month: monthNumber - 1, day }, julianLag);
 }
 
 // The Hebrew calendar's arithmetic, counted in whole days from a fixed
@@ -643,8 +644,7 @@ function hebrewNewYearDay(hebrewYear: number): number {
 }
 
 function civilDayOfFixedDay(fixedDay: number): CivilDay {
-    const when = new Date((fixedDay - DAY_OF_1970) * 86_400_000);
-    return { year: when.getUTCFullYear(), month: when.getUTCMonth(), day: when.getUTCDate() };
+    return civilDayAhead({ year: 1970, month: 0, day: 1 }, fixedDay - DAY_OF_1970);
 }
 
 /** Rosh Hashanah in the autumn of a year on today's calendar. */
@@ -673,48 +673,23 @@ function weekendKeptDay(own: CivilDay, code: WeekendKeepCode): CivilDay | null {
         return null;
     }
     if (weekdayNumber === 0) {
-        return addDays(own, 1);
+        return civilDayAhead(own, 1);
     }
     if (weekdayNumber === 6 && code === 'fridayOrMonday') {
-        return addDays(own, -1);
+        return civilDayAhead(own, -1);
     }
     return null;
 }
 
 /** A federal holiday's own date, not a kept Friday or Monday. */
 function isFederalHolidayItself(on: CivilDay): boolean {
-    return HOLIDAYS.some(
-        (holiday) => holiday.listCode === 'federal'
-            && sameDay(appDateIn(holiday, on.year) ?? { year: 0, month: 0, day: 0 }, on),
-    );
-}
-
-function sameDay(a: CivilDay, b: CivilDay): boolean {
-    return a.year === b.year && a.month === b.month && a.day === b.day;
-}
-
-function weekdayOf(on: CivilDay): number {
-    return new Date(Date.UTC(on.year, on.month, on.day)).getUTCDay();
-}
-
-function addDays(on: CivilDay, count: number): CivilDay {
-    if (count === 0) {
-        return on;
-    }
-    const noon = new Date(Date.UTC(on.year, on.month, on.day, 12, 0, 0));
-    noon.setUTCDate(noon.getUTCDate() + count);
-    return { year: noon.getUTCFullYear(), month: noon.getUTCMonth(), day: noon.getUTCDate() };
-}
-
-function nthWeekdayOfMonth(year: number, month: number, weekdayNumber: number, nth: number): number {
-    const last = daysInMonth(year, month);
-    const days: number[] = [];
-    for (let day = 1; day <= last; day++) {
-        if (new Date(Date.UTC(year, month, day)).getUTCDay() === weekdayNumber) {
-            days.push(day);
+    return HOLIDAYS.some((holiday) => {
+        if (holiday.listCode !== 'federal') {
+            return false;
         }
-    }
-    return nth === -1 ? days[days.length - 1] : days[nth - 1];
+        const own = appDateIn(holiday, on.year);
+        return own !== null && sameCivilDay(own, on);
+    });
 }
 
 // ---- the dates the person typed, kept once for the whole app ----

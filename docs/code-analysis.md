@@ -58,8 +58,8 @@ Each part is done the same way, so the parts can be trusted alike.
   nothing is needed to take one off, and the two old zone fields do not go
   on the list of retired fields. This takes the place of the earlier decision to take
   Time zone off Birthdays, which is no longer needed.
-- **The engine's calendar hand-off comes out, as one piece, built first
-  next sitting.** Recommended and agreed. Not built. The calendar handed
+- **The engine's calendar hand-off comes out, as one piece.** Recommended
+  and agreed. Built on the Mac. The calendar handed
   through `scheduler/leadmoments.ts` can only be the phone's own. The
   holiday move reads `constants/dates.ts` itself in place of
   `MoveCalendar`, and Holidays still never asks the engine, since
@@ -826,7 +826,10 @@ walks a word that cannot happen.**
   go, or are written for a word that happens.
 
 **27. The holiday move's second way in can never move anything, and the
-case its tests are about is tried only on kinds without Holidays.**
+case its tests are about is tried only on kinds without Holidays. The code
+half is fixed:** the Weekly Done road takes the set weekday and no longer
+asks the move, which has one way in, `baseMoment`. The test that held up
+that road went with it. The tests half waits.
 - Where: `realFireAtOrBefore` in `scheduler/leadmoments.ts`, lines 250 to
   272, which `weeklyDoneCovers` calls; and `movedOccurrence` in
   `modules/options/holidays/holiday-move.ts`, line 80.
@@ -1082,7 +1085,12 @@ reading and by searching the whole app; none was run.
 ### Faults: the app does the wrong thing
 
 **39. A reminder between 2 and 3 in the morning can be set an hour late
-around the spring clock change.**
+around the spring clock change. Fixed.** Every step of the engine's walks
+is the date moved on, then the reminder's own time on it, with tests of a
+Weekly and a Daily at 2:30 across the change, made through the translator.
+The holiday move keeps the time of day the occurrence already had; it
+differs from the reminder's own time only for a chosen day on the spring
+change Sunday at a time it skips, and is left as it is.
 - Where: `addCalendarDays` in `scheduler/leadmoments.ts`, as `nextDaily`,
   `nextWeekly`, `setMomentAtOrBefore`, `previousSet` and
   `realFireAtOrBefore` step with it.
@@ -1099,7 +1107,16 @@ around the spring clock change.**
 
 ### One rule made in more than one place
 
-**40. Calendar sums written outside the dates file.** The dates ruling in
+**40. Calendar sums written outside the dates file. Fixed,** apart from
+Done's month and day steps, which go with finding 41. `constants/dates.ts`
+now holds a calendar day and the day a moment falls on, a time of day on a
+day, a day so many days away, a month so many months away, a day's
+weekday, the nearest day on a weekday, a month's days on a weekday with the
+nth or last of them, and one same-day check, each tested in
+`scheduler/tests/dates.test.ts`. Inside the file, midnight, noon and the
+day of a moment are each written once. The engine, Holidays (the Jewish
+holidays' day count included), the holiday move and the missed-day walk
+read them there, and the copies are gone. The dates ruling in
 `docs/rulings.md` gives every date sum one home, `constants/dates.ts`.
 - The weekday a date falls on, three times: `weekdayOfCivilDate` in
   `scheduler/leadmoments.ts`; `weekdayOf` in
@@ -1167,7 +1184,12 @@ searching or by running, before it moves up or is left out.
   other half of this lead, a held zone at a time the clock change skips or
   repeats, went with the Time zone option.
 - **Whether anything outside the engine calls `weeklyDoneCovers`**
-  (finding 27).
+  (finding 27). Checked by searching: only `scheduler/tree.ts`.
+- **An offset of days before counts whole 24-hour lengths**
+  (`momentFromLead` in `scheduler/leadmoments.ts`). An Appointment's "1 day
+  before" across the autumn clock change would speak an hour off its time.
+  The design says an offset "subtracts its days", which does not settle
+  whether calendar days were meant. Found by reading, not run.
 
 ## Questions that are Patrick's, not shortcuts
 
@@ -1218,6 +1240,17 @@ open.
   message should persist afterwards." (pinned in
   `scheduler/tests/whenmissedoption.test.ts` line 69). The answer does not
   change how long Done shows; by design the tick follows its kind alone.
+- **Calendar sums still written by hand, outside finding 40's list:** "how many
+  days ago" divides by a day's length in `scheduler/tree.ts` (the
+  missed-line days past); the weekday a moment falls on is read by hand in
+  `modules/options/flexible/meaning.ts`; Done's Quarterly day step in
+  `modules/advance-dated-item.ts` (with finding 41); and the date picker's
+  month step in `components/DateTimeControl.tsx`. Each has its home in
+  `constants/dates.ts`.
+- **A Weekly with more than one weekday** would go to the same weekday next
+  week once today's time has passed, skipping a later chosen day this week
+  (`nextWeekly` in `scheduler/leadmoments.ts`). The translator gives a
+  Weekly one weekday, so it cannot happen today.
 - **The week words "1st", "2nd", "3rd", "4th" and "Last" are written
   twice:** `WEEK_CHOICES` in `modules/options/same-day-nth-week/meaning.ts`,
   and by hand in the row's schedule line in `modules/reminder-items.ts`.

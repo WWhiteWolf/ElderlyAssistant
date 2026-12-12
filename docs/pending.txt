@@ -18,9 +18,8 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: the calendar work, first thing next sitting (What's Next 9). Your
-phone build whenever you choose (Pending 1). Then early reminders get only
-OK (What's Next 7).
+Next: early reminders get only OK, first thing next sitting (What's
+Next 7). Your phone build whenever you choose (Pending 1).
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -61,8 +60,8 @@ the tests wait until later. Which way is yours to say.
 6. THE CODE ANALYSIS. Every file is being read against your design,
    to find each place the easy way was taken. The findings are in
    docs/code-analysis.md. Part one, the engine and its tests, is read,
-   and its fixes are built on the Mac, except the calendar work (What's
-   Next 9) and the next one worked out three ways (Noted 17). The test
+   and its fixes are built on the Mac, except the next one worked out
+   three ways (Noted 16). The test
    findings and the leads wait until later. What comes after the engine
    is yours to say.
 7. EARLY REMINDERS GET ONLY OK. Your decision: every early reminder,
@@ -86,16 +85,8 @@ the tests wait until later. Which way is yours to say.
    weighed yet. It gets its own sitting: what it would take, what it
    costs, and whether it is the better way. Checked so far: it does
    not touch Yearly reminders or Birthdays, which each keep their own
-   date. Recommended, not yet agreed: it comes after the calendar work
-   (What's Next 9).
-9. THE CALENDAR WORK. Recommended, and you agreed: the engine's own
-   calendar code is made simpler, now that the phone's calendar is the
-   only one left, as one piece, built first thing next sitting. The same
-   piece gives the date sums the engine and Holidays each write their own
-   way one home in the dates file, fixes the 2 AM reminder (Noted 16),
-   and stops a Weekly's Done from asking the holiday move, which never
-   moves anything there. Nothing you see changes, apart from the 2 AM
-   reminder coming right. Heavy work, best on Opus 5.5 at extra high.
+   date. Recommended, not yet agreed: it gets its own sitting, now that
+   the calendar work is done.
 
 
 PENDING
@@ -125,6 +116,9 @@ Things waiting on something — mostly on a build.
    - The Appointment alert says "Due: Dec 5, 2026 at 2:00 PM".
    - On a flexible Weekly, changing the day or time while the Done tick
      shows no longer counts the first new time as already done.
+   - A reminder set between 2 and 3 in the morning comes at its own time
+     after the spring clock change, not an hour late. Nothing to try
+     until March.
    Worth trying on purpose: the Edit page and the Options pages, which
    were reworked and so far are checked only on the Mac; and that alerts
    arrive and old ones go away as they should, since the way the app
@@ -168,19 +162,16 @@ NOTED, NOT STARTED
     page, calls the someday page Extended rather than Bucket List, and
     lists Time zone under Options; there may be more. Your decision:
     left for later.
-16. A reminder set between 2 and 3 in the morning can come an hour
-    late around the spring clock change. A Weekly on Monday at 2:30,
-    worked out that weekend, is set for 3:30: each day the app steps
-    through takes its time from the day before, so the skipped hour
-    sticks. Found by reading the code, not tried. To be fixed with the
-    calendar work (What's Next 9).
-17. When is the next one? The app works that out three separate ways,
+16. When is the next one? The app works that out three separate ways,
     in three places: when it sets the alert; when Done moves a
     Monthly, Quarterly, Yearly or Birthday on; and when a Birthday is
     saved or restored. Copies like that can drift apart. The better
     way is one place that answers it, with the others asking. Merging
-    them is meant to change nothing you see. A piece of its own, after
-    the calendar work.
+    them is meant to change nothing you see. A piece of its own, next
+    in the code analysis.
+17. An Appointment's "1 day before" reminder counts a whole 24 hours.
+    On the night the clocks go back in the autumn, it would speak an
+    hour off its time. Found by reading the code, not tried.
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
@@ -212,6 +203,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+288. 215-new (2026-12-12) — The calendar work built on the Mac: the
+    engine no longer hands a calendar around, the 2 AM reminder comes
+    right, a Weekly's Done no longer asks the holiday move, and every
+    date sum the engine, Holidays and the missed-day walk wrote their own
+    way now has one home in the dates file. Found along the way: the
+    Appointment's "1 day before" across the autumn clock change (Noted
+    17).
 287. 214-new (2026-12-12) — The calendar work looked into and agreed, to
     be built first thing next sitting (What's Next 9). Your idea for the
     year's dates noted, not yet weighed (What's Next 8); checked that it

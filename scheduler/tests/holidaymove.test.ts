@@ -14,7 +14,6 @@ import {
     moveStepOf,
     type CarriedBits,
     type MoveBits,
-    type MoveCalendar,
     type Occurrence,
 } from '../../modules/options/holidays/holiday-move.ts';
 import { assertSame, test } from './runner.ts';
@@ -29,19 +28,6 @@ function at(year: number, month: number, day: number, hour: number, minute: numb
 function occurrence(moment: number): Occurrence {
     return { moment, shiftedForMissingDayBit: false };
 }
-
-/** The phone's own calendar, as the engine hands it. */
-const LOCAL: MoveCalendar = {
-    dayOf: (moment) => {
-        const when = new Date(moment);
-        return { year: when.getFullYear(), month: when.getMonth(), day: when.getDate() };
-    },
-    daysAway: (moment, count) => {
-        const when = new Date(moment);
-        when.setDate(when.getDate() + count);
-        return when.getTime();
-    },
-};
 
 /** A shaped reminder; each test changes only the fields it is about. */
 function item(changes: Partial<ShapedItemFields> = {}): ShapedItem {
@@ -125,7 +111,7 @@ export function runHolidayMoveTests(): void {
     test('Christmas 2026 on Day before, with Christmas Eve also chosen, lands on another chosen day', () => {
         const christmas = item({ holidayMoveCode: 'before', chosenHolidayIdList: [...FEDERAL, 'christmas-eve'] });
         assertSame(
-            moveBitsOf(occurrence(at(2026, 11, 25, 9, 0)), christmas, LOCAL),
+            moveBitsOf(occurrence(at(2026, 11, 25, 9, 0)), christmas),
             moveBits({ landsOnAnotherBit: true }),
             'on a chosen day, and the day before is another',
         );
@@ -133,7 +119,7 @@ export function runHolidayMoveTests(): void {
 
     test('With Holidays off, or on a day a short month moved, the chosen days are not looked at', () => {
         assertSame(
-            moveBitsOf(occurrence(at(2026, 11, 25, 9, 0)), item({ chosenHolidayIdList: FEDERAL }), LOCAL),
+            moveBitsOf(occurrence(at(2026, 11, 25, 9, 0)), item({ chosenHolidayIdList: FEDERAL })),
             {
                 holidaysOnBit: false,
                 shiftedForMissingDayBit: false,
@@ -147,7 +133,6 @@ export function runHolidayMoveTests(): void {
             moveBitsOf(
                 { moment: at(2026, 11, 25, 9, 0), shiftedForMissingDayBit: true },
                 item({ holidayMoveCode: 'before', chosenHolidayIdList: FEDERAL }),
-                LOCAL,
             ),
             moveBits({ shiftedForMissingDayBit: true, onChosenDayBit: false }),
             'a shifted day is left where it is, so nothing more is asked',
@@ -163,7 +148,6 @@ export function runHolidayMoveTests(): void {
             () => occurrence(at(2026, 10, 26, 12, 0)),
             THURSDAY_WEEKLY,
             at(2026, 10, 26, 13, 0),
-            LOCAL,
         );
         assertSame(bits, ALL_CARRIED, 'every fact yes');
     });
@@ -174,7 +158,6 @@ export function runHolidayMoveTests(): void {
             () => occurrence(at(2026, 10, 19, 12, 0)),
             THURSDAY_WEEKLY,
             at(2026, 10, 26, 11, 0),
-            LOCAL,
         );
         assertSame(bits.previousPassedBit, true, 'the 19th has passed');
         assertSame(bits.previousMovedBit, false, 'but was no holiday');
@@ -195,7 +178,6 @@ export function runHolidayMoveTests(): void {
             () => occurrence(at(2026, 10, 26, 12, 0)),
             daily,
             at(2026, 10, 26, 13, 0),
-            LOCAL,
         );
         assertSame(bits.movedStillAheadBit, true, 'Thursday\'s alert moved to Friday, still ahead');
         assertSame(bits.earlierThanNextBit, false, 'Friday\'s own alert is the same moment');
@@ -211,13 +193,13 @@ export function runHolidayMoveTests(): void {
         const upcoming = occurrence(at(2026, 11, 3, 12, 0));
         const now = at(2026, 10, 26, 13, 0);
 
-        const before = carriedBitsOf(upcoming, previousOf, { ...THURSDAY_WEEKLY, holidayMoveCode: 'before' }, now, LOCAL);
+        const before = carriedBitsOf(upcoming, previousOf, { ...THURSDAY_WEEKLY, holidayMoveCode: 'before' }, now);
         assertSame([before.dayAfterBit, carriedIsNextBit(before)], [false, false], 'Day before carries nothing');
-        const once = carriedBitsOf(upcoming, previousOf, item({ holidayMoveCode: 'after', chosenHolidayIdList: FEDERAL }), now, LOCAL);
+        const once = carriedBitsOf(upcoming, previousOf, item({ holidayMoveCode: 'after', chosenHolidayIdList: FEDERAL }), now);
         assertSame([once.repeatsBit, carriedIsNextBit(once)], [false, false], 'an Appointment carries nothing');
         assertSame(asked, 0, 'neither stepped back');
 
-        carriedBitsOf(upcoming, previousOf, THURSDAY_WEEKLY, now, LOCAL);
+        carriedBitsOf(upcoming, previousOf, THURSDAY_WEEKLY, now);
         assertSame(asked, 1, 'a repeating Day after steps back once');
     });
 

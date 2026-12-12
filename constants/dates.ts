@@ -1,9 +1,11 @@
-// The words for the days and months, how many days a month has, how the
-// app writes a date ("Dec 5, 2026", "Mon Dec 9") and a time, the 12-hour way
-// ("2:05 PM") and the 24-hour way ("09:05"), and the one fixed form the app
-// saves a day in for itself (2026-12-10). Each is kept here once, and the app
-// and the engine both read them from here. This file asks nothing of any other, so any file can use it
-// without making a loop, and Node tests can read it.
+// The words for the days and months, how many days a month has, the calendar
+// sums (a day so many days away, a month so many months away, the weekday a
+// day falls on, the nth weekday of a month), how the app writes a date
+// ("Dec 5, 2026", "Mon Dec 9") and a time, the 12-hour way ("2:05 PM") and
+// the 24-hour way ("09:05"), and the one fixed form the app saves a day in for
+// itself (2026-12-10). Each is kept here once, and the app, the engine and
+// Holidays all read them from here. This file asks nothing of any other, so
+// any file can use it without making a loop, and Node tests can read it.
 //
 // The days count from Sunday as 0 through Saturday as 6, and the months from
 // January as 0 through December as 11, the same counting as the phone's dates.
@@ -44,16 +46,15 @@ export const FREE_MONTH_DAYS = 31;
  * counts calendar days, so a clock change in between does not move the time.
  */
 export function daysLater(stamp: number, days: number): number {
+    const on = civilDayAhead(civilDayOf(stamp), days);
     const later = new Date(stamp);
-    later.setDate(later.getDate() + days);
+    later.setFullYear(on.year, on.month, on.day);
     return later.getTime();
 }
 
 /** The start of the calendar day this moment falls on: its midnight. */
 export function startOfDay(stamp: number): number {
-    const day = new Date(stamp);
-    day.setHours(0, 0, 0, 0);
-    return day.getTime();
+    return startOfDayAhead(stamp, 0);
 }
 
 /**
@@ -62,8 +63,89 @@ export function startOfDay(stamp: number): number {
  * clock change in between never moves it off midnight.
  */
 export function startOfDayAhead(stamp: number, days: number): number {
-    const day = new Date(stamp);
-    return new Date(day.getFullYear(), day.getMonth(), day.getDate() + days).getTime();
+    return timeOn(civilDayAhead(civilDayOf(stamp), days), 0, 0);
+}
+
+/** One day on the calendar, with no time of day. Months count from 0. */
+export interface CivilDay {
+    year: number;
+    month: number;
+    day: number;
+}
+
+/** The calendar day this moment falls on, on the phone's own calendar. */
+export function civilDayOf(stamp: number): CivilDay {
+    const when = new Date(stamp);
+    return { year: when.getFullYear(), month: when.getMonth(), day: when.getDate() };
+}
+
+/**
+ * The moment this time of day comes on this calendar day, on the phone's own
+ * clock. A time the spring clock change skips comes out an hour on, as the
+ * phone gives it; the day after is at its own time again.
+ */
+export function timeOn(on: CivilDay, hour: number, minute: number): number {
+    return new Date(on.year, on.month, on.day, hour, minute, 0, 0).getTime();
+}
+
+/**
+ * The calendar day this many days after this one; a negative count goes back.
+ * It counts from the day's noon, so no clock change can move it a day.
+ */
+export function civilDayAhead(on: CivilDay, days: number): CivilDay {
+    return civilDayOf(noonOn(on.year, on.month, on.day + days));
+}
+
+/** The month this many months after this one, and its year; a negative count goes back. Months count from 0. */
+export function monthAhead(year: number, month: number, months: number): { year: number; month: number } {
+    const total = year * 12 + month + months;
+    return { year: Math.floor(total / 12), month: ((total % 12) + 12) % 12 };
+}
+
+/**
+ * The weekday a calendar day falls on, Sunday 0 through Saturday 6. It counts
+ * in UTC, so the phone's time zone can never move it.
+ */
+export function weekdayOf(on: CivilDay): number {
+    return new Date(Date.UTC(on.year, on.month, on.day)).getUTCDay();
+}
+
+/**
+ * The nearest calendar day that falls on one of these weekdays, counting this
+ * one: going forward with 1, back with -1. Nothing when none of them is a
+ * weekday.
+ */
+export function nearestDayOnWeekday(on: CivilDay, weekdays: readonly number[], direction: 1 | -1): CivilDay | null {
+    for (let count = 0; count < DAY_NAMES.length; count++) {
+        const day = civilDayAhead(on, direction * count);
+        if (weekdays.includes(weekdayOf(day))) {
+            return day;
+        }
+    }
+    return null;
+}
+
+/** Every day of a month that falls on this weekday, in order. Months count from 0. */
+export function weekdaysInMonth(year: number, month: number, weekdayNumber: number): number[] {
+    const days: number[] = [];
+    const last = daysInMonth(year, month);
+    for (let day = 1; day <= last; day++) {
+        if (weekdayOf({ year, month, day }) === weekdayNumber) {
+            days.push(day);
+        }
+    }
+    return days;
+}
+
+/**
+ * The nth day of a month that falls on this weekday: 1 is the first, and -1
+ * the last. Nothing when the month has no such day, as a fifth Monday most
+ * months. Months count from 0.
+ */
+export function nthWeekdayInMonth(year: number, month: number, weekdayNumber: number, nth: number): number | null {
+    const days = weekdaysInMonth(year, month, weekdayNumber);
+    const found = nth === -1 ? days[days.length - 1] : nth >= 1 ? days[nth - 1] : undefined;
+    return found === undefined ? null : found;
 }
 
 /**
@@ -73,9 +155,10 @@ export function startOfDayAhead(stamp: number, days: number): number {
  * setting changes nothing, and it reads back with `noonOfDayKey`.
  */
 export function dayKeyOf(when: Date): string {
-    const month = String(when.getMonth() + 1).padStart(2, '0');
-    const day = String(when.getDate()).padStart(2, '0');
-    return `${when.getFullYear()}-${month}-${day}`;
+    const on = civilDayOf(when.getTime());
+    const month = String(on.month + 1).padStart(2, '0');
+    const day = String(on.day).padStart(2, '0');
+    return `${on.year}-${month}-${day}`;
 }
 
 /**
@@ -94,21 +177,33 @@ export function noonOfDayKey(key: string): number | null {
 /**
  * Noon on a calendar day, as a moment. When the engine points at a whole day
  * it uses that day's noon, so a clock change in the night can never move it
- * into the day before or after. Months count from 0.
+ * into the day before or after. Months count from 0. A day past the month's
+ * end, or before its first, rolls into the next or the last month, as the
+ * phone's dates do; the day counter above leans on that.
  */
 export function noonOn(year: number, month: number, day: number): number {
-    return new Date(year, month, day, 12, 0, 0, 0).getTime();
+    return timeOn({ year, month, day }, 12, 0);
 }
 
 /** Noon on the calendar day this moment falls on. */
 export function noonOfDay(stamp: number): number {
-    const when = new Date(stamp);
-    return noonOn(when.getFullYear(), when.getMonth(), when.getDate());
+    const on = civilDayOf(stamp);
+    return noonOn(on.year, on.month, on.day);
+}
+
+/** True when two calendar days are the same day. Every same-day check in the app reads this one. */
+export function sameCivilDay(a: CivilDay, b: CivilDay): boolean {
+    return a.year === b.year && a.month === b.month && a.day === b.day;
 }
 
 /** True when this year, month and day are the calendar day `when` falls on. Months count from 0. */
 export function isSameDate(year: number, month: number, day: number, when: Date): boolean {
-    return year === when.getFullYear() && month === when.getMonth() && day === when.getDate();
+    return sameCivilDay({ year, month, day }, civilDayOf(when.getTime()));
+}
+
+/** True when two moments fall on the same calendar day. */
+export function sameCalendarDay(a: number, b: number): boolean {
+    return sameCivilDay(civilDayOf(a), civilDayOf(b));
 }
 
 /** A weekday number: a whole number that has a name above, Sunday 0 through Saturday 6. */
@@ -167,9 +262,10 @@ export function fullDateText(year: number, month: number, day: number): string {
 
 /** "Dec 9" for a day in this year, and "Dec 9, 2027" for a day in another. */
 export function dateText(when: Date, now: Date): string {
-    return when.getFullYear() === now.getFullYear()
-        ? monthDayText(when.getMonth(), when.getDate())
-        : fullDateText(when.getFullYear(), when.getMonth(), when.getDate());
+    const on = civilDayOf(when.getTime());
+    return on.year === civilDayOf(now.getTime()).year
+        ? monthDayText(on.month, on.day)
+        : fullDateText(on.year, on.month, on.day);
 }
 
 /** "Mon Dec 9", with the year when it is not this year's: "Mon Dec 9, 2027". */

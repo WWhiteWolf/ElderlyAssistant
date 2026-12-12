@@ -34,7 +34,6 @@ import {
     fireOnCalendarDay,
     leadMomentsOf,
     occursOn,
-    sameCalendarDay,
     weeklyDoneCovers,
     weeklyHoldsUntilAfter,
 } from './leadmoments.ts';
@@ -42,7 +41,7 @@ import { pushBackActionsOf } from './banneractions.ts';
 import { belongsToThisSchedule, type HowLongCode, type ShapedItem, type WhenMissedCode } from './inputshape.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
-import { daysLater, isSameDate, noonOn, startOfDay, startOfDayAhead } from '../constants/dates.ts';
+import { daysLater, isSameDate, noonOn, sameCalendarDay, startOfDay, startOfDayAhead } from '../constants/dates.ts';
 
 // ---------------------------------------------------------------------------
 // The control word
