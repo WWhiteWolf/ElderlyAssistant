@@ -18,9 +18,20 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-NEXT: finding 10 is planned and you approved the plan; the next sitting
-builds it, with the two faults found with it (7 below). Then findings 12,
-13 and 14.
+NEXT: one home for what the two design documents share. They carry the
+same passages, about twenty of them, mostly the rulings on missed
+reminders and Done, and the copies have drifted apart: each is out of date
+where the other is right. Everything needed to do it is written in
+docs-ref/build-sheets/build-sheet-one-home-design-docs.md, so the next
+sitting does it rather than plans it. Documents only; nothing in the app
+changes.
+
+Also: finding 10 is built on the Mac, with the two faults found with it
+(7 below), and waits for your review. Then findings 12, 13 and 14.
+
+Waiting on you: about ten test files each keep their own small helper for
+writing a date. Your rule says one home; you also said the findings about
+the tests wait until later. Which way is yours to say.
 
 THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
@@ -164,14 +175,15 @@ THE ORDER (your word, 174-new), one at a time:
    is written once. The fifth piece, finding 9, is built too, and you accepted it: each kind
    has one length for how long its missed line stays, under one name,
    and the short while reads it; Bucket List has none, since it is never
-   missed. Nothing you see changes. 749 tests pass. Finding 10 is
-   planned and you approved the plan, not built yet: everything to do with
-   Flexible moves into its own folder, and "anything from before the
-   schedule was set belongs to the old one" is written once. Two faults
-   found with it are fixed in the same piece, both on flexible Weeklies
-   only: changing the day or time while the Done tick shows treats the
-   first new time as already done, and a new one never done shows on its
-   row a date from before it was made. Then findings 12, 13 and 14. What
+   missed. Nothing you see changes. The sixth piece, finding 10, is
+   built too, waiting for your review: everything to do with Flexible
+   is in its own folder, and "anything from before the schedule was set
+   belongs to the old one" is written once. The two faults found with it
+   are fixed, both on flexible Weeklies only: changing the day or time
+   while the Done tick shows no longer treats the first new time as
+   already done, and a new one never done no longer shows on its row a
+   date from before it was made. 750 tests pass. Then findings 12, 13
+   and 14. What
    comes after the engine is yours to say.
 8. DROP THE TIME ZONE OPTION. Your decision: nobody uses it, and it is
    not worth the trouble it carries. Every reminder follows the phone.
@@ -288,6 +300,11 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+280. 207-new (2026-12-11) — Finding 10 built on the Mac, with its two
+    faults on flexible Weeklies, each written as a test first; waits for
+    your review. The tests' times of day put in one home. The two design
+    documents found to share about twenty drifted passages; their merge
+    written as a build sheet for the next sitting. 750 tests pass.
 279. 206-new (2026-12-11) — Finding 10 planned, and you approved the
     plan; not built. Two faults found by running the engine, flexible
     Weeklies only, go into the same piece. Stopped before the build so a

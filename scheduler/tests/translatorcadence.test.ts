@@ -26,7 +26,7 @@ import {
 } from '../translators/translate.ts';
 import { pageNameOfSource } from '../queueview.ts';
 import { QUARTERLY_STEP_CODES } from '../inputshape.ts';
-import { momentsFor } from './helpers.ts';
+import { CLOCK, momentsFor } from './helpers.ts';
 import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';
@@ -388,11 +388,7 @@ export function runTranslatorCadenceTests(): void {
             ordinalWeekday: 4,
         }));
         assertSame(
-            momentsFor(shaped, NOW, {
-                morning: { hour: 7, minute: 15 },
-                midday: { hour: 13, minute: 45 },
-                evening: { hour: 19, minute: 30 },
-            }),
+            momentsFor(shaped, NOW, CLOCK),
             [new Date(2026, 5, 11, 8, 0, 0, 0).getTime()],
             'June 2026\'s second Thursday is the 11th',
         );

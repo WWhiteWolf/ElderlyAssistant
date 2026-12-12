@@ -92,6 +92,7 @@ In: one piece of work each, carrying its own answers. Out: the record of what wa
 - **`build-sheet-one-time.md`** — One Time coming out of Daily: the decisions, where the code stands, and its three steps in order. Out: a session building it starts here.
 - **`build-sheet-options.md`** — the Options redesign, holidays included: the decisions, where the code stands, its steps in order, and its open questions. Out: a session building it starts here.
 - **`build-sheet-options-plugin.md`** — Options made plug-in, each option going in or coming out whole: the aim, the proposed shape, where the code stands, its steps in order, and its open questions. Out: a session building it starts here.
+- **`build-sheet-one-home-design-docs.md`** — one home for each passage the engine's design and the app's design both carry: what was found, which copy is right where they differ, what is not yet read side by side, the steps, and the comparison script. Out: a session doing it starts here.
 
 ## Elsewhere
 

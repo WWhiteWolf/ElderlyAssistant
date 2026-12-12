@@ -8,8 +8,8 @@ import { remindersFor } from '../remindersfor.ts';
 import { controlWordOn } from '../tree.ts';
 import { translateReminderItem } from '../translators/translate.ts';
 import type { PushBackWordCode } from '../inputshape.ts';
-import type { ClockTimes } from '../leadmoments.ts';
 import type { LeadReminder, ReminderItem } from '../../modules/reminder-types.ts';
+import { CLOCK } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 /** This item waited to one exact moment, from the alert. */
@@ -19,13 +19,6 @@ function waitedTo(item: ReminderItem, destination: number, wordCode: PushBackWor
 
 const NOW = new Date(2026, 7, 25, 6, 0, 0, 0).getTime();
 const MINUTE = 60 * 1000;
-
-/** Times of day the join must be handed. Daily does not read them. */
-const CLOCK: ClockTimes = {
-    morning: { hour: 7, minute: 15 },
-    midday: { hour: 13, minute: 45 },
-    evening: { hour: 19, minute: 30 },
-};
 
 function reminderItem(
     changes: Partial<ReminderItem> & Pick<ReminderItem, 'kind'>,

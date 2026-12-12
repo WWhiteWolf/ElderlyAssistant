@@ -1,18 +1,17 @@
 // Flexible: what it means (Options made plug-in, Step 2).
 //
 // Left alone, a Weekly stays on its weekday, like trash day. Flexible counts
-// the next one from when this one is marked done, like laundry. Its entry in
-// the engine is `isFlexibleWeekly` in `scheduler/tree.ts`. The Done it counts
-// from is worked out by `flexibleCountsFrom` in the translator, and kept
-// through the daily roll in `scheduler/dailyreset.ts`.
+// the next one from when this one is marked done, like laundry. It is saved
+// as a switch, on or left off (Patrick, 190-new).
 //
-// It answers one yes-or-no question, so it is saved as a switch, on or left
-// off (Patrick, 190-new). Before that it was saved as a word, fixed or
-// flexible. An older save or backup may still hold the word, so it is read
-// here, and the next Save or Restore puts the switch in its place.
+// Flexible hands the engine the Done it counts from and that Done's weekday,
+// in place of the one picked, and keeps that Done through the daily roll.
+// The engine's entry for it is `isFlexibleWeekly` in `scheduler/tree.ts`. A
+// Done from before the day or time was last set belongs to the old schedule
+// and is never counted, by the engine's one rule, `belongsToThisSchedule`.
 
 import type { ReminderItem } from '../../reminder-types.ts';
-import type { ShapedItem } from '../../../scheduler/inputshape.ts';
+import { belongsToThisSchedule, type ShapedItem } from '../../../scheduler/inputshape.ts';
 import type { OptionMeaning, OptionWords } from '../option-shape.ts';
 
 /** The fields Flexible owns on a saved reminder. `ReminderItem` takes them from here. */
@@ -24,20 +23,29 @@ export type FlexibleSavedFields = {
      * are cleared, so the week goes on counting from it (#157-new).
      */
     flexibleFrom?: number;
-    /**
-     * The old word for the same choice, from before Flexible was a switch
-     * (#157-new to 190-new). Nothing writes it now. It is read only so an
-     * older save or backup keeps its answer, and Save and Restore take it off.
-     */
-    weeklyTiming?: 'fixed' | 'flexible';
 };
 
 /** What the Edit page holds: whether Flexible is on. */
 export type FlexibleValue = boolean;
 
-/** True when Flexible is on: the switch, or the old word on an older save. */
-export function isFlexible(item: ReminderItem): boolean {
-    return item.flexible === true || item.weeklyTiming === 'flexible';
+/** True when Flexible is on. */
+function isFlexible(item: ReminderItem): boolean {
+    return item.flexible === true;
+}
+
+/**
+ * The Done a flexible reminder counts its week from, or nothing: the later
+ * of its Done time, while the tick shows, and the Done kept once the tick
+ * was cleared, and only when it is from this schedule.
+ */
+function countsFromOf(item: ReminderItem): number | undefined {
+    if (!isFlexible(item)) return undefined;
+    const stamps = [item.doneAt, item.flexibleFrom].filter(
+        (one): one is number => typeof one === 'number',
+    );
+    if (stamps.length === 0) return undefined;
+    const latest = Math.max(...stamps);
+    return belongsToThisSchedule(latest, item.timeSetAt) ? latest : undefined;
 }
 
 const WORDS: OptionWords = {
@@ -54,7 +62,7 @@ const WORDS: OptionWords = {
 export const flexibleOption: OptionMeaning<'flexible', FlexibleValue> = {
     id: 'flexible',
     words: WORDS,
-    savedFields: ['flexible', 'flexibleFrom', 'weeklyTiming'],
+    savedFields: ['flexible', 'flexibleFrom'],
 
     empty() {
         return false;
@@ -64,26 +72,28 @@ export const flexibleOption: OptionMeaning<'flexible', FlexibleValue> = {
         return isFlexible(item);
     },
 
-    // The switch takes the old word's place. The kept Done is the reminder's
-    // own record, not the form's, so a Save leaves it; a change of schedule
-    // clears it in Save itself.
+    // The kept Done is the reminder's own record, not the form's, so writing
+    // the switch leaves it; keeping valid decides whether it stays.
     write(item, value) {
         const out = { ...item };
-        delete out.weeklyTiming;
         if (value) out.flexible = true;
         else delete out.flexible;
         return out;
     },
 
-    // The old word becomes the switch, and anything but on is left off. A
-    // kept Done means something only on a flexible reminder.
+    // Anything but on is left off. A kept Done stays only on a flexible
+    // reminder, and only when it is from this schedule: a Save that starts
+    // the schedule again sets the moment before the options are kept, so the
+    // old Done goes there.
     keepValid(item) {
         const out = { ...item };
         const on = isFlexible(out);
-        delete out.weeklyTiming;
         if (on) out.flexible = true;
         else delete out.flexible;
-        if (!on || typeof out.flexibleFrom !== 'number') delete out.flexibleFrom;
+        const kept = out.flexibleFrom;
+        if (!on || typeof kept !== 'number' || !belongsToThisSchedule(kept, out.timeSetAt)) {
+            delete out.flexibleFrom;
+        }
         return out;
     },
 
@@ -92,13 +102,32 @@ export const flexibleOption: OptionMeaning<'flexible', FlexibleValue> = {
         return value ? WORDS.name : undefined;
     },
 
-    // Fixed or flexible is part of the schedule. An older save's word is read
-    // as the switch, so the switch taking its place is no change.
+    // Fixed or flexible is part of the schedule.
     changesSchedule(before, after) {
         return before !== after;
     },
 
+    // The bit, and once there is a Done to count from, that Done and its
+    // weekday in place of the one picked, as the Monthly pair hand over
+    // theirs. The weekday is written only where the translator wrote one,
+    // which is when the Weekly has its day and time.
     toEngine(saved, shaped): ShapedItem {
-        return { ...shaped, countsFromDoneBit: isFlexible(saved) };
+        if (!isFlexible(saved)) return { ...shaped, countsFromDoneBit: false };
+        const from = countsFromOf(saved);
+        if (from === undefined) return { ...shaped, countsFromDoneBit: true };
+        return {
+            ...shaped,
+            countsFromDoneBit: true,
+            countsFromDoneStamp: from,
+            ...(shaped.repeatWeekdayList !== undefined
+                ? { repeatWeekdayList: [{ weekdayNumber: new Date(from).getDay() }] }
+                : {}),
+        };
+    },
+
+    // The week goes on counting from the Done when its tick is cleared.
+    keptWhenTickCleared(before, cleared) {
+        const from = countsFromOf(before);
+        return from === undefined ? cleared : { ...cleared, flexibleFrom: from };
     },
 };

@@ -104,8 +104,7 @@ the next one smaller.
    both done; a snooze
    judged once for every kind, finding 4, built and approved; one
    missed-line length for each kind, finding 9, built and accepted; finding
-   10, with two faults found with it, planned and approved, not built; then
-   12, 13 and 14.
+   10, with two faults found with it, built; then 12, 13 and 14.
 5. **Wrong comments and documents, findings 23 and 24,** are fixed in
    the same piece as the code they describe, not as a pass of their own.
 
@@ -418,7 +417,25 @@ the length, not by a comparison run. As it was found:
   name; a kind that is not asked states its own length under another.
   Whether two three-day words are needed is question B below.
 
-**10. The translator names the Flexible option.**
+**10. The translator names the Flexible option. Fixed, with the two faults
+found with it.** The rule that anything at or before the moment the schedule
+was set belongs to the old one is written once, `belongsToThisSchedule` in
+`scheduler/inputshape.ts`, read by the tree's four places, by its two
+Flexible paths and by Flexible's file. Flexible's file hands the engine the
+switch, the Done it counts from, `countsFromDoneStamp`, and that Done's
+weekday in place of the one picked, as the Monthly pair hand theirs; the
+translator and the daily roll name no option. The roll asks the options
+list what each keeps when a spent tick is cleared, `keptWhenTickCleared`,
+the same options the engine is handed, and Flexible keeps its Done. Save
+sets the schedule's moment before the options are kept, and Flexible drops
+a kept Done from before it there, so Save no longer clears it by name. The
+old word `weeklyTiming` is out, with its tests. In the tree, a flexible
+Weekly's Done covers its own day only when it is the Done counted from, and
+otherwise the time it marked (fault 1); the row's hanging time counts only
+if it is from this schedule (fault 2). Both faults are tests, seen to fail
+first. At the exact moment the schedule was set, the four places had
+differed by one millisecond; the one rule gives it to the old schedule,
+which no real tap or alert can meet. As it was found:
 - Where: `flexibleCountsFrom` in `scheduler/translators/translate.ts`
   lines 910 to 920, and Weekly's row, lines 499 to 503. Also
   `scheduler/dailyreset.ts` lines 85 to 88 and `scheduler/tree.ts` lines
@@ -426,84 +443,18 @@ the length, not by a comparison run. As it was found:
 - What: Flexible hands the engine only a yes-or-no. The weekday a
   flexible Weekly really comes on is worked out inside Weekly's row on the
   kinds' table, which names the option by hand. The Monthly pair hand over
-  their own weekday. Taking Flexible out means editing the table, the
-  translator, the tree and the daily roll, besides the one naming in Save
-  that the handoff already lists.
-- Better way: Flexible's own file hands the engine the weekday and the
-  moment it counts from, and the roll asks the option list what to keep
-  when a tick is cleared. The translator and the roll then name no option.
-- **Two faults found with it, by running the engine; flexible Weeklies
-  only, fixed ones are right.** (1) A flexible Weekly's day or time changed
-  while its Done tick shows: the old Done is laid on the new schedule, so
-  the first new time counts as done, sets no alert and is left off Daily,
-  and the row shows a time from before the change. (2) A new flexible Weekly
-  never done shows on its row, until its first time, a time from before it
-  was made; its alert is right. Cause: the tree's two Flexible paths,
-  `weeklyDoneFire` and the hanging branch of `rowFireOf`, do not apply the
-  rule that anything before the schedule was set belongs to the old time.
-  That rule is written out in four other places in the tree (`alertWordOf`,
-  `comingUpWordOf`, `skippedFire`, `snoozeStandingOf`) and once in the
-  translator for Flexible's weekday. Save keeps the tick on a schedule
-  change, so case (1) can happen.
-- **The plan, approved by Patrick, not built.** One piece: finding 10 and
-  the two faults. Heavy work, on Opus 5.5 on high.
-  1. **The rule, once.** In `scheduler/inputshape.ts`, beside
-     `timeSetAtStamp`: a time or a tap after the moment the schedule was set
-     belongs to this schedule; at or before it, to the old one. Read by the
-     tree's four places, by Flexible's file, and by the row's hanging time.
-     The choice shown to Patrick: Flexible's `meaning.ts` becomes the first
-     option file to take a working rule, not only shape names, from the
-     shape file; the other way is a copy in Flexible's file.
-  2. **Flexible hands the engine three things from its own `toEngine`:**
-     `countsFromDoneBit` as now; the weekday, replacing `repeatWeekdayList`
-     when there is one, as the Monthly pair do; and a new field, the Done
-     it counts from, the later of `doneAt` and `flexibleFrom`, only if it is
-     from this schedule. Weekly's row in `translate.ts` reads only the
-     weekday picked; `flexibleCountsFrom` and the `isFlexible` import leave
-     the translator.
-  3. **The tree.** `weeklyDoneFire`: a Done covers its own day only when it
-     is the very Done the calendar counts from; otherwise the time it
-     marked, `doneForStamp`, as a fixed one's does (fault 1). `rowFireOf`'s
-     hanging branch takes the hanging time only if it is from this schedule
-     (fault 2). `isFlexibleWeekly` reads `countsFromDoneBit` alone; the
-     second "is it a week" check goes. The bit stays: the row's time needs
-     it before any Done exists.
-  4. **The roll.** `option-shape.ts` gains one optional question, asked when
-     the roll clears a tick: handed the reminder before and as cleared, what
-     the option keeps. `all-options.ts` gets the list function for it, for
-     the options offered, and exports it. `clearSpentTicks` in
-     `scheduler/dailyreset.ts` asks the list with `optionsOfferedFor`;
-     Flexible keeps the Done it counts from as `flexibleFrom`.
-  5. **Save.** `delete next.flexibleFrom` in `modules/assemble-form-item.ts`
-     goes. Flexible's `keepValid` drops a kept Done from before the schedule
-     was set, by the same rule. Save's "schedule starts again" step moves
-     before `keepOfferedOptions`. Checked: no option's `keepValid`, and not
-     `dropRetiredFields`, touches the schedule fields, and
-     `listedScheduleChanged` keeps both reminders itself, so `sameSchedule`
-     answers the same.
-  6. **The old word `weeklyTiming`** comes out of Flexible's file and its
-     saved fields, with the tests that held it up
-     (`scheduler/tests/flexibleoption.test.ts`).
-  7. **Tests.** The two faults written as tests first and seen to fail. (1)
-     Picked Thursday 9 AM, done Thursday December 3 at 10 with `doneFor` 9 AM,
-     changed at 11 to Friday 9 AM (`timeSetAt` December 3 at 11), seen at
-     noon: Friday December 4 is not done, sets its alert and is on Daily, and
-     the row shows Friday December 4 at 9. (2) Made Tuesday December 1 at 10
-     for Fridays at 9 AM, never done, seen Thursday December 3 at noon: the
-     row shows Friday December 4, not November 27. The proof test's pretend
-     option answers the roll's question.
-  8. **Comments and documents with the code:** this finding marked fixed;
-     the design's lines on the schedule rule (around "Save writes
-     `timeSetAt`"), Flexible's places (around "Flexible again in the daily
-     roll") and `weeklyTiming`; the handoff's Flexible lines, the by-hand
-     naming paragraph and Flexible's file count; `pending.txt`.
-
-  **Checked and kept:** the last Done in two fields, since the roll clears
+  their own weekday.
+- The two faults, flexible Weeklies only: (1) a day or time changed while
+  the Done tick shows laid the old Done on the new schedule, so the first
+  new time counted as done, set no alert and was left off Daily, and the
+  row showed a time from before the change; (2) a new one never done
+  showed on its row, until its first time, a time from before it was made.
+  The tree's two Flexible paths did not apply the schedule rule.
+- **Checked and kept:** the last Done in two fields, since the roll clears
   the tick; the translator writes the weekday and Flexible replaces it, the
   one road every option takes to the engine; a weekday read off the Done
   with the language's own one-step read, a read and not a date sum.
-
-  **Left out, each its own item:** the Edit page showing a flexible
+- **Left out, each its own item:** the Edit page showing a flexible
   Weekly's first weekday needs Patrick's answer first, since Save writes the
   Edit page's weekday and a new one starts the schedule again; once answered
   it fits after this piece, asking Flexible's file. The Done tick's fields
@@ -511,10 +462,6 @@ the length, not by a comparison run. As it was found:
   `modules/reminder-items.ts`, `components/CadenceListPage.tsx`) is left for
   scope, not because it is better left: it covers every kind's Done and
   Undo, and two of the files are not yet read.
-
-  **The close of the build:** TypeScript, the whole test set, both fault
-  runs again, then the full shortcut pass on the finished code before the
-  report; the report lists what was checked and kept, and why.
 
 **11. Dates and times are worked out or worded by hand in many places.
 Fixed.** Each piece below is written once in `constants/dates.ts`, and its

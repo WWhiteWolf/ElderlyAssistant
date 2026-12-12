@@ -7,8 +7,9 @@
 //   only once the reminder has a time, which is its own condition; Save
 //   writes it and Edit reads it back; the quick list shows it; it stops Save
 //   when the note is too long; a change to it starts the schedule again; the
-//   engine is handed it only where it is offered; a saved value of the wrong
-//   shape is dropped; and a kind that does not offer it has it cleared;
+//   engine is handed it only where it is offered, and so is the daily roll's
+//   question of what it keeps when a tick is cleared; a saved value of the
+//   wrong shape is dropped; and a kind that does not offer it has it cleared;
 // - a seventh and an eighth, a pair that shut each other out and each pick
 //   the day, as the Monthly pair does: completing one clears the other on
 //   the sheet, a saved reminder with both complete keeps neither and the
@@ -58,6 +59,9 @@ function asSavedField(field: PretendField): keyof ReminderItem {
 
 /** The options the pretend ones handed the engine, in the order handed. */
 const handedToEngine: string[] = [];
+
+/** The options the daily roll asked what they keep, in the order asked. */
+const askedByRoll: string[] = [];
 
 /** The longest note the pretend option lets Save keep. */
 const NOTE_LIMIT = 20;
@@ -110,6 +114,13 @@ const pretendOption: OptionMeaning<'pretend', string> = {
         const note = savedOf(saved, 'pretendNote');
         if (typeof note === 'string' && note !== '') handedToEngine.push('pretend');
         return shaped;
+    },
+    keptWhenTickCleared(before, cleared) {
+        // Like a real option, it keeps something only when it is on: here,
+        // its note, which clearing the tick never touches.
+        const note = savedOf(before, 'pretendNote');
+        if (typeof note === 'string' && note !== '') askedByRoll.push('pretend');
+        return cleared;
     },
 };
 
@@ -292,6 +303,17 @@ export function runOptionProofTests(): void {
         handedToEngine.length = 0;
         withPretend.listedOptionsToEngine(saved, shaped, OTHER_OFFERS);
         assertSame(handedToEngine, [], 'not handed across');
+    });
+
+    test('The daily roll asks the pretend option what it keeps only where it is offered', () => {
+        const before = { ...withSaved(MONTHLY, 'pretendNote', 'feed the fish'), completed: true, doneAt: 1 };
+        const cleared = withSaved(MONTHLY, 'pretendNote', 'feed the fish');
+        askedByRoll.length = 0;
+        assertSame(withPretend.keptWhenTickCleared(before, cleared, MONTHLY_OFFERS), cleared, 'it keeps its note');
+        assertSame(askedByRoll, ['pretend'], 'asked');
+        askedByRoll.length = 0;
+        withPretend.keptWhenTickCleared(before, cleared, OTHER_OFFERS);
+        assertSame(askedByRoll, [], 'not asked');
     });
 
     test('A kind that does not offer the pretend option has it cleared', () => {

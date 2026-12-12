@@ -39,7 +39,7 @@ import {
     weeklyHoldsUntilAfter,
 } from './leadmoments.ts';
 import { pushBackActionsOf } from './banneractions.ts';
-import type { HowLongCode, ShapedItem, WhenMissedCode } from './inputshape.ts';
+import { belongsToThisSchedule, type HowLongCode, type ShapedItem, type WhenMissedCode } from './inputshape.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
 import { daysLater, isSameDate, noonOn, startOfDay, startOfDayAhead } from '../constants/dates.ts';
@@ -689,7 +689,7 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
     const waiting = stands !== null && stands.toStamp > now;
     // A time saved after its moment had gone by has not spoken yet. An alert
     // is its own proof that it came.
-    const setAt = tap === 'list' && shaped.timeSetAtStamp !== undefined ? shaped.timeSetAtStamp : -Infinity;
+    const cameForThisSchedule = (fire: number) => tap === 'alert' || belongsToThisSchedule(fire, shaped.timeSetAtStamp);
 
     // Daily has no day to leave, so no fire. Every day is its day, and the
     // alert in front is today's: a snooze that moved an earlier day's time is
@@ -699,7 +699,7 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
         const snoozedToday = stands !== null && stands.movedFire !== null && sameCalendarDay(stands.movedFire, now);
         const came = tap === 'alert'
             || snoozedToday
-            || (today !== null && today <= now && today > setAt);
+            || (today !== null && today <= now && cameForThisSchedule(today));
         return asked(now, { ...NO_MOMENT, alertHasCome: came, snoozeWaiting: waiting }, null);
     }
 
@@ -711,7 +711,7 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
     }
 
     const reached = fireBefore(shaped, now + 1);
-    let usual = reached !== null && reached > setAt ? reached : null;
+    let usual = reached !== null && cameForThisSchedule(reached) ? reached : null;
     // The old one gave way at the start of the new one's day. Until the new
     // one speaks, there is no alert in front (piece 5c).
     if (snooze !== null && snooze.gaveWay && usual !== null && usual < snooze.givesWayAt!) usual = null;
@@ -761,13 +761,12 @@ export function comingUpWordOf(
     if (due === null || due <= now) {
         return { word: { reminder, day: dayFactsOf(shaped, new Date(now), now), moment: NO_MOMENT }, due: null };
     }
-    const setAt = shaped.timeSetAtStamp ?? -Infinity;
     const moments = leadMomentsOf(shaped, due, clockTimes);
     const early = moments
         .filter((at, index) => shaped.leadTimeList[index]?.leadIsBeforeBit === true && at < due)
         .sort((a, b) => a - b);
     let unanswered = false;
-    const gone = early.filter((at) => at <= now && at > setAt);
+    const gone = early.filter((at) => at <= now && belongsToThisSchedule(at, shaped.timeSetAtStamp));
     if (gone.length > 0) {
         const latest = gone[gone.length - 1];
         const place = early.indexOf(latest);
@@ -789,7 +788,7 @@ export function comingUpWordOf(
 function skippedFire(shaped: ShapedItem): number | null {
     const stamp = shaped.skippedCycleStamp;
     if (stamp === undefined || shaped.repeatUnitCode === undefined) return null;
-    if (shaped.timeSetAtStamp !== undefined && shaped.timeSetAtStamp > stamp) return null;
+    if (!belongsToThisSchedule(stamp, shaped.timeSetAtStamp)) return null;
     if (shaped.repeatUnitCode === 'day') return stamp;
     if (shaped.repeatUnitCode === 'week') return weeklyDoneCovers(shaped, stamp);
     // The stamp is the set date. A holiday can move the fire a day or so
@@ -865,8 +864,8 @@ export function snoozeStandingOf(
     snooze: Snooze | null = savedSnoozeOf(shaped),
 ): SnoozeStanding | null {
     if (snooze === null) return null;
-    const setAfter = shaped.timeSetAtStamp !== undefined && snooze.tappedAtStamp !== undefined
-        && snooze.tappedAtStamp < shaped.timeSetAtStamp;
+    const setAfter = snooze.tappedAtStamp !== undefined
+        && !belongsToThisSchedule(snooze.tappedAtStamp, shaped.timeSetAtStamp);
     if (setAfter) {
         return { ...snooze, movedFire: null, givesWayAt: null, overruns: false, gaveWay: false, over: true };
     }
@@ -917,24 +916,27 @@ function coversDay(fire: number | null, stamp: number): boolean {
 
 /** True when this reminder is a flexible Weekly. Flexible's entry in the
  *  engine (Options made plug-in); the option itself is
- *  `modules/options/flexible/`. */
+ *  `modules/options/flexible/`, and only a Weekly is offered it. */
 function isFlexibleWeekly(shaped: ShapedItem): boolean {
-    return shaped.repeatUnitCode === 'week' && shaped.countsFromDoneBit === true;
+    return shaped.countsFromDoneBit === true;
 }
 
 /**
  * The fire a Weekly Done covers, or nothing.
  *
- * A fixed Weekly's Done covers the time it marked. A flexible Weekly sets its
- * next one a week from Done, so its calendar starts again from the Done
- * itself, and the Done covers that day's time (Patrick, 2026-12-05). A Done
- * saved before piece 5b has no marked time and is read from when it was
- * tapped, as before.
+ * A Done covers the time it marked. A flexible Weekly sets its next one a
+ * week from the Done it counts from, so its calendar starts again from that
+ * Done itself, and that Done covers its own day's time (Patrick, 2026-12-05).
+ * A Done from before the schedule was set is not the one it counts from, so
+ * it covers the time it marked, on the old schedule, as a fixed one's does.
+ * A Done saved before piece 5b has no marked time and is read from when it
+ * was tapped, as before.
  */
 function weeklyDoneFire(shaped: ShapedItem): number | null {
     const doneAt = shaped.doneAtStamp;
     if (doneAt === undefined) return null;
-    if (!isFlexibleWeekly(shaped) && shaped.doneForStamp !== undefined) return shaped.doneForStamp;
+    const countedFrom = isFlexibleWeekly(shaped) && shaped.countsFromDoneStamp === doneAt;
+    if (!countedFrom && shaped.doneForStamp !== undefined) return shaped.doneForStamp;
     return weeklyDoneCovers(shaped, doneAt);
 }
 
@@ -978,7 +980,8 @@ export function alertFireOf(shaped: ShapedItem, at: number): number | null {
  * marks its own time (#163-new), so the row waits for its next time. A
  * flexible Weekly's Done goes with the one that was active, the hanging one
  * if it has not been dealt with, because the next is set from Done
- * (Patrick, 2026-12-05). A Daily's is today.
+ * (Patrick, 2026-12-05). A time from before the schedule was set never
+ * hangs: it was the old schedule's. A Daily's is today.
  */
 export function rowFireOf(shaped: ShapedItem, now: number): number | null {
     if (shaped.doneActionCode === 'advanceDate' || shaped.repeatUnitCode === undefined) {
@@ -989,7 +992,8 @@ export function rowFireOf(shaped: ShapedItem, now: number): number | null {
     if (snoozed !== null) return snoozed;
     if (isFlexibleWeekly(shaped)) {
         const hanging = fireBefore(shaped, now + 1);
-        if (hanging !== null && !fireDealtWith(shaped, hanging, now)) return hanging;
+        if (hanging !== null && belongsToThisSchedule(hanging, shaped.timeSetAtStamp)
+            && !fireDealtWith(shaped, hanging, now)) return hanging;
     }
     let fire = fireAfter(shaped, startOfDay(now) - 1);
     for (let step = 0; fire !== null && step < 10 && fireDealtWith(shaped, fire, now); step++) {

@@ -5,6 +5,17 @@ import type { ClockTimes } from '../leadmoments.ts';
 import type { ShapedItem } from '../inputshape.ts';
 
 /**
+ * The Settings morning, midday and evening the tests hand in. They are not
+ * Settings' fallbacks, so a clock lead time that used a default instead of
+ * what was handed in would miss the assertion.
+ */
+export const CLOCK: ClockTimes = {
+    morning: { hour: 7, minute: 15 },
+    midday: { hour: 13, minute: 45 },
+    evening: { hour: 19, minute: 30 },
+};
+
+/**
  * The moments an item wants speaking after `now`, for the calendar tests.
  *
  * Built from the app's own two steps, so the tests check the arithmetic the

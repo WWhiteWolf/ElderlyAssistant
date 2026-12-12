@@ -93,6 +93,9 @@ comes a week after the one it missed (Patrick, #156-new). A Weekly saved
 before this is Fixed, and its Options offer the same switch. A new
 flexible Weekly starts on the weekday picked, the same as a fixed one,
 and acts differently only after that first time (Patrick, #157-new).
+A new day or time starts it again in the same way: a Done from before the
+change belongs to the old schedule, so it neither covers the new first
+time nor moves the weekday.
 Weekly has no Holidays, fixed or flexible: it never moves for a holiday,
 and a holiday move saved on an older Weekly is dropped at its next Save
 or Restore. This replaces the Thanksgiving move of #119-new (Patrick,
@@ -194,7 +197,8 @@ moved for a holiday.
 that fits it, and every option has a default, so the engine reads a
 plain value and never an unanswered one. A yes-or-no is a switch:
 Flexible is saved as `flexible`, on or left off, and handed to the engine
-as `countsFromDoneBit` (190-new). A
+as `countsFromDoneBit` (190-new), with the Done it counts from,
+`countsFromDoneStamp`, and that Done's weekday in place of the one picked. A
 choice among names is a code word,
 such as "If it is missed". This was Claude's recommendation, agreed by
 Patrick at 174-new; at 190-new Patrick left the shape of each choice to

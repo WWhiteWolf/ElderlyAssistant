@@ -70,7 +70,18 @@ These are the rulings needed every session. The rest are in
 **What the next sitting picks up, in this order unless Patrick says
 otherwise.** Nothing below has had his go to build.
 
-1. **Finding 4 is built on the Mac and approved by Patrick; it is not on the phone yet.** A
+1. **One home for what the two design documents share. Next, and it is
+   to be done, not planned again.** `docs/reminder-shape.md` and
+   `docs/designed-implementation.md` carry the same passages, about twenty
+   of them, mostly the rulings on missed reminders and Done, and the
+   copies have drifted: each is out of date where the other is right. The
+   sitting starts from
+   `docs-ref/build-sheets/build-sheet-one-home-design-docs.md`, which holds
+   what was found, which copy is right where they differ, what is still to
+   be read side by side, and the steps. Documents only. Heavy work, on
+   Opus 5.5 on high. Patrick asked that it be done right, so that no later
+   sitting finds it could have been done better.
+2. **Finding 4 is built on the Mac and approved by Patrick; it is not on the phone yet.** A
    snooze is judged once, by `snoozeStandingOf` in `scheduler/tree.ts`,
    and one clean-up, `clearSpentSnoozes`, takes it off. The comparison
    with the old engine was not rerun after the last fix, the miss written
@@ -86,16 +97,16 @@ otherwise.** Nothing below has had his go to build.
    one missed-line length, `missedLineLastsCode`, which the short while
    reads; a kind with no day states none, held apart by type on the row,
    the shaped item and the tree's facts. An option is handed kind facts
-   only where options are offered. Nothing he sees changes. **Next:
-   finding 10, with two faults found with it, has an approved plan and is
-   not built.** Both faults are flexible Weeklies only: a day or time
-   changed while the Done tick shows lays the old Done on the new schedule,
-   and a new one never done shows on its row a time from before it was made.
-   The plan, the fault cases, what was checked and kept, and the two items
-   left out are under finding 10 in `docs/code-analysis.md`; the next
-   sitting builds from there, heavy work on Opus 5.5 on high. Then findings
-   12, 13 and 14.
-2. **Take out everything to do with the Timer** (Patrick: it is not
+   only where options are offered. Nothing he sees changes. **Finding 10,
+   with the two faults found with it, is built on the Mac and waits for
+   Patrick's review.** Both faults were on flexible Weeklies only, and both
+   are fixed: a day or time changed while the Done tick shows no longer lays
+   the old Done on the new schedule, and a new one never done no longer
+   shows on its row a time from before it was made. The rule that anything
+   before the schedule was set belongs to the old one is written once. What
+   was built, what was checked and kept, and the two items left out are
+   under finding 10 in `docs/code-analysis.md`. Then findings 12, 13 and 14.
+3. **Take out everything to do with the Timer** (Patrick: it is not
    coming back; What's Next 11). First a search of the whole app, then
    the list brought to him. Known: `ROOM_FOR_OTHERS` in
    `scheduler/reconcile.ts`, whose reason is a running Timer and whose
@@ -103,7 +114,7 @@ otherwise.** Nothing below has had his go to build.
    so its size is his question; the Timer clean-up in `dropLeftPages`,
    `app/_layout.tsx`; and a reconcile test that uses a Timer alert as its
    example.
-3. **Early reminders get only OK** (Patrick; What's Next 12). Decided, not
+4. **Early reminders get only OK** (Patrick; What's Next 12). Decided, not
    built. Every early reminder, on every kind, gets only OK, meaning "I've
    seen it", the missing days included; today a missing day's early
    reminders get Then and Next Day (`usualAlert` in
@@ -113,7 +124,7 @@ otherwise.** Nothing below has had his go to build.
    Then does nothing on any kind, and Next Day, a one-day delay from the
    tap, is never saved on a Birthday. Patrick had never heard of the two
    buttons.
-4. **The engine's calendar hand-off. Not decided.** Every calendar sum in
+5. **The engine's calendar hand-off. Not decided.** Every calendar sum in
    `scheduler/leadmoments.ts` is told which calendar to use, on roughly
    thirty lines, and the phone's own, `localCalendar`, is the only one
    left. Taking the hand-off out is a rewrite of the engine's central
@@ -133,6 +144,13 @@ button set Birthdays use at their own time is still named
 `appointmentactions`, though Appointments no longer use it; the name is
 the phone's category name, so renaming it is a piece of its own.
 
+**Waiting on Patrick: the tests' own date helpers.** About ten test files
+each keep a small helper for writing a date, and 207-new added one more
+(`dec` in `scheduler/tests/flexibleoption.test.ts`). By his rule they want
+one home in `scheduler/tests/helpers.ts`, as the tests' times of day now
+have (`CLOCK`); but he said the findings about the tests wait until later.
+The two pull against each other, and it is his to say.
+
 **Seen in passing, not placed.** "A day at a set time, on the last day that
 exists" is built by hand in six places (`translate.ts` twice,
 `leadmoments.ts`, `modules/advance-dated-item.ts`, `modules/birth-year.ts`,
@@ -142,8 +160,8 @@ ruling: the One Time to Appointment turn
 (`modules/one-time-to-appointment.ts`), `dropRetiredFields` in
 `translate.ts`, and the left-pages clean-up in `app/_layout.tsx`. The
 missing-day mark an alert carries is read back by the reconcile and by
-nothing else. The ahead-of-time passage is written word for word in both
-`reminder-shape.md` and `designed-implementation.md`.
+nothing else. The passages both design documents carry, the ahead-of-time passage
+among them, are item 1 above.
 
 **A code analysis has begun: every file read against the design, for
 shortcuts.** Its findings, its method, and what is left to read are in
@@ -188,7 +206,7 @@ leads under "Found and not checked" wait until later; they are not the
 analysis he asked for. What comes after the engine is his to say. Not yet
 read: the option folders and the rest of `modules/`, then the pages in
 `app/` and `components/`, and `constants/`. Nothing already read needs
-reading again. The test set runs 749 of 749.
+reading again. The test set runs 750 of 750.
 
 **The engine's fixes have an order, approved by Patrick.** It is written
 in full in `docs/code-analysis.md`, under "The order of the fixes":
@@ -197,7 +215,7 @@ in full in `docs/code-analysis.md`, under "The order of the fixes":
 3. the two remaining faults; finding 2 is gone with the Time zone option,
    and finding 3 is built
 4. the rules written in several places, one finding per piece; 7, 8, 5
-   and 6 done, 4 approved, 9 accepted, 10 planned and approved, then
+   and 6 done, 4 approved, 9 accepted, 10 built, then
    12, 13 and 14
 5. comments and documents fixed with their code.
 Each piece is checked on the Mac and stops for his review; the phone
@@ -275,10 +293,11 @@ documents no longer say Save asks Fixed or flexible or If it is missed, and
 Quarterly and Yearly list If it is missed; `docs/options.md` says the design
 is built, and its Holidays paragraph describes Holidays as it is now.
 
-**The files each option touches, counted again at Step 5.** App code only,
+**The files each option touches, counted again at Step 5, and Flexible's
+again with finding 10.** App code only,
 not the tests, outside the option's own folder:
 - Holidays: 11
-- Flexible: 8
+- Flexible: 6
 - If it is missed: 6
 - Same Day Nth Week: 7
 - Day of First Full Week: 7
@@ -288,8 +307,7 @@ saved fields named in `modules/reminder-types.ts`, its name on the kinds'
 table in `translate.ts`, and its engine fields in `scheduler/inputshape.ts`.
 The rest is where it acts in the engine, marked there as its entry: the
 Monthly pair in `scheduler/leadmoments.ts`, If it is missed in
-`scheduler/tree.ts`, and Flexible in `scheduler/tree.ts` and
-`scheduler/dailyreset.ts`. Each of the Monthly pair names the other, to shut
+`scheduler/tree.ts`, and Flexible in `scheduler/tree.ts`. Each of the Monthly pair names the other, to shut
 it out. Holidays adds the move in `leadmoments.ts` and its five one-line
 hook-ups: the stand-in screen, `app/_layout.tsx`, the opening sequence's New
 Year step in `scheduler/opening.ts`, `app/backup.tsx`, and the backup's key.
@@ -299,11 +317,6 @@ folders, so the two sets of numbers are not counted the same way.
 **The Holidays page and the dates screen share one date row**
 (`modules/options/holidays/holiday-date-row.tsx`, 188-new reopened), as
 `docs/options.md` describes. Checked on the Mac only; not yet on the phone.
-
-**One by-hand naming is left:** Save clears Flexible's saved Done stamp,
-`flexibleFrom`, by name when the schedule starts again
-(`modules/assemble-form-item.ts`). Moving it into Flexible's folder is a
-piece of its own, if Patrick wants it.
 
 **Survey findings not built, for later.**
 - The reminder kinds: the kinds' table in `translate.ts` holds most of

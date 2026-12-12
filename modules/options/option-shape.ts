@@ -140,6 +140,14 @@ export interface OptionMeaning<Id extends string, Value> {
      * kind offers it.
      */
     toEngine(saved: ReminderItem, shaped: ShapedItem): ShapedItem;
+    /**
+     * Kept when the tick is cleared: the daily roll clears a Done tick once
+     * its time is up, with the notes that went with it. Handed the reminder
+     * as it was and as cleared, the option answers with the cleared one and
+     * whatever of its own it keeps, as Flexible keeps the Done it counts
+     * from. Left off, it keeps nothing.
+     */
+    keptWhenTickCleared?(before: ReminderItem, cleared: ReminderItem): ReminderItem;
 }
 
 /** What an option says when it stops Save. */

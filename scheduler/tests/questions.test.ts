@@ -164,6 +164,14 @@ export function runQuestionTests(): void {
         assertSame(fixed.flexibleFrom, undefined, 'a fixed one keeps nothing');
     });
 
+    test('Clearing a tick from before the day or time was last set keeps nothing to count from', () => {
+        const [moved] = clearSpentTicks([
+            weekly({ flexible: true, completed: true, doneAt: at(8, 10), timeSetAt: at(9) }),
+        ], at(20, 9));
+        assert(moved.completed === undefined && moved.doneAt === undefined, 'the tick and its time are cleared');
+        assertSame(moved.flexibleFrom, undefined, 'the old Done is not kept');
+    });
+
     test('Undo puts a flexible Weekly back on the Done before it', () => {
         const undone = weekly({ flexible: true, flexibleFrom: at(8, 10), completed: false, doneAt: undefined });
         assertSame(fireAfter(translateReminderItem(undone), at(20, 9)), at(22), 'counts from the kept Done');

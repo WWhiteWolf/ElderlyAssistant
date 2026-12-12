@@ -5,10 +5,9 @@ import {
     weeklyDoneCovers,
     weeklyHoldsUntilAfter,
 } from '../leadmoments.ts';
-import type { ClockTimes } from '../leadmoments.ts';
 import type { LeadTime, ShapedItem, ShapedItemFields } from '../inputshape.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
-import { momentsFor } from './helpers.ts';
+import { CLOCK, momentsFor } from './helpers.ts';
 import { assertSame, test } from './runner.ts';
 
 /** The 11 federal holidays ticked, as a reminder saved before the redesign. */
@@ -23,16 +22,6 @@ const NOW = new Date(2026, 5, 1, 9, 0, 0, 0).getTime();
 function at(year: number, month: number, day: number, hour: number, minute: number): number {
     return new Date(year, month, day, hour, minute, 0, 0).getTime();
 }
-
-/**
- * Times of day that are not Settings' fallbacks, so a clock lead time that
- * used a default instead of what was handed in would miss the assertion.
- */
-const CLOCK: ClockTimes = {
-    morning: { hour: 7, minute: 15 },
-    midday: { hour: 13, minute: 45 },
-    evening: { hour: 19, minute: 30 },
-};
 
 const NOTHING_BEFORE: LeadTime = {
     leadFormCode: 'offset',

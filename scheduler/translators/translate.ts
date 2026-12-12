@@ -55,7 +55,6 @@ import {
     offeredOf,
     type OptionId,
 } from '../../modules/options/all-options.ts';
-import { isFlexible } from '../../modules/options/flexible/meaning.ts';
 import type { KindFacts } from '../../modules/options/option-shape.ts';
 
 // ---------------------------------------------------------------------------
@@ -518,14 +517,9 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         keepsLeadChipsBit: false,
         bannerTitleTextOf: () => 'Weekly Chore',
         bannerButtonsCode: 'weeklyactions',
-        // A flexible Weekly comes on the weekday of its last Done, so the calendar
-        // steps a week at a time from that Done. Before any Done it is the
-        // weekday picked, as a fixed one is (Patrick, #157-new).
-        weekdayNumberOf: (item) => {
-            if (typeof item.day !== 'number') return undefined;
-            const from = flexibleCountsFrom(item);
-            return from === undefined ? item.day : new Date(from).getDay();
-        },
+        // The weekday picked. Flexible hands the engine the weekday of the
+        // Done it counts from in its place (Patrick, #157-new).
+        weekdayNumberOf: (item) => (typeof item.day === 'number' ? item.day : undefined),
         dueOf: (item) =>
             typeof item.day === 'number'
                 && typeof item.hour === 'number'
@@ -866,28 +860,6 @@ export function dateLabelTextOf(kind: ReminderItem['kind']): string {
 /** How many days ahead the date may be, from the translator's table. */
 export function waitsUntilNearDaysOf(kind: ReminderItem['kind']): number | undefined {
     return rulesByKind[kind].waitsUntilNearDays;
-}
-
-/**
- * The moment a flexible Weekly counts its week from, or nothing (#157-new).
- * Flexible's spot in the translator: the Weekly row's weekday and the daily
- * roll in `scheduler/dailyreset.ts` both ask here. The option itself is
- * `modules/options/flexible/`.
- *
- * That is its latest Done: the Done time while the tick shows, or the one
- * kept once the tick was cleared. A Done from before the day or time was
- * last set belongs to the old schedule and is not counted.
- */
-export function flexibleCountsFrom(item: ReminderItem): number | undefined {
-    if (!rulesByKind[item.kind].allowedOptionIds.includes('flexible')) return undefined;
-    if (!isFlexible(item)) return undefined;
-    const stamps = [item.doneAt, item.flexibleFrom].filter(
-        (one): one is number => typeof one === 'number',
-    );
-    if (stamps.length === 0) return undefined;
-    const latest = Math.max(...stamps);
-    if (typeof item.timeSetAt === 'number' && latest < item.timeSetAt) return undefined;
-    return latest;
 }
 
 /**

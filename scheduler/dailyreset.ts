@@ -12,9 +12,10 @@
 // Nothing in this file touches storage, the phone, React Native or Expo.
 
 import type { ReminderItem } from '../modules/reminder-types.ts';
+import { keptWhenTickCleared } from '../modules/options/all-options.ts';
 import { missedDaysShowing, tickShowsNow, withoutWait } from './shown-on-date.ts';
 import { snoozeStandingOf } from './tree.ts';
-import { flexibleCountsFrom, translateReminderItem } from './translators/translate.ts';
+import { optionsOfferedFor, translateReminderItem } from './translators/translate.ts';
 
 /**
  * Is the saved day different from today?
@@ -34,8 +35,9 @@ export function isNewDay(savedDate: string | null, today: string): boolean {
  * The tick goes when the tree says it no longer shows on its own page, and
  * the notes that went with it go too: the Done time, the time it marked, the old date kept for
  * Undo, and whether it was done on Daily. An item whose tick still shows,
- * or that has none, is handed back exactly as it was. A flexible Weekly
- * keeps its last Done as the moment its week counts from (#157-new).
+ * or that has none, is handed back exactly as it was. Each option acting on
+ * it keeps what it says it keeps, as Flexible keeps the Done its week counts
+ * from (#157-new).
  */
 export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number): T[] {
     return items.map((item) => {
@@ -59,11 +61,9 @@ export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number)
         void _priorMonth;
         void _priorDay;
         void _doneOnDaily;
-        // Flexible's spot in the daily roll: a flexible Weekly keeps the Done
-        // it counts from when its tick is cleared.
-        const countsFrom = flexibleCountsFrom(item);
-        if (countsFrom !== undefined) return { ...rest, flexibleFrom: countsFrom } as T;
-        return rest as T;
+        // The cleared reminder carries every field the item had but the tick's,
+        // and an option adds only its own, so it is still the item's kind.
+        return keptWhenTickCleared(item, rest, optionsOfferedFor(item)) as T;
     });
 }
 

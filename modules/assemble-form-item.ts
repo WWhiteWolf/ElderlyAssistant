@@ -193,20 +193,18 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
         delete next.birthYear;
     }
 
-    // Every option is written, then each one this reminder is not offered is
-    // taken off: by its kind, or by its own condition, such as If it is
-    // missed asking only a reminder with a time. Two options complete that
-    // shut each other out are both taken off there too.
+    // Every option is written. A new day, time, or timing then starts the
+    // schedule again; the comparison keeps both reminders as the engine reads
+    // them itself. It comes before the options are kept, so each option drops
+    // what belonged to the old schedule, as Flexible drops an older Done and
+    // counts from the day picked. Then each option this reminder is not
+    // offered is taken off: by its kind, or by its own condition, such as If
+    // it is missed asking only a reminder with a time. Two options complete
+    // that shut each other out are both taken off there too.
     next = writeOptionValues(next, parts.optionValues);
+    if (!sameSchedule(parts.existing, next)) next.timeSetAt = parts.nowMs ?? Date.now();
     next = keepOfferedOptions(next, optionsOfferedFor(next));
     next = dropRetiredFields(next);
-
-    // A new day, time, or timing starts the schedule again, so a flexible
-    // Weekly counts from the day picked, not from an older Done.
-    if (!sameSchedule(parts.existing, next)) {
-        next.timeSetAt = parts.nowMs ?? Date.now();
-        delete next.flexibleFrom;
-    }
 
     const trimmedNote = parts.note.trim();
     if (trimmedNote) next.notes = trimmedNote;

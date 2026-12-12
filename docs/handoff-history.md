@@ -17,6 +17,20 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 207-new (2026-12-11): finding 10 built on the Mac with its two faults; the tests' times of day in one home; the two design documents found to share about twenty drifted passages, their merge written as a build sheet
+
+- **Commit.** 206-new was committed (Patrick).
+- **The model.** Opus 5.5 on high.
+- **Patrick's word for code work, given at the start and twice more.** Not the easier way over the better one; the same thing not in more than one place unless absolutely necessary; any question checked and brought to him; no edit without an explicit go. He said he would have to keep reminding Claude of it all the way through the sitting.
+- **How it went.** Claude read the plan's note that a choice had been shown to Patrick as an open question, though the plan itself settled it, and Patrick had to ask why, and to have it in plain words with no code words. Asked after the build whether the work met his rule, it had not, fully: the tests' times of day had been copied into a new test file, and a sentence was added to both design documents instead of the duplication being brought to him. The check before the report had looked for copies of the rule and stale Flexible mentions, not at Claude's own test code or document edits.
+- **Finding 10, built on the Mac, waiting for Patrick's review.** The rule that anything at or before the moment the schedule was set belongs to the old one is written once, `belongsToThisSchedule` in `scheduler/inputshape.ts`, read by the tree's four places, its two Flexible paths and Flexible's file. Flexible hands the engine the Done it counts from, `countsFromDoneStamp`, and its weekday; the translator and the daily roll name no option; the roll asks the options list, `keptWhenTickCleared`; Save sets the schedule's moment before the options are kept, and Flexible drops an older kept Done there. `weeklyTiming` is out. Both faults were written as tests and seen to fail first. Beyond the plan: the list's rule for which options act on a reminder has one home, `actingOptions`, asked by the engine and the roll alike, and a test shows a tick from before a schedule change keeps nothing. The four places had differed by one millisecond at the exact moment the schedule was set; the one rule gives it to the old schedule. Flexible now touches 6 app files outside its folder, down from 8.
+- **The tests' times of day have one home**, `CLOCK` in `scheduler/tests/helpers.ts`, read by the four test files that held a copy, one of them written inline. The banner-action tests' own `CLOCK` is a different thing and stays.
+- **Waiting on Patrick:** the tests' date helpers, about ten copies, one added this sitting. His rule wants them in one home; his earlier word puts the test findings later. In the handoff.
+- **The two design documents share about twenty passages, and the copies have drifted.** A word-by-word comparison, then the differing passages read side by side and the doubtful points checked against the code: neither copy is current, each is out of date where the other is right, and some things are in only one. Everything found, which copy is right, what is still to be read side by side, the steps and the comparison script are in `docs-ref/build-sheets/build-sheet-one-home-design-docs.md`. Finding 24 folds into it.
+- **Patrick: four sittings in a row ended in reading and planning, handing the work on.** Claude had suggested handing the merge on with the reading done; Patrick then ended the sitting because the conversation was near compression. The merge is the next sitting's work, to be done and not planned again, and done right.
+- **Next.** The merge, from its build sheet, heavy work on Opus 5.5 on high; Patrick's review of finding 10; then findings 12, 13 and 14.
+- **Checks.** 750 of 750; TypeScript clean; the code checker shows only one older warning on the touched files.
+
 ## 206-new (2026-12-11): finding 10 planned and approved, not built; two faults found on flexible Weeklies, folded into it
 
 - **Commit.** 205-new was committed (Patrick).

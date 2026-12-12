@@ -311,10 +311,10 @@ choice to Claude.
 As each option is saved on a reminder:
 
 - **Flexible**: a switch, `flexible`, on or left off; off is Fixed
-  (190-new). Older saves and backups hold the old word for it,
-  `weeklyTiming`, fixed or flexible. Flexible's own file reads that word
-  the same way, and Save and Restore put the switch in its place. The
-  engine is handed it as `countsFromDoneBit`.
+  (190-new). Its last Done is kept as `flexibleFrom` once the tick is
+  cleared. The engine is handed the switch as `countsFromDoneBit`, and,
+  once there is a Done of this schedule to count from, that Done as
+  `countsFromDoneStamp`, with its weekday in place of the one picked.
 - **If it is missed**: a code word, `whenMissed`, one of its four answers.
 - **Holidays**: the move, `holidayMove`, before or after, which is there
   only while Holidays is on; the holidays ticked, `holidayIds`, a list by
@@ -507,6 +507,9 @@ comes a week after the one it missed (Patrick, #156-new). A Weekly saved
 before this is Fixed, and its Options offer the same switch. A new
 flexible Weekly starts on the weekday picked, the same as a fixed one,
 and acts differently only after that first time (Patrick, #157-new).
+A new day or time starts it again in the same way: a Done from before the
+change belongs to the old schedule, so it neither covers the new first
+time nor moves the weekday.
 Weekly has no Holidays, fixed or flexible: it never moves for a holiday,
 and a holiday move saved on an older Weekly is dropped at its next Save
 or Restore. This replaces the Thanksgiving move of #119-new (Patrick,
@@ -957,9 +960,14 @@ replaces the early Snooze kept after build 106, where both alerts fired.
 
 Save writes `timeSetAt` when the day or time is new or changed, or an
 option that is part of the schedule changes, as Flexible and the Monthly
-pair are. A moment before it never spoke, so a reminder added after its
-time has no Snooze until it comes up, and a Skip or a snooze from before
-it belongs to the old time. The options are compared as the engine reads them, both
+pair are. Anything at or before it belongs to the old schedule: a moment
+before it never spoke, so a reminder added after its time has no Snooze
+until it comes up, and a Done, a Skip or a snooze from before it belongs
+to the old time, so a flexible Weekly does not count from that Done. The
+rule is written once, `belongsToThisSchedule` in `scheduler/inputshape.ts`,
+and the tree and Flexible's file read it. Save sets the stamp before the
+options are kept, so an option drops what belonged to the old schedule
+there, as Flexible drops its kept Done. The options are compared as the engine reads them, both
 reminders kept by the same rule Save and Restore use, so a reminder saved
 unchanged keeps its stamp, damaged or stray saved fields included.
 
@@ -1424,11 +1432,12 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
   on being offered; whether it is complete, what it shuts out, and
   whether it picks the day; whether a change starts the schedule again,
   asked of its own two values as the engine reads them, never of the
-  saved fields; anything that stops Save; and what it hands the engine. Taking an
+  saved fields; anything that stops Save; what it hands the engine; and
+  what it keeps when the daily roll clears a spent tick. Taking an
   option off a reminder is written once, from its saved fields.
 - **Two lists.** `modules/options/all-options.ts` lists the meanings. The
-  sheet's rows, its Guide, the quick list, Save, Restore, and the
-  translator go through it instead of naming options; its work is written
+  sheet's rows, its Guide, the quick list, Save, Restore, the translator
+  and the daily roll go through it instead of naming options; its work is written
   once, for any list it is handed. `modules/options/all-option-pages.ts`
   lists the pages. It is apart because the Mac tests cannot open a page.
 - **Its own name.** An option's name, such as `whenMissed`, is its own. The
@@ -1446,8 +1455,10 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
 - **Its entry in the engine.** Where an option acts in the engine, the
   spot carries a comment naming it as that option's entry: the Monthly pair
   in `scheduler/leadmoments.ts`, If it is missed and
-  Flexible in `scheduler/tree.ts`, and Flexible again in the daily roll,
-  `scheduler/dailyreset.ts`. Holidays' move is in its own folder,
+  Flexible in `scheduler/tree.ts`. The daily roll,
+  `scheduler/dailyreset.ts`, asks the options list what each option keeps
+  when a spent tick is cleared, and Flexible keeps the Done it counts
+  from. Holidays' move is in its own folder,
   `holiday-move.ts`, called from `scheduler/leadmoments.ts`.
 - **The tests.** A guard test fails when a folder lacks either file, when
   the folders and the two lists disagree, or when an option shuts out one

@@ -2,7 +2,8 @@
 //
 // An option goes in or comes out whole: its folder, one line here, and one
 // line in `all-option-pages.ts`. The sheet's rows, its Guide, the quick list,
-// Save, and the translator go through this list instead of naming options.
+// Save, the translator and the daily roll go through this list instead of
+// naming options.
 // A test checks that the folders and both lists agree
 // (`scheduler/tests/optionfolders.test.ts`).
 //
@@ -270,16 +271,39 @@ export function optionListOf<L extends OptionList>(list: L) {
     }
 
     /**
+     * The listed options that act on a saved reminder: those offered it,
+     * less any complete alongside one it shuts out, which act as neither.
+     * The engine and the daily roll both ask through this, so the two never
+     * disagree about which options act.
+     */
+    function actingOptions(saved: ReminderItem, offered: readonly Id[]): AnyOptionMeaning[] {
+        const ids = new Set<string>(offered);
+        const clash = clashingIds(saved, ids);
+        return list.filter((one) => ids.has(one.id) && !clash.has(one.id));
+    }
+
+    /**
      * Hand each listed option the kind offers this reminder to the engine.
-     * Whether it comes due at a time is the engine's own reading of it. An
-     * option complete alongside one it shuts out goes across with neither.
+     * Whether it comes due at a time is the engine's own reading of it.
      */
     function listedOptionsToEngine(saved: ReminderItem, shaped: ShapedItem, kindList: readonly Id[]): ShapedItem {
-        const ids = new Set<string>(offeredOf(kindList, { hasTime: shaped.hasDueTimeBit }));
-        const clash = clashingIds(saved, ids);
         let out = shaped;
-        for (const one of list) {
-            if (ids.has(one.id) && !clash.has(one.id)) out = one.toEngine(saved, out);
+        for (const one of actingOptions(saved, offeredOf(kindList, { hasTime: shaped.hasDueTimeBit }))) {
+            out = one.toEngine(saved, out);
+        }
+        return out;
+    }
+
+    /**
+     * A spent tick cleared by the daily roll: each option acting on the
+     * reminder keeps what it says it keeps. `before` is the reminder as it
+     * was, `cleared` with its tick and notes taken off, and `offered` what
+     * its kind offers it, handed in.
+     */
+    function keptWhenTickCleared(before: ReminderItem, cleared: ReminderItem, offered: readonly Id[]): ReminderItem {
+        let out = cleared;
+        for (const one of actingOptions(before, offered)) {
+            if (one.keptWhenTickCleared) out = one.keptWhenTickCleared(before, out);
         }
         return out;
     }
@@ -339,6 +363,7 @@ export function optionListOf<L extends OptionList>(list: L) {
         keepOfferedOptions,
         saveStopOf,
         listedOptionsToEngine,
+        keptWhenTickCleared,
         optionCasesFor,
         chosenOptionLines,
         guideText,
@@ -361,6 +386,7 @@ export const {
     keepOfferedOptions,
     saveStopOf,
     listedOptionsToEngine,
+    keptWhenTickCleared,
     optionCasesFor,
     chosenOptionLines,
 } = APP_OPTIONS;

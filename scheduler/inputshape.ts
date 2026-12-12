@@ -397,10 +397,18 @@ export interface ShapedItemFields {
      * Flexible (#157-new; a switch since 190-new). Off, it stays on its
      * weekday, like trash day. Left off on every other kind.
      *
-     * A flexible one's weekday in `repeatWeekdayList` is already the weekday
-     * of its last Done, so the calendar steps a week at a time from that Done.
+     * The bit is there before any Done, so the row knows to wait on the time
+     * that is hanging rather than step past it.
      */
     countsFromDoneBit?: boolean;
+    /**
+     * The Done a flexible Weekly counts its week from, or nothing: the later
+     * of its Done time and its kept Done, and only one from this schedule.
+     * Flexible hands it across with the weekday of that Done in place of the
+     * one picked, so the calendar steps a week at a time from it. Left off
+     * before the first Done of this schedule, and on every other reminder.
+     */
+    countsFromDoneStamp?: number;
 
     // ---- capability bits: what this kind of item is allowed to do ----
 
@@ -454,8 +462,10 @@ export interface ShapedItemFields {
     /**
      * When the time or day was last set, or nothing.
      *
-     * A time saved after its moment had gone by has not spoken yet, and a
-     * Skip from before the change belongs to the old time.
+     * What came before it belongs to the old schedule: a time saved after
+     * its moment had gone by has not spoken yet, and a Done, a Skip or a
+     * snooze from before the change does not count. The rule is written once,
+     * in `belongsToThisSchedule` below.
      */
     timeSetAtStamp?: number;
     /**
@@ -605,3 +615,15 @@ export type ShapedItem = ShapedItemFields & (
         missedLineLastsCode?: undefined;
     }
 );
+
+/**
+ * True when a time or a tap at `stamp` belongs to the schedule set at
+ * `setAt`, the moment the day or time was last set: it falls after that
+ * moment. At or before it, it belongs to the old schedule and does not count.
+ * With no moment saved, there is only the one schedule, and everything
+ * belongs to it. The tree, and Flexible's file on the saved reminder, read
+ * this one rule.
+ */
+export function belongsToThisSchedule(stamp: number, setAt: number | undefined): boolean {
+    return setAt === undefined || stamp > setAt;
+}
