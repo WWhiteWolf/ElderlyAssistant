@@ -61,8 +61,9 @@ These are the rulings needed every session. The rest are in
   day's list and a Birthday on Daily say Birthday and the first name.
   Do not raise it again.
 - **Do not worry about past saves.** Data saved by an earlier build of
-  the app is not carried over, and no code reads it in its old form. Do
-  not raise it again.
+  the app is not carried over, and no code reads it in its old form. Nor
+  about alerts already on a phone: only Patrick's phone has these builds.
+  Do not raise it again.
 - **A build sheet is done only when the sitting after it can do the work
   from the sheet alone, reading nothing else** (Patrick). It carries the
   changes themselves, word for word, checked before it is called done.
@@ -74,21 +75,9 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**What the next sitting picks up, in this order unless Patrick says
-otherwise.** Nothing below has had its go to build. The phone build comes
-when he chooses.
-
-1. **Early reminders get only OK, first thing** (Patrick; What's Next 7).
-   Decided, not built; the sitting asks its go to build at the start. Light
-   work, on Opus 5.5 on high. Every early reminder, on every kind, gets
-   only OK, meaning "I've seen it", the missing days included; today a missing day's early
-   reminders get Then and Next Day (`usualAlert` in
-   `scheduler/remindersfor.ts`). A February 29 Birthday's own reminder on
-   February 28 gets Done, OK and the snoozes, as on any other year; Then
-   and Next Day no longer appear on Birthdays. Found by reading, not run:
-   Then does nothing on any kind, and Next Day, a one-day delay from the
-   tap, is never saved on a Birthday. Patrick had never heard of the two
-   buttons.
+**Nothing is placed in the order now.** What comes next is Patrick's to
+say. Nothing below has had its go to build. The phone build comes when he
+chooses.
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was built
@@ -102,7 +91,7 @@ later. What comes after the engine is his to
 say. Not yet read: the option folders and
 the rest of `modules/`, then the pages in `app/` and `components/`, and
 `constants/`. Each piece is checked on the Mac and stops for his review; the
-phone build waits for several. The test set runs 764 of 764.
+phone build waits for several. The test set runs 770 of 770.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -111,7 +100,7 @@ routine on high; finding 41 is better on extra high. Name the
 load and the setting before each piece, unasked.
 
 **His idea, not yet weighed: the year's dates worked out once** (What's
-Next 8). Everything whose dates change with the year, such as the holiday
+Next 7). Everything whose dates change with the year, such as the holiday
 dates and the typed moon dates, worked out once, in one place, at the
 start of the year, with everything else reading the answer. In part
 already there: `appDateIn` in `holiday-lists.ts` keeps each holiday's
@@ -132,9 +121,6 @@ lines, decided: every time the app writes on screen is the 12-hour time,
 copy found by finding 3's check: the date picker's typed box checks by hand
 whether a typed day exists (`components/DateTimeControl.tsx` lines 70 and
 71), where `isRealDay` in `constants/dates.ts` already says it. And the
-button set Birthdays use at their own time is still named
-`appointmentactions`, though Appointments no longer use it; the name is
-the phone's category name, so renaming it is a piece of its own. And the
 design's and the rulings' lists of what a backup carries leave out the
 typed holiday dates, which it does carry (`modules/backup-settings.ts`).
 
@@ -154,7 +140,11 @@ day it now comes on, asked of Flexible's file, and Save starts the schedule
 again only when a different day is picked. The Edit page and Flexible's
 file have not been read for it.
 
-**Seen in passing, not placed.** "A day at a set time, on the last day that
+**Seen in passing, not placed.** Then and Next Day stay on a Monthly,
+Quarterly or Yearly reminder's own alert on a missing day of the month.
+Found by reading, not run: Then changes nothing on any kind, since the last
+day that exists is already kept; Patrick had never heard of the two
+buttons. "A day at a set time, on the last day that
 exists" is built in six places (`translate.ts` twice, `civilAt` in
 `leadmoments.ts`, `modules/advance-dated-item.ts`, `modules/birth-year.ts`,
 `app/item-edit.tsx`); `civilAt` already reads `dayThatExists` and `timeOn`

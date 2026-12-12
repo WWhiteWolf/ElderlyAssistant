@@ -23,7 +23,9 @@
 import { baseAfter, baseMoment, leadMomentsOf } from './leadmoments.ts';
 import type { BaseMoment, ClockTimes } from './leadmoments.ts';
 import { armDepthFor } from './armdepth.ts';
-import type { BannerButtonsCode, LeadTime, ReminderSourceCode, ShapedItem } from './inputshape.ts';
+import { EARLY_REMINDER_BUTTONS_CODE } from './banneractions.ts';
+import type { BannerButtonsCode } from './banneractions.ts';
+import type { LeadTime, ReminderSourceCode, ShapedItem } from './inputshape.ts';
 import { answerOn } from './tree.ts';
 import { translateReminderItem } from './translators/translate.ts';
 import { makeKey } from './types.ts';
@@ -122,24 +124,31 @@ function alertsForDue(
         .map((one) => usualAlert(shaped, one.lead, one.at, due.shiftedForMissingDayBit));
 }
 
-/**
- * One alert of the due fire. A reminder-before carries the kind's own
- * before set where it names one, and says it is a reminder-before; a
- * missing-day fire carries the kind's Then or Next Day set.
- */
+/** One alert of the due fire, saying whether it is an early reminder. */
 function usualAlert(shaped: ShapedItem, lead: LeadTime, at: number, shiftedBit: boolean): WantedReminder {
-    const beforeBit = lead.leadIsBeforeBit;
-    const usualSet = beforeBit && shaped.beforeBannerButtonsCode !== undefined
-        ? shaped.beforeBannerButtonsCode
-        : shaped.bannerButtonsCode;
-    const buttons = shiftedBit && shaped.shiftedBannerButtonsCode !== undefined
-        ? shaped.shiftedBannerButtonsCode
-        : usualSet;
+    const earlyBit = lead.leadIsEarlyBit;
+    const buttons = alertButtonsOf(shaped, earlyBit, shiftedBit);
     return {
         ...alertOf(shaped, shaped.sourceScreenCode, keyPartOf(shaped, lead, at), at, buttons),
         ...(shiftedBit ? { shiftedForMissingDayBit: true } : {}),
-        ...(beforeBit ? { reminderBeforeBit: true } : {}),
+        ...(earlyBit ? { earlyReminderBit: true } : {}),
     };
+}
+
+/**
+ * The button set one alert of a due fire carries. An early reminder carries
+ * OK alone, on every kind, first, so nothing about its due fire changes it.
+ * The alert at the moment itself carries the kind's missing-day set when its
+ * day was moved and the kind names one, and the kind's own set otherwise.
+ */
+export function alertButtonsOf(
+    shaped: Pick<ShapedItem, 'bannerButtonsCode' | 'shiftedBannerButtonsCode'>,
+    earlyBit: boolean,
+    shiftedBit: boolean,
+): BannerButtonsCode | undefined {
+    if (earlyBit) return EARLY_REMINDER_BUTTONS_CODE;
+    if (shiftedBit && shaped.shiftedBannerButtonsCode !== undefined) return shaped.shiftedBannerButtonsCode;
+    return shaped.bannerButtonsCode;
 }
 
 /** The alert at the moment a snooze or delay was set to. */

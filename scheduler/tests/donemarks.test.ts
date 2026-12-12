@@ -88,6 +88,15 @@ export function runDoneMarkTests(): void {
         assert(!tickShowsNow(item, dec(8, 0, 31)), 'no tick on today\'s row');
     });
 
+    test('A 29 February birthday\'s Done on the 28th, in a year without the 29th, is taken', () => {
+        const lee: ReminderItem = {
+            id: 'b2', label: 'Lee', kind: 'birthdays', year: 2027, month: 1, day: 29, hour: 9, minute: 0,
+        };
+        const feb28 = new Date(2027, 1, 28, 9, 0, 0, 0).getTime();
+        assertSame(alertFireOfItem(lee, feb28), feb28, 'the 28th is this year\'s birthday');
+        assert(alertActionApplies(lee, 'done', feb28, feb28 + 5 * 60 * 1000), 'the Done is taken');
+    });
+
     test('An alert for a time already done or skipped changes nothing', () => {
         const done = daily({ completed: true, doneAt: dec(7, 23, 5), doneFor: dec(7, 23) });
         assert(!alertActionApplies(done, 'done', dec(7, 23), dec(8, 0, 30)), 'a second Done does nothing');

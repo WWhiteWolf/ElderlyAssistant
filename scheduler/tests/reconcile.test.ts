@@ -256,12 +256,12 @@ export function runReconcileTests(): void {
     });
 
     test('A change to either mark an alert carries replaces the held reminder', () => {
-        const before = want('appointments:a:r1', TEN, 'appointments');
-        before.reminderBeforeBit = true;
+        const early = want('appointments:a:r1', TEN, 'appointments');
+        early.earlyReminderBit = true;
         const shifted = want('monthly:m:20260601', ELEVEN, 'monthly');
         shifted.shiftedForMissingDayBit = true;
         const plan = reconcile(
-            [before, shifted],
+            [early, shifted],
             [
                 held('n1', 'appointments:a:r1', TEN, 'appointments'),
                 held('n2', 'monthly:m:20260601', ELEVEN, 'monthly'),

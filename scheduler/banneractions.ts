@@ -5,7 +5,7 @@
 // action sets and their calendar arithmetic without a phone.
 
 import { MONTH_DELAY_DAYS, NO_TIME_HOUR, NO_TIME_MINUTE, daysLater } from '../constants/dates.ts';
-import type { BannerButtonsCode, PushBackWordCode } from './inputshape.ts';
+import type { PushBackWordCode } from './inputshape.ts';
 
 /** Every action identifier Expo may register and return. */
 export type BannerActionCode =
@@ -141,20 +141,33 @@ export const BANNER_ACTION_DEFINITIONS: Record<BannerActionCode, BannerActionDef
 };
 
 /**
- * One complete row for every BannerButtonsCode. The Record makes a newly
- * added set a compile error until its buttons have been described here.
+ * Every button set and its buttons, written once. Each name here is a
+ * category the housing registers on the phone at launch, in
+ * `app/_layout.tsx`, and the names are the only ones a reminder can ask for:
+ * a banner naming a category the phone does not know shows no buttons at
+ * all, and that has bitten this app before.
  */
-export const BANNER_ACTION_CATALOG: Record<
-    BannerButtonsCode,
-    readonly BannerActionCode[]
-> = {
+const BUTTON_SETS = {
     routineactions: ['done', 'ok', 'skip', 'snooze15', 'snooze30', 'snooze60'],
     weeklyactions: ['done', 'ok', 'skip', 'snooze15', 'snooze30', 'snooze60', 'delayday'],
     cadenceactions: ['done', 'delayday', 'delayweek', 'delaymonth'],
-    appointmentsok: ['ok'],
-    appointmentactions: ['done', 'ok', 'snooze15', 'snooze30', 'snooze60'],
+    okonly: ['ok'],
+    birthdayactions: ['done', 'ok', 'snooze15', 'snooze30', 'snooze60'],
     shifteddayactions: ['then', 'nextday'],
-};
+} satisfies Record<string, readonly BannerActionCode[]>;
+
+/** Which registered set of banner buttons a reminder carries: one of the names above. */
+export type BannerButtonsCode = keyof typeof BUTTON_SETS;
+
+/** The button sets, each read as a list of any action. */
+export const BANNER_ACTION_CATALOG: Record<BannerButtonsCode, readonly BannerActionCode[]> = BUTTON_SETS;
+
+/**
+ * The set every early reminder carries, on every kind: OK alone, meaning
+ * "I've seen it" (Patrick). An early reminder is early for the reminder's
+ * own day, so a day moved for a missing day does not change its buttons.
+ */
+export const EARLY_REMINDER_BUTTONS_CODE: BannerButtonsCode = 'okonly';
 
 /** Every complete button-set code, in the catalog's registration order. */
 export function bannerButtonsCodes(): BannerButtonsCode[] {
@@ -166,6 +179,15 @@ export function bannerActionsOf(code: BannerButtonsCode): BannerActionDefinition
     return BANNER_ACTION_CATALOG[code].map(
         (actionCode) => BANNER_ACTION_DEFINITIONS[actionCode],
     );
+}
+
+/**
+ * The categories the phone holds that are no longer ours: a set renamed or
+ * taken out. The housing asks the phone to forget them, so a set never
+ * outlives its name.
+ */
+export function retiredButtonsCodesOf(held: readonly string[]): string[] {
+    return held.filter((code) => bannerButtonsCodeOf(code) === undefined);
 }
 
 /** A category code received from the phone, when it is one of ours. */

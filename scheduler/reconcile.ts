@@ -35,9 +35,9 @@ export interface QueueEntry {
     // Which set of buttons it carries when pressed and held.
     categoryIdentifier?: string;
     // The two marks an alert carries: its day did not exist and the last
-    // one was used, and it is a reminder-before.
+    // one was used, and it is an early reminder.
     shiftedForMissingDayBit?: boolean;
-    reminderBeforeBit?: boolean;
+    earlyReminderBit?: boolean;
 }
 
 /** What the reconcile decided. */
@@ -166,6 +166,6 @@ function sameHeld(already: QueueEntry, reminder: WantedReminder): boolean {
         return false;
     }
     if ((already.shiftedForMissingDayBit === true) !== (reminder.shiftedForMissingDayBit === true)) return false;
-    if ((already.reminderBeforeBit === true) !== (reminder.reminderBeforeBit === true)) return false;
+    if ((already.earlyReminderBit === true) !== (reminder.earlyReminderBit === true)) return false;
     return true;
 }

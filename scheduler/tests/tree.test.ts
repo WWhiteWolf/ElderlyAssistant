@@ -108,8 +108,8 @@ const DAY_FIELDS = [
 const MOMENTS: MomentFacts[] = [];
 for (const alertHasCome of YES_NO) {
     for (const snoozeWaiting of YES_NO) {
-        for (const earlyAlertUnanswered of YES_NO) {
-            MOMENTS.push({ alertHasCome, snoozeWaiting, earlyAlertUnanswered });
+        for (const earlyReminderUnanswered of YES_NO) {
+            MOMENTS.push({ alertHasCome, snoozeWaiting, earlyReminderUnanswered });
         }
     }
 }
@@ -296,7 +296,7 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
     if (a.hasSnoozeButton && d.place === 'past' && !w.reminder.canBeDelayed) return 'a button after its day with no Delay';
     if (a.showsSnoozedLine && !w.moment.snoozeWaiting) return 'a snoozed line with no snooze waiting';
     if (a.tickShows && !d.doneCoversThisDay) return 'a tick without Done';
-    if (a.showsComingUpLine && !w.moment.earlyAlertUnanswered) return 'a Coming up line with no early alert unanswered';
+    if (a.showsComingUpLine && !w.moment.earlyReminderUnanswered) return 'a Coming up line with no early reminder unanswered';
     if (a.showsComingUpLine && d.place === 'past') return 'a Coming up line after its day';
     if (a.showsComingUpLine && dealt) return 'a Coming up line after Done or Skip';
     const itsDay = d.fallsOnThisDay || d.snoozedToThisDay || w.reminder.livesOnDaily;
@@ -351,8 +351,8 @@ function dayOf(place: DayPlace, over: Partial<DayFacts> = {}): DayFacts {
     };
 }
 
-const NO_ALERT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, earlyAlertUnanswered: false };
-const ALERT_CAME: MomentFacts = { alertHasCome: true, snoozeWaiting: false, earlyAlertUnanswered: false };
+const NO_ALERT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, earlyReminderUnanswered: false };
+const ALERT_CAME: MomentFacts = { alertHasCome: true, snoozeWaiting: false, earlyReminderUnanswered: false };
 
 function ask(r: ReminderFacts, d: DayFacts, m: MomentFacts = ALERT_CAME): TreeAnswer {
     const word = { reminder: r, day: d, moment: m };
@@ -587,7 +587,7 @@ export function runTreeTests(printRows = false): void {
         const r = reminderOf('daily');
         assert(!ask(r, dayOf('today'), NO_ALERT).hasSnoozeButton, 'before the alert: none');
         assert(ask(r, dayOf('today'), ALERT_CAME).hasSnoozeButton, 'when it comes: there');
-        const waiting = { alertHasCome: true, snoozeWaiting: true, earlyAlertUnanswered: false };
+        const waiting = { alertHasCome: true, snoozeWaiting: true, earlyReminderUnanswered: false };
         assert(!ask(r, dayOf('today', { snoozedToThisDay: true }), waiting).hasSnoozeButton, 'while it waits: none');
         assert(ask(r, dayOf('today', { snoozedToThisDay: true }), ALERT_CAME).hasSnoozeButton, 'once it fires: back');
         const done = { doneCoversThisDay: true, doneTappedToday: true, doneWhileOnDaily: true };

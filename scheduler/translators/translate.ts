@@ -29,7 +29,6 @@
 
 import { NO_TIME_HOUR, NO_TIME_MINUTE, dayThatExists, fullDateText, twelveHourTime } from '../../constants/dates.ts';
 import type {
-    BannerButtonsCode,
     DateWriteCode,
     DoneActionCode,
     HowLongCode,
@@ -42,6 +41,7 @@ import type {
     ShapedItem,
     TimeWriteCode,
 } from '../inputshape.ts';
+import type { BannerButtonsCode } from '../banneractions.ts';
 import { quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
 import {
@@ -138,7 +138,7 @@ interface ScreenRulesFields {
      * How many calendar days ahead the date may be before it takes a slot.
      *
      * Left off, this kind does not wait. The join reads this number and
-     * measures from the due date, so a reminder-before can be armed.
+     * measures from the due date, so an early reminder can be armed.
      */
     waitsUntilNearDays?: number;
     /**
@@ -167,14 +167,6 @@ interface ScreenRulesFields {
      * Left off when this kind has no Then / Next Day banner.
      */
     shiftedBannerButtonsCode?: BannerButtonsCode;
-    /**
-     * Which registered button set a reminder-before alert carries, when it
-     * differs from the alert at the moment itself. Birthdays only: a before
-     * alert has OK alone, and the alert at its own time has Done, OK and the
-     * snoozes (piece 6). Left off, every alert carries the one set, as on
-     * Appointments, whose every alert has OK alone (Patrick).
-     */
-    beforeBannerButtonsCode?: BannerButtonsCode;
     /**
      * The Quarterly step, left off on every other kind.
      *
@@ -352,9 +344,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         ...(rules.shiftedBannerButtonsCode !== undefined
             ? { shiftedBannerButtonsCode: rules.shiftedBannerButtonsCode }
             : {}),
-        ...(rules.beforeBannerButtonsCode !== undefined
-            ? { beforeBannerButtonsCode: rules.beforeBannerButtonsCode }
-            : {}),
     };
 }
 
@@ -374,7 +363,7 @@ function nameOfItem(rules: ScreenRules, saved: ReminderItem): string {
  * special case later on — zero taken from the base is the base.
  */
 const atTheMomentItself: LeadTime[] = [
-    { leadFormCode: 'offset', leadAmount: 0, leadUnitCode: 'minutes', leadIsBeforeBit: false },
+    { leadFormCode: 'offset', leadAmount: 0, leadUnitCode: 'minutes', leadIsEarlyBit: false },
 ];
 
 /** A dated item's due fields. The day of the month stays the saved day. */
@@ -420,7 +409,7 @@ function leadTimesFromReminders(item: ReminderItem): LeadTime[] {
                 leadFormCode: 'clock' as const,
                 leadDaysBefore: reminder.daysBefore ?? 0,
                 leadNamedTimeCode: named,
-                leadIsBeforeBit: true,
+                leadIsEarlyBit: true,
                 leadPartText: reminder.id,
             };
         }
@@ -428,7 +417,7 @@ function leadTimesFromReminders(item: ReminderItem): LeadTime[] {
             leadFormCode: 'offset' as const,
             leadAmount: reminder.amount,
             leadUnitCode: reminder.unit,
-            leadIsBeforeBit: true,
+            leadIsEarlyBit: true,
             leadPartText: reminder.id,
         };
     });
@@ -598,8 +587,8 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         bannerBodyTextOf: timeForSentence,
     },
 
-    // Every Appointment alert, at its own time and before it, has OK alone, to
-    // make it go away. It has no Snooze: by its own time it is too late, and
+    // The alert at an Appointment's own time has OK alone, to make it go away,
+    // as its early reminders do. It has no Snooze: by its own time it is too late, and
     // the reminders before it are the ones that matter. Done does not delete
     // it; only Delete does (Patrick).
     appointments: {
@@ -613,7 +602,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         timeWriteCode: 'alwaysPendingDate',
         allowedOptionIds: ['holidays'],
         keepsLeadChipsBit: true,
-        bannerButtonsCode: 'appointmentsok',
+        bannerButtonsCode: 'okonly',
         dueOf: (item) => {
             if (typeof item.year === 'number'
                 && typeof item.month === 'number'
@@ -652,7 +641,8 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
     },
 
     // The alert at the birthday itself has Done, OK and the snoozes, by minutes
-    // only; a reminder-before alert has OK alone, as on Appointments. The row's
+    // only, in every year: a 29 February birthday in a year without one has the
+    // same buttons on the 28th, and Done moves it on a year (Patrick). The row's
     // Snooze waits for the alert at the birthday itself (piece 6, #149-new).
     birthdays: {
         tickLastsCode: 'aWeek',
@@ -673,9 +663,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         keepsBirthYearBit: true,
         dateLabelText: 'Birthdate',
         waitsUntilNearDays: 60,
-        bannerButtonsCode: 'appointmentactions',
-        beforeBannerButtonsCode: 'appointmentsok',
-        shiftedBannerButtonsCode: 'shifteddayactions',
+        bannerButtonsCode: 'birthdayactions',
         nameOf: birthdayRowName,
         // The saved year is the seed, as saved; the calendar code walks on from
         // it to the next birthday after whatever moment it is asked about, so a

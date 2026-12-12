@@ -172,13 +172,13 @@ export function runTranslatorCadenceTests(): void {
         }));
         assertSame(
             [shaped.sourceScreenCode, shaped.doneActionCode, shaped.leadTimeList.length, shaped.bannerButtonsCode],
-            ['appointments', 'endItem', 2, 'appointmentsok'],
+            ['appointments', 'endItem', 2, 'okonly'],
             'the set time is one lead, and each before-chip is another',
         );
         assertSame(
-            [shaped.beforeBannerButtonsCode, shaped.pushBackSourceCode],
-            [undefined, undefined],
-            'every alert carries the one set, OK alone, and an Appointment has no Snooze (Patrick)',
+            shaped.pushBackSourceCode,
+            undefined,
+            'an Appointment has no Snooze (Patrick)',
         );
     });
 
@@ -194,8 +194,13 @@ export function runTranslatorCadenceTests(): void {
         }));
         assertSame(
             [shaped.sourceScreenCode, shaped.repeatUnitCode, shaped.repeatIntervalCount, shaped.doneActionCode, shaped.leadTimeList.length, shaped.bannerButtonsCode],
-            ['birthdays', 'year', 1, 'advanceDate', 2, 'appointmentactions'],
+            ['birthdays', 'year', 1, 'advanceDate', 2, 'birthdayactions'],
             'a birthday comes round every year and still speaks on the day and each chip',
+        );
+        assertSame(
+            shaped.shiftedBannerButtonsCode,
+            undefined,
+            'Then and Next Day are not on Birthdays (Patrick)',
         );
     });
 

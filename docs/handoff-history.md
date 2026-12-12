@@ -17,6 +17,18 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 216-new (2026-12-12): early reminders get only OK, built on the Mac; Then and Next Day off Birthdays; the code calls them early reminders; the two Appointments-named button sets renamed, written once, and old ones forgotten by the phone
+
+- **Commit.** Patrick said 215-new was committed.
+- **The model.** Opus 5.5.
+- **The goal.** Patrick's opener named it "Memory Early reminders get only OK"; the handoff's item 1.
+- **Built on the Mac.** Every early reminder carries OK alone, on every kind, chosen first in `alertButtonsOf` in `scheduler/remindersfor.ts`, so a due fire moved for a missing day no longer gives it Then and Next Day. The set is named once, `EARLY_REMINDER_BUTTONS_CODE` in `scheduler/banneractions.ts`; the per-kind early set came off the kinds' table and the engine shape. Then and Next Day came off Birthdays: a February 29 birthday on February 28 has Done, OK and the snoozes, its Done is taken, and it moves on a year. Tests for each, and one for the order on a kind that has both sets.
+- **Patrick's questions on the plan.** He asked how a missing day could reach an early alert, why the early reminder would not move with the birthday, and why Then and Next Day were there at all. Claude's plan had called part of his own decision "a catch", which made planned work sound new; he said planned work is not to be called a catch, and it is kept in Claude's memory.
+- **Patrick asked twice whether the work followed his rule** against the easier way and a thing in two places. The first time found the rule written in both design documents, the test of the order decided by Claude alone, and two names in the code for one thing. Fixed at his go: the rule lives in `docs/reminder-shape.md` under **The banner**, and the app design points to it; the button choice is its own step with its test; everything the code called a reminder-before, an ahead-of-time or early alert is an early reminder (`earlyReminderBit`, `leadIsEarlyBit`, `earlyReminderUnanswered`). The chips keep their screen name, Reminders before. Patrick: old alerts on a phone are not a concern, since only his phone has these builds. At his go the two Appointments-named sets were renamed, `okonly` and `birthdayactions`. The second time found the old sets left on the phone, the set names written twice, and old names in `docs/code-analysis.md`. Fixed at his go: the set names are written once, as the catalog's rows, with the name list made from them; at launch the app asks the phone to forget any set not in the catalog. The code-analysis findings, already fixed, keep the old names as written (Claude recommended, Patrick agreed).
+- **Left for the guide rewrite.** The in-app guide's "before-reminders" and "reminded ahead of time", and its passages on Then and Next Day, in `docs/guide-changes.md`.
+- **Next.** What comes next is Patrick's to say; the phone build when he chooses.
+- **Checks.** TypeScript clean; 770 of 770; the code checker finds only the older findings on record.
+
 ## 215-new (2026-12-12): the calendar piece built on the Mac, findings 27 (code half), 39 and 40; two checks against Patrick's rule gave every remaining copy in the dates file, the engine and Holidays one home; early reminders get only OK first thing next
 
 - **Commit.** Patrick said 214-new was committed.

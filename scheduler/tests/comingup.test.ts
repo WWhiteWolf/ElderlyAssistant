@@ -1,9 +1,9 @@
-// Tests for piece 6: Birthday Snooze and the OK-only early alert, and the
+// Tests for piece 6: Birthday Snooze and the OK-only early reminder, and the
 // "Coming up" line (Patrick, #149-new, #159-new; settled 167-new).
 //
 // A Birthday alert at the moment itself has Done, OK and the delays; an
-// ahead-of-time alert has OK alone. The row's Snooze waits for the alert at
-// the moment itself. An ahead-of-time reminder on Appointments and Birthdays
+// early reminder has OK alone. The row's Snooze waits for the alert at
+// the moment itself. An early reminder on Appointments and Birthdays
 // that has gone off without an OK shows "Coming up" until OK is tapped, the
 // next one in line goes off, or the day itself arrives.
 
@@ -68,13 +68,13 @@ function armed(item: ReminderItem, now: number) {
 }
 
 /**
- * The before mark on the alert armed for this moment, as the banner hands it
- * back when OK is tapped.
+ * The early-reminder mark on the alert armed for this moment, as the banner
+ * hands it back when OK is tapped.
  */
-function beforeMarkOf(item: ReminderItem, firedAt: number): boolean {
+function earlyMarkOf(item: ReminderItem, firedAt: number): boolean {
     const alert = armed(item, firedAt - 1).find((one) => one.trigger.at === firedAt);
     assert(alert !== undefined, 'an alert is armed for that moment');
-    return alert!.reminderBeforeBit === true;
+    return alert!.earlyReminderBit === true;
 }
 
 function comingUp(item: ReminderItem, now: number): number | null {
@@ -82,23 +82,23 @@ function comingUp(item: ReminderItem, now: number): number | null {
 }
 
 export function runComingUpTests(): void {
-    test('A Birthday before alert has OK alone; the alert at the birthday has Done, OK and the delays', () => {
+    test('A Birthday\'s early reminder has OK alone; the alert at the birthday has Done, OK and the delays', () => {
         const early = armed(birthday(), at(8));
         assertSame(
             [early[0].trigger, early[0].categoryIdentifier],
-            [{ kind: 'date', at: at(10, 14) }, 'appointmentsok'],
+            [{ kind: 'date', at: at(10, 14) }, 'okonly'],
             'two days before: OK alone',
         );
         const itself = armed(birthday(), at(12, 13));
         assertSame(
             [itself[0].trigger, itself[0].categoryIdentifier],
-            [{ kind: 'date', at: at(12, 14) }, 'appointmentactions'],
+            [{ kind: 'date', at: at(12, 14) }, 'birthdayactions'],
             'at two o\'clock: Done, OK and the delays',
         );
     });
 
     test('A Birthday\'s Snooze waits for the alert at the birthday itself', () => {
-        assert(alertInFront(birthday(), at(10, 15), 'list') === null, 'after the early alert: no Snooze');
+        assert(alertInFront(birthday(), at(10, 15), 'list') === null, 'after the early reminder: no Snooze');
         assert(alertInFront(birthday(), at(12, 13), 'list') === null, 'an hour before: no Snooze');
         assert(alertInFront(birthday(), at(12, 14, 5), 'list') !== null, 'once it has spoken: Snooze');
     });
@@ -121,7 +121,7 @@ export function runComingUpTests(): void {
         assert(wanted !== undefined, 'the snooze is armed');
         assertSame(
             [wanted!.key, wanted!.trigger, wanted!.categoryIdentifier],
-            ['birthdayssnooze:b1:base', { kind: 'date', at: at(12, 14, 20) }, 'appointmentactions'],
+            ['birthdayssnooze:b1:base', { kind: 'date', at: at(12, 14, 20) }, 'birthdayactions'],
             'a quarter past two, with Done, OK and the snoozes',
         );
         assertSame(pageNameOfSource('birthdayssnooze'), 'Birthdays — snoozed', 'its name in Scheduled Reminders');
@@ -158,18 +158,18 @@ export function runComingUpTests(): void {
         assertSame(comingUp(appointment(), at(11, 15)), at(12, 14), 'Appointment: coming up the 12th at two');
     });
 
-    test('OK on that early alert clears the line', () => {
-        const oked = withEarlyOk(birthday(), at(10, 14), beforeMarkOf(birthday(), at(10, 14)));
+    test('OK on that early reminder clears the line', () => {
+        const oked = withEarlyOk(birthday(), at(10, 14), earlyMarkOf(birthday(), at(10, 14)));
         assertSame(oked.okedEarlyAt, at(10, 14), 'the OK is recorded');
         assertSame(comingUp(oked, at(10, 15)), null, 'no line once OK is tapped');
-        const okedAppointment = withEarlyOk(appointment(), at(11, 14), beforeMarkOf(appointment(), at(11, 14)));
+        const okedAppointment = withEarlyOk(appointment(), at(11, 14), earlyMarkOf(appointment(), at(11, 14)));
         assertSame(comingUp(okedAppointment, at(11, 15)), null, 'the same rule on an Appointment');
     });
 
     test('The next early reminder in line takes its place; its own OK clears it', () => {
-        const oked = withEarlyOk(birthday(), at(10, 14), beforeMarkOf(birthday(), at(10, 14)));
+        const oked = withEarlyOk(birthday(), at(10, 14), earlyMarkOf(birthday(), at(10, 14)));
         assertSame(comingUp(oked, at(12, 12, 30)), at(12, 14), 'two hours before: the line is back');
-        const okedAgain = withEarlyOk(oked, at(12, 12), beforeMarkOf(oked, at(12, 12)));
+        const okedAgain = withEarlyOk(oked, at(12, 12), earlyMarkOf(oked, at(12, 12)));
         assertSame(comingUp(okedAgain, at(12, 12, 30)), null, 'its OK clears it');
     });
 
@@ -190,9 +190,9 @@ export function runComingUpTests(): void {
 
     test('An OK on any other alert is not written down', () => {
         const item = birthday();
-        assert(withEarlyOk(item, at(12, 14), beforeMarkOf(item, at(12, 14))) === item, 'OK at the birthday itself');
+        assert(withEarlyOk(item, at(12, 14), earlyMarkOf(item, at(12, 14))) === item, 'OK at the birthday itself');
         const monthly: ReminderItem = { id: 'm1', kind: 'monthly', label: 'Filter', year: 2026, month: 11, day: 12, hour: 8, minute: 0 };
-        assert(withEarlyOk(monthly, at(12, 8), beforeMarkOf(monthly, at(12, 8))) === monthly, 'a kind with no early reminders');
+        assert(withEarlyOk(monthly, at(12, 8), earlyMarkOf(monthly, at(12, 8))) === monthly, 'a kind with no early reminders');
         assertSame(comingUp(monthly, at(12, 7)), null, 'and it never shows Coming up');
     });
 
@@ -207,7 +207,7 @@ export function runComingUpTests(): void {
 
     test('The line names the day itself, from the engine (6b)', () => {
         const due = comingUpOf(birthday(), at(10, 15), DEFAULT_CLOCK_TIMES);
-        assert(due !== null, 'the early alert went off without an OK');
+        assert(due !== null, 'the early reminder went off without an OK');
         assertSame(comingUpWordsOf(due as number, true, at(10, 15)), 'Coming up Sat Dec 12, 2:00 PM', 'the birthday itself');
     });
 }

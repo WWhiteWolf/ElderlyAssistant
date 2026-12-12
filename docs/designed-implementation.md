@@ -177,9 +177,8 @@ translator and banner boundaries are:
 - **The unit it repeats in** — day, week, month, year. Left off, it is a
   one-off. Yearly and Birthdays write year on the translator's table.
   The date-advance reads that word.
-- **Which banner button set it carries** — routineactions,
-  weeklyactions, cadenceactions, appointmentactions, appointmentsok,
-  shifteddayactions.
+- **Which banner button set it carries** — one of the registered sets,
+  listed under **Banner housing**.
 - **What a banner action does** — acknowledge, Done, Skip, push back,
   keep the shifted day, or move the shifted occurrence to the next
   day.
@@ -504,8 +503,7 @@ way back to none. Same Reminders before chips as Appointments. The form
 can have any and all on at once. Save does not ask again when none of
 them is on. A February 29 birthday falls on February 28 in other years,
 with the same buttons as any year: Done, OK and the snoozes, and Done
-moves it on to next year. Then and Next Day are not on Birthdays.
-Decided, not built; today it still uses shifteddayactions. An item on
+moves it on to next year. Then and Next Day are not on Birthdays. An item on
 Birthdays is not also on Appointments or Yearly. A Birthday saved before
 the year of birth was split off, its year of birth still in the saved
 year, gets it written once: on opening, after the One Time turn and
@@ -687,10 +685,13 @@ considered and is not part of this change.
 
 One plain typed catalog is the only definition of the allowed action
 codes, visible button titles, whether the action leaves Memory closed,
-the effect, and the named push-back calculation. The housing and the
+the effect, and the named push-back calculation. The set names are its
+rows' names and are written nowhere else. The housing and the
 list popup do not keep copies. Expo registers every catalog row
 sequentially; concurrent category writes can lose a row on a cold
-first launch.
+first launch. Then the phone is asked to forget any set it still holds
+that is not a catalog row, so a renamed or retired set does not
+linger.
 
 The six registered sets, and no others, are:
 
@@ -703,10 +704,8 @@ names. The pop-up shows the Snooze choices on their lines and the Delay
 choices on theirs, and offers only the choices a tap would save.
 
 - **routineactions** — Done, OK, Skip, Snooze 15 / 30 / 60 min.
-- **appointmentactions** — Done, OK, Snooze 15 / 30 / 60 min. No Skip.
-  The alert at a Birthday's own time and its snooze alert (piece 6). Its
-  name is older than the ruling that Appointments have no Snooze; the
-  name is the phone's category name, so it was left.
+- **birthdayactions** — Done, OK, Snooze 15 / 30 / 60 min. No Skip.
+  The alert at a Birthday's own time and its snooze alert (piece 6).
 - **weeklyactions** — Done, OK, Skip, Snooze 15 / 30 / 60 min, and
   Delay 1 Day.
 - **cadenceactions** — Done, Delay 1 Day / 1 Week / 1 Month. **Delay 1
@@ -714,15 +713,13 @@ choices on theirs, and offers only the choices a tap would save.
   day. Built. Tapped on January 30 or 31, it comes up on March 1 or 2.
 - **February 29 in a year that is not a leap year goes to February 28**
   (Patrick), wherever a date lands on it.
-- **appointmentsok** — OK, which closes without opening the app. Every
-  Appointment alert, and a Birthday's before-reminder alerts.
+- **okonly** — OK, which closes without opening the app. Every
+  Appointment alert, and every early reminder, under **The banner** in
+  `docs/reminder-shape.md`.
 - **shifteddayactions** — Then, Next Day. For a missing day of the
   month. Then keeps the last day that exists. Next Day is a one-day
   push-back for this occurrence only. Dated rows name this set for
   that occurrence. It is not an Options choice.
-- **Every early reminder gets only OK**, meaning "I've seen it", on
-  every kind, a missing day's included. Decided, not built: today a
-  missing day's early reminders carry Then and Next Day.
 
 A response is looked up in the category carried by that notification.
 Before an effect changes anything, the housing loads the item by id

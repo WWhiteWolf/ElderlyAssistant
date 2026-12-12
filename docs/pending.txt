@@ -18,8 +18,7 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: early reminders get only OK, first thing next sitting (What's
-Next 7). Your phone build whenever you choose (Pending 1).
+Next: yours to say. Your phone build whenever you choose (Pending 1).
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -64,19 +63,7 @@ the tests wait until later. Which way is yours to say.
    three ways (Noted 16). The test
    findings and the leads wait until later. What comes after the engine
    is yours to say.
-7. EARLY REMINDERS GET ONLY OK. Your decision: every early reminder,
-   on every kind, gets only OK, meaning you've seen it. Today, when a
-   reminder falls on a day the month does not have, the 31st in a
-   short month or February 29 in most years, the app sounds it on the
-   last day there is, and those reminders, early ones included, get
-   two buttons, Then and Next Day, in place of the usual ones. Then
-   does nothing. Next Day sounds it again the next day, except on a
-   birthday, where it does nothing. Also your decision: a February
-   29 birthday's own reminder on February 28 gets the same buttons
-   as any other year, Done, OK and the snoozes, and Done moves it on
-   to next year as always. Then and Next Day no longer appear on
-   birthdays at all. Not built yet.
-8. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose
+7. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose
    dates change with the year, such as the holiday dates and the moon
    dates you type in, is worked out once, in one place, at the start
    of the year, and everything else reads the answer. Part of it is
@@ -119,6 +106,10 @@ Things waiting on something — mostly on a build.
    - A reminder set between 2 and 3 in the morning comes at its own time
      after the spring clock change, not an hour late. Nothing to try
      until March.
+   - Every early reminder offers only OK. A February 29 birthday, in a
+     year without one, comes on the 28th with Done, OK and the snoozes,
+     as in any year; Then and Next Day are gone from Birthdays. Nothing
+     to try until late February.
    Worth trying on purpose: the Edit page and the Options pages, which
    were reworked and so far are checked only on the Mac; and that alerts
    arrive and old ones go away as they should, since the way the app
@@ -203,6 +194,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+289. 216-new (2026-12-12) — Early reminders get only OK, on every kind,
+    built on the Mac, with the rule written once for every kind. Then and
+    Next Day came off Birthdays: a February 29 birthday on the 28th has
+    the same buttons as any year, and Done moves it on a year, as
+    always. The code now calls them early reminders everywhere, your
+    word, and the two button sets named for Appointments are named for
+    what they are, and the phone forgets any set the app no longer has.
+    Nothing you see changes from any of it. 770 tests pass.
 288. 215-new (2026-12-12) — The calendar work built on the Mac: the
     engine no longer hands a calendar around, the 2 AM reminder comes
     right, a Weekly's Done no longer asks the holiday move, and every

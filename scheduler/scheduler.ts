@@ -357,7 +357,7 @@ export async function readQueue(): Promise<QueueEntry[]> {
             body: request.content.body ?? undefined,
             categoryIdentifier: request.content.categoryIdentifier ?? undefined,
             ...(data.shiftedForMissingDayBit === true ? { shiftedForMissingDayBit: true } : {}),
-            ...(data.reminderBeforeBit === true ? { reminderBeforeBit: true } : {}),
+            ...(data.earlyReminderBit === true ? { earlyReminderBit: true } : {}),
         };
     });
 }
@@ -393,7 +393,7 @@ export async function applyPlan(plan: Plan): Promise<ApplyResult> {
                         itemId: reminder.itemId,
                         label: reminder.label,
                         ...(reminder.shiftedForMissingDayBit ? { shiftedForMissingDayBit: true } : {}),
-                        ...(reminder.reminderBeforeBit ? { reminderBeforeBit: true } : {}),
+                        ...(reminder.earlyReminderBit ? { earlyReminderBit: true } : {}),
                     },
                     ...(reminder.categoryIdentifier ? { categoryIdentifier: reminder.categoryIdentifier } : {}),
                     sound: 'default',

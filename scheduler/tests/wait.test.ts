@@ -379,7 +379,7 @@ export function runWaitTests(): void {
 
     test('An Appointment row has no Snooze, before its time or at it (Patrick)', () => {
         const item = appointment();
-        assert(!canSnooze(item, at(16, 7, 45)), 'the early alert has OK alone, so nothing to snooze');
+        assert(!canSnooze(item, at(16, 7, 45)), 'the early reminder has OK alone, so nothing to snooze');
         assert(!canSnooze(item, at(16, 8)), 'nor at the Appointment\'s own time');
         assert(snooze(item, at(16, 8, 5), HALF_HOUR) === item, 'a tap saves nothing');
     });

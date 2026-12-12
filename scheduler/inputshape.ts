@@ -19,6 +19,7 @@
 // plain data, so Node can read it in a fraction of a second.
 
 import type { ReminderKind } from '../modules/reminder-types.ts';
+import type { BannerButtonsCode } from './banneractions.ts';
 
 /**
  * How a kind's reminder is pushed back: snoozed or delayed. The kinds' table
@@ -114,23 +115,6 @@ export type LeadUnitCode = 'minutes' | 'hours' | 'days';
 
 /** The three times of day named in Settings. */
 export type LeadNamedTimeCode = 'morning' | 'midday' | 'evening';
-
-/**
- * Which registered set of banner buttons an item's reminder carries.
- *
- * These are exactly the category names the housing registers at launch, in
- * `app/_layout.tsx`, and no others. Writing them out as a named set is what
- * makes a button set that was never registered impossible to ask for: a
- * banner naming a category the phone does not know shows no buttons at all,
- * and that has bitten this app before.
- */
-export type BannerButtonsCode =
-    | 'routineactions'
-    | 'weeklyactions'
-    | 'cadenceactions'
-    | 'appointmentsok'
-    | 'appointmentactions'
-    | 'shifteddayactions';
 
 /**
  * What Done does. Only one of the three words is in force.
@@ -239,10 +223,10 @@ export function quarterlyStepDaysOf(code: QuarterlyStepCode): number | undefined
  * lead time can never be half of each.
  */
 export type LeadTime = {
-    // A reminder-before, one of the person's chips, rather than the alert at
+    // An early reminder, one of the person's chips, rather than the alert at
     // the moment itself. Set once by the translator; the join, the tree and
     // the alert all read it here.
-    leadIsBeforeBit: boolean;
+    leadIsEarlyBit: boolean;
     // Which of this item's reminders this is, when the saved list names
     // them. Used as the third part of a one-off's key so two leads on one
     // appointment never share a name. The moment itself leaves it off.
@@ -528,7 +512,7 @@ export interface ShapedItemFields {
      */
     doneOrSnoozedAtStamp?: number;
     /**
-     * The time the ahead-of-time alert went off that OK was last tapped on,
+     * The time the early reminder went off that OK was last tapped on,
      * or nothing (piece 6). The tree reads it to tell whether the early
      * alert that has gone off was answered.
      */
@@ -575,14 +559,6 @@ export interface ShapedItemFields {
      * exist. Then and Next Day live here, not as a saved Options choice.
      */
     shiftedBannerButtonsCode?: BannerButtonsCode;
-    /**
-     * Which registered button set a reminder-before alert carries, when it
-     * differs from the alert at the moment itself. Birthdays: a before alert
-     * has OK alone, and the alert at its own time has Done, OK and the
-     * snoozes (piece 6). Left off, every alert carries the one set, as on
-     * Appointments, whose every alert has OK alone (Patrick).
-     */
-    beforeBannerButtonsCode?: BannerButtonsCode;
 }
 
 /**

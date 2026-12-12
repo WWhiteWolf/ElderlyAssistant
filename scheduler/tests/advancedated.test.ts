@@ -67,6 +67,28 @@ export function runAdvanceDatedTests(): void {
         );
     });
 
+    test('Done on 28 February on a 29 February birthday moves it a year, to the 29th', () => {
+        const next = advanceDatedItem(
+            {
+                id: 'b2',
+                kind: 'birthdays',
+                label: 'Lee',
+                year: 2027,
+                month: 1,
+                day: 29,
+                hour: 9,
+                minute: 0,
+                birthYear: 1948,
+            },
+            new Date(2027, 1, 28, 9, 5, 0, 0).getTime(),
+        );
+        assertSame(
+            [next.year, next.month, next.day],
+            [2028, 1, 29],
+            'the 28th was this year\'s birthday; next year is a leap year',
+        );
+    });
+
     test('Done on a birthday with no year of birth yet keeps that year', () => {
         const next = advanceDatedItem(
             {

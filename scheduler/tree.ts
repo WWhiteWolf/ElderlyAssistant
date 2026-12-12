@@ -8,7 +8,7 @@
 //   - whether it has a Snooze button,
 //   - whether the snoozed line shows under its row,
 //   - whether it carries the not-done warning,
-//   - whether the "Coming up" line shows for an early alert not answered,
+//   - whether the "Coming up" line shows for an early reminder not answered,
 //   - and whether its Done tick shows.
 // Daily, the alerts, the missed notice and the Snooze button all ask it, so
 // they cannot disagree.
@@ -137,10 +137,10 @@ export interface DayFacts {
 export interface MomentFacts {
     alertHasCome: boolean;
     snoozeWaiting: boolean;
-    // An ahead-of-time reminder for this day has gone off, and no OK was
+    // An early reminder for this day has gone off, and no OK was
     // tapped on it (piece 6). Only the latest one gone off counts; the next
     // in line takes its place.
-    earlyAlertUnanswered: boolean;
+    earlyReminderUnanswered: boolean;
 }
 
 export interface ControlWord {
@@ -169,7 +169,7 @@ export interface TreeAnswer {
     // "Snoozed till" today, "Snoozed to" another day (#155-new).
     showsSnoozedLine: boolean;
     carriesNotDoneWarning: boolean;
-    // The bold red "Coming up" line under the row, for an ahead-of-time
+    // The bold red "Coming up" line under the row, for an early
     // reminder that went off without an OK (Patrick, #159-new; 167-new).
     showsComingUpLine: boolean;
     tickShows: boolean;
@@ -295,10 +295,10 @@ function showsSnoozedLine(r: ReminderFacts, m: MomentFacts): boolean {
     return m.snoozeWaiting;
 }
 
-// An ahead-of-time reminder that went off without an OK shows as a missed one
+// An early reminder that went off without an OK shows as a missed one
 // does, until OK is tapped, the next early reminder takes its place, or the
 // day itself arrives (Patrick, #159-new; settled 167-new). One rule for every
-// ahead-of-time reminder: the moment fact says one went off unanswered. Done
+// early reminder: the moment fact says one went off unanswered. Done
 // or Skip ahead deals with the day, and a day a snooze left is not its day.
 function showsComingUpLine(r: ReminderFacts, d: DayFacts, m: MomentFacts): boolean {
     if (!r.hasTime) return false;
@@ -306,7 +306,7 @@ function showsComingUpLine(r: ReminderFacts, d: DayFacts, m: MomentFacts): boole
     if (!isItsDay(d)) return false;
     if (d.snoozedAwayFromThisDay) return false;
     if (dealtWith(d)) return false;
-    return m.earlyAlertUnanswered;
+    return m.earlyReminderUnanswered;
 }
 
 // Its day by its own schedule or a snooze. The day a snooze left is quiet.
@@ -455,8 +455,8 @@ export function momentImpossible(r: ReminderFacts, m: MomentFacts): string | nul
     if ((m.alertHasCome || m.snoozeWaiting) && !r.hasTime) return 'with no time there is no alert';
     if (m.snoozeWaiting && !r.canBeSnoozed) return 'it cannot be snoozed';
     if (m.snoozeWaiting && !m.alertHasCome) return 'a snooze waits only after its alert came';
-    if (m.earlyAlertUnanswered && !r.hasTime) return 'with no time there is no alert';
-    if (m.earlyAlertUnanswered && m.snoozeWaiting) return 'an early alert comes before its day, when no snooze waits';
+    if (m.earlyReminderUnanswered && !r.hasTime) return 'with no time there is no alert';
+    if (m.earlyReminderUnanswered && m.snoozeWaiting) return 'an early reminder comes before its day, when no snooze waits';
     return null;
 }
 
@@ -466,7 +466,7 @@ export function momentImpossible(r: ReminderFacts, m: MomentFacts): string | nul
 // Each fact is read from the translated reminder or the calendar walkers in
 // leadmoments.ts. Nothing here decides an answer.
 
-const NO_MOMENT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, earlyAlertUnanswered: false };
+const NO_MOMENT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, earlyReminderUnanswered: false };
 
 /** True when the saved year, month and day are that calendar day. */
 function isSavedDateOf(shaped: ShapedItem, when: Date): boolean {
@@ -734,19 +734,19 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: SnoozeTap): { 
 }
 
 // ---------------------------------------------------------------------------
-// Ahead-of-time reminders (piece 6)
+// Early reminders (piece 6)
 // ---------------------------------------------------------------------------
 
 /**
  * The word for the "Coming up" line, with the due moment it is about.
  *
  * The day is the next due one still ahead. The moment fact says whether the
- * latest ahead-of-time reminder for it has gone off without an OK. One that
+ * latest early reminder for it has gone off without an OK. One that
  * would have gone off before the day and time were saved never spoke. The OK
- * recorded answers the early alert it was tapped on: it falls after the one
+ * recorded answers the early reminder it was tapped on: it falls after the one
  * before in line, so the next one going off is not answered by it. The clock
  * times are the Settings morning, midday and evening, which place a clock
- * reminder-before.
+ * early reminder.
  */
 export function comingUpWordOf(
     shaped: ShapedItem,
@@ -762,7 +762,7 @@ export function comingUpWordOf(
     }
     const moments = leadMomentsOf(shaped, due, clockTimes);
     const early = moments
-        .filter((at, index) => shaped.leadTimeList[index]?.leadIsBeforeBit === true && at < due)
+        .filter((at, index) => shaped.leadTimeList[index]?.leadIsEarlyBit === true && at < due)
         .sort((a, b) => a - b);
     let unanswered = false;
     const gone = early.filter((at) => at <= now && belongsToThisSchedule(at, shaped.timeSetAtStamp));
@@ -777,7 +777,7 @@ export function comingUpWordOf(
         word: {
             reminder,
             day: dayFactsOf(shaped, new Date(due), now),
-            moment: { ...NO_MOMENT, earlyAlertUnanswered: unanswered },
+            moment: { ...NO_MOMENT, earlyReminderUnanswered: unanswered },
         },
         due,
     };

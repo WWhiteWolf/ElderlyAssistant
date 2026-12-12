@@ -26,6 +26,7 @@ import {
   bannerButtonsCodeOf,
   bannerButtonsCodes,
   pushBackStampOf,
+  retiredButtonsCodesOf,
 } from '../scheduler/banneractions';
 import { showHealthNotice } from '../scheduler/notice';
 import {
@@ -177,6 +178,12 @@ function RootHousing() {
         }));
         await Notifications.setNotificationCategoryAsync(categoryCode, actions);
       }
+      // Then forget any set the phone still holds that is no longer ours,
+      // one at a time for the same reason.
+      const held = await Notifications.getNotificationCategoriesAsync();
+      for (const retiredCode of retiredButtonsCodesOf(held.map((one) => one.identifier))) {
+        await Notifications.deleteNotificationCategoryAsync(retiredCode);
+      }
     })();
   }, []);
 
@@ -230,12 +237,12 @@ function RootHousing() {
 
       if (!categoryCode || !actionDefinition) return;
 
-      // OK acknowledges. On an ahead-of-time alert it is also written down,
+      // OK acknowledges. On an early reminder it is also written down,
       // so the "Coming up" line clears (piece 6). Then accepts the shifted
       // last day and changes nothing.
       if (actionDefinition.effectCode === 'acknowledge') {
         const okItemId = data?.itemId as string | undefined;
-        if (okItemId) await recordEarlyOk(okItemId, alertFiredAt(response), data?.reminderBeforeBit === true);
+        if (okItemId) await recordEarlyOk(okItemId, alertFiredAt(response), data?.earlyReminderBit === true);
         return;
       }
       if (actionDefinition.effectCode === 'keepShiftedDay') return;

@@ -133,6 +133,18 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   List cannot be snoozed"; that is right again for Appointments, but not
   for Birthdays, whose alert at the birthday itself has Snooze by minutes.
 
+## Early reminders and Then and Next Day
+
+- Every early reminder offers only OK, meaning "I've seen it", on every
+  kind.
+- The app's word is "early reminder". The guide says "before-reminders"
+  in its Done section and "reminded ahead of time" in its Birthdays
+  passage.
+- Then and Next Day are not on Birthdays. The guide's two passages on them
+  say "when a month has no such day"; they are on Monthly, Quarterly and
+  Yearly only. A February 29 birthday comes on February 28 in a year
+  without one, with the same buttons as any year.
+
 ## The places the app leaves free
 
 - The app now leaves 3 of the phone's 64 places free, not 8, so it keeps

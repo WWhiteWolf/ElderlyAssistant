@@ -59,11 +59,11 @@ export interface WantedReminder {
      */
     shiftedForMissingDayBit?: boolean;
     /**
-     * The alert is a reminder-before, one of the person's chips, rather than
+     * The alert is an early reminder, one of the person's chips, rather than
      * the alert at the moment itself. Left off on the moment itself. An OK
      * tapped on it is written down, so the "Coming up" line clears.
      */
-    reminderBeforeBit?: boolean;
+    earlyReminderBit?: boolean;
 }
 
 /**

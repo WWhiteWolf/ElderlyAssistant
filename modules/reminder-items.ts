@@ -249,17 +249,17 @@ export async function skipReminder(
 }
 
 /**
- * Write down an OK tapped on an ahead-of-time alert (piece 6), so its "Coming
- * up" line clears. The alert's own mark says whether it was ahead of time; an
+ * Write down an OK tapped on an early reminder (piece 6), so its "Coming
+ * up" line clears. The alert's own mark says whether it was an early reminder; an
  * OK on any other alert changes nothing and saves nothing. It works with the
  * app left closed, as Skip does.
  */
-export async function recordEarlyOk(id: string, firedAt: number, reminderBeforeBit: boolean): Promise<void> {
+export async function recordEarlyOk(id: string, firedAt: number, earlyReminderBit: boolean): Promise<void> {
     const items = await loadReminderItems();
     const item = items.find((one) => one.id === id);
-    if (!item || withEarlyOk(item, firedAt, reminderBeforeBit) === item) return;
+    if (!item || withEarlyOk(item, firedAt, earlyReminderBit) === item) return;
     await applyReminderChange((list) => list.map((one) =>
-        one.id === id ? withEarlyOk(one, firedAt, reminderBeforeBit) : one));
+        one.id === id ? withEarlyOk(one, firedAt, earlyReminderBit) : one));
 }
 
 /** True when Skip has a time to finish: Skip sits in the Snooze pop-up then. */

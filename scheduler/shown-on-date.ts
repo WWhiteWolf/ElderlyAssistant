@@ -146,7 +146,7 @@ export function pushBackChoicesNow(item: ReminderItem, now: number): PushBackCho
 /**
  * The due moment the "Coming up" line names, or nothing when the line does not
  * show (piece 6). It shows on Appointments and Birthdays, the kinds with
- * ahead-of-time reminders, while the latest one that went off has no OK: until
+ * early reminders, while the latest one that went off has no OK: until
  * OK is tapped, the next one in line goes off, or the day itself arrives
  * (Patrick, #159-new; settled 167-new). The tree's showsComingUpLine answers
  * it. The words are the row's: "Coming up Sat Dec 12, 2:00 PM".
@@ -157,13 +157,13 @@ export function comingUpOf(item: ReminderItem, now: number, clockTimes: ClockTim
 }
 
 /**
- * The saved item with the OK on an ahead-of-time alert written down, or the
- * item as it was (piece 6). The alert says itself whether it is a
- * reminder-before, its `reminderBeforeBit`. An OK on any other alert only
+ * The saved item with the OK on an early reminder written down, or the
+ * item as it was (piece 6). The alert says itself whether it is an early
+ * reminder, its `earlyReminderBit`. An OK on any other alert only
  * acknowledges, as before.
  */
-export function withEarlyOk(item: ReminderItem, firedAt: number, reminderBeforeBit: boolean): ReminderItem {
-    if (!reminderBeforeBit) return item;
+export function withEarlyOk(item: ReminderItem, firedAt: number, earlyReminderBit: boolean): ReminderItem {
+    if (!earlyReminderBit) return item;
     if (item.okedEarlyAt === firedAt) return item;
     return { ...item, okedEarlyAt: firedAt };
 }

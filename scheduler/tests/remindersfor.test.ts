@@ -4,7 +4,7 @@
 // then the join. They ask what the phone would be told to hold.
 
 import { withWait } from '../shown-on-date.ts';
-import { remindersFor } from '../remindersfor.ts';
+import { alertButtonsOf, remindersFor } from '../remindersfor.ts';
 import { controlWordOn } from '../tree.ts';
 import { translateReminderItem } from '../translators/translate.ts';
 import type { PushBackWordCode } from '../inputshape.ts';
@@ -97,34 +97,78 @@ export function runRemindersForTests(): void {
         assertSame(wantedOf(paris), [], 'Bucket List has no day, so nothing is armed');
     });
 
-    test('A one-off reminder-before says so; the alert at its own time does not', () => {
+    test('A one-off early reminder says so; the alert at its own time does not', () => {
         const dentist = reminderItem({
             kind: 'appointments', label: 'Dentist', year: 2026, month: 7, day: 25, hour: 10, minute: 0,
             reminders: [{ id: 'r1', amount: 30, unit: 'minutes' }],
         });
         const early = wantedOf(dentist);
         assertSame(
-            early.map((one) => [one.key, one.reminderBeforeBit, one.categoryIdentifier]),
-            [['appointments:a1:r1', true, 'appointmentsok']],
+            early.map((one) => [one.key, one.earlyReminderBit, one.categoryIdentifier]),
+            [['appointments:a1:r1', true, 'okonly']],
             'half past nine: the chip, named by its own id, with OK alone',
         );
         const own = wantedOf(dentist, new Date(2026, 7, 25, 9, 45, 0, 0).getTime());
         assertSame(
-            own.map((one) => [one.key, one.reminderBeforeBit, one.categoryIdentifier]),
-            [['appointments:a1:base', undefined, 'appointmentsok']],
+            own.map((one) => [one.key, one.earlyReminderBit, one.categoryIdentifier]),
+            [['appointments:a1:base', undefined, 'okonly']],
             'ten o\'clock: the moment itself, named base, with OK alone (Patrick)',
         );
     });
 
-    test('A repeating reminder-before says so, through the same road', () => {
+    test('A repeating early reminder says so, through the same road', () => {
         const pat = reminderItem({
             kind: 'birthdays', id: 'b1', label: 'Pat', year: 2026, month: 7, day: 27, hour: 9, minute: 0,
             reminders: [{ id: 'r1', amount: 1, unit: 'days' }],
         });
         assertSame(
-            wantedOf(pat).map((one) => [one.key, one.reminderBeforeBit, one.categoryIdentifier]),
-            [['birthdays:b1:20260826', true, 'appointmentsok']],
+            wantedOf(pat).map((one) => [one.key, one.earlyReminderBit, one.categoryIdentifier]),
+            [['birthdays:b1:20260826', true, 'okonly']],
             'the day before: named by its day, with OK alone',
+        );
+    });
+
+    test('An early reminder has OK alone, even on a day moved for a missing day', () => {
+        // A kind with its own set and a missing-day set, as Monthly has, so the
+        // order is what decides.
+        const sets = { bannerButtonsCode: 'cadenceactions', shiftedBannerButtonsCode: 'shifteddayactions' } as const;
+        assertSame(
+            [
+                alertButtonsOf(sets, true, true),
+                alertButtonsOf(sets, true, false),
+                alertButtonsOf(sets, false, true),
+                alertButtonsOf(sets, false, false),
+                alertButtonsOf({ bannerButtonsCode: 'birthdayactions' }, false, true),
+            ],
+            ['okonly', 'okonly', 'shifteddayactions', 'cadenceactions', 'birthdayactions'],
+            'early first; then a moved day, where the kind names a set for it; then the kind\'s own',
+        );
+    });
+
+    // A 29 February birthday in a year without one sounds on the 28th, and
+    // its early reminder counts back from the 28th (Patrick).
+    function leapDay(): ReminderItem {
+        return reminderItem({
+            kind: 'birthdays', id: 'b2', label: 'Lee', year: 2027, month: 1, day: 29, hour: 9, minute: 0,
+            reminders: [{ id: 'r1', amount: 1, unit: 'days' }],
+        });
+    }
+
+    test('A 29 February birthday\'s early reminder in a year without one has OK alone', () => {
+        assertSame(
+            wantedOf(leapDay(), new Date(2027, 1, 20, 9, 0, 0, 0).getTime())
+                .map((one) => [readable((one.trigger as { at: number }).at), one.earlyReminderBit, one.shiftedForMissingDayBit, one.categoryIdentifier]),
+            [['2027-2-27 9:00', true, true, 'okonly']],
+            'the day before the 28th: still the moved birthday, and still OK alone',
+        );
+    });
+
+    test('A 29 February birthday on the 28th has the same buttons as any year', () => {
+        assertSame(
+            wantedOf(leapDay(), new Date(2027, 1, 27, 12, 0, 0, 0).getTime())
+                .map((one) => [readable((one.trigger as { at: number }).at), one.earlyReminderBit, one.shiftedForMissingDayBit, one.categoryIdentifier]),
+            [['2027-2-28 9:00', undefined, true, 'birthdayactions']],
+            'Done, OK and the snoozes, not Then and Next Day',
         );
     });
 
@@ -676,7 +720,7 @@ export function runRemindersForTests(): void {
         const wanted = appointmentWanted(appointment({ label: 'Dentist' }));
         assertSame(
             [wanted[0].source, wanted[0].title, wanted[0].body, wanted[0].categoryIdentifier],
-            ['appointments', '📋 Reminder: Dentist', 'Due: Jun 10, 2026 at 2:00 PM', 'appointmentsok'],
+            ['appointments', '📋 Reminder: Dentist', 'Due: Jun 10, 2026 at 2:00 PM', 'okonly'],
             'the date as the lists write it, and the 12-hour time',
         );
     });
@@ -685,13 +729,13 @@ export function runRemindersForTests(): void {
         const early = appointmentWanted(appointment());
         assertSame(
             [early[0].key, early[0].categoryIdentifier],
-            ['appointments:t1:r1', 'appointmentsok'],
+            ['appointments:t1:r1', 'okonly'],
             'thirty minutes before: OK alone (#161-new)',
         );
         const atItsTime = appointmentWanted(appointment(), new Date(2026, 5, 10, 13, 45, 0, 0).getTime());
         assertSame(
             [atItsTime[0].key, atItsTime[0].categoryIdentifier],
-            ['appointments:t1:base', 'appointmentsok'],
+            ['appointments:t1:base', 'okonly'],
             'at two o\'clock: OK alone',
         );
     });

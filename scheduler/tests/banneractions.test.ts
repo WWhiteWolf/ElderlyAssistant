@@ -10,6 +10,7 @@ import {
     pushBackActionsOf,
     pushBackChoicesOf,
     pushBackStampOf,
+    retiredButtonsCodesOf,
 } from '../banneractions.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -25,8 +26,8 @@ export function runBannerActionTests(): void {
                 'routineactions',
                 'weeklyactions',
                 'cadenceactions',
-                'appointmentsok',
-                'appointmentactions',
+                'okonly',
+                'birthdayactions',
                 'shifteddayactions',
             ],
             'all six complete sets are present',
@@ -39,26 +40,35 @@ export function runBannerActionTests(): void {
         );
     });
 
+    test('A set the phone still holds under an old name is to be forgotten', () => {
+        assertSame(
+            retiredButtonsCodesOf(['routineactions', 'appointmentsok', 'okonly', 'appointmentactions', 'birthdayactions']),
+            ['appointmentsok', 'appointmentactions'],
+            'only the names no longer in the catalog',
+        );
+        assertSame(retiredButtonsCodesOf(bannerButtonsCodes()), [], 'every name of ours is kept');
+    });
+
     test('Every action code has one matching definition', () => {
         for (const [actionCode, definition] of Object.entries(BANNER_ACTION_DEFINITIONS)) {
             assertSame(definition.actionCode, actionCode, 'the definition carries its own code');
         }
     });
 
-    test('An Appointment has no Skip action', () => {
+    test('A Birthday at its own time has no Skip action', () => {
         assert(
-            !bannerActionsOf('appointmentactions').some((action) => action.actionCode === 'skip'),
-            'a one-off has no next cycle to skip',
+            !bannerActionsOf('birthdayactions').some((action) => action.actionCode === 'skip'),
+            'the alert at the birthday itself offers no Skip',
         );
     });
 
-    test('An Appointment at its own time has Done, OK and the delays; before it, OK alone', () => {
+    test('A Birthday at its own time has Done, OK and the snoozes; an early reminder, OK alone', () => {
         assertSame(
-            BANNER_ACTION_CATALOG.appointmentactions,
+            BANNER_ACTION_CATALOG.birthdayactions,
             ['done', 'ok', 'snooze15', 'snooze30', 'snooze60'],
-            'the alert at the moment itself (Patrick, #161-new)',
+            'the alert at the birthday itself',
         );
-        assertSame(BANNER_ACTION_CATALOG.appointmentsok, ['ok'], 'a reminder-before alert');
+        assertSame(BANNER_ACTION_CATALOG.okonly, ['ok'], 'an early reminder');
     });
 
     test('Daily and Weekly still have Skip', () => {
@@ -87,9 +97,9 @@ export function runBannerActionTests(): void {
 
     test('An action is accepted only from its notification category', () => {
         assertSame(
-            bannerActionOf('appointmentactions', 'skip'),
+            bannerActionOf('birthdayactions', 'skip'),
             undefined,
-            'a stale Daily Skip cannot act on an Appointment',
+            'a stale Daily Skip cannot act on a Birthday',
         );
         assertSame(
             bannerActionOf('shifteddayactions', 'nextday')?.effectCode,

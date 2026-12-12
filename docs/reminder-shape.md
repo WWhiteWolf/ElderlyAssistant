@@ -120,15 +120,14 @@ uses shifteddayactions.
 **appointments** — does not repeat. Done finishes the item. It cannot
 be pushed back, under **Appointments have no Snooze**. It does not wait.
 The lead list is the moment itself, then any before-chips the person
-set. The banner set is appointmentsok.
+set. The banner set is okonly.
 
 **birthdays** — repeats every year. The birthdate stays with the name.
 Done moves the derived next fire, not the birthdate. It can be pushed
 back, from birthdayssnooze, by minutes only, under **Birthday Snooze**.
 It waits sixty days. The lead list is the moment itself, then any
-before-chips the person set. The banner set is appointmentactions; a
-before-chip alert uses appointmentsok. A missing day uses
-shifteddayactions. If no time is entered, 12:00 pm is the default.
+before-chips the person set. The banner set is birthdayactions, a
+missing day's included. If no time is entered, 12:00 pm is the default.
 
 **bucketlist** — does not repeat. Done finishes the item. It cannot
 be pushed back. It has no time and an empty lead list, so it is never
@@ -214,15 +213,19 @@ Done saves it.
 amount and a unit: minutes, hours, or days. A clock lead carries how
 many days before, and morning, midday, or evening. An empty list
 means nothing to say. The engine does not guess that from the kind.
-Each row writes its own leads. Each lead says whether it is a
-reminder-before, `leadIsBeforeBit`: yes on one of the person's chips,
-no on the moment itself. The alert carries it as `reminderBeforeBit`,
+Each row writes its own leads. Each lead says whether it is an
+early reminder, `leadIsEarlyBit`: yes on one of the person's chips,
+no on the moment itself. The alert carries it as `earlyReminderBit`,
 and an OK tapped on such an alert is written down. One function builds
 the alerts of a due fire for every kind.
 
 **The banner.** `bannerTitleText`, `bannerBodyText`, and
 `bannerButtonsCode`. `shiftedBannerButtonsCode` is the Then / Next
-Day set, left off when the kind has no missing-day banner.
+Day set, left off when the kind has no missing-day banner. **Every early
+reminder carries okonly, OK alone, on every kind.** An early
+reminder is early for the reminder's own day, so a day moved for a missing
+day does not change its buttons; the missing-day set is only ever on the
+alert at the moment itself. The set is named once, in `scheduler/banneractions.ts`.
 
 ## The decision tree
 
@@ -454,17 +457,17 @@ read by the engine and by the words of the answer alike. A kind with no
 day states none. The question is chosen in Options: nothing is picked on
 New, and Save does not ask it.
 
-**Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; the
-engine built 169-new, the line on the screens 170-new). On Appointments and Birthdays, the kinds with ahead-of-time
-reminders, an ahead-of-time reminder that has gone off and has not been
+**Early reminders** (Patrick, #159-new; settled 167-new; the
+engine built 169-new, the line on the screens 170-new). On Appointments and Birthdays, the kinds with early
+reminders, an early reminder that has gone off and has not been
 answered with OK is highlighted, as a further reminder that it is coming up
 and that the person wanted to be reminded at that time. Without an OK it
 has in effect been missed, whatever it is called (Patrick, 167-new). It is
-one rule for every ahead-of-time reminder, so no kind has to be remembered
+one rule for every early reminder, so no kind has to be remembered
 on its own.
 
 - **The OK is recorded.** The app keeps that OK was tapped on that early
-  alert, and the OK clears the highlight. An early alert swiped away or
+  alert, and the OK clears the highlight. An early reminder swiped away or
   never seen stays highlighted.
 - **It shows the way a missed reminder does:** a line on Daily and on its
   own page, bold red under the name.
@@ -557,8 +560,8 @@ dropped at midnight, because a late dose could not then be recorded.
 
 **Birthday Snooze** (Patrick, #149-new). A Birthday alert at the moment
 itself gets a Snooze by minutes, to later that same day, never by days,
-so a busy moment does not lose it. A before-chip alert carries only OK,
-and the row's Snooze waits for the alert at the moment itself. A snooze
+so a busy moment does not lose it. Its early reminders carry OK alone,
+under **The banner**, and the row's Snooze waits for the alert at the moment itself. A snooze
 that would go over into the next day is not saved, under **One live
 firing**: it never sounds, the birthday is missed at midnight, and the
 next day its missed line shows with Done and no Snooze, for the length
