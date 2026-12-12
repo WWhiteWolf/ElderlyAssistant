@@ -120,7 +120,7 @@ the next one smaller.
    ones others lean on first.** The "every three months" copies are
    fixed, as their own piece by Patrick's choice: each kind's step is read
    from the kinds' table alone, and the saved `intervalMonths` is gone.
-   What is left is findings 13 and 14.
+   Finding 14 is fixed. What is left is finding 13.
    Each finding already done says so at its own heading below.
 5. **Wrong comments and documents, findings 23 and 24,** are fixed in
    the same piece as the code they describe, not as a pass of their own.
@@ -554,16 +554,45 @@ changes. As it was found:
 - Better way: one table of the three steps, with the rest read from it.
 
 **13. Saved-setting names are written by hand wherever they are used.**
-- Where: the last-rolled day in `scheduler/scheduler.ts`,
-  `app/backup.tsx` and `modules/backup-export.ts`; the three Settings
-  times in `scheduler/scheduler.ts` lines 360 to 362, `app/settings.tsx`
-  and `modules/backup-settings.ts`; and the saved list's own name, which
-  has a home in `modules/reminder-list-storage.ts` line 4 and is still
-  written by hand six times in the scheduler.
-- Better way: each name is written once and read from there.
+Two of the places first found have one home now: the last-rolled day,
+`scheduler/last-rolled-day.ts`, and the saved list's name,
+`modules/reminder-list-storage.ts`, which the scheduler reads through.
+Read again on 2026-12-12, what is left:
+- The three Settings times: their names by hand in `app/settings.tsx`
+  (lines 112 to 114 and 148 to 154), `scheduler/scheduler.ts` (312 to 314)
+  and `modules/backup-settings.ts`. Their defaults again in
+  `app/settings.tsx` (79 to 81, and 8:00 in `saveTime`), where
+  `DEFAULT_CLOCK_TIMES` in `scheduler/clocktimes.ts` already says them.
+  The saved "08:00" form read by the scheduler's `parseTime` and again by
+  hand in the Settings page's `format12Hour` and `openTimeEditor`.
+- The person's name: by hand in `app/settings.tsx` (111 and 165),
+  `app/home.tsx` (252) and `modules/backup-settings.ts`.
+- The theme, popup and Letters and Page names have a home in
+  `constants/Themes.ts` (247 to 258), and the typed holiday dates in
+  `modules/options/holidays/holiday-dates.ts` (17), but the backup's list
+  in `modules/backup-settings.ts` spells them again.
+- The backup file's names for the reminder list and the Home order: by
+  hand in `modules/backup-export.ts` (96 and 98) and `app/backup.tsx` (73
+  and 143), where `HOME_BADGE_ORDER_KEY` already says one.
+- The reminder logs' names, one per kind, by hand in
+  `modules/history-log.ts` (11 to 18).
+- `scheduler/tests/health.test.ts` names the saved list by hand.
+- Better way, proposed and not yet given a go: one plain file holding
+  every name the app saves, written once; every reader takes its name from
+  there, and the backup's list is built from those names instead of
+  spelling them again. Plain, because `constants/Themes.ts` loads React
+  Native and the Mac tests cannot load it.
 
 **14. Which faults speak is written twice, and a new fault would fit
-neither.**
+neither. Fixed.** Every kind of fault is one row of one table, `FAULTS` in
+`scheduler/health.ts`, in the order the pop-up says them: its sentence and
+whether it turns the title to "Some reminders need attention", or quiet.
+The pop-up reads whether a fault speaks, its order, its sentence and the
+title from the rows, and TypeScript refuses a kind of fault with no row
+(checked by taking a row out of a scratch copy). The two helpers left used
+only by the tests came out, and the tests ask the pop-up itself. The quiet
+fault's sentence, which was never shown, is gone. Nothing Patrick sees
+changes. As it was found:
 - Where: `faultSpeaks`, `scheduler/health.ts` lines 137 to 144;
   `SPEAKING_ORDER`, line 255; and the last line of `faultSentence`, line
   193, which gives any fault it does not name the sentence about banners.

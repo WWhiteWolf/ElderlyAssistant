@@ -74,8 +74,12 @@ These are the rulings needed every session. The rest are in
 **What the next sitting picks up, in this order unless Patrick says
 otherwise.** Nothing below has had his go to build.
 
-1. **Findings 13 and 14,** in `docs/code-analysis.md`, made with the
-   analysis's three checks.
+1. **Finding 13,** in `docs/code-analysis.md`, made with the analysis's
+   three checks. It was read again and is written there as it now
+   stands, with the fix proposed: one plain file holding every name the
+   app saves, with every reader, the reminder logs and the backup taking
+   their names from there. Not yet given a go. Medium work, about eight
+   files.
 2. **Take out everything to do with the Timer** (Patrick: it is not
    coming back; What's Next 7). First a search of the whole app, then
    the list brought to him. Known: `ROOM_FOR_OTHERS` in
@@ -114,7 +118,7 @@ tests and the leads under "Found and not checked" wait until later. What
 comes after the engine is his to say. Not yet read: the option folders and
 the rest of `modules/`, then the pages in `app/` and `components/`, and
 `constants/`. Each piece is checked on the Mac and stops for his review; the
-phone build waits for several. The test set runs 749 of 749.
+phone build waits for several. The test set runs 750 of 750.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -133,7 +137,9 @@ whether a typed day exists (`components/DateTimeControl.tsx` lines 70 and
 71), where `isRealDay` in `constants/dates.ts` already says it. And the
 button set Birthdays use at their own time is still named
 `appointmentactions`, though Appointments no longer use it; the name is
-the phone's category name, so renaming it is a piece of its own.
+the phone's category name, so renaming it is a piece of its own. And the
+design's and the rulings' lists of what a backup carries leave out the
+typed holiday dates, which it does carry (`modules/backup-settings.ts`).
 
 **Waiting on Patrick: the tests' own date helpers.** About ten test files
 each keep a small helper for writing a date, and 207-new added one more

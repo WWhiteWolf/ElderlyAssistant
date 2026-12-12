@@ -6,9 +6,7 @@ import {
     NOTICE_TITLE,
     RUNS_KEPT,
     addRun,
-    faultSentence,
     faultSignature,
-    faultSpeaks,
     markSeen,
     mergeMisses,
     missSentence,
@@ -26,6 +24,18 @@ function run(faults: RunFault[] = [], changes: Partial<RunRecord> = {}): RunReco
     return { at: 1000, faults, created: 0, cancelled: 0, kept: 0, ...changes };
 }
 
+/** What the pop-up says for one fault on its own, or nothing when it stays quiet. */
+function said(fault: RunFault): string | null {
+    return noticeFor(run([fault]), null, TODAY)?.lines[0] ?? null;
+}
+
+/** The sentence of a fault that must speak; the test fails when it has none. */
+function sentenceOf(fault: RunFault): string {
+    const sentence = said(fault);
+    if (sentence === null) throw new Error(`expected the ${fault.kind} fault to have a sentence`);
+    return sentence;
+}
+
 function item(changes: Partial<MissableItem> = {}): MissableItem {
     return { id: '1', label: 'Take pills', missedDays: [new Date(2026, 7, 24, 12).getTime()], ...changes };
 }
@@ -34,64 +44,64 @@ export function runHealthTests(): void {
     // Which faults reach Patrick at all.
 
     test('A reminder that could not be set speaks', () => {
-        assert(faultSpeaks({ kind: 'create', count: 1 }), 'expected it to speak');
+        assert(said({ kind: 'create', count: 1 }) !== null, 'expected it to speak');
     });
 
     test('A reminder that could not be stopped speaks', () => {
-        assert(faultSpeaks({ kind: 'cancel', count: 1 }), 'expected it to speak');
+        assert(said({ kind: 'cancel', count: 1 }) !== null, 'expected it to speak');
     });
 
     test('Permission being off speaks', () => {
-        assert(faultSpeaks({ kind: 'permission' }), 'expected it to speak');
+        assert(said({ kind: 'permission' }) !== null, 'expected it to speak');
     });
 
     test('A list that could not be read speaks', () => {
-        assert(faultSpeaks({ kind: 'list' }), 'expected it to speak');
+        assert(said({ kind: 'list' }) !== null, 'expected it to speak');
     });
 
     test('A run that stopped part-way speaks', () => {
-        assert(faultSpeaks({ kind: 'stopped' }), 'expected it to speak');
+        assert(said({ kind: 'stopped' }) !== null, 'expected it to speak');
     });
 
     test('The day failing to roll over speaks', () => {
-        assert(faultSpeaks({ kind: 'reset' }), 'expected it to speak');
+        assert(said({ kind: 'reset' }) !== null, 'expected it to speak');
     });
 
     test("Yesterday's banners staying up stays quiet", () => {
-        assert(!faultSpeaks({ kind: 'sweep' }), 'expected silence');
+        assert(said({ kind: 'sweep' }) === null, 'expected silence');
     });
 
     // The sentences.
 
     test('One reminder failing is said in the singular', () => {
-        const said = faultSentence({ kind: 'create', count: 1 });
-        assert(said.startsWith('1 reminder could not be set'), said);
-        assert(said.includes('It is not there'), said);
+        const sentence = sentenceOf({ kind: 'create', count: 1 });
+        assert(sentence.startsWith('1 reminder could not be set'), sentence);
+        assert(sentence.includes('It is not there'), sentence);
     });
 
     test('Several reminders failing are said in the plural', () => {
-        const said = faultSentence({ kind: 'create', count: 3 });
-        assert(said.startsWith('3 reminders could not be set'), said);
-        assert(said.includes('They are not there'), said);
+        const sentence = sentenceOf({ kind: 'create', count: 3 });
+        assert(sentence.startsWith('3 reminders could not be set'), sentence);
+        assert(sentence.includes('They are not there'), sentence);
     });
 
     test('A failed removal says that the reminder may still arrive', () => {
-        const said = faultSentence({ kind: 'cancel', count: 1 });
-        assert(said.startsWith('1 reminder that should have stopped'), said);
-        assert(said.includes('may still arrive'), said);
+        const sentence = sentenceOf({ kind: 'cancel', count: 1 });
+        assert(sentence.startsWith('1 reminder that should have stopped'), sentence);
+        assert(sentence.includes('may still arrive'), sentence);
     });
 
     test('An unreadable list is named in words, never by the storage key', () => {
-        const said = faultSentence({ kind: 'list' });
-        assert(said.includes('your reminders list'), said);
-        assert(!said.includes('reminder_items'), said);
-        assert(said.includes('left as they are'), 'it must not claim the reminders were taken off');
+        const sentence = sentenceOf({ kind: 'list' });
+        assert(sentence.includes('your reminders list'), sentence);
+        assert(!sentence.includes('reminder_items'), sentence);
+        assert(sentence.includes('left as they are'), 'it must not claim the reminders were taken off');
     });
 
     test('Permission being off says where to put it right', () => {
-        const said = faultSentence({ kind: 'permission' });
-        assert(said.includes('Settings'), said);
-        assert(said.includes('Notifications'), said);
+        const sentence = sentenceOf({ kind: 'permission' });
+        assert(sentence.includes('Settings'), sentence);
+        assert(sentence.includes('Notifications'), sentence);
     });
 
     // What names a fault, for the purpose of not repeating it.

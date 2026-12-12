@@ -33,10 +33,8 @@ export const RUNS_KEPT = 10;
 /**
  * One thing that went wrong in a run.
  *
- * Six kinds speak to Patrick. Sweep stays quiet because it only leaves old
- * banners on screen; a failed cancellation speaks because a reminder that
- * should have stopped may still arrive. Reset speaks because a failed rollover
- * can cancel a reminder for something never done (#56-new).
+ * Whether each kind speaks, where it comes in the pop-up, and what it says
+ * are in `FAULTS` below, one row per kind.
  */
 export type RunFault =
     // The phone is not letting the app show reminders at all. Nothing was
@@ -45,7 +43,6 @@ export type RunFault =
     // Some reminders could not be put onto the phone. They do not exist.
     | { kind: 'create'; count: number }
     // Some reminders the saved state no longer wants could not be taken off.
-    // They may still arrive, so this is as loud as a failed create.
     | { kind: 'cancel'; count: number }
     // The saved reminder list could not be read. The reminders it set are
     // left on the phone, the fault is reported, and the next run tries again.
@@ -53,9 +50,9 @@ export type RunFault =
     // The run stopped part-way on something unexpected.
     | { kind: 'stopped' }
     // The day did not roll over, so yesterday's missed reminders may not be
-    // listed. Speaks (Patrick, #56-new; wording #156-new).
+    // listed.
     | { kind: 'reset' }
-    // Yesterday's delivered banners could not be taken down. Quiet.
+    // Yesterday's delivered banners could not be taken down.
     | { kind: 'sweep' };
 
 /** What one run did, and how it went. */
@@ -116,19 +113,83 @@ export const NOTICE_ATTENTION_TITLE = 'Some reminders need attention';
 export const NOTICE_FOOTER =
     'Settings › Scheduled Reminders shows what your phone is holding.';
 
+type FaultKind = RunFault['kind'];
+type FaultOf<K extends FaultKind> = Extract<RunFault, { kind: K }>;
+
+/** How a fault that speaks is put in front of Patrick. */
+interface SpokenFault<F extends RunFault> {
+    /** The sentence it puts on screen. */
+    sentence: (fault: F) => string;
+    /** It turns the title to `NOTICE_ATTENTION_TITLE`. */
+    needsAttention: boolean;
+}
+
 /**
- * Whether a fault is put in front of Patrick or only written down.
+ * Every kind of fault, one row each, in the order the pop-up says them.
  *
- * The pop-up speaks when a reminder he expects will not arrive, or when one he
- * stopped may still arrive. Display-only cleanup stays quiet.
+ * A fault speaks when a reminder he expects will not arrive, or when one he
+ * stopped may still arrive. A fault that only touches what is on screen is
+ * quiet: it is written down and never said. TypeScript refuses a kind of
+ * fault with no row.
+ *
+ * Permission comes first, because it stops everything and it is the one
+ * Patrick can put right himself in a few taps. Then the reminders that are
+ * missing, then the run that did not finish.
  */
-export function faultSpeaks(fault: RunFault): boolean {
-    return fault.kind === 'permission'
-        || fault.kind === 'create'
-        || fault.kind === 'cancel'
-        || fault.kind === 'list'
-        || fault.kind === 'stopped'
-        || fault.kind === 'reset';
+const FAULTS: { [K in FaultKind]: SpokenFault<FaultOf<K>> | 'quiet' } = {
+    permission: {
+        sentence: () => 'Your phone is not letting this app show reminders, so none of them '
+            + "will arrive. You can turn it back on in the phone's own Settings, "
+            + 'under Notifications.',
+        needsAttention: false,
+    },
+    create: {
+        sentence: (fault) => fault.count === 1
+            ? '1 reminder could not be set on your phone. It is not there and will '
+                + 'not arrive.'
+            : `${fault.count} reminders could not be set on your phone. They are not `
+                + 'there and will not arrive.',
+        needsAttention: false,
+    },
+    // A reminder that should have stopped may still arrive, so this is as loud
+    // as a failed create, and the only one that needs his attention.
+    cancel: {
+        sentence: (fault) => fault.count === 1
+            ? '1 reminder that should have stopped could not be taken off your phone. '
+                + 'It may still arrive.'
+            : `${fault.count} reminders that should have stopped could not be taken `
+                + 'off your phone. They may still arrive.',
+        needsAttention: true,
+    },
+    list: {
+        sentence: () => 'The app could not read your reminders list, so the '
+            + 'reminders already on the phone were left as they are. It will try again '
+            + 'next time.',
+        needsAttention: false,
+    },
+    // Speaks because a failed rollover can leave a missed reminder untold.
+    reset: {
+        sentence: () => 'The app could not finish starting the day, so yesterday\'s missed '
+            + 'reminders may not be listed. It will try again the next time it opens.',
+        needsAttention: false,
+    },
+    stopped: {
+        sentence: () => 'The app could not finish setting up your reminders. Some of them may '
+            + 'not arrive.',
+        needsAttention: false,
+    },
+    // Only leaves old banners on screen.
+    sweep: 'quiet',
+};
+
+/** The pop-up's order, read from the rows. */
+const SPEAKING_ORDER = Object.keys(FAULTS) as FaultKind[];
+
+/** A fault's row, or nothing when the fault is quiet. */
+function spokenRowOf(fault: RunFault): SpokenFault<RunFault> | null {
+    // The row for a kind takes a fault of that kind, which this one is.
+    const row = FAULTS[fault.kind] as SpokenFault<RunFault> | 'quiet';
+    return row === 'quiet' ? null : row;
 }
 
 /**
@@ -141,43 +202,6 @@ export function faultSpeaks(fault: RunFault): boolean {
  */
 export function faultSignature(fault: RunFault): string {
     return fault.kind;
-}
-
-/** The sentence one fault puts on screen. */
-export function faultSentence(fault: RunFault): string {
-    if (fault.kind === 'permission') {
-        return 'Your phone is not letting this app show reminders, so none of them '
-            + "will arrive. You can turn it back on in the phone's own Settings, "
-            + 'under Notifications.';
-    }
-    if (fault.kind === 'create') {
-        return fault.count === 1
-            ? '1 reminder could not be set on your phone. It is not there and will '
-                + 'not arrive.'
-            : `${fault.count} reminders could not be set on your phone. They are not `
-                + 'there and will not arrive.';
-    }
-    if (fault.kind === 'cancel') {
-        return fault.count === 1
-            ? '1 reminder that should have stopped could not be taken off your phone. '
-                + 'It may still arrive.'
-            : `${fault.count} reminders that should have stopped could not be taken `
-                + 'off your phone. They may still arrive.';
-    }
-    if (fault.kind === 'list') {
-        return 'The app could not read your reminders list, so the '
-            + 'reminders already on the phone were left as they are. It will try again '
-            + 'next time.';
-    }
-    if (fault.kind === 'stopped') {
-        return 'The app could not finish setting up your reminders. Some of them may '
-            + 'not arrive.';
-    }
-    if (fault.kind === 'reset') {
-        return 'The app could not finish starting the day, so yesterday\'s missed '
-            + 'reminders may not be listed. It will try again the next time it opens.';
-    }
-    return "Yesterday's banners could not be taken down.";
 }
 
 /**
@@ -243,11 +267,6 @@ export function mergeMisses(existing: Miss[], fresh: Miss[]): Miss[] {
     return [...merged, ...fresh];
 }
 
-// Permission first, because it stops everything and it is the one Patrick can
-// put right himself in a few taps. Then the reminders that are missing, then
-// the run that did not finish.
-const SPEAKING_ORDER = ['permission', 'create', 'cancel', 'list', 'reset', 'stopped'];
-
 /** Add a run to the record, keeping only the last several. */
 export function addRun(records: RunRecord[], record: RunRecord): RunRecord[] {
     return [record, ...records].slice(0, RUNS_KEPT);
@@ -277,24 +296,27 @@ export function noticeFor(
     today: string,
     misses: Miss[] = [],
 ): Notice | null {
-    const speaking = latest ? latest.faults.filter(faultSpeaks) : [];
     const alreadySaid = seen && seen.day === today ? seen.dismissed : [];
-    const toSay = speaking.filter((fault) => !alreadySaid.includes(faultSignature(fault)));
+    const toSay: { fault: RunFault; row: SpokenFault<RunFault> }[] = [];
+    for (const fault of latest ? latest.faults : []) {
+        const row = spokenRowOf(fault);
+        if (row && !alreadySaid.includes(faultSignature(fault))) toSay.push({ fault, row });
+    }
 
     if (toSay.length === 0 && misses.length === 0) return null;
 
-    toSay.sort((a, b) => SPEAKING_ORDER.indexOf(a.kind) - SPEAKING_ORDER.indexOf(b.kind));
+    toSay.sort((a, b) => SPEAKING_ORDER.indexOf(a.fault.kind) - SPEAKING_ORDER.indexOf(b.fault.kind));
 
     return {
-        title: toSay.some((fault) => fault.kind === 'cancel')
+        title: toSay.some(({ row }) => row.needsAttention)
             ? NOTICE_ATTENTION_TITLE
             : NOTICE_TITLE,
         lines: [
-            ...toSay.map(faultSentence),
+            ...toSay.map(({ fault, row }) => row.sentence(fault)),
             ...misses.map((miss) => missSentence(miss, today)),
         ],
         footer: NOTICE_FOOTER,
-        signatures: toSay.map(faultSignature),
+        signatures: toSay.map(({ fault }) => faultSignature(fault)),
         missIds: misses.map((miss) => miss.itemId),
     };
 }

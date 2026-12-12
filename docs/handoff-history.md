@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 211-new (2026-12-12): finding 14 built on the Mac; finding 13 read again and its fix proposed; how Claude reports gathered into rule 19
+
+- **Commit.** Patrick said 210-new was committed.
+- **The model.** Opus 5.5.
+- **Finding 14, built on the Mac.** Every kind of fault is one row of one table, `FAULTS` in `scheduler/health.ts`, in the order the pop-up says them: its sentence and whether it turns the title to `NOTICE_ATTENTION_TITLE`, or quiet. TypeScript refuses a kind with no row, proved on a scratch copy with a row taken out. `faultSpeaks` and `faultSentence`, left used only by the tests, came out; the tests ask the pop-up itself. The quiet fault's sentence, never shown, is gone. Nothing Patrick sees changes.
+- **The closing check, done only when Patrick asked.** It found four things, all fixed: a test that treated a missing sentence as blank, now a helper that fails by name; a comment copying the attention title's words; a session tag carried into the table's comment; and rule 19 repeating rule 2.
+- **Finding 13, read again.** The last-rolled day and the saved list's name already have one home. What is left, and the proposed fix of one plain file for every saved name, is written under the finding in `docs/code-analysis.md`. The reminder logs' names were found to belong to it. Not given a go: the sitting stopped before it, at Claude's suggestion, so it starts fresh.
+- **How Claude reports, one rule.** Patrick asked for a report rules file. Claude recommended keeping it in `Projects/CLAUDE.md`, because the files in `App-Docs/rules/` are opened only before a go and reporting happens in every reply; Patrick left the choice to Claude. Rule 19 now holds the report shapes, writing less, the long work going to files, and the plain explanation Patrick named as the model: what the thing is by what he sees, its kinds as short lines, then what the change does. Rules 23 and 25 are gone; the numbers after them stay. Claude's saved note on reporting is deleted. The first draft dropped two lines of the old rules, found after it was written in and added at his go. A build report now ends with "What the closing check found".
+- **The rules-by-kind-of-work trial, as Patrick asked how it went.** Opening the code rules before the first go shaped finding 14 well, and their list of shortcuts made the check quick once asked. What slipped depended on Claude remembering: the closing check, naming the rules in each later go, and checking a replacement against what it replaces.
+- **How it went.** The first proposal was written in code terms; Patrick asked what a fault was, and the plain answer became the model in rule 19.
+- **Next.** Finding 13, in a fresh sitting; then the Timer.
+- **Checks.** TypeScript clean; 750 of 750.
+
 ## 210-new (2026-12-11 to 12): the rules-by-kind-of-work trial begun in App-Docs; the design documents' merge, finding 12 and "every three months" in one place approved; the code analysis given three checks
 
 - **Commit.** Whether 209-new was committed was not asked; the sitting opened on Patrick's note for the App-Docs work.
