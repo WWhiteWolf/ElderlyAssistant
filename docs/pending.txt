@@ -18,7 +18,9 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: finding 13. Finding 14 is built on the Mac; nothing you see changes.
+Next: the clean-up (What's Next 7). Findings 13 and 14 are done on the
+Mac; nothing you see changes. Your next phone build waits for the
+clean-up and carries them with it.
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -60,18 +62,16 @@ the tests wait until later. Which way is yours to say.
    docs/code-analysis.md, each with where it is and the better way.
    Part one, the engine and its tests, is read. The fixes go in your
    order, one piece at a time, each checked on the Mac and stopped for
-   your review. What is left of the engine's fixes is at the top of
-   this list. The test findings and the leads wait until later. What
+   your review. The engine's code fixes are built on the Mac, except
+   its calendar code, which is a decision for you. The test findings and the leads wait until later. What
    comes after the engine is yours to say.
-7. TAKE OUT EVERYTHING TO DO WITH THE TIMER. Your decision: the Timer
-   is not coming back. First a search of the whole app for anything
-   Timer, then the list brought to you. Known so far: the spare room
-   the reconcile keeps on the phone, which gives a running Timer as
-   its reason; the clean-up at opening, which cancels Timer alerts;
-   and a reconcile test that uses a Timer alert as its example. Part
-   of the spare room also lets a new alert be made before the old one
-   is cancelled, so its size is a question for you. After the code
-   analysis's piece in hand.
+7. THE CLEAN-UP. Your decision: the Timer, Memory Test, Vault and
+   Shopping are gone from this app for good, and nothing of them is
+   kept or carried over. Every trace comes out, as one piece: in the
+   code, the theme colours, and the features document. With it, your
+   decision on alerts: the ones no longer wanted are taken off the
+   phone first, then the changed and new ones go on, and the app keeps
+   3 places free on the phone instead of 8. Nothing you see changes.
 8. EARLY REMINDERS GET ONLY OK. Your decision: every early reminder,
    on every kind, gets only OK, meaning you've seen it. Today, when a
    reminder falls on a day the month does not have, the 31st in a
@@ -91,8 +91,8 @@ PENDING
 Things waiting on something — mostly on a build.
 
 1. YOUR NEXT PHONE BUILD. Everything built since build 137 is on the
-   Mac only, and goes on your phone together when you choose. What you
-   will see:
+   Mac only, and goes on your phone together after the clean-up
+   (What's Next 7). What you will see:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -116,7 +116,11 @@ Things waiting on something — mostly on a build.
    Worth trying on purpose: the Edit page and the Options pages, which
    were reworked and so far are checked only on the Mac; and that alerts
    arrive and old ones go away as they should, since the way the app
-   sets and cancels them on the phone now runs one way.
+   sets and cancels them on the phone now runs one way. And, since every
+   saved name now comes from one list: change a morning, midday or
+   evening time and come back to it; export a backup and Replace from it,
+   and see that your name, look, times and Home arrangement come back;
+   and mark something Done or Skip and see its line on that page's log.
 
 
 NOTED, NOT STARTED
@@ -179,6 +183,11 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+285. 212-new (2026-12-12) — Finding 13 done on the Mac: every name the
+    app saves under is in one list, with what a backup does with each.
+    The clean-up of the Timer, Memory Test, Vault and Shopping planned,
+    with your decisions on alerts. The next build waits for it.
 
 284. 211-new (2026-12-12) — Finding 14 built on the Mac: every kind of
     fault is one row of one table. Finding 13 read again and its fix

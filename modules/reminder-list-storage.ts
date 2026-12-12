@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ReminderItem } from './reminder-types.ts';
-
-const STORAGE_KEY = 'reminder_items';
+import { SAVED } from '../constants/saved-names.ts';
 
 export interface ReminderListStorageBackend {
     getItem(key: string): Promise<string | null>;
@@ -36,7 +35,7 @@ export function createSavedReminderListStore(
 
     const readRaw = async (): Promise<SavedReminderListRead> => {
         try {
-            const raw = await storage.getItem(STORAGE_KEY);
+            const raw = await storage.getItem(SAVED.reminderList.name);
             if (!raw) return { items: [], failed: false, raw };
             const parsed = JSON.parse(raw);
             if (!Array.isArray(parsed)) return { items: [], failed: true, raw };
@@ -61,7 +60,7 @@ export function createSavedReminderListStore(
                 throw new Error('The saved reminder list could not be read.');
             }
             const next = await patch(current.items);
-            await storage.setItem(STORAGE_KEY, JSON.stringify(next));
+            await storage.setItem(SAVED.reminderList.name, JSON.stringify(next));
             return next;
         });
         transactionTail = run.then(

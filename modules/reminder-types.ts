@@ -28,7 +28,7 @@ export type ReminderKind =
     | 'birthdays'
     | 'bucketlist';
 
-// One row on the saved list `reminder_items`. A page is a filter on this
+// One row on the saved reminder list, `SAVED.reminderList`. A page is a filter on this
 // list rather than a store of its own.
 export interface ReminderItem
     extends HolidaysSavedFields,

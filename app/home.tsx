@@ -16,7 +16,8 @@ import { Cover } from '../components/Cover';
 import { HeaderButton, PageFrame, rotateToFillStyle, uprightInLandscape, useLandscape } from '../components/PageFrame';
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
-import { FIRST_OPEN_PARAGRAPHS, USER_GUIDE_SEEN_KEY } from '../constants/user-guide';
+import { SAVED } from '../constants/saved-names';
+import { FIRST_OPEN_PARAGRAPHS } from '../constants/user-guide';
 import {
     HOME_BADGES,
     moveHomeBadge,
@@ -249,10 +250,10 @@ export default function HomeScreen() {
     useFocusEffect(
         useCallback(() => {
             const load = async () => {
-                const name = await AsyncStorage.getItem('user_name');
+                const name = await AsyncStorage.getItem(SAVED.userName.name);
                 if (name) setUserName(name);
                 setBadges(await readHomeArrangement(AsyncStorage));
-                const seen = await AsyncStorage.getItem(USER_GUIDE_SEEN_KEY);
+                const seen = await AsyncStorage.getItem(SAVED.userGuideSeen.name);
                 setShowWelcome(seen !== 'true');
             };
             load();
@@ -320,7 +321,7 @@ export default function HomeScreen() {
 
     const dismissWelcome = useCallback(() => {
         setShowWelcome(false);
-        void AsyncStorage.setItem(USER_GUIDE_SEEN_KEY, 'true');
+        void AsyncStorage.setItem(SAVED.userGuideSeen.name, 'true');
     }, []);
 
     const ready = !landscape || bodySize.width > 0;

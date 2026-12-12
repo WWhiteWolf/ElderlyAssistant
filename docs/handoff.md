@@ -33,7 +33,9 @@ text-size patch fitted again.
 **Everything built since build 137 is on the Mac only.** What it brings
 that Patrick will see, and what to try on purpose, is listed for him under
 Pending in `docs/pending.txt`. The Options redesign, Steps 1 to 6, is on
-build 137; whether he has tried it there is not recorded.
+build 137; whether he has tried it there is not recorded. **The next phone
+build waits until the clean-up below is done** (Patrick: each build costs
+him), and carries finding 13 with it.
 
 ## Standing rulings
 
@@ -64,6 +66,9 @@ These are the rulings needed every session. The rest are in
   from the sheet alone, reading nothing else** (Patrick). It carries the
   changes themselves, word for word, checked before it is called done.
   When Patrick is told a sheet is done, it is done, not half done.
+- **The Timer, Memory Test, Vault and Shopping are gone from this app
+  for good.** Nothing of them is kept, moved or carried over; Shopping is
+  an app of its own. Every trace of them comes out.
 - **Bucket List is not a reminder.** It is a list. Nothing on it fires,
   so nothing on it is ever missed, and there is no Done. It has no part
   in any work on alerts, missed lines, Done or snoozes. Do not bring it
@@ -74,21 +79,38 @@ These are the rulings needed every session. The rest are in
 **What the next sitting picks up, in this order unless Patrick says
 otherwise.** Nothing below has had his go to build.
 
-1. **Finding 13,** in `docs/code-analysis.md`, made with the analysis's
-   three checks. It was read again and is written there as it now
-   stands, with the fix proposed: one plain file holding every name the
-   app saves, with every reader, the reminder logs and the backup taking
-   their names from there. Not yet given a go. Medium work, about eight
-   files.
-2. **Take out everything to do with the Timer** (Patrick: it is not
-   coming back; What's Next 7). First a search of the whole app, then
-   the list brought to him. Known: `ROOM_FOR_OTHERS` in
-   `scheduler/reconcile.ts`, whose reason is a running Timer and whose
-   spare also lets a new alert be made before the old one is cancelled,
-   so its size is his question; the Timer clean-up in `dropLeftPages`,
-   `app/_layout.tsx`; and a reconcile test that uses a Timer alert as its
-   example.
-3. **Early reminders get only OK** (Patrick; What's Next 8). Decided, not
+1. **The clean-up: everything of the Timer, Memory Test, Vault and
+   Shopping comes out, as one piece** (What's Next 7). Planned with
+   Patrick, not yet given its go; start with the code rules. Light to
+   moderate work, on Opus 5.5 on high. The piece:
+   - Search the whole app, code and documents, the readme included, for
+     all four.
+   - The engine, as Patrick decided: the reminders no longer wanted are
+     cancelled first, then the replacements, then the new ones
+     (`applyOpsFor`, `scheduler/apply.ts`, today makes every new one
+     before any plain cancel); and `ROOM_FOR_OTHERS` in
+     `scheduler/reconcile.ts` goes from 8 to 3, one for the change being
+     made and two spare. Written in `docs/reminder-shape.md`. Its notes
+     and the two reconcile tests that use a Timer alert as their example
+     of an alert that is not the scheduler's lose the Timer; a test pins
+     the new order.
+   - `dropLeftPages` in `app/_layout.tsx` comes out whole: it wipes the
+     old pages' saved data and cancels their alerts, and no code is to
+     deal with old saves.
+   - The theme: `countdown` and `pillSelected` in `constants/Themes.ts`
+     are the Timer's and nothing uses them; they go, and from the
+     snapshot `constants/Themes-fallback.ts`. `pill` and `buttonDone` are
+     used by Settings, the Scheduled Reminders page and the row's Done;
+     only their notes change. A note on `rowReminderBorder` names
+     Shopping's row. Anything kept only for the four goes.
+   - `docs/Memory features.docx` lists Timer Alerts, Memory Test, Vault,
+     Shopping List, the Vault lock in Settings and the Vault part of a
+     backup; those lines come out. `docs/clock-places.md` and
+     `docs/connect-submit.md` name the Timer only to say it is not part
+     of the app. History and review files are not edited.
+   Then the type check, the tests, the report, and the stop for his
+   review. Then the phone build, when he chooses.
+2. **Early reminders get only OK** (Patrick; What's Next 8). Decided, not
    built. Every early reminder, on every kind, gets only OK, meaning "I've
    seen it", the missing days included; today a missing day's early
    reminders get Then and Next Day (`usualAlert` in
@@ -98,7 +120,7 @@ otherwise.** Nothing below has had his go to build.
    Then does nothing on any kind, and Next Day, a one-day delay from the
    tap, is never saved on a Birthday. Patrick had never heard of the two
    buttons.
-4. **The engine's calendar hand-off. Not decided.** Every calendar sum in
+3. **The engine's calendar hand-off. Not decided.** Every calendar sum in
    `scheduler/leadmoments.ts` is told which calendar to use, on roughly
    thirty lines, and the phone's own, `localCalendar`, is the only one
    left. Taking the hand-off out is a rewrite of the engine's central
@@ -113,12 +135,13 @@ What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method, the order
 of the fixes and what is left to read are in `docs/code-analysis.md`; a
 session carrying it on starts there. Part one, the engine and its tests, is
-read. The work now is the engine's code findings; the findings about the
-tests and the leads under "Found and not checked" wait until later. What
-comes after the engine is his to say. Not yet read: the option folders and
+read, and its code findings are built on the Mac, except the calendar
+hand-off above; the findings about the tests and the leads under "Found
+and not checked" wait until later. What comes after the engine is his to
+say. Not yet read: the option folders and
 the rest of `modules/`, then the pages in `app/` and `components/`, and
 `constants/`. Each piece is checked on the Mac and stops for his review; the
-phone build waits for several. The test set runs 750 of 750.
+phone build waits for several. The test set runs 752 of 752.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -167,7 +190,8 @@ seven times in `app/item-edit.tsx`, for the Edit page's part of the
 analysis. Three places still read old saves, against the standing
 ruling: the One Time to Appointment turn
 (`modules/one-time-to-appointment.ts`), `dropRetiredFields` in
-`translate.ts`, and the left-pages clean-up in `app/_layout.tsx`. The
+`translate.ts`, and the left-pages clean-up in `app/_layout.tsx`, which
+goes with the clean-up above. The
 missing-day mark an alert carries is read back by the reconcile and by
 nothing else.
 
@@ -176,10 +200,10 @@ nothing else.
   each kind, but the page for each kind is written by hand twice
   (`app/_layout.tsx` and `app/item-edit.tsx`), and the log name for each
   kind in `modules/history-log.ts`. Small gain unless a new kind comes.
-- The backup: Settings are one list, but the reminder list, the last-date
-  mark and the Home order are named by hand in export and restore
-  separately, and the logs are not in it. One entry per saved thing that
-  both read would let the logs go in whole, for What's Next 5.
+- The backup: every saved name is one entry of `SAVED` in
+  `constants/saved-names.ts`, marked with what a backup does with it. The
+  logs are marked not carried; carrying them, What's Next 5, changes their
+  mark and needs the Replace and Merge rules still undecided.
 - Banners and their buttons are one catalog already, and each kind's page
   is five lines onto the shared list page. Nothing to gain there.
 

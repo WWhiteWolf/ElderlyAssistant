@@ -10,11 +10,11 @@ import { Alert } from 'react-native';
 
 import { enteredHolidayDates } from './holiday-lists';
 import {
-    NEW_YEAR_LATER_KEY,
     newYearNoticeHolidays,
     newYearNoticeText,
 } from './new-year';
 import { dayKeyOf } from '../../../constants/dates';
+import { SAVED } from '../../../constants/saved-names';
 import { sharePresentation } from '../../../scheduler/opening';
 import { loadReminderItems } from '../../reminder-items';
 
@@ -33,7 +33,7 @@ async function presentNewYearNotice(): Promise<void> {
             year: now.getFullYear(),
             enteredList: enteredHolidayDates(),
             todayKey,
-            laterDayKey: await AsyncStorage.getItem(NEW_YEAR_LATER_KEY),
+            laterDayKey: await AsyncStorage.getItem(SAVED.newYearLater.name),
         });
         if (holidays.length === 0) return;
 
@@ -48,7 +48,7 @@ async function presentNewYearNotice(): Promise<void> {
                         onPress: () => {
                             // If the write fails the notice simply comes again,
                             // which is the safe way round.
-                            AsyncStorage.setItem(NEW_YEAR_LATER_KEY, todayKey).then(
+                            AsyncStorage.setItem(SAVED.newYearLater.name, todayKey).then(
                                 () => resolve('later'),
                                 () => resolve('later'),
                             );

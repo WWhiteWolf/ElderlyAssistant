@@ -12,15 +12,6 @@
 
 import { dayKeyOf, noonOfDayKey, startOfDayAhead, weekdayDateText } from '../constants/dates.ts';
 
-/** Where the record of the last several runs is kept. */
-export const HEALTH_KEY = 'reminder_health';
-
-/** Where the note of what has already been said today is kept. */
-export const NOTICE_SEEN_KEY = 'reminder_notice_seen';
-
-/** Where the reminders that never reached Patrick are kept until he is told. */
-export const MISSES_KEY = 'reminder_misses';
-
 /**
  * How many runs are kept.
  *

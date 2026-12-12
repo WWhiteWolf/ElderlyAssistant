@@ -5,8 +5,7 @@ import {
     addingAndChangingWaitsNow,
     type AppleStanding,
 } from './purchase-standing';
-
-const STANDING_KEY = 'apple_full_purchase';
+import { SAVED } from '../constants/saved-names';
 
 let standing: AppleStanding | null = null;
 let standingLoaded = false;
@@ -42,7 +41,7 @@ function openPurchaseNotice(): void {
 
 async function readStanding(): Promise<AppleStanding | null> {
     try {
-        const raw = await AsyncStorage.getItem(STANDING_KEY);
+        const raw = await AsyncStorage.getItem(SAVED.applePurchase.name);
         if (!raw) return null;
         const parsed = JSON.parse(raw) as Partial<AppleStanding>;
         if (typeof parsed.purchased !== 'boolean') return null;
@@ -58,7 +57,7 @@ async function writeStanding(next: AppleStanding): Promise<void> {
     standing = next;
     standingLoaded = true;
     if (next.purchased) noticeOpen = false;
-    await AsyncStorage.setItem(STANDING_KEY, JSON.stringify(next));
+    await AsyncStorage.setItem(SAVED.applePurchase.name, JSON.stringify(next));
     notify();
 }
 

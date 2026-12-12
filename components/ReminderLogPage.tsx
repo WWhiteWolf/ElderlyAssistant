@@ -48,10 +48,6 @@ export default function ReminderLogPage({
     const historyKey = historyKeyFor(kind);
 
     const refresh = useCallback(async () => {
-        if (!historyKey) {
-            setHistory([]);
-            return;
-        }
         const saved = await AsyncStorage.getItem(historyKey);
         setHistory(saved ? JSON.parse(saved) : []);
     }, [historyKey]);
@@ -64,7 +60,7 @@ export default function ReminderLogPage({
 
     const writeHistory = (updated: HistoryEntry[]) => {
         setHistory(updated);
-        if (historyKey) void AsyncStorage.setItem(historyKey, JSON.stringify(updated));
+        void AsyncStorage.setItem(historyKey, JSON.stringify(updated));
     };
 
     const goBack = () => {

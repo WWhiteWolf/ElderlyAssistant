@@ -5,18 +5,23 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ReminderKind } from './reminder-types';
+import { SAVED } from '../constants/saved-names';
+
+// Each kind's log. Every kind has one, so a new kind without a log is refused.
+const LOG_OF: Record<ReminderKind, string> = {
+    daily: SAVED.dailyLog.name,
+    weekly: SAVED.weeklyLog.name,
+    monthly: SAVED.monthlyLog.name,
+    quarterly: SAVED.quarterlyLog.name,
+    yearly: SAVED.yearlyLog.name,
+    appointments: SAVED.appointmentsLog.name,
+    birthdays: SAVED.birthdaysLog.name,
+    bucketlist: SAVED.bucketListLog.name,
+};
 
 // Which log this kind writes.
-export function historyKeyFor(kind: ReminderKind): string | null {
-    if (kind === 'daily') return 'daily_history';
-    if (kind === 'weekly') return 'weekly_history';
-    if (kind === 'monthly') return 'monthly_history';
-    if (kind === 'quarterly') return 'quarterly_history';
-    if (kind === 'yearly') return 'yearly_history';
-    if (kind === 'appointments') return 'appointments_history';
-    if (kind === 'birthdays') return 'birthdays_history';
-    if (kind === 'bucketlist') return 'bucket_list_history';
-    return null;
+export function historyKeyFor(kind: ReminderKind): string {
+    return LOG_OF[kind];
 }
 
 interface HistoryEntry {

@@ -25,9 +25,6 @@ import type { EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
 import { HOLIDAYS, tickedHolidaysWithoutDate, type Holiday } from './holiday-lists.ts';
 import { allowedOptionIdsOf } from '../../../scheduler/translators/translate.ts';
 
-/** Where the day Later was tapped is kept, in the fixed form `dayKeyOf` writes. */
-export const NEW_YEAR_LATER_KEY = 'new_year_later_day';
-
 /**
  * The holidays a reminder has ticked, where its kind has Holidays and
  * Holidays is on, read by Holidays' own rule. A reminder saved before the

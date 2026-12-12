@@ -15,6 +15,7 @@ import {
 } from '../health.ts';
 import type { MissableItem, RunFault, RunRecord } from '../health.ts';
 import { assert, assertSame, test } from './runner.ts';
+import { SAVED } from '../../constants/saved-names.ts';
 
 const TODAY = '2026-08-25';
 const YESTERDAY = '2026-08-24';
@@ -94,7 +95,7 @@ export function runHealthTests(): void {
     test('An unreadable list is named in words, never by the storage key', () => {
         const sentence = sentenceOf({ kind: 'list' });
         assert(sentence.includes('your reminders list'), sentence);
-        assert(!sentence.includes('reminder_items'), sentence);
+        assert(!sentence.includes(SAVED.reminderList.name), sentence);
         assert(sentence.includes('left as they are'), 'it must not claim the reminders were taken off');
     });
 

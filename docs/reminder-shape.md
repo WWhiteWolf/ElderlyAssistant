@@ -621,9 +621,14 @@ the window.
 Every reminder this engine arms is one moment on a date. The phone's
 own daily repeat and weekly repeat are not what this engine writes.
 
-The phone holds sixty-four reminders that have not yet fired. Eight
-places are held back. Any reminder already on the phone that this
-scheduler does not own takes a place as well. The soonest fill what
+The phone holds sixty-four reminders that have not yet fired. Three
+places are held back: one for the change being made, and two spare
+(Patrick). Changes go in this order: the reminders no longer wanted are
+cancelled first, then each changed one is replaced, its new copy made
+before the old one is cancelled, and then the new ones are made. So the
+phone is never asked to hold more than one over what it holds (Claude's
+suggestion, agreed by Patrick). Any reminder already on the phone that
+this scheduler does not own takes a place as well. The soonest fill what
 is left. The ones that do not fit are the furthest away. The next
 run rebuilds from the saved list, so a trimmed reminder comes back
 when it is near enough.

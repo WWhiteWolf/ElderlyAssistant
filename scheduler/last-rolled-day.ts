@@ -6,24 +6,22 @@
 // roll in `scheduler.ts`, and the backup's export and restore.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-/** Where the last-rolled day is kept, and its name in a backup. */
-export const LAST_ROLLED_DAY_KEY = 'reminder_last_rolled_day';
+import { SAVED } from '../constants/saved-names.ts';
 
 /** The last day the list was rolled over, or nothing when it has never been rolled. */
 export async function readLastRolledDay(): Promise<string | null> {
-    return AsyncStorage.getItem(LAST_ROLLED_DAY_KEY);
+    return AsyncStorage.getItem(SAVED.lastRolledDay.name);
 }
 
 /** Write down the day the list has just been rolled over. */
 export async function writeLastRolledDay(dayKey: string): Promise<void> {
-    await AsyncStorage.setItem(LAST_ROLLED_DAY_KEY, dayKey);
+    await AsyncStorage.setItem(SAVED.lastRolledDay.name, dayKey);
 }
 
 /** Replace takes the backup's day. A backup without one leaves the list as never rolled. */
 export async function replaceLastRolledDay(fromBackup: unknown): Promise<void> {
     if (typeof fromBackup === 'string') await writeLastRolledDay(fromBackup);
-    else await AsyncStorage.removeItem(LAST_ROLLED_DAY_KEY);
+    else await AsyncStorage.removeItem(SAVED.lastRolledDay.name);
 }
 
 /** Merge takes the backup's day only when this phone's list has never been rolled. */

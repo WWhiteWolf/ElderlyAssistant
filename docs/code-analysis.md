@@ -120,7 +120,7 @@ the next one smaller.
    ones others lean on first.** The "every three months" copies are
    fixed, as their own piece by Patrick's choice: each kind's step is read
    from the kinds' table alone, and the saved `intervalMonths` is gone.
-   Finding 14 is fixed. What is left is finding 13.
+   Findings 13 and 14 are fixed.
    Each finding already done says so at its own heading below.
 5. **Wrong comments and documents, findings 23 and 24,** are fixed in
    the same piece as the code they describe, not as a pass of their own.
@@ -553,11 +553,26 @@ changes. As it was found:
   counts, and a hand-written chain that says 30, 60 and 90 again.
 - Better way: one table of the three steps, with the rest read from it.
 
-**13. Saved-setting names are written by hand wherever they are used.**
-Two of the places first found have one home now: the last-rolled day,
-`scheduler/last-rolled-day.ts`, and the saved list's name,
-`modules/reminder-list-storage.ts`, which the scheduler reads through.
-Read again on 2026-12-12, what is left:
+**13. Saved-setting names are written by hand wherever they are used.
+Fixed.** Every name the app saves under is one entry of one table, `SAVED`
+in `constants/saved-names.ts`, a plain file the Mac tests load. Each entry
+says what a backup does with it: carried as a Setting, carried its own way,
+cleared by Replace, or not carried. Every reader and writer takes its name
+from there. The backup's Settings list, the names Replace clears, and the
+names Export writes its own way are read from the table, and TypeScript
+refuses an Export that leaves out a thing the backup carries its own way.
+Each kind's log is one row of a table keyed by kind, so a kind without a
+log is refused, and the checks for a kind with no log are gone. The three
+Settings times are saved and read back in `scheduler/clocktimes.ts`, beside
+their defaults; the Settings page, the scheduler and the list pages all
+read them there, and the Settings page no longer types the defaults or
+takes the saved form apart by hand. Two tests are added: no two things are
+saved under one name, and which names a backup carries its own way and
+which Replace clears. The clean-up of the pages the app no longer has,
+in `app/_layout.tsx`, keeps its own list; those are not names the app
+saves. Nothing Patrick sees changes. As it was found, read again on
+2026-12-12, after the last-rolled day and the saved list's name already
+had one home each:
 - The three Settings times: their names by hand in `app/settings.tsx`
   (lines 112 to 114 and 148 to 154), `scheduler/scheduler.ts` (312 to 314)
   and `modules/backup-settings.ts`. Their defaults again in

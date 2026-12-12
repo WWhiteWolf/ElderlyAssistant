@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { Stack, useRootNavigationState, useRouter, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Alert, Platform } from 'react-native';
+import { SAVED } from '../constants/saved-names';
 import { ThemeProvider, useThemeControls } from '../constants/Themes';
 import { AppOrientationProvider } from '../components/AppOrientation';
 import { CoverRoot } from '../components/Cover';
@@ -35,8 +36,6 @@ import {
 import { runScheduler } from '../scheduler/scheduler';
 import { alertActionApplies, withWait, type AlertEffect } from '../scheduler/shown-on-date';
 import { readTrigger } from '../scheduler/types';
-
-const LAST_BANNER_TAP_KEY = 'last_banner_tap';
 
 function pageForKind(kind: ReminderKind): string | null {
   if (kind === 'daily') return '/daily';
@@ -116,8 +115,8 @@ function RootHousing() {
   }
   if (!responseCheckerRef.current) {
     responseCheckerRef.current = persistedResponseChecker(
-      () => AsyncStorage.getItem(LAST_BANNER_TAP_KEY),
-      (key) => AsyncStorage.setItem(LAST_BANNER_TAP_KEY, key),
+      () => AsyncStorage.getItem(SAVED.lastBannerTap.name),
+      (key) => AsyncStorage.setItem(SAVED.lastBannerTap.name, key),
     );
   }
   const openingCycle = openingCycleRef.current;

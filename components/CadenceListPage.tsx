@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -22,9 +23,8 @@ import { Theme, useTheme } from '../constants/Themes';
 import { dayListLine } from '../modules/birth-year';
 import { appointmentWarningLines } from '../modules/one-time-to-appointment';
 import { placeInList, rowUnderPlace } from '../modules/list-place';
-import { DEFAULT_CLOCK_TIMES } from '../scheduler/clocktimes';
+import { DEFAULT_CLOCK_TIMES, readClockTimes } from '../scheduler/clocktimes';
 import type { ClockTimes } from '../scheduler/leadmoments';
-import { readClockTimes } from '../scheduler/scheduler';
 import {
     dragKindTo,
     dragVisibleTo,
@@ -186,7 +186,7 @@ export default function CadenceListPage({
         }
         setItems(saved.items);
         setListReadFailed(false);
-        const times = await readClockTimes();
+        const times = await readClockTimes(AsyncStorage);
         setClockTimes((before) =>
             JSON.stringify(before) === JSON.stringify(times) ? before : times
         );

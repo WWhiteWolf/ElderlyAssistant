@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 212-new (2026-12-12): finding 13 built on the Mac and taken as done; the clean-up of the Timer, Memory Test, Vault and Shopping planned, with the cancel-first order and 3 spare
+
+- **Commit.** Patrick said 211-new was committed.
+- **The model.** Opus 5.5.
+- **Finding 13, built on the Mac.** Every name the app saves under is one entry of `SAVED` in `constants/saved-names.ts`, a plain file, each marked with what a backup does with it: carried as a Setting, carried its own way, cleared by Replace, or not carried. Every reader and writer takes its name from there; the backup's Settings list, the names Replace clears and the names Export writes its own way are read from it, and TypeScript refuses an Export that leaves one of its own out. Each kind's log is a row keyed by kind, so the no-log branches came out. The Settings times are saved and read in `scheduler/clocktimes.ts`, beside their defaults, and the Settings page no longer types the defaults or takes the saved form apart. Two tests added. Twenty-six files. The reading before the go found it larger than the handoff's eight files, because names that already had one home each were scattered; Patrick gave the go on the whole.
+- **The closing check.** A comment still naming the saved list's name now points to the list; a test line repeating the Settings count was taken out. The code checker's findings in the touched files all predate the piece.
+- **Taken as done.** Patrick will commit it as done; there is nothing for him to review by hand, and he does not want to look at the code. It goes on the phone with the clean-up's build, since each build costs him.
+- **The Timer searched.** The list: the spare room in the reconcile, the opening clean-up, two reconcile tests, four theme colours (two unused), and the features document. Tracing the spare: swaps run one at a time, but every brand-new alert was made before any plain cancel, so a large turnover can pass Apple's 64 for a moment whatever the spare.
+- **Decided.** Cancel first, then create (Claude's suggestion, agreed by Patrick). The spare is what is needed plus two (Patrick): 3. Patrick has never gone past about 40 alerts, Birthdays included. The Timer, Memory Test, Vault and Shopping are gone for good, nothing carried over, and come out as one piece, which Claude recommended over one at a time. Written in the handoff, `docs/reminder-shape.md` and the pending list.
+- **How it went.** Claude asked about each Timer item and split the work as if the Timer's going were still open; Patrick asked whether Claude understood the Timer was gone for good. A day's-pad line was blocked as outside a reading go. Patrick asked whether the clean-up belonged in this sitting; Claude recommended closing first.
+- **Next.** The clean-up, in a fresh sitting, starting from the handoff's item 1; then the phone build.
+- **Checks.** TypeScript clean; 752 of 752.
+
 ## 211-new (2026-12-12): finding 14 built on the Mac; finding 13 read again and its fix proposed; how Claude reports gathered into rule 19
 
 - **Commit.** Patrick said 210-new was committed.

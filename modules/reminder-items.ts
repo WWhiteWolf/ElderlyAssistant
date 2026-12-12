@@ -176,7 +176,7 @@ function marksOf(item: ReminderItem, from: DoneFrom, tappedAt: number): number |
  */
 export async function markReminderDone(
     id: string,
-    historyKey: string | null,
+    historyKey: string,
     from: DoneFrom,
     tappedAt: number = Date.now(),
 ): Promise<void> {
@@ -190,14 +190,12 @@ export async function markReminderDone(
     const logDay = new Date(logged.on);
     const dueDay = logged.due === null ? undefined : new Date(logged.due);
     const wasMissed = marks !== null && (item.missedDays ?? []).some((day) => sameCalendarDay(day, marks));
-    if (historyKey) {
-        await writeHistoryEntry(historyKey, clockTime, item.label, '', logDay, dueDay);
-    }
+    await writeHistoryEntry(historyKey, clockTime, item.label, '', logDay, dueDay);
     const ownKey = historyKeyFor(item.kind);
-    if (ownKey && ownKey !== historyKey) {
+    if (ownKey !== historyKey) {
         await writeHistoryEntry(ownKey, clockTime, item.label, '', logDay, dueDay);
     }
-    if (wasMissed && ownKey) {
+    if (wasMissed) {
         await takeBackMissedLine(ownKey, item.label, new Date(marks));
     }
     await applyReminderChange((list) => list.map((one) => {
@@ -240,15 +238,13 @@ export async function skipReminder(
     if (done === null) return null;
     const { item, stamp } = done;
     const ownKey = historyKeyFor(item.kind);
-    if (ownKey) {
-        const tapped = new Date(tappedAt);
-        const clockTime = twentyFourHourTime(tapped.getHours(), tapped.getMinutes());
-        const logged = doneLogDays(stamp, tappedAt);
-        const dueDay = logged.due === null ? undefined : new Date(logged.due);
-        await writeHistoryEntry(ownKey, clockTime, item.label, 'Skipped', new Date(logged.on), dueDay);
-        if ((item.missedDays ?? []).some((day) => sameCalendarDay(day, stamp))) {
-            await takeBackMissedLine(ownKey, item.label, new Date(stamp));
-        }
+    const tapped = new Date(tappedAt);
+    const clockTime = twentyFourHourTime(tapped.getHours(), tapped.getMinutes());
+    const logged = doneLogDays(stamp, tappedAt);
+    const dueDay = logged.due === null ? undefined : new Date(logged.due);
+    await writeHistoryEntry(ownKey, clockTime, item.label, 'Skipped', new Date(logged.on), dueDay);
+    if ((item.missedDays ?? []).some((day) => sameCalendarDay(day, stamp))) {
+        await takeBackMissedLine(ownKey, item.label, new Date(stamp));
     }
     return item;
 }

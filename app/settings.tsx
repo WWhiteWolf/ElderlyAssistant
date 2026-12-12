@@ -16,13 +16,21 @@ import {
 } from 'react-native';
 import DateTimeControl from '../components/DateTimeControl';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
-import { twelveHourTime, twentyFourHourTime } from '../constants/dates';
+import { twelveHourTime } from '../constants/dates';
+import { SAVED } from '../constants/saved-names';
 import { Theme, useTheme, useThemeControls } from '../constants/Themes';
 import { applyReminderChange } from '../modules/reminder-items';
+import { DEFAULT_CLOCK_TIMES, readClockTimes, writeClockTime } from '../scheduler/clocktimes';
+import type { ClockTimes, TimeOfDay } from '../scheduler/leadmoments';
 
 const FEEDBACK_MAIL = 'jojoMurphy@tuta.com';
 
 type WorkedAnswer = 'Yes' | 'Mostly' | 'No' | '';
+
+/** A Settings time as a moment today, for the time picker. */
+function todayAt(time: TimeOfDay): Date {
+    return new Date(new Date().setHours(time.hour, time.minute, 0, 0));
+}
 
 function lookShiftLabel(n: number): string {
     if (n === 0) return 'Middle';
@@ -76,11 +84,9 @@ export default function SettingsScreen() {
     const [userName, setUserName] = useState('');
     const [newUserName, setNewUserName] = useState('');
     const [editingName, setEditingName] = useState(false);
-    const [morningTime, setMorningTime] = useState('08:00');
-    const [middayTime, setMiddayTime] = useState('12:00');
-    const [eveningTime, setEveningTime] = useState('17:00');
+    const [clockTimes, setClockTimes] = useState<ClockTimes>(DEFAULT_CLOCK_TIMES);
     const [showTimeModal, setShowTimeModal] = useState(false);
-    const [editingWhich, setEditingWhich] = useState<'morning' | 'midday' | 'evening'>('morning');
+    const [editingWhich, setEditingWhich] = useState<keyof ClockTimes>('morning');
     const [pendingTime, setPendingTime] = useState<Date | null>(null);
     // True while the shared control's typed time box holds a real time;
     // Save is blocked with a warning while false (#61).
@@ -108,29 +114,20 @@ export default function SettingsScreen() {
 
     const loadSettings = async () => {
         try {
-            const name = await AsyncStorage.getItem('user_name');
-            const morning = await AsyncStorage.getItem('reminder_morning_time');
-            const midday = await AsyncStorage.getItem('reminder_midday_time');
-            const evening = await AsyncStorage.getItem('reminder_evening_time');
+            const name = await AsyncStorage.getItem(SAVED.userName.name);
             if (name) { setUserName(name); setNewUserName(name); }
-            if (morning) setMorningTime(morning);
-            if (midday) setMiddayTime(midday);
-            if (evening) setEveningTime(evening);
+            setClockTimes(await readClockTimes(AsyncStorage));
         } catch (e) {
             console.error(e);
         }
     };
 
-    // A saved "HH:MM" (24-hour), shown the way the app writes a time.
-    const format12Hour = (hhmm: string) => {
-        const [h, m] = hhmm.split(':').map((n) => parseInt(n, 10));
-        return twelveHourTime(h, m);
-    };
+    // A Settings time, shown the way the app writes a time.
+    const shownTime = (which: keyof ClockTimes) =>
+        twelveHourTime(clockTimes[which].hour, clockTimes[which].minute);
 
-    const openTimeEditor = (which: 'morning' | 'midday' | 'evening') => {
-        const hhmm = which === 'morning' ? morningTime : which === 'midday' ? middayTime : eveningTime;
-        const [h, m] = hhmm.split(':').map(n => parseInt(n, 10));
-        setPendingTime(new Date(new Date().setHours(h, m, 0, 0)));
+    const openTimeEditor = (which: keyof ClockTimes) => {
+        setPendingTime(todayAt(clockTimes[which]));
         setPendingTimeValid(true);
         setEditingWhich(which);
         setShowTimeModal(true);
@@ -141,18 +138,10 @@ export default function SettingsScreen() {
             Alert.alert('Check Time', 'The typed time is not a real one. Fix the box outlined in red, then save.');
             return;
         }
-        const t = pendingTime || new Date(new Date().setHours(8, 0, 0, 0));
-        const hhmm = twentyFourHourTime(t.getHours(), t.getMinutes());
-        if (editingWhich === 'morning') {
-            setMorningTime(hhmm);
-            await AsyncStorage.setItem('reminder_morning_time', hhmm);
-        } else if (editingWhich === 'midday') {
-            setMiddayTime(hhmm);
-            await AsyncStorage.setItem('reminder_midday_time', hhmm);
-        } else {
-            setEveningTime(hhmm);
-            await AsyncStorage.setItem('reminder_evening_time', hhmm);
-        }
+        const t = pendingTime ?? todayAt(clockTimes[editingWhich]);
+        const time: TimeOfDay = { hour: t.getHours(), minute: t.getMinutes() };
+        setClockTimes((before) => ({ ...before, [editingWhich]: time }));
+        await writeClockTime(AsyncStorage, editingWhich, time);
         await applyReminderChange((items) => items);
         setShowTimeModal(false);
     };
@@ -162,7 +151,7 @@ export default function SettingsScreen() {
             Alert.alert('Missing Name', 'Please enter your name.');
             return;
         }
-        await AsyncStorage.setItem('user_name', newUserName.trim());
+        await AsyncStorage.setItem(SAVED.userName.name, newUserName.trim());
         setUserName(newUserName.trim());
         setEditingName(false);
         Alert.alert('Saved', 'Your name has been updated.');
@@ -291,21 +280,21 @@ export default function SettingsScreen() {
                                 <Text style={styles.settingLabel}>Morning Reminder Time</Text>
                                 <Text style={styles.settingHint}>Used by "Morning of" appointment alerts</Text>
                             </View>
-                            <Text style={styles.settingValue}>{format12Hour(morningTime)}</Text>
+                            <Text style={styles.settingValue}>{shownTime('morning')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[styles.settingRow, styles.settingRowBorder]} onPress={() => openTimeEditor('midday')}>
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.settingLabel}>Midday Reminder Time</Text>
                                 <Text style={styles.settingHint}>Used by "Day Before" / "2 Days Before" alerts</Text>
                             </View>
-                            <Text style={styles.settingValue}>{format12Hour(middayTime)}</Text>
+                            <Text style={styles.settingValue}>{shownTime('midday')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[styles.settingRow, styles.settingRowBorder]} onPress={() => openTimeEditor('evening')}>
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.settingLabel}>Evening Reminder Time</Text>
                                 <Text style={styles.settingHint}>Used by "Night Before" / week / month alerts</Text>
                             </View>
-                            <Text style={styles.settingValue}>{format12Hour(eveningTime)}</Text>
+                            <Text style={styles.settingValue}>{shownTime('evening')}</Text>
                         </TouchableOpacity>
                         {/* Step 8 of the scheduler plan (#12-new). It lives here on
                             Patrick's ruling at #5-new. */}
@@ -366,7 +355,7 @@ export default function SettingsScreen() {
                                     type-in box, auto-padding, red-border bad-value hint. */}
                                 <DateTimeControl
                                     mode="time"
-                                    value={pendingTime || new Date(new Date().setHours(8, 0, 0, 0))}
+                                    value={pendingTime ?? todayAt(clockTimes[editingWhich])}
                                     onChange={setPendingTime}
                                     timeLabel="Time"
                                     onValidityChange={setPendingTimeValid}

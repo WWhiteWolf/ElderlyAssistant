@@ -11,14 +11,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
 
-import { HEALTH_KEY, MISSES_KEY, NOTICE_SEEN_KEY, markSeen, noticeFor } from './health.ts';
+import { markSeen, noticeFor } from './health.ts';
 import type { Miss, NoticeSeen, RunRecord } from './health.ts';
 import { dayKeyOf } from '../constants/dates.ts';
+import { SAVED } from '../constants/saved-names.ts';
 import { sharePresentation } from './opening.ts';
 
 /** The last run the module wrote down, or nothing if it has never run. */
 async function readLatestRun(): Promise<RunRecord | null> {
-    const raw = await AsyncStorage.getItem(HEALTH_KEY);
+    const raw = await AsyncStorage.getItem(SAVED.health.name);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) return null;
@@ -27,14 +28,14 @@ async function readLatestRun(): Promise<RunRecord | null> {
 
 /** What has already been tapped away, and on which day. */
 async function readSeen(): Promise<NoticeSeen | null> {
-    const raw = await AsyncStorage.getItem(NOTICE_SEEN_KEY);
+    const raw = await AsyncStorage.getItem(SAVED.noticeSeen.name);
     if (!raw) return null;
     return JSON.parse(raw) as NoticeSeen;
 }
 
 /** The reminders that never arrived and have not been told of yet. */
 async function readMisses(): Promise<Miss[]> {
-    const raw = await AsyncStorage.getItem(MISSES_KEY);
+    const raw = await AsyncStorage.getItem(SAVED.misses.name);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as Miss[]) : [];
@@ -68,7 +69,7 @@ async function presentHealthNotice(): Promise<void> {
                         // which is the safe way round.
                         const writes = [
                             AsyncStorage.setItem(
-                                NOTICE_SEEN_KEY,
+                                SAVED.noticeSeen.name,
                                 JSON.stringify(markSeen(seen, notice.signatures, today)),
                             ),
                         ];
@@ -76,7 +77,7 @@ async function presentHealthNotice(): Promise<void> {
                         if (notice.missIds.length > 0) {
                             const told = new Set(notice.missIds);
                             const left = misses.filter((miss) => !told.has(miss.itemId));
-                            writes.push(AsyncStorage.setItem(MISSES_KEY, JSON.stringify(left)));
+                            writes.push(AsyncStorage.setItem(SAVED.misses.name, JSON.stringify(left)));
                         }
 
                         Promise.all(writes).then(

@@ -1,20 +1,7 @@
-/** The one list of Settings keys that a backup carries. */
-export const BACKUP_SETTING_KEYS = [
-    'user_name',
-    'app_theme',
-    'popup_style',
-    'look_lettering_light',
-    'look_lettering_dark',
-    'look_page_light',
-    'look_page_dark',
-    'reminder_morning_time',
-    'reminder_midday_time',
-    'reminder_evening_time',
-    // The holiday dates the person typed, once for the whole app (176-new).
-    'holiday_entered_dates',
-] as const;
+import { savedNamesWhereBackup } from '../constants/saved-names.ts';
 
-export type BackupSettingKey = (typeof BACKUP_SETTING_KEYS)[number];
+/** The one list of Settings names that a backup carries, read from the saved names. */
+export const BACKUP_SETTING_NAMES = savedNamesWhereBackup('setting');
 
 export interface KeyValueStorage {
     getItem(key: string): Promise<string | null>;
@@ -26,7 +13,7 @@ export async function readBackupSettings(
     storage: KeyValueStorage,
 ): Promise<Record<string, string | null>> {
     const out: Record<string, string | null> = {};
-    for (const key of BACKUP_SETTING_KEYS) {
+    for (const key of BACKUP_SETTING_NAMES) {
         out[key] = await storage.getItem(key);
     }
     return out;
@@ -37,7 +24,7 @@ export async function writeReplacedBackupSettings(
     storage: KeyValueStorage,
     data: Record<string, string | null | undefined>,
 ): Promise<void> {
-    for (const key of BACKUP_SETTING_KEYS) {
+    for (const key of BACKUP_SETTING_NAMES) {
         if (!(key in data)) continue;
         const value = data[key];
         if (typeof value === 'string' && value !== '') {

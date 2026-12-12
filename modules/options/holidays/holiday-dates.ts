@@ -4,7 +4,7 @@
 // The phone's storage is the record. Saving a date writes the storage and
 // the app's in-memory copy together, so the translator sees it at once. The
 // in-memory copy is read from storage when the app opens, and again after a
-// backup is restored. A backup carries the key with the other settings.
+// backup is restored. A backup carries it with the other settings.
 
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape.ts';
 import {
@@ -13,8 +13,7 @@ import {
     withEnteredHolidayDate,
     withoutEnteredHolidayDate,
 } from './holiday-lists.ts';
-
-export const HOLIDAY_DATES_KEY = 'holiday_entered_dates';
+import { SAVED } from '../../../constants/saved-names.ts';
 
 export interface HolidayDateStorage {
     getItem(key: string): Promise<string | null>;
@@ -35,7 +34,7 @@ export async function loadEnteredHolidayDates(storage: HolidayDateStorage): Prom
 // A write starts from what storage holds, not from the copy in memory, so
 // it can never lose a date the copy has not yet been read with.
 async function storedList(storage: HolidayDateStorage): Promise<EnteredHolidayDate[]> {
-    const raw = await storage.getItem(HOLIDAY_DATES_KEY);
+    const raw = await storage.getItem(SAVED.holidayDates.name);
     if (!raw) return [];
     try {
         return sanitizeEnteredHolidayDates(JSON.parse(raw));
@@ -45,7 +44,7 @@ async function storedList(storage: HolidayDateStorage): Promise<EnteredHolidayDa
 }
 
 async function writeAll(storage: HolidayDateStorage, list: EnteredHolidayDate[]): Promise<void> {
-    await storage.setItem(HOLIDAY_DATES_KEY, JSON.stringify(list));
+    await storage.setItem(SAVED.holidayDates.name, JSON.stringify(list));
     setEnteredHolidayDates(list);
 }
 

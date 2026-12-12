@@ -16,7 +16,7 @@ import { SchedulableTriggerInputTypes } from 'expo-notifications';
 import { reconcile } from './reconcile.ts';
 import type { Plan, QueueEntry } from './reconcile.ts';
 import { clearSpentMisses, clearSpentSnoozes, clearSpentTicks, isNewDay } from './dailyreset.ts';
-import { HEALTH_KEY, MISSES_KEY, addRun, faultSignature, mergeMisses, missesForRollover } from './health.ts';
+import { addRun, faultSignature, mergeMisses, missesForRollover } from './health.ts';
 import type { Miss, MissableItem, RunFault, RunRecord } from './health.ts';
 import { joinMissables, missablesDueOnDays, missablesGivenWay, unprocessedDays } from './miss-candidates.ts';
 import { readLastRolledDay, writeLastRolledDay } from './last-rolled-day.ts';
@@ -25,11 +25,11 @@ import type { WantedReminder, WantedTrigger } from './types.ts';
 
 import { REMINDER_SOURCE_CODES, keepsBirthYearOf } from './translators/translate.ts';
 import { remindersFor } from './remindersfor.ts';
-import { DEFAULT_CLOCK_TIMES } from './clocktimes.ts';
+import { readClockTimes } from './clocktimes.ts';
 import { withMissedDays } from './shown-on-date.ts';
-import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { dayKeyOf, startOfDay, twentyFourHourTime } from '../constants/dates.ts';
+import { SAVED } from '../constants/saved-names.ts';
 import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
 import { needsBirthYearSplit, withDerivedBirthdaySetting } from '../modules/birth-year.ts';
 import { historyKeyFor, writeHistoryLines, type HistoryLine } from '../modules/history-log.ts';
@@ -169,7 +169,6 @@ async function logMisses(missed: MissableItem[], items: ReminderItem[]): Promise
             const item = items.find((candidate) => candidate.id === one.id);
             if (!item) continue;
             const key = historyKeyFor(item.kind);
-            if (!key) continue;
             const clockTime = typeof item.hour === 'number' && typeof item.minute === 'number'
                 ? twentyFourHourTime(item.hour, item.minute)
                 : '';
@@ -229,10 +228,10 @@ async function recordMisses(items: MissableItem[]): Promise<void> {
         const fresh = missesForRollover(items);
         if (fresh.length === 0) return;
 
-        const raw = await AsyncStorage.getItem(MISSES_KEY);
+        const raw = await AsyncStorage.getItem(SAVED.misses.name);
         const parsed = raw ? JSON.parse(raw) : [];
         const waiting: Miss[] = Array.isArray(parsed) ? parsed : [];
-        await AsyncStorage.setItem(MISSES_KEY, JSON.stringify(mergeMisses(waiting, fresh)));
+        await AsyncStorage.setItem(SAVED.misses.name, JSON.stringify(mergeMisses(waiting, fresh)));
     } catch {
         // Nothing can be done, and the reset itself must still go ahead.
     }
@@ -296,25 +295,6 @@ export async function sweepPresentedBanners(doneItemIds: string[]): Promise<RunF
     }
 }
 
-/** Turn a saved "HH:MM" into an hour and a minute. */
-function parseTime(raw: string | null, fallback: TimeOfDay): TimeOfDay {
-    if (!raw) return fallback;
-    const [h, m] = raw.split(':');
-    const hour = parseInt(h, 10);
-    const minute = parseInt(m, 10);
-    if (Number.isNaN(hour) || Number.isNaN(minute)) return fallback;
-    return { hour, minute };
-}
-
-/** The three fixed times of day, as Settings has them. */
-export async function readClockTimes(): Promise<ClockTimes> {
-    return {
-        morning: parseTime(await AsyncStorage.getItem('reminder_morning_time'), DEFAULT_CLOCK_TIMES.morning),
-        midday: parseTime(await AsyncStorage.getItem('reminder_midday_time'), DEFAULT_CLOCK_TIMES.midday),
-        evening: parseTime(await AsyncStorage.getItem('reminder_evening_time'), DEFAULT_CLOCK_TIMES.evening),
-    };
-}
-
 /**
  * Every reminder the saved list calls for.
  *
@@ -335,7 +315,7 @@ export async function gatherWanted(
 }> {
     const [saved, times] = await Promise.all([
         readSavedReminderItems(),
-        readClockTimes(),
+        readClockTimes(AsyncStorage),
     ]);
 
     const faults: RunFault[] = saved.failed ? [{ kind: 'list' }] : [];
@@ -451,10 +431,10 @@ async function recordRun(record: RunRecord): Promise<void> {
             faults.push(fault);
         }
 
-        const raw = await AsyncStorage.getItem(HEALTH_KEY);
+        const raw = await AsyncStorage.getItem(SAVED.health.name);
         const parsed = raw ? JSON.parse(raw) : [];
         const previous: RunRecord[] = Array.isArray(parsed) ? parsed : [];
-        await AsyncStorage.setItem(HEALTH_KEY, JSON.stringify(addRun(previous, { ...record, faults })));
+        await AsyncStorage.setItem(SAVED.health.name, JSON.stringify(addRun(previous, { ...record, faults })));
     } catch {
         // Nothing can be done and nowhere to say so.
     }

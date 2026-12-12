@@ -1,7 +1,6 @@
 // Tests for the home page's own arrangement, including what a backup carries.
 
 import {
-    HOME_BADGE_ORDER_KEY,
     HOME_BADGES,
     homeArrangementFromBackup,
     homeOrderText,
@@ -9,6 +8,7 @@ import {
     writeHomeArrangement,
 } from '../../modules/home-badges.ts';
 import { assert, assertSame, asyncTest, test } from './runner.ts';
+import { SAVED } from '../../constants/saved-names.ts';
 
 function memoryOrder(initial: string | null = null): {
     getItem(key: string): Promise<string | null>;
@@ -16,7 +16,7 @@ function memoryOrder(initial: string | null = null): {
     store: Record<string, string | null>;
 } {
     const store: Record<string, string | null> = {};
-    if (initial != null) store[HOME_BADGE_ORDER_KEY] = initial;
+    if (initial != null) store[SAVED.homeOrder.name] = initial;
     return {
         store,
         async getItem(key) {
@@ -63,7 +63,7 @@ export async function runHomeOrderStorageTests(): Promise<void> {
         assertSame(read[0].id, 'daily', 'the saved order is what Home reads');
         await writeHomeArrangement(storage, read);
         assertSame(
-            storage.store[HOME_BADGE_ORDER_KEY],
+            storage.store[SAVED.homeOrder.name],
             homeOrderText(read),
             'the write is the same order, on the home page key',
         );

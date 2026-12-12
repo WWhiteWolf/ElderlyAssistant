@@ -2,8 +2,7 @@
 // Options is not on this grid. The gear is not a badge.
 
 import { PAGE_LABELS } from '../constants/page-names.ts';
-
-export const HOME_BADGE_ORDER_KEY = 'home_badge_order';
+import { SAVED } from '../constants/saved-names.ts';
 
 export type HomeBadge = {
     id: string;
@@ -64,12 +63,12 @@ export function homeOrderText(list: HomeBadge[]): string {
 }
 
 export async function readHomeArrangement(storage: HomeOrderRead): Promise<HomeBadge[]> {
-    const raw = await storage.getItem(HOME_BADGE_ORDER_KEY);
+    const raw = await storage.getItem(SAVED.homeOrder.name);
     return applySavedHomeOrder(parseSavedHomeOrder(raw));
 }
 
 export async function writeHomeArrangement(storage: HomeOrderWrite, list: HomeBadge[]): Promise<void> {
-    await storage.setItem(HOME_BADGE_ORDER_KEY, homeOrderText(list));
+    await storage.setItem(SAVED.homeOrder.name, homeOrderText(list));
 }
 
 /**

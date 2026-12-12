@@ -6,7 +6,8 @@ import { readBackupSettings } from './backup-settings';
 import { homeOrderText, readHomeArrangement } from './home-badges';
 import { readSavedReminderItems } from './reminder-list-storage';
 import { dayKeyOf, twentyFourHourTime } from '../constants/dates';
-import { LAST_ROLLED_DAY_KEY, readLastRolledDay } from '../scheduler/last-rolled-day';
+import { readLastRolledDay } from '../scheduler/last-rolled-day';
+import { SAVED, type CarriedOwnWay } from '../constants/saved-names';
 
 // Bump this only when the backup shape changes, so Restore can reject a file
 // whose shape this version does not understand.
@@ -92,12 +93,17 @@ export async function exportBackup(): Promise<void> {
         if (saved.failed) {
             throw new Error('The saved reminder list could not be read.');
         }
-        const data: Record<string, string | null> = {
-            reminder_items: saved.raw,
-            [LAST_ROLLED_DAY_KEY]: lastDate,
-            home_badge_order: homeOrderText(arrangement),
-            ...settings,
+        // Every entry the backup carries its own way, each under its saved name.
+        const ownWay: Record<CarriedOwnWay, string | null> = {
+            reminderList: saved.raw,
+            lastRolledDay: lastDate,
+            homeOrder: homeOrderText(arrangement),
         };
+        const data: Record<string, string | null> = {};
+        for (const key of Object.keys(ownWay) as CarriedOwnWay[]) {
+            data[SAVED[key].name] = ownWay[key];
+        }
+        Object.assign(data, settings);
         await shareBackup(data);
     } catch {
         Alert.alert(

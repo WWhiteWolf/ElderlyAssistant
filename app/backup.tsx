@@ -21,12 +21,10 @@ import { BACKUP_VERSION, exportBackup } from '../modules/backup-export';
 import { loadEnteredHolidayDates } from '../modules/options/holidays/holiday-dates';
 import { homeArrangementFromBackup, writeHomeArrangement } from '../modules/home-badges';
 import { applyReminderChange, type ReminderItem } from '../modules/reminder-items';
-import { HEALTH_KEY, MISSES_KEY, NOTICE_SEEN_KEY } from '../scheduler/health.ts';
-import { LAST_ROLLED_DAY_KEY, mergeLastRolledDay, replaceLastRolledDay } from '../scheduler/last-rolled-day.ts';
+import { mergeLastRolledDay, replaceLastRolledDay } from '../scheduler/last-rolled-day.ts';
 import { sanitizeCurrentReminderItems } from '../scheduler/translators/translate.ts';
 import { oneTimesAsAppointmentsIn } from '../modules/one-time-to-appointment';
-
-const HEALTH_KEYS = [HEALTH_KEY, MISSES_KEY, NOTICE_SEEN_KEY];
+import { SAVED, savedNamesWhereBackup } from '../constants/saved-names';
 
 type RestoredBackup = {
     data: Record<string, string | null>;
@@ -65,15 +63,15 @@ export default function BackupScreen() {
         try {
             await applyReminderChange(() => backup.reminderItems);
             const { data } = backup;
-            await replaceLastRolledDay(data[LAST_ROLLED_DAY_KEY]);
+            await replaceLastRolledDay(data[SAVED.lastRolledDay.name]);
             await writeReplacedBackupSettings(AsyncStorage, data);
             // The typed holiday dates came with the settings; read them into
             // the app's copy so every reminder sees them at once.
             await loadEnteredHolidayDates(AsyncStorage);
-            const arrangement = homeArrangementFromBackup(data.home_badge_order);
+            const arrangement = homeArrangementFromBackup(data[SAVED.homeOrder.name]);
             if (arrangement) await writeHomeArrangement(AsyncStorage, arrangement);
             await reloadPreferences();
-            await AsyncStorage.multiRemove(HEALTH_KEYS);
+            await AsyncStorage.multiRemove(savedNamesWhereBackup('cleared'));
 
             Alert.alert('Replace complete', 'Your backup has been restored.', [
                 { text: 'OK', onPress: () => router.replace('/home') },
@@ -91,7 +89,7 @@ export default function BackupScreen() {
             await applyReminderChange((current) =>
                 mergeReminderLists(current, backup.reminderItems)
             );
-            await mergeLastRolledDay(backup.data[LAST_ROLLED_DAY_KEY]);
+            await mergeLastRolledDay(backup.data[SAVED.lastRolledDay.name]);
             Alert.alert('Merge complete', 'Your backup has been merged.', [
                 { text: 'OK', onPress: () => router.replace('/home') },
             ]);
@@ -140,7 +138,7 @@ export default function BackupScreen() {
             }
 
             const data = parsed.data as Record<string, string | null>;
-            const reminderItems = itemsFromBackup(data.reminder_items);
+            const reminderItems = itemsFromBackup(data[SAVED.reminderList.name]);
             if (reminderItems === null) {
                 Alert.alert(
                     'Not a current backup',

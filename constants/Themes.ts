@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, createElement, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { Appearance } from 'react-native';
+import { SAVED } from './saved-names';
 
 // Shared two-theme foundation (session #45).
 // Both themes live here with the same keys, so every page reads the
@@ -244,17 +245,14 @@ export const DEFAULT_THEME: ThemeName = 'light';
 
 export type PopupStyle = 'match' | 'phone';
 
-export const THEME_STORAGE_KEY = 'app_theme';    // 'light' | 'dark'
-export const POPUP_STORAGE_KEY = 'popup_style';  // 'match' | 'phone'
-
 // Each theme keeps its own Letters and Page (#117-new).
 const LETTERING_STORAGE_KEYS: Record<ThemeName, string> = {
-    light: 'look_lettering_light',
-    dark: 'look_lettering_dark',
+    light: SAVED.letteringLight.name,
+    dark: SAVED.letteringDark.name,
 };
 const PAGE_STORAGE_KEYS: Record<ThemeName, string> = {
-    light: 'look_page_light',
-    dark: 'look_page_dark',
+    light: SAVED.pageLight.name,
+    dark: SAVED.pageDark.name,
 };
 
 /** −3 (much lighter) through 0 (shipped) to +3 (much darker). */
@@ -410,9 +408,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             let loadedTheme: ThemeName = DEFAULT_THEME;
             let loadedPopup: PopupStyle = 'match';
             try {
-                const t = await AsyncStorage.getItem(THEME_STORAGE_KEY);
+                const t = await AsyncStorage.getItem(SAVED.theme.name);
                 if (t === 'light' || t === 'dark') loadedTheme = t;
-                const p = await AsyncStorage.getItem(POPUP_STORAGE_KEY);
+                const p = await AsyncStorage.getItem(SAVED.popupStyle.name);
                 if (p === 'match' || p === 'phone') loadedPopup = p;
                 const letters = await readLookByTheme(LETTERING_STORAGE_KEYS);
                 const page = await readLookByTheme(PAGE_STORAGE_KEYS);
@@ -439,11 +437,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     const setThemeName = (name: ThemeName) => {
         setThemeNameState(name);
-        AsyncStorage.setItem(THEME_STORAGE_KEY, name).catch(console.error);
+        AsyncStorage.setItem(SAVED.theme.name, name).catch(console.error);
     };
     const setPopupStyle = (style: PopupStyle) => {
         setPopupStyleState(style);
-        AsyncStorage.setItem(POPUP_STORAGE_KEY, style).catch(console.error);
+        AsyncStorage.setItem(SAVED.popupStyle.name, style).catch(console.error);
     };
     const setLetteringShift = (n: LookShift) => {
         const next = clampLookShift(n);
@@ -460,9 +458,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         let loadedTheme: ThemeName = DEFAULT_THEME;
         let loadedPopup: PopupStyle = 'match';
         try {
-            const t = await AsyncStorage.getItem(THEME_STORAGE_KEY);
+            const t = await AsyncStorage.getItem(SAVED.theme.name);
             if (t === 'light' || t === 'dark') loadedTheme = t;
-            const p = await AsyncStorage.getItem(POPUP_STORAGE_KEY);
+            const p = await AsyncStorage.getItem(SAVED.popupStyle.name);
             if (p === 'match' || p === 'phone') loadedPopup = p;
             const letters = await readLookByTheme(LETTERING_STORAGE_KEYS);
             const page = await readLookByTheme(PAGE_STORAGE_KEYS);

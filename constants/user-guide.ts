@@ -2,8 +2,6 @@
 // The first-load popup on Home reads FIRST_OPEN_PARAGRAPHS: the four
 // short paragraphs, then a suggestion to open the Guide.
 
-export const USER_GUIDE_SEEN_KEY = 'user_guide_seen';
-
 export const USER_GUIDE_PARAGRAPHS = [
     "Welcome. Keep the things you want to remember here, and the app will remind you when it's time.",
     "Home is a set of tiles. Tap the one that fits what you have in mind. If you're not sure, tap Helper. It asks a couple of questions and opens the right page.",
