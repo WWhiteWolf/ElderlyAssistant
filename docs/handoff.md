@@ -86,8 +86,15 @@ otherwise.** Nothing below has had his go to build.
    one missed-line length, `missedLineLastsCode`, which the short while
    reads; a kind with no day states none, held apart by type on the row,
    the shaped item and the tree's facts. An option is handed kind facts
-   only where options are offered. Nothing he sees changes. Then findings
-   10, 12, 13 and 14.
+   only where options are offered. Nothing he sees changes. **Next:
+   finding 10, with two faults found with it, has an approved plan and is
+   not built.** Both faults are flexible Weeklies only: a day or time
+   changed while the Done tick shows lays the old Done on the new schedule,
+   and a new one never done shows on its row a time from before it was made.
+   The plan, the fault cases, what was checked and kept, and the two items
+   left out are under finding 10 in `docs/code-analysis.md`; the next
+   sitting builds from there, heavy work on Opus 5.5 on high. Then findings
+   12, 13 and 14.
 2. **Take out everything to do with the Timer** (Patrick: it is not
    coming back; What's Next 11). First a search of the whole app, then
    the list brought to him. Known: `ROOM_FOR_OTHERS` in
@@ -190,7 +197,7 @@ in full in `docs/code-analysis.md`, under "The order of the fixes":
 3. the two remaining faults; finding 2 is gone with the Time zone option,
    and finding 3 is built
 4. the rules written in several places, one finding per piece; 7, 8, 5
-   and 6 done, 4 approved, 9 accepted, then 10,
+   and 6 done, 4 approved, 9 accepted, 10 planned and approved, then
    12, 13 and 14
 5. comments and documents fixed with their code.
 Each piece is checked on the Mac and stops for his review; the phone

@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 206-new (2026-12-11): finding 10 planned and approved, not built; two faults found on flexible Weeklies, folded into it
+
+- **Commit.** 205-new was committed (Patrick).
+- **The model.** Opus 5.5 on high.
+- **Patrick's word for code work, given three times.** Not the easier way over the better one, the same thing not done in more than one place, any question brought to him, no edit without an explicit go. He said that for nearly a week every piece built "the best way" came back, when he asked, as not the best way; so the check is now made on the plan, before the go, and again on the finished code before the report, which lists what was checked and kept.
+- **The plan went through three rounds.** The first plan left the tree alone on precedent and set the old `weeklyTiming` word aside; checked again, both were the easier way and went into the plan. A lead found by reading, that the weekday side and the tree judge a Done from before a schedule change differently, was run in the scratch folder.
+- **Two faults found by the run, flexible Weeklies only; fixed ones are right.** A day or time changed while the Done tick shows lays the old Done on the new schedule: the first new time counts as done, sets no alert, is left off Daily, and the row shows a time from before the change. A new flexible Weekly never done shows on its row a time from before it was made. Cause: the tree's two Flexible paths do not apply the rule that anything before the schedule was set belongs to the old time, which is written out in four other places in the tree and once in the translator.
+- **Approved (Patrick): finding 10 and the two faults as one piece.** The plan, the fault cases, the one choice shown to him, what was checked and kept, and the two items left out are under finding 10 in `docs/code-analysis.md`.
+- **Left out.** The Edit page's weekday for a flexible Weekly waits on his answer to what it should show and what Save should do with it. The Done tick's fields named by hand in three files is left for scope, not because it is better left.
+- **Stopped before the build** at Patrick's question about the load: the sitting was half full, and the closing check and documents would have landed where compressing starts.
+- **Next.** Build finding 10 from its plan, in a fresh sitting, heavy work on Opus 5.5 on high; then findings 12, 13 and 14.
+- **Checks.** No code changed. The faults were shown by two scratch runs, written out in the plan so they can be run again.
+
 ## 205-new (2026-12-11): Bucket List is not a reminder, a standing ruling; finding 9 built on the Mac and accepted, one missed-line length for each kind
 
 - **Commit.** 204-new was committed (Patrick).

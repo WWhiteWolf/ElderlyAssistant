@@ -18,8 +18,9 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-NEXT: the code analysis goes on with findings 10, 12, 13 and 14 (7
-below).
+NEXT: finding 10 is planned and you approved the plan; the next sitting
+builds it, with the two faults found with it (7 below). Then findings 12,
+13 and 14.
 
 THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
@@ -42,7 +43,9 @@ THE ORDER (your word, 174-new), one at a time:
    have to be replaced for it.
 3. A FLEXIBLE WEEKLY'S EDIT PAGE shows the weekday it was first set
    to, not the one it now comes on. The reminder itself comes on the
-   right day.
+   right day. Waiting on your answer: on a flexible Weekly, what the Edit
+   page should show and what Save should do with it, since Save writes the
+   weekday shown and a new one starts the schedule again.
 4. The User's Guide still describes One Time, and may still say
    Weekly has Holidays. Left for the whole rewrite (170-new); the
    words wait in docs/guide-changes.md.
@@ -161,9 +164,15 @@ THE ORDER (your word, 174-new), one at a time:
    is written once. The fifth piece, finding 9, is built too, and you accepted it: each kind
    has one length for how long its missed line stays, under one name,
    and the short while reads it; Bucket List has none, since it is never
-   missed. Nothing you see changes. 749 tests pass. Then step 4 goes on
-   with findings 10, 12, 13 and 14. What comes after the engine is yours
-   to say.
+   missed. Nothing you see changes. 749 tests pass. Finding 10 is
+   planned and you approved the plan, not built yet: everything to do with
+   Flexible moves into its own folder, and "anything from before the
+   schedule was set belongs to the old one" is written once. Two faults
+   found with it are fixed in the same piece, both on flexible Weeklies
+   only: changing the day or time while the Done tick shows treats the
+   first new time as already done, and a new one never done shows on its
+   row a date from before it was made. Then findings 12, 13 and 14. What
+   comes after the engine is yours to say.
 8. DROP THE TIME ZONE OPTION. Your decision: nobody uses it, and it is
    not worth the trouble it carries. Every reminder follows the phone.
    Built on the Mac, not yet on the phone: Time zone is gone from
@@ -278,6 +287,11 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+279. 206-new (2026-12-11) — Finding 10 planned, and you approved the
+    plan; not built. Two faults found by running the engine, flexible
+    Weeklies only, go into the same piece. Stopped before the build so a
+    fresh sitting has the room for it.
 
 278. 205-new (2026-12-11) — Your standing ruling: Bucket List is not a
     reminder; nothing on it fires, is missed, or is Done. Finding 9 built
