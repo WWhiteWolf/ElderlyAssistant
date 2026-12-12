@@ -50,8 +50,8 @@ export interface ReminderItem
     // when this kind does not keep a birth year.
     birthYear?: number;
     intervalMonths?: number;
-    // Quarterly Add chips: 30, 60, or 90 days from the entered date.
-    // Left off means every three months, as before.
+    // The Quarterly step's day count, from the entered date; the steps are
+    // the table in scheduler/inputshape.ts. Left off means every three months.
     intervalDays?: number;
     reminders?: LeadReminder[];
     // The Done tick, and when Done was pressed. Every kind saves both. The

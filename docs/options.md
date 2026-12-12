@@ -146,8 +146,8 @@ Options decision.
   on its date.
 - **How a choice is stored** is a whole-engine rule, written in
   `docs/designed-implementation.md` under "What a person chooses in
-  Options" and in `docs/reminder-shape.md`: a bit where it fits,
-  otherwise whatever suits the engine, settled when it is coded.
+  Options": a bit where it fits, otherwise whatever suits the engine,
+  settled when it is coded.
 
 ## Add, Edit, and what moves into Options — decided
 

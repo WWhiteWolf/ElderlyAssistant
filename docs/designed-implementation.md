@@ -153,8 +153,6 @@ The shared page does Daily's extras. They are:
 Keep `ReminderItemRow` and `applyReminderChange`. Done's three words
 are on the translator's table in
 `scheduler/translators/translate.ts`. The Done door reads them.
-stillwanted still answers two ways: the item is finished, or this
-occurrence is done.
 
 The design answers are in this file. A sitting that still has to ask
 Patrick a design question is not using it.
@@ -188,9 +186,9 @@ translator and banner boundaries are:
 - **How a push-back target is calculated** — 15, 30, or 60 elapsed
   minutes; 1 or 7 calendar days; 1 calendar month; or the next
   calendar day at the item's saved hour and minute.
-- **How a kind is pushed back** — snooze on Daily, Weekly,
-  Appointments and Birthdays; delay on Monthly, Quarterly and Yearly.
-  The two differ only in their names, and both stay. The
+- **How a kind is pushed back** — snooze on Daily, Weekly and
+  Birthdays; delay on Monthly, Quarterly and Yearly. What each does is
+  under **Banner housing**. The
   kind row leaves this off when push-back is not allowed. A pushed-back
   alert's source is the kind's word and this word, as dailysnooze and
   monthlydelay, made in one place. The sources the scheduler owns, and
@@ -213,11 +211,8 @@ translator and banner boundaries are:
   writes from the pending time, noon if missing. alwaysPendingDate
   always writes from the pending date’s time. ifTimeSet writes from
   the pending date’s time when a time was set.
-- **A holiday move** — before, or after. Left off when unused. It moves
-  only for the reminder's own chosen days: the holidays ticked from the
-  lists in `modules/options/holidays/holiday-lists.ts`, its custom days,
-  and the dates the person typed for the app (178-new;
-  `docs/reminder-shape.md`).
+- **A holiday move** — before, or after. Left off when unused. Which
+  days it moves for is under the common shape in `docs/reminder-shape.md`.
 - **Day after the set day** — dropped (#119-new). A holiday in the
   same week no longer pushes the set day onto the next day. The
   holiday move, before or after the holiday itself, stays.
@@ -229,27 +224,23 @@ translator and banner boundaries are:
 - **The unit of an offset lead** — minutes, hours, days.
 - **A named time of day** — morning, midday, evening.
 - **A Quarterly step** — none, days30, days60, days90. None means every
-  three months. One chip at a time. A second tap clears it. The list
-  tile still shows the date. This is a code on the translator's table.
-  The saved item still holds the day-count the engine already steps.
+  three months. One chip at a time. A second tap clears it. This is a
+  code on the translator's table. The saved item still holds the
+  day-count the engine already steps.
 - **The date line on New and Edit** — left off, it is Due Date.
   Birthdays write Birthdate. The form reads the table.
 - **Which options a kind may carry** — holidays, flexible,
   whenMissed, secondThursday, and wednesdayAfter: the names on the option
   list, `modules/options/all-options.ts`. Every kind's row on the
-  translator's table carries its one list, `allowedOptionIds`. A
-  Quarterly every 30, 60, or 90 days uses the same list as one every three
-  months; the step never changes what is offered. The form and the
-  saved-item translator read that row; no option keeps a kind switch of its own. See Options,
-  at the end.
+  translator's table carries its one list, `allowedOptionIds`. The form
+  and the saved-item translator read that row; no option keeps a kind
+  switch of its own. Which kind has which is under Options, at the end.
 
 A code word is the right shape when the thing is a choice of names.
 
 **What a reminder is comes from the table, not its kind's name** (piece
-7, built 170-new). Whether it lives on Daily or visits there, whether its
-Snooze offers 1, 5 and 10 first (Daily and Birthdays), whether the calendar leaves it out, and
-whether it has no day are facts on the translator's table. The pages ask
-those, never the kind's name. The facts are listed in
+7, built 170-new). The pages ask the table's facts, never the kind's
+name. The facts are listed under **What the screens ask the table** in
 `docs/reminder-shape.md`.
 
 ### Option bits
@@ -266,19 +257,17 @@ option bits that remain are:
 - it can be marked done at all
 - it can be pushed back
 - Save keeps the reminders-before chips
-- Save keeps a year of birth that Done does not move. That birthdate
-  belongs with the name. The next fire date is derived from it.
+- Save keeps a year of birth that Done does not move
 
 **State bits say what has actually happened to this occurrence.** They
 change. Done right now is one of them. A pushed-back stamp and a
 skipped-cycle stamp are the same idea: one stamp, or nothing.
 
-Due facts that are also bits — it has a time, it floats with the phone
-— are not option bits.
+A due fact that is also a bit, such as having a time, is not an option
+bit.
 
 The translator's table is where each kind's option bits and code words
-are set. The rest of the engine, the row, and the banner read those
-fields. They do not remember the page.
+are set.
 
 ### Exclusive groups
 
@@ -295,8 +284,7 @@ The rule is written once, in `modules/options/all-options.ts`, for any
 option that shuts another out: when one becomes complete on the sheet,
 the one it shuts out goes back to nothing chosen, and a saved reminder
 with both complete keeps neither, rather than guessing which was meant.
-The engine is handed at most one. The saved calendar date is not one of
-them. It remains the cycle anchor whichever weekday pattern is on.
+The engine is handed at most one.
 
 ### What a person chooses in Options
 
@@ -312,9 +300,8 @@ As each option is saved on a reminder:
 
 - **Flexible**: a switch, `flexible`, on or left off; off is Fixed
   (190-new). Its last Done is kept as `flexibleFrom` once the tick is
-  cleared. The engine is handed the switch as `countsFromDoneBit`, and,
-  once there is a Done of this schedule to count from, that Done as
-  `countsFromDoneStamp`, with its weekday in place of the one picked.
+  cleared. What the engine is handed for it is under **What a person
+  chooses in Options** in `docs/reminder-shape.md`.
 - **If it is missed**: a code word, `whenMissed`, one of its four answers.
 - **Holidays**: the move, `holidayMove`, before or after, which is there
   only while Holidays is on; the holidays ticked, `holidayIds`, a list by
@@ -332,8 +319,8 @@ The Options redesign is in `docs/options.md`.
 
 Keep these. A build does not replace them.
 
-- One saved list. A page is a filter. An item has one kind. Its physical
-  read-and-change path is `modules/reminder-list-storage.ts`.
+- One saved list, as under **The path** in `docs/reminder-shape.md`. Its
+  physical read-and-change path is `modules/reminder-list-storage.ts`.
 - One save door: `applyReminderChange`.
 - The shared list page: `components/CadenceListPage.tsx`. A route only
   names its kind.
@@ -417,29 +404,21 @@ Done is a code, `doneActionCode`. The three words are:
 
 - **thisCycle** — this occurrence is done. The item comes round again.
   A second tap the same day asks whether to mark it not done. Cancel
-  leaves the tick. Mark not done takes the tick off. The tick lasts that
-  day on Daily. On Weekly it lasts three days (Patrick, #159-new).
-  Daily and Weekly. Weekly also
-  keeps a spent-cycle stamp until the next speaking time, so this week's
-  reminder does not fire again after the check is gone.
+  leaves the tick. Mark not done takes the tick off. Daily and Weekly.
 - **advanceDate** — this cycle is done, and the saved date moves to the
-  next occurrence. On Monthly, Quarterly, Yearly, and Birthdays the
-  tick lasts a week (Patrick, #159-new). A second tap while
-  the tick is showing is un-check: this cycle was not done. The tick
-  comes off, and the saved date is the cycle that had been due, not the
-  next one. It is not Done for the newly armed cycle. Monthly,
-  Quarterly, Yearly, and Birthdays. Yearly and Birthdays write year on
-  the table. The date-advance reads that word. Birthdays keep the
-  birthdate with the name. Done moves the derived next fire date, not
-  the birthdate. Yearly and Birthdays look from the saved date, as a
-  weekday monthly already does. The next fire is not this year's
-  still-ahead time.
+  next occurrence. A second tap while the tick is showing is un-check:
+  this cycle was not done. The tick comes off, and the saved date is the
+  cycle that had been due, not the next one. It is not Done for the
+  newly armed cycle. Monthly, Quarterly, Yearly, and Birthdays. Yearly
+  and Birthdays look from the saved date, as a weekday monthly already
+  does. The next fire is not this year's still-ahead time.
 - **endItem** — the item is finished. It stays on its page. It no
   longer fires. Delete is how you get rid of it. Appointments and
   Bucket List. They are not the dated tick.
 
-Done removes nothing for good, so it asks nothing extra (Patrick,
-#148-new).
+How long each tick shows is under **How long the Done tick stays** in
+`docs/reminder-shape.md`. Done removes nothing for good, so it asks
+nothing extra (Patrick, #148-new).
 
 A Weekly's Done needs no stamp of its own. Every Done saves its time in
 `doneAt`, and the tree reads which week's time it covers from the
@@ -450,124 +429,60 @@ longer shows. Daily does not gain a cycle stamp.
 Skip is not Done. Skip drops this cycle and arms the next. A one-off
 has no next cycle, so Skip does not apply.
 
-Done's saved state owns the phone cleanup. The scheduler takes the ids
-of every item that is Done into the same reconciliation that already
-compares the saved list with the phone. Every queued copy carrying one
-of those ids is brought into line, including an old base, a push-back,
-a duplicate, or a copy carrying a retired source word. The next
-legitimate cycle is still kept or created. This is one engine answer,
-not another job for the page or banner housing to remember.
-
-Every already-delivered banner carrying that item id is taken down as
-well. A cancellation is read back from the phone. Anything still there
-is tried once more. If it remains, the run records a cancellation
-fault and the notice says under **Some reminders need attention** that
-the reminder may still arrive. Failure is not swallowed.
+What Done does to the phone, its reconcile and the banners it takes
+down, is under that heading in `docs/reminder-shape.md`.
 
 ## How far ahead to arm
 
-Depth is one. How far ahead a waiting kind looks is a number on the
-translator's table. Monthly is thirty days. Quarterly, Yearly, and
-Birthdays are sixty days, so a Month-before reminder can be armed.
-The join measures from the due date. Daily, Weekly, Appointments, and
-the rest do not wait. Several lead times on one item also use that
-depth: only the soonest still ahead is armed. When it has fired, the
-next run arms the next. The form can still have any and all Reminders
-before chips on at once. That is what is set, not how many sit on the
-phone.
+The depth, how far ahead each kind waits, and the leads are under **How
+far ahead** in `docs/reminder-shape.md`.
 
 ## Each kind
 
-The row and the banner read these fields. A page does not keep a
+Each kind's table facts are its row under **The translator** in
+`docs/reminder-shape.md`: its repeat, what Done does, whether it can be
+pushed back and from which source, how far ahead it waits, its lead
+list, and its banner sets. The buttons in each set are under **Banner
+housing** below. What follows is each kind's page and form.
+
+The row and the banner read the table's fields. A page does not keep a
 private copy of Done, Skip, or Snooze. When a delay is later today,
 the row says “Snoozed till: 10:30 AM”. When it is another day, it says
 “Snoozed to Tue Dec 8 at 8:00 AM”. If it crosses the year, the year
 is there too: “Snoozed to Tue Jan 5, 2027 at 8:00 AM” (Patrick,
 #148-new).
 
-**daily** — page Daily. Repeats every day. Time is optional. New starts
-with no time until Set time. After a time is set, there is a way back
-to none. With a time, it speaks at that moment. With no time, it does
-not speak. It is there so you can mark it done when you have already
-done it. Done is thisCycle. It can be pushed back. Banner set
-routineactions: Done, OK, Skip, Delay 15 / 30 / 60 min. Daily also
-shows other kinds that fall today; those items are not this kind. Its
-pushed-back source is dailysnooze.
+**daily** — page Daily. Time is optional. New starts with no time until
+Set time. After a time is set, there is a way back to none. With no
+time, it is there so you can mark it done when you have already done
+it. Daily also shows other kinds that fall today, under **Daily on the
+shared list**.
 
-**weekly** — page Weekly. Repeats every week on its weekday. Time is
-always written. Noon if missing. Done is thisCycle. The mark applies
-to the speaking time nearest the moment it is pressed. The next
-speaking time is put on the phone then, and
-stays while this week is spent. The visible check lasts three days (Patrick, #159-new).
-A Weekly is Fixed unless Flexible is turned on in its Options, and Save asks nothing (the Options redesign, 176-new). Fixed stays on its
-weekday, like trash day.
-Flexible sets the next one a week from when it is marked done, like
-laundry (Patrick, #149-new). Not marked done, the next one
-comes a week after the one it missed (Patrick, #156-new). A Weekly saved
-before this is Fixed, and its Options offer the same switch. A new
-flexible Weekly starts on the weekday picked, the same as a fixed one,
-and acts differently only after that first time (Patrick, #157-new).
-A new day or time starts it again in the same way: a Done from before the
-change belongs to the old schedule, so it neither covers the new first
-time nor moves the weekday.
-Weekly has no Holidays, fixed or flexible: it never moves for a holiday,
-and a holiday move saved on an older Weekly is dropped at its next Save
-or Restore. This replaces the Thanksgiving move of #119-new (Patrick,
-#157-new). When a fixed Weekly's snooze runs into
-its next due day, the new one takes over and the snooze goes. The clean-up
-that drops an old snooze asks the calendar code for the real latest fire,
-not the plain weekday (Patrick, #149-new; built #156-new). That clean-up
-is the one for every kind: it takes a snooze off once the tree says it
-is over.
-This week stays spent until that next speaking time arrives. It can be
-pushed
-back. Banner set weeklyactions: Done, OK, Skip, Delay 15 / 30 / 60 min,
-and Delay 1 Day. Speaks at the moment itself. Its
-pushed-back source is weeklysnooze.
+**weekly** — page Weekly. Time is always written; noon if missing. Its
++ Add has no pop-up of its own, and Save's one pop-up is the AM or PM
+check. Fixed and Flexible are under **weekly** in
+`docs/reminder-shape.md`.
 
-**monthly** — page Monthly. Repeats every month. Date required. Done is
-advanceDate. A 31st stays the 31st. A month with no such day uses the
-last day that exists for that month only. It can be pushed back. Banner
-set cadenceactions: Done, Delay 1 Day / 1 Week / 1 Month. A missing day
-uses shifteddayactions: Then, Next Day. Speaks at the moment itself. A
-Same Day Nth Week or Day of First Full Week is the occurrence. Daily
-shows that day. The saved date does not also put it on Daily. Save
-still writes the date, and Done still advances it.
-Its pushed-back source is monthlydelay.
+**monthly** — page Monthly. Date required.
 
-**quarterly** — page Quarterly. Repeats every three months when the
-step is none, or every 30, 60, or 90 days when that chip is set. Done
-is advanceDate. It can be pushed back. Banner set cadenceactions. A
-missing day uses shifteddayactions: Then, Next Day. On Add, the chips
-are selectable. No chip stays every three months. A chip counts that
-many days from the date entered when it is set. One chip at a time.
-The list tile still shows the date. Quarterly gets Holidays and If it
-is missed, with or without a chip. Same Day Nth Week and Day of First Full Week are Monthly
-only. Its pushed-back source is quarterlydelay.
+**quarterly** — page Quarterly. On Add, the 30, 60 and 90 day chips are
+selectable. No chip stays every three months. A chip counts that many
+days from the date entered when it is set. The list tile still shows
+the date.
 
-**yearly** — page Yearly. Repeats every year. Date required. Done is
-advanceDate. It can be pushed back. Banner set cadenceactions. A
-missing day uses shifteddayactions: Then, Next Day. Yearly gets
-Holidays and If it is missed. Same Day Nth Week and Day of First Full
-Week are Monthly only. Its pushed-back source is yearlydelay.
+**yearly** — page Yearly. Date required.
 
-**appointments** — page Appointments. No repeat. Something that happens
+**appointments** — page Appointments. Something that happens
 once is an Appointment (Patrick, #161-new). Date required. The form
 does not offer to take the date off. Things with no date belong on
 Bucket List. Time required: one cannot be saved without one, and the
 form has no way to clear it. A new one opens at 12 noon on today's date,
 as Monthly, Quarterly and Yearly do, and Save asks AM or PM (Patrick,
-#162-new). Done is endItem: it marks it finished and does not delete it;
-only Delete does. It has no Snooze, on its alert or its row: by its own
-time it is too late to snooze, and the reminders before it are the ones
-that matter (Patrick). The alert at its own time says when it is due in
-the pages' own words, "Due: Dec 5, 2026 at 2:00 PM": the date as the lists
-and Birthdays write it, and the 12-hour time. Every alert, before and at
-its own time, carries appointmentsok: OK only, to make it go away, which
-closes without opening the app (Patrick). The form can have
-any and all Reminders before chips on at once. Save does not ask again
-when none of them is on. Morning of is not the set time. The phone
-holds only the soonest of those times still ahead.
+#162-new). The alert at its own time says when it is due in the pages'
+own words, "Due: Dec 5, 2026 at 2:00 PM": the date as the lists and
+Birthdays write it, and the 12-hour time. The form can have any and all
+Reminders before chips on at once. Save does not ask again when none of
+them is on. Morning of is not the set time.
 
 **One Time came out of Daily** (Patrick, #161-new; built #162-new). Every
 One Time saved before becomes an Appointment: on opening, before the
@@ -585,40 +500,25 @@ nothing.
 **birthdays** — page Birthdays. Own kind. A copy of Appointments on the
 screen, and a yearly reminder on the one list. Date required. The date
 line is Birthdate. Time is optional. After a time is set, there is a
-way back to none. If no time is entered, 12:00 pm is the default. Done is advanceDate. It
-can be pushed back by minutes, to later that same day, never by days,
-so a busy moment does not lose it. A snooze that would go over into the
-next day is not saved, as on every kind: it never sounds, the birthday is
-missed at midnight, and the next day its missed line shows with Done and
-no Snooze, for the length the design sets (Patrick). The Snooze is on the
-alert at the moment itself; a before-chip alert carries only OK (Patrick,
-#149-new; the row's Snooze with Daily's 1, 5, 10, 15, 30 and 60
-minutes). Banner set appointmentactions: Done, OK, Snooze 15 / 30 / 60
-min. A before-chip alert uses appointmentsok (Patrick, #149-new). Same Reminders before chips as Appointments. The
-form can have any and all on at once. The phone holds only the soonest
-still ahead. Save does not ask again when none of them is on. A
-February 29 birthday falls on February 28 in other years, with the same
-buttons as any year: Done, OK and the snoozes, and Done moves it on to
-next year. Then and Next Day are not on Birthdays. Decided, not built;
-today it still uses shifteddayactions. An item on Birthdays is not
-also on Appointments or Yearly. The birthdate belongs with the name, not
-with the reminder setting. Done does not move it. The next fire date is
-derived from that birthdate. A Birthday saved before the year of birth
-was split off, its year of birth still in the saved year, gets it written
-once: on opening, after the One Time turn and before the day roll, and on
-Restore. The translator reads only the saved year of birth and never the
-clock. The Birthdays row shows the name and the
-birthdate. Calendar month cells say B-day and the first name. The
+way back to none. Same Reminders before chips as Appointments. The form
+can have any and all on at once. Save does not ask again when none of
+them is on. A February 29 birthday falls on February 28 in other years,
+with the same buttons as any year: Done, OK and the snoozes, and Done
+moves it on to next year. Then and Next Day are not on Birthdays.
+Decided, not built; today it still uses shifteddayactions. An item on
+Birthdays is not also on Appointments or Yearly. A Birthday saved before
+the year of birth was split off, its year of birth still in the saved
+year, gets it written once: on opening, after the One Time turn and
+before the day roll, and on Restore. The translator reads only the saved
+year of birth and never the clock. The Birthdays row shows the name and
+the birthdate. Calendar month cells say B-day and the first name. The
 first name is the first word of Name. Nothing shows the person's age:
 the app does not work out an age, and the person works it out from the
 birthdate. The reminder, the day's list, and a Birthday on Daily say
 Birthday and the first name.
 
-**bucketlist** — page Bucket List. No date and no time. Done is
-endItem. It cannot be pushed back. No banner to arm. It must never be
-handed to the morning roll that clears a Daily tick. It says a thing
-is not yet done, and it must survive the night. The keep-the-item
-button says Save. It is not the Done tick on the list.
+**bucketlist** — page Bucket List. No date and no time. The
+keep-the-item button says Save. It is not the Done tick on the list.
 
 ## Daily on the shared list
 
@@ -658,231 +558,16 @@ Done, Skipped, or the snoozed line written under **Each kind**. Nothing vanishes
 the day's list.
 
 A wait is done on its own page. The day it was showing on keeps it,
-with the snoozed line, such as “Snoozed to Tue Dec 8 at 8:00 AM”, and that day does not call
-it missed. The day it was moved to is only
-for this time. When that day comes, Daily shows it again, the same way
-it showed it the first time. Its usual day does not change. The next
-time around, it comes on that usual day. The old day does not also
-remind.
+with the snoozed line, such as “Snoozed to Tue Dec 8 at 8:00 AM”. The
+day it was moved to is only for this time. When that day comes, Daily
+shows it again, the same way it showed it the first time. Its usual day
+does not change. The next time around, it comes on that usual day. The
+old day does not also remind.
 
-A real miss still shows a notice the next time the app is opened, as
-it does now. That notice comes from the reminder's own page. Daily
-does not decide the miss.
-
-**Not done, after its day** (Patrick, #149-new; not built). A reminder
-whose day has passed without Done stays on Daily with a warning that it
-was not done, bold and in red, easier to notice than the line under a
-row. A visitor carries the warning only, with no buttons, as every
-visitor does. Its own page keeps its buttons: Done, and Snooze or the
-day, week and month delays. Done marks the missed one, not the next.
-Once a button is tapped, its words take over, Done or the snoozed line,
-and the warning goes, on Daily as well. How long the warning stays is the reminder's answer under **Keep or clear** below. What else holds, kind by kind:
-
-- Daily (Patrick, #151-new, in place of the no-warning ruling of
-  #149-new): a missed Daily gets its own line on the Daily page, marked
-  with the day it was from and the red warning. The line has no
-  buttons. It tells that a dose was missed; it is not a way to take it
-  late. Deleting it takes away only that notice, not the Daily itself,
-  and the log keeps that day as missed. Each missed day gets its own
-  line. Today's row stands beside it as usual.
-- Appointments: they do not repeat; a yearly physical goes on Yearly.
-- Weekly, Monthly, Quarterly, and Yearly: Weekly also has Flexible.
-  Fixed stays on its day, like the garbage; flexible moves
-  around, like the laundry or the yard work. If it is missed and
-  Flexible are chosen in Options. Nothing is picked on New, and Save
-  asks neither; its one pop-up is the AM or PM check. Left alone, a
-  Weekly is Fixed and a missed reminder is dropped. Weekly's + Add has no pop-up of its own. On Yearly, a warning still
-  up shows on Daily and on its own page; on its own page Snooze and
-  Done sit with the warning, and on Daily it has no buttons. On a fixed
-  Weekly, Done while the warning is up marks the missed one. On a
-  flexible Weekly, Done goes with the one that was active, because the
-  next one is set from Done (Patrick, 2026-12-05).
-- Birthdays: they always pass, and If it is missed is offered as on
-  every kind with a day.
-- Bucket List: never. It has no day.
-
-**Keep or clear** (Patrick, #158-new to #160-new; the question built
-#160-new, the engine half of the missed lines #164-new, the screens not
-yet). How long a missed reminder stays is one question, the same on every
-kind that repeats, and never a Setting. It is worded by what it does, not
-by what kind it is, so it also covers cases nobody has thought of. The
-tree answers it from the answer, not from the kind. On every answer but
-Drop it, a missed one stays live until the next one comes due, and Done on its own
-page marks it; then the new one is the live one. On Daily the live time is
-the late Done on last night's alert, and a missed Daily's line never has
-buttons. The words on the form: the heading **If it is missed**, and under
-it **Hold it until I delete it.**, **Hold it until the next one comes, then
-let it go.**, **The missed line stays a short while.** (179-new), and
-**Drop it.** In the Options redesign the question moves into Options
-(`docs/options.md`).
-
-- **Hold it until I delete it.** For things that matter, like pills.
-  When the new one comes due, the missed one stays, not live, with its
-  warning, until it is deleted. Each missed time keeps its own line.
-- **Hold it until the next one comes, then let it go.** For things in
-  between, like feeding the dog, and for bills. When the new one comes
-  due, the missed one stays as a line beside it, and goes once the new
-  one is marked Done or snoozed. Missed times pile up, one line each, and
-  all go together.
-- **The missed line stays a short while.** Added at 179-new (Patrick). The
-  kind's own short length: 3 days on Daily and Weekly, a week on Monthly,
-  Quarterly, Yearly and Birthdays. On every kind but Daily the line also
-  ends when the next one comes due, and that includes a snooze that runs
-  into the next one's day and gives way to it; that is why the rule stays,
-  though the next regular one never comes inside the short while. Daily
-  keeps its 3 days past the next day's one, since its next one comes the
-  very next day.
-- **Drop it.** For things that do not matter if missed, like the daily
-  text to the family. The missed notice names it when the app opens, and
-  then it is gone: no missed line on any kind (Patrick, 179-new,
-  correcting the earlier build). With nothing chosen, a reminder reads as
-  this (Patrick, 176-new).
-
-**The record of missed days** (#164-new). Each reminder keeps its own list
-of the days it was missed. The morning roll writes a day when the tree
-calls it missed, and writes it on the reminder's own log under that day's
-date. A warning shows only for a day on that list; deleting a missed line
-takes its day off. A day whose warning no longer shows is cleared from the
-list.
-
-**Seven misses, then one** (Patrick, #164-new; named 166-new). The newest
-seven misses each keep their own line. Older days fold into one line in the same
-bold red, such as "Missed 7 more days, Nov 30 to Dec 6". Swiping it asks
-first, then deletes every day in it. Nothing drops off on its own.
-
-**Undo after Done** (Patrick, #164-new) does not bring back missed lines
-that Done let go: the person has already seen the miss.
-
-The warning reads "Missed Mon Dec 7", bold red, where the snoozed line
-goes (Patrick, #163-new). Where a visitor's missed line is deleted is under
-**Keep or clear** in `docs/reminder-shape.md`.
-
-A reminder with no time never reminds, so it is never missed and the
-question is not asked (Patrick, #159-new). Bucket List has no day and is
-not asked. Appointments happen once and are not asked: a missed one stays,
-not active, until it is deleted (Patrick, #160-new). The question replaces
-*If missed, does it still need doing?*; an old yes or no is dropped, not
-carried over (Patrick, #160-new). A reminder made before the question,
-until it is answered, kept the length its kind had before; since 179-new
-it reads as Drop it, and those lengths are the short-while answer. It is chosen in
-Options: nothing is picked on New, and Save does not ask it. The Done tick does not follow these answers (#159-new).
-
-**Ahead-of-time reminders** (Patrick, #159-new; settled 167-new; the
-engine built 169-new, the line on the screens 170-new). On Appointments and Birthdays, the kinds with ahead-of-time
-reminders, an ahead-of-time reminder that has gone off and has not been
-answered with OK is highlighted, as a further reminder that it is coming up
-and that the person wanted to be reminded at that time. Without an OK it
-has in effect been missed, whatever it is called (Patrick, 167-new). It is
-one rule for every ahead-of-time reminder, so no kind has to be remembered
-on its own.
-
-- **The OK is recorded.** The app keeps that OK was tapped on that early
-  alert, and the OK clears the highlight. An early alert swiped away or
-  never seen stays highlighted.
-- **It shows the way a missed reminder does:** a line on Daily and on its
-  own page, bold red under the name.
-- **Its words:** "Coming up Sat Dec 12, 2:00 PM", the day and time of the
-  appointment or birthday itself; "Coming up Sat Dec 12" when it has no
-  time.
-- **It stays until whichever comes first:** OK is tapped; the next early
-  reminder in line goes off and takes its place, so only one shows; or the
-  appointment or birthday itself arrives, when its own alert takes over.
-  This replaces "into the next day" (#159-new).
-- **Where it is drawn** (built 170-new): first under the reminder's row,
-  before any missed lines, in the same bold red. It has no buttons and is
-  not swiped away; the OK on the alert clears it. On Daily a tap opens the
-  reminder's own page, as a visitor's missed line does. On Daily, a
-  reminder with no row today still shows it, under the list. The year is
-  added when the day is not in this year, as on the missed lines
-  (Patrick, 170-new). The page
-  reads Settings' morning, midday and evening each time it comes into view.
-
-A listing with no time is not a reminder and does not fire, so it
-carries no warning and is never called missed (Patrick, #151-new).
-A week was weighed for a missed one-off and turned down: nothing comes
-after it, so it would vanish undone (Patrick, #151-new). A missed one snoozed to another day
-shows the snoozed line on Daily for the rest of the day it was snoozed,
-then nothing until its new day (Patrick, #151-new).
-
-**Done marks the one you tapped it on** (Patrick, #151-new; the
-engine built 166-new, the missed line's Done 167-new). On every kind, so that anyone can predict it. A banner belongs
-to its own day: Done on yesterday's banner marks yesterday's, whatever
-time it is tapped, 12:30 at night, 9 in the morning, or noon. A row
-shows one firing, and Done marks that one: on today's row, today's; on
-a Weekly's own page while the hanging one shows with its warning, the
-hanging one. On its own page, while the missed one is still live (its
-next one not yet due), its Done and Snooze are on its own line, and the
-reminder's row has no Snooze; the row waits for its next time (built
-167-new). A missed Daily line has no Done; it is deleted, and neither a
-missed Appointment's line nor a visitor's missed line on Daily has
-buttons. The log shows the one marked as done, under the day it was
-tapped, with the time it was tapped (Patrick, 167-new; see **Log**). Done ahead
-of time is still allowed. It is a rule of its own in the machinery. No
-test of which one is nearer decides it. His example is a Daily at 11 PM
-for medication, often ticked off after midnight; with some
-medications, knowing it was taken matters a great deal.
-
-**One live firing** (Patrick, #151-new; not built). Each reminder has
-one firing alive at a time, never more. Done, Snooze, Skip and the
-alert all work on that one. A past one still hanging is the live one;
-once it is done, the next one comes alive. Nothing asks which one is
-nearer or which comes next; that holds even when the hanging one has
-been snoozed to the day before the next one is due. A hanging one that
-is never done is ended by its warning length. On Daily, today's is the
-one that fires, and a missed day hangs only as its line. The Snooze
-button belongs to the live firing: it comes when that firing's alert
-comes, is gone while a snooze waits, stays while the firing hangs
-undone, and goes when it is done, skipped, or its day is past. A
-snooze does not carry a missed reminder past its day (Patrick): a
-Snooze, by minutes, ends at midnight, so once its day is past the button
-stays only where a Delay, by days, can be chosen, and only as long as
-its missed line would, by the answer to "If it is missed". On Weekly the
-day after, the Snooze choices go and Delay 1 Day stays; on Daily and
-Birthdays the button goes, and the missed line stays. A Snooze that
-would run past midnight is neither offered nor saved. A tap after that
-does nothing. Then the next one comes alive and its button waits for its
-own alert. This replaces the test of whether the next one is nearer than
-the last (Patrick, #151-new).
-
-**A late Done is taken, not missed** (Patrick, #151-new; built 166-new).
-Done on last night's banner after midnight records that one as taken,
-at the time it was tapped, and no missed line stays. If the morning
-roll has already written it as missed, the Done takes that mark back,
-so the log never says both. Patrick's tap is the final word: Done means
-taken, and deleting the missed line means missed. The banner is not
-dropped at midnight, because a late dose could not then be recorded.
-
-**Letting it go** (Patrick, #149-new; Skip in the pop-up built 167-new). A missed
-Appointment is let go by deleting it, which asks first. A repeating one
-has no Skip button on its own page. Skip is one of the choices in the
-Snooze pop-up, there wherever Snooze is: on an active missed line or the
-active current row. While a snooze waits there is no Snooze button, so no
-Skip either (Patrick, 166-new, in place of #149-new's Skip button). Skip finishes this time, the warning goes, and the
-next one stands. It is not called missed: a missed day it finishes comes
-off the record, and its "Missed" log line comes off, as with a late Done
-(Patrick, 167-new). The pop-up's Skip is a gray button above Cancel,
-worded "Skip" as on the alert, shown when the reminder repeats. The alert
-and the pop-up save the same stamp through one door, `skipReminder` in
-`modules/reminder-items.ts`.
-
-**How long the Done tick stays** (Patrick, #149-new; built #156-new, the
-lengths on a yes wait for piece 4's question). On its
-own page the tick shows that it was done, for a length set by kind:
-Daily that day; Weekly three days; Monthly, Quarterly,
-Yearly, and Birthdays a week. Appointments and Bucket List stay
-finished until deleted. The tick does not follow the missed-reminder
-answer: Done is only a matter of its being done, and what matters by
-priority is a miss (Patrick, #159-new, in place of #150-new's tick
-lasting as long as the warning). A visitor marked done stays
-on Daily with the word Done until the end of that day only. This
-replaces the one-day tick of #127-new. The length counts from the day it
-was due, not the day Done was tapped (Patrick, #156-new). Nothing wipes
-the ticks; once a tick no longer shows, it is cleared with its notes
-(Patrick, #156-new).
-
-Once it is marked done, Daily keeps it until the day ends, with the
-word Done. Its own page still has it, and it can show that this time
-is done. It comes again on its usual day.
+How a missed reminder shows and how long it stays, and how Done, Snooze
+and Skip work on it, are under **The decision tree** in
+`docs/reminder-shape.md`, from **Not done, after its day** to **How long
+the Done tick stays**. What Daily draws for them is above.
 
 Done remembers whether it was on Daily when it was tapped. If it was,
 it stays the rest of that day with the word Done on its row. Done
@@ -890,73 +575,28 @@ ahead, from its own page, does not bring it onto Daily (Patrick,
 #148-new).
 
 **Skip finishes this time** (Patrick, #147-new). Skip comes from the
-alert. A skipped visitor stays on Daily until the day ends, with the
-word Skipped. On its own page, and on Daily for a Daily reminder, the
-skipped row stays and shows Skipped where a snoozed time shows. It says
-Skipped on the day that was skipped only, every kind alike (Patrick,
-#148-new). Then it goes back to its usual day. Done is
+alert or the Snooze pop-up. On its own page, and on Daily for a Daily
+reminder, the skipped row stays and shows Skipped where a snoozed time
+shows. It says Skipped on the day that was skipped only, every kind
+alike (Patrick, #148-new). Then it goes back to its usual day. Done is
 still there after a Skip, and it takes the place of Skipped with the
-tick. A skipped reminder is not called missed, and the notice on
-opening says nothing about it. It was not missed. It was skipped.
+tick.
 
-Which day it shows on follows the day its own schedule chose,
-including a holiday move and a day after the set day. The from-line
-names its page. A Birthday on Daily says Birthday and the first name,
-with no age, and does not add a from-line.
+Which day it shows on follows the day its own schedule chose, including
+a holiday move. The from-line names its page; a Birthday on Daily adds
+none.
 
-**Daily's own add.** + Add on Daily opens the Daily form straight away
-(Patrick, #161-new). It does not ask which page the item belongs on.
-Save comes back on Daily. Something that happens once is an
-Appointment; Daily no longer offers One Time.
-
-**Same-day undo.** Done is thisCycle. A second tap asks whether to
-mark it not done.
-
-**Daily Snooze selector.** Daily, an Appointment on its own page
-(#161-new), and a Birthday on its own page (170-new) ask for 1, 5, 10,
-15, 30, or 60 minutes. There is no minute
+**Daily Snooze selector.** Daily, and a Birthday on its own page
+(170-new), ask for 1, 5, 10, 15, 30, or 60 minutes. There is no minute
 wheel. The buttons are the same side-by-side buttons as the other snooze
 modals, on two rows: 1, 5, and 10, then 15, 30, and 60. The banner
 button sets keep 15, 30, and 60. The other reminder pages do not gain
 the 1, 5, and 10.
 
-**Snooze waits for the alert** (Patrick, 2026-12-04). A reminder comes up
-to say something is due. Then you look at it and choose: half an hour, or
-tomorrow. Before it comes up there is nothing to choose. This is one rule
-for every kind that can be pushed back, Daily and Appointments included. It
-replaces the early Snooze kept after build 106, where both alerts fired.
-
-- The row has no Snooze button until the alert has come. It comes while
-  the page is open, without leaving the page.
-- Each alert gets one Snooze. While it waits there is no button, so it is
-  not pushed further ahead. When it fires again, that alert can be
-  snoozed.
-- The delay starts at the tap, on the day or late.
-- Where it is snoozed to is where it shows and fires, and nowhere else.
-  Its usual day does not change. That is under Visitors, above.
-- To change when a coming reminder shows, change its time.
-- A snooze belongs to the time it was made on. A new day or time saved
-  while it waits takes its place, and taking the time off takes it away
-  too.
-- Done can be marked ahead of time. Once it is done there is no Snooze
-  button, and a delay tapped on an old alert does nothing. A Weekly
-  marked done ahead of its day stays off Daily that day and is not called
-  missed.
-- A snooze that could never sound is not saved: a Delay tapped after
-  midnight on last night's Daily, or a Snooze on the old one once the new
-  one's day has started. The new one has already won, so nothing
-  changes, and a held missed line stays.
-- Skip finishes this time too. There is no Snooze button after it until the
-  reminder comes up again.
-- An undone reminder keeps its button while it hangs, and loses it when
-  it is done or skipped; then the next one comes alive (Patrick,
-  #151-new, in place of the nearer-the-next test). Once its day is past,
-  only a Delay, by days, keeps it, for as long as the missed line lasts:
-  a Snooze, by minutes, ends at midnight (Patrick).
-- An early reminder on a Birthday is not the alert. It carries only OK,
-  from the appointmentsok set, and the row's Snooze waits for the alert
-  at the moment itself (Patrick, #149-new; piece 6). An Appointment has
-  no Snooze at all (Patrick).
+**Snooze waits for the alert** is under that heading in
+`docs/reminder-shape.md`, and when the button comes and goes under **One
+live firing**. On a page, the row's Snooze comes when the alert comes,
+while the page is open, without leaving the page.
 
 Save writes `timeSetAt` when the day or time is new or changed, or an
 option that is part of the schedule changes, as Flexible and the Monthly
@@ -1055,12 +695,12 @@ first launch.
 The six registered sets, and no others, are:
 
 **Each push-back is named by its word** (Patrick). A Snooze moves a
-reminder by minutes and ends at midnight; a Delay moves it by days and
-stands. Each push-back in the catalog carries its word, and its name is
-built from it: "Snooze 15 min", "Delay 1 Day". The alerts and the list's
-pop-up read the same names. The pop-up shows the Snooze choices on their
-lines and the Delay choices on theirs, and offers only the choices a tap
-would save.
+reminder by minutes and a Delay by days; how long each stands is under
+**One live firing** in `docs/reminder-shape.md`. Each push-back in the
+catalog carries its word, and its name is built from it: "Snooze 15
+min", "Delay 1 Day". The alerts and the list's pop-up read the same
+names. The pop-up shows the Snooze choices on their lines and the Delay
+choices on theirs, and offers only the choices a tap would save.
 
 - **routineactions** — Done, OK, Skip, Snooze 15 / 30 / 60 min.
 - **appointmentactions** — Done, OK, Snooze 15 / 30 / 60 min. No Skip.
@@ -1367,18 +1007,16 @@ dropped because nobody used it.
 The options:
 
 - **Holidays** moves the reminder off the holidays ticked for it, to the
-  day before, or to the day after when Day after is chosen. Its lists,
-  the states, the three custom days, the dates typed once for the whole
-  app, the New Year notice, and the check that stops Save while a ticked
-  holiday has no date this year are in `docs/options.md`. A reminder
-  saved before the redesign, with no list, has the 11 federal holidays
-  ticked.
-- **Flexible**, Weekly only, counts the next one from when this one is
-  marked done. Left alone, the Weekly is Fixed and stays on its day.
-- **If it is missed**: Hold it until I delete it; Hold it until the next
-  one comes, then let it go; The missed line stays a short while; or Drop
-  it. With nothing chosen, a missed reminder is dropped. What each answer
-  does is in "Daily on the shared list", above.
+  day before, or to the day after when Day after is chosen; how the move
+  is worked out is under the common shape in `docs/reminder-shape.md`.
+  Its lists, the states, the three custom days, the dates typed once for
+  the whole app, the New Year notice, and the check that stops Save while
+  a ticked holiday has no date this year are in `docs/options.md`.
+- **Flexible**, Weekly only: what it does is under **weekly** in
+  `docs/reminder-shape.md`.
+- **If it is missed**: its four answers, what each does, and what
+  nothing chosen reads as are under **Keep or clear** in
+  `docs/reminder-shape.md`.
 - **Same Day Nth Week**, Monthly only: the same weekday of one week of
   each month, the 1st, 2nd, 3rd, 4th, or Last.
 - **Day of First Full Week**, Monthly only: a set weekday a number of

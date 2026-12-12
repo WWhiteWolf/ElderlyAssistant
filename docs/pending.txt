@@ -18,233 +18,113 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-NEXT: one home for what the two design documents share. They carry the
-same passages, about twenty of them, mostly the rulings on missed
-reminders and Done, and the copies have drifted apart: each is out of date
-where the other is right. Everything needed to do it is written in
-docs-ref/build-sheets/build-sheet-one-home-design-docs.md, so the next
-sitting does it rather than plans it. Documents only; nothing in the app
-changes.
+FOR YOUR REVIEW: one home for what the two design documents share.
+Every passage the two carried is now written once, with a pointer from
+the other document, and the out-of-date lines in them were checked
+against the code. Documents only; nothing in the app changes.
 
-Also: finding 10 is built on the Mac, with the two faults found with it
-(7 below). You said it is not to be gone over again; marking it accepted
-waits for your word. Then findings 12, 13 and 14.
+FOR YOUR REVIEW: finding 12. The three Quarterly steps, 30, 60 and 90
+days, were written out four times in one file; now they are written
+once, in one table. Nothing you see changes.
+
+Next, as its own piece, your choice: "every three months" is written by
+hand in three places, and the code that moves the date on after Done
+writes each kind's step by hand instead of reading it from the table.
+Then findings 13 and 14.
 
 Waiting on you: about ten test files each keep their own small helper for
 writing a date. Your rule says one home; you also said the findings about
 the tests wait until later. Which way is yours to say.
 
-THE ORDER (your word, 174-new), one at a time:
-   a. The Options redesign, holidays included (1 below).
-   b. Expo, one version at a time (2 below).
-
-1. THE OPTIONS REDESIGN, HOLIDAYS INCLUDED. Designed in
-   docs/options.md, with the holiday lists in docs/holidays.md. Your
-   rule (176-new): nothing is on until a person opts in, one reminder
-   at a time. The build sheet is
-   docs-ref/build-sheets/build-sheet-options.md, six steps now.
-   Steps 1 to 6 are built. What is left: Step 7, the User's Guide, goes
-   with the User's Guide rewrite, a separate project; Step 3's draft
-   words wait for it.
-   It is checked on the Mac and goes on your phone with a later Expo
-   build.
-2. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on
+1. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on
    your phone as build 137. Then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
-3. A FLEXIBLE WEEKLY'S EDIT PAGE shows the weekday it was first set
+2. A FLEXIBLE WEEKLY'S EDIT PAGE shows the weekday it was first set
    to, not the one it now comes on. The reminder itself comes on the
    right day. Waiting on your answer: on a flexible Weekly, what the Edit
    page should show and what Save should do with it, since Save writes the
    weekday shown and a new one starts the schedule again.
-4. The User's Guide still describes One Time, and may still say
-   Weekly has Holidays. Left for the whole rewrite (170-new); the
-   words wait in docs/guide-changes.md.
-5. MAKE OPTIONS PLUG-IN. Today each option is spread across about eight
-   places in the code, so adding or removing one is a careful pass
-   through all of them. The aim: each option in a file of its own, and
-   the engine's part one marked entry per option, so an option goes in
-   or comes out whole. You have one solid new option in mind and one
-   possible one, which is a reason to do this first. The solid one: a
-   second kind of log that does not clear as easily as the others, for
-   important things such as medicines taken, even monthly ones. What
-   brought it up: a heartworm pill due on the 9th of last month was
-   marked done ahead of giving it, and by the time you checked, the log
-   for that date had already been cleared. Its shape is not decided. About three
-   sittings: a build sheet, then the options moved one at a time with
-   the Mac checks after each, all on the Mac. Nothing you see changes.
-   The build sheet is written (185-new):
-   docs-ref/build-sheets/build-sheet-options-plugin.md, and you agreed it
-   in detail. Step 1 is built (186-new): Time zone is in a folder of its
-   own, with the two lists and the test that guards them. Step 2 is
-   built (186-new): Flexible and If it is missed are in folders of their
-   own. Step 3 is built (187-new): Same Day Nth Week and Day of First Full
-   Week are in folders of their own, and the rule that both cannot be on is
-   said once. Step 4, all of Holidays in one folder, is now three parts:
-   first Holidays joins the lists, then the rest of Holidays moves into
-   its folder with nothing else changing, then the holiday move gets its
-   own file. Part 1 is built: Holidays is in a folder of its own and on
-   both lists, and the check that stops Save when a ticked holiday has no
-   date is now a question any option can answer. Part 2 is built: the
-   rest of Holidays is in its folder too, the holiday lists, the states,
-   the typed dates and their page, and the New Year notice. Part 3 is
-   built: the holiday move has a file of its own, its facts gathered as
-   plain yes-or-no bits and the day read off them, and it gives the same
-   answer as before in every one of 3,439,914 cases checked. Step 5 is
-   built (190-new): the old options file is retired, each option carries
-   its own line of the Options Guide (the Monthly pair now has a line each),
-   and a test puts a pretend seventh option on the list and shows it goes
-   everywhere a real one does, with no other file touched. All five steps
-   are built. One small leftover, a piece of its own if you want it: Save
-   still clears one of Flexible's saved fields by name.
-   The medicine log does not have to fit; if it does not, it becomes a
-   feature of its own.
-6. BACKUPS CARRY THE LOGS, AND A RESTORE BRINGS THEM BACK. Today a
+3. THE USER'S GUIDE REWRITE. The guide has fallen behind the app: it
+   still describes One Time and Time zone, says a Birthday reminder
+   tells the age, and may still say Weekly has Holidays. The Options
+   page's own words wait for it too. Everything it needs is gathered in
+   docs/guide-changes.md, for the whole rewrite at once.
+4. A LOG FOR MEDICINES THAT DOES NOT CLEAR SO EASILY. A second kind of
+   log, for important things such as medicines taken, even monthly
+   ones. What brought it up: a heartworm pill due on the 9th of last
+   month was marked done ahead of giving it, and by the time you
+   checked, the log for that date had already been cleared. Its shape
+   is not decided. It may fit as an option; if it does not, it becomes
+   a feature of its own.
+5. BACKUPS CARRY THE LOGS, AND A RESTORE BRINGS THEM BACK. Today a
    backup holds the reminder list and settings, not the logs, so deleting
    the app loses them for good. Open for when it is built: Replace would
    put the backup's logs in place of the phone's; Merge needs a rule for
    combining the two, not yet decided.
-7. THE CODE ANALYSIS. Every file is being read against your design,
+6. THE CODE ANALYSIS. Every file is being read against your design,
    to find each place the easy way was taken. The findings are in
    docs/code-analysis.md, each with where it is and the better way.
-   Part one, the engine and its tests, is read, and found 38. The real
-   faults: a reminder held to a time zone the phone cannot read never
-   goes off and says nothing; and Delay 1 Month tapped on January 29 to
-   31 comes up in March. The leftovers, findings 15 to 22, are all
-   fixed: code that never ran, names nothing used, a plan walk the
-   tests checked but the app did not run (now one walk), the
-   translator reading the clock for Birthdays, and the same reminder
-   translated twice. 733 tests pass. Not yet on the phone; the plan
-   walk is worth trying in your next build.
-   Now: the engine's code findings only. The test findings and the
-   leads wait until later.
-   Your order for the fixes: the leftovers, done; next, one home for
-   dates and times, with your answer to question D (10 below); then
-   the two faults; then each rule written in several places, one at a
-   time; comments fixed along with their code. Each fix is checked on
-   the Mac and stops for your review.
-   Step 2 goes one thing at a time, at your asking. Done first: the way
-   the app writes a time like 2:05 PM is now in one place, and every
-   page uses it. Nothing you see changes. Done second: every line on a
-   reminder's log writes its time one way, 09:05; Missed lines used to
-   write 9:05. Done third: the date and time picker's typed box and
-   Settings write their times from that same place. Done fourth: noon
-   for a reminder with no time is written once. Done fifth: noon on a
-   given day, the way the engine points at a whole day, is written once,
-   and the Holidays date row uses it too. Done sixth: the start of a day,
-   and of the next day, are each written once. Done seventh: "is the
-   saved date this day" is written once, and every "same day" check in
-   the app reads it. Done eighth: "yesterday" is written once. Done
-   last: the day counts, your answer to question D (10 below). Step 2
-   is done. Step 3, the two faults: the time zone fault went out with
-   the option (8 below), and the saved day is built on the Mac, not
-   yet on your phone. All three saved days are in one fixed form,
-   2026-12-10, so a change of the phone's region setting changes
-   nothing. Your ruling: do not worry about past saves, so days saved
-   before the update are not read, and the first opening after it
-   claims no missed reminders that once. With it, your answers to
-   questions A and C are built: the opening notice names the day a
-   reminder was missed when it was not yesterday, "Pills from Mon Dec
-   9 is hanging!", and the Appointment alert says "Due: Dec 5, 2026 at
-   2:00 PM". Every date the pages write now comes from one place. Your
-   answer to question B needed no building. 755 tests pass. The
-   build's own check found five places where the easier way was
-   taken, and they are fixed. "A day past the month's end is the
-   month's last day" is now written once; eight places had it by
-   hand. Step 4, the rules written in several places, has begun: its
-   first piece, finding 7, is built on the Mac. The list of reminder
-   sources now comes from the kinds' table instead of being typed by
-   hand, and nothing you see changes. Snooze and delay stay as two
-   words, your decision. Its second piece, finding 8, is built too:
-   each kind's row in the table now says everything about that kind
-   itself, instead of Quarterly and Yearly copying Monthly's, and
-   what is the same for every kind is written once. Nothing you see
-   changes. The third piece, findings 5 and 6, is built too: the
-   alert is made one way for every kind, and an early alert says
-   itself that it is early, so an OK on it is written down by that
-   and not by guessing from its buttons. Early alerts already on your
-   phone are made again once, on the first run. The fourth piece,
-   finding 4, is built too: when a snooze is over is decided in one
-   place for every kind, and one clean-up takes it off; the weekly
-   reset and the midnight wipe are gone. Two faults went with it: a
-   Delay tapped after midnight on last night's Daily no longer saves a
-   snooze that could never sound, and a new day or time saved while a
-   snooze waits now replaces it, as does taking the time off, your
-   ruling. The check against the old engine found that a missed
-   reminder could be written down twice; that is fixed too, and a miss
-   is written once. The fifth piece, finding 9, is built too, and you accepted it: each kind
-   has one length for how long its missed line stays, under one name,
-   and the short while reads it; Bucket List has none, since it is never
-   missed. Nothing you see changes. The sixth piece, finding 10, is
-   built too, waiting for your review: everything to do with Flexible
-   is in its own folder, and "anything from before the schedule was set
-   belongs to the old one" is written once. The two faults found with it
-   are fixed, both on flexible Weeklies only: changing the day or time
-   while the Done tick shows no longer treats the first new time as
-   already done, and a new one never done no longer shows on its row a
-   date from before it was made. 750 tests pass. Then findings 12, 13
-   and 14. What
+   Part one, the engine and its tests, is read. The fixes go in your
+   order, one piece at a time, each checked on the Mac and stopped for
+   your review. What is left of the engine's fixes is at the top of
+   this list. The test findings and the leads wait until later. What
    comes after the engine is yours to say.
-8. DROP THE TIME ZONE OPTION. Your decision: nobody uses it, and it is
-   not worth the trouble it carries. Every reminder follows the phone.
-   Built on the Mac, not yet on the phone: Time zone is gone from
-   Options on every kind, and its tests went with it; 739 tests pass.
-   The time zone fault in 7 above went out with it, and taking Time
-   zone off Birthdays, your earlier decision, is no longer needed.
-   No reminder on any phone has a saved zone, so nothing is needed to
-   take one off. The User's Guide still describes Time zone; that waits
-   for the guide rewrite. Checked clean: nothing of it is left in the
-   code but the guide's lines and the calendar code. One thing is yours
-   to decide: whether the engine's own calendar code is made simpler,
-   now that the phone's calendar is the only one left.
-9. TAKE THE AGE OUT OF BIRTHDAYS. Your decision: the feature is
-   dropped. The app does not work out the age; the birthdate lets a
-   person do it. Built on the Mac, not yet on the phone: the alert,
-   the Calendar day's list, and a Birthday on Daily say Birthday and
-   the first name. The User's Guide still mentions the age until the
-   guide rewrite.
-10. MONTHS AND FEBRUARY 29, your answer to question D. Delay 1 Month
-    moves a reminder 30 days. February 29 in a year that is not a
-    leap year goes to February 28. The free month is 31 days, so
-    nobody gets less than the store page's "1 month". A Monthly on
-    the 31st keeps the last day that exists. Built on the Mac, not yet
-    on your phone. Tapped on January 30 or 31, Delay 1 Month comes up
-    on March 1 or 2, 30 days on.
-11. TAKE OUT EVERYTHING TO DO WITH THE TIMER. Your decision: the Timer
-    is not coming back. First a search of the whole app for anything
-    Timer, then the list brought to you. Known so far: the spare room
-    the reconcile keeps on the phone, which gives a running Timer as
-    its reason; the clean-up at opening, which cancels Timer alerts;
-    and a reconcile test that uses a Timer alert as its example. Part
-    of the spare room also lets a new alert be made before the old one
-    is cancelled, so its size is a question for you. After the code
-    analysis's piece in hand.
-12. EARLY REMINDERS GET ONLY OK. Your decision: every early reminder,
-    on every kind, gets only OK, meaning you've seen it. Today, when a
-    reminder falls on a day the month does not have, the 31st in a
-    short month or February 29 in most years, the app sounds it on the
-    last day there is, and those reminders, early ones included, get
-    two buttons, Then and Next Day, in place of the usual ones. Then
-    does nothing. Next Day sounds it again the next day, except on a
-    birthday, where it does nothing. Also your decision: a February
-    29 birthday's own reminder on February 28 gets the same buttons
-    as any other year, Done, OK and the snoozes, and Done moves it on
-    to next year as always. Then and Next Day no longer appear on
-    birthdays at all. Not built yet.
-13. APPOINTMENTS HAVE NO SNOOZE. Your decision: by the appointment's
-    own time it is too late to snooze; the early reminders are the
-    ones that matter. The alert at its own time offers only OK, to make
-    it go away. Done does not delete an appointment, only Delete does.
-    Snooze is off its alert and its row. Built on the Mac, not yet on
-    your phone.
+7. TAKE OUT EVERYTHING TO DO WITH THE TIMER. Your decision: the Timer
+   is not coming back. First a search of the whole app for anything
+   Timer, then the list brought to you. Known so far: the spare room
+   the reconcile keeps on the phone, which gives a running Timer as
+   its reason; the clean-up at opening, which cancels Timer alerts;
+   and a reconcile test that uses a Timer alert as its example. Part
+   of the spare room also lets a new alert be made before the old one
+   is cancelled, so its size is a question for you. After the code
+   analysis's piece in hand.
+8. EARLY REMINDERS GET ONLY OK. Your decision: every early reminder,
+   on every kind, gets only OK, meaning you've seen it. Today, when a
+   reminder falls on a day the month does not have, the 31st in a
+   short month or February 29 in most years, the app sounds it on the
+   last day there is, and those reminders, early ones included, get
+   two buttons, Then and Next Day, in place of the usual ones. Then
+   does nothing. Next Day sounds it again the next day, except on a
+   birthday, where it does nothing. Also your decision: a February
+   29 birthday's own reminder on February 28 gets the same buttons
+   as any other year, Done, OK and the snoozes, and Done moves it on
+   to next year as always. Then and Next Day no longer appear on
+   birthdays at all. Not built yet.
 
 
 PENDING
 ------------------------------------------------------------------
 Things waiting on something — mostly on a build.
 
-Nothing is waiting right now.
+1. YOUR NEXT PHONE BUILD. Everything built since build 137 is on the
+   Mac only, and goes on your phone together when you choose. What you
+   will see:
+   - Time zone is gone from Options.
+   - A Birthday reminder says Birthday and the first name, without the
+     age.
+   - Delay 1 Month moves a reminder 30 days, so tapped on January 30
+     or 31 it comes up on March 1 or 2. The free month is 31 days.
+   - An Appointment's alert at its own time offers only OK, and its row
+     has no Snooze.
+   - Each push-back is named by its word, "Snooze 15 min" or "Delay 1
+     Day", on the alerts and in the pop-up. A Snooze ends at midnight;
+     a Delay stands.
+   - A new day or time saved while a snooze waits replaces it, and
+     taking the time off takes it away. A Delay tapped after midnight
+     on last night's Daily no longer saves a snooze that could never
+     sound.
+   - Every log line writes its time as "09:05".
+   - The opening notice names the day a reminder was missed when it was
+     not yesterday: "Pills from Mon Dec 9 is hanging!"
+   - The Appointment alert says "Due: Dec 5, 2026 at 2:00 PM".
+   - On a flexible Weekly, changing the day or time while the Done tick
+     shows no longer counts the first new time as already done.
+   Worth trying on purpose: the Edit page and the Options pages, which
+   were reworked and so far are checked only on the Mac; and that alerts
+   arrive and old ones go away as they should, since the way the app
+   sets and cancels them on the phone now runs one way.
 
 
 NOTED, NOT STARTED
@@ -275,6 +155,10 @@ NOTED, NOT STARTED
 DECISIONS TO MAKE WHEN YOU'RE READY
 ------------------------------------------------------------------
 1. The dark startup flash (moved here from Parked, #1-new).
+2. Whether the engine's own calendar code is made simpler, now that
+   the phone's calendar is the only one left. Taking it out is a
+   rewrite of the engine's main calendar file; leaving it is a
+   leftover.
 
 
 PARKED ON PURPOSE
@@ -301,6 +185,9 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+282. 209-new (2026-12-11) — The two design documents' shared passages
+    are each written once. Finding 10 accepted. Finding 12 built on the
+    Mac. This list and the handoff trimmed to what is still to do.
 281. 208-new (2026-12-11) — The build sheet for one home for the two
     design documents completed: every edit written word for word and
     tested on copies. Not applied yet; the next sitting applies it and

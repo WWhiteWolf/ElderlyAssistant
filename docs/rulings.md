@@ -51,6 +51,12 @@ instead.
 
 - **Build modular.** Each piece goes in or comes out whole, with no
   patchwork spread across the code.
+- **Dates and times have one home, `constants/dates.ts`.** The date words,
+  the fixed form a day is saved in, whether a day exists, a month's last
+  day, noon, the start of a day, "so many days later", and the 30-day
+  delay and 31-day free month are each written there once, with their
+  tests in `scheduler/tests/dates.test.ts`. A new date or time sum goes
+  there, not into the file that needs it.
 - **A saved option value of the wrong shape is dropped, by one rule.** The
   same rule for the Options sheet, Save, Restore, the quick list and the
   engine; nothing is guessed. Decided for Time zone, the Monthly pair and
@@ -139,6 +145,10 @@ instead.
   Reminders, Check My Reminders, and the background task that tops the
   queue. They are not considered for any part of the build, and not
   raised.
+- **The Time zone option is dropped** (Patrick). Nobody used it; every
+  reminder follows the phone. No reminder on any phone has a saved zone,
+  so nothing is needed to take one off, and the two old zone fields do not
+  go on the list of retired fields. Not raised again.
 
 ## The record
 

@@ -904,7 +904,7 @@ export function quarterlyStepOfItem(item: ReminderItem): QuarterlyStepCode {
 
 /**
  * The options a kind's row on the table allows: one list, so a Quarterly
- * every 30, 60 or 90 days has the same options as one every three months.
+ * on a day step has the same options as one every three months.
  * `optionsOfferedFor` also applies each option's own condition.
  */
 export function allowedOptionIdsOf(kind: ReminderItem['kind']): readonly OptionId[] {

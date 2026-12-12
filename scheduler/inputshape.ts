@@ -201,44 +201,35 @@ export type TimeWriteCode =
     | 'ifTimeSet';
 
 /**
- * The Quarterly step. Only one of the four words is in force.
+ * The Quarterly steps, each word with its day count, in the order the chips
+ * show. This table is the one place they are written: the words, the chips,
+ * a step's days, and the word for a saved day count are all read from it.
+ */
+const QUARTERLY_STEPS = [
+    { code: 'days30', days: 30 },
+    { code: 'days60', days: 60 },
+    { code: 'days90', days: 90 },
+] as const;
+
+/**
+ * The Quarterly step. Only one word is in force.
  *
- * none — every three months. days30, days60, days90 — that many days from
+ * none — every three months. Each step on the table — that many days from
  * the date entered. One chip at a time. A second tap is none.
  */
-export type QuarterlyStepCode = 'none' | 'days30' | 'days60' | 'days90';
+export type QuarterlyStepCode = 'none' | (typeof QUARTERLY_STEPS)[number]['code'];
 
-export const QUARTERLY_STEP_CODES: readonly QuarterlyStepCode[] = [
-    'none',
-    'days30',
-    'days60',
-    'days90',
-];
-
-export const QUARTERLY_STEP_CHIPS: readonly Exclude<QuarterlyStepCode, 'none'>[] = [
-    'days30',
-    'days60',
-    'days90',
-];
-
-const QUARTERLY_STEP_DAYS: Record<Exclude<QuarterlyStepCode, 'none'>, number> = {
-    days30: 30,
-    days60: 60,
-    days90: 90,
-};
+export const QUARTERLY_STEP_CHIPS: readonly Exclude<QuarterlyStepCode, 'none'>[] =
+    QUARTERLY_STEPS.map((step) => step.code);
 
 /** The named Quarterly step for a saved day-count, or none. */
 export function quarterlyStepCodeOf(intervalDays?: number): QuarterlyStepCode {
-    if (intervalDays === 30) return 'days30';
-    if (intervalDays === 60) return 'days60';
-    if (intervalDays === 90) return 'days90';
-    return 'none';
+    return QUARTERLY_STEPS.find((step) => step.days === intervalDays)?.code ?? 'none';
 }
 
 /** The day-count the engine already steps, left off when the step is none. */
 export function quarterlyStepDaysOf(code: QuarterlyStepCode): number | undefined {
-    if (code === 'none') return undefined;
-    return QUARTERLY_STEP_DAYS[code];
+    return QUARTERLY_STEPS.find((step) => step.code === code)?.days;
 }
 
 /**

@@ -25,7 +25,6 @@ import {
     REMINDER_SOURCE_CODES,
 } from '../translators/translate.ts';
 import { pageNameOfSource } from '../queueview.ts';
-import { QUARTERLY_STEP_CODES } from '../inputshape.ts';
 import { CLOCK, momentsFor } from './helpers.ts';
 import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 
@@ -866,14 +865,6 @@ export function runTranslatorCadenceTests(): void {
             [shaped.repeatUnitCode, shaped.repeatIntervalCount, shaped.repeatWeekdayList, shaped.repeatAfterDayCount],
             ['day', 90, undefined, undefined],
             'the chip is the step; a leftover weekday is not in force',
-        );
-    });
-
-    test('The Quarterly step is a named set of four words', () => {
-        assertSame(
-            QUARTERLY_STEP_CODES.slice(),
-            ['none', 'days30', 'days60', 'days90'],
-            'an impossible step cannot be written down',
         );
     });
 

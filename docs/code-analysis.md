@@ -56,8 +56,9 @@ Each part is done the same way, so the parts can be trusted alike.
   exists. Written in `docs/designed-implementation.md`. Built on the Mac,
   with step 2.
 - **Questions A to C are answered.** A and C are built on the Mac, with
-  finding 3; B needed no building. Written in
-  `docs/designed-implementation.md`.
+  finding 3; B needed no building. A and C are written in
+  `docs/designed-implementation.md`, and B in `docs/reminder-shape.md`
+  under **Keep or clear**.
   - A: the notice says "from yesterday" only when it was yesterday, and
     otherwise the day itself as the pages write it, "Mon Dec 9". Built
     with finding 3, since the miss's day changes form there.
@@ -99,12 +100,10 @@ the next one smaller.
    Finding 2 went out with the Time zone option, which is dropped. Finding
    3 is built, with questions A and C.
 4. **The rules written in several places, one finding per piece, the
-   ones others lean on first.** The kinds' table as the single source,
-   findings 7 and 8, both done; the alert built one way, findings 5 and 6,
-   both done; a snooze
-   judged once for every kind, finding 4, built and approved; one
-   missed-line length for each kind, finding 9, built and accepted; finding
-   10, with two faults found with it, built; then 12, 13 and 14.
+   ones others lean on first.** What is left is the "every three months"
+   copies, next as their own piece by Patrick's choice, then findings 13
+   and 14.
+   Each finding already done says so at its own heading below.
 5. **Wrong comments and documents, findings 23 and 24,** are fixed in
    the same piece as the code they describe, not as a pass of their own.
 
@@ -523,7 +522,14 @@ and by the tree's look-ahead.
   once. The clock's words, the default hour, and these small pieces of
   day arithmetic belong beside them, or in the calendar code, once each.
 
-**12. The Quarterly steps are listed four times in one file.**
+**12. The Quarterly steps are listed four times in one file. Fixed.** The
+three steps are one table, `QUARTERLY_STEPS` in `scheduler/inputshape.ts`,
+each word with its number of days, in the order the chips show. The
+step's words, the chips, a step's days, and the word for a saved day
+count are all read from it. The list of all four words, which nothing in
+the app used, is gone, and so is the one test that kept it. Two comments
+that repeated 30, 60 and 90 now point to the table. Nothing Patrick sees
+changes. As it was found:
 - Where: `scheduler/inputshape.ts` lines 200 to 233.
 - What: the type, a list nothing uses, the chips list, a table of day
   counts, and a hand-written chain that says 30, 60 and 90 again.
@@ -670,13 +676,17 @@ code also builds a new zone formatter on every call,
 - `scheduler/scheduler.ts` lines 59 and 60 list the sources and leave out
   Birthdays.
 
-**24. The engine's own document.** `docs/reminder-shape.md` wins where
-documents disagree, and it still says the decision tree is "Decided, not
-built", at line 267, and that the "Is this still wanted" block stands
-until then. The tree is built and has taken that block's place. The words
-"not built" at lines 349, 545 and 579 were not each checked.
-`docs/designed-implementation.md` line 153 says the old block still
-answers, and its list of snooze sources, lines 188 to 193, has no
+**24. The engine's own document. Fixed, with the one home for what the
+two design documents share.** The tree is written as built and the
+retired still-wanted block is gone from both documents; every "not
+built" in the passages the merge wrote was checked against the code; the
+list of snooze kinds names Birthdays, and no longer Appointments. As it
+was found: `docs/reminder-shape.md` wins where documents disagree, and it
+still said the decision tree is "Decided, not built", at line 267, and
+that the "Is this still wanted" block stands until then. The words "not
+built" at lines 349, 545 and 579 were not each checked.
+`docs/designed-implementation.md` line 153 said the old block still
+answers, and its list of snooze sources, lines 188 to 193, had no
 Birthdays snooze.
 
 ## Part one — the engine's tests
@@ -836,9 +846,9 @@ above says can come out, and comes out with it.
 - Finding 4, fixed: all 14 tests in `weeklyreset.test.ts` and the four
   new-day tests in `dailyreset.test.ts` went with it, and so did the one
   test of `usesWeeklyCycleStampOf`.
-- Finding 12: the Quarterly steps' list, `QUARTERLY_STEP_CODES`, which
-  nothing in the app uses, is kept by one test
-  (`translatorcadence.test.ts` lines 915 to 921), checked by searching.
+- Finding 12, fixed: the Quarterly steps' list, `QUARTERLY_STEP_CODES`,
+  which nothing in the app used, went with it, and so did the one test
+  that kept it.
 - `leadmoments.test.ts` lines 643 to 657 try a Thursday "in Labor Day
   week" with no holiday chosen at all. It is left from the same-week move
   that was dropped, and tests nothing.
@@ -1068,8 +1078,8 @@ open.
   message should persist afterwards." (pinned in
   `scheduler/tests/whenmissedoption.test.ts` line 69). The answer does not
   change how long Done shows; by design the tick follows its kind alone.
-- **`docs/reminder-shape.md` still lists One Time** among nine kinds
-  (lines 62 and 76 to 81), and gives Birthdays the onetimeactions set and
-  calls their Snooze and their before-chip alert not built (lines 126 to
+- **`docs/reminder-shape.md` listed One Time** among nine kinds
+  (lines 62 and 76 to 81), and gave Birthdays the onetimeactions set and
+  called their Snooze and their before-chip alert not built (lines 126 to
   133). No code names onetimeactions, Birthdays carry appointmentactions,
-  and their Snooze is built. To be read with finding 24.
+  and their Snooze is built. Fixed with finding 24.

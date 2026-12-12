@@ -17,6 +17,21 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 209-new (2026-12-11): the two design documents' merge applied; finding 10 accepted; finding 12 built on the Mac; the pending list and the handoff trimmed to what is still to do
+
+- **Commit.** 208-new was committed (Patrick).
+- **The model.** Opus 5.5 on high.
+- **Patrick's word, given at the start and again during the sitting.** When writing or editing code, do not use an easier way over the better or best way; if there is any question, check the options or bring it to him; the same thing is not done in more than one place unless it is absolutely necessary; no edit without an explicit go.
+- **The merge is applied.** All 38 edits of `docs-ref/build-sheets/build-sheet-one-home-design-docs.md` checked, then applied. The comparison printed exactly the fifteen lines the sheet expects, so no passage is left in both documents. `docs/reminder-shape.md` went from 737 lines to 677, `docs/designed-implementation.md` from 1,475 to 1,113. It waits for Patrick's review.
+- **Finding 10 accepted.** Patrick asked what part of accepting it he had not done. Nothing: 208-new had held out for the word. It is marked accepted. Wording written in the code analysis and the pending list was shorthand, which he had to ask about twice; the code analysis's step 4 now says only what is left, since each finished finding says so at its own heading.
+- **Finding 12 built on the Mac.** The three Quarterly steps are one table, `QUARTERLY_STEPS` in `scheduler/inputshape.ts`; the step's words, the chips, a step's days, and the word for a saved day count are read from it. The list of all four words, which nothing in the app used, went, with the one test that kept it. Two comments that repeated 30, 60 and 90 point to the table. TypeScript clean, 749 of 749. Waits for Patrick's review.
+- **The next piece, Patrick's choice.** "Every three months" is written by hand in three places, and the date move after Done writes each kind's step by hand; it is its own piece, in the handoff's item 2, then findings 13 and 14.
+- **Patrick's word on the pending list.** It is his list of what is still to do, as its own opening says, not a history and not Claude's record. The text form is there because it is easier for Claude to edit, not because it belongs to Claude. Sessions, this one included, had been writing the story of finished work into it. The line in `docs/rulings.md` under "The record" and the index line still say the text is Claude's and that the list ends with what is done; Patrick said not to change them.
+- **The handoff had the same fault.** Read at Patrick's asking, about 150 of its 367 lines were finished work or repeats of other files. Both are trimmed: finished work out, after checking that each block was already in this history, the code analysis, the design document or the plug-in build sheet. Two things had no other home and went to `docs/rulings.md`: dates and times have one home, `constants/dates.ts`, and the Time zone option is dropped and not raised again. What the next phone build brings is listed for Patrick under Pending in the pending list. The engine's calendar code is under his decisions to make.
+- **How it went.** Patrick had to say three or four times how to build things and what the documents are for, though he had given the index and the directions at the start. He said this is why he stopped using Claude before, and that he may have to stop again.
+- **Next.** Patrick's review of the merge and of finding 12. Then "every three months" in one place, light to moderate work on Opus 5.5 on high, then findings 13 and 14.
+- **Checks.** TypeScript clean; 749 of 749.
+
 ## 208-new (2026-12-11): the one-home build sheet completed, every edit word for word and tested on copies; the merge not applied
 
 - **Commit.** 207-new was committed (Patrick).
