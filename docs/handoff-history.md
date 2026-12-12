@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 208-new (2026-12-11): the one-home build sheet completed, every edit word for word and tested on copies; the merge not applied
+
+- **Commit.** 207-new was committed (Patrick).
+- **The model.** Opus 5.5 on high.
+- **Patrick's word, given at the start and again.** Not the easier way over the better one; the same thing not in more than one place unless absolutely necessary; any question checked and brought to him; no edit without an explicit go.
+- **Finding 10.** Claude offered to lay it out for his review; Patrick asked why it would be gone over again, and pasted 207-new's own answer that nothing in it was open. It is not to be gone over again. Marking it accepted in the handoff, the pending list and the code analysis waits, at his word.
+- **The build sheet had been called done, and was half done.** It left the side-by-side reading for this sitting, so the sitting read both design documents whole again, at his cost. Patrick: a build sheet shows how to do the work so that nothing has to be read, and when he is told it is done he expects it done. He asked Claude to do what it takes to complete it, and not to lie about it.
+- **The sheet is complete.** `docs-ref/build-sheets/build-sheet-one-home-design-docs.md` holds 38 edits word for word, each tied by a fingerprint to the exact lines it replaces, a script that checks and applies them, and the comparison's expected output. Every out-of-date line was settled against the code, not by choosing a copy: Birthdays carry appointmentactions and their Snooze is built; an Appointment must have a time and has no Snooze; there is no Weekly spent-week stamp; the still-wanted block is gone; the morning roll writes every missed day; a delivered banner that cannot be taken down is quiet. Beyond the shared passages it removes repeats inside each document. Finding 24 is fixed by it. Tested: the whole sheet applied to copies, both comparisons found no passage left in both, and every removed sentence is in its one home or was out of date. What it does not cover is written in it.
+- **Not applied.** Patrick said no to applying it this sitting; the conversation was near compression. The two design documents are unchanged.
+- **Also changed.** The handoff's item 1 and the index line describe the sheet as it is.
+- **Next.** Apply the sheet, its steps 1 to 5: light work, nothing else read, then stop for Patrick's review. Then findings 12, 13 and 14.
+- **Checks.** No code changed; the tests were not run.
+
 ## 207-new (2026-12-11): finding 10 built on the Mac with its two faults; the tests' times of day in one home; the two design documents found to share about twenty drifted passages, their merge written as a build sheet
 
 - **Commit.** 206-new was committed (Patrick).

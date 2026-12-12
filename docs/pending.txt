@@ -27,7 +27,8 @@ sitting does it rather than plans it. Documents only; nothing in the app
 changes.
 
 Also: finding 10 is built on the Mac, with the two faults found with it
-(7 below), and waits for your review. Then findings 12, 13 and 14.
+(7 below). You said it is not to be gone over again; marking it accepted
+waits for your word. Then findings 12, 13 and 14.
 
 Waiting on you: about ten test files each keep their own small helper for
 writing a date. Your rule says one home; you also said the findings about
@@ -300,6 +301,11 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+281. 208-new (2026-12-11) — The build sheet for one home for the two
+    design documents completed: every edit written word for word and
+    tested on copies. Not applied yet; the next sitting applies it and
+    reads nothing else. Finding 10 is not to be gone over again; marking
+    it accepted waits for your word.
 280. 207-new (2026-12-11) — Finding 10 built on the Mac, with its two
     faults on flexible Weeklies, each written as a test first; waits for
     your review. The tests' times of day put in one home. The two design

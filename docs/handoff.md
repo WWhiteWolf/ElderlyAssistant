@@ -60,6 +60,10 @@ These are the rulings needed every session. The rest are in
 - **Do not worry about past saves.** Data saved by an earlier build of
   the app is not carried over, and no code reads it in its old form. Do
   not raise it again.
+- **A build sheet is done only when the sitting after it can do the work
+  from the sheet alone, reading nothing else** (Patrick). It carries the
+  changes themselves, word for word, checked before it is called done.
+  When Patrick is told a sheet is done, it is done, not half done.
 - **Bucket List is not a reminder.** It is a list. Nothing on it fires,
   so nothing on it is ever missed, and there is no Done. It has no part
   in any work on alerts, missed lines, Done or snoozes. Do not bring it
@@ -77,10 +81,10 @@ otherwise.** Nothing below has had his go to build.
    copies have drifted: each is out of date where the other is right. The
    sitting starts from
    `docs-ref/build-sheets/build-sheet-one-home-design-docs.md`, which holds
-   what was found, which copy is right where they differ, what is still to
-   be read side by side, and the steps. Documents only. Heavy work, on
-   Opus 5.5 on high. Patrick asked that it be done right, so that no later
-   sitting finds it could have been done better.
+   every edit word for word, checked by applying it to test copies, and a
+   script that puts them in; nothing else is read. Documents only, and
+   applying it is light work. Patrick asked that it be done right, so that
+   no later sitting finds it could have been done better.
 2. **Finding 4 is built on the Mac and approved by Patrick; it is not on the phone yet.** A
    snooze is judged once, by `snoozeStandingOf` in `scheduler/tree.ts`,
    and one clean-up, `clearSpentSnoozes`, takes it off. The comparison
@@ -98,8 +102,8 @@ otherwise.** Nothing below has had his go to build.
    reads; a kind with no day states none, held apart by type on the row,
    the shaped item and the tree's facts. An option is handed kind facts
    only where options are offered. Nothing he sees changes. **Finding 10,
-   with the two faults found with it, is built on the Mac and waits for
-   Patrick's review.** Both faults were on flexible Weeklies only, and both
+   with the two faults found with it, is built on the Mac. Patrick said it
+   is not to be gone over again; marking it accepted waits for his word.** Both faults were on flexible Weeklies only, and both
    are fixed: a day or time changed while the Done tick shows no longer lays
    the old Done on the new schedule, and a new one never done no longer
    shows on its row a time from before it was made. The rule that anything
