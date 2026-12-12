@@ -57,9 +57,16 @@ Each part is done the same way, so the parts can be trusted alike.
   checked", went with it. No reminder on any phone has a saved zone, so
   nothing is needed to take one off, and the two old zone fields do not go
   on the list of retired fields. This takes the place of the earlier decision to take
-  Time zone off Birthdays, which is no longer needed. Still open: whether
-  the engine's calendar hand-off in `scheduler/leadmoments.ts`, which now
-  carries only the phone's own calendar, comes out as well.
+  Time zone off Birthdays, which is no longer needed.
+- **The engine's calendar hand-off comes out, as one piece, built first
+  next sitting.** Recommended and agreed. Not built. The calendar handed
+  through `scheduler/leadmoments.ts` can only be the phone's own. The
+  holiday move reads `constants/dates.ts` itself in place of
+  `MoveCalendar`, and Holidays still never asks the engine, since
+  `constants/dates.ts` imports nothing. The same piece builds findings 39
+  and 40, and finding 27's code half: the Weekly Done road stops calling
+  the move. Nothing Patrick sees changes, apart from finding 39's fault
+  coming right.
 - **Birthdays do not show the person's age. The feature is dropped.**
   Built: the reminder, the Calendar day's list and a Birthday on Daily say
   Birthday and the first name. Finding 1 is dropped with it, and one of
@@ -1062,6 +1069,77 @@ above says can come out, and comes out with it.
   candidates" (line 82), the Options sheet's under "Holidays as a list"
   (line 107), and line 96 still says "The two new questions (piece 4)".
 
+## Part one — the engine, read again for the calendar hand-off
+
+Read again whole: `scheduler/leadmoments.ts`,
+`modules/options/holidays/holiday-move.ts` and `constants/dates.ts`; with
+them `modules/birth-year.ts` and `modules/advance-dated-item.ts`, and in
+part `modules/options/holidays/holiday-lists.ts`,
+`scheduler/tests/holidaymove.test.ts` and the Yearly and Birthdays rows
+of `scheduler/translators/translate.ts`. Each finding was checked by
+reading and by searching the whole app; none was run.
+
+### Faults: the app does the wrong thing
+
+**39. A reminder between 2 and 3 in the morning can be set an hour late
+around the spring clock change.**
+- Where: `addCalendarDays` in `scheduler/leadmoments.ts`, as `nextDaily`,
+  `nextWeekly`, `setMomentAtOrBefore`, `previousSet` and
+  `realFireAtOrBefore` step with it.
+- What: each step takes its clock time from the moment before it. A time
+  the spring change skips, such as 2:30, becomes 3:30 on that day, and
+  every later step of the same walk keeps 3:30. Traced: a Weekly on
+  Monday at 2:30, worked out on the Saturday or the Sunday of the change,
+  is set for Monday at 3:30. A walk that starts after the change is
+  right. Done's own day step, `advanceDatedItem` in
+  `modules/advance-dated-item.ts`, builds each step at the reminder's own
+  time and does not do this.
+- Better way: each step is the date moved on, at the reminder's own time,
+  with a test of a walk across the change.
+
+### One rule made in more than one place
+
+**40. Calendar sums written outside the dates file.** The dates ruling in
+`docs/rulings.md` gives every date sum one home, `constants/dates.ts`.
+- The weekday a date falls on, three times: `weekdayOfCivilDate` in
+  `scheduler/leadmoments.ts`; `weekdayOf` in
+  `modules/options/holidays/holiday-lists.ts`, and by hand inside its
+  `nthWeekdayOfMonth`.
+- The nth or last weekday of a month, twice: `daysMatching` in
+  `scheduler/leadmoments.ts`, which also gives every such weekday when no
+  week is named, and `nthWeekdayOfMonth` in `holiday-lists.ts`.
+- Calendar days counted by hand, where `daysLater` and `startOfDayAhead`
+  in `constants/dates.ts` are the homes: `addCalendarDays`, and `setDate`
+  in `momentFromLead`, `baseAfter` and `twoCyclesBefore` (twice), all in
+  `scheduler/leadmoments.ts`; and `unprocessedDays` in
+  `scheduler/miss-candidates.ts`. Every moment the engine steps is built
+  with no seconds, so `daysLater` gives the same moment `addCalendarDays`
+  does.
+- A calendar date so many days away: `addDays` in `holiday-lists.ts`, and
+  the same steps inside `addCalendarDays`.
+- Months counted by hand: `addMonths` in `scheduler/leadmoments.ts`, and
+  `twoCyclesBefore`'s own month step; `advanceDatedItem` has a third
+  (finding 41).
+- Better way: each sum written once in `constants/dates.ts`, with its test
+  in `scheduler/tests/dates.test.ts`, and the engine, Holidays and the
+  missed-day walk reading it there.
+
+**41. "When is the next one" is worked out three ways, in three files.**
+- Where: the engine's walk, `nextDaily`, `nextByMonthDay` and
+  `nextMonthlyByWeekday` in `scheduler/leadmoments.ts`; Done's move,
+  `advanceDatedItem` in `modules/advance-dated-item.ts`, for Monthly,
+  Quarterly, Yearly and Birthdays; and a Birthday's year,
+  `nextBirthdayYear` in `modules/birth-year.ts`, read by Save
+  (`modules/assemble-form-item.ts`) and by Restore and the opening
+  (`withDerivedBirthdaySetting`).
+- What: each walks its own way from the saved date to the next one: the
+  engine from the saved date itself, Done at least one step past it, and
+  a Birthday's year by whether this year's has passed. Copies like these
+  can drift apart; finding 39's fault is in the engine's walk and not in
+  Done's.
+- Better way: one place answers "the next one after this moment", and
+  Done and Save ask it. A piece of its own, after the calendar hand-off.
+
 ## Found and not checked
 
 These came up in the reading and were not checked when the looking
@@ -1140,6 +1218,9 @@ open.
   message should persist afterwards." (pinned in
   `scheduler/tests/whenmissedoption.test.ts` line 69). The answer does not
   change how long Done shows; by design the tick follows its kind alone.
+- **The week words "1st", "2nd", "3rd", "4th" and "Last" are written
+  twice:** `WEEK_CHOICES` in `modules/options/same-day-nth-week/meaning.ts`,
+  and by hand in the row's schedule line in `modules/reminder-items.ts`.
 - **`docs/reminder-shape.md` listed One Time** among nine kinds
   (lines 62 and 76 to 81), and gave Birthdays the onetimeactions set and
   called their Snooze and their before-chip alert not built (lines 126 to

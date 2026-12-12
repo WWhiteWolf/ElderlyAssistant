@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 214-new (2026-12-12): the calendar hand-off read and its piece agreed, to be built first next sitting; a 2 AM fault, calendar sums outside their home and "the next one" worked out three ways found; Patrick's idea for the year's dates noted
+
+- **Commit.** Patrick said 213-new was committed.
+- **The model.** Opus 5.5.
+- **The goal.** Patrick's opener named it "remove Engine tidy"; read back as the engine's calendar hand-off, then the pending list's Decisions 2.
+- **Read for it.** The calendar hand-off's notes in `docs/code-analysis.md` and the engine's rulings; `scheduler/leadmoments.ts`, `modules/options/holidays/holiday-move.ts` and `constants/dates.ts` whole; every use of the hand-off across the app and the tests; the design passages on the calendar and the option boundary.
+- **Found.** The calendar handed through the engine can only be the phone's own. Taking it out changes nothing Patrick sees, and the holiday move's reason for it holds without it: the engine and Holidays would both read `constants/dates.ts`, which imports nothing. Three findings, written in `docs/code-analysis.md` under "Part one — the engine, read again for the calendar hand-off": 39, a reminder between 2 and 3 in the morning set an hour late by a walk across the spring clock change, found by reading and not run; 40, calendar sums written outside the dates file; and 41, below. The Weekly Done road's holiday call was already finding 27. The week words written twice went under "Seen in passing".
+- **Patrick's question on the yearly dates.** He asked whether the work that figures out dates each year is done in many places by many files, and offered an idea: work out the year's dates once, at the start of the year, for everything. He asked whether it should come before the day's goal; Claude recommended after, and at his word checked first whether the idea reaches the engine's year step. It does not: Yearly reminders and Birthdays each have their own date, moved by Done and Save. The check found "when is the next one" worked out three ways in three files, finding 41. The idea is noted in the handoff and on the pending list, What's Next 8, not yet weighed.
+- **Decided.** The calendar piece, recommended by Claude and agreed by Patrick: the hand-off out; findings 39 and 40; finding 27's code half. Built first thing next sitting, with no fresh analysis before it, on Opus 5.5 on extra high; the handoff names the only files to re-read.
+- **How it went.** The reading and the yearly question filled the sitting, and the build moved to the next one; Patrick said each sitting ends that way. Claude could not see how much room was left and judged by count. The closing check of the day's pad found one of its lines contradicting another and reworded it.
+- **Next.** The calendar piece, from the handoff's item 1.
+- **Checks.** None run; no code changed.
+
 ## 213-new (2026-12-12): the clean-up of the Timer, Memory Test, Vault and Shopping built on the Mac, with the cancel-first order and 3 places held back; the unused colours and packages out; the parked list and the roadmap retired; a line at the top of every rules file
 
 - **Commit.** Patrick said 212-new was committed.

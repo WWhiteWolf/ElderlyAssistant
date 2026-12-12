@@ -18,8 +18,9 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: your phone build, when you choose (Pending 1). Then early reminders
-get only OK (What's Next 7).
+Next: the calendar work, first thing next sitting (What's Next 9). Your
+phone build whenever you choose (Pending 1). Then early reminders get only
+OK (What's Next 7).
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -60,9 +61,10 @@ the tests wait until later. Which way is yours to say.
 6. THE CODE ANALYSIS. Every file is being read against your design,
    to find each place the easy way was taken. The findings are in
    docs/code-analysis.md. Part one, the engine and its tests, is read,
-   and its fixes are built on the Mac, except its calendar code, which
-   is a decision for you (Decisions 2). The test findings and the leads
-   wait until later. What comes after the engine is yours to say.
+   and its fixes are built on the Mac, except the calendar work (What's
+   Next 9) and the next one worked out three ways (Noted 17). The test
+   findings and the leads wait until later. What comes after the engine
+   is yours to say.
 7. EARLY REMINDERS GET ONLY OK. Your decision: every early reminder,
    on every kind, gets only OK, meaning you've seen it. Today, when a
    reminder falls on a day the month does not have, the 31st in a
@@ -75,6 +77,25 @@ the tests wait until later. Which way is yours to say.
    as any other year, Done, OK and the snoozes, and Done moves it on
    to next year as always. Then and Next Day no longer appear on
    birthdays at all. Not built yet.
+8. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose
+   dates change with the year, such as the holiday dates and the moon
+   dates you type in, is worked out once, in one place, at the start
+   of the year, and everything else reads the answer. Part of it is
+   already there: the app works out each holiday's date for a year the
+   first time anything asks, and keeps it while the app is open. Not
+   weighed yet. It gets its own sitting: what it would take, what it
+   costs, and whether it is the better way. Checked so far: it does
+   not touch Yearly reminders or Birthdays, which each keep their own
+   date. Recommended, not yet agreed: it comes after the calendar work
+   (What's Next 9).
+9. THE CALENDAR WORK. Recommended, and you agreed: the engine's own
+   calendar code is made simpler, now that the phone's calendar is the
+   only one left, as one piece, built first thing next sitting. The same
+   piece gives the date sums the engine and Holidays each write their own
+   way one home in the dates file, fixes the 2 AM reminder (Noted 16),
+   and stops a Weekly's Done from asking the holiday move, which never
+   moves anything there. Nothing you see changes, apart from the 2 AM
+   reminder coming right. Heavy work, best on Opus 5.5 at extra high.
 
 
 PENDING
@@ -147,15 +168,24 @@ NOTED, NOT STARTED
     page, calls the someday page Extended rather than Bucket List, and
     lists Time zone under Options; there may be more. Your decision:
     left for later.
+16. A reminder set between 2 and 3 in the morning can come an hour
+    late around the spring clock change. A Weekly on Monday at 2:30,
+    worked out that weekend, is set for 3:30: each day the app steps
+    through takes its time from the day before, so the skipped hour
+    sticks. Found by reading the code, not tried. To be fixed with the
+    calendar work (What's Next 9).
+17. When is the next one? The app works that out three separate ways,
+    in three places: when it sets the alert; when Done moves a
+    Monthly, Quarterly, Yearly or Birthday on; and when a Birthday is
+    saved or restored. Copies like that can drift apart. The better
+    way is one place that answers it, with the others asking. Merging
+    them is meant to change nothing you see. A piece of its own, after
+    the calendar work.
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
 ------------------------------------------------------------------
 1. The dark startup flash (moved here from Parked, #1-new).
-2. Whether the engine's own calendar code is made simpler, now that
-   the phone's calendar is the only one left. Taking it out is a
-   rewrite of the engine's main calendar file; leaving it is a
-   leftover.
 
 
 PARKED ON PURPOSE
@@ -182,6 +212,12 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+287. 214-new (2026-12-12) — The calendar work looked into and agreed, to
+    be built first thing next sitting (What's Next 9). Your idea for the
+    year's dates noted, not yet weighed (What's Next 8); checked that it
+    does not touch Yearly reminders or Birthdays. Found along the way:
+    the 2 AM reminder that can come an hour late (Noted 16) and the next
+    one worked out three ways (Noted 17).
 286. 213-new (2026-12-12) — The clean-up done on the Mac: the Timer,
     Memory Test, Vault and Shopping are out of the code, the theme
     colours and the features document. Alerts no longer wanted come off

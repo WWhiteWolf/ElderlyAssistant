@@ -75,10 +75,27 @@ These are the rulings needed every session. The rest are in
 ## What is open in front of it
 
 **What the next sitting picks up, in this order unless Patrick says
-otherwise.** Nothing below has had his go to build. First, the phone build
+otherwise.** Nothing below has had its go to build. The phone build comes
 when he chooses.
 
-1. **Early reminders get only OK** (Patrick; What's Next 7). Decided, not
+1. **The calendar piece, first thing, with no fresh analysis before it.**
+   Recommended and agreed (What's Next 9); the sitting asks its go to
+   build at the start. What it is, under "What Patrick has decided" in
+   `docs/code-analysis.md`: the calendar hand-off out of
+   `scheduler/leadmoments.ts` and `modules/options/holidays/holiday-move.ts`,
+   with findings 39 and 40 and finding 27's code half. Before building,
+   re-read only these: `scheduler/leadmoments.ts`, `holiday-move.ts`,
+   `constants/dates.ts`, the small calendar helpers at the foot of
+   `modules/options/holidays/holiday-lists.ts`,
+   `scheduler/miss-candidates.ts`, the tests that call what changes, found
+   by searching (`holidaymove.test.ts`, `leadmoments.test.ts` and
+   `dates.test.ts` among them), and findings 27, 39 and 40.
+   `civilAt` is one of the six copies of "a day at a set time, on the last
+   day that exists" under "Seen in passing" below: here it loses only its
+   calendar, and it moves with the other five as their own piece. Not in
+   this piece: finding 41, the year's dates idea, and the week words. Heavy
+   work, on Opus 5.5 on extra high.
+2. **Early reminders get only OK** (Patrick; What's Next 7). Decided, not
    built. Every early reminder, on every kind, gets only OK, meaning "I've
    seen it", the missing days included; today a missing day's early
    reminders get Then and Next Day (`usualAlert` in
@@ -88,15 +105,6 @@ when he chooses.
    Then does nothing on any kind, and Next Day, a one-day delay from the
    tap, is never saved on a Birthday. Patrick had never heard of the two
    buttons.
-2. **The engine's calendar hand-off. Not decided.** Every calendar sum in
-   `scheduler/leadmoments.ts` is told which calendar to use, on roughly
-   thirty lines, and the phone's own, `localCalendar`, is the only one
-   left. Taking the hand-off out is a rewrite of the engine's central
-   calendar file; leaving it is a leftover. Before anything comes out, look
-   at `moveCalendarOf` there: it hands the holiday move its calendar sums
-   so that Holidays' own file never asks the engine, and that reason has
-   nothing to do with Time zone. A piece of its own, heavy work, better on
-   Opus 5.5 on extra high.
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was built
@@ -104,8 +112,9 @@ the easy way rather than the right way. Its findings, its method, the order
 of the fixes and what is left to read are in `docs/code-analysis.md`; a
 session carrying it on starts there. Part one, the engine and its tests, is
 read, and its code findings are built on the Mac, except the calendar
-hand-off above; the findings about the tests and the leads under "Found
-and not checked" wait until later. What comes after the engine is his to
+piece above and finding 41, a piece of its own after it; the findings
+about the tests and the leads under "Found and not checked" wait until
+later. What comes after the engine is his to
 say. Not yet read: the option folders and
 the rest of `modules/`, then the pages in `app/` and `components/`, and
 `constants/`. Each piece is checked on the Mac and stops for his review; the
@@ -116,6 +125,19 @@ extra high used most of his model allowance; do not suggest a higher
 setting on trust. The judgment given him, not his ruling: the pieces are
 routine on high; the calendar hand-off is better on extra high. Name the
 load and the setting before each piece, unasked.
+
+**His idea, not yet weighed: the year's dates worked out once** (What's
+Next 8). Everything whose dates change with the year, such as the holiday
+dates and the typed moon dates, worked out once, in one place, at the
+start of the year, with everything else reading the answer. In part
+already there: `appDateIn` in `holiday-lists.ts` keeps each holiday's
+date per year, worked out the first time it is asked, while the app is
+open. Checked: it does not reach the engine's year step, since Yearly
+reminders and Birthdays each have their own date, moved by Done and Save.
+Recommended, not yet agreed: after the calendar piece, in its own sitting,
+laid out as what it would take, what it costs, and whether it is the
+better way. To read for it: Holidays' own files, the New Year notice, and
+every place that asks for a year's dates.
 
 **Also waiting, not placed in the order.** `docs/options.md` compared with
 `docs/reminder-shape.md` and `docs/designed-implementation.md`, for
