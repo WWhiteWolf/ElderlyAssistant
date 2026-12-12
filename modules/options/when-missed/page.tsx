@@ -22,7 +22,7 @@ export default function WhenMissedPage({ value, onChange, kindFacts }: OptionPag
                         onPress={() => onChange(on && code !== 'drop' ? 'drop' : code)}
                     >
                         <Text style={[styles.answerText, on && styles.answerTextOn]}>
-                            {whenMissedWordsOf(code, kindFacts.shortWhileLasts)}
+                            {whenMissedWordsOf(code, kindFacts.missedLineLasts)}
                         </Text>
                     </TouchableOpacity>
                 );

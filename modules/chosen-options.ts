@@ -52,6 +52,8 @@ export function chosenOptionLinesFor(parts: {
     values: OptionValues;
 }): string[] {
     const { cases } = sheetCasesOfReminder(parts);
+    // With nothing offered there is nothing to list, and no kind facts to ask.
+    if (cases.length === 0) return [];
     return chosenOptionLines({ values: parts.values, cases, kindFacts: kindFactsOf(parts.kind) });
 }
 

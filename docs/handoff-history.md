@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 205-new (2026-12-11): Bucket List is not a reminder, a standing ruling; finding 9 built on the Mac and accepted, one missed-line length for each kind
+
+- **Commit.** 204-new was committed (Patrick).
+- **The model.** Opus 5.5.
+- **Patrick's word for code work held.** Not the easier way over the better one, one thing done in one place, any question brought to him, and no edit without an explicit go.
+- **Standing ruling (Patrick): Bucket List is not a reminder.** It is a list. Nothing on it fires, so nothing on it is missed, and there is no Done; it has no part in work on alerts, missed lines, Done or snoozes. Sessions had raised it again and again; the likely cause is that the kinds' table gives it a row in reminder terms. In `docs/handoff.md`.
+- **Finding 9, built on the Mac and accepted by Patrick.** One length per kind with a day, `missedLineLastsCode`, its own missed-line length: the answer "The missed line stays a short while" reads it, and so does Appointments, the one kind not asked. Out: `unansweredWarningLastsCode`, Daily's unread "never", Daily's `shortWhileLastsCode` and `shortWhileOf`. A kind with no day states none: the row (`ScreenRules`), the shaped item (`ShapedItem`) and the tree's facts (`ReminderFacts`, with `MissedLineFacts`) each hold the length or the no-day mark, never both or neither, and `warningLasts` says once that nothing with no day is missed. `kindFactsOf` hands an option the length, is asked only where options are offered, and refuses a kind with no day; the quick list asks it only when something is offered. Test helpers change only the ordinary fields, `ShapedItemFields` and `ReminderFactsFields`. `docs/reminder-shape.md`, `docs/designed-implementation.md` and the findings file are brought current.
+- **How the plan changed.** The finding's own better way, two names, would have had the kinds' table say which kinds are asked, which the options list already says, and tied the table to the option; one length per kind was chosen instead. Claude first put a stand-in length on Bucket List and named it in the plan; Patrick stopped that. Holding Bucket List with no length reached the tree and the Options code, so the build stopped before any code change and came back for a wider go.
+- **Turned up, not touched.** The kinds' table still gives Bucket List a Done and a tick, against Patrick's word; finding 28, "can be done" yes on every kind, waits with the test findings.
+- **Snooze and Delay, accepted (Patrick).** The 204-new work, built to his own rulings, is accepted as it is.
+- **Next.** Findings 10, 12, 13 and 14, in a fresh sitting.
+- **Checks.** 749 of 749; TypeScript clean. That nothing he sees changes was checked by reading every road to the length, not by a comparison run.
+
 ## 204-new (2026-12-11): 203's close checked and mended; finding 4 approved; a Snooze ends at midnight, a Delay stands; Appointments have no Snooze; Snooze and Delay built on the Mac
 
 - **Commit.** 203-new was committed (Patrick).

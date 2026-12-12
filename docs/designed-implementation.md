@@ -1440,8 +1440,9 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
   asks the table which kinds offer Holidays; nothing the engine uses
   reaches it. Nor is an option told a reminder's kind: its page and its
   quick-list line are handed what the table says about the kind, whether
-  it comes once and its short while (`kindFactsOf` in `translate.ts`), so
-  no option can name a kind.
+  it comes once and its missed-line length, which is If it is missed's
+  short while (`kindFactsOf` in `translate.ts`), so no option can name a
+  kind. Only a kind that offers options is asked.
 - **Its entry in the engine.** Where an option acts in the engine, the
   spot carries a comment naming it as that option's entry: the Monthly pair
   in `scheduler/leadmoments.ts`, If it is missed and

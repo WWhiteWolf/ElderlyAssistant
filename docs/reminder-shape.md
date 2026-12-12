@@ -219,9 +219,11 @@ buttons, and a tap opens its own page), `asksShortSnoozeMinutesOf`
 (Daily and Birthdays: the row's Snooze offers 1, 5 and 10
 first), `leftOffCalendarOf` (Daily and Bucket List), and `hasNoDayOf`
 (Bucket List: Daily draws no missed line for it). The tree reads no kind
-name; it decides by facts (172-new). `hasNoDayBit` rides on the shape for
-the tree's `hasNoDay`, and `tickLastsCode` and `unansweredWarningLastsCode`
-carry the two lengths below from the table to the tree.
+name; it decides by facts (172-new). `tickLastsCode` carries the Done
+tick's length below from the table to the tree. A kind with a day carries
+`missedLineLastsCode`, its missed-line length, below; a kind with no day
+carries `hasNoDayBit` in its place, for the tree's `hasNoDay`, and is never
+missed.
 
 **What has happened.** `isDoneBit` is done right now.
 `pushedBackToStamp` is the one moment a push-back was set to.
@@ -497,12 +499,11 @@ length its kind had before: Daily goes at once, One Time and Appointments
 stay until dealt with, Weekly three days, and Monthly, Quarterly, Yearly
 and Birthdays a week (Patrick, #160-new). **Since 179-new** a reminder
 with nothing chosen reads as Drop it, and those lengths are the answer
-"The missed line stays a short while"; a kind that is not asked
-(Appointments, Bucket List, a reminder with no time) keeps its own. That
-length is a fact in the kinds table, `unansweredWarningLastsCode`
-(172-new). The short while is the table's one rule, `shortWhileOf`: a
-row's own `shortWhileLastsCode` where it has one, as Daily does, and that
-length otherwise. The engine and the words of the answer both read it.
+"The missed line stays a short while"; Appointments, which are not asked,
+keep their own. That is one fact in the kinds table (172-new), each kind's
+own missed-line length, `missedLineLastsCode`, read by the engine and by
+the words of the answer alike. A kind with no day states none, and a
+reminder with no time is not asked and is never missed.
 It is chosen in Options:
 nothing is picked on New, and Save does not ask it. The words on its
 page (Patrick, #160-new): the heading

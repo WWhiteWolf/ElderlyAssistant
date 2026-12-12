@@ -18,12 +18,8 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-NEXT: your review of Snooze and Delay, built on the Mac. A Snooze, by
-minutes, ends at midnight; a Delay, by days, stands, and keeps its
-button on a missed line as long as the line lasts. The buttons say
-"Snooze 15 min" and "Delay 1 Day", and the pop-up shows the Snoozes on
-their lines and the Delays on theirs. Appointments have no Snooze (13
-below). Not yet on your phone.
+NEXT: the code analysis goes on with findings 10, 12, 13 and 14 (7
+below).
 
 THE ORDER (your word, 174-new), one at a time:
    a. The Options redesign, holidays included (1 below).
@@ -162,9 +158,12 @@ THE ORDER (your word, 174-new), one at a time:
    snooze waits now replaces it, as does taking the time off, your
    ruling. The check against the old engine found that a missed
    reminder could be written down twice; that is fixed too, and a miss
-   is written once. 747 tests pass. Then step 4 goes on with findings
-   9, 10, 12, 13 and 14. What
-   comes after the engine is yours to say.
+   is written once. The fifth piece, finding 9, is built too, and you accepted it: each kind
+   has one length for how long its missed line stays, under one name,
+   and the short while reads it; Bucket List has none, since it is never
+   missed. Nothing you see changes. 749 tests pass. Then step 4 goes on
+   with findings 10, 12, 13 and 14. What comes after the engine is yours
+   to say.
 8. DROP THE TIME ZONE OPTION. Your decision: nobody uses it, and it is
    not worth the trouble it carries. Every reminder follows the phone.
    Built on the Mac, not yet on the phone: Time zone is gone from
@@ -279,6 +278,13 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+278. 205-new (2026-12-11) — Your standing ruling: Bucket List is not a
+    reminder; nothing on it fires, is missed, or is Done. Finding 9 built
+    on the Mac: one missed-line length for each kind, under one name,
+    and none on Bucket List. Nothing you see changes. 749 tests pass;
+    you accepted it; not yet on the phone. You accepted Snooze and
+    Delay too, as built last sitting.
 
 277. 204-new (2026-12-11) — 203's close checked and mended. Finding 4
     approved. Your rulings: a Snooze, by minutes, ends at midnight, and a

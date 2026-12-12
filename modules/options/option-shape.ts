@@ -28,8 +28,8 @@ import type { HowLongCode, ShapedItem } from '../../scheduler/inputshape.ts';
 export type KindFacts = {
     /** True when the reminder comes once rather than repeating, as an Appointment does. */
     comesOnce: boolean;
-    /** How long the missed line stays for the answer "The missed line stays a short while". */
-    shortWhileLasts: HowLongCode;
+    /** How long the kind's missed line lasts: the length of "The missed line stays a short while". */
+    missedLineLasts: HowLongCode;
 };
 
 /** The words the sheet shows for an option, on its row and its page. */

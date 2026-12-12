@@ -60,6 +60,10 @@ These are the rulings needed every session. The rest are in
 - **Do not worry about past saves.** Data saved by an earlier build of
   the app is not carried over, and no code reads it in its old form. Do
   not raise it again.
+- **Bucket List is not a reminder.** It is a list. Nothing on it fires,
+  so nothing on it is ever missed, and there is no Done. It has no part
+  in any work on alerts, missed lines, Done or snoozes. Do not bring it
+  up there.
 
 ## What is open in front of it
 
@@ -70,14 +74,19 @@ otherwise.** Nothing below has had his go to build.
    snooze is judged once, by `snoozeStandingOf` in `scheduler/tree.ts`,
    and one clean-up, `clearSpentSnoozes`, takes it off. The comparison
    with the old engine was not rerun after the last fix, the miss written
-   once (Patrick). **Built on the Mac and waiting for Patrick's review:
+   once (Patrick). **Built on the Mac and accepted by Patrick:
    Snooze and Delay, and Appointments with no Snooze.** A Snooze, by
    minutes, ends at midnight; a Delay, by days, stands, and keeps its
    button on a missed line as long as the line lasts. Each push-back is
    named by its word, "Snooze 15 min", "Delay 1 Day", on the alerts and in
    the pop-up, which shows the Snoozes on their lines and the Delays on
    theirs, and offers only what a tap would save. Every Appointment alert
-   has OK alone. The rulings are in `docs/rulings.md`. Then findings 9,
+   has OK alone. The rulings are in `docs/rulings.md`. **Also built on the
+   Mac and accepted by Patrick: finding 9.** Each kind with a day states
+   one missed-line length, `missedLineLastsCode`, which the short while
+   reads; a kind with no day states none, held apart by type on the row,
+   the shaped item and the tree's facts. An option is handed kind facts
+   only where options are offered. Nothing he sees changes. Then findings
    10, 12, 13 and 14.
 2. **Take out everything to do with the Timer** (Patrick: it is not
    coming back; What's Next 11). First a search of the whole app, then
@@ -172,7 +181,7 @@ leads under "Found and not checked" wait until later; they are not the
 analysis he asked for. What comes after the engine is his to say. Not yet
 read: the option folders and the rest of `modules/`, then the pages in
 `app/` and `components/`, and `constants/`. Nothing already read needs
-reading again. The test set runs 747 of 747.
+reading again. The test set runs 749 of 749.
 
 **The engine's fixes have an order, approved by Patrick.** It is written
 in full in `docs/code-analysis.md`, under "The order of the fixes":
@@ -181,8 +190,8 @@ in full in `docs/code-analysis.md`, under "The order of the fixes":
 3. the two remaining faults; finding 2 is gone with the Time zone option,
    and finding 3 is built
 4. the rules written in several places, one finding per piece; 7, 8, 5
-   and 6 done, 4 built and waiting for his review, then 9, 10, 12, 13
-   and 14
+   and 6 done, 4 approved, 9 accepted, then 10,
+   12, 13 and 14
 5. comments and documents fixed with their code.
 Each piece is checked on the Mac and stops for his review; the phone
 build waits for several. **Patrick wants this work done on Opus 5.5 on

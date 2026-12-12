@@ -83,8 +83,9 @@ export interface DueFields {
  * The first group is constant — the same for every item of that kind — and
  * the second group is read from the saved item. Between them they are the whole
  * difference between kinds, which is why there is only one translator.
+ * `ScreenRules` is these and the missed-line length, below.
  */
-export interface ScreenRules {
+interface ScreenRulesFields {
     // ---- constants, the same for every item of the kind ----
 
     /**
@@ -157,26 +158,8 @@ export interface ScreenRules {
      * and Bucket List, which has no day.
      */
     leftOffCalendarBit?: boolean;
-    /**
-     * The reminder has no day: it never comes due, so Daily never draws a
-     * missed line for it (piece 7). Bucket List only.
-     */
-    hasNoDayBit?: boolean;
     /** How long the Done tick on its own page lasts (#159-new). */
     tickLastsCode: HowLongCode;
-    /**
-     * The kind's own short length for the not-done warning: the answer "The
-     * missed line stays a short while" (179-new), and the length on a kind
-     * that is not asked "If it is missed" (#160-new).
-     */
-    unansweredWarningLastsCode: HowLongCode;
-    /**
-     * The short while, where it differs from the length above: Daily keeps
-     * the line 3 days, though its next one comes the next day (Patrick,
-     * 181-new). `shortWhileOf` reads the two as one rule, for the engine and
-     * for the words of If it is missed alike.
-     */
-    shortWhileLastsCode?: HowLongCode;
     /** Which registered button set the banner carries. */
     bannerButtonsCode?: BannerButtonsCode;
     /**
@@ -213,6 +196,29 @@ export interface ScreenRules {
     bannerTitleTextOf: (saved: ReminderItem) => string;
     bannerBodyTextOf: (saved: ReminderItem) => string;
 }
+
+/**
+ * One kind's row: the rules above, and how long its missed line lasts. A
+ * kind with a day states its length; a kind with no day is never missed, so
+ * it states none.
+ */
+export type ScreenRules = ScreenRulesFields & (
+    | {
+        hasNoDayBit?: undefined;
+        /**
+         * How long the kind's missed line lasts. It is the length for the
+         * answer "The missed line stays a short while" (Patrick, 179-new and
+         * 181-new), and the length where "If it is missed" is not asked
+         * (#160-new). The engine and the words of If it is missed both read it.
+         */
+        missedLineLastsCode: HowLongCode;
+    }
+    | {
+        /** It has no day: it never comes due and is never missed (piece 7). Bucket List only. */
+        hasNoDayBit: true;
+        missedLineLastsCode?: undefined;
+    }
+);
 
 // ---------------------------------------------------------------------------
 // Two: the core
@@ -274,10 +280,10 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
 
         canBeDoneBit: rules.canBeDoneBit,
         ...(rules.livesOnDailyBit ? { livesOnDailyBit: true } : {}),
-        ...(rules.hasNoDayBit ? { hasNoDayBit: true } : {}),
         tickLastsCode: rules.tickLastsCode,
-        unansweredWarningLastsCode: rules.unansweredWarningLastsCode,
-        shortWhileLastsCode: shortWhileOf(rules),
+        ...(rules.hasNoDayBit === true
+            ? { hasNoDayBit: true as const }
+            : { missedLineLastsCode: rules.missedLineLastsCode }),
         ...(rules.pushBackWordCode !== undefined
             ? { pushBackSourceCode: pushBackSourceCodeOf(saved.kind, rules.pushBackWordCode) }
             : {}),
@@ -472,10 +478,8 @@ const BIRTHDAY_SEED_YEAR = 2000;
 const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
     daily: {
         tickLastsCode: 'thatDay',
-        // It comes round again the next day.
-        unansweredWarningLastsCode: 'never',
-        // The short while is 3 days, past the next day's one (Patrick, 181-new).
-        shortWhileLastsCode: 'threeDaysPastTheNext',
+        // 3 days, past the next day's one (Patrick, 181-new).
+        missedLineLastsCode: 'threeDaysPastTheNext',
         repeatUnitCode: 'day',
         repeatIntervalCount: 1,
         canBeDoneBit: true,
@@ -500,7 +504,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
 
     weekly: {
         tickLastsCode: 'threeDays',
-        unansweredWarningLastsCode: 'threeDays',
+        missedLineLastsCode: 'threeDays',
         repeatUnitCode: 'week',
         repeatIntervalCount: 1,
         canBeDoneBit: true,
@@ -538,7 +542,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
 
     monthly: {
         tickLastsCode: 'aWeek',
-        unansweredWarningLastsCode: 'aWeek',
+        missedLineLastsCode: 'aWeek',
         repeatUnitCode: 'month',
         repeatIntervalCount: 1,
         canBeDoneBit: true,
@@ -559,7 +563,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
 
     quarterly: {
         tickLastsCode: 'aWeek',
-        unansweredWarningLastsCode: 'aWeek',
+        missedLineLastsCode: 'aWeek',
         repeatUnitCode: 'month',
         repeatIntervalCount: 3,
         canBeDoneBit: true,
@@ -581,7 +585,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
 
     yearly: {
         tickLastsCode: 'aWeek',
-        unansweredWarningLastsCode: 'aWeek',
+        missedLineLastsCode: 'aWeek',
         repeatUnitCode: 'year',
         repeatIntervalCount: 1,
         canBeDoneBit: true,
@@ -607,7 +611,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
     appointments: {
         tickLastsCode: 'untilDeleted',
         // Not asked; it stays until it is deleted.
-        unansweredWarningLastsCode: 'untilDealtWith',
+        missedLineLastsCode: 'untilDealtWith',
         canBeDoneBit: true,
         doneActionCode: 'endItem',
         dateWriteCode: 'required',
@@ -658,7 +662,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
     // Snooze waits for the alert at the birthday itself (piece 6, #149-new).
     birthdays: {
         tickLastsCode: 'aWeek',
-        unansweredWarningLastsCode: 'aWeek',
+        missedLineLastsCode: 'aWeek',
         repeatUnitCode: 'year',
         repeatIntervalCount: 1,
         canBeDoneBit: true,
@@ -697,8 +701,6 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
 
     bucketlist: {
         tickLastsCode: 'untilDeleted',
-        // It has no day.
-        unansweredWarningLastsCode: 'never',
         canBeDoneBit: true,
         leftOffCalendarBit: true,
         hasNoDayBit: true,
@@ -794,21 +796,16 @@ export function comesOnceOf(kind: ReminderItem['kind']): boolean {
 }
 
 /**
- * How long the missed line stays for the answer "The missed line stays a
- * short while": the row's own short while where it gives one, and its
- * unanswered length otherwise. The one rule for it: the engine and the words
- * of If it is missed both read it here, so the two cannot drift apart.
- */
-function shortWhileOf(rules: ScreenRules): HowLongCode {
-    return rules.shortWhileLastsCode ?? rules.unansweredWarningLastsCode;
-}
-
-/**
  * What the kinds' table says about a kind, as an option is handed it, so no
- * option is ever told the kind itself.
+ * option is ever told the kind itself. It is asked only for a kind that
+ * offers options; a kind with no day has no missed-line length to hand one.
  */
 export function kindFactsOf(kind: ReminderItem['kind']): KindFacts {
-    return { comesOnce: comesOnceOf(kind), shortWhileLasts: shortWhileOf(rulesByKind[kind]) };
+    const rules = rulesByKind[kind];
+    if (rules.hasNoDayBit === true) {
+        throw new Error('A kind with no day has no facts to hand an option.');
+    }
+    return { comesOnce: comesOnceOf(kind), missedLineLasts: rules.missedLineLastsCode };
 }
 
 /** What Done does for this saved kind, from the translator's table. */

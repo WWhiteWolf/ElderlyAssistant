@@ -102,7 +102,9 @@ the next one smaller.
    ones others lean on first.** The kinds' table as the single source,
    findings 7 and 8, both done; the alert built one way, findings 5 and 6,
    both done; a snooze
-   judged once for every kind, finding 4, built and approved; then 9, 10, 12, 13 and 14.
+   judged once for every kind, finding 4, built and approved; one
+   missed-line length for each kind, finding 9, built and accepted; then 10, 12, 13
+   and 14.
 5. **Wrong comments and documents, findings 23 and 24,** are fixed in
    the same piece as the code they describe, not as a pass of their own.
 
@@ -391,7 +393,18 @@ the leftovers. As it was found:
 - Better way: each row states its own facts in full, and what is the same
   for every kind is read once in the translating work.
 
-**9. The table's lengths for a missed line are tangled.**
+**9. The table's lengths for a missed line are tangled. Fixed.** Each kind
+with a day states one length, `missedLineLastsCode`, its own missed-line
+length. The answer "The missed line stays a short while" reads it, and so
+does a kind that is not asked, which is Appointments alone. Daily's
+"never", which nothing read, Daily's second field and `shortWhileOf` are
+gone. A kind with no day states none: the row, the shaped item and the
+tree's facts each hold either the length or the no-day mark, so TypeScript
+refuses both or neither, and the tree says once, in `warningLasts`, that
+nothing with no day is missed. An option is handed a kind's facts only
+where the kind offers options (`kindFactsOf`); If it is missed reads the
+length there. Nothing Patrick sees changes; checked by reading every road to
+the length, not by a comparison run. As it was found:
 - Where: `unansweredWarningLastsCode` and `shortWhileLastsCode`,
   `scheduler/translators/translate.ts` lines 172 to 184, 441 to 445 and
   817 to 819; the tree's reading, `scheduler/tree.ts` lines 341 to 363.

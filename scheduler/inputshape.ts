@@ -143,7 +143,7 @@ export type DoneActionCode = 'thisCycle' | 'advanceDate' | 'endItem';
 
 /**
  * How long a mark lasts after its due day: the Done tick on the reminder's
- * own page, or the not-done warning when "If it is missed" is unanswered.
+ * own page, or the missed line.
  *
  * never — not at all.
  * thatDay — that day only.
@@ -151,7 +151,7 @@ export type DoneActionCode = 'thisCycle' | 'advanceDate' | 'endItem';
  * untilDeleted — until the reminder is deleted.
  * threeDays — three days, or until the next one comes due if sooner.
  * threeDaysPastTheNext — three days, even after the next one comes due:
- *   Daily's short while, where the next one comes the next day (181-new).
+ *   Daily's missed line, where the next one comes the next day (181-new).
  * aWeek — a week.
  * untilNextComesDue — until the next one comes due.
  * untilNewOneDoneOrSnoozed — until the new one is marked Done or snoozed.
@@ -282,8 +282,10 @@ export type LeadTime = {
  * Keeping them apart is what lets a kind answer a question differently as a
  * rule rather than as an exception. An appointment simply has its push-back
  * bit clear, so nothing anywhere has to special-case it.
+ *
+ * `ShapedItem` is these fields and the missed-line length, below.
  */
-export interface ShapedItem {
+export interface ShapedItemFields {
     // ---- what the item is ----
 
     /** The saved kind: the source word its alerts carry. */
@@ -429,23 +431,8 @@ export interface ShapedItem {
     waitsUntilNearDays?: number;
     /** The reminder lives on Daily, not a visitor there. Set from the table (piece 7). */
     livesOnDailyBit?: boolean;
-    /** The reminder has no day: it never comes due. Set from the table; Bucket List only. */
-    hasNoDayBit?: boolean;
     /** How long the Done tick on its own page lasts. Set from the table. */
     tickLastsCode: HowLongCode;
-    /**
-     * How long the not-done warning lasts when "If it is missed" is
-     * unanswered: the length the kind had before the question (#160-new).
-     * Set from the table.
-     */
-    unansweredWarningLastsCode: HowLongCode;
-
-    /**
-     * How long the missed line lasts for the answer "The missed line stays
-     * a short while": the kind's short while, by the table's one rule, which
-     * the words of If it is missed read too (Patrick, 179-new and 181-new).
-     */
-    shortWhileLastsCode: HowLongCode;
 
     /**
      * The answer to "If it is missed" (#160-new). Left off while unanswered,
@@ -596,3 +583,25 @@ export interface ShapedItem {
      */
     beforeBannerButtonsCode?: BannerButtonsCode;
 }
+
+/**
+ * One item, in the shape the engine reads: the fields above, and how long
+ * its missed line lasts. A thing with a day carries its kind's length; a
+ * thing with no day is never missed, so it carries none. Set from the table.
+ */
+export type ShapedItem = ShapedItemFields & (
+    | {
+        hasNoDayBit?: undefined;
+        /**
+         * How long the kind's missed line lasts. It is the length for the
+         * answer "The missed line stays a short while", and the length where
+         * "If it is missed" is not asked (Patrick, 179-new and 181-new).
+         */
+        missedLineLastsCode: HowLongCode;
+    }
+    | {
+        /** It has no day: it never comes due and is never missed. Bucket List only. */
+        hasNoDayBit: true;
+        missedLineLastsCode?: undefined;
+    }
+);

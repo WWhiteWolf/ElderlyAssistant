@@ -58,17 +58,17 @@ export function shortWhileWordsOf(lasts: HowLongCode): string {
 }
 
 /**
- * The words of each answer (Patrick, #160-new and 179-new). `shortWhileLasts`
- * is the kind's short while, from the kinds' table.
+ * The words of each answer (Patrick, #160-new and 179-new). `missedLineLasts`
+ * is the kind's missed-line length, from the kinds' table: its short while.
  */
-export function whenMissedWordsOf(code: WhenMissedCode, shortWhileLasts: HowLongCode): string {
+export function whenMissedWordsOf(code: WhenMissedCode, missedLineLasts: HowLongCode): string {
     switch (code) {
         case 'holdUntilDeleted':
             return 'Hold it until I delete it.';
         case 'holdUntilNext':
             return 'Hold it until the next one comes, then let it go.';
         case 'holdAWhile':
-            return `The missed line stays a short while: ${shortWhileWordsOf(shortWhileLasts)}.`;
+            return `The missed line stays a short while: ${shortWhileWordsOf(missedLineLasts)}.`;
         case 'drop':
             return 'Drop it.';
     }
@@ -119,7 +119,7 @@ export const whenMissedOption: OptionMeaning<'whenMissed', WhenMissedValue> = {
     // Drop it is what a reminder is when nothing is chosen, so it shows nothing.
     summary(value, kindFacts) {
         return value !== undefined && value !== 'drop'
-            ? `${WORDS.name}: ${whenMissedWordsOf(value, kindFacts.shortWhileLasts).replace(/\.$/, '')}`
+            ? `${WORDS.name}: ${whenMissedWordsOf(value, kindFacts.missedLineLasts).replace(/\.$/, '')}`
             : undefined;
     },
 
@@ -129,8 +129,9 @@ export const whenMissedOption: OptionMeaning<'whenMissed', WhenMissedValue> = {
     },
 
     // Where it is asked and nothing is chosen, Drop it (Patrick, 176-new).
-    // Where it is not asked, nothing goes across, so the kind keeps its own
-    // length: Appointments, Bucket List, and a reminder with no time.
+    // Where it is not asked, nothing goes across, so the kind's own
+    // missed-line length stands, as on Appointments. A reminder with no time
+    // is not asked, and is never missed.
     toEngine(saved, shaped: ShapedItem): ShapedItem {
         return { ...shaped, whenMissedCode: isAnswer(saved.whenMissed) ? saved.whenMissed : 'drop' };
     },

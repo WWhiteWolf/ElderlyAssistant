@@ -5,7 +5,7 @@
 // the engine's holiday tests did not cover, through the engine itself.
 
 import { baseMoment } from '../leadmoments.ts';
-import type { ShapedItem } from '../inputshape.ts';
+import type { ShapedItem, ShapedItemFields } from '../inputshape.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
 import {
     carriedBitsOf,
@@ -44,7 +44,7 @@ const LOCAL: MoveCalendar = {
 };
 
 /** A shaped reminder; each test changes only the fields it is about. */
-function item(changes: Partial<ShapedItem> = {}): ShapedItem {
+function item(changes: Partial<ShapedItemFields> = {}): ShapedItem {
     return {
         sourceScreenCode: 'appointments',
         itemIdText: 'a1',
@@ -55,8 +55,7 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
         pushBackSourceCode: 'appointmentssnooze',
         doneActionCode: 'advanceDate',
         tickLastsCode: 'aWeek',
-        unansweredWarningLastsCode: 'aWeek',
-        shortWhileLastsCode: 'aWeek',
+        missedLineLastsCode: 'aWeek',
         isDoneBit: false,
         doneOnDailyBit: false,
         leadTimeList: [],

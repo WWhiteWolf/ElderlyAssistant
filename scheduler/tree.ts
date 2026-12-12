@@ -53,25 +53,17 @@ import { daysLater, isSameDate, noonOn, startOfDay, startOfDayAhead } from '../c
 export type WhenMissed = WhenMissedCode | 'unanswered';
 
 /** What the reminder is, from the translator's table and the saved answer to
- *  "If it is missed" (piece 4b, #160-new). */
-export interface ReminderFacts {
+ *  "If it is missed" (piece 4b, #160-new): these facts, and its missed-line
+ *  length or its having no day. */
+export interface ReminderFactsFields {
     // The kind is here only so the check's table can name each row. No
     // branch reads it: every decision stands on the facts below.
     kind: ReminderKind;
     // Daily lives on the Daily page. Its row there is its own page, so it
     // keeps its place on its day, done or not, and every day is its day.
     livesOnDaily: boolean;
-    // It has no day: it never comes due. Bucket List.
-    hasNoDay: boolean;
     // How long the Done tick on its own page lasts.
     tickLasts: HowLong;
-    // The kind's own length for the not-done warning where "If it is
-    // missed" is not asked.
-    unansweredWarningLasts: HowLong;
-    // How long the missed line stays for the answer "The missed line stays
-    // a short while", by the kinds' table's one rule (Patrick, 179-new and
-    // 181-new).
-    shortWhileLasts: HowLong;
     canBeDone: boolean;
     canBeSnoozed: boolean;
     // Its choices include a Delay, by days, which stands past midnight; a
@@ -82,6 +74,22 @@ export interface ReminderFacts {
     waitsUntilNear: boolean;
     whenMissed: WhenMissed;
 }
+
+export type ReminderFacts = ReminderFactsFields & MissedLineFacts;
+
+/** How long its missed line lasts, or that it has no day and is never missed. */
+export type MissedLineFacts =
+    | {
+        hasNoDay: false;
+        // How long the kind's missed line lasts, from the kinds' table: the
+        // length for the answer "The missed line stays a short while", and
+        // where "If it is missed" is not asked (Patrick, 179-new and 181-new).
+        missedLineLasts: HowLong;
+    }
+    | {
+        // It has no day: it never comes due and is never missed. Bucket List.
+        hasNoDay: true;
+    };
 
 /** Where the due day sits against today. */
 export type DayPlace = 'past' | 'today' | 'ahead';
@@ -350,7 +358,8 @@ export type HowLong = HowLongCode;
  *  asked, the kind keeps its own length (Patrick, #160-new). One of If it
  *  is missed's spots; its entry is `reminderFactsOf`. */
 export function warningLasts(r: ReminderFacts): HowLong {
-    if (!r.canBeDone) return 'never';
+    // Nothing with no day is ever missed.
+    if (!r.canBeDone || r.hasNoDay) return 'never';
     switch (r.whenMissed) {
         case 'holdUntilDeleted':
             return 'untilDeleted';
@@ -358,18 +367,16 @@ export function warningLasts(r: ReminderFacts): HowLong {
             // It stays as a line beside the new one, and goes once the new
             // one is marked Done or snoozed (Patrick, #160-new; piece 5a).
             return 'untilNewOneDoneOrSnoozed';
-        case 'holdAWhile':
-            // The kind's own short while, from the kinds' table: 3 days on
-            // Weekly, a week on the others (Patrick, 179-new), and 3 days on
-            // Daily, past the next day's one (Patrick, 181-new).
-            return r.shortWhileLasts;
         case 'drop':
             // The opening message names it, and then it is gone: no missed
             // line on any kind (Patrick, 179-new).
             return 'never';
+        case 'holdAWhile':
         case 'unanswered':
-            // Only where "If it is missed" is not asked: the kind's own length.
-            return r.unansweredWarningLasts;
+            // The kind's own missed-line length, from the kinds' table: the
+            // short while where that is the answer (Patrick, 179-new and
+            // 181-new), and the length where the question is not asked.
+            return r.missedLineLasts;
     }
 }
 
@@ -473,10 +480,10 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
     return {
         kind: shaped.sourceScreenCode,
         livesOnDaily: shaped.livesOnDailyBit === true,
-        hasNoDay: shaped.hasNoDayBit === true,
         tickLasts: shaped.tickLastsCode,
-        unansweredWarningLasts: shaped.unansweredWarningLastsCode,
-        shortWhileLasts: shaped.shortWhileLastsCode,
+        ...(shaped.hasNoDayBit === true
+            ? { hasNoDay: true as const }
+            : { hasNoDay: false as const, missedLineLasts: shaped.missedLineLastsCode }),
         canBeDone: shaped.canBeDoneBit,
         canBeSnoozed: shaped.pushBackSourceCode !== undefined,
         canBeDelayed: shaped.bannerButtonsCode !== undefined

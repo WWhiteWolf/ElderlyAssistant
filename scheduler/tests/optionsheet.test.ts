@@ -140,7 +140,7 @@ function shortWhileMoreProblems(
 }
 
 /** The kinds' table's own short while. */
-const tableShortWhile = (kind: ReminderKind) => kindFactsOf(kind).shortWhileLasts;
+const tableShortWhile = (kind: ReminderKind) => kindFactsOf(kind).missedLineLasts;
 
 export function runOptionSheetTests(): void {
     test('The sheet shows the kind\'s cases, then Flexible and If it is missed where asked', () => {
@@ -153,7 +153,7 @@ export function runOptionSheetTests(): void {
     test('If it is missed offers four answers, longest first, on Daily too (Patrick, 181-new)', () => {
         assertSame([...WHEN_MISSED_ANSWERS], [...ALL_ANSWERS], 'all four, longest first');
         assert(sheetIds('daily').includes('whenMissed'), 'Daily with a time is asked');
-        assertSame(whenMissedWordsOf('holdAWhile', kindFactsOf('daily').shortWhileLasts), 'The missed line stays a short while: 3 days.', 'Daily\'s short while');
+        assertSame(whenMissedWordsOf('holdAWhile', kindFactsOf('daily').missedLineLasts), 'The missed line stays a short while: 3 days.', 'Daily\'s short while');
         assert(!sheetIds('appointments').includes('whenMissed'), 'not asked');
     });
 

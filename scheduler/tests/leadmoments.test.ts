@@ -6,7 +6,7 @@ import {
     weeklyHoldsUntilAfter,
 } from '../leadmoments.ts';
 import type { ClockTimes } from '../leadmoments.ts';
-import type { LeadTime, ShapedItem } from '../inputshape.ts';
+import type { LeadTime, ShapedItem, ShapedItemFields } from '../inputshape.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
 import { momentsFor } from './helpers.ts';
 import { assertSame, test } from './runner.ts';
@@ -45,7 +45,7 @@ const NOTHING_BEFORE: LeadTime = {
  * A date item due on Wednesday the third, at two in the afternoon, with one
  * lead time of nothing-before. Each test changes only the fields it is about.
  */
-function item(changes: Partial<ShapedItem> = {}): ShapedItem {
+function item(changes: Partial<ShapedItemFields> = {}): ShapedItem {
     return {
         sourceScreenCode: 'monthly',
         itemIdText: 'a1',
@@ -56,8 +56,7 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
         pushBackSourceCode: 'monthlydelay',
         doneActionCode: 'advanceDate',
         tickLastsCode: 'aWeek',
-        unansweredWarningLastsCode: 'aWeek',
-        shortWhileLastsCode: 'aWeek',
+        missedLineLastsCode: 'aWeek',
         isDoneBit: false,
         doneOnDailyBit: false,
         leadTimeList: [NOTHING_BEFORE],
@@ -65,7 +64,7 @@ function item(changes: Partial<ShapedItem> = {}): ShapedItem {
     };
 }
 
-function momentsOf(changes: Partial<ShapedItem> = {}, now: number = NOW): number[] {
+function momentsOf(changes: Partial<ShapedItemFields> = {}, now: number = NOW): number[] {
     return momentsFor(item(changes), now, CLOCK);
 }
 
@@ -590,7 +589,7 @@ export function runLeadMomentsTests(): void {
         year: number,
         month: number,
         day: number,
-        changes: Partial<ShapedItem>,
+        changes: Partial<ShapedItemFields>,
     ): number[] {
         return momentsOf({
             sourceScreenCode: 'appointments',

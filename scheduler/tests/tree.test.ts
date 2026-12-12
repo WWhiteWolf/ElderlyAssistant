@@ -24,8 +24,10 @@ import {
     type DayFacts,
     type DayPlace,
     type HowLong,
+    type MissedLineFacts,
     type MomentFacts,
     type ReminderFacts,
+    type ReminderFactsFields,
     type TreeAnswer,
     type WhenMissed,
 } from '../tree.ts';
@@ -43,44 +45,42 @@ interface KindRow {
     // Its choices include a Delay, by days (Patrick).
     canBeDelayed: boolean;
     livesOnDaily: boolean;
-    hasNoDay: boolean;
     tickLasts: HowLong;
-    unansweredWarningLasts: HowLong;
-    shortWhileLasts: HowLong;
+    missedLine: MissedLineFacts;
 }
 
 const KINDS: KindRow[] = [
     {
         kind: 'daily', name: 'Daily', repeats: true, canBeDelayed: false, livesOnDaily: true,
-        hasNoDay: false, tickLasts: 'thatDay', unansweredWarningLasts: 'never', shortWhileLasts: 'threeDaysPastTheNext',
+        tickLasts: 'thatDay', missedLine: { hasNoDay: false, missedLineLasts: 'threeDaysPastTheNext' },
     },
     {
         kind: 'weekly', name: 'Weekly', repeats: true, canBeDelayed: true, livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'threeDays', unansweredWarningLasts: 'threeDays', shortWhileLasts: 'threeDays',
+        tickLasts: 'threeDays', missedLine: { hasNoDay: false, missedLineLasts: 'threeDays' },
     },
     {
         kind: 'monthly', name: 'Monthly', repeats: true, canBeDelayed: true, livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
+        tickLasts: 'aWeek', missedLine: { hasNoDay: false, missedLineLasts: 'aWeek' },
     },
     {
         kind: 'quarterly', name: 'Quarterly', repeats: true, canBeDelayed: true, livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
+        tickLasts: 'aWeek', missedLine: { hasNoDay: false, missedLineLasts: 'aWeek' },
     },
     {
         kind: 'yearly', name: 'Yearly', repeats: true, canBeDelayed: true, livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
+        tickLasts: 'aWeek', missedLine: { hasNoDay: false, missedLineLasts: 'aWeek' },
     },
     {
         kind: 'appointments', name: 'Appointments', repeats: false, canBeDelayed: false, livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'untilDeleted', unansweredWarningLasts: 'untilDealtWith', shortWhileLasts: 'untilDealtWith',
+        tickLasts: 'untilDeleted', missedLine: { hasNoDay: false, missedLineLasts: 'untilDealtWith' },
     },
     {
         kind: 'birthdays', name: 'Birthdays', repeats: true, canBeDelayed: false, livesOnDaily: false,
-        hasNoDay: false, tickLasts: 'aWeek', unansweredWarningLasts: 'aWeek', shortWhileLasts: 'aWeek',
+        tickLasts: 'aWeek', missedLine: { hasNoDay: false, missedLineLasts: 'aWeek' },
     },
     {
         kind: 'bucketlist', name: 'Bucket List', repeats: false, canBeDelayed: false, livesOnDaily: false,
-        hasNoDay: true, tickLasts: 'untilDeleted', unansweredWarningLasts: 'never', shortWhileLasts: 'never',
+        tickLasts: 'untilDeleted', missedLine: { hasNoDay: true },
     },
 ];
 
@@ -184,10 +184,8 @@ function walk(wantRows: boolean): WalkResult {
                         const r: ReminderFacts = {
                             kind: k.kind,
                             livesOnDaily: k.livesOnDaily,
-                            hasNoDay: k.hasNoDay,
                             tickLasts: k.tickLasts,
-                            unansweredWarningLasts: k.unansweredWarningLasts,
-                            shortWhileLasts: k.shortWhileLasts,
+                            ...k.missedLine,
                             canBeDone: true,
                             canBeSnoozed,
                             canBeDelayed,
@@ -313,15 +311,13 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
 // Words for the pinned checks
 // ---------------------------------------------------------------------------
 
-function reminderOf(kind: ReminderKind, over: Partial<ReminderFacts> = {}): ReminderFacts {
+function reminderOf(kind: ReminderKind, over: Partial<ReminderFactsFields> = {}): ReminderFacts {
     const k = KINDS.find((row) => row.kind === kind)!;
     return {
         kind,
         livesOnDaily: k.livesOnDaily,
-        hasNoDay: k.hasNoDay,
         tickLasts: k.tickLasts,
-        unansweredWarningLasts: k.unansweredWarningLasts,
-        shortWhileLasts: k.shortWhileLasts,
+        ...k.missedLine,
         canBeDone: true,
         canBeSnoozed: true,
         canBeDelayed: k.canBeDelayed,
