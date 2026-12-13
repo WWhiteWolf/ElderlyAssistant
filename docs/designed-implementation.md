@@ -364,16 +364,13 @@ log is kept through the same one.
 
 `applyReminderChange` completes the day roll and the clean-up of what
 has run its time first. It
-then puts the person's change through that transaction. Publishing the
-Daily names and running the scheduler happen after the transaction has
-released the queue. The day roll and the clean-up also make their
+then puts the person's change through that transaction. Running the
+scheduler happens after the transaction has released the queue. The day roll and the clean-up also make their
 saved-list changes through this same transaction, with their calculation
 inside it against the latest list.
 
 Backup Export reads the saved list through the queued reader, so an
 export requested during a list change receives the finished result.
-The last-rolled day rides in the backup under `reminder_last_rolled_day`,
-in the fixed form.
 
 A list page keeps the result of that read. A successful read with no
 items for the page is genuinely empty. A failed read is unknown, not
@@ -798,8 +795,8 @@ nothing. The form is written and read back in `constants/dates.ts`, where
 the Holidays day key lives too. The unopened days are counted by
 arithmetic, none when the saved day is today or later. A saved day that
 cannot be read means nothing has been rolled yet, so no misses are claimed
-that once. The last-rolled day is kept under `reminder_last_rolled_day`,
-and a backup carries it under that name in the same form. Days saved by an
+that once. The last-rolled day is kept under `reminder_last_rolled_day`.
+A backup does not carry it (**Backup**). Days saved by an
 earlier build are not read (Patrick: do not worry about past saves).
 
 **What the notice calls the missed day.** "from yesterday" only when it
@@ -966,7 +963,8 @@ off the missed-reminder notes. Merge keeps what is here and adds from
 the backup only what is not already here. A backup reminder is already
 here when it has the same identity the app wrote into the backup file.
 The person's name, the app theme, the popup colors, Letters and Page for Light and for Dark,
-the morning, midday, and evening reminder times are saved. Replace
+the morning, midday, and evening reminder times, and the typed holiday
+dates are saved. Replace
 writes those from the file when the file has them. Merge does not take
 them. The name is not a special case. The home arrangement is the home
 page's own order, not one of those Settings. Export asks the home page
@@ -980,6 +978,35 @@ keeps a birthdate, they
 write the year of birth and derive the next fire date from it, so an
 older backup still keeps the birthdate. One unknown kind rejects the whole file
 and changes nothing. After Replace or Merge, OK lands on Home.
+
+**A restored list starts from the day Replace was tapped.** A backup does
+not carry the day the list was last rolled, and Replace writes that day as
+the day of the restore. The days since the backup was made are not called
+missed, since what was done on them is not in the file. A reminder really
+missed on one of them is not reported either. A missed day already on a
+reminder when the backup was made comes back only if its line would still
+show on the day of the restore, by the reminder's answer to "If it is
+missed". A miss after the restore is told as usual.
+
+**What Replace does, in order.** Everything it will put on the phone is
+worked out first. Then it is all saved, the list first, in the saved list's
+own turn. It never asks for the list that is there, so it can mend one that
+is damaged. The alerts are set once, after everything is in, so they follow
+the restored reminder times and holiday dates. If something cannot be saved,
+the page says some of the backup may not be in place and to tap Replace from
+Backup again, and the alerts are set from what is there.
+
+Merge is one change to the saved list. It needs the list that is there, and
+when that cannot be read it changes nothing and says that Replace is the way
+back. The warning on a list page that could not be read says the same, in
+the same sentence, `REPLACE_IS_THE_WAY_BACK`.
+
+The file itself, written and read back, is `modules/backup-file.ts`. Export
+is `modules/backup-export.ts`. Checking a file, Replace and Merge are
+`modules/backup-restore.ts`. The page only asks and says what happened.
+Export and Replace each have to give an answer for every thing a backup
+carries its own way, through `ownWayByName` in `constants/saved-names.ts`:
+one left out of either does not pass the TypeScript check.
 
 ## Scheduled Reminders
 

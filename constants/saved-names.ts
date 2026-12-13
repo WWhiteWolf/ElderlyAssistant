@@ -6,13 +6,14 @@
 //               from the file, and Merge leaves the phone's.
 //   'own'     — carried, with its own rule for Replace and Merge, kept by the
 //               file that reads and writes it.
+//   'today'   — not carried, and Replace writes the day it was done.
 //   'cleared' — not carried, and Replace takes it off the phone.
 //   'none'    — not carried, and left as it is.
 // A backup file names each thing it carries by the same name.
 //
 // Plain, with no React Native, so the Mac tests load it.
 
-export type BackupCarries = 'setting' | 'own' | 'cleared' | 'none';
+export type BackupCarries = 'setting' | 'own' | 'today' | 'cleared' | 'none';
 
 interface SavedName {
     readonly name: string;
@@ -22,7 +23,7 @@ interface SavedName {
 export const SAVED = {
     // The reminders.
     reminderList: { name: 'reminder_items', backup: 'own' },
-    lastRolledDay: { name: 'reminder_last_rolled_day', backup: 'own' },
+    lastRolledDay: { name: 'reminder_last_rolled_day', backup: 'today' },
 
     // The Home page's own arrangement. It is not a Setting.
     homeOrder: { name: 'home_badge_order', backup: 'own' },
@@ -70,6 +71,16 @@ export type SavedKey = keyof typeof SAVED;
 export type CarriedOwnWay = {
     [K in SavedKey]: (typeof SAVED)[K]['backup'] extends 'own' ? K : never;
 }[SavedKey];
+
+/**
+ * What Export or Replace makes of each of those entries, by its saved name.
+ * Both go through here, and TypeScript refuses either when an entry is left out.
+ */
+export function ownWayByName<T>(values: Record<CarriedOwnWay, T>): Record<string, T> {
+    const out: Record<string, T> = {};
+    for (const key of Object.keys(values) as CarriedOwnWay[]) out[SAVED[key].name] = values[key];
+    return out;
+}
 
 /** The saved names a backup treats one way, in the order written above. */
 export function savedNamesWhereBackup(carries: BackupCarries): string[] {

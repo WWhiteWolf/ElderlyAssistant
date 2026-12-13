@@ -199,6 +199,10 @@ the one on Skip.
   log starts again with "Earlier log entries could not be read."
 - **What a backup carries.** The dates a person typed for holidays are
   saved in the backup too. The Backup passage leaves them out.
+- **What Replace does with the days since the backup.** The restored list
+  starts from the day of the Replace, so those days are not called missed, and
+  one really missed on them is not reported. The Backup passage does not say
+  so.
 
 ## What the guide does not say yet
 

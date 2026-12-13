@@ -61,16 +61,9 @@ instead.
   same rule for the Options sheet, Save, Restore, the quick list and the
   engine; nothing is guessed. Decided for Time zone, the Monthly pair and
   Holidays in turn, so it governs every option.
-- **These Settings go in the backup** (Patrick, #116-new): the name,
-  the app theme, the popup colors, Letters and Page for Light and for Dark, the morning,
-  midday, and evening reminder times. Export saves them. Replace
-  writes them from the file. Merge does not take them. The name is
-  not a special case.
-- **The home arrangement is the home page's own order** (Patrick,
-  2026-10-06). It is not a Setting. Export asks the home page for it
-  and saves it. Replace writes it back when the file has it. Merge
-  leaves the arrangement on the phone. A backup made before this
-  does not contain it, and it still loads.
+- **What a backup carries, and what Replace and Merge do with each thing,
+  the Settings and the home arrangement included,** is in
+  `docs/designed-implementation.md` under **Backup**, and only there.
 - **Landscape is an optional view.** The allowed turns are 0°, 90°
   counter-clockwise, and 270° counter-clockwise. 180° upside-down is
   out.

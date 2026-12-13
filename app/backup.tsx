@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { useRouter } from 'expo-router';
@@ -13,41 +12,35 @@ import {
 } from 'react-native';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
 import { Theme, useTheme, useThemeControls } from '../constants/Themes';
-import {
-    writeReplacedBackupSettings,
-} from '../modules/backup-settings';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
-import { BACKUP_VERSION, exportBackup } from '../modules/backup-export';
-import { loadEnteredHolidayDates } from '../modules/options/holidays/holiday-dates';
-import { homeArrangementFromBackup, writeHomeArrangement } from '../modules/home-badges';
-import { applyReminderChange, type ReminderItem } from '../modules/reminder-items';
-import { mergeLastRolledDay, replaceLastRolledDay } from '../scheduler/last-rolled-day.ts';
-import { sanitizeCurrentReminderItems } from '../scheduler/translators/translate.ts';
-import { oneTimesAsAppointmentsIn } from '../modules/one-time-to-appointment';
-import { SAVED, savedNamesWhereBackup } from '../constants/saved-names';
+import { exportBackup } from '../modules/backup-export';
+import {
+    REPLACE_IS_THE_WAY_BACK,
+    readBackup,
+    type BackupProblem,
+    type CheckedBackup,
+} from '../modules/backup-restore';
+import { mergeFromBackup, replaceFromBackup } from '../modules/reminder-items';
 
-type RestoredBackup = {
-    data: Record<string, string | null>;
-    reminderItems: ReminderItem[];
+/** What is said of a file that cannot be used. */
+const FILE_PROBLEMS: Record<BackupProblem, { title: string; message: string }> = {
+    unreadable: {
+        title: 'Not a valid backup',
+        message: 'That file could not be read as a backup. Nothing was changed.',
+    },
+    notOurs: {
+        title: 'Not a backup from this app',
+        message: 'That file is not a backup made by Daily Reminders. Nothing was changed.',
+    },
+    otherVersion: {
+        title: 'Not a current backup',
+        message: 'That file was made by a different version of Daily Reminders. Nothing was changed.',
+    },
+    unknownReminders: {
+        title: 'Not a current backup',
+        message: 'That file contains reminders this version of Daily Reminders does not recognize. Nothing was changed.',
+    },
 };
-
-function itemsFromBackup(raw: string | null | undefined): ReminderItem[] | null {
-    if (raw == null) return [];
-    if (typeof raw !== 'string' || !raw) return null;
-    try {
-        // A backup's One Times become Appointments first (#161-new).
-        const now = Date.now();
-        return sanitizeCurrentReminderItems(oneTimesAsAppointmentsIn(JSON.parse(raw), now), now);
-    } catch {
-        return null;
-    }
-}
-
-function mergeReminderLists(current: ReminderItem[], incoming: ReminderItem[]): ReminderItem[] {
-    const have = new Set(current.map((one) => one.id));
-    const added = incoming.filter((one) => !have.has(one.id));
-    return [...current, ...added];
-}
 
 export default function BackupScreen() {
     const router = useRouter();
@@ -59,49 +52,40 @@ export default function BackupScreen() {
         void exportBackup();
     };
 
-    const applyReplace = async (backup: RestoredBackup) => {
-        try {
-            await applyReminderChange(() => backup.reminderItems);
-            const { data } = backup;
-            await replaceLastRolledDay(data[SAVED.lastRolledDay.name]);
-            await writeReplacedBackupSettings(AsyncStorage, data);
-            // The typed holiday dates came with the settings; read them into
-            // the app's copy so every reminder sees them at once.
-            await loadEnteredHolidayDates(AsyncStorage);
-            const arrangement = homeArrangementFromBackup(data[SAVED.homeOrder.name]);
-            if (arrangement) await writeHomeArrangement(AsyncStorage, arrangement);
-            await reloadPreferences();
-            await AsyncStorage.multiRemove(savedNamesWhereBackup('cleared'));
+    const sayDone = (title: string, message: string) => {
+        Alert.alert(title, message, [
+            { text: 'OK', onPress: () => router.replace('/home') },
+        ]);
+    };
 
-            Alert.alert('Replace complete', 'Your backup has been restored.', [
-                { text: 'OK', onPress: () => router.replace('/home') },
-            ]);
-        } catch {
+    const applyReplace = async (backup: CheckedBackup) => {
+        const allIn = await replaceFromBackup(backup);
+        await reloadPreferences();
+        if (allIn) {
+            sayDone('Replace complete', 'Your backup has been restored.');
+        } else {
             Alert.alert(
                 'Restore failed',
-                'Something went wrong while restoring. Your data may be incomplete — you can try again.',
+                'Some of your backup may not be in place. Tap Replace from Backup to try again.',
             );
         }
     };
 
-    const applyMerge = async (backup: RestoredBackup) => {
-        try {
-            await applyReminderChange((current) =>
-                mergeReminderLists(current, backup.reminderItems)
-            );
-            await mergeLastRolledDay(backup.data[SAVED.lastRolledDay.name]);
-            Alert.alert('Merge complete', 'Your backup has been merged.', [
-                { text: 'OK', onPress: () => router.replace('/home') },
-            ]);
-        } catch {
+    const applyMerge = async (backup: CheckedBackup) => {
+        const outcome = await mergeFromBackup(backup);
+        if (outcome === 'merged') {
+            sayDone('Merge complete', 'Your backup has been merged.');
+        } else {
             Alert.alert(
-                'Restore failed',
-                'Something went wrong while restoring. Your data may be incomplete — you can try again.',
+                'Merge failed',
+                outcome === 'unread'
+                    ? `Your reminders on this phone could not be read, so nothing was changed. ${REPLACE_IS_THE_WAY_BACK}`
+                    : 'The merged list could not be saved. Nothing was changed.',
             );
         }
     };
 
-    const pickBackupFile = async (): Promise<RestoredBackup | null> => {
+    const pickBackupFile = async (): Promise<CheckedBackup | null> => {
         try {
             const result = await DocumentPicker.getDocumentAsync({
                 type: 'application/json',
@@ -109,44 +93,10 @@ export default function BackupScreen() {
             });
             if (result.canceled || !result.assets || !result.assets[0]) return null;
 
-            const raw = await new File(result.assets[0].uri).text();
-
-            let parsed: any;
-            try {
-                parsed = JSON.parse(raw);
-            } catch {
-                Alert.alert(
-                    'Not a valid backup',
-                    'That file could not be read as a backup. Nothing was changed.',
-                );
-                return null;
-            }
-
-            if (!parsed || parsed.type !== 'remember-backup' || !parsed.data) {
-                Alert.alert(
-                    'Not a backup from this app',
-                    'That file is not a backup made by Daily Reminders. Nothing was changed.',
-                );
-                return null;
-            }
-            if (parsed.version !== BACKUP_VERSION) {
-                Alert.alert(
-                    'Not a current backup',
-                    'That file is from an older backup. Nothing was changed.',
-                );
-                return null;
-            }
-
-            const data = parsed.data as Record<string, string | null>;
-            const reminderItems = itemsFromBackup(data[SAVED.reminderList.name]);
-            if (reminderItems === null) {
-                Alert.alert(
-                    'Not a current backup',
-                    'That file contains reminders this version of Daily Reminders does not recognize. Nothing was changed.',
-                );
-                return null;
-            }
-            return { data, reminderItems };
+            const backup = readBackup(await new File(result.assets[0].uri).text(), Date.now());
+            if (typeof backup !== 'string') return backup;
+            Alert.alert(FILE_PROBLEMS[backup].title, FILE_PROBLEMS[backup].message);
+            return null;
         } catch {
             Alert.alert(
                 'Import failed',

@@ -2,16 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Alert, Platform } from 'react-native';
+import { backupFileText, type BackupData } from './backup-file';
 import { readBackupSettings } from './backup-settings';
 import { homeOrderText, readHomeArrangement } from './home-badges';
 import { readSavedReminderItems } from './reminder-list-storage';
 import { dayKeyOf, twentyFourHourTime } from '../constants/dates';
-import { readLastRolledDay } from '../scheduler/last-rolled-day';
-import { SAVED, type CarriedOwnWay } from '../constants/saved-names';
-
-// Bump this only when the backup shape changes, so Restore can reject a file
-// whose shape this version does not understand.
-export const BACKUP_VERSION = 3;
+import { ownWayByName } from '../constants/saved-names';
 
 /** The file's name, such as Daily-Reminders-Backup-2026-12-10-0905.json. */
 function backupFileName(now: Date): string {
@@ -37,17 +33,11 @@ async function saveBackupIntoChosenFolder(json: string, fileName: string): Promi
     Alert.alert('Backup saved', `Your backup was saved as ${fileName}.`);
 }
 
-async function shareBackup(data: Record<string, string | null>): Promise<void> {
+async function shareBackup(data: BackupData): Promise<void> {
     try {
-        const backup = {
-            app: 'Daily Reminders',
-            type: 'remember-backup',
-            version: BACKUP_VERSION,
-            exportedAt: new Date().toISOString(),
-            data,
-        };
-        const json = JSON.stringify(backup, null, 2);
-        const fileName = backupFileName(new Date());
+        const now = new Date();
+        const json = backupFileText(data, now);
+        const fileName = backupFileName(now);
 
         if (Platform.OS === 'android') {
             await saveBackupIntoChosenFolder(json, fileName);
@@ -84,26 +74,21 @@ async function shareBackup(data: Record<string, string | null>): Promise<void> {
 /** Use the same export process from Backup & Restore and after a new item. */
 export async function exportBackup(): Promise<void> {
     try {
-        const [saved, lastDate, settings, arrangement] = await Promise.all([
+        const [saved, settings, arrangement] = await Promise.all([
             readSavedReminderItems(),
-            readLastRolledDay(),
             readBackupSettings(AsyncStorage),
             readHomeArrangement(AsyncStorage),
         ]);
         if (saved.failed) {
             throw new Error('The saved reminder list could not be read.');
         }
-        // Every entry the backup carries its own way, each under its saved name.
-        const ownWay: Record<CarriedOwnWay, string | null> = {
-            reminderList: saved.raw,
-            lastRolledDay: lastDate,
-            homeOrder: homeOrderText(arrangement),
+        const data: BackupData = {
+            ...ownWayByName({
+                reminderList: saved.raw,
+                homeOrder: homeOrderText(arrangement),
+            }),
+            ...settings,
         };
-        const data: Record<string, string | null> = {};
-        for (const key of Object.keys(ownWay) as CarriedOwnWay[]) {
-            data[SAVED[key].name] = ownWay[key];
-        }
-        Object.assign(data, settings);
         await shareBackup(data);
     } catch {
         Alert.alert(

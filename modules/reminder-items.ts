@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PAGE_LABELS } from '../constants/page-names';
 import { DAY_NAMES, fullDateText, sameCalendarDay, twelveHourTime, weekdayDateText } from '../constants/dates';
 import {
@@ -28,8 +29,11 @@ import { doneTapped, pushBackTapped, skipTapped, type Tapped } from './taps';
 import {
     changeSavedReminderItems,
     readSavedReminderItems,
+    takeReminderListTurn,
     type SavedReminderListRead,
 } from './reminder-list-storage';
+import { mergeWith, replaceWith, type CheckedBackup } from './backup-restore';
+import { loadEnteredHolidayDates } from './options/holidays/holiday-dates';
 
 export type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types';
 export {
@@ -86,9 +90,8 @@ export async function loadReminderItems(): Promise<ReminderItem[]> {
     return saved.failed ? [] : saved.items;
 }
 
-// Publish the app-facing side effects after the physical list transaction has
-// released its queue.
-async function publishReminderItems(items: ReminderItem[]): Promise<void> {
+// Bring the phone's alerts up to date, and say so when they do not all fit.
+async function setAlerts(): Promise<void> {
     warnIfFull(await runScheduler());
 }
 
@@ -108,9 +111,28 @@ export async function applyReminderChange(
     try {
         await afterSave();
     } finally {
-        await publishReminderItems(next);
+        await setAlerts();
     }
     return next;
+}
+
+/**
+ * The one app-facing door for putting a backup in place of what is on the
+ * phone. What it does, and in what order, is in `modules/backup-restore.ts`.
+ */
+export function replaceFromBackup(backup: CheckedBackup): Promise<boolean> {
+    return replaceWith(backup, Date.now(), {
+        rollDay: runDailyReset,
+        inListTurn: takeReminderListTurn,
+        storage: AsyncStorage,
+        readHolidayDates: () => loadEnteredHolidayDates(AsyncStorage),
+        setAlerts,
+    });
+}
+
+/** The one app-facing door for adding what a backup has and the phone does not. */
+export function mergeFromBackup(backup: CheckedBackup): ReturnType<typeof mergeWith> {
+    return mergeWith(backup, applyReminderChange);
 }
 
 export type SnoozeReminderResult = {

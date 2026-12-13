@@ -8,11 +8,14 @@ import { Theme, useTheme } from '../constants/Themes';
 export function ReadFailure({
     title,
     leftAlone,
+    wayBack,
 }: {
     /** What could not be read. */
     title: string;
     /** That what is on the phone was left as it was. */
     leftAlone: string;
+    /** How to get back what could not be read, when there is a way. */
+    wayBack?: string;
 }) {
     const router = useRouter();
     const styles = makeStyles(useTheme());
@@ -23,6 +26,7 @@ export function ReadFailure({
                 {leftAlone} Close Daily Reminders and reopen it.
                 If this warning is still here, tap Feedback.
             </Text>
+            {wayBack === undefined ? null : <Text style={styles.text}>{wayBack}</Text>}
             <TouchableOpacity
                 style={styles.button}
                 onPress={() => {

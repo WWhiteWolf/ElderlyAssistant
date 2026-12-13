@@ -83,6 +83,10 @@ will keep behaving as if it is really today.
 - The line’s date and time are written from the clock at the
   tap, on Daily and on the shared cadence page
 
+**Replace from Backup**
+
+- The day the restored list starts from is today
+
 **Scheduled Reminders**
 
 - “When it comes due next” is judged from now

@@ -9,6 +9,7 @@ import {
     type SavedListRead,
     type SavedListStorage,
     type SavedListStore,
+    type TakeTurn,
 } from './saved-list-store.ts';
 import { SAVED } from '../constants/saved-names.ts';
 
@@ -32,3 +33,6 @@ export function changeSavedReminderItems(
 ): Promise<ReminderItem[]> {
     return savedReminderListStore.change(patch);
 }
+
+/** Do other work on the saved list in its own turn, with no change under way. */
+export const takeReminderListTurn: TakeTurn = savedReminderListStore.takeTurn;

@@ -31,7 +31,7 @@ holds for Birthdays too is yours to say (finding 43 in
 docs/code-analysis.md).
 
 1. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on
-   your phone as build 139. Then 58. Starting April 2027, Apple
+   your phone. Then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
@@ -62,15 +62,16 @@ docs/code-analysis.md).
    to find each place the easy way was taken. The findings are in
    docs/code-analysis.md. Part one, the engine and its tests, is read,
    and its fixes are on your phone, except the next one worked out
-   three ways (Noted 15). The
+   three ways (Noted 14). The
    leads wait until later. Part two, the Options
    folders and the rest of the app's own files, is read too: findings
    42 to 56. Part three, the dates, colors, names and guide-words files,
    is read: findings 57 to 70. Part four, the shared pieces the pages are
    built from, is read: findings 71 to 94, and 119, found since. Part
    five, the pages themselves, is read: findings 95 to 118. Of parts two
-   to five, the double tap on Done, Done after a Skip and the log are
-   fixed on the Mac (findings 46, 47, 51, 58, 71, 74, 75, 110 and 119) and
+   to five, the double tap on Done, Done after a Skip, and the log are on
+   your phone in build 141 (findings 46, 47, 51, 58, 71, 74, 75, 110 and
+   119), Restore is fixed on the Mac (54, 96, 97, 98 and 113), and
    finding 95 is settled. The rest are not built; which are fixed is yours to choose.
    Nine things in part five go wrong in the app:
    - Save on Edit puts the reminder back as it was when you opened the
@@ -78,12 +79,13 @@ docs/code-analysis.md).
      Settled your way: an alert no longer drops down over Edit (Pending
      2). Save itself is left as it is.
    - Replace from a backup cannot mend a list that is damaged, which is
-     when you would need it most.
+     when you would need it most. Fixed on the Mac (Pending 5).
    - After a Replace, the alerts keep the phone's old morning, midday
      and evening times until the app is next opened. A restore that
-     stops halfway leaves some of the old and some of the new.
+     stops halfway leaves some of the old and some of the new. Fixed on
+     the Mac (Pending 5).
    - Replace from an older backup calls every day since it was made
-     missed.
+     missed. Fixed on the Mac (Pending 5).
    - A save that fails says nothing.
    - Edit, Calendar, Scheduled Reminders and Holiday Dates show a list
      they could not read as an empty one.
@@ -93,23 +95,22 @@ docs/code-analysis.md).
    - Calendar left open does not show a change made meanwhile, until
      you leave it and come back.
    - Two quick taps on Save ask about a backup twice.
-   Waiting on you from part five: whether a restored list starts from
-   today; what a reminder's details should say about when it comes; the
-   words on Backup and Settings; and, when a reminder is on the 31st and
+   Waiting on you from part five: what a reminder's details should say
+   about when it comes; the words on Backup and Settings; and, when a reminder is on the 31st and
    you pick April 30, whether you mean the 30th or the end of every
    month.
    Eight things in part four go wrong in the app:
-   - Tapping Done twice before the tick shows counts as two Dones. Fixed
-     on the Mac (Pending 3).
+   - Tapping Done twice before the tick shows counts as two Dones. Fixed,
+     in build 141 (Pending 3).
    - On a Weekly you skipped, Done on its row marked next week done
-     instead of this one. Fixed on the Mac (Pending 3).
+     instead of this one. Fixed, in build 141 (Pending 3).
    - A birth year typed as two digits, 45, is saved as 2045.
    - On Holidays, a typed date that is not a real one saves another
      date: January 1, for a holiday showing question marks.
-   - A note on a "Missed" or "Skipped" log line replaced the word. Fixed
-     on the Mac (Pending 4).
-   - A log page left open could wipe out a line written since. Fixed on
-     the Mac (Pending 4).
+   - A note on a "Missed" or "Skipped" log line replaced the word. Fixed,
+     in build 141 (Pending 4).
+   - A log page left open could wipe out a line written since. Fixed, in
+     build 141 (Pending 4).
    - Cancel on the time pop-up leaves a Daily with no time set at noon,
      and forgets which clock the time was set with.
    - On the day the clocks go ahead, a time from 2:00 to 2:59 in the
@@ -140,9 +141,9 @@ PENDING
 ------------------------------------------------------------------
 Things waiting on something — mostly on a build.
 
-1. WHAT TO LOOK FOR ON YOUR PHONE. Build 139 is on it, made when the
-   engine work was done, and it carries everything built so far. What
-   you will see:
+1. WHAT TO LOOK FOR ON YOUR PHONE. Build 141 is on it, installed after
+   deleting the app. It carries everything built so far except Restore
+   (Pending 5). What you will see, besides Pending 2, 3 and 4:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -157,7 +158,6 @@ Things waiting on something — mostly on a build.
      taking the time off takes it away. A Delay tapped after midnight
      on last night's Daily no longer saves a snooze that could never
      sound.
-   - Every log line writes its time as "09:05".
    - The opening notice names the day a reminder was missed when it was
      not yesterday: "Pills from Mon Dec 9 is hanging!"
    - The Appointment alert says "Due: Dec 5, 2026 at 2:00 PM".
@@ -184,12 +184,12 @@ Things waiting on something — mostly on a build.
    hour before. The early alert offered only OK, and its row only Done.
    At its own time, a Birthday had Done, OK and the delays on the alert,
    and Snooze beside Done on the row.
-2. ALERTS STAY OFF THE EDIT PAGE. Built on the Mac; it needs a new build
-   to reach your phone. With New or Edit open, a reminder that comes due
-   should make its sound and not drop down. Swipe down from the top of the
-   screen and it should be in the list, with its buttons. On any other
-   page it should drop down as before.
-3. A TAP COUNTS ONCE. Built on the Mac; it needs the same new build.
+2. ALERTS STAY OFF THE EDIT PAGE. On your phone in build 141.
+   With New or Edit open, a reminder that comes due should make its sound
+   and not drop down. Swipe down from the top of the screen and it should
+   be in the list, with its buttons. On any other page it should drop down
+   as before.
+3. A TAP COUNTS ONCE. On your phone in build 141.
    Worth trying:
    - Tap Done twice, quickly, on a Monthly. It should move on one month,
      not two, with one line on its log.
@@ -200,8 +200,7 @@ Things waiting on something — mostly on a build.
    - Skip a Monthly. When its next alert comes, its buttons should work.
    - Skip a Weekly, then tap Done on its row the same day. The tick should
      take the place of Skipped, and next week's alert should still come.
-4. THE LOG. Built on the Mac; it needs the same new build. Each log starts
-   empty with that build: the lines on your phone now do not carry over.
+4. THE LOG. On your phone in build 141.
    Worth trying:
    - Mark something Done and look at its log. The time should read
      "9:15 AM".
@@ -215,6 +214,24 @@ Things waiting on something — mostly on a build.
    - Swipe a line and Delete it, and try Clear All.
    If a log is ever damaged, it starts again with a line saying "Earlier
    log entries could not be read." There is no way to try that on purpose.
+5. RESTORE FROM A BACKUP. Built on the Mac; it needs a new build. Build 141
+   still has the old Restore: after a Replace the days since the backup may
+   be called missed, and the "Morning of" alerts are right only once you
+   leave the app and come back.
+   Backups you already have still work. Worth trying:
+   - Export a backup. Change your morning time in Settings, then Replace
+     from that backup. Your old morning time should be back, and Scheduled
+     Reminders should show the "Morning of" alerts at it straight away.
+   - Replace from a backup a week or more old. The days since then should
+     not be called missed. A missed line from before the backup comes back
+     only if it would still be showing today, as it would on a reminder
+     set to "Hold it until I delete it".
+   - Delete a reminder that is in the backup, then Merge. It should come
+     back, and nothing else should change.
+   Replace putting right a damaged list is checked on the Mac; there is no
+   way to try that on purpose. If Replace ever says some of your backup may
+   not be in place, tap it again. A reminder you really missed between the
+   backup and the restore is not reported.
 
 
 NOTED, NOT STARTED
@@ -225,7 +242,7 @@ NOTED, NOT STARTED
 3. From the watch, Done opened and closed the app, and the missed
    notice waited for another open.
 4. A Daily alert opened the Home page.
-5. An old alert can still mark a reminder done. Fixed on the Mac with
+5. An old alert can still mark a reminder done. Fixed, in build 141, with
    Pending 3: an alert acts only on the time it came for, and does
    nothing once that time is done or skipped. An old alert for a time you
    never answered still marks that old time, as you decided.
@@ -239,25 +256,22 @@ NOTED, NOT STARTED
     the date box just stays open. It is fixed with finding 99.
 12. Which kinds can be without a time is decided in one place by naming
     Daily, not by the kinds' table. Nothing you see changes.
-13. The design's list of what a backup carries leaves out the typed
-    holiday dates, which a backup does carry. A wording fix in the
-    documents; nothing you see changes.
-14. The features document (docs/Memory features.docx) is behind the app.
+13. The features document (docs/Memory features.docx) is behind the app.
     It says the backup carries the logs, describes One Time as its own
     page, calls the someday page Extended rather than Bucket List, and
     lists Time zone under Options; there may be more. Your decision:
     left for later.
-15. When is the next one? The app works that out three separate ways,
+14. When is the next one? The app works that out three separate ways,
     in three places: when it sets the alert; when Done moves a
     Monthly, Quarterly, Yearly or Birthday on; and when a Birthday is
     saved or restored. Copies like that can drift apart. The better
     way is one place that answers it, with the others asking. Merging
     them is meant to change nothing you see. A piece of its own, next
     in the code analysis.
-16. An Appointment's "1 day before" reminder counts a whole 24 hours.
+15. An Appointment's "1 day before" reminder counts a whole 24 hours.
     On the night the clocks go back in the autumn, it would speak an
     hour off its time. Found by reading the code, not tried.
-17. A day of your own on February 29, on a Holidays list of a reminder
+16. A day of your own on February 29, on a Holidays list of a reminder
     that repeats, moves nothing in a year without a February 29. Your
     ruling says it goes to February 28. The Holidays page also shows it
     as March 1 in such a year. Checked by running the code (finding 42).
@@ -293,6 +307,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+296. 223-new (2026-12-13) — Restore from a backup, fixed on the Mac.
+    Replace can mend a damaged list, and sets the alerts from the restored
+    times. A restored list starts from the day you tapped Replace, so the days since
+    the backup are not called missed (my suggestion; you agreed). The
+    messages say what really happened. The design's list of what a backup
+    carries now has your typed holiday dates. I first built in protection
+    for a Replace cut off partway; you pointed out you could never leave
+    one that fast, and it came out. Not on your phone yet (Pending 5).
 295. 222-new (2026-12-13) — The rest of the log, fixed on the Mac. A
     damaged log starts again and says so. Lines written together are all
     kept, and an open Log page cannot wipe out a newer one. A note sits

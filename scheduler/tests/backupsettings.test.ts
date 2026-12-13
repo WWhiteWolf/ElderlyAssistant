@@ -1,7 +1,7 @@
 import {
     BACKUP_SETTING_NAMES,
     readBackupSettings,
-    writeReplacedBackupSettings,
+    settingsFromBackup,
 } from '../../modules/backup-settings.ts';
 import {
     clearEnteredHolidayDate,
@@ -38,32 +38,20 @@ export async function runBackupSettingsTests(): Promise<void> {
         assertSame(got[NAME('eveningTime')], '18:00', 'the evening time is in the read');
     });
 
-    await asyncTest('A full restore writes keys the file has and leaves the rest', async () => {
-        const { storage, store } = memoryStorage({
-            [NAME('userName')]: 'Old',
-            [NAME('theme')]: 'light',
-            [NAME('morningTime')]: '08:00',
-        });
-        await writeReplacedBackupSettings(storage, {
-            [NAME('userName')]: 'Pat',
-            [NAME('theme')]: 'dark',
-        });
-        assertSame(store[NAME('userName')], 'Pat', 'the name comes from the file');
-        assertSame(store[NAME('theme')], 'dark', 'the theme comes from the file');
-        assertSame(store[NAME('morningTime')], '08:00', 'a missing file key is left as it is');
+    test('Replace takes the Settings the file has and leaves the rest out', () => {
+        assertSame(
+            settingsFromBackup({ [NAME('userName')]: 'Pat', [NAME('theme')]: 'dark', [NAME('dailyLog')]: 'x' }),
+            { [NAME('userName')]: 'Pat', [NAME('theme')]: 'dark' },
+            'only what the file has, and only Settings',
+        );
     });
 
-    await asyncTest('A full restore clears a Settings key the file carries empty', async () => {
-        const { storage, store } = memoryStorage({
-            [NAME('userName')]: 'Pat',
-            [NAME('theme')]: 'dark',
-        });
-        await writeReplacedBackupSettings(storage, {
-            [NAME('userName')]: '',
-            [NAME('theme')]: null,
-        });
-        assert(!(NAME('userName') in store), 'an empty name is removed');
-        assert(!(NAME('theme') in store), 'a null theme is removed');
+    test('A Setting the file carries empty comes off the phone', () => {
+        assertSame(
+            settingsFromBackup({ [NAME('userName')]: '', [NAME('theme')]: null }),
+            { [NAME('userName')]: null, [NAME('theme')]: null },
+            'an empty name and a null theme are both taken off',
+        );
     });
 
     await asyncTest('A typed date is saved to storage and the app\'s copy together, and a backup carries it', async () => {
@@ -97,16 +85,21 @@ export async function runBackupSettingsTests(): Promise<void> {
         assertSame(new Set(names).size, names.length, 'every saved name is its own');
     });
 
-    test('A backup carries three things its own way, and Replace clears the run notes', () => {
+    test('What a backup does with each thing that is not a Setting', () => {
         assertSame(
             savedNamesWhereBackup('own'),
-            [NAME('reminderList'), NAME('lastRolledDay'), NAME('homeOrder')],
-            'the list, the last-rolled day and the Home order',
+            [NAME('reminderList'), NAME('homeOrder')],
+            'carried its own way: the list and the Home order',
+        );
+        assertSame(
+            savedNamesWhereBackup('today'),
+            [NAME('lastRolledDay')],
+            'not carried, and written as the day of the restore: the last-rolled day',
         );
         assertSame(
             savedNamesWhereBackup('cleared'),
             [NAME('health'), NAME('noticeSeen'), NAME('misses')],
-            'the run record, what was said, and the misses',
+            'taken off by Replace: the run record, what was said, and the misses',
         );
     });
 }

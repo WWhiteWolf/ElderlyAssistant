@@ -42,6 +42,7 @@ import { runOpeningTests } from './opening.test.ts';
 import { runSavedListStorageTests } from './savedliststorage.test.ts';
 import { runReminderLogTests } from './reminderlogs.test.ts';
 import { runBackupSettingsTests } from './backupsettings.test.ts';
+import { runBackupRestoreTests } from './backuprestore.test.ts';
 import { runHomeOrderStorageTests, runHomeOrderTests } from './homeorder.test.ts';
 import { runListPlaceTests } from './listplace.test.ts';
 import { runAlertShowingTests } from './alertshowing.test.ts';
@@ -141,6 +142,9 @@ runWaitTests();
 
     console.log('\nBackup Settings');
     await runBackupSettingsTests();
+
+    console.log('\nRestoring from a backup');
+    await runBackupRestoreTests();
 
     console.log('\nList place');
     runListPlaceTests();

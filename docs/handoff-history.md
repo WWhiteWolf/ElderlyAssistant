@@ -17,6 +17,21 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 223-new (2026-12-13): Restore from a backup fixed on the Mac as one piece, findings 96, 97, 98 and 113; protection for a Replace cut off partway built and taken out again; build 141 on his phone
+
+- **Commit.** Patrick said 222-new was committed.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory Fix restore from a backup".
+- **Built, as one piece.** Checking a file, Replace and Merge are in `modules/backup-restore.ts`, out of the page. The file's own form, which Export and the page each had part of, is `modules/backup-file.ts`. Replace never asks for the old list, so it mends a damaged one, and the alerts are set once, after everything is in. How it works is in `docs/designed-implementation.md` under **Backup**.
+- **A restored list starts from the day Replace was tapped (98).** Claude's suggestion, and Patrick agreed. The backup stops carrying the last-rolled day, and Merge's rule for it, which could never run, came out. He was told the cost: a reminder really missed between the backup and the restore is not reported.
+- **Also changed.** Merge and a list page that cannot be read name Replace as the way back, in one sentence. A file from another version is no longer called an older one (a line of finding 108). A file with no reminder list in it is refused. Finding 54's leftover came out. The list of what a backup carries has one home, the design, with the typed holiday dates in it; the rulings point there.
+- **Protection built and taken out.** The first build saved the whole backup on the phone first, finished an interrupted Replace at the next opening, and put every save in the app through one new file. Patrick asked how long a restore takes, estimated at under a second and not timed on a phone, and pointed out that he could never leave one that fast. Claude recommended taking it out, and he agreed. If a save fails, the page says to tap Replace again.
+- **Patrick asked whether the work followed his rule** against the easier way and against a thing in two places, three times over the sitting. The plan had gone to him for a go without the check he had asked for; checked, it took easier ways and worded one thing twice. The finished work lacked in Replace the guard Export has, that nothing a backup carries its own way can be left out; both now go through `ownWayByName`. And he had been told that a missed line comes back with a backup, which had not been checked: it does only if it would still be showing.
+- **Run on the Mac.** The app's real Replace and Merge, with a stand-in for the phone, besides the tests. The page itself was not seen on a screen.
+- **On the phone.** Patrick put build 141 on his iPhone after deleting the app. It carries what 221-new and 222-new built. Restore is not in it.
+- **Next.** Patrick's to say.
+- **Checks.** TypeScript clean; 819 of 819.
+
 ## 222-new (2026-12-13): the rest of the log built on the Mac as one piece: a damaged log, one queue, notes beside the word, the 12-hour time; a log keeps every line; the tests are left out of the cleanup
 
 - **Commit.** Whether 221-new was committed was not asked.

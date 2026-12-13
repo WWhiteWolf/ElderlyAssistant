@@ -20,6 +20,7 @@ import SnoozeSelector from './SnoozeSelector';
 import { twelveHourTime } from '../constants/dates';
 import { PAGE_LABELS, pageLabelFor } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
+import { REPLACE_IS_THE_WAY_BACK } from '../modules/backup-restore';
 import { dayListLine } from '../modules/birth-year';
 import { appointmentWarningLines } from '../modules/one-time-to-appointment';
 import { placeInList, rowUnderPlace } from '../modules/list-place';
@@ -614,6 +615,7 @@ export default function CadenceListPage({
                         <ReadFailure
                             title="Daily Reminders could not read your saved reminders."
                             leftAlone="Your reminders already on this phone were left alone."
+                            wayBack={REPLACE_IS_THE_WAY_BACK}
                         />
                     ) : (
                         <>

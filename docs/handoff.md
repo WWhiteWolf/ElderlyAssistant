@@ -13,12 +13,11 @@ that still governs, not specific tasks that are already done.
 **Daily Reminders** is the store name, the purchase name, and the name in
 the app. The id stays `com.molliedog.ElderlyAssistant`. Version 1.1.0,
 build 128, is on the App Store.
-Version 1.2.0, build 129, is on his iPhone from TestFlight and stays off
-the App Store. The App Store pages, pictures and build history are in
+Version 1.2.0 stays off the App Store. The App Store pages, pictures and build history are in
 `docs/connect-submit.md`.
 
 **Expo has a deadline.** Build 128 was built with the iOS 26 tools, on
-Expo's 54 set. The project is on Expo's 57 set, and build 139, made from
+Expo's 54 set. The project is on Expo's 57 set, and build 141, made from
 it, is on his iPhone. From April
 2027 an upload has to be built with the iOS 27 tools, so the move to Expo's
 58 set must be done before the first upload from then on. Do not switch
@@ -27,20 +26,17 @@ iOS 27. Build 128 does not have to be replaced for it.
 
 **Expo goes up one version at a time, in a session of its own.** Expo
 matches the Xcode to each. He tries each one on his phone before the next.
-Expo 57 is on his phone as build 139; 58 is next. Each step may need the
+Expo 57 is on his phone as build 141; 58 is next. Each step may need the
 text-size patch fitted again. A clean install reports six security warnings,
 all inside Expo's own packages; the report's fix is Expo 58's router, so they
 go with that step.
 
-**Build 139 is on his phone. App code has changed since, on the Mac only.**
-Waiting for a new build: alerts stay off New and Edit, a tap on Done, Skip,
-Snooze or Delay counts once, Done after a Skip on a Weekly counts for
-the week skipped, and the log is rebuilt. Each log starts empty with that
-build. What build 139 brought, what the next build brings, and
-what to try on purpose, are listed for him under Pending in
-`docs/pending.txt`. The
-Options redesign, Steps 1 to 6, has been on his phone since build 137;
-whether he has tried it there is not recorded.
+**Build 141 is on his phone,** installed after he deleted the app, so it
+started empty. It carries everything built except Restore, which is fixed on
+the Mac only and waits for the next build. On build 141 the old Restore
+still runs. He has not yet said what he found on 141. What it brought, what
+waits, and what to try on purpose are listed for him under Pending in
+`docs/pending.txt`.
 
 ## Standing rulings
 
@@ -109,18 +105,21 @@ Every part is read, and which findings are fixed is his to choose. Each fixed on
 - **Part five, `app/`,** findings 95 to 118. Nine are faults, 95 to 103.
   What is his to say is at the end of the part.
 
-Of parts two to five, built on the Mac and not on his phone: 46, 47, 51, 58,
-71, 74, 75, 95, 110 and 119. The rest are not built.
+Of parts two to five, on his phone in build 141: 46, 47, 51, 58, 71, 74, 75,
+95, 110 and 119. Built on the Mac and not on his phone: Restore, findings 54,
+96, 97, 98 and 113. The rest are not built.
 
-Two pieces are ready to choose from. Restore's findings, 96, 97, 98 and 113,
-as one; 98 needs his answer. Finding 99, a save that fails says nothing. Claude's
-suggestion, not yet agreed: a phone build first, since what Done does has
-changed, then Restore.
+A piece ready to choose: finding 99, a save that fails says nothing.
+
+**Protection for a Replace cut off partway is not to be built.** It was built
+and taken out: a restore is over before anyone could leave it, and tapping
+Replace again puts a failed one right (Claude's recommendation, Patrick
+agreed).
 
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 812 of 812.
+several. The test set runs 819 of 819.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -144,8 +143,7 @@ every place that asks for a year's dates.
 **Also waiting, not placed in the order.** `docs/options.md` compared with
 `docs/reminder-shape.md` and `docs/designed-implementation.md`, for
 passages that could drift into a conflict, as the two design documents
-were with each other. And the design's and the rulings' lists of what a backup carries leave out the
-typed holiday dates, which it does carry (`modules/backup-settings.ts`).
+were with each other.
 
 **Waiting on Patrick: Birthdays saved by older builds.** The app still
 rescues them, at opening and on Restore, and the design says to. Whether

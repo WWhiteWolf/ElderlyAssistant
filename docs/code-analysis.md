@@ -290,11 +290,9 @@ the way the phone writes a date. Built on the Mac, with questions A and C.**
     claims no misses that once. A missed day that cannot be read is said
     without a day: "Take pills is hanging!" (Patrick).
   - The last-rolled day is kept under `reminder_last_rolled_day`, and every
-    read and write of it goes through `scheduler/last-rolled-day.ts`. A
-    backup carries it under that same name, in the fixed form; Replace
-    takes it, and Merge takes it only when this phone has none. The
-    backup's version is not raised: Restore turns away any other version,
-    and an older build reads a new backup as one with no day.
+    read and write of it goes through `scheduler/last-rolled-day.ts`, but
+    for Replace, which writes it with the rest of the restore. A backup does
+    not carry it (finding 98).
   - The unopened days run from yesterday back to the saved day, none when
     it is today or later, and no more than a year of them.
   - More hand-made copies of the date forms turned up than C named, and
@@ -1346,7 +1344,7 @@ spelling in another. Fixed, with the rest of finding 51.** The words are
   lines 254 to 256; the row's 1, 5 and 10, `dailySnoozeStamp` in
   `modules/daily-snooze.ts`, lines 10 to 12. The lead times' minutes, hours
   and days, `scheduler/leadmoments.ts` lines 417 to 419, are the same kind
-  of sum; their days are Noted 16.
+  of sum; their days are Noted 15.
 - Better way: the sum is written once in `constants/dates.ts`, as the
   ruling on dates says, and the push-backs read it.
 
@@ -1446,7 +1444,7 @@ Week is `secondThursday` and Day of First Full Week is `wednesdayAfter`
 rule: the word Patrick uses for a thing and its name in the code are the
 same word.
 
-**54. A comment left from Siri.** `modules/reminder-items.ts` lines 100 to
+**54. A comment left from Siri. Fixed, with finding 113.** `modules/reminder-items.ts` lines 100 to
 108 speak of publishing "Daily names" after a change; nothing does, and
 `publishReminderItems` is handed the list and does not read it. The design
 says it too, under the saved list's queue: "Publishing the Daily names and
@@ -2166,7 +2164,7 @@ Settled: the alert stays off the Edit page.**
 - A new date picked on Edit stands when a Done lands before Save, as it does
   now. Patrick tried it on his phone: the date he picked was on the line.
 
-**96. Replace from Backup cannot mend a damaged list.**
+**96. Replace from Backup cannot mend a damaged list. Fixed, with finding 97.**
 - Where: `applyReplace` in `app/backup.tsx`, line 64, through `change` in
   `modules/reminder-list-storage.ts`, lines 57 to 61.
 - What: Replace goes through the door every change uses, which stops when the
@@ -2180,7 +2178,13 @@ Settled: the alert stays off the Edit page.**
   asking for the old one, as part of finding 97's one restore. The warning on a list page that cannot be read can
   then name it as the way back.
 
-**97. After Replace, the alerts are set by the phone's old reminder times.**
+**97. After Replace, the alerts are set by the phone's old reminder times.
+Fixed, with findings 96, 98 and 113.** Everything is saved first, and the
+alerts are set once after it. How it works is in
+`docs/designed-implementation.md` under **Backup**. The better way below, a
+restore written down whole and finished at the next opening, is not used: a
+restore is over before anyone could leave it, and when a save fails, Replace
+again puts it right (Claude's recommendation, Patrick agreed). What was found:
 - Where: `applyReplace` in `app/backup.tsx`, lines 64 to 70.
 - What: the list is replaced and the alerts are set first. The morning, midday
   and evening times and the typed holiday dates come from the file after
@@ -2203,7 +2207,9 @@ Settled: the alert stays off the Edit page.**
   finds the mark still there finishes the restore before anything else. One
   piece of work with findings 96, 98 and 113.
 
-**98. Replace from an older backup calls every day since then missed.**
+**98. Replace from an older backup calls every day since then missed. Fixed,
+with finding 97.** A restored list starts from the day Replace was tapped
+(Claude's recommendation, Patrick agreed). Merge's rule went with it.
 - Where: `app/backup.tsx` line 66, and `replaceLastRolledDay` in
   `scheduler/last-rolled-day.ts`. This answers the first entry under "Seen in
   passing".
@@ -2382,7 +2388,8 @@ lost.**
 - `app/backup.tsx` line 214: "Choose, replace, or merge to pick a file." It
   means: choose Replace or Merge, then pick a file.
 - Line 135: a backup from a newer version of the app is told "That file is
-  from an older backup." Checked by running.
+  from an older backup." Checked by running. This one is fixed, with finding
+  113: it says the file was made by a different version.
 - Lines 165 and 215 to 217 list what a backup brings back and leave out the
   typed holiday dates, which it does bring back.
 - `app/settings.tsx` line 315, "Save or restore all your data": the logs are
@@ -2475,7 +2482,11 @@ finding 71.** `snoozeReminder` takes both. As it was found:
 
 ### Tangled
 
-**113. Restore is written inside its page, where no test can reach it.**
+**113. Restore is written inside its page, where no test can reach it.
+Fixed, with finding 97.** It is `modules/backup-restore.ts`, and the file's
+own form, which Export and the page each had a part of, is
+`modules/backup-file.ts`. The tests are
+`scheduler/tests/backuprestore.test.ts`.
 - Where: `app/backup.tsx` lines 34 to 157: reading the file, checking it,
   Replace, and Merge.
 - What: Export has a file of its own, `modules/backup-export.ts`. Restore is
@@ -2526,7 +2537,7 @@ finding 71.** `snoozeReminder` takes both. As it was found:
 
 ### Patrick's to say, not a shortcut
 
-- **Whether a restored list starts from today:** finding 98.
+- **Whether a restored list starts from today:** finding 98. Answered: it does.
 - **What a reminder's details say about when it fires:** finding 107.
 - **The words on Backup and Settings:** finding 108.
 - **What picking a short month's last day means:** finding 118.

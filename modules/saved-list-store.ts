@@ -18,14 +18,34 @@ export interface SavedListRead<T> {
     raw: string | null;
 }
 
+/** Waits for its turn, does the work, and hands back what the work gave. */
+export type TakeTurn = <R>(work: () => Promise<R>) => Promise<R>;
+
 export type SavedListChange<T> = (items: T[]) => T[] | Promise<T[]>;
 
 export interface SavedListStore<T> {
     read(): Promise<SavedListRead<T>>;
-    /** Make one change to the latest list. Fails, and saves nothing, when the list cannot be read. */
+    /**
+     * Make one change to the latest list. Saves nothing when it fails: with
+     * `SavedListUnread` when the list cannot be read.
+     */
     change(patch: SavedListChange<T>): Promise<T[]>;
+    /** Do other work on the saved list in its own turn, with no change under way. */
+    takeTurn: TakeTurn;
     /** Hear of every change once it is saved. Gives back the way to stop. */
     onChange(heard: () => void): () => void;
+}
+
+/** A change was asked of a list that could not be read, so nothing was changed. */
+export class SavedListUnread extends Error {
+    constructor(name: string) {
+        super(`The list saved as ${name} could not be read.`);
+    }
+}
+
+/** The text a list is saved as. */
+export function textOfList(items: unknown[]): string {
+    return JSON.stringify(items);
 }
 
 /** The list in the saved text. Throws when the text is damaged or is not a list. */
@@ -47,6 +67,17 @@ export function createSavedListStore<T>(
     let transactionTail: Promise<void> = Promise.resolve();
     const hearers = new Set<() => void>();
 
+    // One piece of work at a time, in the order asked for. One that fails
+    // tells the one who asked, and the next still gets its turn.
+    const takeTurn: TakeTurn = (work) => {
+        const run = transactionTail.then(work);
+        transactionTail = run.then(
+            () => undefined,
+            () => undefined,
+        );
+        return run;
+    };
+
     const readNow = async (): Promise<SavedListRead<T>> => {
         try {
             const raw = await storage.getItem(name);
@@ -57,30 +88,23 @@ export function createSavedListStore<T>(
     };
 
     return {
-        async read() {
-            await transactionTail;
-            return readNow();
-        },
+        read: () => takeTurn(readNow),
 
         change(patch) {
-            const run = transactionTail.then(async () => {
+            const run = takeTurn(async () => {
                 const current = await readNow();
-                if (current.failed) {
-                    throw new Error(`The list saved as ${name} could not be read.`);
-                }
+                if (current.failed) throw new SavedListUnread(name);
                 const next = await patch(current.items);
-                await storage.setItem(name, JSON.stringify(next));
+                await storage.setItem(name, textOfList(next));
                 return next;
             });
-            transactionTail = run.then(
-                () => undefined,
-                () => undefined,
-            );
             // Told apart from the queue, so a hearer that fails cannot stop
             // the next change.
             run.then(() => hearers.forEach((heard) => heard())).catch(() => undefined);
             return run;
         },
+
+        takeTurn,
 
         onChange(heard) {
             hearers.add(heard);
