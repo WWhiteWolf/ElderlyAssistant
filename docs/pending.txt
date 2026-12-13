@@ -69,9 +69,15 @@ docs/code-analysis.md).
    three ways (Noted 16). The test
    findings and the leads wait until later. Part two, the Options
    folders and the rest of the app's own files, is read too: findings
-   42 to 56, nothing built; which are fixed is yours to choose. Still to
-   read: the dates, colors and names files, then the app's pages, in
-   about three sittings.
+   42 to 56, nothing built; which are fixed is yours to choose. Part
+   three, the dates, colors, names and guide-words files, is read:
+   findings 57 to 70, nothing built, yours to choose the same way. Still
+   to read: the shared pieces the pages are built from, next, then the
+   pages themselves, a sitting each.
+   Waiting on you from part three: whether you still use the color tuner
+   page; whether the glow behind the Home tiles, switched off now, is
+   gone for good; and whether the small headings and gray hint lines on
+   Light are too faint on your phone.
 7. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose
    dates change with the year, such as the holiday dates and the moon
    dates you type in, is worked out once, in one place, at the start
@@ -180,7 +186,8 @@ NOTED, NOT STARTED
 
 DECISIONS TO MAKE WHEN YOU'RE READY
 ------------------------------------------------------------------
-1. The dark startup flash (moved here from Parked, #1-new).
+1. The dark startup flash (moved here from Parked, #1-new). Finding 61 in
+   docs/code-analysis.md says why it can happen and the better way.
 
 
 PARKED ON PURPOSE
@@ -207,13 +214,20 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+291. 218-new (2026-12-12) — The code analysis, part three, read: the
+    dates, colors, names and guide-words files, against your design.
+    Fourteen findings, 57 to 70, written in docs/code-analysis.md. The
+    one you can see any time: the foot of Settings says v1.0, typed by
+    hand. The User's Guide's mistakes found along the way are added to
+    docs/guide-changes.md. Nothing in the app changed.
 290. 217-new (2026-12-12) — The code analysis, part two, read: the
     Options folders and the rest of the app's own files, against your
     design. Fifteen findings, 42 to 56, written in
     docs/code-analysis.md. Two are faults, both checked by running the
     code: a February 29 day of your own (Noted 18), and a Done that is
     not saved when its log is damaged (finding 51). One question for
-    you, older Birthdays. Nothing in the app changed.
+    you, older Birthdays. Nothing in the app changed. Committed (you,
+    218-new).
 289. 216-new (2026-12-12) — Early reminders get only OK, on every kind,
     built on the Mac, with the rule written once for every kind. Then and
     Next Day came off Birthdays: a February 29 birthday on the 28th has

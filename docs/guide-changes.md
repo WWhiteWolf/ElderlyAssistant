@@ -156,3 +156,42 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   Reminders page already takes `CEILING`, so the guide cannot drift from
   them again. `docs/user-guide.md` says the same sentence with the
   numbers and notes that the app takes them from the engine.
+
+## Passages that do not match the app
+
+Each is in `docs/user-guide.md` and in `constants/user-guide.ts`, except
+the one on Skip.
+
+- **How long the Done tick stays.** The Done section says the morning takes
+  a Weekly's tick off, and that on Monthly, Quarterly, Yearly, and Birthdays
+  "The tick lasts that day only." Daily's lasts that day; Weekly's three
+  days; the other four a week, counted from the day it was due.
+- **The buttons on a Birthday alert.** The Done and Banners sections say a
+  Birthday has only OK. Its alert at the birthday itself has Done, OK, and
+  Snooze 15, 30, and 60 min; only its early reminders have OK alone.
+- **Tapping an alert.** The Banners section says tapping the banner "or a
+  button" opens that reminder's page. Only a tap on the banner itself goes
+  to the page. OK and Skip leave the app closed, and the other buttons open
+  the app without going to the page.
+- **Deleting from Daily.** The Delete section says a reminder from another
+  page can be deleted on Daily. It cannot: it has no buttons or swipe there,
+  and a tap opens its own page.
+- **The log for a reminder from another page.** The Log section says it
+  writes on Daily's log and on its own page's. It writes on its own page's
+  log only.
+- **Where Skip is.** The first-open pop-up on Home, whose words are only in
+  `constants/user-guide.ts`, says Done, Skip, and Snooze sit on the row. The
+  row has Done and, once the alert has come, Snooze; Skip is inside the
+  Snooze pop-up. Not every alert has Skip or Snooze either.
+- **Feedback.** It says the app opens the phone's Mail "and sends it." The
+  person sends it from Mail.
+- **Deleting a log line** asks first, "Remove this log entry?" The Log
+  section leaves that out.
+- **What a backup carries.** The dates a person typed for holidays are
+  saved in the backup too. The Backup passage leaves them out.
+
+## What the guide does not say yet
+
+- Nothing explains the bold red lines under a reminder: "Missed Mon Dec 7",
+  for one that was missed, and "Coming up Sat Dec 12, 2:00 PM", for an early
+  reminder not yet answered with OK.

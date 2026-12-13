@@ -90,10 +90,14 @@ about the tests and the leads under "Found and not checked" wait until
 later. Part two, the option folders and the rest of `modules/`, is read:
 findings 42 to 56, nothing built, and which are fixed is his to choose.
 Two are faults: 42, a February 29 day of the person's own on Holidays, and
-51, a Done not saved when its log is damaged. Not yet read: `constants/`,
-about 1,500 lines, `components/`, about 2,900, and `app/`, about 3,900.
-Recommended, not yet agreed: `constants/` next, in a fresh session, then
-the other two in a session each. Before a part's findings are called
+51, a Done not saved when its log is damaged. Part three, `constants/`, is
+read: findings 57 to 70, nothing built, and which are fixed is his to
+choose. Three things in it are his to say: whether he still uses the color
+tuner page, whether the glow behind the Home tiles is gone for good
+(finding 68), and whether the faint lettering on Light bothers him on the
+phone. Not yet read: `components/`, about 2,900 lines, and `app/`, about
+3,900. Next to read is `components/`, then `app/`, in a session each.
+Before a part's findings are called
 checked, each one is searched across the whole app and its sources are
 quoted from the file that says them. Each piece is checked on the Mac and
 stops for his review; the phone build waits for several. The test set runs

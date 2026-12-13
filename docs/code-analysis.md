@@ -171,9 +171,14 @@ Then every file in `modules/`, the option folders included: 37 files, about
 `scheduler/scheduler.ts` and `components/CadenceListPage.tsx` were read,
 and the option tests that check words against the kinds' table.
 
-**Not read yet, in the order proposed.** `constants/`, then `components/`,
-then `app/`. What to look at with each is under "Seen in
-passing".
+**Part three, `constants/`.** The design first, the same documents as part
+two without the build sheet, and with them `docs/guide-changes.md` and
+`docs/user-guide.md`. Then all six files in `constants/`, about 1,500 lines.
+To check the findings, parts of `app/`, `components/`, `modules/` and
+`scheduler/` were read where each finding points.
+
+**Not read yet, in the order proposed.** `components/`, then `app/`. What to
+look at with each is under "Seen in passing".
 
 ## Part one — the engine
 
@@ -1424,6 +1429,222 @@ running the scheduler happen after the transaction has released the queue."
 - The day Day of First Full Week comes after, the 6th when none is set, is
   said once, in its own file; the engine has no default of its own.
 
+## Part three — `constants/`
+
+Read on 2026-12-12; line numbers are as read then. Each finding was
+checked by reading and by searching the whole app. Nothing was changed.
+Some of the places are in `app/` and `components/`, found by following a
+fact from `constants/`; those two folders are still to be read whole.
+
+### Not as the design says
+
+**57. The design says twice how far Delay 1 Month moves a reminder, and the
+two differ.**
+- Where: `docs/designed-implementation.md`. Under **Code words**, the
+  push-back targets are "15, 30, or 60 elapsed minutes; 1 or 7 calendar
+  days; 1 calendar month". Under **Banner housing**: "Delay 1 Month moves
+  the reminder 30 days".
+- What: 30 days is Patrick's answer, and the code does it,
+  `MONTH_DELAY_DAYS` in `constants/dates.ts` line 36.
+- Better way: the days are said once, under **Banner housing**, and the
+  code-word entry points there.
+
+**58. Done's second log line never runs, and the design still describes
+it.**
+- Where: `markReminderDone` in `modules/reminder-items.ts`, the comment in
+  lines 171 to 174 and the second write in lines 193 to 196. The design,
+  under **Daily on the shared list**: "Daily's list writes a visitor on
+  Daily's log, and also on that other page's log."
+- What: a visitor has no buttons on Daily, so every Done is tapped on the
+  reminder's own page or its alert, and each is handed that reminder's own
+  log. Checked through all three callers: two in
+  `components/CadenceListPage.tsx` (lines 273 and 278) and one in
+  `app/_layout.tsx` (line 269).
+- Better way: Done finds the reminder's own log itself, as Skip already
+  does. The second write, the log handed in by each caller, the comment and
+  the design's sentence come out. It belongs with finding 47, one function
+  for both.
+
+**59. Three pieces of the dates file have no test of their own.**
+- Where: `isWeekday`, `daysInMonth` and `sameCivilDay` in
+  `constants/dates.ts`, lines 210, 220 and 195.
+- What: the ruling in `docs/rulings.md` is that each date piece is written
+  once "with their tests in `scheduler/tests/dates.test.ts`". No test names
+  these three; the last two are reached only through other pieces that are
+  tested.
+- Better way: a test of each there. It waits with the other findings about
+  the tests.
+
+### The easier way, where the person sees it
+
+**60. The version at the foot of Settings is typed by hand.**
+- Where: `app/settings.tsx` line 341, "Daily Reminders v1.0". The project's
+  version is 1.2.0, in `app.json`.
+- Better way: the line reads the version from the app itself, through
+  `expo-constants`, which is already installed, and the name from its one
+  home (finding 64).
+
+**61. At launch the app can draw in Light before it has read the saved
+colors.**
+- Where: `ThemeProvider` in `constants/Themes.ts`, lines 353 to 388, whose
+  own comment says "a dark-theme user may see a brief light flash on
+  launch".
+- What: the pages are drawn at once with the first-launch colors, and again
+  when the saved ones arrive. The launch picture goes away when the pages
+  are ready, and nothing holds it for the saved colors. Found by reading;
+  not seen in use.
+- Better way: the launch picture stays until the saved look has been read,
+  so the first page drawn is already right. `preferencesReady` already says
+  when that is, and `expo-splash-screen` is already installed.
+
+### Done in more than one place
+
+**62. The saved look is read by two copies of the same code.**
+- Where: `constants/Themes.ts`, the read at launch, lines 365 to 388, and
+  `reloadPreferences` after a restore, lines 416 to 434.
+- What: each reads the theme, the popup colors, Letters and Page, checks
+  them the same way, and tells the phone which style its own pop-ups use.
+  They share a fault: if a later read fails after the theme was read, the
+  pages keep the old theme while the phone's pop-ups take the saved one.
+- Better way: one function reads the whole look and hands back all of it or
+  none, and launch and restore both use it.
+
+**63. How far Letters and Page go is written in two files.**
+- Where: `clampLookShift` in `constants/Themes.ts` line 226, three steps
+  each way; and the plus and minus buttons in `app/settings.tsx` lines 59,
+  61, 67 and 69, with the 3 typed each time.
+- Better way: the limit is named once beside the steps, and the buttons
+  read it.
+
+**64. Page names, and the app's own name, are typed by hand where
+`constants/page-names.ts` already says them.**
+- What: the file says live screens read from it "so a visible rename is one
+  change". Its entries for Settings, Scheduled Reminders, Backup & Restore
+  and Options are read by nothing.
+- The pages: `app/settings.tsx` lines 198, 303, 314 and 324;
+  `app/reminders.tsx` lines 116 and 232; `app/backup.tsx` line 203;
+  `app/item-edit.tsx` lines 496 and 680; `components/ScreenOptionsSheet.tsx`
+  line 67; Helper's choices, `app/where.tsx` lines 51 to 55 and 63; the
+  opening notice's last line, `scheduler/health.ts` line 105; and the
+  Monthly, Quarterly and Yearly alert titles,
+  `scheduler/translators/translate.ts` lines 539, 560 and 582.
+- The app's name has no entry of its own; it is there only as Home's title.
+  It is typed in `app/settings.tsx` lines 171, 179 and 341;
+  `app/backup.tsx` lines 128 and 145; `app/item-edit.tsx` lines 232 and
+  233; `components/CadenceListPage.tsx` lines 602 and 604;
+  `components/PurchaseNotice.tsx` line 14; and `modules/backup-export.ts`
+  lines 19, 43 and 74.
+- Not part of it: Helper's "Appointment", the one thing rather than the
+  page, and the User's Guide, which is sentences.
+- Better way: the app's name gets its own entry, which Home's title reads,
+  and each place above reads its name from the file.
+
+**65. The gray behind a pop-up is typed in nine files, and the shadow on
+the pictures in two.**
+- Where: the gray in `app/settings.tsx` line 573, `app/home.tsx` 565,
+  `app/where.tsx` 100, `app/reminders.tsx` 353, `app/item-edit.tsx` 793,
+  `components/ReminderLogPage.tsx` 254, `components/SnoozeSelector.tsx`
+  101, `components/PurchaseNotice.tsx` 83 and
+  `modules/options/holidays/holiday-dates-screen.tsx` 85. The shadow in
+  `app/home.tsx` line 550 and `app/backup.tsx` line 295.
+- What: the design says colors come from the theme, `constants/Themes.ts`.
+- Better way: both are colors of the theme, read from there. Whether the
+  nine pop-ups should also share one frame is for the reading of
+  `components/`.
+
+**66. The dates file takes a moment two ways.**
+- Where: `constants/dates.ts`. `dayKeyOf`, `isSameDate`, `dateText` and
+  `weekdayDateText` take the phone's date object; the other pieces that
+  take a moment take it as a number.
+- What: the engine keeps its moments as numbers, so its callers wrap each
+  one in a date object, and the four take it apart again at once: in
+  `scheduler/health.ts`, `scheduler/missed-lines.ts`,
+  `scheduler/remindersfor.ts`, `scheduler/leadmoments.ts` and
+  `modules/reminder-items.ts`.
+- Better way: every piece in the file takes a moment the one way, as a
+  number.
+
+**67. The User's Guide is kept twice by hand.**
+- Where: `docs/user-guide.md` and `constants/user-guide.ts`. The Helper
+  questions are also in `app/where.tsx`, with a copy at the end of the
+  document.
+- What: compared by a script, the Guide's words are the same today, all 148
+  pieces. Nothing checks it, so one can be changed without the other.
+- Better way: the in-app words are the one source, and the document is made
+  from them by a script that proves the two match, as `pending.docx` is
+  made from `pending.txt`. Best done with the Guide rewrite.
+
+### Left over
+
+**68. Old colors, and a glow that is switched off.**
+- `constants/Themes-fallback.ts`, 77 lines, is read by nothing. Its page
+  color on Light and its lettering on Dark are from before today's Middle,
+  and it lacks 13 of the entries the theme now has.
+- `theme-tuner.html` keeps its own copy of the colors by hand, with the
+  same old page color and lettering (lines 202, 204 and 245). Copying from
+  either file would undo today's Middle.
+- The glow behind the Home tiles is at nothing in both themes
+  (`constants/Themes.ts` lines 137 and 189), with three theme entries and
+  four lines in `app/home.tsx` (541 to 544) still carrying it. The comment
+  calls it Patrick trying no halo.
+- Better way: the fallback file comes out. The other two are Patrick's to
+  say: whether he still uses the tuner, in which case it takes its colors
+  from `constants/Themes.ts`, and whether the glow is gone for good, in
+  which case its entries come out.
+
+### Tangled
+
+**69. The colors file does four jobs.**
+- Where: `constants/Themes.ts`, 474 lines: the colors of the two themes;
+  the sums that make them lighter and darker; saving and reading the
+  person's choices; and handing the colors to the pages.
+- What: the file loads React Native, so no Mac test can reach the colors or
+  the sums, and none does. Run from a copy of the sums: every step of
+  Letters and Page, on both themes, changes its color.
+- Better way: the colors and the sums go in a plain file with no React
+  Native, with tests that every step shows and that the two themes agree on
+  what they hold; the saving and the switching stay in a file that reads
+  it. Findings 62 and 63 are best built with it.
+
+### Names and comments
+
+**70. Comments that say the wrong thing, and one name.**
+- `constants/Themes.ts` lines 6 to 17: the Settings choice of Light or Dark
+  is still to be built, and the entries cover the Home page.
+- `constants/Themes.ts` line 68: "the two themes deliberately differ" in
+  their lettering. Only the weight of Home's title differs.
+- `constants/Themes.ts` line 203: a record of past work, which
+  tells a reader nothing about the code.
+- `constants/page-names.ts` lines 4 to 7: one change renames a page
+  everywhere (finding 64), with a record of past work.
+- `constants/user-guide.ts` line 1: the Settings page reads the Guide's
+  words. The Guide's own page, `app/user-guide.tsx`, does. The design, under
+  **Home**, says the first-open pop-up's four paragraphs are "from the
+  Settings page"; they are in the pop-up alone.
+- `constants/dates.ts` line 194: every same-day check in the app reads
+  `sameCivilDay`. The Edit page has one by hand, listed under "Seen in
+  passing".
+- `constants/dates.ts` line 242: every place that turns a saved day of the
+  month into a date reads `dayThatExists`. The Appointment row does not,
+  `scheduler/translators/translate.ts` line 612.
+- The name `progressTrack` in the theme is the color of the line under a
+  log entry, and nothing else.
+
+### Patrick's to say, not a shortcut
+
+**Some lettering on Light is faint against the page.** The small headings
+on Settings and Scheduled Reminders, and the gray hint line at the top of
+each reminder list, are at less than 2 to 1 against the page at Middle. The
+usual advice for small print is at least 4.5 to 1. Worked out from the
+colors, not judged on the phone.
+
+### Checked and kept
+
+- Every name the app saves under is read from `constants/saved-names.ts`;
+  none is spelled by hand anywhere else.
+- Noon on a whole day, `noonOn`, and noon for a reminder with no time,
+  `NO_TIME_HOUR`, are two different facts, and are kept apart.
+
 ## Found and not checked
 
 These came up in the reading and were not checked when the looking
@@ -1511,7 +1732,10 @@ open.
   missed-line days past); the weekday a moment falls on is read by hand in
   `modules/options/flexible/meaning.ts`; Done's Quarterly day step in
   `modules/advance-dated-item.ts` (with finding 41); and the date picker's
-  month step in `components/DateTimeControl.tsx`. Each has its home in
+  month step in `components/DateTimeControl.tsx`; the weekday a month starts
+  on and the step to the next month in `app/calendar.tsx`, lines 64 and 125
+  to 127; and whether the picked date moved to another day, in
+  `app/item-edit.tsx` lines 595 to 597. Each has its home in
   `constants/dates.ts`.
 - **A Weekly with more than one weekday** would go to the same weekday next
   week once today's time has passed, skipping a later chosen day this week

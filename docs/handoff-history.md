@@ -17,6 +17,20 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 218-new (2026-12-12): the code analysis, part three, `constants/`, read and written up as findings 57 to 70; the User's Guide's mistakes gathered on its list; Patrick's check of it found easier ways taken, put right before anything was written
+
+- **Commit.** Patrick said 217-new was committed.
+- **The model.** Opus 5.5.
+- **The goal.** Patrick's opener named it "Memory Best Practices Test on all other than the Engine. constants/".
+- **Read.** The design, the rulings and the analysis document, then all six files in `constants/`, about 1,500 lines, and the places in the app each finding points to. The findings, 57 to 70, are in `docs/code-analysis.md` under part three. Nothing in the app was changed.
+- **What was run.** The sums that make the colors lighter and darker, from a copy: every step of Letters and Page changes its color on both themes. The User's Guide document against the in-app copy, by a script: the words are the same.
+- **The User's Guide.** Read against the code, it has mistakes its list did not hold, about the Done tick, Birthday alerts, tapping an alert, Daily and others. They are in `docs/guide-changes.md`, for the rewrite.
+- **Patrick asked whether the work followed his rule** against the easier way and against a thing in two places. It did not, fully, though nothing was written yet. The guide mistakes were about to go into two documents; three findings had been passed over without telling him; the better ways were left out; the wrong comments were counted as "a few" and not named; and some claims had not been traced. The claims were traced and the plan corrected, and the documents were written at his go.
+- **How it went.** The first searches failed on a quoting mistake and were done again. Reading the text back against the code caught a wrong line number and a guide mistake placed in the Guide that is only in the first-open pop-up. The dark startup flash, finding 61, was told to Patrick as new when it was already on the pending list under Decisions; that line now points to the finding.
+- **Waiting on Patrick.** Which findings are fixed. Whether he still uses the color tuner page, whether the glow behind the Home tiles is gone for good, and whether the faint lettering on Light bothers him on the phone.
+- **Next.** What comes next is Patrick's to say. To read next: `components/`, then `app/`, a fresh session each.
+- **Checks.** 770 of 770. The type check was not run, since no code changed.
+
 ## 217-new (2026-12-12): the code analysis, part two, the option folders and the rest of `modules/`, read and written up as findings 42 to 56; Patrick's check of it found easier ways taken, put right in the same sitting
 
 - **Commit.** Patrick said 216-new was committed.
