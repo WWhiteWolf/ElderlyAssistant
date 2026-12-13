@@ -28,6 +28,12 @@ Waiting on you: about ten test files each keep their own small helper for
 writing a date. Your rule says one home; you also said the findings about
 the tests wait until later. Which way is yours to say.
 
+Waiting on you: the app still rescues Birthdays saved by older builds,
+on opening and from older backups, and the design document still says
+to. Your ruling is not to worry about past saves. Whether the ruling
+holds for Birthdays too is yours to say (finding 43 in
+docs/code-analysis.md).
+
 1. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on
    your phone as build 137. Then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -61,8 +67,11 @@ the tests wait until later. Which way is yours to say.
    docs/code-analysis.md. Part one, the engine and its tests, is read,
    and its fixes are built on the Mac, except the next one worked out
    three ways (Noted 16). The test
-   findings and the leads wait until later. What comes after the engine
-   is yours to say.
+   findings and the leads wait until later. Part two, the Options
+   folders and the rest of the app's own files, is read too: findings
+   42 to 56, nothing built; which are fixed is yours to choose. Still to
+   read: the dates, colors and names files, then the app's pages, in
+   about three sittings.
 7. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose
    dates change with the year, such as the holiday dates and the moon
    dates you type in, is worked out once, in one place, at the start
@@ -163,6 +172,10 @@ NOTED, NOT STARTED
 17. An Appointment's "1 day before" reminder counts a whole 24 hours.
     On the night the clocks go back in the autumn, it would speak an
     hour off its time. Found by reading the code, not tried.
+18. A day of your own on February 29, on a Holidays list of a reminder
+    that repeats, moves nothing in a year without a February 29. Your
+    ruling says it goes to February 28. The Holidays page also shows it
+    as March 1 in such a year. Checked by running the code (finding 42).
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
@@ -194,6 +207,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+290. 217-new (2026-12-12) — The code analysis, part two, read: the
+    Options folders and the rest of the app's own files, against your
+    design. Fifteen findings, 42 to 56, written in
+    docs/code-analysis.md. Two are faults, both checked by running the
+    code: a February 29 day of your own (Noted 18), and a Done that is
+    not saved when its log is damaged (finding 51). One question for
+    you, older Birthdays. Nothing in the app changed.
 289. 216-new (2026-12-12) — Early reminders get only OK, on every kind,
     built on the Mac, with the rule written once for every kind. Then and
     Next Day came off Birthdays: a February 29 birthday on the 28th has
@@ -201,7 +221,8 @@ docs/handoff-history.md.
     always. The code now calls them early reminders everywhere, your
     word, and the two button sets named for Appointments are named for
     what they are, and the phone forgets any set the app no longer has.
-    Nothing you see changes from any of it. 770 tests pass.
+    Nothing you see changes from any of it. 770 tests pass. Committed
+    (you, 217-new).
 288. 215-new (2026-12-12) — The calendar work built on the Mac: the
     engine no longer hands a calendar around, the 2 AM reminder comes
     right, a Weekly's Done no longer asks the holiday move, and every

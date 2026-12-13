@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 217-new (2026-12-12): the code analysis, part two, the option folders and the rest of `modules/`, read and written up as findings 42 to 56; Patrick's check of it found easier ways taken, put right in the same sitting
+
+- **Commit.** Patrick said 216-new was committed.
+- **The model.** Opus 5.5.
+- **The goal.** Patrick's opener named it "Memory Best Practices Test on all other": the code analysis carried on to the files not yet read.
+- **Read.** The design, then all 37 files in `modules/`, about 5,200 lines, and the Options plug-in build sheet. The findings, 42 to 56, are in `docs/code-analysis.md` under part two. Nothing in the app was changed.
+- **Two faults, both run on the Mac.** A February 29 day of the person's own on Holidays moves nothing in a year without one, and the page shows it as March 1 (42, pending Noted 18). With a damaged log, a Done is not saved and nothing says so, while a Skip is; and of two log lines written at the same moment one is lost (51). No way for a log to become damaged was found.
+- **Patrick asked whether the work followed his rule** against the easier way and against a thing in two places. It did not, fully. The write-up said every finding had been searched across the whole app when several had not; a ruling of Patrick's was credited to the design; two counts were wrong; the damaged log had only been read; two copies had been passed over; the question of the last-rolled day in a backup was written a third time; and the build sheet had been skipped without telling him. At his go the searches were done again, the log was run, the build sheet was read, findings 55 and 56 were added, and the last-rolled day question was given one home. The note that Save ignores the Quarterly months count came out, no longer true.
+- **VS Code's two problems in `tsconfig.json`** were the editor's own; the project's type check was clean. Patrick cleared them by reinstalling an extension, and took out the two IntelliCode extensions. No project file changed.
+- **Waiting on Patrick.** Whether "do not worry about past saves" covers Birthdays (43).
+- **Next.** What comes next is Patrick's to say. Recommended, not yet agreed: `constants/`, then `components/` and `app/`, a fresh session each.
+- **Checks.** The type check printed no errors. The test set was not run, since no code changed.
+
 ## 216-new (2026-12-12): early reminders get only OK, built on the Mac; Then and Next Day off Birthdays; the code calls them early reminders; the two Appointments-named button sets renamed, written once, and old ones forgotten by the phone
 
 - **Commit.** Patrick said 215-new was committed.

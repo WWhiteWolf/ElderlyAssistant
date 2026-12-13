@@ -162,9 +162,18 @@ none fail. To check what the tests showed, `scheduler/tree.ts` and
 of `scheduler/leadmoments.ts`, `scheduler/banneractions.ts` and
 `modules/assemble-form-item.ts`.
 
-**Not read yet, in the order proposed.** The option folders and the rest
-of `modules/`. Then the pages in `app/` and `components/`, and
-`constants/`.
+**Part two, the option folders and the rest of `modules/`.** The design
+first: `docs/reminder-shape.md`, `docs/designed-implementation.md`,
+`docs/options.md`, `docs/rulings.md` and the Options plug-in build sheet.
+Then every file in `modules/`, the option folders included: 37 files, about
+5,200 lines. To check the findings, parts of
+`scheduler/translators/translate.ts`, `scheduler/banneractions.ts`,
+`scheduler/scheduler.ts` and `components/CadenceListPage.tsx` were read,
+and the option tests that check words against the kinds' table.
+
+**Not read yet, in the order proposed.** `constants/`, then `components/`,
+then `app/`. What to look at with each is under "Seen in
+passing".
 
 ## Part one — the engine
 
@@ -286,8 +295,7 @@ the way the phone writes a date. Built on the Mac, with questions A and C.**
   a typed day exists (`components/DateTimeControl.tsx` lines 70 and 71), a
   copy of `isRealDay`.
 - Left for the backup's part of the analysis: whether a backup should carry
-  the last-rolled day at all, since restoring an old one could count every
-  day since the backup as unopened.
+  the last-rolled day at all; see "Seen in passing".
 
 ### One rule made in more than one place
 
@@ -1157,6 +1165,265 @@ read them there, and the copies are gone. The dates ruling in
 - Better way: one place answers "the next one after this moment", and
   Done and Save ask it. A piece of its own, after the calendar hand-off.
 
+## Part two — the option folders and the rest of `modules/`
+
+Read on 2026-12-12; line numbers are as read then. Each finding was
+checked by reading and by searching the whole app; findings 42 and 51 were
+run as well. Nothing was changed.
+
+### Not as the design says
+
+**42. A day of the person's own on February 29 moves nothing in three
+years of four.**
+- Where: `chosenDaysOn` in `modules/options/holidays/holiday-lists.ts`,
+  lines 524 to 532, which matches a day of the person's own by its month
+  and day alone. Holidays keeps a February 29 with no year
+  (`modules/options/holidays/meaning.ts` lines 112 and 113, "2000 is a
+  leap year"). On a reminder that repeats, the Holidays page saves the month
+  and day without the year, so a February 29 is saved whenever the date
+  picked or typed is in a leap year, whatever year it is now.
+- What: in a year without February 29 the day matches nothing, so the
+  reminder does not move for it. The design: "February 29 in a year that is
+  not a leap year goes to February 28 (Patrick), wherever a date lands on
+  it."
+- Checked by running: such a day matches February 29, 2028, and nothing in
+  2027, not February 28 and not March 1.
+- The page shows it wrongly too: it places the day in this year with
+  `noonOn` (`modules/options/holidays/page.tsx` line 180), which gives March
+  1 in a year without February 29. Run: March 1 for 2026 and for 2027.
+- Better way: the day of the person's own is placed in each year by
+  `dayThatExists` in `constants/dates.ts`, the one home for "a day past the
+  month's end is its last day", for the move and for the page, with a test
+  of a non-leap year.
+
+**43. Birthdays from older saves are still carried, and the design says to,
+against the standing ruling.** The ruling: "Do not worry about past
+saves. Data saved by an earlier build of the app is not carried over, and
+no code reads it in its old form." The handoff names two places that still
+read old saves; there are more.
+- In the code: `birthYearOf` in `modules/birth-year.ts`, lines 16 to 20,
+  recovers a year of birth from the saved year of an older save;
+  `needsBirthYearSplit` (lines 28 to 31) and `splitOldBirthYears` in
+  `scheduler/scheduler.ts` (lines 89 to 96) split such a save at opening;
+  `withDerivedBirthdaySetting` (lines 72 to 92) does it again on Restore,
+  through `scheduler/translators/translate.ts` lines 724 to 726; and
+  `advanceDatedItem` in `modules/advance-dated-item.ts`, lines 53 to 60,
+  has a second copy of `birthYearOf`'s rule, written by hand. The Edit page
+  asks `birthYearOf` too (`app/item-edit.tsx` lines 268 and 285).
+- In the design: `docs/designed-implementation.md` says it twice. Under
+  **birthdays**: "A Birthday saved before the year of birth was split off
+  … gets it written once: on opening … and on Restore." Under **Backup**:
+  "so an older backup still keeps the birthdate."
+- Patrick's to say: whether the ruling holds here too, in which case the
+  design's two passages and the rescuing in each place above come out, or
+  whether older backups of Birthdays are the exception. Either way, the
+  second copy of the rule in `advance-dated-item.ts` goes.
+- The One Time turn, one of the two the handoff names, also writes 12 noon
+  by hand (`modules/one-time-to-appointment.ts` lines 58 and 59), where
+  `NO_TIME_HOUR` and `NO_TIME_MINUTE` already say it.
+
+**55. Four options take themselves off a reminder by hand.**
+- Where: Same Day Nth Week (`same-day-nth-week/meaning.ts` lines 84, 85, 94
+  and 95), Day of First Full Week (`day-of-first-full-week/meaning.ts` lines
+  89, 90, 100 and 101) and If it is missed (`when-missed/meaning.ts` lines
+  108 and 115), each in its write and again in its keep valid; and Flexible
+  in its keep valid (`flexible/meaning.ts` lines 92 and 95).
+- What: the design says "Taking an option off a reminder is written once,
+  from its saved fields." That is `clearOption` in `all-options.ts`, lines
+  208 to 212, which only the list can reach. A field added to one of these
+  options has to be remembered in each place by hand.
+- Not part of it: Holidays sets or takes off its four fields one at a time,
+  and Flexible's write leaves the Done it counts from on purpose.
+- Better way: the one clearing is where an option can reach it too, without
+  the option asking the list, and each option's write and keep valid use it
+  with the option's own saved fields.
+
+### Done in more than one place
+
+**44. Save's words for the date: one no kind uses, and two that do the
+same thing.**
+- Where: `DateWriteCode` in `scheduler/inputshape.ts`, lines 164 to 170,
+  and `assembleFormItem` in `modules/assemble-form-item.ts`, lines 98 to
+  116.
+- What: `today` is on no kind's row; it is left from One Time. `calendar`
+  (Monthly, Quarterly and Yearly) and `required` (Appointments and
+  Birthdays) do exactly the same thing in Save, one line each. The design
+  tells them apart: both always write the pending date, and `calendar`
+  writes it "as the cycle anchor", with a weekday pattern beside it. Save
+  needs no word for that, since each option writes its own pattern.
+- Better way: `today` comes out, from the code and from the design's list,
+  and the two become one word, with the design keeping what it says about
+  the anchor.
+
+**45. Whether a reminder has a time, when deciding which options it is
+offered, is worked out more than one way.** This widens Noted 12 in the
+pending list.
+- The one road: `optionsOfferedFor` in
+  `scheduler/translators/translate.ts`, lines 912 to 918, which asks the
+  kind's own rule; Save, Restore, the daily roll and the engine use it.
+- The other three, all in `modules/chosen-options.ts`: the Options sheet's
+  list names Daily (`kind !== 'daily' || hasTime`, lines 39 to 41); the
+  quick list of a saved reminder asks `typeof item.hour === 'number'` (line
+  77); and the values Edit opens with are kept to the kind's whole list,
+  with no condition at all (line 67).
+- Apart from the options, whether a saved reminder holds a clock time, its
+  hour and its minute, is written out by hand wherever it is asked:
+  `modules/reminder-items.ts` lines 54, 342 and 422,
+  `modules/assemble-form-item.ts` line 28,
+  `modules/one-time-to-appointment.ts` line 30, `scheduler/scheduler.ts`
+  line 172, `scheduler/translators/translate.ts` line 486,
+  `components/CadenceListPage.tsx` line 117, `app/calendar.tsx` lines 39 and
+  40, and `app/item-edit.tsx` line 261. Edit asks only for the hour at line
+  294.
+- Better way: the sheet, the quick list and Edit ask `optionsOfferedFor`,
+  or one reading beside it for a form not yet saved; and "it holds a clock
+  time" is one question with one home.
+
+**46. The log's word "Missed" is written in one file and found by its
+spelling in another.**
+- Where: the morning roll writes it, `scheduler/scheduler.ts` line 177;
+  `takeBackMissedLine` in `modules/history-log.ts`, line 103, finds the
+  line again by the same word. "Skipped" is likewise written by hand in
+  `modules/reminder-items.ts` line 244.
+- Better way: the log's words are named once in `modules/history-log.ts`,
+  and the roll, Skip and the take-back read them there.
+
+**47. A Done's log lines and a Skip's are built twice.**
+- Where: `markReminderDone`, `modules/reminder-items.ts` lines 186 to 199,
+  and `skipReminder`, lines 239 to 247: the time tapped, the two days from
+  `doneLogDays`, the line, and the missed line taken back.
+- What: "A Skip is logged exactly like a Done" is Patrick's ruling, in
+  `docs/handoff-history.md` and in the comment above `skipReminder`. The
+  design says the same of the day and the time: "Done and Skip are logged on
+  the day they were tapped". The two are copies that can drift apart.
+- Better way: one function writes the log for a tap, handed the word and
+  which logs it goes on.
+
+**48. The row's when-line and Daily's visitor lines name kinds by hand.**
+- Where: `formatItemWhen` in `modules/reminder-items.ts`, lines 420 to
+  464, decides by `kind === 'weekly'`, by Monthly, Quarterly or Yearly, and
+  by those with Appointments and Birthdays. `DAILY_KIND_RANK`, lines 356 to
+  365, is the visitors' order by hand, with a gap at 1 where One Time was.
+  `FROM_PAGE`, lines 44 to 51, lists the kinds that carry a from-line; its
+  Birthdays entry is reached only by a Birthday with no year of birth, since
+  `dailyRowLabel` in `components/CadenceListPage.tsx` (lines 114 to 126)
+  gives every other Birthday no from-line by its year of birth rather than
+  by the table.
+- What: the design says "the pages ask the table's facts, never the kind's
+  name". `formatItemWhen` also writes the Monthly pair's words again, "1st
+  Thu" and "Wed after 6", which each option's own `summary` already writes
+  (`same-day-nth-week/meaning.ts` lines 99 to 103,
+  `day-of-first-full-week/meaning.ts` lines 108 to 112); the week words
+  are under "Seen in passing".
+- Better way: the when-line asks the table and, for a weekday pattern, the
+  option that picked the day; the visitors' order and the from-line come
+  from the table's facts and the page names.
+
+**49. "So many minutes later" is worked out outside the dates file.**
+- Where: the banner's Snooze 15, 30 and 60, `scheduler/banneractions.ts`
+  lines 254 to 256; the row's 1, 5 and 10, `dailySnoozeStamp` in
+  `modules/daily-snooze.ts`, lines 10 to 12. The lead times' minutes, hours
+  and days, `scheduler/leadmoments.ts` lines 417 to 419, are the same kind
+  of sum; their days are Noted 17.
+- Better way: the sum is written once in `constants/dates.ts`, as the
+  ruling on dates says, and the push-backs read it.
+
+**50. Small copies.**
+- `hourMinuteOf` is written twice, the same: `modules/reminder-items.ts`
+  line 53 and `modules/assemble-form-item.ts` line 27.
+- The weekday chips are built the same way on two option pages:
+  `same-day-nth-week/page.tsx` line 18 and
+  `day-of-first-full-week/page.tsx` line 17.
+- The shape of the phone's storage is typed in five files:
+  `HolidayDateStorage` (`holidays/holiday-dates.ts` line 18),
+  `ReminderListStorageBackend` (`reminder-list-storage.ts` line 5),
+  `KeyValueStorage` (`backup-settings.ts` line 6), the two in
+  `home-badges.ts` (lines 57 and 58), and `ClockTimeStorage`
+  (`scheduler/clocktimes.ts` line 24).
+- Joining names into words is written twice: `shutOutSentence` in
+  `all-options.ts`, lines 66 to 72, with "or", and `namesInWords` in
+  `holidays/meaning.ts`, lines 194 to 198, with "and".
+- Rolling the day and then clearing what has run its time is called as a
+  pair in three places: `modules/reminder-items.ts` lines 88 and 89, and 112
+  and 113, and `scheduler/scheduler.ts` lines 483 and 484.
+- On the Holidays page, "a day of the person's own keeps its year only on
+  a reminder that comes once" is written twice: `addOwnDay`, lines 107 to
+  113, and the date control's change, lines 181 to 183.
+- Holidays' More about names the kinds by hand ("On a Monthly, Quarterly,
+  or Yearly reminder they come every year; on an Appointment, once";
+  `holidays/meaning.ts` line 208), where the page itself asks
+  `comesOnce`. The Guide lines and If it is missed's lengths are checked
+  against the table by tests; this sentence is not.
+
+**56. Dragging a row is written twice.**
+- Where: `modules/reminder-items.ts`. `dragKindTo` with `placeKind`, lines
+  374 to 396, moves a row on a kind's own page; `dragVisibleTo` with
+  `placeVisible`, lines 398 to 418, moves one on Daily.
+- What: the two are the same but for which rows are showing and in what
+  order. Moving one entry of a list to another place is written a third time
+  for the Home buttons, `moveHomeBadge` in `modules/home-badges.ts`, lines
+  85 to 93.
+- Better way: the move is written once, handed the rows that are showing,
+  and both pages and Home use it.
+
+### Tangled
+
+**51. A damaged log stops a Done from being saved.** Checked by running the
+app's own Done and Skip on the Mac, with a stand-in for the phone's storage.
+- Where: `markReminderDone` in `modules/reminder-items.ts` writes the log
+  (line 192) before it saves the Done (line 200), and the log is read with
+  a bare `JSON.parse` (`modules/history-log.ts` lines 60 and 101).
+- What: with a log cut short, or one that is not a list, a Done on a Daily
+  and on a Weekly stops with an error and is not saved, and the tap says
+  nothing about it. A Skip is saved, since it saves before it logs, but its
+  log line is not written. With a good log, or none yet, both work.
+- The Log page reads the log the same way (`components/ReminderLogPage.tsx`
+  line 52), and shows Clear All only once it has lines, so a log that cannot
+  be read could not be cleared there. Found by reading, not run.
+- The logs are also read and written back with no queue, unlike the saved
+  list. Run: of two lines written at the same moment, one was lost.
+- How a log would come to be damaged was not found; the app writes each one
+  whole.
+- Better way: the Done is saved first, as Skip already does; a log that
+  cannot be read is handled in one reader, which the Log page uses too; and
+  the log's writes go through one queue. Whether a damaged log is started
+  again empty or left alone is decided when it is built.
+
+**52. The engine reads the row's 1, 5 and 10 from `modules/`.**
+`scheduler/shown-on-date.ts`, line 21, imports `dailyListSnoozeChoices`
+from `modules/daily-snooze.ts`. The design places the 1, 5 and 10 there,
+so the engine depends on a file outside it for a choice it offers.
+Whether they belong beside the banner's own push-backs in
+`scheduler/banneractions.ts` goes with finding 49.
+
+### Names and comments
+
+**53. Two options' names in the code are not Patrick's.** Same Day Nth
+Week is `secondThursday` and Day of First Full Week is `wednesdayAfter`
+(`same-day-nth-week/meaning.ts` lines 62 and 63,
+`day-of-first-full-week/meaning.ts` lines 67 and 68,
+`all-option-pages.ts` lines 23 and 24, and the kinds' table,
+`translate.ts` line 536). The design names them the same way, under
+**Which options a kind may carry**. Their folders already use his words. The
+rule: the word Patrick uses for a thing and its name in the code are the
+same word.
+
+**54. A comment left from Siri.** `modules/reminder-items.ts` lines 100 to
+108 speak of publishing "Daily names" after a change; nothing does, and
+`publishReminderItems` is handed the list and does not read it. The design
+says it too, under the saved list's queue: "Publishing the Daily names and
+running the scheduler happen after the transaction has released the queue."
+
+### Checked and kept
+
+- The Guide lines and If it is missed's lengths are written by hand and
+  checked against the kinds' table by tests
+  (`scheduler/tests/optionsheet.test.ts`), as the design says.
+- Holidays' New Year notice asks the kinds' table directly
+  (`holidays/new-year.ts` line 35), the one exception the design names.
+- The day Day of First Full Week comes after, the 6th when none is set, is
+  said once, in its own file; the engine has no default of its own.
+
 ## Found and not checked
 
 These came up in the reading and were not checked when the looking
@@ -1226,16 +1493,15 @@ open.
   them back.
 - **Restore writes the backup's last-rolled day** (`app/backup.tsx` lines
   67 to 70). The next opening would then check every day since the backup
-  was made for misses. To be read with the backup.
+  was made for misses. Whether a backup should carry that day at all is to
+  be read with the backup.
 - **If it is missed's "More about" words** say a held line stays until
   the next one is due (`modules/options/when-missed/meaning.ts` line 85).
   The engine keeps it until the new one is marked Done or snoozed.
-- **Save never reads the Quarterly months count it is handed.** The Edit
-  page keeps one, fills it from the saved reminder and hands it to Save
-  (`app/item-edit.tsx` lines 180, 260 and 391). For a Quarterly with no
-  day chip, Save writes 3 whatever it is handed
-  (`modules/assemble-form-item.ts` lines 166 to 178). Checked by
-  searching the app.
+- **The shape of a log line is typed twice:** `HistoryEntry` in
+  `modules/history-log.ts`, lines 27 to 36, and again in
+  `components/ReminderLogPage.tsx`, line 23, which also reads and writes the
+  log itself.
 - **If it is missed's short line** is "Choose how long a Missed & Done
   message should persist afterwards." (pinned in
   `scheduler/tests/whenmissedoption.test.ts` line 69). The answer does not

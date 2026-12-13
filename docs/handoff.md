@@ -87,11 +87,17 @@ session carrying it on starts there. Part one, the engine and its tests, is
 read, and its code findings are built on the Mac, except finding 41, a
 piece of its own; the findings
 about the tests and the leads under "Found and not checked" wait until
-later. What comes after the engine is his to
-say. Not yet read: the option folders and
-the rest of `modules/`, then the pages in `app/` and `components/`, and
-`constants/`. Each piece is checked on the Mac and stops for his review; the
-phone build waits for several. The test set runs 770 of 770.
+later. Part two, the option folders and the rest of `modules/`, is read:
+findings 42 to 56, nothing built, and which are fixed is his to choose.
+Two are faults: 42, a February 29 day of the person's own on Holidays, and
+51, a Done not saved when its log is damaged. Not yet read: `constants/`,
+about 1,500 lines, `components/`, about 2,900, and `app/`, about 3,900.
+Recommended, not yet agreed: `constants/` next, in a fresh session, then
+the other two in a session each. Before a part's findings are called
+checked, each one is searched across the whole app and its sources are
+quoted from the file that says them. Each piece is checked on the Mac and
+stops for his review; the phone build waits for several. The test set runs
+770 of 770.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -131,6 +137,10 @@ one home in `scheduler/tests/helpers.ts`, as the tests' times of day now
 have (`CLOCK`); but he said the findings about the tests wait until later.
 The two pull against each other, and it is his to say.
 
+**Waiting on Patrick: Birthdays saved by older builds.** The app still
+rescues them, at opening and on Restore, and the design says to. Whether
+"do not worry about past saves" covers them too is his to say (finding 43).
+
 **Waiting on Patrick: a flexible Weekly's Edit page** shows the weekday it
 was first set to, not the one it now comes on; the reminder itself comes on
 the right day. Save writes the weekday shown, and a new one starts the
@@ -152,8 +162,8 @@ from `constants/dates.ts`, and the six belong there as one, a piece of its
 own, done whole. The Edit page's own noon, where its picker opens for a new
 reminder, is a different fact from the engine's noon and is written by hand
 seven times in `app/item-edit.tsx`, for the Edit page's part of the
-analysis. Two places still read old saves, against the standing
-ruling: the One Time to Appointment turn
+analysis. Two places besides Birthdays still read old saves, against the
+standing ruling: the One Time to Appointment turn
 (`modules/one-time-to-appointment.ts`) and `dropRetiredFields` in
 `translate.ts`. The
 missing-day mark an alert carries is read back by the reconcile and by
