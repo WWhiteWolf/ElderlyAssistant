@@ -19,6 +19,7 @@ import { ReadFailure } from './ReadFailure';
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { logLineText, reminderLogs, type LogLine } from '../modules/history-log';
+import type { SavedListRead } from '../modules/saved-list-store';
 import type { ReminderKind } from '../modules/reminder-types';
 
 // The page only shows the log it is handed. Every change is made by the log's
@@ -34,15 +35,13 @@ export default function ReminderLogPage({
     const insets = useSafeAreaInsets();
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const [lines, setLines] = useState<LogLine[]>([]);
-    const [readFailed, setReadFailed] = useState(false);
+    const [saved, setSaved] = useState<SavedListRead<LogLine> | null>(null);
+    const lines = saved === null || saved.failed ? [] : saved.items;
     const [editLine, setEditLine] = useState<LogLine | null>(null);
     const [editNote, setEditNote] = useState('');
 
     const refresh = useCallback(async () => {
-        const saved = await reminderLogs.read(kind);
-        setLines(saved.items);
-        setReadFailed(saved.failed);
+        setSaved(await reminderLogs.read(kind));
     }, [kind]);
 
     // Read when the page comes up, and again whenever the log changes: from
@@ -121,7 +120,7 @@ export default function ReminderLogPage({
                     style={[styles.scroll, Platform.OS === 'android' ? null : { marginBottom: insets.bottom }]}
                     contentContainerStyle={{ paddingBottom: 40 }}
                 >
-                    {readFailed ? (
+                    {saved === null ? null : saved.failed ? (
                         <View style={styles.readFailure}>
                             <ReadFailure
                                 title="Daily Reminders could not read this log."

@@ -11,11 +11,12 @@
 // file, because the app keeps its screens' addresses in `app/`.
 
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Theme, useTheme } from '../../../constants/Themes';
 import { dayKeyOf } from '../../../constants/dates';
-import { loadReminderItems } from '../../reminder-items';
+import { RemindersUnread, useSavedRemindersOnce } from '../../../components/SavedReminders';
+import type { ReminderItem } from '../../reminder-items';
 import HolidayDateRow from './holiday-date-row';
 import { enteredHolidayDates, type Holiday } from './holiday-lists';
 import { newYearNoticeHolidays } from './new-year';
@@ -26,39 +27,34 @@ export default function HolidayDatesScreen() {
     const styles = makeStyles(theme);
     const year = new Date().getFullYear();
 
-    const [holidays, setHolidays] = useState<Holiday[] | null>(null);
+    const [holidays, setHolidays] = useState<Holiday[]>([]);
     const [typingId, setTypingId] = useState<string | null>(null);
 
-    useEffect(() => {
-        let cancelled = false;
-        void (async () => {
-            const now = new Date();
-            const missing = newYearNoticeHolidays({
-                items: await loadReminderItems(),
-                year: now.getFullYear(),
-                enteredList: enteredHolidayDates(),
-                todayKey: dayKeyOf(now),
-                laterDayKey: null,
-            });
-            if (!cancelled) setHolidays(missing);
-        })();
-        return () => {
-            cancelled = true;
-        };
-    }, []);
+    const reading = useSavedRemindersOnce(useCallback((items: ReminderItem[]) => {
+        const now = new Date();
+        setHolidays(newYearNoticeHolidays({
+            items,
+            year: now.getFullYear(),
+            enteredList: enteredHolidayDates(),
+            todayKey: dayKeyOf(now),
+            laterDayKey: null,
+        }));
+    }, []));
 
     return (
         <View style={styles.overlay}>
             <View style={styles.card}>
                 <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
                     <Text style={styles.title}>{`Holiday Dates for ${year}`}</Text>
-                    <Text style={styles.hint}>
-                        Tap the question marks to pick each date. A date is used by every reminder with that holiday ticked.
-                    </Text>
-                    {holidays !== null && holidays.length === 0 && (
+                    {reading === 'unread' ? <RemindersUnread /> : (
+                        <Text style={styles.hint}>
+                            Tap the question marks to pick each date. A date is used by every reminder with that holiday ticked.
+                        </Text>
+                    )}
+                    {reading === 'read' && holidays.length === 0 && (
                         <Text style={styles.hint}>Every ticked holiday has its date.</Text>
                     )}
-                    {(holidays ?? []).map((holiday, index) => (
+                    {holidays.map((holiday, index) => (
                         <View key={holiday.holidayIdText} style={index > 0 ? styles.rowBorder : undefined}>
                             <HolidayDateRow
                                 holiday={holiday}

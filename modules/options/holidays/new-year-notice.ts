@@ -16,7 +16,7 @@ import {
 import { dayKeyOf } from '../../../constants/dates';
 import { SAVED } from '../../../constants/saved-names';
 import { sharePresentation } from '../../../scheduler/opening';
-import { loadReminderItems } from '../../reminder-items';
+import { readReminderItems } from '../../reminder-items';
 
 /**
  * Show the notice when a ticked holiday lacks this year's date. "Later"
@@ -26,10 +26,15 @@ import { loadReminderItems } from '../../reminder-items';
  */
 async function presentNewYearNotice(): Promise<void> {
     try {
+        const saved = await readReminderItems();
+        // Not known, so there is nothing to ask. The health notice speaks of a
+        // list that cannot be read, and this one comes again at the next opening.
+        if (saved.failed) return;
+
         const now = new Date();
         const todayKey = dayKeyOf(now);
         const holidays = newYearNoticeHolidays({
-            items: await loadReminderItems(),
+            items: saved.items,
             year: now.getFullYear(),
             enteredList: enteredHolidayDates(),
             todayKey,

@@ -5,7 +5,7 @@ better one exists. The code is measured against the design: the engine's
 four pieces, one place for each fact, tables in place of things to
 remember, and pieces that go in or come out whole. A finding that has been
 fixed says so in its heading. Each finding says where it is, what it is,
-and the better way, and Patrick chooses what is fixed.
+and the better way. All of them are to be done; see **What Patrick has decided**.
 
 Every finding was checked against the code before it was written down.
 Where a finding was checked by running the engine, it says so. Line
@@ -50,6 +50,16 @@ Each part is done the same way, so the parts can be trusted alike.
 
 ## What Patrick has decided
 
+- **What finished means:** "I would like the app code to meet what I've asked
+  it, unless there's absolutely no way around it." So every finding is to be
+  done, not only the faults. One that cannot be goes to him with the reason. The
+  tests stay out, by his earlier ruling.
+- **The order is part by part:** the engine first, then Options, then each of
+  the other parts and pages, each one's findings dealt with while it is in hand.
+  A part is finished before the next is opened.
+- **The engine is not finished.** Left in it: 23, 28, 29, 41 and 121. The
+  findings there marked Fixed have not been checked again against the code since
+  they were built.
 - **The Time zone option is dropped.** Built on the Mac. Nobody used it,
   and it was not worth the trouble it carried; every reminder follows the
   phone. Finding 2 went out with it and was not fixed on its own. The zone
@@ -111,7 +121,7 @@ Each part is done the same way, so the parts can be trusted alike.
 
 ## The order of the fixes
 
-Patrick approved this order. Foundations come first, so each fix makes
+This is the order inside part one. Patrick approved it. Foundations come first, so each fix makes
 the next one smaller.
 
 1. **The leftovers, findings 15 to 22.** Code that never runs and names
@@ -762,7 +772,8 @@ code also builds a new zone formatter on every call,
 
 ### Comments and documents that say the wrong thing
 
-**23. Comments.**
+**23. Comments.** Not finished: the first one below is still in the code. The other
+two have not been checked again.
 - `scheduler/scheduler.ts` line 3 says it is the one file that touches
   storage and the phone. `notice.ts` and `warn.ts` do as well.
 - `scheduler/inputshape.ts` lines 471 to 476 and
@@ -885,6 +896,8 @@ that road went with it. The tests half waits.
   after alert tried on a Monthly.
 
 **28. "Can be marked done" is yes on every kind.**
+- Not built. The better way below rests on Bucket List's yes, which is against
+  Patrick's ruling (finding 121), so it is to be thought through again with it.
 - Where: `canBeDoneBit` on the kinds' table in
   `scheduler/translators/translate.ts`, and the seven places
   `scheduler/tree.ts` tests its no: lines 210, 223, 322, 342, 368, 417 and
@@ -901,6 +914,7 @@ that road went with it. The tests half waits.
 - Better way: the bit comes out, with its seven branches.
 
 **29. A length no kind and no answer gives.**
+- Not built. Still in the code at all three places.
 - Where: `untilNextComesDue`, named in `scheduler/inputshape.ts` lines 147
   and 158, read in `lastsTill` in `scheduler/tree.ts` line 389, and given
   words in `modules/options/when-missed/meaning.ts` line 53.
@@ -909,6 +923,19 @@ that road went with it. The tests half waits.
   missed" turns into it (`warningLasts`, `scheduler/tree.ts` lines 341 to
   363). Nothing else in the app names it.
 - Better way: it comes off the list of lengths, with its two readers.
+
+**121. Bucket List has a Done, against Patrick's ruling.**
+- The ruling: Bucket List is a list, not a reminder, and there is no Done.
+- Where: its row of the kinds' table in `scheduler/translators/translate.ts`
+  gives it `canBeDoneBit`, a tick that lasts until it is deleted, and the Done
+  word `endItem`. Its page shows the "Done?" button, since
+  `components/CadenceListPage.tsx` gives buttons to every row but a visitor's on
+  Daily. `docs/reminder-shape.md` says "Done finishes the item", and
+  `docs/designed-implementation.md` speaks of its Done tick.
+- Noted in the history under finding 9 as "turned up, not touched". Found again
+  by reading, not run.
+- Better way: the table says Bucket List has no Done, the page and the tree
+  follow it, and both design documents say so.
 
 ### Where the tests take the easier way
 
@@ -1386,6 +1413,16 @@ spelling in another. Fixed, with the rest of finding 51.** The words are
   85 to 93.
 - Better way: the move is written once, handed the rows that are showing,
   and both pages and Home use it.
+
+**120. Typed holiday dates that cannot be read count as never typed.**
+- Where: `loadEnteredHolidayDates` and `storedList` in
+  `modules/options/holidays/holiday-dates.ts`.
+- What: when the dates cannot be read, the alerts are set without them, and the
+  New Year notice asks for them again. When the saved dates are damaged, typing
+  one date saves over all the rest. It is finding 100's fault in another place.
+  Found by reading, not run.
+- Better way: a failed read is unknown, not empty, as for the reminders and the
+  logs, and nothing is saved over dates that could not be read.
 
 ### Tangled
 
@@ -2240,8 +2277,8 @@ its work. The iPhone does not hand a tap back once the app has been closed, so
 writing it after would bring nothing back, and a Snooze or Delay handled twice
 can move the reminder a second time (checked by running). Home's first pop-up
 stays quiet, since it only comes again. A tap on an alert's own words, which
-opens its page, and the four pages of finding 100 still say nothing when the
-list cannot be read. What was found:
+opens its page, and the four pages that could not say so are finding 100. What
+was found:
 - Where: Save on Edit (`app/item-edit.tsx` lines 421 and 729); a reminder time
   and the person's name on Settings (`app/settings.tsx` lines 136 to 147 and
   149 to 158); a holiday date (`holiday-date-row.tsx` line 105); a change on
@@ -2269,7 +2306,13 @@ list cannot be read. What was found:
   which is safe because a tap handled twice changes nothing the second time
   (finding 71).
 
-**100. Four pages show a list that could not be read as an empty one.**
+**100. Four pages show a list that could not be read as an empty one. Fixed, on
+the Mac, with finding 102.** The reader that hid the failure is out, and a read
+that failed has no items, so the TypeScript check stops a page that does not ask.
+How it works is in `docs/designed-implementation.md` under **Saved-list
+boundary**. A tap on an alert's own words does not use the better way below: it
+opens the reminder's page from what the alert carries, and the page says so. As
+it was found:
 - Where: `loadReminderItems` in `modules/reminder-items.ts`, lines 95 to 98,
   which hands back an empty list when the read fails. Used by Edit
   (`app/item-edit.tsx` line 250), Calendar (`app/calendar.tsx` line 114),
@@ -2312,7 +2355,10 @@ list cannot be read. What was found:
 - Better way: the one pop-up of finding 82 keeps its buttons in view and
   scrolls its words, so no page has to remember to.
 
-**102. Calendar does not read again when the app comes back.**
+**102. Calendar does not read again when the app comes back. Fixed, on the Mac,
+with finding 100.** It goes further than the better way below: a page showing the
+reminders also hears of each change as it is saved, as the Log does. As it was
+found:
 - Where: `app/calendar.tsx` lines 112 to 116.
 - What: it reads the list when the page is opened. The list pages and Scheduled
   Reminders also read when the app comes back to the front. With Calendar
@@ -2433,7 +2479,11 @@ lost.**
 
 ### Done in more than one place
 
-**109. Which page a kind has is written out by hand in five places.**
+**109. Which page a kind has is written out by hand in five places.** Partly
+done, with finding 100: `pageForKind` and the list in `pathFor` are gone, and a
+kind's page is said in `modules/own-page.ts`. Left: the list of the eight kinds
+in Edit and in `app/log.tsx`, the list of pages in `app/_layout.tsx`, and each
+page file saying its kind twice.
 - Where: `pageForKind` in `app/_layout.tsx` lines 41 to 51, and the list of
   pages there, 329 to 337; `pathFor` in `app/item-edit.tsx` lines 130 to 139;
   and the list of the eight kinds in `app/item-edit.tsx` line 76 and
@@ -2457,9 +2507,10 @@ finding 71.** `snoozeReminder` takes both. As it was found:
   finding 71, which changes what all three doors are handed.
 
 **111. Small copies.**
-- Noon for a new reminder is written nine times in `app/item-edit.tsx`: lines
-  184, 287, 306, 313, 318, 325, 543, 556 and 570. Monthly and Appointments open by
-  the same four lines, written twice (304 to 315).
+- Noon for a new reminder was written nine times in `app/item-edit.tsx`, and
+  Monthly and Appointments opened by the same four lines, written twice.
+  **Fixed,** with finding 100: noon is written once there, and the kinds' table
+  says which kinds open with a time. The rest of this finding is not built.
 - Whether the picked date moved to another day, `app/item-edit.tsx` lines 594
   to 597: `isSameDate` in `constants/dates.ts` is its home.
 - The weekday a month starts on and the step to the next month,

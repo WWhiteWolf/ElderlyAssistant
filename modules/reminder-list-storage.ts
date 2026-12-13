@@ -33,5 +33,8 @@ export function changeSavedReminderItems(
     return savedReminderListStore.change(patch);
 }
 
+/** Hear of every change to the list, as a saved list tells it. Gives back the way to stop. */
+export const onSavedReminderItemsChange: SavedListStore<ReminderItem>['onChange'] = savedReminderListStore.onChange;
+
 /** Do other work on the saved list in its own turn, with no change under way. */
 export const takeReminderListTurn: TakeTurn = savedReminderListStore.takeTurn;

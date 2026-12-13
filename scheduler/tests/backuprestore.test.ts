@@ -10,7 +10,7 @@ import { dayKeyOf } from '../../constants/dates.ts';
 import { SAVED, type SavedKey } from '../../constants/saved-names.ts';
 import { readClockTimes } from '../clocktimes.ts';
 import { missablesDueOnDays, unprocessedDays } from '../miss-candidates.ts';
-import { memoryStorage } from './helpers.ts';
+import { itemsRead, memoryStorage } from './helpers.ts';
 import { assert, assertSame, asyncTest, test } from './runner.ts';
 
 const NAME = (key: SavedKey) => SAVED[key].name;
@@ -53,8 +53,8 @@ async function replaceOn(app: KeyValueStorage, backup: CheckedBackup) {
         readHolidayDates: async () => { steps.push('holidays'); },
         setAlerts: async () => {
             const times = await readClockTimes(app);
-            const saved = await list.read();
-            steps.push(`alerts ${times.morning.hour}:${times.morning.minute} for ${saved.items.map((one) => one.id).join(' ')}`);
+            const items = itemsRead(await list.read());
+            steps.push(`alerts ${times.morning.hour}:${times.morning.minute} for ${items.map((one) => one.id).join(' ')}`);
         },
     });
     return { allIn, steps };

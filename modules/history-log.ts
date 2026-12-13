@@ -160,7 +160,7 @@ export interface MissedReminder {
 
 export interface ReminderLogs {
     read(kind: ReminderKind): Promise<SavedListRead<LogLine>>;
-    /** Hear of every change to a page's log. Gives back the way to stop. */
+    /** Hear of every change to a page's log, as a saved list tells it. Gives back the way to stop. */
     onChange(kind: ReminderKind, heard: () => void): () => void;
     /** Throws when the line cannot be saved. The door for the tap says so. */
     logTap(before: ReminderItem, fire: number | null, what: TapWord, tappedAt: number): Promise<void>;

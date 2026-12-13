@@ -8,12 +8,14 @@
 import type { ReadingStorage, SavingStorage } from './phone-storage.ts';
 import { createTurns, type TakeTurn } from './turns.ts';
 
-export interface SavedListRead<T> {
-    items: T[];
-    /** The list could not be read. It is not known, which is not the same as empty. */
-    failed: boolean;
-    raw: string | null;
-}
+/**
+ * What a read gave. A list that could not be read is not known, which is not
+ * the same as empty, so it has no items: the TypeScript check stops whoever
+ * asks for them before asking whether the read failed.
+ */
+export type SavedListRead<T> =
+    | { failed: false; items: T[]; raw: string | null }
+    | { failed: true };
 
 export type SavedListChange<T> = (items: T[]) => T[] | Promise<T[]>;
 
@@ -26,7 +28,12 @@ export interface SavedListStore<T> {
     change(patch: SavedListChange<T>): Promise<T[]>;
     /** Do other work on the saved list in its own turn, with no change under way. */
     takeTurn: TakeTurn;
-    /** Hear of every change once it is saved. Gives back the way to stop. */
+    /**
+     * Hear of every change, once it is saved or has failed. After one that
+     * failed, the list may be one that can no longer be read. Gives back the
+     * way to stop. A hearer reads, and never makes a change, or it would hear
+     * its own without end.
+     */
     onChange(heard: () => void): () => void;
 }
 
@@ -69,9 +76,9 @@ export function createSavedListStore<T>(
     const readNow = async (): Promise<SavedListRead<T>> => {
         try {
             const raw = await storage.getItem(name);
-            return { items: raw ? itemsIn(raw) : [], failed: false, raw };
+            return { failed: false, items: raw ? itemsIn(raw) : [], raw };
         } catch {
-            return { items: [], failed: true, raw: null };
+            return { failed: true };
         }
     };
 
@@ -88,7 +95,8 @@ export function createSavedListStore<T>(
             });
             // Told apart from the queue, so a hearer that fails cannot stop
             // the next change.
-            run.then(() => hearers.forEach((heard) => heard())).catch(() => undefined);
+            const tell = () => hearers.forEach((heard) => heard());
+            run.then(tell, tell).catch(() => undefined);
             return run;
         },
 

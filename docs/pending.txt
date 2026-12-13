@@ -18,10 +18,10 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: the pages that look empty when the phone cannot read your reminders,
-and tapping an alert's own words, which then opens nothing and says nothing
-(finding 100, in What's Next 6).
-You chose to start it fresh next session.
+Next: finish the engine. You were told it was finished, and it was not.
+First comes a check of everything in it marked fixed, against the code
+itself. It has not had your Go. What is known to be left is in What's
+Next 6.
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -63,20 +63,31 @@ docs/code-analysis.md).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md. Part one, the engine and its tests, is read,
-   and its fixes are on your phone, except the next one worked out
-   three ways (Noted 14). The
-   leads wait until later. Part two, the Options
+   docs/code-analysis.md: 121 of them, 45 finished, 11 about the tests and
+   left out, and 65 still open. Your word on it: the app code is to meet
+   what you asked of it, unless there is absolutely no way around it. So
+   all of them are to be done. Your order: the engine first, then Options,
+   then each of the other parts and pages, one finished before the next.
+   Part one, the engine, is not finished. Left in it:
+   - Bucket List still has a Done. You ruled that it has none. Its page
+     still shows the "Done?" button (finding 121).
+   - "Can be marked done" is yes on every kind, so it decides nothing. It
+     goes with the one above (finding 28).
+   - A length of time nothing uses (finding 29).
+   - Wrong comments (finding 23).
+   - The next one worked out three ways (Noted 14, finding 41). The big one.
+   The leads wait until later. Part two, the Options
    folders and the rest of the app's own files, is read too: findings
-   42 to 56. Part three, the dates, colors, names and guide-words files,
+   42 to 56, and 120, the holiday dates you type in: if they cannot be read,
+   the app acts as if you never typed them. Part three, the dates, colors, names and guide-words files,
    is read: findings 57 to 70. Part four, the shared pieces the pages are
    built from, is read: findings 71 to 94, and 119, found since. Part
    five, the pages themselves, is read: findings 95 to 118. Of parts two
    to five, the double tap on Done, Done after a Skip, and the log are on
    your phone in build 141 (findings 46, 47, 51, 58, 71, 74, 75, 110 and
-   119), Restore and the failed saves are fixed on the Mac (54, 62, 96, 97,
-   98, 99 and 113), and
-   finding 95 is settled. The rest are not built; which are fixed is yours to choose.
+   119). Restore, the failed saves and the pages that looked empty are fixed
+   on the Mac (54, 62, 96, 97, 98, 99, 100, 102 and 113), and finding 95 is
+   settled. The rest are not built.
    Nine things in part five go wrong in the app:
    - Save on Edit puts the reminder back as it was when you opened the
      page. A Done, Skip or Snooze tapped on its alert meanwhile is lost.
@@ -92,12 +103,12 @@ docs/code-analysis.md).
      missed. Fixed on the Mac (Pending 5).
    - A save that fails says nothing. Fixed on the Mac (Pending 6).
    - Edit, Calendar, Scheduled Reminders and Holiday Dates show a list
-     they could not read as an empty one. Next.
+     they could not read as an empty one. Fixed on the Mac (Pending 7).
    - The first pop-up a new person sees cannot be scrolled, so with very
      large letters "Got it" can be off the screen. Worked out, not seen
      on a phone.
    - Calendar left open does not show a change made meanwhile, until
-     you leave it and come back.
+     you leave it and come back. Fixed on the Mac (Pending 7).
    - Two quick taps on Save ask about a backup twice.
    Waiting on you from part five: what a reminder's details should say
    about when it comes; the words on Backup and Settings; and, when a reminder is on the 31st and
@@ -145,10 +156,9 @@ docs/code-analysis.md).
    now changes or leans on it. It simply logs what the app needs to know.
    What that is, and how long it is kept, is the first thing to settle, in
    a sitting of its own.
-   The order suggested, not yet your ruling: the pages that show a list they
-   could not read as an empty one (finding 100); a phone build when you
-   choose; Expo 58; this log; the medicines log (4); backups that carry the
-   logs (5).
+   Not placed against your order for the code analysis, and yours to say: a
+   phone build; Expo 58; this log; the medicines log (4); backups that carry
+   the logs (5).
 
 
 PENDING
@@ -259,6 +269,20 @@ Things waiting on something — mostly on a build.
    - A note on a log line. Its box closes once the note is saved.
    - A typed holiday date, and taking one away.
    - Done, Skip, Snooze and OK, on an alert and on a page.
+7. PAGES THAT LOOKED EMPTY NOW SAY SO. Built on the Mac; it needs a new
+   build. When the phone cannot read your reminders, Edit, Calendar and
+   Holiday Dates show a warning instead of looking empty, and Edit cannot
+   save a blank form over a real reminder. Scheduled Reminders says so when
+   the phone does not answer. There is no way to try that on purpose. Worth
+   trying, since the code behind them changed:
+   - Leave Calendar or a list page open and answer an alert that drops down
+     over it. The page should change at once.
+   - Tap + Add. The keyboard should still come up on Name.
+   - Tap an alert's own words. Its page should open with the reminder
+     outlined. If you have deleted that reminder, its page still opens.
+   - Done, Skip, Snooze, un-check, delete and drag on a list page.
+   - Open a reminder, change it and Save. Then Cancel, from a list page and
+     from Calendar.
 
 
 NOTED, NOT STARTED
@@ -336,13 +360,22 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+298. 225-new (2026-12-13) — Pages that could not read your reminders now
+    say so, on the Mac, and a page left open shows a change at once. You
+    asked whether the work followed your rule; it did not, fully, and it
+    was put right. Then you asked how many findings there are, and it came
+    out that the engine was not finished, though you had been told it was,
+    and that Bucket List still has the Done you ruled out. Your decisions:
+    the code is to meet what you asked of it unless there is absolutely no
+    way around it, and the engine is finished first, then each part in
+    turn. Not on your phone yet (Pending 7).
 297. 224-new (2026-12-13) — A save that fails now says so, on the Mac.
     A message called Not Saved comes up, with Try Again and OK, and the
     page shows only what is really saved. Your decisions: the app will
     have a log of its own, never shown and apart from everything else
     (What's Next 8), and a Done keeps the time you tapped it. You asked
     whether the work followed your rule; it did not, fully, and it was put
-    right. Not on your phone yet (Pending 6).
+    right. Not on your phone yet (Pending 6). Committed (you, 225-new).
 296. 223-new (2026-12-13) — Restore from a backup, fixed on the Mac.
     Replace can mend a damaged list, and sets the alerts from the restored
     times. A restored list starts from the day you tapped Replace, so the days since

@@ -4,6 +4,7 @@ import { baseMoment, leadMomentsOf } from '../leadmoments.ts';
 import type { ClockTimes } from '../leadmoments.ts';
 import type { ShapedItem } from '../inputshape.ts';
 import type { KeyValueStorage } from '../../modules/phone-storage.ts';
+import type { SavedListRead } from '../../modules/saved-list-store.ts';
 
 /**
  * The Settings morning, midday and evening the tests hand in. They are not
@@ -49,4 +50,10 @@ export function memoryStorage(
             },
         },
     };
+}
+
+/** The items a read gave, for a test that expects it to have worked. */
+export function itemsRead<T>(saved: SavedListRead<T>): T[] {
+    if (saved.failed) throw new Error('The list could not be read.');
+    return saved.items;
 }

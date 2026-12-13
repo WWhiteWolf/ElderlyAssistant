@@ -32,9 +32,10 @@ all inside Expo's own packages; the report's fix is Expo 58's router, so they
 go with that step.
 
 **Build 141 is on his phone,** installed after he deleted the app, so it
-started empty. It carries everything built except Restore and the failed
-saves, which are fixed on the Mac only and wait for the next build. On build
-141 the old Restore still runs, and a save that fails says nothing. He has not yet said what he found on 141. What it brought, what
+started empty. It carries everything built except Restore, the failed saves,
+and the pages that could not read the reminders, which are fixed on the Mac
+only and wait for the next build. On build 141 the old Restore still runs, a
+save that fails says nothing, and Edit can open blank. He has not yet said what he found on 141. What it brought, what
 waits, and what to try on purpose are listed for him under Pending in
 `docs/pending.txt`.
 
@@ -64,6 +65,12 @@ These are the rulings needed every session. The rest are in
   the app is not carried over, and no code reads it in its old form. Nor
   about alerts already on a phone: only Patrick's phone has these builds.
   Do not raise it again.
+- **The app code is to meet what he asked of it, "unless there's absolutely no
+  way around it"** (Patrick). Every finding of the code analysis is to be done,
+  not only the faults. One that cannot be goes to him with the reason.
+- **The fixes go part by part** (Patrick): the engine first, then Options, then
+  each of the other parts and pages. A part is finished before the next is
+  opened.
 - **A build sheet is done only when the sitting after it can do the work
   from the sheet alone, reading nothing else** (Patrick). It carries the
   changes themselves, word for word, checked before it is called done.
@@ -79,33 +86,42 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Next: finding 100 of the code analysis.** When the reminders cannot be
-read, Edit, Calendar, Scheduled Reminders and Holiday Dates look empty and do
-not say anything is wrong, and a tap on an alert's own words opens nothing and
-says nothing. The alert's buttons already speak. Patrick chose to start it
-fresh. It begins with reading those four pages and that tap, a light read on
-high, and then goes to him as a proposal. The reading has not had its go.
-How a failed save speaks, which the finding leans on, is in the design under
-**A save that fails**.
+**Next: finish the engine.** Patrick had been told it was finished, and it was
+not. Do not tell him a part is finished on the word of a document.
 
-**The order after it, suggested by Claude and not his ruling:** a phone
-build when he chooses; Expo 58; the app's own log (the ruling is in
-`docs/rulings.md`, and its sitting first settles what it logs and for how
-long); the medicines log; backups that carry the logs. Nothing below has had
-its go to build.
+- **First, a check, reading only:** every finding in part one marked Fixed,
+  against the code itself, and the engine against his rulings. Heavy reading, on
+  high, under the reading and analysis rules. He gets back what holds, what does
+  not, and what is left. Claude's recommendation; it has not had its go.
+- **Known to be left:** 23, wrong comments, at least the first; 28, "can be
+  marked done", and 121, Bucket List's Done, which belong together; 29, a length
+  nothing uses; and 41, "when is the next one" worked out three ways, the big
+  one.
+- **121 is against his standing ruling above:** Bucket List has no Done, and its
+  page still shows the button.
+
+**Suggested to him and not answered:** a fresh sitting, not the one that did the
+work, checks it before it is called finished; each finding carries what was
+checked and what was found, with a test where one can be written; he gets one
+thing to try where it shows on his phone; and what was not checked is said first.
+
+**Not placed against that order, and his to say:** a phone build; Expo 58; the
+app's own log (the ruling is in `docs/rulings.md`, and its sitting first settles
+what it logs and for how long); the medicines log; backups that carry the logs.
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read, and which findings are fixed is his to choose. Each fixed one says so at its heading.
+Every part is read. There are 121 findings: 45 finished, 11 about the tests and
+left out, and 65 open. Each finished one says so at its heading.
 
-- **Part one, the engine and its tests.** Its code findings are built and on
-  his phone, except 41, a piece of its own. The leads under "Found and not
-  checked" wait until later.
+- **Part one, the engine and its tests.** Open: 23, 28, 29, 41 and 121. The
+  rest of its code findings are marked Fixed and on his phone. The leads under
+  "Found and not checked" wait until later.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
-  to 56. Two are faults: 42, a February 29 day of the person's own on
-  Holidays, and 51, a damaged log.
+  to 56, and 120. Three are faults: 42, a February 29 day of the person's own on
+  Holidays, 51, a damaged log, and 120, typed holiday dates that cannot be read.
 - **Part three, `constants/`,** findings 57 to 70. Three things in it are
   his to say: whether he still uses the color tuner page, whether the glow
   behind the Home tiles is gone for good (finding 68), and whether the faint
@@ -118,8 +134,9 @@ Every part is read, and which findings are fixed is his to choose. Each fixed on
 
 Of parts two to five, on his phone in build 141: 46, 47, 51, 58, 71, 74, 75,
 95, 110 and 119. Built on the Mac and not on his phone: Restore, findings 54,
-96, 97, 98 and 113, and the failed saves, findings 62 and 99. The rest are
-not built.
+96, 97, 98 and 113; the failed saves, findings 62 and 99; and the pages that
+could not read the reminders, findings 100 and 102, with part of 109 and 111.
+The rest are not built.
 
 **Protection for a Replace cut off partway is not to be built.** It was built
 and taken out: a restore is over before anyone could leave it, and tapping
@@ -129,7 +146,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 838 of 838.
+several. The test set runs 841 of 841.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher

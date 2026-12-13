@@ -10,10 +10,9 @@
 // can test. This file only draws.
 
 import * as Notifications from 'expo-notifications';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
-    AppState,
     ScrollView,
     StyleSheet,
     Text,
@@ -22,9 +21,10 @@ import {
 } from 'react-native';
 import { Cover } from '../components/Cover';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { ReadFailure } from '../components/ReadFailure';
+import { useReadWhenSeen, useSavedReminders } from '../components/SavedReminders';
 import { Theme, useTheme } from '../constants/Themes';
 import { chosenOptionLinesOfItem } from '../modules/chosen-options';
-import { loadReminderItems } from '../modules/reminder-items';
 import { CEILING } from '../scheduler/reconcile';
 import {
     describeTrigger,
@@ -37,71 +37,64 @@ import {
 import type { Group, PendingReminder } from '../scheduler/queueview';
 import { readQueue } from '../scheduler/scheduler';
 
+/** What the phone is holding, and how much of it the list leaves out. */
+interface Holding {
+    groups: Group[];
+    held: number;
+    hidden: number;
+}
+
+/** Said in a reminder's details of a part that could not be read. */
+const PART_UNREAD = 'This could not be read.';
+
 export default function RemindersScreen() {
     const router = useRouter();
     const theme = useTheme();
     const styles = makeStyles(theme);
 
-    const [groups, setGroups] = useState<Group[]>([]);
-    // Everything the phone is holding, and how much of it this list leaves out.
-    const [held, setHeld] = useState(0);
-    const [hidden, setHidden] = useState(0);
-    const [loaded, setLoaded] = useState(false);
+    // Null until the phone is first asked. A phone that will not answer is not
+    // holding nothing: that would read as "everything has gone".
+    const [holding, setHolding] = useState<Holding | 'unread' | null>(null);
     // The banner buttons, asked of the phone rather than written down a second
     // time here, so this can never drift from what the housing registers.
-    const [buttons, setButtons] = useState<Record<string, string[]>>({});
+    const [buttons, setButtons] = useState<Record<string, string[]> | 'unread'>('unread');
     // The row whose detail pop-up is open, or nothing.
     const [chosen, setChosen] = useState<PendingReminder | null>(null);
-    // Each saved reminder's chosen options, by its id: the same quick list
-    // Edit shows (Options build sheet, Step 5).
-    const [optionLines, setOptionLines] = useState<Record<string, string[]>>({});
+    // For each one's chosen options: the same quick list Edit shows (Options
+    // build sheet, Step 5).
+    const saved = useSavedReminders();
 
-    const refresh = useCallback(async () => {
-        try {
-            const queue = await readQueue();
-            const now = Date.now();
-            const rows = queue
-                .map((entry) => toPending(entry, now))
-                .filter((row): row is PendingReminder => row !== null);
+    // Asked again when the app comes back to the front: the module runs then
+    // too, so what is on screen would otherwise be one step behind.
+    useReadWhenSeen(useCallback(async () => {
+        const [queue, categories] = await Promise.all([
+            readQueue().catch(() => null),
+            Notifications.getNotificationCategoriesAsync().catch(() => null),
+        ]);
 
-            setGroups(groupByWhen(rows, now));
-            setHeld(queue.length);
-            setHidden(queue.length - rows.length);
+        setButtons(categories === null ? 'unread' : Object.fromEntries(categories.map((category) =>
+            [category.identifier, category.actions.map((action) => action.buttonTitle)])));
 
-            const categories = await Notifications.getNotificationCategoriesAsync();
-            const titles: Record<string, string[]> = {};
-            for (const category of categories) {
-                titles[category.identifier] = category.actions.map((action) => action.buttonTitle);
-            }
-            setButtons(titles);
-
-            const items = await loadReminderItems();
-            const lines: Record<string, string[]> = {};
-            for (const item of items) lines[item.id] = chosenOptionLinesOfItem(item);
-            setOptionLines(lines);
-        } catch {
-            // A phone that will not answer leaves the list as it was rather
-            // than emptying it, which would read as "everything has gone".
-        } finally {
-            setLoaded(true);
+        if (queue === null) {
+            setHolding('unread');
+            return;
         }
-    }, []);
+        const now = Date.now();
+        const rows = queue
+            .map((entry) => toPending(entry, now))
+            .filter((row): row is PendingReminder => row !== null);
+        setHolding({ groups: groupByWhen(rows, now), held: queue.length, hidden: queue.length - rows.length });
+    }, []));
 
-    // Read again on arriving here, and again whenever the app comes back to the
-    // front — the module runs then too, so what is on screen would otherwise be
-    // one step behind what the phone is holding.
-    useFocusEffect(
-        useCallback(() => {
-            refresh();
-            const sub = AppState.addEventListener('change', (state) => {
-                if (state === 'active') refresh();
-            });
-            return () => sub.remove();
-        }, [refresh])
-    );
-
-    const notShown = describeWhatIsNotShown(hidden);
-    const chosenOptions = chosen?.itemId ? optionLines[chosen.itemId] ?? [] : [];
+    const shown = holding === 'unread' ? null : holding;
+    const notShown = shown ? describeWhatIsNotShown(shown.hidden) : null;
+    const chosenItem = saved === null || saved.failed
+        ? undefined
+        : saved.items.find((one) => one.id === chosen?.itemId);
+    const chosenOptions = saved?.failed ? [PART_UNREAD]
+        : chosenItem ? chosenOptionLinesOfItem(chosenItem) : [];
+    const chosenButtons = buttons === 'unread' ? [PART_UNREAD]
+        : buttons[chosen?.categoryIdentifier ?? ''] ?? [];
     const now = Date.now();
 
     return (
@@ -125,10 +118,10 @@ export default function RemindersScreen() {
                     scroll, where it had to be hunted for (Patrick, #15-new). The
                     ceiling stays quiet on the line beneath — it is reassurance
                     rather than news. */}
-                {loaded && (
+                {shown && (
                     <View style={styles.countBand}>
                         <Text style={styles.countBig}>
-                            {held} {held === 1 ? 'reminder' : 'reminders'} set
+                            {shown.held} {shown.held === 1 ? 'reminder' : 'reminders'} set
                         </Text>
                         <Text style={styles.countSmall}>
                             Your phone has room for {CEILING}.
@@ -136,19 +129,28 @@ export default function RemindersScreen() {
                     </View>
                 )}
 
-                <Text style={styles.intro}>
-                    Everything your phone is set to remind you about. If something you
-                    expect is not here, that is the reminder to look at. Tap any one for
-                    its details.
-                </Text>
+                {holding === 'unread' ? (
+                    <View style={styles.unread}>
+                        <ReadFailure
+                            title="Daily Reminders could not read which reminders your phone has set."
+                            leftAlone="The reminders on your phone were left alone."
+                        />
+                    </View>
+                ) : (
+                    <Text style={styles.intro}>
+                        Everything your phone is set to remind you about. If something you
+                        expect is not here, that is the reminder to look at. Tap any one for
+                        its details.
+                    </Text>
+                )}
 
-                {loaded && groups.length === 0 && (
+                {shown?.groups.length === 0 && (
                     <Text style={styles.empty}>
                         Your phone is not holding any reminders from this app right now.
                     </Text>
                 )}
 
-                {groups.map((group) => (
+                {shown?.groups.map((group) => (
                     <View key={group.name}>
                         <Text style={styles.sectionHeader}>{group.name}</Text>
                         <View style={styles.card}>
@@ -171,12 +173,12 @@ export default function RemindersScreen() {
                     </View>
                 ))}
 
-                {loaded && (
+                {/* How full the phone is now lives under the header. What
+                    stays here is what the list is not showing, which
+                    explains the list rather than the count. */}
+                {notShown && (
                     <View style={styles.footer}>
-                        {/* How full the phone is now lives under the header. What
-                            stays here is what the list is not showing, which
-                            explains the list rather than the count. */}
-                        {notShown && <Text style={styles.footerText}>{notShown}</Text>}
+                        <Text style={styles.footerText}>{notShown}</Text>
                     </View>
                 )}
             </ScrollView>
@@ -222,8 +224,8 @@ export default function RemindersScreen() {
 
                             <Text style={styles.detailLabel}>Its buttons</Text>
                             <Text style={styles.detailValue}>
-                                {chosen?.categoryIdentifier && buttons[chosen.categoryIdentifier]?.length
-                                    ? buttons[chosen.categoryIdentifier].join(', ')
+                                {chosenButtons.length > 0
+                                    ? chosenButtons.join(', ')
                                     : 'None. Press and hold shows nothing to tap.'}
                             </Text>
 
@@ -295,6 +297,7 @@ const makeStyles = (t: Theme) =>
             paddingTop: 12,
             lineHeight: 21,
         },
+        unread: { paddingHorizontal: 18, paddingTop: 16 },
         empty: {
             fontSize: 16,
             color: t.mutedText,

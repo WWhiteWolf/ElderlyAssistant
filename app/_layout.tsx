@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { Stack, useRootNavigationState, useRouter, type Href } from 'expo-router';
+import { Stack, useRootNavigationState, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Alert, Platform } from 'react-native';
 import { ThemeProvider, useThemeControls } from '../constants/Themes';
@@ -10,15 +10,13 @@ import { loadEnteredHolidayDates } from '../modules/options/holidays/holiday-dat
 import { showNewYearNotice } from '../modules/options/holidays/new-year-notice';
 import { alertShowingNow, pagesOpenAre } from '../modules/alert-showing';
 import { NOT_SAVED_TITLE, TRY_AGAIN, notSavedIsSaidBy, tapOn } from '../modules/not-saved';
+import { pageOfAlert } from '../modules/own-page';
 import { phoneStorage } from '../modules/phone-storage';
 import {
-    loadReminderItems,
     markReminderDone,
     recordEarlyOk,
     skipReminder,
     snoozeReminder,
-    type ReminderItem,
-    type ReminderKind,
 } from '../modules/reminder-items';
 import {
   bannerActionOf,
@@ -36,18 +34,6 @@ import {
 } from '../scheduler/opening';
 import { runScheduler } from '../scheduler/scheduler';
 import { readDueAt, readTrigger } from '../scheduler/types';
-
-function pageForKind(kind: ReminderKind): string | null {
-  if (kind === 'daily') return '/daily';
-  if (kind === 'weekly') return '/weekly';
-  if (kind === 'monthly') return '/monthly';
-  if (kind === 'quarterly') return '/quarterly';
-  if (kind === 'yearly') return '/yearly';
-  if (kind === 'appointments') return '/appointments';
-  if (kind === 'birthdays') return '/birthdays';
-  if (kind === 'bucketlist') return '/bucketlist';
-  return null;
-}
 
 /**
  * When the alert spoke: the moment the scheduler set it for, which it carries,
@@ -237,19 +223,12 @@ function RootHousing() {
 
       const data = response.notification.request.content.data;
 
-      // A plain body tap joins the root opening sequence. Its item is not read
-      // or shown until rollover, scheduling and the notice have all finished.
+      // A plain body tap joins the root opening sequence. Its page is not
+      // opened until rollover, scheduling and the notice have all finished.
       if (bodyTap) {
-        const itemId = data?.itemId as string | undefined;
-        if (!itemId) return;
-        await openingCycle.releaseAfterCurrent(async () => {
-          const items = await loadReminderItems();
-          const item = items.find((one) => one.id === itemId);
-          if (!item) return;
-          const pathname = pageForKind(item.kind);
-          if (!pathname) return;
-          router.push({ pathname, params: { highlight: itemId } } as Href);
-        });
+        const page = pageOfAlert(data);
+        if (page === null) return;
+        await openingCycle.releaseAfterCurrent(() => router.push(page));
         return;
       }
 

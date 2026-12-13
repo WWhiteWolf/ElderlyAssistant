@@ -25,6 +25,7 @@ import { reminderLogs, type TapWord } from './history-log';
 import { doneTapped, pushBackTapped, skipTapped, type Tapped } from './taps';
 import {
     changeSavedReminderItems,
+    onSavedReminderItemsChange,
     readSavedReminderItems,
     takeReminderListTurn,
     type SavedReminderListRead,
@@ -36,7 +37,7 @@ import { loadEnteredHolidayDates } from './options/holidays/holiday-dates';
 
 export { doneActionCodeOf, hasNoDayOf, itemNameOf, keepsBirthYearOf, leftOffCalendarOf, livesOnDailyOf };
 export { withoutMissedDays };
-export type { MissedLine };
+export type { MissedLine, SavedReminderListRead };
 export type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types';
 export {
     quarterlyStepDaysOf,
@@ -76,20 +77,23 @@ export function snoozeTimeNow(item: ReminderItem): number | null {
     return alertFireOfItem(item, Date.now());
 }
 
-// Roll the day and the week first, then preserve whether the one saved list
-// could be read. A list page needs that distinction so an unknown list is not
-// drawn as a successfully empty page.
+/**
+ * The saved reminders, with the day rolled over and what has run its time
+ * cleared first. A page reads them through `components/SavedReminders.tsx`.
+ */
 export async function readReminderItems(): Promise<SavedReminderListRead> {
     await runDailyReset();
     await runCycleReset();
     return readSavedReminderItems();
 }
 
-// Item lookups that cannot act without a known item keep their existing
-// no-op array. List pages use readReminderItems so they can show the failure.
-export async function loadReminderItems(): Promise<ReminderItem[]> {
-    const saved = await readReminderItems();
-    return saved.failed ? [] : saved.items;
+/**
+ * Hear the saved reminders after each change to them, or after one that failed.
+ * Gives back the way to stop. It only reads: rolling the day is a change too,
+ * and would be heard again without end.
+ */
+export function onRemindersChange(heard: (saved: SavedReminderListRead) => void): () => void {
+    return onSavedReminderItemsChange(() => void readSavedReminderItems().then(heard));
 }
 
 /**
@@ -113,8 +117,9 @@ async function changeReminders(
 
 /**
  * The app-facing door for a change: the list is saved, and then the phone's
- * alerts are set from it. One that cannot be saved is said, as `what`, and the
- * answer is null. The patch is run again for each Try Again, on the list as it
+ * alerts are set from it. One that cannot be saved is said, as `what`. The
+ * answer is whether it was saved; a page showing the list hears of the change
+ * by itself. The patch is run again for each Try Again, on the list as it
  * is then. `alongside` is what else is saved once the list is, such as a log
  * line; it does not hold up the alerts.
  */
@@ -122,14 +127,10 @@ export async function applyReminderChange(
     patch: (items: ReminderItem[]) => ReminderItem[],
     what?: string,
     alongside: () => Promise<unknown> = async () => {},
-): Promise<ReminderItem[] | null> {
-    let items: ReminderItem[] = [];
-    const saved = await savedOrSaid(async () => {
-        items = await changeReminders(patch);
-    }, changeNotSaved(what));
-    if (!saved) return null;
-    await Promise.all([setAlerts(), alongside()]);
-    return items;
+): Promise<boolean> {
+    const saved = await savedOrSaid(() => changeReminders(patch), changeNotSaved(what));
+    if (saved) await Promise.all([setAlerts(), alongside()]);
+    return saved;
 }
 
 /**
@@ -156,11 +157,6 @@ export async function mergeFromBackup(backup: CheckedBackup): ReturnType<typeof 
     return outcome;
 }
 
-export type SnoozeReminderResult = {
-    items: ReminderItem[];
-    item: ReminderItem;
-};
-
 // The doors for a tap. Each acts on the time `due` names. A Done or a Skip
 // keeps the time it was tapped, however late a Try Again saves it. A push-back
 // counts from when it is saved, or a short one could be over by then.
@@ -170,17 +166,17 @@ export type SnoozeReminderResult = {
 // One app-facing door for Snooze and Delay: the list's pop-up and an alert
 // both come here. When that time is dealt with, there is no alert to push back
 // any more, the choice is no longer taken, or it could not be saved, the
-// answer is null.
+// answer is null; otherwise it is the reminder as it was saved.
 export async function snoozeReminder(
     id: string,
     push: PushBack,
     due: number | null,
     tap: TapPlace,
     what?: string,
-): Promise<SnoozeReminderResult | null> {
-    let changed: ReminderItem | undefined;
-    const items = await applyReminderChange((list) => {
-        changed = undefined;
+): Promise<ReminderItem | null> {
+    let changed: ReminderItem | null = null;
+    const saved = await applyReminderChange((list) => {
+        changed = null;
         return list.map((one) => {
             if (one.id !== id) return one;
             const waited = pushBackTapped(one, due, push, Date.now(), tap);
@@ -189,7 +185,7 @@ export async function snoozeReminder(
             return waited;
         });
     }, what);
-    return items === null || changed === undefined ? null : { items, item: changed };
+    return saved ? changed : null;
 }
 
 /** The button whose name a tap goes by, for each word the log has for one. */

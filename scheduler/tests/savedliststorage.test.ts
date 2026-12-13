@@ -3,6 +3,7 @@
 import { createSavedReminderListStore } from '../../modules/reminder-list-storage.ts';
 import type { ReadingStorage, SavingStorage } from '../../modules/phone-storage.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { itemsRead } from './helpers.ts';
 import { assert, assertSame, asyncTest } from './runner.ts';
 
 interface Deferred {
@@ -68,10 +69,9 @@ function personItem(): ReminderItem {
 export async function runSavedListStorageTests(): Promise<void> {
     await asyncTest('A successful read of an empty saved list stays known and empty', async () => {
         const store = createSavedReminderListStore(fixedReadBackend('[]'));
-        const saved = await store.read();
         assertSame(
-            [saved.failed, saved.items],
-            [false, []],
+            await store.read(),
+            { failed: false, items: [], raw: '[]' },
             'an empty list must not be marked unreadable',
         );
     });
@@ -117,9 +117,9 @@ export async function runSavedListStorageTests(): Promise<void> {
         releaseRollover.resolve();
         await Promise.all([rollover, personChange]);
 
-        const final = await store.read();
+        const final = itemsRead(await store.read());
         assertSame(
-            final.items.map((one) => [one.id, one.completed]),
+            final.map((one) => [one.id, one.completed]),
             [['daily', false], ['person', undefined]],
             'the later person change must read the rolled-over list',
         );
@@ -145,9 +145,9 @@ export async function runSavedListStorageTests(): Promise<void> {
         releasePerson.resolve();
         await Promise.all([personChange, rollover]);
 
-        const final = await store.read();
+        const final = itemsRead(await store.read());
         assertSame(
-            final.items.map((one) => [one.id, one.completed]),
+            final.map((one) => [one.id, one.completed]),
             [['daily', false], ['person', undefined]],
             'the later rollover must read the list containing the person change',
         );
@@ -177,15 +177,35 @@ export async function runSavedListStorageTests(): Promise<void> {
 
         releaseTransaction.resolve();
         await transaction;
-        const saved = await read;
+        const finished = [dailyItem(), personItem()];
         assertSame(
-            [saved.items.map((one) => one.id), saved.raw],
-            [
-                ['daily', 'person'],
-                JSON.stringify([dailyItem(), personItem()]),
-            ],
+            await read,
+            { failed: false, items: finished, raw: JSON.stringify(finished) },
             'the waiting read must receive the transaction’s finished list and raw value',
         );
+    });
+
+    await asyncTest('An open page hears of a change that failed, and then finds the list cannot be read', async () => {
+        const { storage } = memoryBackend([dailyItem()]);
+        let answers = true;
+        const store = createSavedReminderListStore({
+            async getItem(key) {
+                if (!answers) throw new Error('unreadable');
+                return storage.getItem(key);
+            },
+            setItem: storage.setItem,
+        });
+        const heard: boolean[] = [];
+        let reading: Promise<void> = Promise.resolve();
+        store.onChange(() => {
+            reading = store.read().then((saved) => { heard.push(saved.failed); });
+        });
+        await store.change((items) => items);
+        await reading;
+        answers = false;
+        await store.change((items) => items).catch(() => undefined);
+        await reading;
+        assertSame(heard, [false, true], 'once for the change saved, once for the one that was not');
     });
 
     await asyncTest('Two ordinary patches both run in arrival order', async () => {
@@ -203,9 +223,9 @@ export async function runSavedListStorageTests(): Promise<void> {
         });
         await Promise.all([first, second]);
 
-        const final = await store.read();
+        const final = itemsRead(await store.read());
         assertSame(
-            [order, final.items.map((one) => one.id), backend.writes.length],
+            [order, final.map((one) => one.id), backend.writes.length],
             [['first:0', 'second:1'], ['daily', 'person'], 2],
             'each patch must run once against the result before it',
         );

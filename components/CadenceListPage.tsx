@@ -1,8 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
     Alert,
-    AppState,
     Platform,
     ScrollView,
     StyleSheet,
@@ -13,8 +12,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { HeaderButton, PageFrame } from './PageFrame';
-import { ReadFailure } from './ReadFailure';
 import { MissedLineRow, ReminderItemRow } from './ReminderItemRow';
+import { RemindersUnread, useReadWhenSeen, useSavedReminders } from './SavedReminders';
 import SnoozeSelector from './SnoozeSelector';
 import { twelveHourTime } from '../constants/dates';
 import { PAGE_LABELS, pageLabelFor } from '../constants/page-names';
@@ -22,7 +21,7 @@ import { Theme, useTheme } from '../constants/Themes';
 import { dayListLine } from '../modules/birth-year';
 import { appointmentWarningLines } from '../modules/one-time-to-appointment';
 import { placeInList, rowUnderPlace } from '../modules/list-place';
-import { REPLACE_IS_THE_WAY_BACK } from '../modules/not-saved';
+import { ownPageOf } from '../modules/own-page';
 import { phoneStorage } from '../modules/phone-storage';
 import { DEFAULT_CLOCK_TIMES, readClockTimes } from '../scheduler/clocktimes';
 import type { ClockTimes } from '../scheduler/leadmoments';
@@ -43,7 +42,6 @@ import {
     markReminderDone,
     missedLinesNow,
     doneActionCodeOf,
-    readReminderItems,
     rowTimeNow,
     snoozeChoicesOf,
     snoozeLineOf,
@@ -151,8 +149,8 @@ export default function CadenceListPage({
     const theme = useTheme();
     const styles = makeStyles(theme);
     const insets = useSafeAreaInsets();
-    const [items, setItems] = useState<ReminderItem[]>([]);
-    const [listReadFailed, setListReadFailed] = useState(false);
+    const saved = useSavedReminders();
+    const items = useMemo(() => (saved === null || saved.failed ? [] : saved.items), [saved]);
     const [highlightId, setHighlightId] = useState<string | null>(null);
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [dragFromIndex, setDragFromIndex] = useState<number | null>(null);
@@ -192,29 +190,12 @@ export default function CadenceListPage({
         if (typeof highlight === 'string' && highlight) setHighlightId(highlight);
     }, [highlight]);
 
-    const refreshFromStorage = useCallback(async () => {
-        const saved = await readReminderItems();
-        if (saved.failed) {
-            setListReadFailed(true);
-            return;
-        }
-        setItems(saved.items);
-        setListReadFailed(false);
+    useReadWhenSeen(useCallback(async () => {
         const times = await readClockTimes(phoneStorage);
         setClockTimes((before) =>
             JSON.stringify(before) === JSON.stringify(times) ? before : times
         );
-    }, []);
-
-    useFocusEffect(
-        useCallback(() => {
-            void refreshFromStorage();
-            const sub = AppState.addEventListener('change', (state) => {
-                if (state === 'active') void refreshFromStorage();
-            });
-            return () => sub.remove();
-        }, [refreshFromStorage]),
-    );
+    }, []));
 
     // The Snooze button comes when the alert does, and that can happen while
     // this page is open; a tick's time can run out while it is open too. The
@@ -277,28 +258,18 @@ export default function CadenceListPage({
         }, [items, kind, clockTimes]),
     );
 
-    // The list as a change left it. After one that could not be saved, the page
-    // reads the list again and shows that.
-    const showList = useCallback((next: ReminderItem[] | null) => {
-        if (next === null) {
-            void refreshFromStorage();
-            return;
-        }
-        itemsRef.current = next;
-        setItems(next);
-    }, [refreshFromStorage]);
-
+    // The page hears of each change itself, so nothing here draws the list again.
     const writeItems = (patch: (list: ReminderItem[]) => ReminderItem[]) => {
         void addingAndChangingWaits().then((waits) => {
             if (waits) return;
-            void applyReminderChange(patch).then(showList);
+            void applyReminderChange(patch);
         });
     };
 
     // Done on a row marks the time the row shows; on a live missed line, that
     // missed time, not the next.
     const markDone = (id: string, due: number | null) => {
-        void markReminderDone(id, due, 'list').then(() => refreshFromStorage());
+        void markReminderDone(id, due, 'list');
     };
 
     const openSnooze = (id: string) => {
@@ -358,13 +329,12 @@ export default function CadenceListPage({
         if (!snoozeFor) return;
         const { id, due } = snoozeFor;
         setSnoozeFor(null);
-        void snoozeReminder(id, choice, due, 'list').then((result) => {
-            showList(result === null ? null : result.items);
-            if (result === null) return;
-            const line = snoozeLineOf(result.item);
+        void snoozeReminder(id, choice, due, 'list').then((snoozed) => {
+            if (snoozed === null) return;
+            const line = snoozeLineOf(snoozed);
             Alert.alert(
                 'Snoozed',
-                line === null ? result.item.label : `${result.item.label}\n${line}`,
+                line === null ? snoozed.label : `${snoozed.label}\n${line}`,
             );
         });
     };
@@ -375,7 +345,7 @@ export default function CadenceListPage({
         if (!snoozeFor) return;
         const { id, due } = snoozeFor;
         setSnoozeFor(null);
-        void skipReminder(id, due, 'list').then(() => refreshFromStorage());
+        void skipReminder(id, due, 'list');
     };
 
     const beginDrag = useCallback((id: string, y: number) => {
@@ -435,7 +405,7 @@ export default function CadenceListPage({
                     kind === 'daily'
                         ? dragVisibleTo(list, held.id, place)
                         : dragKindTo(list, kind, held.id, place)
-                ).then(showList);
+                );
             });
         }
         dragMeta.current = null;
@@ -444,7 +414,7 @@ export default function CadenceListPage({
         setDraggingId(null);
         setDragFromIndex(null);
         setDragHoverIndex(null);
-    }, [kind, showList]);
+    }, [kind]);
 
     const deleteEntry = (id: string) => {
         void addingAndChangingWaits().then((waits) => {
@@ -510,7 +480,7 @@ export default function CadenceListPage({
     // A visitor tapped on Daily opens its own page with its row outlined, the
     // same as a tapped alert does (Patrick, #162-new).
     const openOwnPage = (item: ReminderItem) => {
-        router.push({ pathname: `/${item.kind}`, params: { highlight: item.id } } as Href);
+        router.push(ownPageOf(item.kind, item.id));
     };
 
     const linesBelowFor = (item: ReminderItem): ReactNode => {
@@ -616,12 +586,8 @@ export default function CadenceListPage({
                         sectionY.current = event.nativeEvent.layout.y;
                     }}
                 >
-                    {listReadFailed ? (
-                        <ReadFailure
-                            title="Daily Reminders could not read your saved reminders."
-                            leftAlone="Your reminders already on this phone were left alone."
-                            wayBack={REPLACE_IS_THE_WAY_BACK}
-                        />
+                    {saved?.failed ? (
+                        <RemindersUnread />
                     ) : (
                         <>
                             <Text style={styles.hintText}>Hold and slide to reorder · Tap to edit · Swipe to delete</Text>

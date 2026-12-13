@@ -372,14 +372,33 @@ inside it against the latest list.
 Backup Export reads the saved list through the queued reader, so an
 export requested during a list change receives the finished result.
 
-A list page keeps the result of that read. A successful read with no
-items for the page is genuinely empty. A failed read is unknown, not
-empty, and the page does not draw it as an empty list. It shows a
-warning instead. The warning says that the reminders already on the
-phone were left alone, tells the person to close and reopen Memory, and
-offers Feedback if the warning remains. Feedback opens the existing
-Feedback popup in Settings. There is no separate saved marker for an
-empty page.
+A successful read with nothing in it is genuinely empty. **A failed read is
+unknown, not empty**, and it gives no items at all, so the TypeScript check
+stops any code that uses a read without asking whether it failed.
+
+**No page draws a failed read as an empty one.** The list pages, Calendar,
+Edit and Holiday Dates show one warning in its place, `RemindersUnread`. It
+says that the reminders already on the phone were left alone, tells the person
+to close and reopen Memory, offers Feedback if the warning remains, and says
+that Replace from Backup is the way back. Feedback opens the existing Feedback
+popup in Settings. There is no separate saved marker for an empty page. The New
+Year notice says nothing when the list cannot be read, and comes again at the
+next opening.
+
+**A page reads when it comes into view, and again when the app comes back to
+the front**, so the warning goes once the list can be read. This is
+`useReadWhenSeen` in `components/SavedReminders.tsx`, beside the warning.
+
+**A page that shows the reminders also hears of every change to the list**,
+from the page itself, an alert or the morning roll, and draws it at once. It
+hears of a change that failed too, so a list that can no longer be read turns
+the page to the warning. The list pages, Calendar and the details on Scheduled
+Reminders get this from `useSavedReminders`, and a Log page hears of its own
+log the same way. Hearing only reads: a page that answered a change with
+another would never stop.
+
+Edit and Holiday Dates are filled in by the person, so they stop reading once
+they have the list, and what is being filled in does not change underneath.
 
 ## A save that fails
 
@@ -744,6 +763,11 @@ from the table. Birthdays say Birthdate. Options in the header
 opens the sheet. Applied options show on the form. Daily’s every-day
 New and Edit have plenty of room between Name, the time, and Note.
 
+Edit opens its form only for a reminder it has read. When the reminders cannot
+be read it shows the warning (**Saved-list boundary**), and when the reminder
+is not there it says "This reminder is no longer on this phone." Either way
+there is no form and no Save.
+
 **An alert that comes due while New or Edit is open does not drop down
 over it** (Patrick). It goes to the phone's notification list with its
 buttons, and waits there until the person goes looking for it. Its sound
@@ -837,7 +861,11 @@ missed-reminder notice. Notice callers share one presentation. No
 notice resolves at once; a real notice resolves only after OK and its
 acknowledgement writes have been attempted.
 
-A banner body destination is released only after that sequence. With
+A banner body destination is released only after that sequence. It is the
+reminder's own page, known from what the alert carries (`pageOfAlert` in
+`modules/own-page.ts`) and not from the saved list. So the page opens when the
+list cannot be read, and shows its warning, and it opens when the reminder has
+been deleted, with no row outlined. With
 nothing to say, its item opens without another stop. With a notice,
 the correct page and highlighted item wait behind OK. The persisted
 notification-id and action pair prevents an old response from replaying
@@ -1055,8 +1083,8 @@ Backup again, and the alerts are set from what is there.
 
 Merge is one change to the saved list. It needs the list that is there, and
 when that cannot be read it changes nothing and says that Replace is the way
-back. The warning on a list page that could not be read says the same, in
-the same sentence, `REPLACE_IS_THE_WAY_BACK`.
+back. The warning on a page whose reminders could not be read says the same,
+in the same sentence, `REPLACE_IS_THE_WAY_BACK`.
 
 The file itself, written and read back, is `modules/backup-file.ts`. Export
 is `modules/backup-export.ts`. Checking a file, Replace and Merge are
@@ -1079,6 +1107,11 @@ popup: where it comes from, when it fires, last due, next due, the
 banner words, and its buttons. The time is the same 12-hour clock as
 the other pages. Close puts the popup away. A line at the foot names
 how many the phone is holding that this list does not show.
+
+When the phone does not answer, the page shows a warning in place of the count
+and the rows, never "0 reminders set". When only the buttons or the saved
+reminders cannot be read, the rows still show, and the details say "This could
+not be read." for the buttons or the options.
 
 ## Options
 

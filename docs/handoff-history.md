@@ -17,6 +17,23 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 225-new (2026-12-13): pages that could not read the reminders now say so, built on the Mac, findings 100 and 102; the engine, which Patrick had been told was finished, is not; his finish line and his order for the fixes
+
+- **Commit.** Patrick said 224-new was committed.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory Finding 100". He agreed to finding 102 going with it.
+- **Built.** Edit, Calendar and Holiday Dates show the list pages' warning when the reminders cannot be read, and Edit opens no form. Scheduled Reminders warns when the phone does not answer. A tap on an alert's own words opens the reminder's page from what the alert carries. A failed read has no items, so the TypeScript check stops code that does not ask. How it works is in `docs/designed-implementation.md` under **Saved-list boundary**, **Opening sequence**, **New and Edit** and **Scheduled Reminders**.
+- **Patrick asked whether the work followed his rule** against the easier way and against a thing in two places. It did not, fully. A page left open did not hear of a change as it was saved, and Claude had reported that as "not certain" instead of bringing him the better way; the list pages and the Log kept an emptied list beside a mark; Edit kept its own list of which page each kind has; and noon was still written five times there. All four were put right on a go of their own. Two new notes from the code checker on Edit had also been left out of the report; they change nothing, since the tool already passed over Edit.
+- **Caught while putting them right.** Edit briefly stopped staying open when a save failed. The TypeScript check did not see it; a read-through did. A test caught the pages reading the list around its one door.
+- **The engine is not finished.** Patrick asked how many findings there are, and then when it would ever be right. Claude proposed the faults first; he said he had understood the engine came first, then Options, then each page in turn. Claude then named four findings left in the engine, and he said he had been told very directly that it was all set. He had: the handoff said all its code findings were built except 41. Findings 28 and 29 had been written up with the tests, put off with them, and lost when the tests were left out of the cleanup; 23 was not finished.
+- **Bucket List still has a Done,** against his ruling. The entry for finding 9, below, has it as "turned up, not touched"; it was not on the pending list or in the handoff. Now finding 121.
+- **Found beside it, not fixed.** Typed holiday dates that cannot be read count as never typed, finding 120.
+- **Decided (Patrick).** The app code is to meet what he asked of it, "unless there's absolutely no way around it". The engine is finished first, then each part in turn.
+- **His trust.** Told what was left, he said, "Well, you say so, but obviously there's no telling that it's true." Claude suggested that a fresh sitting check the work, that each finding carry its proof, and that what was not checked be said first. He did not answer that; he asked for the work to be written down and the session closed.
+- **Run on the Mac.** The app's real pages, with a stand-in for the phone, 56 checks, besides the tests. That run was in a scratch folder and is not kept. Nothing was seen on a phone.
+- **Next.** The engine: first a check of everything in it marked Fixed. It has not had its go.
+- **Checks.** TypeScript clean; 841 of 841. Nothing from this sitting is on the phone.
+
 ## 224-new (2026-12-13): a save that fails now says so, built on the Mac, findings 99 and 62; the app is to have a log of its own; a Done keeps the time it was tapped
 
 - **Commit.** Patrick said 223-new was committed.

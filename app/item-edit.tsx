@@ -1,5 +1,5 @@
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import {
     Alert,
     Keyboard,
@@ -12,10 +12,10 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Cover } from '../components/Cover';
 import DateTimeControl from '../components/DateTimeControl';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { RemindersUnread, useSavedRemindersOnce } from '../components/SavedReminders';
 import ScreenOptionsSheet from '../components/ScreenOptionsSheet';
 import { Theme, useTheme } from '../constants/Themes';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
@@ -23,7 +23,6 @@ import { exportBackup } from '../modules/backup-export';
 import { DAY_NAMES, dayThatExists } from '../constants/dates';
 import {
     applyReminderChange,
-    loadReminderItems,
     quarterlyStepDaysOf,
     QUARTERLY_STEP_CHIPS,
     type LeadReminder,
@@ -33,6 +32,7 @@ import {
 } from '../modules/reminder-items';
 import { assembleFormItem } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
+import { ownPageOf, pageOfKind } from '../modules/own-page';
 import {
     dateLabelTextOf,
     keepsBirthYearOf,
@@ -59,6 +59,13 @@ type ReminderPreset = {
 
 function civilDate(year: number, month: number, day: number, hour: number, minute: number): Date {
     return new Date(year, month, dayThatExists(year, month, day), hour, minute, 0, 0);
+}
+
+/** Where the time picker opens when no time has been saved: 12 noon. */
+const PICKER_HOUR = 12;
+
+function noonToday(): Date {
+    return new Date(new Date().setHours(PICKER_HOUR, 0, 0, 0));
 }
 
 const BEFORE_PRESETS: ReminderPreset[] = [
@@ -127,16 +134,7 @@ function pathFor(
         if (calendar?.dayDate != null && calendar.dayDate !== '') params.dayDate = calendar.dayDate;
         return { pathname: '/calendar', params } as unknown as Href;
     }
-    switch (returnTo) {
-        case 'weekly': return '/weekly' as Href;
-        case 'monthly': return '/monthly' as Href;
-        case 'quarterly': return '/quarterly' as Href;
-        case 'yearly': return '/yearly' as Href;
-        case 'appointments': return '/appointments' as Href;
-        case 'birthdays': return '/birthdays' as Href;
-        case 'bucketlist': return '/bucketlist' as Href;
-        default: return '/daily' as Href;
-    }
+    return pageOfKind(kindFrom(returnTo));
 }
 
 export default function ItemEditScreen() {
@@ -155,6 +153,7 @@ export default function ItemEditScreen() {
         dayDate?: string | string[];
     }>();
     const editingId = asParam(id) || null;
+    const isNew = editingId === null;
     const page = asParam(returnTo) || 'daily';
     const fromHelper = asParam(viaHelper) === '1';
     const startKind = kindFrom(asParam(kind), page);
@@ -174,15 +173,17 @@ export default function ItemEditScreen() {
         dayDate: asParam(dayDate),
     } : undefined;
 
-    const [loaded, setLoaded] = useState(false);
     const [editKind, setEditKind] = useState<ReminderKind>(startKind);
     const [quarterlyStep, setQuarterlyStep] = useState<QuarterlyStepCode>('none');
     const [tempName, setTempName] = useState('');
     const [pendingDay, setPendingDay] = useState(() => new Date().getDay());
-    const [pendingTime, setPendingTime] = useState<Date | null>(null);
+    // A new reminder of a kind that always has a time opens with it set. The
+    // table says which those are.
+    const [pendingTime, setPendingTime] = useState<Date | null>(() =>
+        isNew && timeWriteCodeOf(startKind) === 'alwaysPendingTime' ? noonToday() : null);
     const [pendingTimeValid, setPendingTimeValid] = useState(true);
-    const [pendingDate, setPendingDate] = useState<Date>(() => new Date(new Date().setHours(12, 0, 0, 0)));
-    const [timeSet, setTimeSet] = useState(false);
+    const [pendingDate, setPendingDate] = useState<Date>(noonToday);
+    const [timeSet, setTimeSet] = useState(isNew && timeWriteCodeOf(startKind) === 'alwaysPendingDate');
     const [timeVia24h, setTimeVia24h] = useState(false);
     const [openDaily12h, setOpenDaily12h] = useState(false);
     const [dateTimeValid, setDateTimeValid] = useState(true);
@@ -215,13 +216,8 @@ export default function ItemEditScreen() {
     const afterSave = () => {
         if (router.canDismiss()) router.dismissAll();
         if (fromHelper) {
-            const dest = pathFor(editKind);
             const id = writtenIdRef.current;
-            if (id && typeof dest === 'string') {
-                router.replace({ pathname: dest, params: { highlight: id } } as Href);
-                return;
-            }
-            router.replace(dest);
+            router.replace(id ? ownPageOf(editKind, id) : pageOfKind(editKind));
             return;
         }
         router.replace(pathFor(page, calendarReturn));
@@ -244,95 +240,54 @@ export default function ItemEditScreen() {
         );
     };
 
-    useEffect(() => {
-        let cancelled = false;
-        const setup = async () => {
-            const list = await loadReminderItems();
-            if (cancelled) return;
-            if (editingId) {
-                const found = list.find((one) => one.id === editingId);
-                if (found) {
-                    setExisting(found);
-                    setEditKind(found.kind);
-                    setTempName(found.label);
-                    setQuarterlyStep(quarterlyStepOfItem(found));
-                    setOptionValues(optionValuesOfSaved(found));
-                    if (typeof found.day === 'number' && found.kind === 'weekly') setPendingDay(found.day);
-                    if (typeof found.hour === 'number' && typeof found.minute === 'number') {
-                        const t = new Date(new Date().setHours(found.hour, found.minute, 0, 0));
-                        setPendingTime(t);
-                        setTimeSet(true);
-                        if (found.kind !== 'weekly' && found.kind !== 'daily' && found.kind !== 'bucketlist') {
-                            const year =
-                                keepsBirthYearOf(found.kind)
-                                    ? (birthYearOf(found, t.getFullYear())
-                                        ?? (typeof found.year === 'number' ? found.year : t.getFullYear()))
-                                    : typeof found.year === 'number' ? found.year : t.getFullYear();
-                            setPendingDate(civilDate(
-                                year,
-                                typeof found.month === 'number' ? found.month : t.getMonth(),
-                                typeof found.day === 'number' ? found.day : t.getDate(),
-                                found.hour,
-                                found.minute,
-                            ));
-                        }
-                    } else if (
-                        found.kind === 'monthly' || found.kind === 'quarterly' || found.kind === 'yearly' || found.kind === 'appointments' || found.kind === 'birthdays'
-                    ) {
-                        if (typeof found.year === 'number' && typeof found.month === 'number' && typeof found.day === 'number') {
-                            const year =
-                                keepsBirthYearOf(found.kind)
-                                    ? (birthYearOf(found, new Date().getFullYear()) ?? found.year)
-                                    : found.year;
-                            setPendingDate(civilDate(year, found.month, found.day, 12, 0));
-                        }
-                    }
-                    if (found.kind === 'appointments' || found.kind === 'birthdays') {
-                        setReminders(found.reminders ?? []);
-                    }
-                    if (found.kind === 'bucketlist' || found.kind === 'daily' || found.kind === 'weekly') {
-                        setTimeSet(typeof found.hour === 'number');
-                    }
-                    setNote(found.notes ?? '');
-                }
-            } else {
-                const nextKind = kindFrom(asParam(kind), page);
-                setEditKind(nextKind);
-                setOptionValues(emptyOptionValues());
-                setNote('');
-                setQuarterlyStep('none');
-                if (nextKind === 'monthly' || nextKind === 'quarterly' || nextKind === 'yearly') {
-                    const d = new Date();
-                    d.setHours(12, 0, 0, 0);
-                    setPendingDate(d);
-                    setTimeSet(true);
-                } else if (nextKind === 'appointments') {
-                    // A time is required, so it opens at 12 noon today, as
-                    // Monthly does (Patrick, #161-new).
-                    const d = new Date();
-                    d.setHours(12, 0, 0, 0);
-                    setPendingDate(d);
-                    setTimeSet(true);
-                } else if (nextKind === 'birthdays') {
-                    const d = new Date();
-                    d.setHours(12, 0, 0, 0);
-                    setPendingDate(d);
-                    setTimeSet(false);
-                } else if (nextKind === 'bucketlist') {
-                    setTimeSet(false);
-                    setPendingTime(null);
-                } else if (nextKind === 'weekly') {
-                    setPendingTime(new Date(new Date().setHours(12, 0, 0, 0)));
-                    setPendingDay(new Date().getDay());
-                } else if (nextKind === 'daily') {
-                    setPendingTime(null);
-                }
+    // Edit fills the form from the saved reminder, once. New has nothing to read.
+    const fillForm = useCallback((items: ReminderItem[]) => {
+        const found = items.find((one) => one.id === editingId);
+        if (!found) return;
+        setExisting(found);
+        setEditKind(found.kind);
+        setTempName(found.label);
+        setQuarterlyStep(quarterlyStepOfItem(found));
+        setOptionValues(optionValuesOfSaved(found));
+        if (typeof found.day === 'number' && found.kind === 'weekly') setPendingDay(found.day);
+        if (typeof found.hour === 'number' && typeof found.minute === 'number') {
+            const t = new Date(new Date().setHours(found.hour, found.minute, 0, 0));
+            setPendingTime(t);
+            setTimeSet(true);
+            if (found.kind !== 'weekly' && found.kind !== 'daily' && found.kind !== 'bucketlist') {
+                const year =
+                    keepsBirthYearOf(found.kind)
+                        ? (birthYearOf(found, t.getFullYear())
+                            ?? (typeof found.year === 'number' ? found.year : t.getFullYear()))
+                        : typeof found.year === 'number' ? found.year : t.getFullYear();
+                setPendingDate(civilDate(
+                    year,
+                    typeof found.month === 'number' ? found.month : t.getMonth(),
+                    typeof found.day === 'number' ? found.day : t.getDate(),
+                    found.hour,
+                    found.minute,
+                ));
             }
-            setLoaded(true);
-        };
-        setup();
-        return () => { cancelled = true; };
-    }, [editingId, kind, page]);
+        } else if (
+            found.kind === 'monthly' || found.kind === 'quarterly' || found.kind === 'yearly' || found.kind === 'appointments' || found.kind === 'birthdays'
+        ) {
+            if (typeof found.year === 'number' && typeof found.month === 'number' && typeof found.day === 'number') {
+                const year =
+                    keepsBirthYearOf(found.kind)
+                        ? (birthYearOf(found, new Date().getFullYear()) ?? found.year)
+                        : found.year;
+                setPendingDate(civilDate(year, found.month, found.day, PICKER_HOUR, 0));
+            }
+        }
+        if (found.kind === 'appointments' || found.kind === 'birthdays') {
+            setReminders(found.reminders ?? []);
+        }
+        if (found.kind === 'bucketlist' || found.kind === 'daily' || found.kind === 'weekly') {
+            setTimeSet(typeof found.hour === 'number');
+        }
+        setNote(found.notes ?? '');
+    }, [editingId]);
+    const reading = useSavedRemindersOnce(isNew ? null : fillForm);
 
     const presets = BEFORE_PRESETS;
 
@@ -396,7 +351,7 @@ export default function ItemEditScreen() {
                 : [...list, next]
         );
         // Not saved, and said: the form stays as it is.
-        if (saved === null) return;
+        if (!saved) return;
         setExisting(next);
         if (leave) {
             if (editingId) afterSave();
@@ -464,10 +419,28 @@ export default function ItemEditScreen() {
         finishSave();
     };
 
-    if (!loaded) {
+    const header = (headerRight: ReactNode) => (
+        <View style={styles.header}>
+            <HeaderButton onPress={goBack}>
+                <Text style={styles.headerBtnText}>Back</Text>
+            </HeaderButton>
+            <Text style={styles.title}>{isNew ? 'New' : 'Edit'}</Text>
+            {headerRight}
+        </View>
+    );
+
+    // There is no form to fill in, or to save, without the reminder it is for.
+    if (!isNew && existing === null) {
         return (
             <View style={styles.container}>
-                <SafeAreaView style={{ backgroundColor: theme.header }} edges={['top']} />
+                <PageFrame headerColor={theme.header} header={header(<HeaderButton />)}>
+                    <ScrollView style={styles.formScroll} contentContainerStyle={styles.form}>
+                        {reading === 'unread' && <RemindersUnread />}
+                        {reading === 'read' && (
+                            <Text style={styles.gone}>This reminder is no longer on this phone.</Text>
+                        )}
+                    </ScrollView>
+                </PageFrame>
             </View>
         );
     }
@@ -482,26 +455,18 @@ export default function ItemEditScreen() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
             <PageFrame
                 headerColor={theme.header}
-                header={
-                    <View style={styles.header}>
-                        <HeaderButton onPress={goBack}>
-                            <Text style={styles.headerBtnText}>Back</Text>
-                        </HeaderButton>
-                        <Text style={styles.title}>{editingId ? 'Edit' : 'New'}</Text>
-                        {sheetCases.length > 0 ? (
-                            <HeaderButton
-                                onPress={() => {
-                                    setOptionsStartId(null);
-                                    setShowOptions(true);
-                                }}
-                            >
-                                <Text style={styles.headerBtnText} numberOfLines={1} adjustsFontSizeToFit>Options</Text>
-                            </HeaderButton>
-                        ) : (
-                            <HeaderButton />
-                        )}
-                    </View>
-                }
+                header={header(sheetCases.length > 0 ? (
+                    <HeaderButton
+                        onPress={() => {
+                            setOptionsStartId(null);
+                            setShowOptions(true);
+                        }}
+                    >
+                        <Text style={styles.headerBtnText} numberOfLines={1} adjustsFontSizeToFit>Options</Text>
+                    </HeaderButton>
+                ) : (
+                    <HeaderButton />
+                ))}
             >
             <View style={styles.formBody}>
                 <View style={styles.modalBtns}>
@@ -542,7 +507,7 @@ export default function ItemEditScreen() {
                     <TouchableOpacity
                         style={styles.recurBtn}
                         onPress={() => {
-                            setPendingTime(new Date(new Date().setHours(12, 0, 0, 0)));
+                            setPendingTime(noonToday());
                             setTimeVia24h(false);
                             setOpenDaily12h(true);
                         }}
@@ -555,7 +520,7 @@ export default function ItemEditScreen() {
                 {editKind === 'weekly' && (
                     <DateTimeControl
                         mode="time"
-                        value={pendingTime || new Date(new Date().setHours(12, 0, 0, 0))}
+                        value={pendingTime || noonToday()}
                         onChange={(d, _half, timeVia) => {
                             setPendingTime(d);
                             applyTimeVia(timeVia, setTimeVia24h);
@@ -569,7 +534,7 @@ export default function ItemEditScreen() {
                     <View style={styles.dailyTimeSection}>
                     <DateTimeControl
                         mode="time"
-                        value={pendingTime || new Date(new Date().setHours(12, 0, 0, 0))}
+                        value={pendingTime}
                         onChange={(d, _half, timeVia) => {
                             setPendingTime(d);
                             applyTimeVia(timeVia, setTimeVia24h);
@@ -764,6 +729,7 @@ const makeStyles = (t: Theme) =>
         formBody: { flex: 1 },
         formScroll: { flex: 1 },
         form: { paddingHorizontal: 16, paddingBottom: 40 },
+        gone: { color: t.bodyText, fontSize: 16, marginTop: 28, textAlign: 'center' },
         inputLabel: { fontSize: 14, color: t.mutedText, marginBottom: 4, marginTop: 8 },
         input: {
             borderWidth: 0.5,

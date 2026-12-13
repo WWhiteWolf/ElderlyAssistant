@@ -1,5 +1,5 @@
-import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import {
     ScrollView,
     StyleSheet,
@@ -10,10 +10,10 @@ import {
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { RemindersUnread, useSavedReminders } from '../components/SavedReminders';
 import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, hourMinuteOf, twelveHourTime } from '../constants/dates';
 import {
     leftOffCalendarOf,
-    loadReminderItems,
     shadedDaysForItem,
     type ReminderItem,
 } from '../modules/reminder-items';
@@ -98,7 +98,6 @@ export default function CalendarScreen() {
             ? { year: paramDayYear, month: paramDayMonth, date: paramDayDate }
             : null,
     );
-    const [items, setItems] = useState<ReminderItem[]>([]);
 
     useEffect(() => {
         if (paramViewYear != null) setViewYear(paramViewYear);
@@ -108,12 +107,8 @@ export default function CalendarScreen() {
         }
     }, [paramViewYear, paramViewMonth, paramDayYear, paramDayMonth, paramDayDate]);
 
-    useFocusEffect(
-        useCallback(() => {
-            void loadReminderItems().then(setItems);
-        }, []),
-    );
-
+    const saved = useSavedReminders();
+    const items = useMemo(() => (saved === null || saved.failed ? [] : saved.items), [saved]);
     const byDay = useMemo(() => eventsForMonth(items, viewYear, viewMonth), [items, viewYear, viewMonth]);
     const rows = useMemo(() => monthCells(viewYear, viewMonth), [viewYear, viewMonth]);
     const dayEvents = selectedDay
@@ -262,7 +257,13 @@ export default function CalendarScreen() {
         </ScrollView>
     );
 
-    const body = selectedDay ? dayList : monthGrid;
+    const unread = (
+        <ScrollView style={styles.dayList} contentContainerStyle={styles.dayListBody}>
+            <RemindersUnread />
+        </ScrollView>
+    );
+
+    const body = saved?.failed ? unread : selectedDay ? dayList : monthGrid;
 
     // The month fills the screen under the header, so this page has no Bridge.
     return (

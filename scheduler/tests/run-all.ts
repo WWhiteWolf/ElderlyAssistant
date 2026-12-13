@@ -47,6 +47,7 @@ import { runBackupRestoreTests } from './backuprestore.test.ts';
 import { runHomeOrderStorageTests, runHomeOrderTests } from './homeorder.test.ts';
 import { runListPlaceTests } from './listplace.test.ts';
 import { runAlertShowingTests } from './alertshowing.test.ts';
+import { runOwnPageTests } from './ownpage.test.ts';
 import { runTapTests } from './taps.test.ts';
 import { runPresentedTests } from './presented.test.ts';
 import { runPurchaseStandingTests } from './purchasestanding.test.ts';
@@ -153,6 +154,9 @@ runWaitTests();
     console.log('\nList place');
     runListPlaceTests();
     runAlertShowingTests();
+
+    console.log('\nA reminder’s own page');
+    runOwnPageTests();
     runTapTests();
 
     console.log('\nHome arrangement');

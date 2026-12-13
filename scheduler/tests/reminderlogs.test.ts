@@ -4,7 +4,7 @@
 import { createReminderLogs, logLineText, type LogLine } from '../../modules/history-log.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { SAVED } from '../../constants/saved-names.ts';
-import { memoryStorage } from './helpers.ts';
+import { itemsRead, memoryStorage } from './helpers.ts';
 import { assert, assertSame, asyncTest, test } from './runner.ts';
 
 const WEEKLY_LOG = SAVED.weeklyLog.name;
@@ -30,8 +30,8 @@ function phone(saved: Record<string, string | null> = {}) {
         logs,
         store,
         storage,
-        lines: async (): Promise<LogLine[]> => (await logs.read('weekly')).items,
-        words: async (): Promise<string[]> => (await logs.read('weekly')).items.map(logLineText),
+        lines: async (): Promise<LogLine[]> => itemsRead(await logs.read('weekly')),
+        words: async (): Promise<string[]> => itemsRead(await logs.read('weekly')).map(logLineText),
     };
 }
 
@@ -140,7 +140,7 @@ export async function runReminderLogTests(): Promise<void> {
         assertSame(store[WEEKLY_LOG], before, 'the log is as it was');
         answers = true;
         await logs.logTap(weekly(), null, 'done', dec(9));
-        assertSame((await logs.read('weekly')).items.length, 2, 'and it goes on once it can be read');
+        assertSame(itemsRead(await logs.read('weekly')).length, 2, 'and it goes on once it can be read');
     });
 
     await asyncTest('A log that cannot be written does not keep the others from their misses', async () => {
@@ -156,7 +156,7 @@ export async function runReminderLogTests(): Promise<void> {
             { item: weekly({ id: 'd', kind: 'daily' }), days: [dec(7)] },
             { item: weekly(), days: [dec(7)] },
         ]);
-        assertSame((await logs.read('weekly')).items.length, 1, 'the Weekly miss is written');
+        assertSame(itemsRead(await logs.read('weekly')).length, 1, 'the Weekly miss is written');
     });
 
     await asyncTest('An open page hears each change once it is saved, until it stops', async () => {
@@ -164,7 +164,7 @@ export async function runReminderLogTests(): Promise<void> {
         const heard: number[] = [];
         let reading: Promise<void> = Promise.resolve();
         const stop = logs.onChange('weekly', () => {
-            reading = logs.read('weekly').then((saved) => { heard.push(saved.items.length); });
+            reading = logs.read('weekly').then((saved) => { heard.push(itemsRead(saved).length); });
         });
         await logs.logTap(weekly(), null, 'done', dec(7));
         await reading;

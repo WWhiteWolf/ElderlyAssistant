@@ -23,6 +23,7 @@ import { createSavedReminderListStore } from '../../modules/reminder-list-storag
 import { SavedListUnread } from '../../modules/saved-list-store.ts';
 import { writeUserName } from '../../modules/user-name.ts';
 import { writeClockTime } from '../clocktimes.ts';
+import { itemsRead } from './helpers.ts';
 import { assert, assertSame, asyncTest, test } from './runner.ts';
 import { savesIn } from './saves-in.ts';
 
@@ -223,12 +224,12 @@ export async function runNotSavedTests(): Promise<void> {
         phone.refuses = true;
         const said: number[] = [];
         notSavedIsSaidBy(async () => {
-            said.push((await list.read()).items.length);
+            said.push(itemsRead(await list.read()).length);
             phone.refuses = false;
             return true;
         });
         const saved = await savedOrSaid(() => list.change((items) => [...items, { id: 'a', kind: 'daily', label: 'Pills' }]));
-        assertSame([saved, said, (await list.read()).items.length], [true, [0], 1], 'none while it is said, then one');
+        assertSame([saved, said, itemsRead(await list.read()).length], [true, [0], 1], 'none while it is said, then one');
     });
 
     await asyncTest('Each thing the person saves says so when it fails', async () => {
