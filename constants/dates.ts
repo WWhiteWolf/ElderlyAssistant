@@ -273,6 +273,14 @@ export function weekdayDateText(when: Date, now: Date): string {
     return `${DAY_NAMES[when.getDay()]} ${dateText(when, now)}`;
 }
 
+/** A saved time of day, only when it has both its hour and its minute; otherwise nothing. */
+export function hourMinuteOf(saved: { hour?: number | null; minute?: number | null }): { hour?: number; minute?: number } {
+    if (typeof saved.hour === 'number' && typeof saved.minute === 'number') {
+        return { hour: saved.hour, minute: saved.minute };
+    }
+    return {};
+}
+
 /** The hour as the 12-hour clock shows it: 1 through 12, midnight and noon both 12. */
 export function twelveHourOf(hour: number): number {
     const shown = hour % 12;
@@ -296,9 +304,9 @@ export function twelveHourTime(hour: number, minute: number): string {
 
 /**
  * A time on the 24-hour clock, the hour and minute each two digits: "09:05",
- * "14:30". Every line on a reminder's log writes its time this way, Done,
- * Skip and Missed alike, and so do the picker's typed 24-hour box and the
- * three Settings times when they are saved.
+ * "14:30". The picker's typed 24-hour box and the three Settings times, when
+ * they are saved, are written this way. A time the person reads is
+ * `twelveHourTime`.
  */
 export function twentyFourHourTime(hour: number, minute: number): string {
     return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;

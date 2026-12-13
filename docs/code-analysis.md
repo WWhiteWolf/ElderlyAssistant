@@ -100,11 +100,13 @@ Each part is done the same way, so the parts can be trusted alike.
   was first chosen for the log to save space, and there is room now, so
   the app is made consistent. The typed 24-hour box and the stored
   Settings times keep the 24-hour form; they are not the app writing a
-  time for the person to read. Not built, and not yet placed in the
-  order of the fixes. Written in `docs/designed-implementation.md`.
-- **The work now is the engine's code findings, 2 to 25.** The findings
-  about the tests and the leads under "Found and not checked" wait until
-  later. They are not the analysis asked for, which is what code was
+  time for the person to read. Built on the Mac, with the rest of finding
+  51. Written in `docs/designed-implementation.md`.
+- **The tests are left out of the cleanup.** They are not in the app, and
+  how they are arranged is Claude's to choose. The findings about them, under
+  **Where the tests take the easier way**, are not worked through.
+- **The work now is the engine's code findings, 2 to 25.** The leads under
+  "Found and not checked" wait until later. They are not the analysis asked for, which is what code was
   built the easy way rather than the right way.
 
 ## The order of the fixes
@@ -1298,7 +1300,8 @@ pending list.
   time" is one question with one home.
 
 **46. The log's word "Missed" is written in one file and found by its
-spelling in another.**
+spelling in another. Fixed, with the rest of finding 51.** The words are
+`LOG_WORDS` in `modules/history-log.ts`. As it was found:
 - Where: the morning roll writes it, `scheduler/scheduler.ts` line 177;
   `takeBackMissedLine` in `modules/history-log.ts`, line 103, finds the
   line again by the same word. "Skipped" is likewise written by hand in
@@ -1343,13 +1346,14 @@ spelling in another.**
   lines 254 to 256; the row's 1, 5 and 10, `dailySnoozeStamp` in
   `modules/daily-snooze.ts`, lines 10 to 12. The lead times' minutes, hours
   and days, `scheduler/leadmoments.ts` lines 417 to 419, are the same kind
-  of sum; their days are Noted 17.
+  of sum; their days are Noted 16.
 - Better way: the sum is written once in `constants/dates.ts`, as the
   ruling on dates says, and the push-backs read it.
 
 **50. Small copies.**
-- `hourMinuteOf` is written twice, the same: `modules/reminder-items.ts`
-  line 53 and `modules/assemble-form-item.ts` line 27.
+- `hourMinuteOf` was written twice, the same: `modules/reminder-items.ts`
+  line 53 and `modules/assemble-form-item.ts` line 27. **Fixed:** it is
+  written once, in `constants/dates.ts`.
 - The weekday chips are built the same way on two option pages:
   `same-day-nth-week/page.tsx` line 18 and
   `day-of-first-full-week/page.tsx` line 17.
@@ -1387,11 +1391,22 @@ spelling in another.**
 
 ### Tangled
 
-**51. A damaged log stops a Done from being saved. Half fixed, with finding
-71.** A Done is now saved before its log line is written, and the alerts are
-brought up to date even when the line cannot be. Still to do, as one piece:
-the one reader for a log that cannot be read, and the one queue for the
-log's writes. As it was found, by running the app's own Done and Skip on the
+**51. A damaged log stops a Done from being saved. Fixed, on the Mac.**
+- With finding 71: a Done is saved before its log line is written, and the
+  alerts are brought up to date even when the line cannot be.
+- Then the rest, as one piece with findings 46, 74 and 75 and the 12-hour
+  time. Every read and change of a log is in `modules/history-log.ts`,
+  through the same queue the reminder list uses, now
+  `modules/saved-list-store.ts`. A damaged log starts again and says so
+  (Patrick).
+- Found while building, and fixed. A late Done took its "Missed" line off the
+  log by name and day, so of two "Pills" missed on one day it took off the
+  wrong one. It takes none off now: a log keeps every line (Patrick). Two lines
+  written in the same instant could share an id, so deleting one deleted both.
+- The logs are saved under new names, so lines from an earlier build are not
+  shown.
+
+As it was found, by running the app's own Done and Skip on the
 Mac, with a stand-in for the phone's storage:
 - Where: `markReminderDone` in `modules/reminder-items.ts` writes the log
   (line 192) before it saves the Done (line 200), and the log is read with
@@ -1779,7 +1794,8 @@ another date is saved.**
 - Better way: the date is not handed over until it is a real one the person
   has set, so a page cannot forget to ask.
 
-**74. A note on a "Missed" or "Skipped" log line replaces the word.**
+**74. A note on a "Missed" or "Skipped" log line replaces the word. Fixed,
+with the rest of finding 51.** As it was found:
 - Where: `components/ReminderLogPage.tsx` lines 144 to 147 and 179 to 181; the
   line's shape, `modules/history-log.ts` lines 27 to 36.
 - What: what happened and the person's note are kept in one field, `what`. The
@@ -1793,7 +1809,9 @@ another date is saved.**
 - Better way: the note goes in its own field, the line shows both, and the
   word is never the person's to overwrite. With finding 46.
 
-**75. An open Log page writes its old copy over newer lines.**
+**75. An open Log page writes its old copy over newer lines. Fixed, with the
+rest of finding 51.** The page hears of each change to its log, so it needs
+no reading of its own when the app comes back. As it was found:
 - Where: `components/ReminderLogPage.tsx` lines 50 to 64.
 - What: the page reads the log when it is opened and does not read it again
   when the app comes back to the front, as the list pages do. A note or a
@@ -2090,15 +2108,16 @@ row and the pop-up cover.**
   none, on purpose.
 - The half second in which the time pop-up will not open again,
   `components/DateTimeControl.tsx` line 280, has no reason given.
-- A log line's fields are named `sched` for the reminder's name and `actual`
-  for the time (`modules/history-log.ts` lines 30 and 31).
+- A log line's fields were named `sched` for the reminder's name and `actual`
+  for the time (`modules/history-log.ts` lines 30 and 31). **Fixed,** with
+  the rest of finding 51.
 
 ### Patrick's to say, not a shortcut
 
 - **Un-checking a Done leaves its line on the log.** Done on a pill by
   mistake, then un-checked, still reads as taken on the log, and doing it
-  again writes a second line. The design does not say. A late Done does take
-  the "Missed" line off, so that the log never says both.
+  again writes a second line. **Answered: it stays.** A log keeps every line
+  until the person clears it (Patrick).
 - **What has to wait after the free month.** The design says adding and
   changing wait, and Done and Snooze still work. In the code, un-checking a
   Done, deleting a reminder, deleting a missed line and reordering all wait
@@ -2254,7 +2273,7 @@ Settled: the alert stays off the Edit page.**
   a time of noon. The other three pages were run as well. A read failing for
   a moment was not seen in use.
 - Better way: the reader that hides the failure comes out, so every user is
-  handed it. One warning, the list page's own, is shown by all the pages, and
+  handed it. One warning, `components/ReadFailure.tsx`, is shown by all the pages, and
   a tap that could not be carried out says so as in finding 99. Edit does not
   open a form for a reminder it did not find.
 
@@ -2278,8 +2297,8 @@ Settled: the alert stays off the Edit page.**
   left open, a Done on an alert or a new day is not shown until the page is
   left and opened again. Found by reading.
 - Better way: "read when the page comes up, and when the app comes back" is
-  written once, and the list pages, Calendar, Scheduled Reminders and the Log
-  (finding 75) all use it.
+  written once, and the list pages, Calendar and Scheduled Reminders all use
+  it. The Log does not need it (finding 75).
 
 **103. Two taps on Save ask about a backup twice.**
 - Where: `app/item-edit.tsx`, `persist`.

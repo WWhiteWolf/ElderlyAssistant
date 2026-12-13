@@ -28,11 +28,11 @@ import { remindersFor } from './remindersfor.ts';
 import { readClockTimes } from './clocktimes.ts';
 import { withMissedDays } from './shown-on-date.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { dayKeyOf, startOfDay, twentyFourHourTime } from '../constants/dates.ts';
+import { dayKeyOf, startOfDay } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
 import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
 import { needsBirthYearSplit, withDerivedBirthdaySetting } from '../modules/birth-year.ts';
-import { historyKeyFor, writeHistoryLines, type HistoryLine } from '../modules/history-log.ts';
+import { reminderLogs } from '../modules/history-log.ts';
 import {
     changeSavedReminderItems,
     readSavedReminderItems,
@@ -148,43 +148,15 @@ async function rollTheDayOver(): Promise<RunFault[]> {
             return rolled;
         });
         await writeLastRolledDay(today);
-        await logMisses(missed, rolled);
+        await reminderLogs.logMissed(missed.flatMap((one) => {
+            const item = rolled.find((candidate) => candidate.id === one.id);
+            return item === undefined ? [] : [{ item, days: one.missedDays }];
+        }));
     } catch {
         faults.push({ kind: 'reset' });
     }
 
     return faults;
-}
-
-/**
- * Write each missed day as a line on the reminder's own log, dated the day
- * it was missed, with the time it was due (piece 5a). A visitor's miss goes on
- * its own page's log only, the same as a Skip from its alert. A failure is
- * quiet: the missed days are already saved on the items.
- */
-async function logMisses(missed: MissableItem[], items: ReminderItem[]): Promise<void> {
-    try {
-        const byKey = new Map<string, HistoryLine[]>();
-        for (const one of missed) {
-            const item = items.find((candidate) => candidate.id === one.id);
-            if (!item) continue;
-            const key = historyKeyFor(item.kind);
-            const clockTime = typeof item.hour === 'number' && typeof item.minute === 'number'
-                ? twentyFourHourTime(item.hour, item.minute)
-                : '';
-            const lines = byKey.get(key) ?? [];
-            for (const day of one.missedDays) {
-                lines.push({ clockTime, sched: item.label, what: 'Missed', on: new Date(day) });
-            }
-            byKey.set(key, lines);
-        }
-        for (const [key, lines] of byKey) {
-            lines.sort((a, b) => a.on.getTime() - b.on.getTime());
-            await writeHistoryLines(key, lines);
-        }
-    } catch {
-        // Quiet: the record on each item stands.
-    }
 }
 
 /**

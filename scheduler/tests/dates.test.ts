@@ -25,6 +25,7 @@ import {
     timeOn,
     twelveHourOf,
     twelveHourTime,
+    hourMinuteOf,
     twentyFourHourTime,
     weekdayDateText,
     weekdayOf,
@@ -59,6 +60,12 @@ export function runDatesTests(): void {
         assertSame(twentyFourHourTime(9, 5), '09:05', 'expected a morning time with the zero in front');
         assertSame(twentyFourHourTime(14, 30), '14:30', 'expected an afternoon time');
         assertSame(twentyFourHourTime(0, 0), '00:00', 'expected midnight');
+    });
+
+    test('A saved time of day counts only with both its hour and its minute', () => {
+        assertSame(hourMinuteOf({ hour: 0, minute: 0 }), { hour: 0, minute: 0 }, 'midnight is a time');
+        assertSame(hourMinuteOf({ hour: 9 }), {}, 'an hour alone is not');
+        assertSame(hourMinuteOf({ hour: null, minute: null }), {}, 'no time is nothing');
     });
 
     test('Noon on a day is twelve o\'clock on that day', () => {

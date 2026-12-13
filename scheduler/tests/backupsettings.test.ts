@@ -2,7 +2,6 @@ import {
     BACKUP_SETTING_NAMES,
     readBackupSettings,
     writeReplacedBackupSettings,
-    type KeyValueStorage,
 } from '../../modules/backup-settings.ts';
 import {
     clearEnteredHolidayDate,
@@ -10,34 +9,15 @@ import {
     saveEnteredHolidayDate,
 } from '../../modules/options/holidays/holiday-dates.ts';
 import { enteredHolidayDates, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
+import { memoryStorage } from './helpers.ts';
 import { assert, assertSame, asyncTest, test } from './runner.ts';
 import { SAVED, savedNamesWhereBackup, type SavedKey } from '../../constants/saved-names.ts';
 
 const NAME = (key: SavedKey) => SAVED[key].name;
 
-function memorySettings(
-    initial: Record<string, string | null> = {},
-): { storage: KeyValueStorage; store: Record<string, string | null> } {
-    const store: Record<string, string | null> = { ...initial };
-    return {
-        store,
-        storage: {
-            async getItem(key) {
-                return key in store ? store[key] : null;
-            },
-            async setItem(key, value) {
-                store[key] = value;
-            },
-            async removeItem(key) {
-                delete store[key];
-            },
-        },
-    };
-}
-
 export async function runBackupSettingsTests(): Promise<void> {
     await asyncTest('A read returns every Settings key the backup carries', async () => {
-        const { storage } = memorySettings({
+        const { storage } = memoryStorage({
             [NAME('userName')]: 'Pat',
             [NAME('theme')]: 'dark',
             [NAME('popupStyle')]: 'phone',
@@ -59,7 +39,7 @@ export async function runBackupSettingsTests(): Promise<void> {
     });
 
     await asyncTest('A full restore writes keys the file has and leaves the rest', async () => {
-        const { storage, store } = memorySettings({
+        const { storage, store } = memoryStorage({
             [NAME('userName')]: 'Old',
             [NAME('theme')]: 'light',
             [NAME('morningTime')]: '08:00',
@@ -74,7 +54,7 @@ export async function runBackupSettingsTests(): Promise<void> {
     });
 
     await asyncTest('A full restore clears a Settings key the file carries empty', async () => {
-        const { storage, store } = memorySettings({
+        const { storage, store } = memoryStorage({
             [NAME('userName')]: 'Pat',
             [NAME('theme')]: 'dark',
         });

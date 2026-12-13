@@ -17,6 +17,22 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 222-new (2026-12-13): the rest of the log built on the Mac as one piece: a damaged log, one queue, notes beside the word, the 12-hour time; a log keeps every line; the tests are left out of the cleanup
+
+- **Commit.** Whether 221-new was committed was not asked.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory Fix the rest of the log".
+- **Built, as one piece.** The rest of finding 51, with 46, 74 and 75 and the 12-hour time on the log's lines. Every read and change of a log is in `modules/history-log.ts`. The saved list's queue became `modules/saved-list-store.ts`, used by the reminder list and each log. An open Log page draws again when its log changes. The list pages' warning for a list that cannot be read became `components/ReadFailure.tsx`, used by the Log page too. `hourMinuteOf`, written twice, has one home in `constants/dates.ts` (part of finding 50).
+- **A damaged log, Patrick's answer.** It starts again with the next Done, Skip or Missed, with a line saying the earlier ones could not be read. When the phone only fails to hand it over, it is left alone. This was Claude's suggestion, and he agreed.
+- **The logs start empty with the next build.** The lines are saved in a new form under new names. The old lines stay on the phone, unseen. He was told both.
+- **Found while building.** A late Done took its "Missed" line off the log by name and day, so of two "Pills" missed on one day it took off the wrong one. Two lines written in the same instant could share an id, so deleting one deleted both.
+- **Logs should be logs (Patrick).** Claude first made a late Done find the right "Missed" line and take it off, which also lost a note written on it. Asked about the note, Patrick first said all of the miss goes, then asked why not keep both lines, and ruled: "Logs should be logs. You don't need to erase something because you have a new incident." It holds for every label. It takes the place of "the log never says both" (#151-new), and of the "Missed" line coming off with a Skip (167-new). It also answers whether un-checking a Done takes its line off: it does not. The rule is in `docs/designed-implementation.md`, **A log keeps every line**.
+- **The tests are left out of the cleanup (Patrick).** They are not in the app, and how they are arranged is Claude's to choose. The question about the tests' own date helpers is closed with it.
+- **Patrick asked whether the work followed his rule** against the easier way and against a thing in two places. Not fully: the lost note had not been brought to him, the late Done rule had been written a second time in the app's design, and he had not been told that the old lines stay on the phone or that a change on the Log page that fails says nothing (finding 99). The rule now has one home, and finding 99 is left as it is, for the whole app at once.
+- **Not on the phone.** Done, Skip and the morning roll were run on the Mac with a stand-in for the phone's storage. The Log page was not seen on a screen.
+- **Next.** Patrick's to say. Claude's suggestion, not yet agreed: a phone build, then Restore's findings in a session of their own.
+- **Checks.** TypeScript clean; 812 of 812.
+
 ## 221-new (2026-12-13): the two Done faults fixed on the Mac: an alert stays off the Edit page, and a tap on Done, Skip, Snooze or Delay counts once; Done after a Skip on a Weekly put right with them
 
 - **Commit.** 220-new is in the list of commits the session was shown at its start.

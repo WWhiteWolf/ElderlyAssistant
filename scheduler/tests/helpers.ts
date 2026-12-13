@@ -3,6 +3,7 @@
 import { baseMoment, leadMomentsOf } from '../leadmoments.ts';
 import type { ClockTimes } from '../leadmoments.ts';
 import type { ShapedItem } from '../inputshape.ts';
+import type { KeyValueStorage } from '../../modules/backup-settings.ts';
 
 /**
  * The Settings morning, midday and evening the tests hand in. They are not
@@ -27,4 +28,25 @@ export function momentsFor(item: ShapedItem, now: number, clockTimes: ClockTimes
     const base = baseMoment(item, now);
     if (base === null) return [];
     return leadMomentsOf(item, base.moment, clockTimes).filter((at) => at > now);
+}
+
+/** A stand-in for the phone's storage, and what it holds. */
+export function memoryStorage(
+    initial: Record<string, string | null> = {},
+): { storage: KeyValueStorage; store: Record<string, string | null> } {
+    const store: Record<string, string | null> = { ...initial };
+    return {
+        store,
+        storage: {
+            async getItem(key) {
+                return key in store ? store[key] : null;
+            },
+            async setItem(key, value) {
+                store[key] = value;
+            },
+            async removeItem(key) {
+                delete store[key];
+            },
+        },
+    };
 }

@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
@@ -16,21 +15,14 @@ import Swipeable from 'react-native-gesture-handler/Swipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Cover } from './Cover';
 import { HeaderButton, PageFrame } from './PageFrame';
+import { ReadFailure } from './ReadFailure';
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
-import { historyKeyFor, type ReminderKind } from '../modules/reminder-items';
+import { logLineText, reminderLogs, type LogLine } from '../modules/history-log';
+import type { ReminderKind } from '../modules/reminder-types';
 
-interface HistoryEntry {
-    id: string;
-    date: string;
-    sched: string;
-    actual: string;
-    what?: string;
-    note?: string;
-    /** The day it was due, when a Done was tapped on another day (167-new). */
-    due?: string;
-}
-
+// The page only shows the log it is handed. Every change is made by the log's
+// own file, to the log as it is then.
 export default function ReminderLogPage({
     kind,
     returnTo,
@@ -42,25 +34,30 @@ export default function ReminderLogPage({
     const insets = useSafeAreaInsets();
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const [history, setHistory] = useState<HistoryEntry[]>([]);
-    const [editEntry, setEditEntry] = useState<HistoryEntry | null>(null);
-    const [editWhat, setEditWhat] = useState('');
-    const historyKey = historyKeyFor(kind);
+    const [lines, setLines] = useState<LogLine[]>([]);
+    const [readFailed, setReadFailed] = useState(false);
+    const [editLine, setEditLine] = useState<LogLine | null>(null);
+    const [editNote, setEditNote] = useState('');
 
     const refresh = useCallback(async () => {
-        const saved = await AsyncStorage.getItem(historyKey);
-        setHistory(saved ? JSON.parse(saved) : []);
-    }, [historyKey]);
+        const saved = await reminderLogs.read(kind);
+        setLines(saved.items);
+        setReadFailed(saved.failed);
+    }, [kind]);
 
+    // Read when the page comes up, and again whenever the log changes: from
+    // this page, from an alert, or from the morning roll.
     useFocusEffect(
         useCallback(() => {
             void refresh();
-        }, [refresh]),
+            return reminderLogs.onChange(kind, () => void refresh());
+        }, [kind, refresh]),
     );
 
-    const writeHistory = (updated: HistoryEntry[]) => {
-        setHistory(updated);
-        void AsyncStorage.setItem(historyKey, JSON.stringify(updated));
+    // The page draws again when the change is saved. One that could not be saved
+    // leaves the log, and so the page, as it was.
+    const change = (made: Promise<void>) => {
+        made.catch(() => undefined);
     };
 
     const goBack = () => {
@@ -79,12 +76,12 @@ export default function ReminderLogPage({
             {
                 text: 'Delete',
                 style: 'destructive',
-                onPress: () => writeHistory(history.filter((one) => one.id !== id)),
+                onPress: () => change(reminderLogs.deleteLine(kind, id)),
             },
         ]);
     };
 
-    const clearAllHistory = () => {
+    const clearAll = () => {
         Alert.alert(
             'Clear All',
             'Delete all log entries? This cannot be undone.',
@@ -93,7 +90,7 @@ export default function ReminderLogPage({
                 {
                     text: 'Clear All',
                     style: 'destructive',
-                    onPress: () => writeHistory([]),
+                    onPress: () => change(reminderLogs.clear(kind)),
                 },
             ],
         );
@@ -109,8 +106,8 @@ export default function ReminderLogPage({
                             <Text style={styles.headerBtnText}>Back</Text>
                         </HeaderButton>
                         <Text style={styles.title}>{PAGE_LABELS.log}</Text>
-                        {history.length > 0 ? (
-                            <HeaderButton onPress={clearAllHistory}>
+                        {lines.length > 0 ? (
+                            <HeaderButton onPress={clearAll}>
                                 <Text style={styles.headerBtnText} numberOfLines={1} adjustsFontSizeToFit>Clear All</Text>
                             </HeaderButton>
                         ) : (
@@ -123,32 +120,37 @@ export default function ReminderLogPage({
                     style={[styles.scroll, Platform.OS === 'android' ? null : { marginBottom: insets.bottom }]}
                     contentContainerStyle={{ paddingBottom: 40 }}
                 >
-                    {history.length === 0 ? (
+                    {readFailed ? (
+                        <View style={styles.readFailure}>
+                            <ReadFailure
+                                title="Daily Reminders could not read this log."
+                                leftAlone="Its entries were left alone."
+                            />
+                        </View>
+                    ) : lines.length === 0 ? (
                         <Text style={styles.empty}>No log entries yet.</Text>
                     ) : (
                         <View style={styles.card}>
-                            {history.map((l) => (
+                            {lines.map((line) => (
                                 <Swipeable
-                                    key={l.id}
+                                    key={line.id}
                                     renderRightActions={() => (
                                         <TouchableOpacity
                                             style={styles.swipeDelete}
-                                            onPress={() => confirmDeleteEntry(l.id)}
+                                            onPress={() => confirmDeleteEntry(line.id)}
                                         >
                                             <Text style={styles.swipeDeleteText}>Delete</Text>
                                         </TouchableOpacity>
                                     )}
                                 >
                                     <TouchableOpacity
-                                        style={styles.historyItem}
+                                        style={styles.logLine}
                                         onPress={() => {
-                                            setEditEntry(l);
-                                            setEditWhat(l.what || '');
+                                            setEditLine(line);
+                                            setEditNote(line.note);
                                         }}
                                     >
-                                        <Text style={styles.historyText}>
-                                            {l.date} | {l.actual} | {l.sched}{l.due ? ` | Due ${l.due}` : ''}{l.what ? ` | ${l.what}` : ''}
-                                        </Text>
+                                        <Text style={styles.logLineText}>{logLineText(line)}</Text>
                                     </TouchableOpacity>
                                 </Swipeable>
                             ))}
@@ -156,30 +158,28 @@ export default function ReminderLogPage({
                     )}
                 </ScrollView>
             </PageFrame>
-            <Cover visible={editEntry != null}>
+            <Cover visible={editLine != null}>
                 <View style={styles.modalOverlay}>
                     <View style={styles.pickerModal}>
                         <Text style={styles.modalTitle}>Edit Log Entry</Text>
                         <Text style={styles.inputLabel}>Notes (optional)</Text>
                         <TextInput
                             style={styles.input}
-                            value={editWhat}
-                            onChangeText={setEditWhat}
+                            value={editNote}
+                            onChangeText={setEditNote}
                             placeholder="Add a note about this entry..."
                             placeholderTextColor={theme.mutedText}
                         />
                         <View style={styles.modalBtns}>
-                            <TouchableOpacity style={styles.cancelBtn} onPress={() => setEditEntry(null)}>
+                            <TouchableOpacity style={styles.cancelBtn} onPress={() => setEditLine(null)}>
                                 <Text style={styles.cancelBtnText}>Cancel</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                                 style={styles.confirmBtn}
                                 onPress={() => {
-                                    if (!editEntry) return;
-                                    writeHistory(history.map((one) =>
-                                        one.id === editEntry.id ? { ...one, what: editWhat } : one
-                                    ));
-                                    setEditEntry(null);
+                                    if (!editLine) return;
+                                    change(reminderLogs.setNote(kind, editLine.id, editNote.trim()));
+                                    setEditLine(null);
                                 }}
                             >
                                 <Text style={styles.confirmBtnText}>Save</Text>
@@ -221,6 +221,7 @@ const makeStyles = (t: Theme) =>
             paddingTop: 28,
             lineHeight: 22,
         },
+        readFailure: { paddingHorizontal: 24, paddingTop: 20 },
         card: {
             backgroundColor: t.card,
             borderRadius: 12,
@@ -230,14 +231,14 @@ const makeStyles = (t: Theme) =>
             borderColor: t.cardBorder,
             overflow: 'hidden',
         },
-        historyItem: {
+        logLine: {
             borderBottomWidth: 0.5,
             borderBottomColor: t.progressTrack,
             paddingVertical: 12,
             paddingHorizontal: 12,
             backgroundColor: t.card,
         },
-        historyText: { fontSize: 15, color: t.bodyText, lineHeight: 20 },
+        logLineText: { fontSize: 15, color: t.bodyText, lineHeight: 20 },
         swipeDelete: {
             backgroundColor: t.buttonDelete,
             justifyContent: 'center',

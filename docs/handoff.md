@@ -34,8 +34,9 @@ go with that step.
 
 **Build 139 is on his phone. App code has changed since, on the Mac only.**
 Waiting for a new build: alerts stay off New and Edit, a tap on Done, Skip,
-Snooze or Delay counts once, and Done after a Skip on a Weekly counts for
-the week skipped. What build 139 brought, what the next build brings, and
+Snooze or Delay counts once, Done after a Skip on a Weekly counts for
+the week skipped, and the log is rebuilt. Each log starts empty with that
+build. What build 139 brought, what the next build brings, and
 what to try on purpose, are listed for him under Pending in
 `docs/pending.txt`. The
 Options redesign, Steps 1 to 6, has been on his phone since build 137;
@@ -71,6 +72,10 @@ These are the rulings needed every session. The rest are in
   from the sheet alone, reading nothing else** (Patrick). It carries the
   changes themselves, word for word, checked before it is called done.
   When Patrick is told a sheet is done, it is done, not half done.
+- **The tests are left out of the cleanup** (Patrick). They are not in the
+  app, and how they are arranged is Claude's to choose. They are no finding,
+  no piece of work and no question for him. Tests for new work are still
+  written and run.
 - **Bucket List is not a reminder.** It is a list. Nothing on it fires,
   so nothing on it is ever missed, and there is no Done. It has no part
   in any work on alerts, missed lines, Done or snoozes. Do not bring it
@@ -89,8 +94,8 @@ are in `docs/code-analysis.md`; a session fixing any of them starts there.
 Every part is read, and which findings are fixed is his to choose. Each fixed one says so at its heading.
 
 - **Part one, the engine and its tests.** Its code findings are built and on
-  his phone, except 41, a piece of its own. The findings about the tests and
-  the leads under "Found and not checked" wait until later.
+  his phone, except 41, a piece of its own. The leads under "Found and not
+  checked" wait until later.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
   to 56. Two are faults: 42, a February 29 day of the person's own on
   Holidays, and 51, a damaged log.
@@ -104,19 +109,18 @@ Every part is read, and which findings are fixed is his to choose. Each fixed on
 - **Part five, `app/`,** findings 95 to 118. Nine are faults, 95 to 103.
   What is his to say is at the end of the part.
 
-Of parts two to five, built on the Mac and not on his phone: 47, 58, 71, 95,
-110 and 119, and half of 51. The rest are not built.
+Of parts two to five, built on the Mac and not on his phone: 46, 47, 51, 58,
+71, 74, 75, 95, 110 and 119. The rest are not built.
 
-Three pieces are ready to choose from. What is left of 51: a damaged log read
-in one place, which the Log page uses too, and one queue for the log's
-writes. Restore's findings, 96, 97, 98 and 113, as one; 98 needs his answer.
-Finding 99, a save that fails says nothing, which can be built now that a tap
-handled twice changes nothing.
+Two pieces are ready to choose from. Restore's findings, 96, 97, 98 and 113,
+as one; 98 needs his answer. Finding 99, a save that fails says nothing. Claude's
+suggestion, not yet agreed: a phone build first, since what Done does has
+changed, then Restore.
 
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 798 of 798.
+several. The test set runs 812 of 812.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -140,17 +144,8 @@ every place that asks for a year's dates.
 **Also waiting, not placed in the order.** `docs/options.md` compared with
 `docs/reminder-shape.md` and `docs/designed-implementation.md`, for
 passages that could drift into a conflict, as the two design documents
-were with each other. The 12-hour clock on the log
-lines, decided: every time the app writes on screen is the 12-hour time,
-"9:15 AM"; the typed 24-hour box and the stored Settings times stay. And the
-design's and the rulings' lists of what a backup carries leave out the
+were with each other. And the design's and the rulings' lists of what a backup carries leave out the
 typed holiday dates, which it does carry (`modules/backup-settings.ts`).
-
-**Waiting on Patrick: the tests' own date helpers.** Thirteen test files
-each keep a small helper for writing a date. By his rule they want
-one home in `scheduler/tests/helpers.ts`, as the tests' times of day now
-have (`CLOCK`); but he said the findings about the tests wait until later.
-The two pull against each other, and it is his to say.
 
 **Waiting on Patrick: Birthdays saved by older builds.** The app still
 rescues them, at opening and on Restore, and the design says to. Whether

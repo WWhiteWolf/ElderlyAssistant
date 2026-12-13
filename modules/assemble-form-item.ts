@@ -12,7 +12,7 @@ import {
     optionsOfferedFor,
     timeWriteCodeOf,
 } from '../scheduler/translators/translate.ts';
-import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth } from '../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth, hourMinuteOf } from '../constants/dates.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
@@ -23,13 +23,6 @@ import {
     type OptionValues,
 } from './options/all-options.ts';
 import type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types.ts';
-
-function hourMinuteOf(saved: { hour?: number | null; minute?: number | null }): { hour?: number; minute?: number } {
-    if (typeof saved.hour === 'number' && typeof saved.minute === 'number') {
-        return { hour: saved.hour, minute: saved.minute };
-    }
-    return {};
-}
 
 /** The day of the month the series is for, not the last day of a short month on the picker. */
 function seriesDayOf(pending: Date, existingDay: number | undefined): number {

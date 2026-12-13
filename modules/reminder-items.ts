@@ -23,7 +23,7 @@ import type { ClockTimes } from '../scheduler/leadmoments';
 export { withoutMissedDays };
 export type { MissedLine };
 import type { ReminderItem, ReminderKind } from './reminder-types';
-import { historyKeyFor, logTap, type TapWord } from './history-log';
+import { reminderLogs, type TapWord } from './history-log';
 import { doneTapped, pushBackTapped, skipTapped, type Tapped } from './taps';
 import {
     changeSavedReminderItems,
@@ -47,13 +47,6 @@ export const FROM_PAGE: Partial<Record<ReminderKind, string>> = {
     appointments: `from ${PAGE_LABELS.appointments}`,
     birthdays: `from ${PAGE_LABELS.birthdays}`,
 };
-
-export function hourMinuteOf(saved: { hour?: number | null; minute?: number | null }): { hour?: number; minute?: number } {
-    if (typeof saved.hour === 'number' && typeof saved.minute === 'number') {
-        return { hour: saved.hour, minute: saved.minute };
-    }
-    return {};
-}
 
 /** True when this reminder's alert has come and is there to snooze. */
 export function canSnoozeNow(item: ReminderItem): boolean {
@@ -147,10 +140,6 @@ export async function snoozeReminder(
     return changed === undefined ? null : { items, item: changed };
 }
 
-// Which log a kind writes lives with the logs. The Log page still
-// reaches it here.
-export { historyKeyFor };
-
 /**
  * The one way a Done or a Skip is saved: the reminder is changed, and the
  * line goes on its own page's log only when the tap was taken.
@@ -170,7 +159,7 @@ async function saveTap(
             return tapped.item;
         }),
         async () => {
-            for (const { before, fire } of taken) await logTap(before, fire, what, tappedAt);
+            for (const { before, fire } of taken) await reminderLogs.logTap(before, fire, what, tappedAt);
         },
     );
 }
@@ -181,7 +170,7 @@ async function saveTap(
  * not taken, is in `modules/taps.ts`.
  */
 export function markReminderDone(id: string, due: number | null, tap: TapPlace, tappedAt: number = Date.now()): Promise<void> {
-    return saveTap(id, (one) => doneTapped(one, due, tappedAt, tap), '', tappedAt);
+    return saveTap(id, (one) => doneTapped(one, due, tappedAt, tap), 'done', tappedAt);
 }
 
 /**
@@ -189,7 +178,7 @@ export function markReminderDone(id: string, due: number | null, tap: TapPlace, 
  * each with the time it is for.
  */
 export function skipReminder(id: string, due: number | null, tap: TapPlace, tappedAt: number = Date.now()): Promise<void> {
-    return saveTap(id, (one) => skipTapped(one, due, tappedAt, tap), 'Skipped', tappedAt);
+    return saveTap(id, (one) => skipTapped(one, due, tappedAt, tap), 'skipped', tappedAt);
 }
 
 /**

@@ -40,6 +40,7 @@ import { runBannerActionTests } from './banneractions.test.ts';
 import { runDailySnoozeTests } from './dailysnooze.test.ts';
 import { runOpeningTests } from './opening.test.ts';
 import { runSavedListStorageTests } from './savedliststorage.test.ts';
+import { runReminderLogTests } from './reminderlogs.test.ts';
 import { runBackupSettingsTests } from './backupsettings.test.ts';
 import { runHomeOrderStorageTests, runHomeOrderTests } from './homeorder.test.ts';
 import { runListPlaceTests } from './listplace.test.ts';
@@ -134,6 +135,9 @@ runWaitTests();
 
     console.log('\nSaved-list transactions');
     await runSavedListStorageTests();
+
+    console.log('\nThe logs');
+    await runReminderLogTests();
 
     console.log('\nBackup Settings');
     await runBackupSettingsTests();

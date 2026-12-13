@@ -1,9 +1,7 @@
 // Controlled concurrency checks for the one physical saved-list queue.
 
-import {
-    createSavedReminderListStore,
-    type ReminderListStorageBackend,
-} from '../../modules/reminder-list-storage.ts';
+import { createSavedReminderListStore } from '../../modules/reminder-list-storage.ts';
+import type { SavedListStorage } from '../../modules/saved-list-store.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, asyncTest } from './runner.ts';
 
@@ -21,7 +19,7 @@ function deferred(): Deferred {
 }
 
 function memoryBackend(initial: ReminderItem[]): {
-    storage: ReminderListStorageBackend;
+    storage: SavedListStorage;
     writes: string[];
 } {
     let raw: string | null = JSON.stringify(initial);
@@ -40,7 +38,7 @@ function memoryBackend(initial: ReminderItem[]): {
     };
 }
 
-function fixedReadBackend(raw: string | null): ReminderListStorageBackend {
+function fixedReadBackend(raw: string | null): SavedListStorage {
     return {
         async getItem() {
             return raw;

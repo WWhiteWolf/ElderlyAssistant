@@ -8,13 +8,13 @@ import {
     ScrollView,
     StyleSheet,
     Text,
-    TouchableOpacity,
     View,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { HeaderButton, PageFrame } from './PageFrame';
+import { ReadFailure } from './ReadFailure';
 import { MissedLineRow, ReminderItemRow } from './ReminderItemRow';
 import SnoozeSelector from './SnoozeSelector';
 import { twelveHourTime } from '../constants/dates';
@@ -611,24 +611,10 @@ export default function CadenceListPage({
                     }}
                 >
                     {listReadFailed ? (
-                        <View style={styles.readFailure}>
-                            <Text style={styles.readFailureTitle}>Daily Reminders could not read your saved reminders.</Text>
-                            <Text style={styles.readFailureText}>
-                                Your reminders already on this phone were left alone. Close Daily Reminders and reopen it.
-                                If this warning is still here, tap Feedback.
-                            </Text>
-                            <TouchableOpacity
-                                style={styles.readFailureButton}
-                                onPress={() => {
-                                    router.push({
-                                        pathname: '/settings',
-                                        params: { openFeedback: '1' },
-                                    } as Href);
-                                }}
-                            >
-                                <Text style={styles.readFailureButtonText}>Feedback</Text>
-                            </TouchableOpacity>
-                        </View>
+                        <ReadFailure
+                            title="Daily Reminders could not read your saved reminders."
+                            leftAlone="Your reminders already on this phone were left alone."
+                        />
                     ) : (
                         <>
                             <Text style={styles.hintText}>Hold and slide to reorder · Tap to edit · Swipe to delete</Text>
@@ -749,33 +735,4 @@ const makeStyles = (t: Theme) =>
             borderColor: t.cardBorder,
         },
         hintText: { fontSize: 11, color: t.mutedText, marginTop: 2, marginBottom: 8 },
-        readFailure: {
-            paddingHorizontal: 6,
-            paddingVertical: 8,
-        },
-        readFailureTitle: {
-            color: t.cardTitle,
-            fontSize: 18,
-            fontWeight: '600',
-            textAlign: 'center',
-        },
-        readFailureText: {
-            color: t.bodyText,
-            fontSize: 15,
-            lineHeight: 21,
-            marginTop: 10,
-            textAlign: 'center',
-        },
-        readFailureButton: {
-            alignItems: 'center',
-            backgroundColor: t.buttonPrimary,
-            borderRadius: 8,
-            marginTop: 14,
-            paddingVertical: 12,
-        },
-        readFailureButtonText: {
-            color: t.buttonPrimaryText,
-            fontSize: 16,
-            fontWeight: '600',
-        },
     });

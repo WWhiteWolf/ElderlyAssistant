@@ -10,9 +10,8 @@ import {
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
-import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, twelveHourTime } from '../constants/dates';
+import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, hourMinuteOf, twelveHourTime } from '../constants/dates';
 import {
-    hourMinuteOf,
     leftOffCalendarOf,
     loadReminderItems,
     shadedDaysForItem,

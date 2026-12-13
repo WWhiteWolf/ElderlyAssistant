@@ -1,13 +1,26 @@
 // The logs: one per page, each a list of lines, newest on top, fifty kept.
 //
+// Everything that reads or changes a log is here. The taps, the morning roll
+// and the Log page all come through these doors, and each log has its own
+// queue, so no line is written over. Nothing that happens takes a line off:
+// only the person does, or the newest fifty. A line holds what happened, and
+// `logLineText` is the one place it is put into words.
+//
 // Here on its own so the morning roll in the scheduler can write a missed day
 // without reaching into the list module, which itself calls the scheduler.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { ReminderItem, ReminderKind } from './reminder-types';
-import { sameCalendarDay, twentyFourHourTime } from '../constants/dates';
-import { SAVED } from '../constants/saved-names';
-import { doneLogDays } from '../scheduler/done-log';
+import type { ReminderItem, ReminderKind } from './reminder-types.ts';
+import {
+    createSavedListStore,
+    listInText,
+    type SavedListRead,
+    type SavedListStorage,
+    type SavedListStore,
+} from './saved-list-store.ts';
+import { dayKeyOf, hourMinuteOf, noonOfDayKey, twelveHourTime } from '../constants/dates.ts';
+import { SAVED } from '../constants/saved-names.ts';
+import { doneLogDays } from '../scheduler/done-log.ts';
 
 // Each kind's log. Every kind has one, so a new kind without a log is refused.
 const LOG_OF: Record<ReminderKind, string> = {
@@ -21,100 +34,208 @@ const LOG_OF: Record<ReminderKind, string> = {
     bucketlist: SAVED.bucketListLog.name,
 };
 
-// Which log this kind writes.
-export function historyKeyFor(kind: ReminderKind): string {
-    return LOG_OF[kind];
-}
-
-interface HistoryEntry {
-    id: string;
-    date: string;
-    sched: string;
-    actual: string;
-    what?: string;
-    note?: string;
-    /** The day it was due, when a Done was tapped on another day (167-new). */
-    due?: string;
-}
-
-/** One line to add: the clock time, the label, what happened, and its day. */
-export interface HistoryLine {
-    clockTime: string;
-    sched: string;
-    what: string;
-    /** The day the line is for. A missed day carries its own (piece 5a). */
-    on: Date;
-    /** The day it was due, when a Done was tapped on another day (167-new). */
-    due?: Date;
-}
-
 const LINES_KEPT = 50;
 
-/** The log's month and day, as every line writes it. */
-function logDate(on: Date): string {
-    return on.toLocaleDateString([], { month: '2-digit', day: '2-digit' });
+/** What can happen to a reminder, and the word its line says. A Done says none. */
+const LOG_WORDS = { done: '', skipped: 'Skipped', missed: 'Missed' } as const;
+
+type LogWord = keyof typeof LOG_WORDS;
+
+/** What a tap writes. Only the morning roll writes a miss. */
+export type TapWord = Exclude<LogWord, 'missed'>;
+
+/** One thing that happened to one reminder. */
+interface ReminderLine {
+    id: string;
+    what: LogWord;
+    /** The reminder's name when it happened. */
+    name: string;
+    /** The day the line goes under, in the form `dayKeyOf` writes. */
+    day: string;
+    /** The time tapped, or the time a missed one was due. Neither when it had none. */
+    hour?: number;
+    minute?: number;
+    /** The day it was due, when it was answered on another day. */
+    due?: string;
+    /** The person's own note. */
+    note: string;
 }
 
-// Add lines to one log in one write, in the order given, the last one on top.
-export async function writeHistoryLines(historyKey: string, lines: HistoryLine[]): Promise<void> {
-    if (lines.length === 0) return;
-    const saved = await AsyncStorage.getItem(historyKey);
-    const existing: HistoryEntry[] = saved ? JSON.parse(saved) : [];
-    const stamp = Date.now();
-    const added: HistoryEntry[] = lines.map((line, index) => ({
-        id: lines.length === 1 ? stamp.toString() : `${stamp}-${index}`,
-        date: logDate(line.on),
-        sched: line.sched,
-        actual: line.clockTime,
-        what: line.what,
-        note: '',
-        ...(line.due ? { due: logDate(line.due) } : {}),
-    }));
-    await AsyncStorage.setItem(
-        historyKey,
-        JSON.stringify([...added.reverse(), ...existing].slice(0, LINES_KEPT)),
-    );
+/** Stands where lines were that could not be read. */
+interface LostLine {
+    id: string;
+    what: 'lost';
+    note: string;
+}
+
+export type LogLine = ReminderLine | LostLine;
+
+const LOST_LINE: LostLine = { id: 'lost', what: 'lost', note: '' };
+
+function isDayKey(value: unknown): boolean {
+    return typeof value === 'string' && noonOfDayKey(value) !== null;
+}
+
+function isLogLine(value: unknown): value is LogLine {
+    if (typeof value !== 'object' || value === null) return false;
+    const line = value as Record<string, unknown>;
+    if (typeof line.id !== 'string' || typeof line.note !== 'string') return false;
+    if (line.what === 'lost') return true;
+    return typeof line.what === 'string'
+        && Object.hasOwn(LOG_WORDS, line.what)
+        && typeof line.name === 'string'
+        && isDayKey(line.day)
+        && (line.due === undefined || isDayKey(line.due))
+        && typeof line.hour === typeof line.minute
+        && (line.hour === undefined || typeof line.hour === 'number');
 }
 
 /**
- * Take back the "Missed" line the morning roll wrote for this reminder on
- * this day (piece 5b). A late Done is taken, not missed, so the log never
- * says both (Patrick, #151-new). The line is found by its day, its name and
- * the word Missed, which is how the roll wrote it. Nothing else is touched.
+ * The lines in a log's saved text. A damaged log is started again: the lines
+ * that can still be read are kept, and one line stands where the rest were,
+ * saying so. A log the phone would not hand over never comes here, so it is
+ * left alone.
  */
-async function takeBackMissedLine(historyKey: string, sched: string, on: Date): Promise<void> {
-    const saved = await AsyncStorage.getItem(historyKey);
-    if (!saved) return;
-    const existing: HistoryEntry[] = JSON.parse(saved);
-    const date = logDate(on);
-    const index = existing.findIndex((one) => one.what === 'Missed' && one.sched === sched && one.date === date);
-    if (index < 0) return;
-    existing.splice(index, 1);
-    await AsyncStorage.setItem(historyKey, JSON.stringify(existing));
-}
-
-/** A Done line has no word of its own; a Skip's says Skipped. */
-export type TapWord = '' | 'Skipped';
-
-/**
- * Write a Done or a Skip on the reminder's own page log, the two exactly
- * alike: under the day it was tapped, with the time it was
- * tapped, and the day it was due when that differs. The time it was for is no
- * longer missed, so its "Missed" line comes off. `before` is the reminder as
- * it was when tapped.
- */
-export async function logTap(before: ReminderItem, fire: number | null, what: TapWord, tappedAt: number): Promise<void> {
-    const key = historyKeyFor(before.kind);
-    const tapped = new Date(tappedAt);
-    const days = doneLogDays(fire, tappedAt);
-    await writeHistoryLines(key, [{
-        clockTime: twentyFourHourTime(tapped.getHours(), tapped.getMinutes()),
-        sched: before.label,
-        what,
-        on: new Date(days.on),
-        ...(days.due !== null ? { due: new Date(days.due) } : {}),
-    }]);
-    if (fire !== null && (before.missedDays ?? []).some((day) => sameCalendarDay(day, fire))) {
-        await takeBackMissedLine(key, before.label, new Date(fire));
+function linesIn(raw: string): LogLine[] {
+    let saved: unknown[];
+    try {
+        saved = listInText(raw);
+    } catch {
+        return [LOST_LINE];
     }
+    const lines: LogLine[] = [];
+    for (const one of saved) {
+        if (isLogLine(one)) lines.push(one);
+        else if (!lines.some((line) => line.what === 'lost')) lines.push(LOST_LINE);
+    }
+    return lines;
 }
+
+/** Lines by their day, and on one day by their time. */
+function earlierFirst(a: Omit<ReminderLine, 'id'>, b: Omit<ReminderLine, 'id'>): number {
+    return a.day.localeCompare(b.day)
+        || (a.hour ?? 0) - (b.hour ?? 0)
+        || (a.minute ?? 0) - (b.minute ?? 0);
+}
+
+/** The lines with new ones on top, the last one given highest, each with an id of its own. */
+function withLinesAdded(lines: LogLine[], added: Omit<ReminderLine, 'id'>[]): LogLine[] {
+    const taken = new Set(lines.map((line) => line.id));
+    let next = Date.now();
+    const made = added.map((line): LogLine => {
+        while (taken.has(String(next))) next += 1;
+        const id = String(next);
+        taken.add(id);
+        return { id, ...line };
+    });
+    return [...made.reverse(), ...lines].slice(0, LINES_KEPT);
+}
+
+/** The month and day as a log line shows it, the phone's own way: "12/07". */
+function shortDate(dayKey: string): string {
+    const noon = noonOfDayKey(dayKey);
+    return noon === null ? '' : new Date(noon).toLocaleDateString([], { month: '2-digit', day: '2-digit' });
+}
+
+/** A line as the Log page shows it: "12/07 | 9:15 AM | Trash | Due 12/05 | Skipped | my note". */
+export function logLineText(line: LogLine): string {
+    const parts = line.what === 'lost'
+        ? ['Earlier log entries could not be read.', line.note]
+        : [
+            shortDate(line.day),
+            line.hour !== undefined && line.minute !== undefined ? twelveHourTime(line.hour, line.minute) : '',
+            line.name,
+            line.due === undefined ? '' : `Due ${shortDate(line.due)}`,
+            LOG_WORDS[line.what],
+            line.note,
+        ];
+    return parts.filter((part) => part !== '').join(' | ');
+}
+
+/** A reminder that was missed, and a moment on each day it was missed. */
+export interface MissedReminder {
+    item: ReminderItem;
+    days: number[];
+}
+
+export interface ReminderLogs {
+    read(kind: ReminderKind): Promise<SavedListRead<LogLine>>;
+    /** Hear of every change to a page's log. Gives back the way to stop. */
+    onChange(kind: ReminderKind, heard: () => void): () => void;
+    logTap(before: ReminderItem, fire: number | null, what: TapWord, tappedAt: number): Promise<void>;
+    logMissed(missed: MissedReminder[]): Promise<void>;
+    setNote(kind: ReminderKind, id: string, note: string): Promise<void>;
+    deleteLine(kind: ReminderKind, id: string): Promise<void>;
+    clear(kind: ReminderKind): Promise<void>;
+}
+
+/** The logs over any storage, so the tests can hand them a stand-in. */
+export function createReminderLogs(storage: SavedListStorage): ReminderLogs {
+    const logs = Object.fromEntries(
+        Object.entries(LOG_OF).map(([kind, name]) => [kind, createSavedListStore(storage, name, linesIn)]),
+    ) as Record<ReminderKind, SavedListStore<LogLine>>;
+
+    return {
+        read: (kind) => logs[kind].read(),
+
+        onChange: (kind, heard) => logs[kind].onChange(heard),
+
+        /**
+         * Write a Done or a Skip on the reminder's own page log, the two
+         * exactly alike: under the day it was tapped, with the time it was
+         * tapped, and the day it was due when that differs. `before` is the
+         * reminder as it was when tapped.
+         */
+        async logTap(before, fire, what, tappedAt) {
+            const tapped = new Date(tappedAt);
+            const days = doneLogDays(fire, tappedAt);
+            await logs[before.kind].change((lines) => withLinesAdded(lines, [{
+                what,
+                name: before.label,
+                day: dayKeyOf(new Date(days.on)),
+                hour: tapped.getHours(),
+                minute: tapped.getMinutes(),
+                ...(days.due === null ? {} : { due: dayKeyOf(new Date(days.due)) }),
+                note: '',
+            }]));
+        },
+
+        /**
+         * Write each missed day as a line on the reminder's own page log,
+         * dated the day it was missed, with the time it was due, the latest on
+         * top. A log that cannot be written does not keep the others from
+         * theirs, and is quiet: the missed days are already saved on the
+         * reminders.
+         */
+        async logMissed(missed) {
+            const byKind = new Map<ReminderKind, Omit<ReminderLine, 'id'>[]>();
+            for (const { item, days } of missed) {
+                const lines = days.map((day) => ({
+                    what: 'missed' as const,
+                    name: item.label,
+                    day: dayKeyOf(new Date(day)),
+                    ...hourMinuteOf(item),
+                    note: '',
+                }));
+                byKind.set(item.kind, [...(byKind.get(item.kind) ?? []), ...lines]);
+            }
+            await Promise.allSettled([...byKind].map(([kind, added]) =>
+                logs[kind].change((lines) => withLinesAdded(lines, added.sort(earlierFirst)))));
+        },
+
+        async setNote(kind, id, note) {
+            await logs[kind].change((lines) => lines.map((line) => line.id === id ? { ...line, note } : line));
+        },
+
+        async deleteLine(kind, id) {
+            await logs[kind].change((lines) => lines.filter((line) => line.id !== id));
+        },
+
+        async clear(kind) {
+            await logs[kind].change(() => []);
+        },
+    };
+}
+
+/** The app's logs, on this phone. */
+export const reminderLogs = createReminderLogs(AsyncStorage);

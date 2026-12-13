@@ -194,6 +194,9 @@ the one on Skip.
   person sends it from Mail.
 - **Deleting a log line** asks first, "Remove this log entry?" The Log
   section leaves that out.
+- **A note on a log line** goes at the end of the line and leaves Missed or
+  Skipped where it is. The Log section does not say so, nor that a damaged
+  log starts again with "Earlier log entries could not be read."
 - **What a backup carries.** The dates a person typed for holidays are
   saved in the backup too. The Backup passage leaves them out.
 

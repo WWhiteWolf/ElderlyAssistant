@@ -563,10 +563,11 @@ Snooze button comes and goes is under **One live firing**. Beyond that:
 
 **A late Done is taken, not missed** (Patrick, #151-new; built 166-new).
 Done on last night's banner after midnight records that one as taken,
-at the time it was tapped, and no missed line stays. If the morning
-roll has already written it as missed, the Done takes that mark back,
-so the log never says both. Patrick's tap is the final word: Done means
-taken, and deleting the missed line means missed. The banner is not
+at the time it was tapped, and no missed line stays on the page. If the
+morning roll has already written it as missed, the Done takes that day off
+the reminder's record. The log is not touched by that, under **A log keeps
+every line** in `docs/designed-implementation.md`. Patrick's tap is the
+final word: Done means taken, and deleting the missed line means missed. The banner is not
 dropped at midnight, because a late dose could not then be recorded.
 
 **Birthday Snooze** (Patrick, #149-new). A Birthday alert at the moment
@@ -590,8 +591,8 @@ pop-up, there wherever Snooze is: on an active missed line or the active
 current row. While a snooze waits there is no Snooze button, so no Skip
 either (Patrick, 166-new, in place of #149-new's Skip button). Skip
 finishes this time, the warning goes, and the next one stands. A missed
-day it finishes comes off the record, and its "Missed" log line comes
-off, as with a late Done (Patrick, 167-new). The pop-up's Skip is a gray
+day it finishes comes off the record, as with a late Done
+(Patrick, 167-new). The pop-up's Skip is a gray
 button above Cancel, worded "Skip" as on the alert, shown when the
 reminder repeats. The alert and the pop-up save the same stamp through
 one door, `skipReminder` in `modules/reminder-items.ts`.

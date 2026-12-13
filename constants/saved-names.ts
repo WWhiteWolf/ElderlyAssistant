@@ -41,14 +41,14 @@ export const SAVED = {
     holidayDates: { name: 'holiday_entered_dates', backup: 'setting' },
 
     // The logs, one for each page.
-    dailyLog: { name: 'daily_history', backup: 'none' },
-    weeklyLog: { name: 'weekly_history', backup: 'none' },
-    monthlyLog: { name: 'monthly_history', backup: 'none' },
-    quarterlyLog: { name: 'quarterly_history', backup: 'none' },
-    yearlyLog: { name: 'yearly_history', backup: 'none' },
-    appointmentsLog: { name: 'appointments_history', backup: 'none' },
-    birthdaysLog: { name: 'birthdays_history', backup: 'none' },
-    bucketListLog: { name: 'bucket_list_history', backup: 'none' },
+    dailyLog: { name: 'daily_log', backup: 'none' },
+    weeklyLog: { name: 'weekly_log', backup: 'none' },
+    monthlyLog: { name: 'monthly_log', backup: 'none' },
+    quarterlyLog: { name: 'quarterly_log', backup: 'none' },
+    yearlyLog: { name: 'yearly_log', backup: 'none' },
+    appointmentsLog: { name: 'appointments_log', backup: 'none' },
+    birthdaysLog: { name: 'birthdays_log', backup: 'none' },
+    bucketListLog: { name: 'bucket_list_log', backup: 'none' },
 
     // The record of the last several runs; what has already been said today;
     // and the reminders that never arrived, kept until the person is told.

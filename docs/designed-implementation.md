@@ -138,7 +138,7 @@ The shared page does Daily's extras. They are:
 - **The visible list** is `sortDailyVisible` / `shownOnDaily`, not
   `kind === 'daily'` only. Visitors appear. Reorder uses
   `dragVisibleTo` / `placeVisible`, not `dragKindTo`.
-- **The log key** is `daily_history`. The list does not show the log.
+- **The log key** is `daily_log`. The list does not show the log.
   Log in the header opens Daily’s log only.
 - **+ Add** opens `item-edit` with kind `daily` and `returnTo` daily
   straight away, with no pop-up (Patrick, #161-new).
@@ -359,7 +359,8 @@ a row is held, the list does not scroll. (#130-new)
 transaction. A change waits its turn, reads the latest list, applies one
 change, and writes that result before the next change starts. A read
 waits for every transaction already in the queue, then returns the
-finished list.
+finished list. The queue itself is `modules/saved-list-store.ts`, and each
+log is kept through the same one.
 
 `applyReminderChange` completes the day roll and the clean-up of what
 has run its time first. It
@@ -634,6 +635,9 @@ writes the item’s own log. A Skip, from the alert or the Snooze pop-up,
 writes Skipped on the item’s own log only, never on Daily’s for a visitor
 (Patrick, #148-new). The line is written once the Done or the Skip is
 saved, so nothing is logged that was not saved.
+Every read and change of a log is made in `modules/history-log.ts`, through
+the log's own queue, to the log as it is then. The Log page only shows what
+it is handed, and draws again whenever its log changes.
 Deleting one line asks first: Remove this log entry? (Patrick, #148-new).
 Cap 50.
 
@@ -644,22 +648,37 @@ Log. Each reminder page carries Log in the header, beside + Add. That
 opens `app/log.tsx` for that page’s log only. There is not one log for
 everything. Back returns to the list. Clear All is in the header when
 there are entries. Swipe deletes one entry. A tap opens a note on that
-entry.
+entry. The note stands at the end of the line, after Missed or Skipped, and
+never takes the word's place.
+
+**A log keeps every line**, whatever its word (Patrick). Something new that
+happens adds its own line and takes none off: a late Done or Skip leaves
+the "Missed" line and its note where they are, and un-checking a Done
+leaves its line. Lines go only when the person deletes them, or past the
+newest 50.
+
+**What a line saves** is what happened, the reminder's name then, the day,
+the time, the day it was due when that differs, and the note. `logLineText`
+puts it into words when the page shows it.
+
+**A log that cannot be read.** A damaged log starts again with the next
+Done, Skip or Missed. Any lines that can still be read are kept, and where
+the rest were one line says "Earlier log entries could not be read."
+(Patrick). When the phone only fails to hand the log over, the log is left
+alone and the page shows the list pages' own warning,
+`components/ReadFailure.tsx`.
 
 **Done and Skip are logged on the day they were tapped** (Patrick,
 167-new; built 167-new), early, on time or late, with the time they were
 tapped. When the time it marked is on a different day, the line carries
 that day too, on the same line, wrapping to a second line only when there
-is not room: `12/07 | 09:15 | Trash | Due 12/05`, the first date the day
-it was tapped. A Done ahead of time shows its due day as well. The two
-dates show that a time went by before it was answered, so nothing is lost
-when the "Missed" line comes off. The due day is saved as `due` on the
+is not room: `12/07 | 9:15 AM | Trash | Due 12/05`, the first date the day
+it was tapped. A Done ahead of time shows its due day as well. The due day is saved as `due` on the
 log line (`modules/history-log.ts`), and `doneLogDays` in
 `scheduler/done-log.ts` decides both days.
 
-**The time on a log line is to be the 12-hour time**, "9:15 AM", the
-same as every other time the app writes, with no leading zero. Decided,
-not built; today it is the 24-hour "09:15". The typed 24-hour box and
+**The time on a log line is the 12-hour time**, "9:15 AM", the
+same as every other time the app writes, with no leading zero. The typed 24-hour box and
 the stored Settings times keep the 24-hour form.
 
 ## New and Edit

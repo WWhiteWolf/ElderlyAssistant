@@ -24,11 +24,6 @@ Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
 apart and steer the code wrong.
 
-Waiting on you: thirteen test files each keep their own small helper for
-writing a date, the new one for taps among them. Your rule says one home;
-you also said the findings about the tests wait until later. Which way is
-yours to say.
-
 Waiting on you: the app still rescues Birthdays saved by older builds,
 on opening and from older backups, and the design document still says
 to. Your ruling is not to worry about past saves. Whether the ruling
@@ -67,16 +62,16 @@ docs/code-analysis.md).
    to find each place the easy way was taken. The findings are in
    docs/code-analysis.md. Part one, the engine and its tests, is read,
    and its fixes are on your phone, except the next one worked out
-   three ways (Noted 16). The test
-   findings and the leads wait until later. Part two, the Options
+   three ways (Noted 15). The
+   leads wait until later. Part two, the Options
    folders and the rest of the app's own files, is read too: findings
    42 to 56. Part three, the dates, colors, names and guide-words files,
    is read: findings 57 to 70. Part four, the shared pieces the pages are
    built from, is read: findings 71 to 94, and 119, found since. Part
    five, the pages themselves, is read: findings 95 to 118. Of parts two
-   to five, the double tap on Done and Done after a Skip are fixed on the
-   Mac (findings 47, 58, 71, 110 and 119, and half of 51) and finding 95
-   is settled. The rest are not built; which are fixed is yours to choose.
+   to five, the double tap on Done, Done after a Skip and the log are
+   fixed on the Mac (findings 46, 47, 51, 58, 71, 74, 75, 110 and 119) and
+   finding 95 is settled. The rest are not built; which are fixed is yours to choose.
    Nine things in part five go wrong in the app:
    - Save on Edit puts the reminder back as it was when you opened the
      page. A Done, Skip or Snooze tapped on its alert meanwhile is lost.
@@ -111,14 +106,15 @@ docs/code-analysis.md).
    - A birth year typed as two digits, 45, is saved as 2045.
    - On Holidays, a typed date that is not a real one saves another
      date: January 1, for a holiday showing question marks.
-   - A note on a "Missed" or "Skipped" log line replaces the word.
-   - A log page left open can wipe out a line written since.
+   - A note on a "Missed" or "Skipped" log line replaced the word. Fixed
+     on the Mac (Pending 4).
+   - A log page left open could wipe out a line written since. Fixed on
+     the Mac (Pending 4).
    - Cancel on the time pop-up leaves a Daily with no time set at noon,
      and forgets which clock the time was set with.
    - On the day the clocks go ahead, a time from 2:00 to 2:59 in the
      morning cannot be picked, and opening one shows it an hour later.
-   Waiting on you from part four: whether un-checking a Done should
-   take its line off the log; whether un-checking, deleting, deleting a
+   Waiting on you from part four: whether un-checking, deleting, deleting a
    missed line and reordering should wait for payment after the free
    month, as they do now; whether the empty corner beside a page's title
    shows a ring or nothing; and which name a Birthday goes by in the
@@ -204,6 +200,21 @@ Things waiting on something — mostly on a build.
    - Skip a Monthly. When its next alert comes, its buttons should work.
    - Skip a Weekly, then tap Done on its row the same day. The tick should
      take the place of Skipped, and next week's alert should still come.
+4. THE LOG. Built on the Mac; it needs the same new build. Each log starts
+   empty with that build: the lines on your phone now do not carry over.
+   Worth trying:
+   - Mark something Done and look at its log. The time should read
+     "9:15 AM".
+   - Tap a "Skipped" or "Missed" line, add a note, and Save. The word
+     should stay, with your note after it.
+   - Mark something Done that was missed. Both lines should be on its
+     log. Nothing that happens takes a line off now; only you do, or the
+     log does past its newest 50.
+   - Leave a Log page open and answer that page's reminder from its alert.
+     The new line should be there when you look.
+   - Swipe a line and Delete it, and try Clear All.
+   If a log is ever damaged, it starts again with a line saying "Earlier
+   log entries could not be read." There is no way to try that on purpose.
 
 
 NOTED, NOT STARTED
@@ -228,29 +239,25 @@ NOTED, NOT STARTED
     the date box just stays open. It is fixed with finding 99.
 12. Which kinds can be without a time is decided in one place by naming
     Daily, not by the kinds' table. Nothing you see changes.
-13. The log lines show the time the 24-hour way, "09:15". Your
-    decision: every time the app writes uses the 12-hour clock, "9:15
-    AM", the same as the pages. The typed 24-hour box and the saved
-    Settings times stay as they are. Not yet placed in the order.
-14. The design's list of what a backup carries leaves out the typed
+13. The design's list of what a backup carries leaves out the typed
     holiday dates, which a backup does carry. A wording fix in the
     documents; nothing you see changes.
-15. The features document (docs/Memory features.docx) is behind the app.
+14. The features document (docs/Memory features.docx) is behind the app.
     It says the backup carries the logs, describes One Time as its own
     page, calls the someday page Extended rather than Bucket List, and
     lists Time zone under Options; there may be more. Your decision:
     left for later.
-16. When is the next one? The app works that out three separate ways,
+15. When is the next one? The app works that out three separate ways,
     in three places: when it sets the alert; when Done moves a
     Monthly, Quarterly, Yearly or Birthday on; and when a Birthday is
     saved or restored. Copies like that can drift apart. The better
     way is one place that answers it, with the others asking. Merging
     them is meant to change nothing you see. A piece of its own, next
     in the code analysis.
-17. An Appointment's "1 day before" reminder counts a whole 24 hours.
+16. An Appointment's "1 day before" reminder counts a whole 24 hours.
     On the night the clocks go back in the autumn, it would speak an
     hour off its time. Found by reading the code, not tried.
-18. A day of your own on February 29, on a Holidays list of a reminder
+17. A day of your own on February 29, on a Holidays list of a reminder
     that repeats, moves nothing in a year without a February 29. Your
     ruling says it goes to February 28. The Holidays page also shows it
     as March 1 in such a year. Checked by running the code (finding 42).
@@ -286,6 +293,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+295. 222-new (2026-12-13) — The rest of the log, fixed on the Mac. A
+    damaged log starts again and says so. Lines written together are all
+    kept, and an open Log page cannot wipe out a newer one. A note sits
+    beside Missed or Skipped, and times read "9:15 AM". Your rule: logs
+    should be logs. Nothing that happens takes a line off, so a late Done
+    leaves the Missed line where it is. You also took the tests out of the
+    cleanup. You asked whether the work followed your rule; it did not,
+    fully, and it was put right. Not on your phone yet (Pending 4).
 294. 221-new (2026-12-13) — The two Done faults, fixed on the Mac. An
     alert no longer drops down over New or Edit, your way, so a Done on
     it cannot be lost by Save. A second tap on Done, Skip, Snooze or
