@@ -57,9 +57,8 @@ Each part is done the same way, so the parts can be trusted alike.
 - **The order is part by part:** the engine first, then Options, then each of
   the other parts and pages, each one's findings dealt with while it is in hand.
   A part is finished before the next is opened.
-- **The engine is not finished.** Left in it: 23, 28, 29, 41 and 121. The
-  findings there marked Fixed have not been checked again against the code since
-  they were built.
+- **The engine is not finished.** What is left in it is the closed list at the
+  head of part one.
 - **The Time zone option is dropped.** Built on the Mac. Nobody used it,
   and it was not worth the trouble it carried; every reminder follows the
   phone. Finding 2 went out with it and was not fixed on its own. The zone
@@ -115,7 +114,7 @@ Each part is done the same way, so the parts can be trusted alike.
 - **The tests are left out of the cleanup.** They are not in the app, and
   how they are arranged is Claude's to choose. The findings about them, under
   **Where the tests take the easier way**, are not worked through.
-- **The work now is the engine's code findings, 2 to 25.** The leads under
+- **The work now is the engine, down to the end of its closed list.** The leads under
   "Found and not checked" wait until later. They are not the analysis asked for, which is what code was
   built the easy way rather than the right way.
 
@@ -127,7 +126,8 @@ the next one smaller.
 1. **The leftovers, findings 15 to 22.** Code that never runs and names
    nothing uses come out. Nothing the app does changes, and every later
    fix has less to work through.
-2. **One home for dates and times, finding 11. Done.** The 12-hour clock, the
+2. **One home for dates and times, finding 11. Built, but for what that
+   finding says is left.** The 12-hour clock, the
    default noon, the start of a day, and "a month later" are each written
    once. This fixes Delay 1 Month, finding 25, by question D's answer:
    30 days, and the free month 31.
@@ -206,6 +206,34 @@ stand-in for the phone.
 **Every part is now read.**
 
 ## Part one — the engine
+
+### What is left in the engine: the closed list
+
+Every file in `scheduler/` but the tests, with `constants/dates.ts` and the
+files in `modules/` that the engine stands on, was read again against the
+findings marked Fixed and against the rulings. These nine are what is
+left. The proof and the better way are at each finding.
+
+- **The app does the wrong thing:** 122, a new reminder is called missed for a
+  time before it was made.
+- **Against a ruling:** 121, Bucket List has a Done; 124, code still reads old
+  saves.
+- **Nothing uses it:** 28, "can be marked done"; 29, a length.
+- **Wrong words:** 23, comments.
+- **Marked Fixed, with something left:** 11, two pieces by hand; 18, four names only the tests use; 40, date sums by
+  hand.
+
+**What holds:** 3 to 10, 12 to 17, 19 to 22, 24, 25, 27's code half, and 39, by
+reading the code and searching the app, with the test set passing. They were not
+each proved by a run of their own. Findings 1 and 2 went out with what they
+were about.
+
+**Not checked:** anything on the phone, and the alert tapped with the app closed,
+under "Found and not checked".
+
+**What finished means here** is Claude's recommendation, not Patrick's ruling:
+every line above is fixed, with its proof beside it. Something noticed later
+goes on a list of its own for him to weigh, and a fault is still called a fault.
 
 ### Faults: the app does the wrong thing
 
@@ -524,7 +552,13 @@ which no real tap or alert can meet. As it was found:
   Undo, and two of the files are not yet read.
 
 **11. Dates and times are worked out or worded by hand in many places.
-Fixed.** Each piece below is written once in `constants/dates.ts`, and its
+Fixed, but for two things.**
+- **Left:** `modules/one-time-to-appointment.ts` (lines 58 and 59) writes noon by
+  hand. It may go out with finding 124.
+- **Left:** `formatDay` in `scheduler/queueview.ts` (line 158) words a date by
+  hand.
+
+Each piece below is written once in `constants/dates.ts`, and its
 tests are in `scheduler/tests/dates.test.ts`. "So many days later, at the
 same time of day" is `daysLater`, read by Delay 1 Day, 1 Week and 1 Month
 and by the tree's look-ahead.
@@ -694,7 +728,12 @@ and the first line of `momentsOfTheDay`, line 849, serve a reminder that
 lives on Daily and does not repeat. There is none since One Time came out
 of Daily. Two of the file's imports exist only for them.
 
-**18. Names that nothing uses, or nothing sets. Fixed.** Each is out of the
+**18. Names that nothing uses, or nothing sets. Fixed, but for four names only
+the tests use.** They are not marked as such, as Patrick's decision asks:
+`carriedBitsOf` in `modules/options/holidays/holiday-move.ts`, `describeHowFull`
+in `scheduler/queueview.ts`, `shownOnDate` in `scheduler/shown-on-date.ts`, and
+`waitsUntilNearDaysOf` in `scheduler/translators/translate.ts`. Found by
+searching the whole app. The names this finding first listed are each out of the
 app, with the tests that held only it: the every-other-week test and the
 last-date test. `weeklyDoneHoldsUntil`'s test now checks the step the app
 takes, `weeklyHoldsUntilAfter`. `scheduler/readers/` is gone: `dayStamp`
@@ -703,8 +742,7 @@ lives in `scheduler/remindersfor.ts`, its one user, and `sameDay` is out.
 `scheduler/tests/helpers.ts`, built from `baseMoment` and `leadMomentsOf`.
 The unused `doneAction` in `scheduler/tree.ts` went with the Done words.
 `docs/rfc-eval.md` and `docs/reminder-shape.md` no longer describe them.
-`scheduler/health.ts` line 10 still speaks of "the six readers", for
-finding 23. As it was found:
+As it was found:
 - `repeatUntilMoment`: read at `scheduler/leadmoments.ts` line 107, and
   set only by a test.
 - `standsForGroupBit`: set in every row, read nowhere.
@@ -756,7 +794,10 @@ year at `scheduler/translators/translate.ts` lines 666 and 684, where the
 file's opening says what it hands over does not depend on the time. It is
 used only to recover a year of birth from an older save.
 
-**22. The same reminder is translated twice in one answer. Fixed.**
+**22. The same reminder is translated twice in one answer. Fixed.** Every tap in
+`modules/taps.ts` translates its reminder once and hands it to `tapTakenOn`,
+`fireIsLive`, `withWait`, `advanceDatedItem` and `shapedOnDailyToday`, which take
+it translated and no other way. That part is built on the Mac. Before it,
 `withWait` and `liveMissedDay` translate once and hand the shaped
 reminder to `shapedAlertInFront` and `shapedMissedDaysShowing`, the shaped
 halves of `alertInFront` and `missedDaysShowing`. The calendar code keeps
@@ -770,20 +811,46 @@ option. As it was found: `withWait`,
 code also builds a new zone formatter on every call,
 `scheduler/leadmoments.ts` lines 578 and 614.
 
+**124. Code still reads saves made by older builds, against Patrick's ruling.**
+- The ruling: no code reads data saved by an earlier build in its old form.
+- Where, first: what is done when a Done has no saved time that it marked.
+  `weeklyDoneFire`, `tickCoversDay` and `doneDayOf` in `scheduler/tree.ts` (lines
+  942, 606 and 651) and `doneTakesThisTime` in `modules/taps.ts` (line 83) then go
+  by when it was tapped. The comments in `scheduler/inputshape.ts` (lines 489 to
+  492) and `modules/reminder-types.ts` (lines 63 to 68) describe it.
+- Where, second: `dropRetiredFields` in `scheduler/translators/translate.ts`, and
+  the One Time to Appointment turn, `modules/one-time-to-appointment.ts`.
+- Found by reading, not run. Every Done saves the time it marked, on every kind,
+  unless the reminder has no time.
+- `weeklyDoneCovers` is not itself an old-save reader: a flexible Weekly counts
+  from the Done through it.
+- Better way: they come out, with their comments, and a Done on a reminder with no
+  time keeps the one plain answer it needs. Birthdays from older builds are
+  finding 43 and wait on Patrick.
+
 ### Comments and documents that say the wrong thing
 
-**23. Comments.** Not finished: the first one below is still in the code. The other
-two have not been checked again.
-- `scheduler/scheduler.ts` line 3 says it is the one file that touches
-  storage and the phone. `notice.ts` and `warn.ts` do as well.
-- `scheduler/inputshape.ts` lines 471 to 476 and
-  `scheduler/dailyreset.ts` lines 94 to 99 describe "If it is missed" as
-  it was before Drop it became the reading of nothing chosen.
-- `scheduler/scheduler.ts` lines 59 and 60 list the sources and leave out
-  Birthdays.
+**23. Comments that say the wrong thing.** Not built. Each was read against the
+code beside it.
+- `scheduler/scheduler.ts` lines 3 to 5: the one file that touches storage and
+  the phone, and "the blocks". `notice.ts` and `warn.ts` touch them too, and the
+  blocks are gone. `scheduler/presented.ts` line 7 says the same of the scheduler.
+- `scheduler/scheduler.ts` lines 128 to 131 and `scheduler/miss-candidates.ts`
+  lines 6 and 7: the kinds that can be missed, without Birthdays.
+- `scheduler/inputshape.ts` line 314: "the wanted-block", which is gone.
+- `scheduler/inputshape.ts` lines 420 to 424 and `scheduler/dailyreset.ts` lines
+  70 to 76: "If it is missed" as it was before nothing chosen read as Drop it.
+- `scheduler/inputshape.ts` lines 526 to 528: an empty list of early reminders
+  makes a repeating reminder speak at its own time. It says nothing.
+- `scheduler/shown-on-date.ts` lines 258 to 261: the tick lasts as long as the
+  warning. It follows a length of its own.
+- `scheduler/health.ts` line 10, "the six readers", and `scheduler/warn.ts` line
+  12, "the six screens". There are no such six.
 
 **24. The engine's own document. Fixed, with the one home for what the
-two design documents share.** The tree is written as built and the
+two design documents share.** The last of it was one line of
+`docs/designed-implementation.md` that gave a delay of "1 calendar month"; it says
+30 days, as the ruling and the code do. The tree is written as built and the
 retired still-wanted block is gone from both documents; every "not
 built" in the passages the merge wrote was checked against the code; the
 list of snooze kinds names Birthdays, and no longer Appointments. As it
@@ -1158,11 +1225,46 @@ change Sunday at a time it skips, and is left as it is.
 - Better way: each step is the date moved on, at the reminder's own time,
   with a test of a walk across the change.
 
+**122. A new reminder is called missed for a time before it was made.**
+- Where: `calledMissed` in `scheduler/tree.ts` (line 233), asked at the day-roll
+  by `scheduler/miss-candidates.ts`.
+- What: it never asks whether the reminder was set by then. Snooze and the "Coming
+  up" line do, through `belongsToThisSchedule` and the saved `timeSetAt`.
+- The design: `docs/designed-implementation.md` says of `timeSetAt` that a moment
+  before it never spoke.
+- Checked by running: a Daily, a Weekly and a Monthly, each made at 5 PM for 8 AM
+  the same day, were each called missed the next morning.
+- Better way: the missed answer asks the same one rule.
+
+**123. A Monthly never marked Done stops going off after four years, and nothing
+says so. Fixed, on the Mac, with finding 41.** The one walk goes on for as many
+steps as it takes. Tested from twenty years back on a plain Monthly, a Monthly by
+weekday and one every 30 days. As it was found:
+- Where: `nextByMonthDay` and `nextMonthlyByWeekday` in `scheduler/leadmoments.ts`
+  (lines 335 and 363).
+- What: each takes at most 48 steps from the saved date and then gives nothing.
+  Only Done moves the saved date.
+- Checked by running: a Monthly saved for January 15, 2022 was set for December 15,
+  2025, and from January 1, 2026 on it was given no alert. A Quarterly steps three
+  months at a time, so its 48 steps are twelve years. The weekday walk was
+  read, not run.
+- Better way: the walk starts near now, as the yearly one above it already does.
+  It belongs with finding 41, whose one place would hold it.
+
 ### One rule made in more than one place
 
-**40. Calendar sums written outside the dates file. Fixed,** apart from
-Done's month and day steps, which go with finding 41. `constants/dates.ts`
-now holds a calendar day and the day a moment falls on, a time of day on a
+**40. Calendar sums written outside the dates file. Fixed in what it listed, and
+not everywhere.** Left, found by reading:
+- the days past on a missed line, divided by a day's length (`scheduler/tree.ts`
+  line 550);
+- a date and time put together by hand, in the Appointments row
+  (`scheduler/translators/translate.ts`);
+- Next Day's own time, set by hand (`scheduler/banneractions.ts` lines 261 to 267);
+- the weekday a Done fell on (`modules/options/flexible/meaning.ts` line 123);
+- days before, counted as 24 hours each (`momentFromLead` in
+  `scheduler/leadmoments.ts`).
+
+What was fixed: `constants/dates.ts` now holds a calendar day and the day a moment falls on, a time of day on a
 day, a day so many days away, a month so many months away, a day's
 weekday, the nearest day on a weekday, a month's days on a weekday with the
 nth or last of them, and one same-day check, each tested in
@@ -1194,8 +1296,44 @@ read them there, and the copies are gone. The dates ruling in
   in `scheduler/tests/dates.test.ts`, and the engine, Holidays and the
   missed-day walk reading it there.
 
-**41. "When is the next one" is worked out three ways, in three files.**
-- Where: the engine's walk, `nextDaily`, `nextByMonthDay` and
+**41. "When is the next one" is worked out three ways, in three files, and Done
+is ignored on some Monthlies because of it. Fixed, on the Mac.**
+- One walk, `firstSet` in `scheduler/leadmoments.ts`, says when the next one is,
+  for every kind that steps by days, months or years. The alerts, Done
+  (`savedDateAfter`) and a Birthday's year at Save and Restore all ask it.
+- The saved date is where the reminder starts: no time before it is its own. Done
+  moves it to the first time after the one done, holiday move included.
+- A Weekly is not on that walk: it has no saved date and goes by its weekday, in
+  `nextWeekly`.
+- A Birthday's year is asked of the reminder as translated, so how often it comes
+  is the kinds' table's alone.
+- Every Done saves the time it marked, and the tick counts from that. Before, a
+  dated kind saved only the old date, so with an earlier time left undone no tick
+  showed on any dated kind, a plain Monthly included. The check that found this
+  fault had not looked at the tick.
+- A row's Done on a dated kind is for today's, or the latest to come due. Done on
+  an old alert moves past that one only, with no tick, and the newer one and its
+  snooze stay.
+- A dated reminder with no time is read as noon, from `NO_TIME_HOUR` (finding 11).
+- **Proof.** `scheduler/tests/taps.test.ts` makes ten kinds of dated reminder on
+  each of 366 days, with none, one or two left undone, and marks three in a row
+  done, from the alert and from the row: the tick shows, a second tap changes
+  nothing, it is not called missed, and the next one still comes. All of them fail
+  on the code as it was. The old and new walks were also asked the same dates over
+  a year of start dates: they differ only on the two weekday options, and only
+  where the old one gave a time from before the start date.
+- A dated kind's row writes the date of the one its Done marks, `rowDateOf` in
+  `scheduler/shown-on-date.ts`, so from the next one's due date it writes the next
+  one's, as Patrick decided. Proof: `scheduler/tests/rowdate.test.ts`.
+- From the start of the next one's due date the older one is no longer live, on every
+  kind that repeats but Daily: its missed line has no buttons, the row and its Done are
+  the new one's, and there is no Snooze before the new alert. `fireIsLive` in
+  `scheduler/tree.ts` says so for all of them.
+- Done covers the days from the time it marked, so on "Hold it until I delete it" an
+  older missed line stays after the new one is done. Before, a dated kind's Done took
+  it away. Both are proved in the same test file, on every kind and every answer.
+- **Not checked:** the phone.
+- As it was found. Where: the engine's walk, `nextDaily`, `nextByMonthDay` and
   `nextMonthlyByWeekday` in `scheduler/leadmoments.ts`; Done's move,
   `advanceDatedItem` in `modules/advance-dated-item.ts`, for Monthly,
   Quarterly, Yearly and Birthdays; and a Birthday's year,
@@ -1205,8 +1343,29 @@ read them there, and the copies are gone. The dates ruling in
 - What: each walks its own way from the saved date to the next one: the
   engine from the saved date itself, Done at least one step past it, and
   a Birthday's year by whether this year's has passed. Copies like these
-  can drift apart; finding 39's fault is in the engine's walk and not in
-  Done's.
+  can drift apart, and two of them have.
+- **The fault:** on a Monthly set by weekday, Same Day Nth Week or Day of First
+  Full Week, Done can leave the day not done. The alert's Done and the row's Done
+  both do it. No tick shows, and the next morning the day is called missed. A
+  second tap the same day is taken, and then it is not.
+- **When:** the saved date falls later in its month than that month's chosen
+  weekday, as when the reminder is made after this month's day has gone by.
+- **Why:** Done moves the saved calendar date until it is past now. The engine's
+  real time that month is the weekday, which can be the very one just done, so
+  `tickCoversDay` in `scheduler/tree.ts` (lines 612 to 614) says the day is not
+  covered.
+- **Checked by running,** through the app's own Save, Done and missed code. Second
+  Thursday, saved November 28, 2026: alert December 10, Done tapped, saved date
+  moved to December 28, no tick, called missed the next morning. The same in
+  January, February, March and April. For second Thursday, 216 of the 366 possible
+  start dates go wrong.
+- **Holidays too:** Day before, on a Monthly, Quarterly or Yearly, when an earlier
+  time was left undone; on a few start dates (12, 12 and up to 16 of 366), and on
+  Yearly 6 with nothing left undone. Day after: none. Over 8,696 cases tried, no
+  Monthly by its date, Quarterly, Yearly or Birthday without these options went
+  wrong.
+- Nothing on the Edit page stands in the way: it saves today as the date when one
+  of the two weekday options is complete.
 - Better way: one place answers "the next one after this moment", and
   Done and Save ask it. A piece of its own, after the calendar hand-off.
 
@@ -1252,17 +1411,15 @@ read old saves; there are more.
   `scheduler/scheduler.ts` (lines 89 to 96) split such a save at opening;
   `withDerivedBirthdaySetting` (lines 72 to 92) does it again on Restore,
   through `scheduler/translators/translate.ts` lines 724 to 726; and
-  `advanceDatedItem` in `modules/advance-dated-item.ts`, lines 53 to 60,
-  has a second copy of `birthYearOf`'s rule, written by hand. The Edit page
-  asks `birthYearOf` too (`app/item-edit.tsx` lines 268 and 285).
+  `advanceDatedItem` in `modules/advance-dated-item.ts` asks `birthYearOf`
+  when Done moves the year. The Edit page asks it too (`app/item-edit.tsx` lines 268 and 285).
 - In the design: `docs/designed-implementation.md` says it twice. Under
   **birthdays**: "A Birthday saved before the year of birth was split off
   … gets it written once: on opening … and on Restore." Under **Backup**:
   "so an older backup still keeps the birthdate."
 - Patrick's to say: whether the ruling holds here too, in which case the
   design's two passages and the rescuing in each place above come out, or
-  whether older backups of Birthdays are the exception. Either way, the
-  second copy of the rule in `advance-dated-item.ts` goes.
+  whether older backups of Birthdays are the exception.
 - The One Time turn, one of the two the handoff names, also writes 12 noon
   by hand (`modules/one-time-to-appointment.ts` lines 58 and 59), where
   `NO_TIME_HOUR` and `NO_TIME_MINUTE` already say it.
@@ -1928,7 +2085,12 @@ design says two.**
 
 ### Done in more than one place
 
-**80. Un-check is written in the page, not beside Done.**
+**80. Un-check is written in the page, not beside Done. Fixed, on the Mac.** What a
+Done leaves on a reminder is listed once, in `modules/done-tick.ts`; Done, Un-check
+and the clean-up all go by it. Un-check is `unchecked` in `modules/taps.ts`, with
+its door, `markReminderNotDone`, beside Done's. Tested on every kind: after Done
+and Un-check the reminder is as it was, but for when Done was last tapped, which
+is kept on purpose. As it was found:
 - Where: `confirmUndo` in `components/CadenceListPage.tsx`, lines 290 to 327.
 - What: Done, Skip and Snooze each have one door in
   `modules/reminder-items.ts`. Un-check has none, and names the tick's fields
@@ -2647,11 +2809,6 @@ searching or by running, before it moves up or is left out.
   repeats, went with the Time zone option.
 - **Whether anything outside the engine calls `weeklyDoneCovers`**
   (finding 27). Checked by searching: only `scheduler/tree.ts`.
-- **An offset of days before counts whole 24-hour lengths**
-  (`momentFromLead` in `scheduler/leadmoments.ts`). An Appointment's "1 day
-  before" across the autumn clock change would speak an hour off its time.
-  The design says an offset "subtracts its days", which does not settle
-  whether calendar days were meant. Found by reading, not run.
 - **OK or Skip on an alert with the app closed may run before the typed
   holiday dates are read** (`app/_layout.tsx` lines 107 to 111 and 190 to
   209). Those two do not wait for the opening, as the design says, and they
@@ -2698,12 +2855,12 @@ open.
   message should persist afterwards." (pinned in
   `scheduler/tests/whenmissedoption.test.ts` line 69). The answer does not
   change how long Done shows; by design the tick follows its kind alone.
-- **Calendar sums still written by hand, outside finding 40's list:** "how many
-  days ago" divides by a day's length in `scheduler/tree.ts` (the
-  missed-line days past); the weekday a moment falls on is read by hand in
-  `modules/options/flexible/meaning.ts`; and Done's Quarterly day step in
-  `modules/advance-dated-item.ts` (with finding 41). Each has its home in
-  `constants/dates.ts`. Those in `app/` are in finding 111.
+- **Calendar sums still written by hand.** Now in finding 40. Those in `app/` are
+  in finding 111.
+- **An offset of days before counts 24 hours a day** (finding 40). Run: one day
+  before 2 PM on November 1, 2026, the day the clocks go back, came out at 3 PM.
+  It cannot happen today, since every "days before" choice on the Edit page is a
+  clock time on an earlier day.
 - **A Weekly with more than one weekday** would go to the same weekday next
   week once today's time has passed, skipping a later chosen day this week
   (`nextWeekly` in `scheduler/leadmoments.ts`). The translator gives a

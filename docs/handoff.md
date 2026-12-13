@@ -33,9 +33,10 @@ go with that step.
 
 **Build 141 is on his phone,** installed after he deleted the app, so it
 started empty. It carries everything built except Restore, the failed saves,
-and the pages that could not read the reminders, which are fixed on the Mac
-only and wait for the next build. On build 141 the old Restore still runs, a
-save that fails says nothing, and Edit can open blank. He has not yet said what he found on 141. What it brought, what
+the pages that could not read the reminders, and Done on the dated kinds,
+which are fixed on the Mac only and wait for the next build. On build 141 the
+old Restore still runs, a save that fails says nothing, Edit can open blank,
+and Done can show no tick on a Monthly, Quarterly, Yearly or Birthday. He has not yet said what he found on 141. What it brought, what
 waits, and what to try on purpose are listed for him under Pending in
 `docs/pending.txt`.
 
@@ -89,16 +90,22 @@ These are the rulings needed every session. The rest are in
 **Next: finish the engine.** Patrick had been told it was finished, and it was
 not. Do not tell him a part is finished on the word of a document.
 
-- **First, a check, reading only:** every finding in part one marked Fixed,
-  against the code itself, and the engine against his rulings. Heavy reading, on
-  high, under the reading and analysis rules. He gets back what holds, what does
-  not, and what is left. Claude's recommendation; it has not had its go.
-- **Known to be left:** 23, wrong comments, at least the first; 28, "can be
-  marked done", and 121, Bucket List's Done, which belong together; 29, a length
-  nothing uses; and 41, "when is the next one" worked out three ways, the big
-  one.
-- **121 is against his standing ruling above:** Bucket List has no Done, and its
-  page still shows the button.
+- **The engine has been checked against the code, and what is left is a closed
+  list of nine,** at the head of part one in `docs/code-analysis.md`, with the
+  proof at each finding.
+- **Built on the Mac, and waiting for a phone build:** 41 and 123,
+  Done ignored on some dated reminders, and a Monthly going silent after four
+  years. One walk now says when the next one is. With them 22, a tap translating
+  its reminder twice, and 80, Un-check. What to try is Pending 8.
+- **Also built on the Mac:** a Monthly, Quarterly, Yearly or Birthday row left undone
+  writes the next one's date from its due date on. From that day the older missed line
+  has no buttons, on Weekly too, and on "Hold it until I delete it" it stays after the
+  new one is done. The rule is under **One live firing** in `docs/reminder-shape.md`.
+- **One is a fault he could meet:** 122, a new reminder called missed for a time
+  before it was made.
+- **28 and 121 belong together,** and 121 is against his standing ruling above:
+  Bucket List has no Done, and its page still shows the button.
+- **Which is built first is his to say.**
 
 **Suggested to him and not answered:** a fresh sitting, not the one that did the
 work, checks it before it is called finished; each finding carries what was
@@ -106,18 +113,19 @@ checked and what was found, with a test where one can be written; he gets one
 thing to try where it shows on his phone; and what was not checked is said first.
 
 **Not placed against that order, and his to say:** a phone build; Expo 58; the
-app's own log (the ruling is in `docs/rulings.md`, and its sitting first settles
-what it logs and for how long); the medicines log; backups that carry the logs.
+app's own log (the ruling is in `docs/rulings.md`, and its sitting is first a talk
+with no code: what it logs, for how long, and whether the app is to go by it for
+what was done, which the ruling does not say); the medicines log; backups that carry the logs.
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 121 findings: 45 finished, 11 about the tests and
-left out, and 65 open. Each finished one says so at its heading.
+Every part is read. There are 124 findings: 45 finished, 11 about the tests and
+left out, and 68 open. Each finished one says so at its heading, and one with
+something left says what.
 
-- **Part one, the engine and its tests.** Open: 23, 28, 29, 41 and 121. The
-  rest of its code findings are marked Fixed and on his phone. The leads under
+- **Part one, the engine and its tests.** Open: the closed list. The leads under
   "Found and not checked" wait until later.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
   to 56, and 120. Three are faults: 42, a February 29 day of the person's own on
@@ -135,7 +143,8 @@ left out, and 65 open. Each finished one says so at its heading.
 Of parts two to five, on his phone in build 141: 46, 47, 51, 58, 71, 74, 75,
 95, 110 and 119. Built on the Mac and not on his phone: Restore, findings 54,
 96, 97, 98 and 113; the failed saves, findings 62 and 99; and the pages that
-could not read the reminders, findings 100 and 102, with part of 109 and 111.
+could not read the reminders, findings 100 and 102, with part of 109 and 111;
+and Un-check, finding 80.
 The rest are not built.
 
 **Protection for a Replace cut off partway is not to be built.** It was built
@@ -146,13 +155,12 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 841 of 841.
+several. The test set runs 918 of 918.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
 setting on trust. The judgment given him, not his ruling: the pieces are
-routine on high; finding 41 is better on extra high. Name the
-load and the setting before each piece, unasked.
+routine on high. Name the load and the setting before each piece, unasked.
 
 **His idea, not yet weighed: the year's dates worked out once** (What's
 Next 7). Everything whose dates change with the year, such as the holiday
@@ -190,18 +198,11 @@ after today's has come, snoozes today's; run on the Mac. Then and Next Day stay 
 Quarterly or Yearly reminder's own alert on a missing day of the month.
 Found by reading, not run: Then changes nothing on any kind, since the last
 day that exists is already kept; Patrick had never heard of the two
-buttons. "A day at a set time, on the last day that
-exists" is built in six places (`translate.ts` twice, `civilAt` in
-`leadmoments.ts`, `modules/advance-dated-item.ts`, `modules/birth-year.ts`,
-`app/item-edit.tsx`); `civilAt` already reads `dayThatExists` and `timeOn`
-from `constants/dates.ts`, and the six belong there as one, a piece of its
-own, done whole. The Edit page's own noon, where its picker opens for a new
+buttons. "A day at a set time" is still put together by hand in the Appointments row
+of `translate.ts` (finding 40) and in `app/item-edit.tsx`, where `timeOn` in
+`constants/dates.ts` is the home. The Edit page's own noon, where its picker opens for a new
 reminder, is a different fact from the engine's noon and is in finding 111.
-Two places besides Birthdays still read old saves, against the
-standing ruling: the One Time to Appointment turn
-(`modules/one-time-to-appointment.ts`) and `dropRetiredFields` in
-`translate.ts`. The
-missing-day mark an alert carries is read back by the reconcile and by
+The missing-day mark an alert carries is read back by the reconcile and by
 nothing else.
 
 **Survey findings not built, for later.**

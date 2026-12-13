@@ -27,7 +27,7 @@
 // tree is asked about. Which year a Birthday falls in next is the calendar
 // code's work, walked from the saved year.
 
-import { NO_TIME_HOUR, NO_TIME_MINUTE, dayThatExists, fullDateText, twelveHourTime } from '../../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, dayThatExists, fullDateText, timeOn, twelveHourTime } from '../../constants/dates.ts';
 import type {
     DateWriteCode,
     DoneActionCode,
@@ -312,11 +312,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         ...(typeof saved.doneFor === 'number'
             ? { doneForStamp: saved.doneFor }
             : {}),
-        ...(typeof saved.priorYear === 'number'
-            && typeof saved.priorMonth === 'number'
-            && typeof saved.priorDay === 'number'
-            ? { priorSavedDate: { yearNumber: saved.priorYear, monthNumber: saved.priorMonth, dayNumber: saved.priorDay } }
-            : {}),
         ...(missedDays.length > 0 ? { missedDayStampList: missedDays } : {}),
         ...(typeof saved.doneOrSnoozedAt === 'number'
             ? { doneOrSnoozedAtStamp: saved.doneOrSnoozedAt }
@@ -376,14 +371,15 @@ function datedDueOf(item: ReminderItem, hour: number | undefined, minute: number
         }
         return { hasDueTimeBit: false };
     }
-    const h = hour ?? 0;
-    const m = minute ?? 0;
-    const day = dayThatExists(item.year, item.month, item.day);
+    const dueHour = hour ?? NO_TIME_HOUR;
+    const dueMinute = minute ?? NO_TIME_MINUTE;
+    const { year, month } = item;
+    const day = dayThatExists(year, month, item.day);
     return {
         hasDueTimeBit: true,
-        dueMoment: new Date(item.year, item.month, day, h, m, 0, 0).getTime(),
-        dueHour: h,
-        dueMinute: m,
+        dueMoment: timeOn({ year, month, day }, dueHour, dueMinute),
+        dueHour,
+        dueMinute,
         dueMonthDay: item.day,
     };
 }
@@ -674,7 +670,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
                 return { hasDueTimeBit: false };
             }
             const year = typeof item.year === 'number' ? item.year : BIRTHDAY_SEED_YEAR;
-            return datedDueOf({ ...item, year }, item.hour ?? NO_TIME_HOUR, item.minute ?? NO_TIME_MINUTE);
+            return datedDueOf({ ...item, year }, item.hour, item.minute);
         },
         leadTimesOf: speaksAtTheMomentAndChips,
         bannerTitleTextOf: reminderHeading,
@@ -722,7 +718,7 @@ export function sanitizeCurrentReminderItem(
     const rules = rulesByKind[candidate.kind];
     let out = dropRetiredFields(keepOfferedOptions(saved, optionsOfferedFor(saved)));
     if (rules.keepsBirthYearBit) {
-        out = withDerivedBirthdaySetting(out, nowMs);
+        out = withDerivedBirthdaySetting(out, nowMs, translateReminderItem);
     }
     return out;
 }
@@ -764,22 +760,12 @@ function withSavedOptions(
     return listedOptionsToEngine(saved, shaped, rules.allowedOptionIds);
 }
 
-/** The unit this saved kind repeats in, from the translator's table. */
-export function repeatUnitCodeOf(kind: ReminderItem['kind']): RepeatUnitCode | undefined {
-    return rulesByKind[kind].repeatUnitCode;
-}
-
-/** How many of its unit this saved kind steps each time, from the translator's table. */
-export function repeatIntervalCountOf(kind: ReminderItem['kind']): number | undefined {
-    return rulesByKind[kind].repeatIntervalCount;
-}
-
 /**
  * True when this saved kind comes once rather than repeating, as an
  * Appointment does: its row has no unit to repeat in.
  */
 export function comesOnceOf(kind: ReminderItem['kind']): boolean {
-    return repeatUnitCodeOf(kind) === undefined;
+    return rulesByKind[kind].repeatUnitCode === undefined;
 }
 
 /**

@@ -12,15 +12,15 @@
 // stage one there writes the word from it, and the tree gives the answer
 // (#154-new).
 
-import { fireAfter } from './leadmoments.ts';
+import { savedDateOf } from './leadmoments.ts';
 import type { ClockTimes } from './leadmoments.ts';
-import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, dayFireOf, fireDealtWith, fireDone, reminderFactsOf, rowFireOf, snoozeStandingOf, tickShowsAt, type Snooze, type TapPlace } from './tree.ts';
+import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, dayFireOf, fireDealtWith, fireDone, fireIsLive, reminderFactsOf, rowFireOf, snoozeStandingOf, tickShowsAt, type Snooze, type TapPlace } from './tree.ts';
 import { asksShortSnoozeMinutesOf, livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
 import { pushBackChoicesOf } from './banneractions.ts';
 import type { PushBackWordCode, ShapedItem } from './inputshape.ts';
 import { dailyListSnoozeChoices } from '../modules/daily-snooze.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { isSameDate, noonOfDay, sameCalendarDay } from '../constants/dates.ts';
+import { isSameDate, noonOfDay, sameCalendarDay, type CivilDay } from '../constants/dates.ts';
 
 export type { TapPlace } from './tree.ts';
 
@@ -59,20 +59,12 @@ export function shownOnDate(item: ReminderItem, when: Date): boolean {
  * tree's showsOnDaily answers it.
  */
 export function onDailyToday(item: ReminderItem, now: number): boolean {
-    return decide(controlWordOn(translateReminderItem(item), new Date(now), now)).showsOnDaily;
+    return shapedOnDailyToday(translateReminderItem(item), now);
 }
 
-/**
- * The item after Done, with whether it was on Daily when Done was tapped.
- *
- * Done remembers it rather than working it out later, because Done clears
- * a wait and moves a dated item on, and either one hides which day it was
- * showing on (Patrick, #148-new).
- */
-export function withDoneOnDaily(before: ReminderItem, after: ReminderItem, now: number): ReminderItem {
-    const { doneOnDaily: _old, ...rest } = after;
-    void _old;
-    return onDailyToday(before, now) ? { ...rest, doneOnDaily: true } : rest;
+/** The same question of a reminder already translated. Done asks it of the reminder as it was tapped. */
+export function shapedOnDailyToday(shaped: ShapedItem, now: number): boolean {
+    return decide(controlWordOn(shaped, new Date(now), now)).showsOnDaily;
 }
 
 /** The alert a Snooze is about. Daily has no day to leave, so no fire. */
@@ -183,16 +175,17 @@ export function snoozedLineShows(item: ReminderItem, now: number): boolean {
  *
  * Where it is snoozed to is where it shows and fires, and nowhere else. A
  * fire on another day is written down as left, so that day stays quiet. The
- * word is the choice's: a Snooze, by minutes, or a Delay, by days.
+ * word is the choice's: a Snooze, by minutes, or a Delay, by days. `shaped` is
+ * the item as the tap has already translated it.
  */
 export function withWait(
     item: ReminderItem,
+    shaped: ShapedItem,
     destination: number,
     wordCode: PushBackWordCode,
     now: number,
     tap: TapPlace,
 ): ReminderItem {
-    const shaped = translateReminderItem(item);
     const alert = shapedAlertInFront(shaped, now, tap);
     if (alert === null) return item;
     // A Snooze from yesterday's alert, or one that would run past midnight, is
@@ -341,6 +334,18 @@ export function rowFireOfItem(item: ReminderItem, now: number): number | null {
     return rowFireOf(translateReminderItem(item), now);
 }
 
+/**
+ * The date a row writes at `now`, on a kind whose Done moves its date: the
+ * date of the time its Done marks. With an earlier one left undone, that is
+ * the earlier one's date until the next one's due date, and the next one's
+ * from then on (Patrick). Nothing on any other kind.
+ */
+export function rowDateOf(shaped: ShapedItem, now: number): CivilDay | null {
+    if (shaped.doneActionCode !== 'advanceDate') return null;
+    const fire = rowFireOf(shaped, now);
+    return fire === null ? null : savedDateOf(shaped, fire);
+}
+
 /** A tap that is taken, with the time it is for; nothing for a listing with no time. */
 export interface TapTaken {
     fire: number | null;
@@ -357,16 +362,16 @@ export interface TapTaken {
  * as one with no date, hands nothing, and its Done is taken once.
  *
  * On the list, Done is still there after a Skip and takes its place.
- * An alert for a skipped time is over.
+ * An alert for a skipped time is over. The tap translates the reminder once
+ * and hands it to this and to everything it asks after.
  */
 export function tapTakenOn(
-    item: ReminderItem,
+    shaped: ShapedItem,
     effect: TapEffect,
     due: number | null,
     now: number,
     tap: TapPlace,
 ): TapTaken | null {
-    const shaped = translateReminderItem(item);
     const r = reminderFactsOf(shaped);
     if (effect === 'done' && !r.canBeDone) return null;
     if (effect === 'skip' && !(r.repeats && r.hasTime)) return null;
@@ -380,28 +385,10 @@ export function tapTakenOn(
 }
 
 /**
- * True while this time is still the live one: its next one has not come due
- * (Patrick, #160-new). A time whose snooze gave way to the new one's day is
- * live no longer from the start of that day (piece 5c). A Done on a time that is no longer live is a late
- * Done: it takes back the miss, and the newer time stays as it was.
- */
-export function fireIsLive(item: ReminderItem, fire: number, now: number): boolean {
-    return shapedFireIsLive(translateReminderItem(item), fire, now);
-}
-
-function shapedFireIsLive(shaped: ShapedItem, fire: number, now: number): boolean {
-    if (shaped.repeatUnitCode === undefined) return true;
-    const snooze = snoozeStandingOf(shaped, now);
-    if (snooze !== null && snooze.gaveWay && snooze.movedFire !== null && sameCalendarDay(snooze.movedFire, fire)) return false;
-    const next = fireAfter(shaped, fire);
-    return next === null || next > now;
-}
-
-/**
  * The missed day whose line carries Done and Snooze on the reminder's own
  * page, or nothing (Patrick, #163-new). That is a missed time still live:
- * its next one has not come due and nothing has dealt with it. The row then
- * waits for its next time. A missed Daily's line never has buttons
+ * its next one's due date has not come and nothing has dealt with it. The row
+ * then waits for its next time. A missed Daily's line never has buttons
  * (#151-new), and neither does a reminder that does not repeat (#160-new).
  */
 export function liveMissedDay(item: ReminderItem, now: number): number | null {
@@ -412,7 +399,7 @@ export function liveMissedDay(item: ReminderItem, now: number): number | null {
     for (let i = days.length - 1; i >= 0; i--) {
         const fire = dayFireOf(shaped, days[i]);
         if (fire === null) continue;
-        if (shapedFireIsLive(shaped, fire, now) && !fireDealtWith(shaped, fire, now)) return days[i];
+        if (fireIsLive(shaped, fire, now) && !fireDealtWith(shaped, fire, now)) return days[i];
     }
     return null;
 }

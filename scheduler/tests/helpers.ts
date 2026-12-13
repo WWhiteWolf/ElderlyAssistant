@@ -2,9 +2,15 @@
 
 import { baseMoment, leadMomentsOf } from '../leadmoments.ts';
 import type { ClockTimes } from '../leadmoments.ts';
-import type { ShapedItem } from '../inputshape.ts';
+import type { PushBackWordCode, ShapedItem } from '../inputshape.ts';
 import type { KeyValueStorage } from '../../modules/phone-storage.ts';
 import type { SavedListRead } from '../../modules/saved-list-store.ts';
+import type { ReminderItem } from '../../modules/reminder-types.ts';
+import * as dated from '../../modules/advance-dated-item.ts';
+import * as shown from '../shown-on-date.ts';
+import { fireIsLive as fireIsLiveShaped } from '../tree.ts';
+import { translateReminderItem } from '../translators/translate.ts';
+import type { CivilDay } from '../../constants/dates.ts';
 
 /**
  * The Settings morning, midday and evening the tests hand in. They are not
@@ -56,4 +62,39 @@ export function memoryStorage(
 export function itemsRead<T>(saved: SavedListRead<T>): T[] {
     if (saved.failed) throw new Error('The list could not be read.');
     return saved.items;
+}
+
+// A tap translates its reminder once and hands that on. These ask one step of
+// a tap on its own, with the reminder translated for it.
+
+export function advanceDatedItem(item: ReminderItem, fire: number): ReminderItem {
+    return dated.advanceDatedItem(item, translateReminderItem(item), fire);
+}
+
+export function withWait(
+    item: ReminderItem,
+    destination: number,
+    wordCode: PushBackWordCode,
+    now: number,
+    tap: shown.TapPlace,
+): ReminderItem {
+    return shown.withWait(item, translateReminderItem(item), destination, wordCode, now, tap);
+}
+
+export function tapTakenOn(
+    item: ReminderItem,
+    effect: shown.TapEffect,
+    due: number | null,
+    now: number,
+    tap: shown.TapPlace,
+): shown.TapTaken | null {
+    return shown.tapTakenOn(translateReminderItem(item), effect, due, now, tap);
+}
+
+export function rowDateOf(item: ReminderItem, now: number): CivilDay | null {
+    return shown.rowDateOf(translateReminderItem(item), now);
+}
+
+export function fireIsLive(item: ReminderItem, fire: number, now: number): boolean {
+    return fireIsLiveShaped(translateReminderItem(item), fire, now);
 }

@@ -17,12 +17,12 @@ import {
     livesOnDailyOf,
 } from '../scheduler/translators/translate';
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, isDateOf, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, withoutMissedDays, type PushBack, type PushBackChoice, type TapPlace } from '../scheduler/shown-on-date';
+import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, isDateOf, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowDateOf, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, withoutMissedDays, type PushBack, type PushBackChoice, type TapPlace } from '../scheduler/shown-on-date';
 import { comingUpWordsOf, missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
 import type { ClockTimes } from '../scheduler/leadmoments';
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { reminderLogs, type TapWord } from './history-log';
-import { doneTapped, pushBackTapped, skipTapped, type Tapped } from './taps';
+import { doneTapped, pushBackTapped, skipTapped, unchecked, type Tapped } from './taps';
 import {
     changeSavedReminderItems,
     onSavedReminderItemsChange,
@@ -227,6 +227,11 @@ export function markReminderDone(id: string, due: number | null, tap: TapPlace, 
     return saveTap(id, (one, tappedAt) => doneTapped(one, due, tappedAt, tap), 'done', what);
 }
 
+/** The one door for Un-check: the ticked row's. What it does is in `modules/taps.ts`. */
+export async function markReminderNotDone(id: string): Promise<void> {
+    await applyReminderChange((list) => list.map((one) => (one.id === id ? unchecked(one) : one)));
+}
+
 /**
  * The one door for Skip: an alert and the Snooze pop-up both come here,
  * each with the time it is for.
@@ -365,6 +370,7 @@ export function dragVisibleTo(
     return placeVisible(items, next);
 }
 
+/** The line under a row's name that says when it is. With an earlier one left undone, the date is the one its Done marks. */
 export function formatItemWhen(item: ReminderItem): string {
     const time =
         typeof item.hour === 'number' && typeof item.minute === 'number'
@@ -405,7 +411,8 @@ export function formatItemWhen(item: ReminderItem): string {
         && typeof item.day === 'number'
         && typeof item.year === 'number'
     ) {
-        const date = fullDateText(item.year, item.month, item.day);
+        const { year, month, day } = rowDateOf(shaped, Date.now()) ?? { year: item.year, month: item.month, day: item.day };
+        const date = fullDateText(year, month, day);
         return time ? `${date} · ${time}` : date;
     }
     return time;

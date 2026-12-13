@@ -12,8 +12,9 @@ import { missablesDueOnDays } from '../miss-candidates.ts';
 import { pageNameOfSource } from '../queueview.ts';
 import { remindersFor } from '../remindersfor.ts';
 import { comingUpWordsOf } from '../missed-lines.ts';
-import { alertInFront, comingUpOf, liveMissedDay, withEarlyOk, withMissedDays, withWait } from '../shown-on-date.ts';
+import { alertInFront, comingUpOf, liveMissedDay, withEarlyOk, withMissedDays } from '../shown-on-date.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { withWait } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 // December 2026; months count from 0.

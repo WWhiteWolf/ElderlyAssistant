@@ -41,8 +41,9 @@ export interface ReminderItem
     label: string;
     hour?: number;
     minute?: number;
-    // Calendar anchor for a dated cadence. Weekday patterns keep it so Done
-    // can move the cycle from the date that was due.
+    // The date a dated reminder starts from: its next time is the first one
+    // on or after it. Done moves it on to the next one. Where an option picks
+    // the weekday, the date Done saves is the day it picks.
     year?: number;
     month?: number;
     day?: number;
@@ -60,7 +61,7 @@ export interface ReminderItem
     // (#156-new).
     completed?: boolean;
     doneAt?: number;
-    // The time Done marked, on a Daily or a Weekly (piece 5b). Done marks
+    // The time Done marked, on every kind. Done marks
     // the one it was tapped on: a row the time it shows, an alert its own
     // time (Patrick, #151-new). The tree reads this, not a guess from when
     // Done was tapped. Cleared with the tick. Absent on an older save, and

@@ -2,8 +2,9 @@
 // missed days whose time is up.
 
 import { clearSpentMisses, clearSpentTicks, isNewDay } from '../dailyreset.ts';
-import { missedDaysShowing, tickShowsNow, withMissedDays, withWait } from '../shown-on-date.ts';
+import { missedDaysShowing, tickShowsNow, withMissedDays } from '../shown-on-date.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { withWait } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 // 16 September 2026 is a Wednesday. Months count from 0, so 8 is September.
@@ -22,7 +23,7 @@ const DONE_WEDNESDAY = { completed: true, doneAt: at(16, 9) };
 function monthlyDone(kind: 'monthly' | 'birthdays' = 'monthly'): ReminderItem {
     return {
         id: 'm', label: 'Rent', kind, year: 2026, month: 9, day: 16, hour: 8, minute: 0,
-        priorYear: 2026, priorMonth: 8, priorDay: 16, ...DONE_WEDNESDAY, doneOnDaily: true,
+        priorYear: 2026, priorMonth: 8, priorDay: 16, ...DONE_WEDNESDAY, doneFor: at(16), doneOnDaily: true,
     };
 }
 
@@ -30,6 +31,7 @@ function noteFields(item: ReminderItem) {
     return {
         completed: item.completed,
         doneAt: item.doneAt,
+        doneFor: item.doneFor,
         priorYear: item.priorYear,
         priorMonth: item.priorMonth,
         priorDay: item.priorDay,
@@ -38,7 +40,7 @@ function noteFields(item: ReminderItem) {
 }
 
 const CLEARED = {
-    completed: undefined, doneAt: undefined, priorYear: undefined,
+    completed: undefined, doneAt: undefined, doneFor: undefined, priorYear: undefined,
     priorMonth: undefined, priorDay: undefined, doneOnDaily: undefined,
 };
 

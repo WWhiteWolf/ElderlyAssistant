@@ -11,6 +11,7 @@ import {
     keepsBirthYearOf,
     optionsOfferedFor,
     timeWriteCodeOf,
+    translateReminderItem,
 } from '../scheduler/translators/translate.ts';
 import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth, hourMinuteOf } from '../constants/dates.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
@@ -170,14 +171,7 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     if (keepsBirthYearOf(kind)) {
         next.birthYear = parts.pendingDate.getFullYear();
         if (typeof next.month === 'number' && typeof next.day === 'number') {
-            next.year = nextBirthdayYear(
-                next.month,
-                next.day,
-                next.hour ?? NO_TIME_HOUR,
-                next.minute ?? NO_TIME_MINUTE,
-                parts.nowMs ?? Date.now(),
-                !!parts.existing?.completed,
-            );
+            next.year = nextBirthdayYear(next, parts.nowMs ?? Date.now(), translateReminderItem);
         }
     } else {
         delete next.birthYear;

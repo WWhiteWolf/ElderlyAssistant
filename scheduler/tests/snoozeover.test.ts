@@ -10,10 +10,11 @@ import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
 import { clearSpentSnoozes } from '../dailyreset.ts';
 import { missablesGivenWay } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
-import { alertInFront, missedDaysShowing, pushBackChoicesNow, snoozedLineShows, withMissedDays, withWait } from '../shown-on-date.ts';
+import { alertInFront, missedDaysShowing, pushBackChoicesNow, snoozedLineShows, withMissedDays } from '../shown-on-date.ts';
 import { assembleFormItem, type AssembleFormParts } from '../../modules/assemble-form-item.ts';
 import { emptyOptionValues } from '../../modules/options/all-options.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { withWait } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 // 16 September 2026 is a Wednesday. Months count from 0, so 8 is September.

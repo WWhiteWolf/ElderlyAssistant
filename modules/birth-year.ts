@@ -3,7 +3,9 @@
 // from the birthdate. The next fire date is derived from the birthdate.
 // Done must not move the year of birth.
 
-import { NO_TIME_HOUR, NO_TIME_MINUTE, dayThatExists, fullDateText } from '../constants/dates.ts';
+import { civilDayOf, fullDateText } from '../constants/dates.ts';
+import type { ShapedItem } from '../scheduler/inputshape.ts';
+import { savedDateAfter } from '../scheduler/leadmoments.ts';
 import type { ReminderItem } from './reminder-types.ts';
 
 export function firstNameOf(label: string): string {
@@ -45,23 +47,21 @@ export function birthdayRowName(item: ReminderItem): string {
 }
 
 /**
- * The next calendar year that occurrence should fire in.
- *
- * This is the reminder setting, derived from the birth month and day.
+ * The translator, `translateReminderItem`, handed in. The translator reads this
+ * file for a Birthday's words, so this file does not read the translator.
  */
-export function nextBirthdayYear(
-    month: number,
-    day: number,
-    hour: number,
-    minute: number,
-    nowMs: number,
-    thisCycleDone: boolean,
-): number {
-    const now = new Date(nowMs);
-    const year = now.getFullYear();
-    const due = new Date(year, month, dayThatExists(year, month, day), hour, minute, 0, 0);
-    if (thisCycleDone || due.getTime() <= nowMs) return year + 1;
-    return year;
+type Translate = (item: ReminderItem) => ShapedItem;
+
+/**
+ * The year of the next birthday, from the birth month and day: the first one
+ * after now, and after the one Done has marked while its tick is on. How often
+ * it comes is the kinds' table's, and the calendar code finds it, by the walk
+ * the alerts and Done are found by.
+ */
+export function nextBirthdayYear(item: ReminderItem, nowMs: number, translate: Translate): number {
+    const after = Math.max(nowMs, item.completed ? item.doneFor ?? nowMs : nowMs);
+    const { year } = civilDayOf(after);
+    return savedDateAfter(translate({ ...item, year }), after)?.year ?? year;
 }
 
 /**
@@ -69,7 +69,7 @@ export function nextBirthdayYear(
  * fire date from that birthdate. Restore uses this so an older backup still
  * keeps the birthdate.
  */
-export function withDerivedBirthdaySetting(item: ReminderItem, nowMs: number): ReminderItem {
+export function withDerivedBirthdaySetting(item: ReminderItem, nowMs: number, translate: Translate): ReminderItem {
     const nowYear = new Date(nowMs).getFullYear();
     const born = birthYearOf(item, nowYear);
     if (typeof born !== 'number' || typeof item.month !== 'number' || typeof item.day !== 'number') {
@@ -79,14 +79,7 @@ export function withDerivedBirthdaySetting(item: ReminderItem, nowMs: number): R
         typeof item.year === 'number' && item.year > born && item.year >= nowYear;
     const year = yearIsNextFire
         ? item.year
-        : nextBirthdayYear(
-            item.month,
-            item.day,
-            item.hour ?? NO_TIME_HOUR,
-            item.minute ?? NO_TIME_MINUTE,
-            nowMs,
-            !!item.completed,
-        );
+        : nextBirthdayYear(item, nowMs, translate);
     if (item.birthYear === born && item.year === year) return item;
     return { ...item, birthYear: born, year };
 }

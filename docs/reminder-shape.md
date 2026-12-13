@@ -361,14 +361,14 @@ long a missed reminder stays is one question, the same on every kind
 that repeats (Patrick, #160-new), and never a Setting. It is worded by
 what it does, not by what kind it is, so it also covers cases nobody has
 thought of. The tree answers it from the answer, not from the kind. On
-every answer but Drop it, a missed one is the live one until the next one
-comes due, under **One live firing**, and Done on its own page marks it.
+every answer but Drop it, a missed one is the live one until the next one's
+due date, under **One live firing**, and Done on its own page marks it.
 Its four answers, in Patrick's words as its page shows them, and what each
 does (Patrick, #160-new and 179-new):
 
 - **Hold it until I delete it.** For things that matter, like pills.
-  When the new one comes due, the missed one stays, not live, with its
-  warning, until it is deleted. Each missed time keeps its own line.
+  When the new one's due date comes, the missed one stays, not live, with
+  its warning, until it is deleted, even once the new one is done. Each missed time keeps its own line.
 - **Hold it until the next one comes, then let it go.** For things in
   between, like feeding the dog, and for bills: a bill shows through
   until the next one comes, then the new one takes over, because the
@@ -498,9 +498,18 @@ every kind, so that anyone can predict it. A banner belongs to its own
 day: Done on yesterday's banner marks yesterday's, whatever time it is
 tapped, 12:30 at night, 9 in the morning, or noon. A row shows one
 firing, and Done marks that one: on today's row, today's; on a Weekly's
-own page while the hanging one shows with its warning, the hanging one.
-On its own page, while the missed one is still live (its next one not
-yet due), its Done and Snooze are on its own line, and the reminder's
+own page while the hanging one shows with its warning, the hanging one. A
+dated kind's row is about today's, or else the latest to come due, or its
+first one ahead, and the date it writes is that one's (`rowDateOf`).
+With an earlier one left undone, the row stays the earlier one's until the
+next one's due date, and from that day it is the next one's (Patrick). The
+missed line may stay under it, with no buttons; when the new one is marked
+Done, all of it goes, except on "Hold it until I delete it", where the line
+stays, with no buttons, until it is deleted (Patrick). Done on an old alert,
+once the newer one's due date has come, marks the old one only: no tick
+shows, and the newer one and its snooze stay.
+On its own page, while the missed one is still live (its next one's due
+date not yet come), its Done and Snooze are on its own line, and the reminder's
 row has no Snooze; the row waits for its next time. A missed
 Appointment's line has no buttons. How the log writes a Done is under
 **Log** in `docs/designed-implementation.md`. Done ahead of time is
@@ -527,8 +536,12 @@ alert all work on that one. A past one still hanging is the live one;
 once it is done, the next one comes alive. Nothing asks which one is
 nearer or which comes next; that holds even when the hanging one has
 been snoozed to the day before the next one is due. A hanging one that
-is never done stays live until the next one comes due; then the new one
-is the live one (Patrick, #160-new). On Daily, today's is the
+is never done stays live until the next one's due date; from the start of
+that day the new one is the live one, on every kind that repeats but Daily
+(Patrick). Until the new one's alert comes there is nothing to snooze. A
+Daily's stays live until the next one comes due, since last night's is often
+ticked off after midnight. `fireIsLive` in `scheduler/tree.ts` is the one
+place this is asked. On Daily, today's is the
 one that fires, and a missed day hangs only as its line. The Snooze
 button belongs to the live firing: it comes when that firing's alert
 comes, is gone while a snooze waits, stays while the firing hangs

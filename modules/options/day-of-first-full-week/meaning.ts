@@ -3,7 +3,7 @@
 // A set weekday a number of days into each month, such as the Wednesday
 // after the 6th. It cannot be on with Same Day Nth Week; the rule between
 // them is said once, in `all-options.ts`. Its entry in the engine is
-// `nextMonthlyByWeekday` in `scheduler/leadmoments.ts`.
+// `setsInCycle` in `scheduler/leadmoments.ts`.
 
 import { DAY_NAMES, isWeekday } from '../../../constants/dates.ts';
 import type { ReminderItem } from '../../reminder-types.ts';

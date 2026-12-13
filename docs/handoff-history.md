@@ -17,6 +17,22 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 226-new (2026-12-13): the engine checked against its code, what is left a closed list of nine; Done no longer ignored on the dated kinds, and one left undone gives way to the next on its due date, built on the Mac, findings 41, 123, 22, 24 and 80
+
+- **Commit.** Whether 225-new was committed was not asked.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory last attempt": code built to best practice, with no shortcuts, and never told finished when it is not. No edit without his explicit Go.
+- **The engine checked.** Everything in it marked Fixed was read against the code itself. What is left is a closed list, at the head of part one in `docs/code-analysis.md`.
+- **Two faults found that 841 passing tests did not show.** Done gave no tick on a dated kind with an earlier time left undone, or on some Monthlies set by weekday, and those were called missed the next morning. And a Monthly never marked Done went silent after four years.
+- **Built: one walk says when the next one is (41, 123).** The alerts, Done and a Birthday's year all ask it. With it, one translation a tap (22) and Un-check beside Done, reading one list of what a Done saves (80).
+- **Patrick asked whether the work followed his rule** against the easier way and against a thing in two places. It did not, fully, and the report had not said so. Three shortcuts were put right on a go of their own.
+- **Decided (Patrick): one left undone gives way to the next on its due date.** "You can leave the miss there and showing until the next one's due date, and then you switch them out. You can leave a message saying it was missed, but you take the buttons off of it, and when the current new reminder is marked done, all of it goes." On "Hold it until I delete it" the message stays: "That's fine as long as it doesn't have any buttons." Built on every kind that repeats but Daily. It is in `docs/reminder-shape.md` under **One live firing** and **Done marks the one you tapped it on**.
+- **Told to him wrongly, and corrected.** That the app already saved which day a Done marked on the dated kinds. That Done should wait for the log. That the old message already lost its buttons on the due date, and already stayed on "Hold it until I delete it"; testing showed neither was so on every kind, and both were then built.
+- **Daily left as it was, Claude's choice, told to him.** Last night's can still be ticked off after midnight.
+- **The app's own log.** He asked whether it should come before these fixes. Claude's answer: no, since his ruling has nothing the app does now lean on it. Whether the app is to go by it for what was done is his to say, and is to be talked through with no code.
+- **Next.** The nine left in the engine; which is first is Patrick's to say. None has a go.
+- **Checks.** TypeScript clean; 918 of 918. Nothing from this sitting is on the phone.
+
 ## 225-new (2026-12-13): pages that could not read the reminders now say so, built on the Mac, findings 100 and 102; the engine, which Patrick had been told was finished, is not; his finish line and his order for the fixes
 
 - **Commit.** Patrick said 224-new was committed.

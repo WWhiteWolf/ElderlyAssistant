@@ -3,14 +3,14 @@
 
 import type { PushBackWordCode } from '../inputshape.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
 import { missesForRollover } from '../health.ts';
 import {
     missablesDueOnDays,
     unprocessedDays,
 } from '../miss-candidates.ts';
-import { shownOnDate, withWait } from '../shown-on-date.ts';
+import { shownOnDate } from '../shown-on-date.ts';
 import { dayKeyOf } from '../../constants/dates.ts';
+import { advanceDatedItem, withWait } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 /** This item waited to one exact moment, from the alert. */

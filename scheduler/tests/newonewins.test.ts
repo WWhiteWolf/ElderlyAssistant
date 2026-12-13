@@ -17,9 +17,9 @@ import {
     rowFireOfItem,
     snoozedLineShows,
     withMissedDays,
-    withWait,
 } from '../shown-on-date.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { withWait } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 // Months count from 0, so 8 is September and 9 is October.

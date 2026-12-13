@@ -3,13 +3,12 @@
 // Fixtures from the one saved reminder list go through the live translator and
 // then the join. They ask what the phone would be told to hold.
 
-import { withWait } from '../shown-on-date.ts';
 import { alertButtonsOf, remindersFor } from '../remindersfor.ts';
 import { controlWordOn } from '../tree.ts';
 import { translateReminderItem } from '../translators/translate.ts';
 import type { PushBackWordCode } from '../inputshape.ts';
 import type { LeadReminder, ReminderItem } from '../../modules/reminder-types.ts';
-import { CLOCK } from './helpers.ts';
+import { CLOCK, withWait } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 /** This item waited to one exact moment, from the alert. */

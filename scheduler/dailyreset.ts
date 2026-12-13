@@ -11,6 +11,7 @@
 //
 // Nothing in this file touches storage, the phone, React Native or Expo.
 
+import { hasTickFields, withoutTick } from '../modules/done-tick.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { keptWhenTickCleared } from '../modules/options/all-options.ts';
 import { missedDaysShowing, tickShowsNow, withoutWait } from './shown-on-date.ts';
@@ -33,37 +34,17 @@ export function isNewDay(savedDate: string | null, today: string): boolean {
  * The list with every tick whose time is up cleared, with its notes.
  *
  * The tick goes when the tree says it no longer shows on its own page, and
- * the notes that went with it go too: the Done time, the time it marked, the old date kept for
- * Undo, and whether it was done on Daily. An item whose tick still shows,
+ * everything Done saved with it goes too. An item whose tick still shows,
  * or that has none, is handed back exactly as it was. Each option acting on
  * it keeps what it says it keeps, as Flexible keeps the Done its week counts
  * from (#157-new).
  */
 export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number): T[] {
     return items.map((item) => {
-        const hasTick = item.completed === true || item.doneAt !== undefined || item.doneFor !== undefined
-            || item.priorYear !== undefined || item.doneOnDaily !== undefined;
-        if (!hasTick || tickShowsNow(item, now)) return item;
-        const {
-            completed: _completed,
-            doneAt: _doneAt,
-            doneFor: _doneFor,
-            priorYear: _priorYear,
-            priorMonth: _priorMonth,
-            priorDay: _priorDay,
-            doneOnDaily: _doneOnDaily,
-            ...rest
-        } = item;
-        void _completed;
-        void _doneAt;
-        void _doneFor;
-        void _priorYear;
-        void _priorMonth;
-        void _priorDay;
-        void _doneOnDaily;
+        if (!hasTickFields(item) || tickShowsNow(item, now)) return item;
         // The cleared reminder carries every field the item had but the tick's,
         // and an option adds only its own, so it is still the item's kind.
-        return keptWhenTickCleared(item, rest, optionsOfferedFor(item)) as T;
+        return keptWhenTickCleared(item, withoutTick<ReminderItem>(item), optionsOfferedFor(item)) as T;
     });
 }
 

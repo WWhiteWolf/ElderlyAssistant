@@ -7,17 +7,16 @@
 import {
     alertFireOfItem,
     doneOnDate,
-    fireIsLive,
     liveMissedDay,
     rowFireOfItem,
     missedDaysShowing,
     skippedOnDate,
-    tapTakenOn,
     tickShowsNow,
     withSkip,
 } from '../shown-on-date.ts';
 import { doneLogDays } from '../done-log.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { fireIsLive, tapTakenOn } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 // A moment in December 2026. Months count from 0, so 11 is December. Monday

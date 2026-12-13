@@ -492,14 +492,6 @@ export interface ShapedItemFields {
      */
     doneForStamp?: number;
     /**
-     * The saved date as it was before Done moved it on, or nothing.
-     *
-     * Done on a dated kind moves the date to the next one and keeps the old
-     * one, so Undo can put it back. It is the due day that Done was for, and
-     * the tick's length counts from it.
-     */
-    priorSavedDate?: SavedDate;
-    /**
      * The days this reminder was missed, as saved: each a moment on that day
      * (piece 5a). The morning roll writes them; the tree reads whether a past
      * day is on it. Left off when there are none.

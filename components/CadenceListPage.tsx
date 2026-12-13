@@ -40,8 +40,8 @@ import {
     liveMissedDayNow,
     livesOnDailyOf,
     markReminderDone,
+    markReminderNotDone,
     missedLinesNow,
-    doneActionCodeOf,
     rowTimeNow,
     snoozeChoicesOf,
     snoozeLineOf,
@@ -59,7 +59,8 @@ import {
 
 /**
  * What each row shows, by reminder, all worked out at one moment: its Snooze
- * button and line, its tick, and the times its Done and its Snooze are for.
+ * button and line, its tick, when it is, and the times its Done and its
+ * Snooze are for.
  * A tap hands over the time the row was showing, so a second one before the
  * row is drawn again is for the same time, and changes nothing.
  */
@@ -68,6 +69,7 @@ type RowLook = Record<string, {
     line: string | null;
     ticked: boolean;
     doneTime: number | null;
+    when: string;
     snoozeTime: number | null;
 }>;
 type MissedLook = Record<string, MissedLine[]>;
@@ -122,6 +124,11 @@ function MeasuredRow({
             {children}
         </View>
     );
+}
+
+/** The line under a row's name that says when it is. Daily's rows carry the time in the label instead. */
+function whenLineOf(page: ReminderKind, item: ReminderItem): string {
+    return page === 'daily' ? '' : formatItemWhen(item);
 }
 
 function dailyRowLabel(item: ReminderItem): string {
@@ -221,6 +228,7 @@ export default function CadenceListPage({
                         line: visitorDone ? 'Done' : snoozeLineOf(one),
                         ticked: tickShowsOnRow(one),
                         doneTime: rowTimeNow(one),
+                        when: whenLineOf(kind, one),
                         snoozeTime: snoozeTimeNow(one),
                     };
                 }
@@ -292,34 +300,7 @@ export default function CadenceListPage({
             {
                 text: 'Mark not done',
                 onPress: () => {
-                    writeItems((list) => list.map((one) => {
-                        if (one.id !== item.id) return one;
-                        if (
-                            doneActionCodeOf(one.kind) === 'advanceDate'
-                            && typeof one.priorYear === 'number'
-                            && typeof one.priorMonth === 'number'
-                            && typeof one.priorDay === 'number'
-                        ) {
-                            const {
-                                completed: _completed,
-                                doneAt: _doneAt,
-                                priorYear,
-                                priorMonth,
-                                priorDay,
-                                ...rest
-                            } = one;
-                            void _completed;
-                            void _doneAt;
-                            return {
-                                ...rest,
-                                year: priorYear,
-                                month: priorMonth,
-                                day: priorDay,
-                                completed: false,
-                            };
-                        }
-                        return { ...one, completed: false, doneAt: undefined, doneFor: undefined };
-                    }));
+                    void markReminderNotDone(item.id);
                 },
             },
         ]);
@@ -618,7 +599,7 @@ export default function CadenceListPage({
                                                 : 0
                                         }
                                         label={kind === 'daily' ? dailyRowLabel(item) : itemNameOf(item)}
-                                        subtitle={kind === 'daily' ? undefined : formatItemWhen(item)}
+                                        subtitle={rowLook[item.id]?.when ?? whenLineOf(kind, item)}
                                         // While a missed line holds the live time, its
                                         // Snooze is on that line; the row waits (#163-new).
                                         canSnooze={(rowLook[item.id]?.canSnooze ?? false) && liveMissedLook[item.id] === undefined}

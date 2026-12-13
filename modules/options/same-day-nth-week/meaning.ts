@@ -3,7 +3,7 @@
 // The same weekday of one particular week of each month, such as the second
 // Thursday, whatever the date. It cannot be on with Day of First Full Week;
 // the rule between them is said once, in `all-options.ts`. Its entry in the
-// engine is `nextMonthlyByWeekday` in `scheduler/leadmoments.ts`.
+// engine is `setsInCycle` in `scheduler/leadmoments.ts`.
 
 import { DAY_NAMES, isWeekday } from '../../../constants/dates.ts';
 import type { ReminderItem } from '../../reminder-types.ts';

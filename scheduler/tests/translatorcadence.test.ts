@@ -20,7 +20,6 @@ import {
     dateLabelTextOf,
     itemNameOf,
     waitsUntilNearDaysOf,
-    repeatUnitCodeOf,
     sanitizeCurrentReminderItems,
     REMINDER_SOURCE_CODES,
 } from '../translators/translate.ts';
@@ -700,13 +699,11 @@ export function runTranslatorCadenceTests(): void {
     test('Yearly and Birthdays write year on the table', () => {
         assertSame(
             [
-                repeatUnitCodeOf('yearly'),
-                repeatUnitCodeOf('birthdays'),
-                repeatUnitCodeOf('monthly'),
-                repeatUnitCodeOf('appointments'),
+                ...(['yearly', 'birthdays', 'monthly', 'appointments'] as const).map((kind) =>
+                    translateReminderItem({ id: 'k', label: 'k', kind, year: 2026, month: 5, day: 10, hour: 9, minute: 0 }).repeatUnitCode),
             ],
             ['year', 'year', 'month', undefined],
-            'the date-advance reads that word, so it does not remember Yearly or Birthdays',
+            'the calendar code reads that word, so it does not remember Yearly or Birthdays',
         );
     });
 

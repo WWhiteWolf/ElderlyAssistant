@@ -1,8 +1,9 @@
 // Lines that need a year of birth.
 
 import { dayListLine, firstNameOf, monthCellLine, birthdayRowName, birthdayReminderLine, needsBirthYearSplit, nextBirthdayYear, withDerivedBirthdaySetting } from '../../modules/birth-year.ts';
-import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
 import { translateReminderItem } from '../translators/translate.ts';
+import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { advanceDatedItem } from './helpers.ts';
 import { assertSame, test } from './runner.ts';
 
 export function runBirthYearTests(): void {
@@ -75,26 +76,37 @@ export function runBirthYearTests(): void {
         );
     });
 
+    const nextYearOf = (changes: Partial<ReminderItem>, now: number) =>
+        nextBirthdayYear({ id: 'b1', kind: 'birthdays', label: 'Pat', ...changes }, now, translateReminderItem);
+
+    // A September evening.
+    const SEPTEMBER = new Date(2026, 8, 13, 18, 0, 0, 0).getTime();
+
     test('The next fire year is derived from the birth month and day', () => {
         assertSame(
-            nextBirthdayYear(5, 10, 12, 0, new Date(2026, 8, 13, 18, 0, 0, 0).getTime(), false),
+            nextYearOf({ month: 5, day: 10 }, SEPTEMBER),
             2027,
             'a June birthday in September is next year',
         );
         assertSame(
-            nextBirthdayYear(11, 25, 12, 0, new Date(2026, 8, 13, 18, 0, 0, 0).getTime(), false),
+            nextYearOf({ month: 11, day: 25 }, SEPTEMBER),
             2026,
             'a December birthday in September is still this year',
         );
         assertSame(
-            nextBirthdayYear(11, 25, 12, 0, new Date(2026, 8, 13, 18, 0, 0, 0).getTime(), true),
+            nextYearOf({ month: 11, day: 25, completed: true, doneFor: new Date(2026, 11, 25, 12).getTime() }, SEPTEMBER),
             2027,
             'Done skips this cycle even when the day is still ahead',
         );
+        assertSame(
+            nextYearOf(
+                { month: 0, day: 5, completed: true, doneFor: new Date(2027, 0, 5, 12).getTime() },
+                new Date(2026, 11, 30, 9).getTime(),
+            ),
+            2028,
+            'a January birthday done ahead in December stays done',
+        );
     });
-
-    // A September evening, for the split of an older save.
-    const SEPTEMBER = new Date(2026, 8, 13, 18, 0, 0, 0).getTime();
 
     test('An older save with the year of birth in its saved year is split once', () => {
         const older = {
@@ -102,7 +114,7 @@ export function runBirthYearTests(): void {
             year: 1948, month: 5, day: 10, hour: 12, minute: 0,
         };
         assertSame(needsBirthYearSplit(older, SEPTEMBER), true, 'its year of birth is still in the saved year');
-        const split = withDerivedBirthdaySetting(older, SEPTEMBER);
+        const split = withDerivedBirthdaySetting(older, SEPTEMBER, translateReminderItem);
         assertSame([split.birthYear, split.year], [1948, 2027], 'the year of birth is written, and the saved year is the next birthday');
         assertSame(birthdayRowName(split), 'Pat Smith · Jun 10, 1948', 'the row shows the birthdate');
         assertSame(needsBirthYearSplit(split, SEPTEMBER), false, 'once split, never again');
@@ -141,6 +153,6 @@ export function runBirthYearTests(): void {
     test('Done on a February 28 stand-in moves the birthday on and keeps the 29th', () => {
         const moved = advanceDatedItem(leapDay(2027), new Date(2027, 1, 28, 10, 0).getTime());
         assertSame([moved.year, moved.month, moved.day], [2028, 1, 29], 'expected the 29th kept for 2028');
-        assertSame(nextBirthdayYear(1, 29, 9, 0, new Date(2027, 2, 1, 12).getTime(), false), 2028, 'expected 2028 once 28 February 2027 has passed');
+        assertSame(nextYearOf(leapDay(2027), new Date(2027, 2, 1, 12).getTime()), 2028, 'expected 2028 once 28 February 2027 has passed');
     });
 }

@@ -19,9 +19,10 @@ to know why something was done the way it was.
 WHAT'S NEXT
 ------------------------------------------------------------------
 Next: finish the engine. You were told it was finished, and it was not.
-First comes a check of everything in it marked fixed, against the code
-itself. It has not had your Go. What is known to be left is in What's
-Next 6.
+Everything in it marked fixed has now been checked against the code
+itself. Nine things are left, and they are listed in What's Next 6. The
+Done that was ignored and the Monthly that went silent are fixed on the
+Mac (Pending 8). Which comes next is yours to say.
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -63,19 +64,30 @@ docs/code-analysis.md).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 121 of them, 45 finished, 11 about the tests and
-   left out, and 65 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 124 of them, 45 finished, 11 about the tests and
+   left out, and 68 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
-   Part one, the engine, is not finished. Left in it:
-   - Bucket List still has a Done. You ruled that it has none. Its page
-     still shows the "Done?" button (finding 121).
+   Part one, the engine, is not finished. It was checked on the Mac and
+   not on your phone. Nine things are left in it.
+   One goes wrong in the app:
+   - A new reminder is called missed the next morning when the time you
+     gave it had already gone by that day (finding 122).
+   Two go against what you ruled:
+   - Bucket List still has a Done. Its page still shows the "Done?"
+     button (finding 121).
+   - The app still reads Dones saved by older builds (finding 124).
+   Three were marked fixed and have something left:
+   - Noon, and one date's words, are still written by hand in two places
+     (finding 11).
+   - Four names that only the tests use (finding 18).
+   - Date sums still done by hand in several places (finding 40).
+   Three change nothing you see:
    - "Can be marked done" is yes on every kind, so it decides nothing. It
-     goes with the one above (finding 28).
+     goes with Bucket List's Done (finding 28).
    - A length of time nothing uses (finding 29).
-   - Wrong comments (finding 23).
-   - The next one worked out three ways (Noted 14, finding 41). The big one.
+   - Wrong comments in the code (finding 23).
    The leads wait until later. Part two, the Options
    folders and the rest of the app's own files, is read too: findings
    42 to 56, and 120, the holiday dates you type in: if they cannot be read,
@@ -283,6 +295,28 @@ Things waiting on something — mostly on a build.
    - Done, Skip, Snooze, un-check, delete and drag on a list page.
    - Open a reminder, change it and Save. Then Cancel, from a list page and
      from Calendar.
+8. DONE IS NO LONGER IGNORED. Built on the Mac; it needs a new build. Done on a
+   Monthly set by weekday, such as the second Thursday, could show no tick
+   and be called missed the next morning. And on a Monthly, Quarterly,
+   Yearly or Birthday, Done showed no tick if you had left an earlier one
+   undone. A Monthly you never mark Done no longer goes silent after four
+   years. Worth trying:
+   - Make a Monthly for a weekday whose day has already gone by this
+     month. Tap Done on its row. The tick should show and stay.
+   - Un-check it. The tick should go, and the reminder should be as it was
+     before. Try this on a Daily and a Weekly too.
+   - Set a Monthly for a few minutes ahead and tap Done on its alert. The
+     tick should show, and the next morning it should not be called missed.
+   - When you leave one undone, you decided: the row stays the old one's
+     until the next one's due date, then it is the new one's. Look at one on
+     that day, in the morning. A Monthly's row should show the new date, the
+     missed message should have no buttons, and Snooze should not show until
+     the new alert comes. A Weekly does the same, without a date on its row.
+   - Mark the new one Done. The missed message should go, unless the
+     reminder is set to "Hold it until I delete it". Then it should stay.
+   If you have a Monthly set by weekday and tapped Done on it twice because
+   no tick showed, open Calendar after the new build and see that next
+   month's day is there. If it is not, make that reminder again.
 
 
 NOTED, NOT STARTED
@@ -312,16 +346,13 @@ NOTED, NOT STARTED
     page, calls the someday page Extended rather than Bucket List, and
     lists Time zone under Options; there may be more. Your decision:
     left for later.
-14. When is the next one? The app works that out three separate ways,
-    in three places: when it sets the alert; when Done moves a
-    Monthly, Quarterly, Yearly or Birthday on; and when a Birthday is
-    saved or restored. Copies like that can drift apart. The better
-    way is one place that answers it, with the others asking. Merging
-    them is meant to change nothing you see. A piece of its own, next
-    in the code analysis.
-15. An Appointment's "1 day before" reminder counts a whole 24 hours.
-    On the night the clocks go back in the autumn, it would speak an
-    hour off its time. Found by reading the code, not tried.
+14. When is the next one? The app worked that out three separate ways, in
+    three places. One place answers it now, and the others ask it. Fixed
+    on the Mac (Pending 8).
+15. An early reminder counted in days counts a whole 24 hours for each, so
+    on the night the clocks go back it would come an hour off. Checked by
+    running the code. It cannot happen to you today: every "days before"
+    you can pick on the Edit page comes at a set time of day.
 16. A day of your own on February 29, on a Holidays list of a reminder
     that repeats, moves nothing in a year without a February 29. Your
     ruling says it goes to February 28. The Holidays page also shows it
@@ -360,6 +391,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+299. 226-new (2026-12-13) — The engine was checked against its own code,
+    and nine things are left in it. Done is no longer ignored on a
+    Monthly, Quarterly, Yearly or Birthday, on the Mac, and a Monthly
+    never marked Done no longer goes silent after four years. Your
+    decision: one left undone stays until the next one's due date, then
+    the new one takes over. Its message can stay with no buttons, and goes
+    when the new one is marked Done, unless it is set to "Hold it until I
+    delete it". Not on your phone yet (Pending 8).
 298. 225-new (2026-12-13) — Pages that could not read your reminders now
     say so, on the Mac, and a page left open shows a change at once. You
     asked whether the work followed your rule; it did not, fully, and it

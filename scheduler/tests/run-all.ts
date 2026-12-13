@@ -56,6 +56,7 @@ import { runTreeTests } from './tree.test.ts';
 import { runQuestionTests } from './questions.test.ts';
 import { runOneTimeTurnTests } from './onetimeturn.test.ts';
 import { runMissedLineTests } from './missedlines.test.ts';
+import { runRowDateTests } from './rowdate.test.ts';
 import { runDoneMarkTests, runMissedLineButtonTests } from './donemarks.test.ts';
 import { runNewOneWinsTests } from './newonewins.test.ts';
 import { runSnoozeOverTests } from './snoozeover.test.ts';
@@ -183,6 +184,9 @@ runWaitTests();
 
     console.log('\nWhich time Done, Skip and the alert work on (piece 5b)');
     runDoneMarkTests();
+
+    console.log('\nThe date a row writes');
+    runRowDateTests();
 
     console.log('\nThe live missed line and the day a Done is logged (piece 5b)');
     runMissedLineButtonTests();

@@ -146,7 +146,9 @@ The shared page does Daily's extras. They are:
   item and comes back to Daily. A reminder from another page is not
   edited on Daily. A tap opens its own page. It is not saved as Daily.
 - **The row label** is the time, the name, and the from-line. The other
-  pages keep the when-line as the subtitle.
+  pages keep the when-line as the subtitle. On a Monthly, Quarterly, Yearly
+  or Birthday left undone, its date is the undone one's until the next one's
+  due date, and then the next one's (Patrick).
 - **Done** on Daily is only for a daily reminder. A reminder from
   another page has no buttons on Daily.
 
@@ -183,7 +185,7 @@ translator and banner boundaries are:
   keep the shifted day, or move the shifted occurrence to the next
   day.
 - **How a push-back target is calculated** — 15, 30, or 60 elapsed
-  minutes; 1 or 7 calendar days; 1 calendar month; or the next
+  minutes; 1, 7 or 30 calendar days; or the next
   calendar day at the item's saved hour and minute.
 - **How a kind is pushed back** — snooze on Daily, Weekly and
   Birthdays; delay on Monthly, Quarterly and Yearly. What each does is
@@ -200,8 +202,9 @@ translator and banner boundaries are:
 - **What Save writes for the date** — none, weekday, calendar, today,
   required. This code is on the translator's table. none drops year,
   month, and day. weekday writes the weekday number as day, and drops
-  year and month. calendar always writes the pending date as the cycle
-  anchor. A weekday pattern is written beside it and uses that anchor.
+  year and month. calendar always writes the pending date, the day
+  the reminder starts from. A weekday pattern is written beside it, and its
+  first time is the first one on or after that date.
   today writes today’s date. required always writes the pending date.
 - **What Save writes for the time** — none, ifPendingTime,
   alwaysPendingTime, alwaysPendingDate, ifTimeSet. This code is on the
@@ -479,7 +482,8 @@ Done is a code, `doneActionCode`. The three words are:
   A second tap the same day asks whether to mark it not done. Cancel
   leaves the tick. Mark not done takes the tick off. Daily and Weekly.
 - **advanceDate** — this cycle is done, and the saved date moves to the
-  next occurrence. A second tap while the tick is showing is un-check:
+  first time after the one done, holiday move included. One walk in the
+  calendar code says which that is, for Done and the alerts alike. A second tap while the tick is showing is un-check:
   this cycle was not done. The tick comes off, and the saved date is the
   cycle that had been due, not the next one. It is not Done for the
   newly armed cycle. Monthly, Quarterly, Yearly, and Birthdays. Yearly
@@ -1167,7 +1171,8 @@ On Monthly, Same Day Nth Week and Day of First Full Week cannot both be
 on (Exclusive groups, above). Once either is complete it picks the day,
 so the date control on Add and Edit asks only the time, and a new date
 clears it. With neither on, the item uses its numbered date. The saved
-date remains the cycle anchor: Save writes it and Done advances from it.
+date is where the reminder starts: no time before it is one of its own. Save
+writes it, and Done moves it to the next day the option picks.
 Daily shows the occurrence, not the saved date beside it.
 
 The sheet lists the reminder's options, and a tap opens one. Each

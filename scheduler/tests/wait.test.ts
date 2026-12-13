@@ -9,10 +9,11 @@ import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
 import { clearSpentTicks } from '../dailyreset.ts';
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
-import { alertInFront, onDailyToday, shownOnDate, skippedThisTimeOf, snoozedLineShows, withDoneOnDaily, withWait } from '../shown-on-date.ts';
+import { alertInFront, onDailyToday, shownOnDate, skippedThisTimeOf, snoozedLineShows } from '../shown-on-date.ts';
 import type { TapPlace } from '../shown-on-date.ts';
-import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { doneTapped } from '../../modules/taps.ts';
+import { advanceDatedItem, withWait } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 const DAY: PushBackCalculationCode = 'after1CalendarDay';
@@ -278,13 +279,8 @@ export function runWaitTests(): void {
             id: 'a', label: 'Doctor', kind: 'appointments', year: 2026, month: 8, day: 16, hour: 8, minute: 0,
         };
         const monthly = dated('monthly');
-        const pairs: [ReminderItem, ReminderItem][] = [
-            [weekly(), weekly({ completed: true, doneAt: at(16, 9) })],
-            [monthly, { ...advanceDatedItem({ ...monthly, priorYear: 2026, priorMonth: 8, priorDay: 16 }, at(16, 9)), completed: true, doneAt: at(16, 9) }],
-            [appointment, { ...appointment, completed: true, doneAt: at(16, 9) }],
-        ];
-        for (const [before, after] of pairs) {
-            const item = withDoneOnDaily(before, after, at(16, 9));
+        for (const before of [weekly(), monthly, appointment]) {
+            const item = doneTapped(before, at(16), at(16, 9), 'list')!.item;
             assert(onDailyToday(item, at(16, 10)), `${item.kind}: stays on Daily the day it was done`);
             assert(!shownOnDate(item, new Date(at(16, 10))), `${item.kind}: the missed notice still lets it go`);
             const nextMorning = clearSpentTicks([item], at(17, 9))[0];
@@ -304,12 +300,10 @@ export function runWaitTests(): void {
         const appointment: ReminderItem = {
             id: 'a', label: 'Doctor', kind: 'appointments', year: 2026, month: 8, day: 16, hour: 8, minute: 0,
         };
-        const doneAppointment = withDoneOnDaily(
-            appointment, { ...appointment, completed: true, doneAt: at(15, 9) }, at(15, 9),
-        );
+        const doneAppointment = doneTapped(appointment, at(16), at(15, 9), 'list')!.item;
         assert(!onDailyToday(doneAppointment, at(15, 10)), 'appointments: not on Daily the day it was done');
         assert(!onDailyToday(doneAppointment, at(16, 10)), 'appointments: not on Daily its own day');
-        const doneWeekly = withDoneOnDaily(weekly(), weekly({ completed: true, doneAt: at(14, 9) }), at(14, 9));
+        const doneWeekly = doneTapped(weekly(), at(16), at(14, 9), 'list')!.item;
         assert(!onDailyToday(doneWeekly, at(14, 10)), 'weekly: not on Daily the Monday it was done');
         const nextMorning = clearSpentTicks([doneWeekly], at(15, 9))[0];
         assert(!onDailyToday(nextMorning, at(16, 10)), 'weekly: not on Daily its own Wednesday');
@@ -317,10 +311,7 @@ export function runWaitTests(): void {
 
     test('A visitor snoozed to another day and done there stays on Daily that day', () => {
         const moved = snooze(weekly(), at(16, 9), DAY, 'alert');
-        const { snoozedUntil: _until, leftCycleStamp: _left, ...rest } = moved;
-        void _until;
-        void _left;
-        const done = withDoneOnDaily(moved, { ...rest, completed: true, doneAt: at(17, 9) }, at(17, 9));
+        const done = doneTapped(moved, at(16), at(17, 9), 'alert')!.item;
         assert(onDailyToday(done, at(17, 10)), 'stays on Daily the day it was moved to');
         assert(!onDailyToday(clearSpentTicks([done], at(18, 9))[0], at(18, 9)), 'gone the next day');
     });

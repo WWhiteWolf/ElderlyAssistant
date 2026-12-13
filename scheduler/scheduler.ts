@@ -23,7 +23,7 @@ import { readLastRolledDay, writeLastRolledDay } from './last-rolled-day.ts';
 import { readDueAt, readTrigger } from './types.ts';
 import type { WantedReminder, WantedTrigger } from './types.ts';
 
-import { REMINDER_SOURCE_CODES, keepsBirthYearOf } from './translators/translate.ts';
+import { REMINDER_SOURCE_CODES, keepsBirthYearOf, translateReminderItem } from './translators/translate.ts';
 import { remindersFor } from './remindersfor.ts';
 import { readClockTimes } from './clocktimes.ts';
 import { withMissedDays } from './shown-on-date.ts';
@@ -92,7 +92,7 @@ async function splitOldBirthYears(): Promise<void> {
         const saved = await readSavedReminderItems();
         if (saved.failed || !saved.items.some((one) => needsSplit(one, now))) return;
         await changeSavedReminderItems((items) =>
-            items.map((one) => (needsSplit(one, now) ? withDerivedBirthdaySetting(one, now) : one)));
+            items.map((one) => (needsSplit(one, now) ? withDerivedBirthdaySetting(one, now, translateReminderItem) : one)));
     } catch {
         // Quiet: it tries again the next time the app opens.
     }

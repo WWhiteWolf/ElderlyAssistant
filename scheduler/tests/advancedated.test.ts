@@ -1,7 +1,7 @@
 // Tests for rolling a dated item to its next month without losing the 31st.
 
-import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { advanceDatedItem } from './helpers.ts';
 import { assertSame, test } from './runner.ts';
 
 function monthly31(changes: Partial<ReminderItem> = {}): ReminderItem {
@@ -111,7 +111,7 @@ export function runAdvanceDatedTests(): void {
         );
     });
 
-    test('Done advances every weekday cadence from its saved calendar anchor', () => {
+    test('Done moves a weekday cadence to the day it picks next, and the others by their own step', () => {
         const now = new Date(2026, 5, 11, 20, 0, 0, 0).getTime();
         const items: ReminderItem[] = [
             monthly31({
@@ -139,11 +139,11 @@ export function runAdvanceDatedTests(): void {
         assertSame(
             next.map((item) => [item.year, item.month, item.day]),
             [
-                [2026, 6, 10],
+                [2026, 6, 9],
                 [2026, 8, 10],
                 [2027, 5, 10],
             ],
-            'Monthly, Quarterly, and Yearly each advance from June, not January',
+            'the Monthly to July\'s second Thursday; the pair is Monthly only, so the other two keep the 10th',
         );
         assertSame(
             [
@@ -152,17 +152,12 @@ export function runAdvanceDatedTests(): void {
                 [next[2].weekdayOrdinal, next[2].ordinalWeekday],
             ],
             [[2, 4], [3, 6], [2, 4]],
-            'Done keeps the weekday pattern while moving its calendar anchor',
+            'Done keeps the weekday pattern while moving the date',
         );
     });
 
-    test('A kind whose step is not months or years is not moved', () => {
-        let refused = false;
-        try {
-            advanceDatedItem(monthly31({ kind: 'weekly' }), new Date(2026, 0, 31, 20, 0, 0, 0).getTime());
-        } catch {
-            refused = true;
-        }
-        assertSame(refused, true, 'the kinds\' table gives a Weekly no month or year step');
+    test('A reminder with no date has none to move', () => {
+        const item: ReminderItem = { id: 'n', kind: 'monthly', label: 'No date', hour: 12, minute: 0 };
+        assertSame(advanceDatedItem(item, new Date(2026, 0, 31, 20, 0, 0, 0).getTime()), item, 'it is handed back as it was');
     });
 }
