@@ -17,6 +17,33 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 220-new (2026-12-12): the code analysis, part five, `app/`, the last part, read and written up as findings 95 to 118; Patrick's check of it found a recommended fix that could have left a phone half restored, put right in the same sitting
+
+- **Commit.** Patrick said 219-new was committed.
+- **The model.** Opus 5.5.
+- **The goal.** Patrick's opener named it "Memory Best Practices Test on all other than the Engine. app/".
+- **Read.** The design, the rulings, the analysis document and the User's Guide, then all 20 files in `app/`, about 3,900 lines, and the places in `components/`, `modules/` and the engine each finding points to. The findings, 95 to 118, are in `docs/code-analysis.md` under part five. Nothing in the app was changed. Every part of the app is now read.
+- **Nine faults, 95 to 103.** The worst, 95: Save on Edit writes back the reminder as it was when the page opened, so a Done, Skip, Snooze, OK or missed day saved meanwhile is lost. Most were run on the Mac with the app's own pages and a stand-in for the phone; each finding says where it was only read. The first pop-up's height, 101, was worked out from the phone's letters and not seen on a phone.
+- **Patrick asked whether the work followed his rule** against the easier way and against a thing in two places. It did not, fully. The fix for Replace, 97, only changed the order of the saves, which could still leave a phone half restored; saving everything in one call was then proposed and, read in the storage library's own code, is not all or nothing either, so the better way is now to write the backup down whole first and have an opening finish a restore that stopped. A Monthly on the 31st moved to April 30 had been marked as right and is not settled (118). The searches behind 99 and 100 had stopped short. Three things noticed had been left out: the second Home left open after a restore (added to 81), the missed-reminder notice skipped at launch with notifications off (117), and the Letters and Page words (added to 108). The calendar sums and the noon count were each in two places, with two counts; the true count is nine. At his go all were put right. The runs made for it found that a Done that cannot be saved still goes on the log (99), and that Holiday Dates calls an unreadable list complete (100).
+- **The handoff.** The Edit page's noon count and the code checker's reports on `app/` came out of it; they are in findings 111, 112 and 115.
+- **On the phone.** Patrick's try of a Birthday's early reminder on build 139, found right, moved from the day's pad to the pending list, under Pending 1.
+- **Waiting on Patrick.** Which findings are fixed. 71 and 95 first, as one piece, is recommended, not yet agreed, and needs his answer on a new date picked on Edit while a Done lands. Also whether a restored list starts from today (98), what a reminder's details say (107), the words on Backup and Settings (108), and what picking a short month's last day means (118).
+- **Next.** What comes next is Patrick's to say.
+- **Checks.** TypeScript clean; 770 of 770.
+
+## 219-new (2026-12-12): the code analysis, part four, `components/`, read and written up as findings 71 to 94; Patrick's check of it found a recommended fix that would not have worked, put right in the same sitting
+
+- **Commit.** Patrick said 218-new was committed, and that the build on his phone is 139. The documents had said 137. He made 139 when the engine work was done (his word); no app code has changed since, so it carries everything built so far.
+- **The model.** Opus 5.5.
+- **The goal.** Patrick's opener named it "Memory Best Practices Test on all other than the Engine. components/".
+- **Read.** The design, the rulings and the analysis document, then all 13 files in `components/`, about 2,900 lines, and the places in `app/`, `modules/` and the engine each finding points to. The findings, 71 to 94, are in `docs/code-analysis.md` under part four. Nothing in the app was changed.
+- **Seven faults, 71 to 77.** The worst, 71: a second tap on Done before the tick shows moves a Monthly, Quarterly, Yearly or Birthday on twice, and an alert's buttons tapped after a Done act on the next one. How long the gap is on the phone was not timed. All seven were run on the Mac with the app's own code, apart from one half of 73, a day of the person's own on Holidays, which was only read.
+- **Patrick asked whether the work followed his rule** against the easier way and against a thing in two places. It did not, fully. The fix recommended for 71 would not have stopped the second tap on the four dated kinds; an alert's Done had been called safe and is not; 73 and 76 had only been read; the fix for 72 had the app guess the century; 81 and 82 each left a second copy; 18 of the code checker's 30 reports had not been told to him; small copies had been missed; and some facts were written twice. At his go all were put right, the fixes for 71 and the new 93 were tried on the Mac first, and 93 was added: the React compiler passes over the list page, the reminder row and the pop-up cover.
+- **The handoff.** The date picker's own check that a typed day exists came out of it; it is in finding 3. The code checker's reports on `components/` are in finding 93.
+- **Waiting on Patrick.** Which findings are fixed; 71 first is recommended, not yet agreed. Whether un-checking a Done takes its line off the log, what waits for payment after the free month, what the empty corner beside a title shows, and which name a Birthday goes by in the pop-ups.
+- **Next.** What comes next is Patrick's to say. To read next: `app/`, the last part, in a fresh session.
+- **Checks.** TypeScript clean; 770 of 770.
+
 ## 218-new (2026-12-12): the code analysis, part three, `constants/`, read and written up as findings 57 to 70; the User's Guide's mistakes gathered on its list; Patrick's check of it found easier ways taken, put right before anything was written
 
 - **Commit.** Patrick said 217-new was committed.

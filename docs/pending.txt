@@ -18,7 +18,10 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: yours to say. Your phone build whenever you choose (Pending 1).
+Next: yours to say. Recommended, not yet agreed: the two Done faults
+fixed together, in a fresh sitting (What's Next 6). It needs one answer
+from you first: when you pick a new date on Edit and a Done lands while
+the page is open, which one stands.
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -35,7 +38,7 @@ holds for Birthdays too is yours to say (finding 43 in
 docs/code-analysis.md).
 
 1. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on
-   your phone as build 137. Then 58. Starting April 2027, Apple
+   your phone as build 139. Then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
    done before your first upload from then on. Build 128 does not
    have to be replaced for it.
@@ -62,18 +65,66 @@ docs/code-analysis.md).
    the app loses them for good. Open for when it is built: Replace would
    put the backup's logs in place of the phone's; Merge needs a rule for
    combining the two, not yet decided.
-6. THE CODE ANALYSIS. Every file is being read against your design,
+6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
    docs/code-analysis.md. Part one, the engine and its tests, is read,
-   and its fixes are built on the Mac, except the next one worked out
+   and its fixes are on your phone, except the next one worked out
    three ways (Noted 16). The test
    findings and the leads wait until later. Part two, the Options
    folders and the rest of the app's own files, is read too: findings
    42 to 56, nothing built; which are fixed is yours to choose. Part
    three, the dates, colors, names and guide-words files, is read:
-   findings 57 to 70, nothing built, yours to choose the same way. Still
-   to read: the shared pieces the pages are built from, next, then the
-   pages themselves, a sitting each.
+   findings 57 to 70, nothing built, yours to choose the same way. Part
+   four, the shared pieces the pages are built from, is read: findings
+   71 to 94, nothing built, yours to choose the same way. Part
+   five, the pages themselves, is read: findings 95 to 118, nothing
+   built, yours to choose the same way. That was the last part.
+   Nine things in part five go wrong in the app:
+   - Save on Edit puts the reminder back as it was when you opened the
+     page. A Done, Skip or Snooze tapped on its alert meanwhile is lost.
+     Recommended, not yet agreed: fixed first, together with the second
+     tap on Done, below.
+   - Replace from a backup cannot mend a list that is damaged, which is
+     when you would need it most.
+   - After a Replace, the alerts keep the phone's old morning, midday
+     and evening times until the app is next opened. A restore that
+     stops halfway leaves some of the old and some of the new.
+   - Replace from an older backup calls every day since it was made
+     missed.
+   - A save that fails says nothing. A Done that cannot be saved still
+     goes on the log.
+   - Edit, Calendar, Scheduled Reminders and Holiday Dates show a list
+     they could not read as an empty one.
+   - The first pop-up a new person sees cannot be scrolled, so with very
+     large letters "Got it" can be off the screen. Worked out, not seen
+     on a phone.
+   - Calendar left open does not show a change made meanwhile, until
+     you leave it and come back.
+   - Two quick taps on Save ask about a backup twice.
+   Waiting on you from part five: the new date and the Done, above;
+   whether a restored list starts from today; what a reminder's details
+   should say about when it comes; the words on Backup and Settings;
+   and, when a reminder is on the 31st and you pick April 30, whether
+   you mean the 30th or the end of every month.
+   Seven things in part four go wrong in the app:
+   - Tapping Done twice before the tick shows moves a Monthly,
+     Quarterly, Yearly or Birthday on by two instead of one. An alert's
+     buttons, tapped after a Done, can do the same.
+   - A birth year typed as two digits, 45, is saved as 2045.
+   - On Holidays, a typed date that is not a real one saves another
+     date: January 1, for a holiday showing question marks.
+   - A note on a "Missed" or "Skipped" log line replaces the word.
+   - A log page left open can wipe out a line written since.
+   - Cancel on the time pop-up leaves a Daily with no time set at noon,
+     and forgets which clock the time was set with.
+   - On the day the clocks go ahead, a time from 2:00 to 2:59 in the
+     morning cannot be picked, and opening one shows it an hour later.
+   Waiting on you from part four: whether un-checking a Done should
+   take its line off the log; whether un-checking, deleting, deleting a
+   missed line and reordering should wait for payment after the free
+   month, as they do now; whether the empty corner beside a page's title
+   shows a ring or nothing; and which name a Birthday goes by in the
+   pop-ups, the one on its row with the date, or the name alone.
    Waiting on you from part three: whether you still use the color tuner
    page; whether the glow behind the Home tiles, switched off now, is
    gone for good; and whether the small headings and gray hint lines on
@@ -95,9 +146,9 @@ PENDING
 ------------------------------------------------------------------
 Things waiting on something — mostly on a build.
 
-1. YOUR NEXT PHONE BUILD. Everything built since build 137 is on the
-   Mac only, and goes on your phone together when you choose. What you
-   will see:
+1. WHAT TO LOOK FOR ON YOUR PHONE. Build 139 is on it, made when the
+   engine work was done, and it carries everything built so far. What
+   you will see:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -135,6 +186,10 @@ Things waiting on something — mostly on a build.
    and mark something Done or Skip and see its line on that page's log.
    And since alerts now come off the phone before new ones go on: change
    a reminder's time and see that it sounds once, at its new time.
+   Tried by you, and right: a Birthday set for today with a reminder an
+   hour before. The early alert offered only OK, and its row only Done.
+   At its own time, a Birthday had Done, OK and the delays on the alert,
+   and Snooze beside Done on the row.
 
 
 NOTED, NOT STARTED
@@ -145,7 +200,8 @@ NOTED, NOT STARTED
 3. From the watch, Done opened and closed the app, and the missed
    notice waited for another open.
 4. A Daily alert opened the Home page.
-5. An old alert can still mark a reminder done.
+5. An old alert can still mark a reminder done. Finding 71 in
+   docs/code-analysis.md shows one way this happens, and the fix.
 6. A way to cancel a wait.
 7. Every so many weeks on Quarterly and Yearly.
 8. An automatic backup.
@@ -153,7 +209,7 @@ NOTED, NOT STARTED
 10. The two time boxes on add and edit, one for AM and PM and one for
     24-hour time, are easy to mix up.
 11. If saving a typed holiday date to the phone fails, nobody is told;
-    the date box just stays open.
+    the date box just stays open. It is fixed with finding 99.
 12. Which kinds can be without a time is decided in one place by naming
     Daily, not by the kinds' table. Nothing you see changes.
 13. The log lines show the time the 24-hour way, "09:15". Your
@@ -214,12 +270,26 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+293. 220-new (2026-12-12) — The code analysis, part five, read: the
+    pages themselves, against your design. Twenty-four findings, 95 to
+    118, written in docs/code-analysis.md. Nine are faults; the worst is
+    Save on Edit undoing a Done (What's Next 6). Every file has now been
+    read. You asked whether the work followed your rule. It did not,
+    fully, and it was put right. Nothing in the app changed.
+292. 219-new (2026-12-12) — The code analysis, part four, read: the
+    shared pieces the pages are built from, against your design.
+    Twenty-four findings, 71 to 94, written in docs/code-analysis.md.
+    Seven are faults; the worst is a second tap on Done (What's Next 6).
+    You asked whether the work followed your rule. It did not, fully,
+    and it was put right. Nothing in the app changed. Committed (you,
+    220-new).
 291. 218-new (2026-12-12) — The code analysis, part three, read: the
     dates, colors, names and guide-words files, against your design.
     Fourteen findings, 57 to 70, written in docs/code-analysis.md. The
     one you can see any time: the foot of Settings says v1.0, typed by
     hand. The User's Guide's mistakes found along the way are added to
-    docs/guide-changes.md. Nothing in the app changed.
+    docs/guide-changes.md. Nothing in the app changed. Committed (you,
+    219-new).
 290. 217-new (2026-12-12) — The code analysis, part two, read: the
     Options folders and the rest of the app's own files, against your
     design. Fifteen findings, 42 to 56, written in

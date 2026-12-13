@@ -177,8 +177,21 @@ two without the build sheet, and with them `docs/guide-changes.md` and
 To check the findings, parts of `app/`, `components/`, `modules/` and
 `scheduler/` were read where each finding points.
 
-**Not read yet, in the order proposed.** `components/`, then `app/`. What to
-look at with each is under "Seen in passing".
+**Part four, `components/`.** The design first, the same documents as part
+three without the guide itself, and with them `docs/spec-pages.md`. Then all
+13 files in `components/`, about 2,900 lines. To check the findings, parts of
+`app/`, `modules/` and `scheduler/` were read where each finding points, and
+the app's own Done, log, Save and date reading were run on the Mac with a
+stand-in for the phone.
+
+**Part five, `app/`.** The design first, the same documents as part four, and
+`docs/user-guide.md`. Then all 20 files in `app/`, about 3,900 lines. To check
+the findings, parts of `components/`, `modules/` and `scheduler/` were read
+where each finding points, and the app's own Backup, Edit, Calendar, Scheduled
+Reminders, Settings, Holiday Dates and list pages were run on the Mac with a
+stand-in for the phone.
+
+**Every part is now read.**
 
 ## Part one — the engine
 
@@ -548,9 +561,9 @@ and by the tree's look-ahead.
   `scheduler/tree.ts` line 460.
 - **Fixed:** noon for a reminder with no time is written once,
   `NO_TIME_HOUR` and `NO_TIME_MINUTE` in `constants/dates.ts`, and nine
-  places read it, Save's fallback time among them. Not part of it: the Edit
-  page opens a new reminder's picker at noon, written by hand seven times in
-  `app/item-edit.tsx`; that is its own fact, for the Edit page's part. As it
+  places read it, Save's fallback time among them. Not part of it: the noon
+  the Edit page opens a new reminder's picker at, which is its own fact and is
+  in finding 111. As it
   was found, noon for a reminder with no time was the number 12 written by
   hand eight times: `translate.ts` lines 604, 627 and 678; `scheduler/scheduler.ts`
   line 232; `scheduler/banneractions.ts` line 248;
@@ -1549,8 +1562,7 @@ the pictures in two.**
   `app/home.tsx` line 550 and `app/backup.tsx` line 295.
 - What: the design says colors come from the theme, `constants/Themes.ts`.
 - Better way: both are colors of the theme, read from there. Whether the
-  nine pop-ups should also share one frame is for the reading of
-  `components/`.
+  nine pop-ups should also share one frame is finding 82.
 
 **66. The dates file takes a moment two ways.**
 - Where: `constants/dates.ts`. `dayKeyOf`, `isSameDate`, `dateText` and
@@ -1645,6 +1657,827 @@ colors, not judged on the phone.
 - Noon on a whole day, `noonOn`, and noon for a reminder with no time,
   `NO_TIME_HOUR`, are two different facts, and are kept apart.
 
+## Part four — `components/`
+
+Read on 2026-12-12; line numbers are as read then. Each finding was
+checked by reading and by searching the whole app; where one was run, it
+says so. Nothing was changed. TypeScript is clean and 770 of 770 tests
+pass. Some of the places are in `app/` and `modules/`, found by following a
+piece from `components/`; `app/` is still to be read whole.
+
+### Faults: the app does the wrong thing
+
+**71. A second tap on Done, before the tick shows, skips a whole cycle.**
+- Where: `markDone` and `markMissedDone` in `components/CadenceListPage.tsx`,
+  lines 272 to 279, and the door they call, `markReminderDone` in
+  `modules/reminder-items.ts`.
+- What: the row still says "Done?" until the Done is saved, the scheduler has
+  run, and the list is read again. A second tap in that time is a second
+  Done. On Monthly, Quarterly, Yearly and Birthdays it moves the date on
+  again, and the old date kept for un-checking is now the one in between, so
+  un-checking does not bring back the right day. On every kind, two taps one
+  after the other also write two log lines.
+- Checked by running the app's own Done on the Mac with a stand-in for the
+  phone. A Monthly due December 12: one tap, January 12; two taps, February
+  12, and un-checking gives January 12. A Quarterly went from March to June,
+  and a Yearly and a Birthday from 2027 to 2028. Two taps on a missed line's
+  Done do the same. How long the gap is on the phone was not timed.
+- An alert's buttons have the same fault on those four kinds. The tree is asked
+  whether the alert's time is already dealt with, but it works that time out
+  from the saved date (`alertFireOf` in `scheduler/tree.ts`, line 963), and
+  the first Done has moved the saved date on. So the alert is taken to mean
+  the next one. Checked by running: Done on the row and then Done on the same
+  alert skips a cycle, and so does Done on the alert twice; its Skip and its
+  Delay would act on the next one too. On Weekly, Daily and Appointments the
+  alert is refused, as it should be. The app takes the alert off the phone
+  after a Done, so this can happen only before that is finished.
+- Better way: a Done says which time it is for. The row hands over the time it
+  was showing, a missed line its own, and each alert carries the time it was
+  set for, which is not always when it spoke, since a snooze moves that. The
+  door refuses, inside the saved-list change, when that time is already dealt
+  with, and writes the log only when the Done was taken; Skip and Delay ask
+  the same question. Checked by running: after one Done, the time the row or
+  the missed line had shown reads as dealt with on every kind. Asking
+  instead about the time a second tap would mark does not work, because on
+  the four dated kinds that is the next one. It is best built with
+  findings 47, 51 and 58, which are the same function.
+
+**72. A birth year typed with two digits is saved as 20-something.**
+- Where: `parseDateText` in `components/DateTimeControl.tsx`, line 69, and the
+  date box's own form, `formatDateMMDDYY`, lines 52 and 53.
+- What: every two-digit year becomes 2000 and something. The box asks for
+  MM/DD/YY, and the year arrows move one year a tap, so typing is the
+  natural way to enter a birthdate. Nothing at Save questions a birthdate
+  that has not happened yet.
+- It also changes a right one: the box shows a person born in 1945 as
+  "07/04/45", so mending only the day in that box makes the year 2045.
+- Checked by running: "07/04/45" saved Mary Jones as born in 2045, and her
+  row says "Jul 4, 2045". Typing 1945 in full is right.
+- Better way: on a kind that keeps a year of birth, which the kinds' table
+  already says, the box shows and asks for the year in four digits and does
+  not take two, since 25 could be 1925 or 2025 and nothing is guessed. A
+  birthdate still to come is not saved. The words the box uses to ask are
+  Patrick's.
+
+**73. On Holidays, a typed date that is not a real one is passed over, and
+another date is saved.**
+- Where: `modules/options/holidays/holiday-date-row.tsx` lines 121 to 125, and
+  `modules/options/holidays/page.tsx` lines 178 to 184.
+- What: the control says when what is typed is not a real date, and leaves it
+  to the page to stop the save. The Edit page does; these two do not listen.
+  "Save date" keeps the date from before the typing. For a holiday showing
+  question marks that is January 1, where the box starts, so a moon holiday
+  mistyped as 02/30 is saved as January 1 for the whole app. Checked by
+  running the app's own picker on the Mac: for the Start of Ramadan, 02/30/26
+  typed and then "Save date" saved January 1, 2026, and the box had not
+  turned red before the tap. With nothing typed, "Save date" saved January 1
+  as well.
+- On a day of your own, the date from before the typing stays, which on a new
+  one is today. That half was found by reading, not run.
+- Better way: the date is not handed over until it is a real one the person
+  has set, so a page cannot forget to ask.
+
+**74. A note on a "Missed" or "Skipped" log line replaces the word.**
+- Where: `components/ReminderLogPage.tsx` lines 144 to 147 and 179 to 181; the
+  line's shape, `modules/history-log.ts` lines 27 to 36.
+- What: what happened and the person's note are kept in one field, `what`. The
+  note box opens with "Missed" already in it, and what is typed over it is all
+  that is left. A late Done then cannot take the missed line back, because it
+  looks for the word. A field for the note, `note`, is on every line, always
+  empty, and read by nothing.
+- Checked by running: a line "12/07 | 09:00 | Rent | Missed" with the note
+  "was away" became "12/07 | 09:00 | Rent | was away", and a late Done left it
+  there.
+- Better way: the note goes in its own field, the line shows both, and the
+  word is never the person's to overwrite. With finding 46.
+
+**75. An open Log page writes its old copy over newer lines.**
+- Where: `components/ReminderLogPage.tsx` lines 50 to 64.
+- What: the page reads the log when it is opened and does not read it again
+  when the app comes back to the front, as the list pages do. A note or a
+  delete then writes the page's whole old copy back. A line written in between
+  is lost: a "Missed" line from the morning roll, or a Done or Skip from an
+  alert.
+- Checked by running the same reads and writes in that order: the newer line
+  was gone.
+- The page also keeps its own copy of what a log line is, and its own reading
+  and writing, where `modules/history-log.ts` has them.
+- Better way: reading, adding a note, deleting one line and clearing all are
+  each a change made in `modules/history-log.ts` to the latest log, through
+  the one queue finding 51 asks for. The page only shows what it is handed,
+  and reads again when the app comes back.
+
+**76. Cancel on the time pop-up does not put everything back.**
+- Where: `components/DateTimeControl.tsx`, `finishSpinner`, lines 279 to 289,
+  and the opening by itself, lines 299 to 305; `app/item-edit.tsx` lines 540 to
+  546 and 566 to 585.
+- What, first: on a Daily with no time, "Set time" sets 12 noon and then opens
+  the pop-up. Cancel goes back to noon, not to no time, so the Daily is left
+  with a time the person never chose. The design says Cancel "restores the
+  time from when it opened", and the decision behind it, in
+  `docs/handoff-history.md` at #102-new, says: "If the spinner opened from no
+  time, Cancel goes back to none."
+- What, second: Cancel restores the time but not which clock it was set with.
+  Open the 24-hour pop-up, turn a digit, and Cancel: the form still counts the
+  time as set on the 24-hour clock, so Save leaves out the AM or PM check.
+  The other way round, it asks when it should not.
+- Checked by running the app's own picker on the Mac; both happen.
+- Better way: the pop-up keeps its own draft, and only its Done hands a time
+  to the form. Cancel then has nothing to undo, and opening it need not set a
+  time first.
+
+**77. On the day of the spring clock change, a time from 2:00 to 2:59 in the
+morning cannot be picked, and opening one changes it.**
+- Where: `components/DateTimeControl.tsx`, lines 219 to 235 and 338, with
+  `app/item-edit.tsx` line 262.
+- What: the picker holds a time of day as a moment on a real day, and on that
+  one day the hour from 2 to 3 does not exist. Checked by running: a Daily
+  saved at 2:30 opens on Edit as 3:30 that day, and Save would keep 3:30 from
+  then on. The hour arrows step from 1:30 to 3:30, and down from 3:30 stay at
+  3:30.
+- Better way: the picker holds the hour and the minute as two numbers, apart
+  from any day, as the saved reminder does.
+
+### Not as the design says
+
+**78. The shared list page asks whether it is Daily in nine places, where the
+design says two.**
+- Where: `components/CadenceListPage.tsx` lines 73 and 78, the two the design
+  names; and 223, 413, 501, 648, 649, 656 and 662. Line 654 asks for
+  Appointments by name.
+- What: the design says the page asks "in two places": which rows it shows, and
+  whose missed and "Coming up" lines it draws. The other seven are the row's
+  label, its second line, its buttons, its tap, and which way a drag is saved.
+  Whether a row is a visitor is also worked out two ways, by the table at 223,
+  656 and 662 and by comparing the kinds at 243 and 502.
+- Line 654 needs no kind: only an Appointment is ever given those lines.
+- Better way: what is different about Daily is said once, in one description
+  the page reads: its rows, its lines, its labels and its order. A visitor is
+  a row whose kind is not the page's, asked one way.
+
+### The easier way, where the person sees it
+
+**79. The price on the notice is typed by hand.**
+- Where: `components/PurchaseNotice.tsx` lines 14 and 56, "$9.99" in the notice
+  and on the button.
+- What: Apple charges each country in its own money, and the purchase is open
+  in every country, so outside the United States the notice names a price the
+  person is not charged. A new price in App Store Connect would not reach it.
+- Better way: the price is read from Apple with the purchase, which the
+  installed purchase tool hands over ready to show, and the notice's one
+  sentence and its button both use it. The words are the design's, so what the
+  notice says when Apple gives no price is Patrick's.
+
+### Done in more than one place
+
+**80. Un-check is written in the page, not beside Done.**
+- Where: `confirmUndo` in `components/CadenceListPage.tsx`, lines 290 to 327.
+- What: Done, Skip and Snooze each have one door in
+  `modules/reminder-items.ts`. Un-check has none, and names the tick's fields
+  itself, as `clearSpentTicks` in `scheduler/dailyreset.ts` lines 43 to 65 and
+  `markedDone` do. The copies already differ: un-check leaves `doneOnDaily`
+  behind. That does no harm today, since nothing reads it without a tick, and
+  the next clean-up takes it off.
+- Better way: the fields of a tick are listed once, Un-check is a door beside
+  Done, and it and the clean-up take the tick off through that one list.
+
+**81. The page header is written out on ten pages, and the copies have
+drifted.**
+- Where: the header's shape, its Georgia title and its button lettering, in
+  `components/CadenceListPage.tsx` lines 706 to 722,
+  `components/ReminderLogPage.tsx` 198 to 214,
+  `components/ScreenOptionsSheet.tsx` 128 to 144, and in `app/`:
+  `settings.tsx`, `backup.tsx`, `calendar.tsx`, `reminders.tsx`,
+  `user-guide.tsx`, `item-edit.tsx` and, its lettering only, `home.tsx`.
+- What: compared by a script, the button lettering is the same on all ten and
+  the title on the nine besides Home. The header sits 16 from the edge on
+  Settings, Scheduled Reminders and the User's Guide, and 20 on the other six. The empty corner beside the title is made
+  three ways: an empty ring on Settings, Calendar, New and Edit, and Log; an
+  unseen ring on Home; and plain space on Backup, Scheduled Reminders and the
+  Guide. Every page also hands `PageFrame` the same header color. Going Home is
+  written by hand five times: `CadenceListPage.tsx` lines 546 and 547,
+  `app/settings.tsx` 195, `app/calendar.tsx` 131 and 132, and the OK after a
+  Replace and after a Merge, `app/backup.tsx` 77 and 94. The last two leave
+  out closing the pages underneath, so the old Home and Settings stay open,
+  unseen, under a second Home. Found by reading.
+- Better way: one header beside `PageFrame`, handed its left button, its
+  title and its right buttons, with one Home button, and used by all ten. Going
+  Home is one function, which that button and Backup's OK both use. The
+  header button draws its own lettering. Home hands over its own title, with
+  the line under it, as the middle part.
+
+**82. The pop-up's frame is written out nine times.** This answers the
+question finding 65 left.
+- Where: the nine files finding 65 lists. Cancel and the solid button beside it
+  are written out again in most of them.
+- What: every block of looks in the app was compared by a script.
+  - The gray and its spacing are the same in all nine.
+  - The card is the same in five: Log, Snooze, Home, Edit and Settings.
+    Where and the holiday dates add a limit of 90% of the height, Scheduled
+    Reminders one of 80%, and the purchase notice takes its colors another
+    way.
+  - The title is the same in five: Log, Snooze, Home, Edit and Where.
+  - Cancel is made four ways: Log and Edit; Home and Where, without the gap
+    beside it; Settings, with a thicker edge and less room; and Snooze.
+- Better way: one pop-up in `components/`, with the gray, the card, the title
+  and its buttons, used by all nine and by the time picker. Whether the page
+  behind is darkened, and whether it sits in the middle or at the bottom, are
+  two things it is told, so the time picker needs no frame of its own.
+
+**83. The time picker's two pop-ups are the same pop-up twice.**
+- Where: `components/DateTimeControl.tsx` lines 449 to 472 and 473 to 518. The
+  steps that open one are written three times, lines 263 to 269, 271 to 277 and
+  299 to 305.
+- Better way: one, handed the wheels to show, inside the pop-up of finding 82,
+  and one way of opening it. With finding 76.
+
+**84. A Birthday goes by two names in the pop-ups.**
+- Where: `components/CadenceListPage.tsx`. Delete and a missed line's Delete ask
+  by the row's name, lines 442 and 464, "Mary Jones · Jul 4, 1945". Un-check,
+  the Snooze pop-up and "Snoozed" use the saved name alone, lines 291, 344 and
+  693.
+- Better way: one name for a reminder in every pop-up. Which of the two is
+  Patrick's to say.
+
+**85. Small copies.**
+- The date picker's own check that a typed day exists: see finding 3.
+- A date as 07/04/45 and a time as 02:05 PM are written in the control, lines
+  52 to 59. The ruling is that how the app writes a date or a time is in
+  `constants/dates.ts`.
+- The Snooze button, the Done button and the Delete behind a swipe are each
+  written twice in `components/ReminderItemRow.tsx`, for a row and for a missed
+  line, and the swipe a third time in `components/ReminderLogPage.tsx`.
+- Turning the header on its side is written three times in
+  `components/PageFrame.tsx`, lines 35 to 39, 144 to 148 and 168 to 170;
+  `rotateToFillStyle` is the one function for it, and the two bands do not use
+  it.
+- The rounded choice buttons in `components/OptionPageParts.tsx`, lines 59 to
+  69, are written again on the Edit page (`recurBtn`, `app/item-edit.tsx` line
+  779) and as No time in the picker (line 563).
+- "Skip" in the Snooze pop-up, `components/SnoozeSelector.tsx` line 84, is
+  typed, where the button catalog has the word and the pop-up's other choices
+  read theirs from it.
+- The row's label is chosen the same way twice, `CadenceListPage.tsx` lines 501
+  and 648, and "keep the old answer when nothing changed" is written five
+  times, lines 191 and 230 to 256.
+- The room under the last row for the phone's bottom edge is worked out the
+  same way on the list and on the Log, where `PageFrame` already does
+  Android's half.
+- The steps that hold the newest of what a page hands in, so a drag in progress
+  calls the right one: `components/ReminderItemRow.tsx` lines 68 to 75, and
+  `app/home.tsx` lines 69 to 78 and 118 to 119.
+- Four looks, each written the same in two files: the card an option sits in
+  (`components/OptionCaseBody.tsx` line 51 and
+  `components/ScreenOptionsSheet.tsx` line 146); the words of an empty list
+  (`components/ReminderLogPage.tsx` line 216 and `app/reminders.tsx` line 298);
+  the label over a box on the form (`components/DateTimeControl.tsx` line 526
+  and `app/item-edit.tsx` line 765); and the label in a pop-up
+  (`components/ReminderLogPage.tsx` line 268 and
+  `components/SnoozeSelector.tsx` line 120).
+
+### Left over
+
+**86. The typed 24-hour box is gone, and the code, the design and two
+warnings still speak of it.**
+- Where: `components/DateTimeControl.tsx`: `onTimeTyped` and `onTimeBlur`,
+  lines 326 to 341 and 356 to 364, which nothing calls, and with them
+  `parseTimeText`, `timeFocused` and the time box's red edge.
+- What: the box became a button that opens the digit spinner, so a time can no
+  longer be typed or be wrong. Settings' "The typed time is not a real one"
+  (`app/settings.tsx` lines 137 to 140) and the Edit page's check on Daily and
+  Weekly (`app/item-edit.tsx` lines 432 to 436) can never come up.
+- The design names "the 24-hour box or the digit spinner" as two ways of
+  setting a time, and speaks of "the typed 24-hour box" under **Log**. So do
+  `docs/user-guide.md` line 284 and a comment in `constants/dates.ts`, line 300.
+- Better way: it all comes out, and the design says what the box does now.
+
+**87. Parts nothing uses.**
+- In `components/DateTimeControl.tsx`: the optional date, `optionalDate`,
+  `dateSet` and `onClearDate`, left from To-Do. No page hands them over.
+  `formatDateMMDDYY` and `formatTime24` are offered to other files, and none
+  takes them.
+- In `components/ScreenOptionsSheet.tsx`: `warning`, which the one caller never
+  hands over, and `onClose` beside `onDone`, which it hands the same thing.
+- In `components/CadenceListPage.tsx`: an older way of finding the row under the
+  finger, by the rows' average height, lines 390 to 399, kept for when a row's
+  place is not known; and `rowHeights`, which holds the height `rowSlots`
+  already has. The design describes only the row's place.
+- Better way: each comes out.
+
+**88. The swipe comes from a piece its maker has retired.**
+- Where: `Swipeable`, `components/ReminderItemRow.tsx` line 15 and
+  `components/ReminderLogPage.tsx` line 15.
+- What: the installed version marks it as replaced by `ReanimatedSwipeable`,
+  which is installed with it. It works today.
+- Better way: the one swipe row of finding 85 is built on the new piece, before
+  a later Expo step takes the old one away.
+
+### Tangled
+
+**89. The list page asks the engine up to nine separate questions about each
+reminder, every two seconds.**
+- Where: `look` in `components/CadenceListPage.tsx`, lines 219 to 260.
+- What: each question translates the reminder again and reads the clock for
+  itself, so one row's answers are not all of the same moment. It is not slow:
+  run on the Mac, one look at 60 reminders takes under two thousandths of a
+  second. The page also keeps the answers in four separate stores, matched up
+  again by hand when a row is drawn.
+- Better way: the engine hands back everything a row shows, worked out once,
+  for one moment, from one translation, and the page keeps that one answer.
+
+**90. A pop-up is taken down and put up again each time its page draws.**
+- Where: `components/Cover.tsx` lines 12 to 21 and 37 to 45.
+- What: the frame around the app is redrawn whenever a page holding a pop-up
+  draws, even one that is not showing. And of two showing together, the one
+  whose page drew last goes on top, so the order rests on when pages happen to
+  draw. The time pop-up over Settings' own pop-up comes out right, since it
+  always draws second. Found by reading; nothing wrong was seen.
+- Better way: a pop-up keeps its place from when it opens to when it closes,
+  and one that is not showing registers nothing.
+
+**91. The picker's arrows are made again at every tap.**
+- Where: `Stepper`, made inside `DateTimeControl`, `components/DateTimeControl.tsx`
+  line 368. The code checker reports it at all ten places it is used.
+- What: each change makes a new kind of piece, so every arrow on the form is
+  taken away and replaced while the finger is still on one.
+- Better way: it is its own piece, outside the control.
+
+**92. Asking Apple about the purchase is the notice's job.**
+- Where: `components/PurchaseNotice.tsx` lines 25 to 31.
+- What: the pop-up is what asks Apple at launch and at each return to the app,
+  with its own watch on the app coming forward. Take the pop-up out and the app
+  stops asking. The design gives launch and return to one opening sequence, in
+  the root file.
+- Better way: the opening sequence asks, without waiting on the answer, and the
+  notice only shows.
+
+**93. The tool that speeds up drawing passes over the list page, the reminder
+row and the pop-up cover.**
+- Where: the main part of `components/CadenceListPage.tsx`, `ReminderItemRow`
+  in `components/ReminderItemRow.tsx`, and `Cover` in `components/Cover.tsx`.
+  The React compiler is turned on in `app.json`. It spares a piece from being
+  drawn again when nothing it shows has changed, and leaves alone any piece
+  that breaks its rules.
+- What: checked by running the compiler over all of `components/`. It takes
+  every piece but these three. The list page and the row change things they
+  hold while they are being drawn, the row also sets its sliding in a way the
+  compiler does not allow, and the cover numbers itself from a count shared
+  by the whole file. They work, and nothing slow was seen; they only go
+  without the help.
+- The code checker gives 30 reports on `components/`. Sixteen are the list
+  page and the row breaking these same rules. Ten are finding 91 and two are
+  finding 86. The last two, `components/CadenceListPage.tsx` line 178 and
+  `components/ScreenOptionsSheet.tsx` line 41, are a page that draws and then
+  at once changes itself and draws again.
+- Better way: one small piece holds the newest of what a page hands in, set
+  after the drawing, and the row and Home both use it (finding 85); the row's
+  sliding is set through the animation tool's own `get` and `set`; and the
+  cover takes its number from React. Tried on copies outside the project, and
+  the compiler then took the row and the cover; they were not run on a phone.
+  The list page's own change was not tried. The Options sheet's contents are
+  made when it opens, so they start fresh.
+
+### Names and comments
+
+**94. Comments that record past work, or say the wrong thing.**
+- `components/DateTimeControl.tsx` lines 8 to 44 are a history of the control by
+  session, with rules that no longer hold: the typed time box, To-Do, and pages
+  the app no longer has. So are the notes beside its settings, lines 87 to 115,
+  and its sizes, 529 to 536.
+- `components/Bridge.tsx` line 4 says the strip is on every page. Calendar has
+  none, on purpose.
+- The half second in which the time pop-up will not open again,
+  `components/DateTimeControl.tsx` line 280, has no reason given.
+- A log line's fields are named `sched` for the reminder's name and `actual`
+  for the time (`modules/history-log.ts` lines 30 and 31).
+
+### Patrick's to say, not a shortcut
+
+- **Un-checking a Done leaves its line on the log.** Done on a pill by
+  mistake, then un-checked, still reads as taken on the log, and doing it
+  again writes a second line. The design does not say. A late Done does take
+  the "Missed" line off, so that the log never says both.
+- **What has to wait after the free month.** The design says adding and
+  changing wait, and Done and Snooze still work. In the code, un-checking a
+  Done, deleting a reminder, deleting a missed line and reordering all wait
+  too, and bring up the notice. The design names none of them.
+- **What the empty corner beside a title shows:** see finding 81.
+
+### Checked and kept
+
+- The date arrows turn a month or a day over within the same year, a wheel and
+  not a move through the calendar, so `monthAhead` in `constants/dates.ts` is
+  not their home. They read `daysInMonth` and `dayThatExists` from there.
+- The sideways header is decided by the screen's shape, and which side it sits
+  on by the phone's turn. They are two facts, each read in one place.
+- The Options sheet and the option pages name no kind and no option.
+
+## Part five — `app/`
+
+Read on 2026-12-12; line numbers are as read then. Each finding was
+checked by reading and by searching the whole app; where one was run, it
+says so. The runs used the app's own pages on the Mac, with a stand-in for
+the phone and for its storage. Nothing was changed. TypeScript is clean and
+770 of 770 tests pass.
+
+### Faults: the app does the wrong thing
+
+**95. Save on Edit puts back the reminder as it was when the page opened.**
+- Where: `persist` in `app/item-edit.tsx`, lines 373 to 403, and
+  `assembleFormItem` in `modules/assemble-form-item.ts`, line 88, which
+  starts from the copy the page read when it opened.
+- What: anything saved on that reminder while Edit is open is lost at Save: a
+  Done, Skip, Snooze or OK tapped on its alert, and a missed day written by
+  the morning roll. The alert shows over the open page, so this takes nothing
+  unusual. The design says each change "reads the latest list, applies one
+  change".
+- Checked by running. A Monthly due December 12, with Edit open: Done on its
+  alert moved it to January 12. A word added to the note and Save put it back
+  to December 12, not done, while the log still says it was done. A Weekly
+  lost its Done the same way, and a Daily with "Hold it until I delete it"
+  lost its missed day.
+- Better way: Save hands over only what the person changed on the form, and it
+  is put on the reminder as it is saved now, inside the saved-list change.
+  When a Done has moved the date and the person did not touch the date, the
+  moved date stands. When the person did pick a new date and a Done has landed
+  too, which of them stands is Patrick's to say. Best built with finding 71,
+  the other half of the same trouble.
+
+**96. Replace from Backup cannot mend a damaged list.**
+- Where: `applyReplace` in `app/backup.tsx`, line 64, through `change` in
+  `modules/reminder-list-storage.ts`, lines 57 to 61.
+- What: Replace goes through the door every change uses, which stops when the
+  list on the phone cannot be read. Replace has no use for the old list, but
+  it stops too. So the one time a person needs the backup most, it says
+  "Restore failed", and trying again does the same.
+- Checked by running: with the saved list cut short and a good backup, Replace
+  failed and the damaged list was still there. How a list would come to be
+  damaged was not found.
+- Better way: Replace writes the new list through the same queue without
+  asking for the old one, as part of finding 97's one restore. The warning on a list page that cannot be read can
+  then name it as the way back.
+
+**97. After Replace, the alerts are set by the phone's old reminder times.**
+- Where: `applyReplace` in `app/backup.tsx`, lines 64 to 70.
+- What: the list is replaced and the alerts are set first. The morning, midday
+  and evening times and the typed holiday dates come from the file after
+  that, and nothing sets the alerts again until the app is next opened or
+  comes back to the front. The comment there says "every reminder sees them
+  at once".
+- Checked by running: a backup with the morning time at 6:30, put on a phone
+  at 8:00. The "Morning of" alert was set for 8:00, and for 6:30 only after
+  the next opening. On a new phone, that is the first thing a person does.
+- The same steps can also stop halfway. Each thing is saved by itself, so a
+  save that fails, or the app being closed in the middle, leaves some of the
+  backup on the phone and some of the old. The message says "Your data may be
+  incomplete". Changing only the order would leave that as it is. So would
+  saving everything in one call: the phone's storage puts a long value in a
+  file of its own, so one call can also be half done (read in the storage
+  library's own iPhone code).
+- Better way: the backup is first written down whole, under one name, which
+  either happens or does not. Then everything in it is put in place, the mark
+  is taken away, and the alerts are set once, from all of it. An opening that
+  finds the mark still there finishes the restore before anything else. One
+  piece of work with findings 96, 98 and 113.
+
+**98. Replace from an older backup calls every day since then missed.**
+- Where: `app/backup.tsx` line 66, and `replaceLastRolledDay` in
+  `scheduler/last-rolled-day.ts`. This answers the first entry under "Seen in
+  passing".
+- What: the backup's own day comes back as the day the list was last rolled.
+  The next opening then checks each day since the backup was made. The person
+  was using the app on those days, but their Dones are not in the file.
+- Checked by running, with a backup 40 days old and a full log of 50 Dones:
+  at the next opening a Daily with "Hold it until I delete it" had 40 missed
+  days, and its log held 40 "Missed" lines and 10 of the 50 Dones. The
+  Replace message says the notes about missed reminders "will come off".
+- Merge has a rule of its own, to take the backup's day only when this phone's
+  list has never been rolled (`mergeLastRolledDay`). It can never run: the
+  merge rolls the day first, so there is always a day saved. Checked by
+  running.
+- Better way: a restored list starts from today, and a backup does not carry
+  that day. The design says it rides in the backup, so this is Patrick's to
+  say. If it goes, Merge's rule goes with it.
+
+**99. A save that fails says nothing.**
+- Where: Save on Edit (`app/item-edit.tsx` lines 421 and 729); a reminder time
+  and the person's name on Settings (`app/settings.tsx` lines 136 to 147 and
+  149 to 158); a holiday date (`holiday-date-row.tsx` line 105); a change on
+  the Log (`components/ReminderLogPage.tsx` line 63); the order of Home and
+  its first pop-up (`app/home.tsx` lines 310, 319 and 324); every change on a
+  list page (`writeItems` in `components/CadenceListPage.tsx`, lines 264 to 269,
+  and the Done, Snooze, Skip and reorder beside it); and an alert's buttons
+  (`app/_layout.tsx` lines 295 to 297).
+- What: when the saved thing cannot be read or written, no words come up.
+  Restore is the only change that speaks.
+- Checked by running: with the list unreadable, Save on Edit left the form
+  where it was, Save on a Settings time left its pop-up open, and Done on a
+  row and on an alert did nothing, all with no message. A name that could not
+  be saved said nothing either. The holiday date, the Log and Home were found
+  by reading.
+- When the list can be read but not written, a Done still goes on the log, and
+  the reminder stays as it was. Checked by running: two tries gave two log
+  lines and no Done.
+- On an alert it is worse. The tap is written down as dealt with before its
+  work is done (`persistedResponseChecker` in `scheduler/opening.ts`, lines
+  123 to 126), so a Done that fails is not tried again, and the person has
+  seen the alert go.
+- Better way: the one door for a change says so when it fails, in one
+  message, so no page has to remember to, and the saves that are not the list
+  use the same message. An alert's tap is written down once its work is done,
+  which is safe only when a tap handled twice changes nothing the second time,
+  so finding 71 comes first. Saving the Done before its log line is finding 51.
+
+**100. Four pages show a list that could not be read as an empty one.**
+- Where: `loadReminderItems` in `modules/reminder-items.ts`, lines 95 to 98,
+  which hands back an empty list when the read fails. Used by Edit
+  (`app/item-edit.tsx` line 250), Calendar (`app/calendar.tsx` line 114),
+  Holiday Dates (`holiday-dates-screen.tsx` line 37) and Scheduled Reminders
+  (`app/reminders.tsx` line 78), which has the same fault in reading the
+  phone, lines 82 to 87.
+- Five other places use it: Done and OK (`modules/reminder-items.ts` lines 182
+  and 258), an alert's tap and its buttons (`app/_layout.tsx` lines 228 and
+  262), and the New Year notice (`new-year-notice.ts` line 32). Each takes the
+  empty list to mean the reminder is gone, and does nothing.
+- What: the design says "A failed read is unknown, not empty". The list pages
+  do as it says. Calendar shows an empty month. Holiday Dates says "Every
+  ticked holiday has its date." Scheduled Reminders, when the
+  phone does not answer the first time, says "0 reminders set" and "Your phone
+  is not holding any reminders", where its own comment says it must not read
+  as "everything has gone".
+- Edit opens blank, under the title Edit. If the read failed only for that
+  moment, a name typed and Save puts a new, nearly empty reminder in place of
+  the real one. Checked by running: a Weekly came back with only its name and
+  a time of noon. The other three pages were run as well. A read failing for
+  a moment was not seen in use.
+- Better way: the reader that hides the failure comes out, so every user is
+  handed it. One warning, the list page's own, is shown by all the pages, and
+  a tap that could not be carried out says so as in finding 99. Edit does not
+  open a form for a reminder it did not find.
+
+**101. The first pop-up a person sees cannot be scrolled.**
+- Where: `app/home.tsx` lines 407 to 423.
+- What: the five paragraphs and "Got it" are in a plain box. The writing
+  follows the phone's text size. At the normal size it fits. Two sizes up, it
+  is taller than a small iPhone, and taller than a larger one turned on its
+  side; at the biggest sizes it is too tall for any iPhone. "Got it" is at the
+  bottom, so it can be off the screen, with nothing else to tap. Worked out
+  from the words and the phone's own letters, not seen on a phone.
+- The purchase notice is long too and has no scrolling
+  (`components/PurchaseNotice.tsx` lines 46 to 76). Helper's does scroll.
+- Better way: the one pop-up of finding 82 keeps its buttons in view and
+  scrolls its words, so no page has to remember to.
+
+**102. Calendar does not read again when the app comes back.**
+- Where: `app/calendar.tsx` lines 112 to 116.
+- What: it reads the list when the page is opened. The list pages and Scheduled
+  Reminders also read when the app comes back to the front. With Calendar
+  left open, a Done on an alert or a new day is not shown until the page is
+  left and opened again. Found by reading.
+- Better way: "read when the page comes up, and when the app comes back" is
+  written once, and the list pages, Calendar, Scheduled Reminders and the Log
+  (finding 75) all use it.
+
+**103. Two taps on Save ask about a backup twice.**
+- Where: `app/item-edit.tsx`, `persist`.
+- Checked by running: two quick taps on Save for a new Daily with no time saved
+  one reminder, as it should, and put up "Back Up Daily Reminders?" twice.
+- Better way: Save takes one tap until it has finished. With finding 95.
+
+### Not as the design says
+
+**104. Save asks about AM or PM when the time was not touched.**
+- Where: `app/item-edit.tsx` lines 186 and 405.
+- What: the design says the pop-up comes "when the time was last set with the
+  12-hour spinner", and not after the 24-hour one. The form starts every time
+  as if the 12-hour one had set it. So opening a reminder to add a note asks
+  about AM or PM, each time, and so does one that was set on the 24-hour
+  clock.
+- Checked by running: a note added to a Monthly, and Save asked.
+- Better way: Edit asks only when the 12-hour spinner was used on this visit. A
+  new reminder still at its noon asks, as Patrick decided for Appointments.
+
+**105. The form asks each kind by name, where the design says to ask the
+table.**
+- Where: `app/item-edit.tsx`, where the eight kinds' names are written about
+  70 times: what each kind opens with (lines 260 to 329), whether a time is
+  set (89 to 101), which check Save makes (432 to 441), and which controls are
+  drawn (524 to 666).
+- What: the design says the pages ask "never the kind's name". What Save
+  writes is already asked of the table. What the form opens with and shows is
+  the same fact, said again by hand: the day, the time, whether the time can
+  be left off, and the before-chips.
+- "First Due Date" on Monthly, Quarterly and Yearly is written on the form,
+  line 604, where the design says the date line comes from the table and is
+  Due Date when left off. After a Done it is not the first one either.
+- The form's time is kept in two places, one for Daily and Weekly and one for
+  the rest, which is why each group has its own control and its own check.
+- Better way: the form opens, checks and draws from the same two words the
+  table hands Save, for the date and for the time, with one date and one time.
+  With findings 44, 76 and 77, which change the same control.
+
+**117. With notifications turned off, a launch does not tell of a missed
+reminder.**
+- Where: `app/_layout.tsx` lines 113 to 118 and 148 to 154.
+- What: the design says "On launch and on every return to the front, a popup
+  speaks if a reminder did not reach you". When the phone refuses
+  notifications, the launch says "Permission Needed" and leaves that pop-up
+  out. The comment there speaks of "a denied first launch", but it is so at
+  every launch. The missed reminder is told of at the next return to the
+  front. Found by reading.
+- Better way: the launch shows the one notice, which already has its own words
+  for notifications being off and puts the missed reminders under them. The
+  separate "Permission Needed" comes out.
+
+### The easier way, where the person sees it
+
+**106. Back from Edit builds the page again, and the place in the list is
+lost.**
+- Where: `goBack`, `afterSave` and `pathFor` in `app/item-edit.tsx`, lines 111
+  to 140 and 206 to 228.
+- What: Edit opens on top of the list. Cancel, Back and Save all clear every
+  page and put up a new one, so a long list comes back at its top and not
+  where the person was. Calendar needs five facts handed through Edit and
+  back, only so it can be built again on the right month and day
+  (`app/calendar.tsx` lines 80 to 110 and 144 to 158). Found by reading.
+- The history tells of the same thing being taken out of another page, since
+  going back is "what the rest of the app does".
+- Better way: Cancel and Back go back to the page underneath, which is still
+  there as it was. Save does too, except from Helper, where it goes to the
+  item's own page as designed. The five facts and `pathFor` then come out.
+
+**107. A reminder's details say "It has not come due yet", every time.**
+- Where: `app/reminders.tsx` lines 194 to 214, and `lastDueTime` in
+  `scheduler/queueview.ts`, lines 75 to 77.
+- What: every alert is now one moment, still ahead, so "Last due" can only give
+  that answer, "When it fires" and "Next due" give the same moment, and "It
+  does not repeat" is said of every one, a Daily's included. They are left
+  from when the phone repeated alerts by itself.
+- Better way: one line, when it fires. The design lists "last due, next due",
+  so the words are Patrick's.
+
+**108. Words on the Backup and Settings pages that are not right.**
+- `app/backup.tsx` line 214: "Choose, replace, or merge to pick a file." It
+  means: choose Replace or Merge, then pick a file.
+- Line 135: a backup from a newer version of the app is told "That file is
+  from an older backup." Checked by running.
+- Lines 165 and 215 to 217 list what a backup brings back and leave out the
+  typed holiday dates, which it does bring back.
+- `app/settings.tsx` line 315, "Save or restore all your data": the logs are
+  not in a backup.
+- Lines 281, 288 and 295 say what each time is used by, "appointment alerts";
+  Birthdays use them too.
+- `app/settings.tsx` lines 35 to 41: Letters and Page have three steps each
+  way and two words. The second and third steps both say "Lighter", or both
+  "Darker", so the last tap changes the look and not the word.
+- Better way: each is put right; the words are Patrick's.
+
+**118. A Monthly on the 31st, moved to April 30, is saved as the 31st.**
+- Where: `seriesDayOf` in `modules/assemble-form-item.ts`, lines 35 to 42, used
+  by `app/item-edit.tsx`.
+- What: the form shows a short month's last day, April 30, for a reminder on
+  the 31st, and Save keeps the 31st. That is right when the date was left
+  alone. Save cannot tell that from a person picking April 30 on purpose, so
+  picking it changes the month and not the day, and the form says nothing.
+  The 30th can still be had by picking it in a longer month.
+- Checked by running: a Monthly on March 31, with April 30 picked, was saved as
+  the 31st. Left alone at April 30, it was saved as the 31st too.
+- Better way: the form hands over whether the date was picked, as finding 95
+  has it do for everything, so a date left alone keeps the 31st. What a picked
+  last day means, that day or the end of the month, is Patrick's to say.
+
+### Done in more than one place
+
+**109. Which page a kind has is written out by hand in five places.**
+- Where: `pageForKind` in `app/_layout.tsx` lines 41 to 51, and the list of
+  pages there, 329 to 337; `pathFor` in `app/item-edit.tsx` lines 130 to 139;
+  and the list of the eight kinds in `app/item-edit.tsx` line 76 and
+  `app/log.tsx` lines 6 to 9. `app/where.tsx` lines 50 to 64 offers the eight
+  again, which is its job.
+- What: every kind's page has the kind's own name, so there is nothing to look
+  up. Each of the eight page files also says its kind twice, as `kind` and as
+  `returnTo`, always the same word. This adds to the reminder kinds under
+  "Survey findings not built" in the handoff.
+- Better way: the table already knows whether a word is a kind, and a kind's
+  page is its name, said once. Home and the list page already open a page that
+  way (`app/home.tsx` line 264, `components/CadenceListPage.tsx` line 494). `returnTo` comes out with finding 106.
+
+**110. The alert's Delay has its own road, beside the list's.**
+- Where: `app/_layout.tsx` lines 280 to 294, and `snoozeReminder` in
+  `modules/reminder-items.ts`, lines 128 to 141.
+- What: Done and Skip each have one door that an alert and a row both use. A
+  Snooze or Delay from an alert is saved in the startup file by its own steps.
+- Better way: the one Snooze door takes both, handed where it was tapped. With
+  finding 71, which changes what all three doors are handed.
+
+**111. Small copies.**
+- Noon for a new reminder is written nine times in `app/item-edit.tsx`: lines
+  184, 287, 306, 313, 318, 325, 543, 556 and 570. Monthly and Appointments open by
+  the same four lines, written twice (304 to 315).
+- Whether the picked date moved to another day, `app/item-edit.tsx` lines 594
+  to 597: `isSameDate` in `constants/dates.ts` is its home.
+- The weekday a month starts on and the step to the next month,
+  `app/calendar.tsx` lines 64 and 125 to 127, belong in `constants/dates.ts`.
+- The warning about a date that is not real is written twice on Edit, lines
+  434 and 439, for two checks that are one.
+- "The first one, when there are several" for what a page is handed: `asParam`
+  in `app/item-edit.tsx` line 78 and `app/log.tsx` line 11, and inside `asNum`
+  in `app/calendar.tsx` line 31.
+- Settings writes its three times out three times, lines 278 to 298, and their
+  names again for the pop-up, line 351. Feedback is emptied twice, lines 107
+  to 112 and 161 to 166.
+- Home works out a held tile's place for each turn of the phone twice, lines 95
+  to 108 and 142 to 153, and saves the same order when the tile is let go and
+  again at Done, lines 310 and 319.
+- Every page in `app/_layout.tsx` says it has no header of its own, and
+  `LIST_PAGE` repeats the two settings already given to all, line 303.
+- "Your phone has room for" is written on Scheduled Reminders, line 134, and
+  as `describeHowFull` in `scheduler/queueview.ts`, which only a test uses.
+- Whether adding and changing waits is asked by the list page before it opens
+  Edit, and by Edit itself. Calendar and Helper leave it to Edit, so from
+  there the form shows for a moment and goes.
+
+### Left over
+
+**112. Parts nothing needs.**
+- In `app/item-edit.tsx`: `persist`'s `leave`, which is always yes; the copies
+  of the note and the options kept beside the real ones, lines 200 to 203,
+  and `setExisting` after a save, line 398, all from when the form saved as
+  you went; `presets`, line 337, another name for `BEFORE_PRESETS`; and a
+  second test of `checkAmPm` inside the pop-up that only it opens, line 716.
+- In `app/settings.tsx` line 397, each word is turned into itself.
+- In `app/home.tsx`, two numbers handed to `beginDrag` and not used, line 267.
+- In `app/_layout.tsx` line 20, a name brought in and not used.
+- Better way: each comes out.
+
+### Tangled
+
+**113. Restore is written inside its page, where no test can reach it.**
+- Where: `app/backup.tsx` lines 34 to 157: reading the file, checking it,
+  Replace, and Merge.
+- What: Export has a file of its own, `modules/backup-export.ts`. Restore is
+  steps in the page, and findings 96, 97 and 98 are all in those steps.
+- Better way: reading a backup, Replace and Merge go in one file beside
+  Export, handed the storage, with tests of the order. The page asks, and
+  says what happened.
+
+**114. The startup file does the alert buttons' work.**
+- Where: `app/_layout.tsx` lines 190 to 298, with the buttons' registering at
+  164 to 188.
+- What: the same file draws the app's pages, asks permission, runs the opening
+  and decides what every alert button does. No Mac test reaches the last, and
+  finding 99's lost tap and finding 110's second road are both in it.
+- Better way: what a tapped alert does goes in one plain file in `scheduler/`,
+  handed the tap, with tests; the startup file only passes the tap along.
+
+**115. The tool that speeds up drawing passes over six pages.**
+- Checked by running it over all of `app/`, as finding 93 did for
+  `components/`. It takes Calendar, Helper, the Guide, the Log and the short
+  pages. It leaves the startup file, Home and its tile, Edit, Settings, Backup
+  and Scheduled Reminders.
+- Why: Home, Edit and the startup file change things they hold while being
+  drawn; Settings uses `loadSettings` above where it is written; Backup and
+  Scheduled Reminders have a form of try the tool does not know. Nothing slow
+  was seen.
+- The code checker gives 61 reports on `app/`. Thirteen are quote marks in
+  plain words. Thirty are Home's, nearly all these same two causes. None is a
+  fault by itself.
+- Better way: most of it goes with findings 85, 106, 112, 113 and 114. What is
+  left is small.
+
+### Names and comments
+
+**116. Comments that record past work, or say the wrong thing, and a name.**
+- `app/reminders.tsx` line 2, "step 8 of the scheduler plan", 124 to 127,
+  176 to 178 and 337 to 339; `app/settings.tsx` lines 91, 299, 354, 468, 522
+  and 588; `app/backup.tsx` line 245: what was done in some session, which
+  tells a reader nothing about the code.
+- `app/calendar.tsx` line 137 says the list of pages "does not know this
+  screen yet". It does. In 23 places the app tells TypeScript to take a page's
+  name on trust, so a misspelled page would not be caught.
+- `app/_layout.tsx` line 108 says the typed holiday dates are read "before the
+  first scheduler run". See the last entry under "Found and not checked".
+- Helper's page is `where` in the code, with `viaHelper` beside it. Patrick's
+  word is Helper, and the rule is that the two are the same word. The design
+  names the file `app/where.tsx`, so it changes there too.
+
+### Patrick's to say, not a shortcut
+
+- **Whether a restored list starts from today:** finding 98.
+- **What a reminder's details say about when it fires:** finding 107.
+- **The words on Backup and Settings:** finding 108.
+- **A new date picked on Edit while a Done lands:** finding 95.
+- **What picking a short month's last day means:** finding 118.
+
+### Checked and kept
+
+- A wrong date typed, followed by an option that picks the day, does not leave
+  Save stopped by a box that is no longer there.
+- An alert's "already handled" mark cannot stop the next day's Done: the phone
+  gives every alert a new name.
+- Scheduled Reminders asks the phone for the buttons each alert has, so its
+  list cannot drift from what is there.
+
 ## Found and not checked
 
 These came up in the reading and were not checked when the looking
@@ -1678,6 +2511,12 @@ searching or by running, before it moves up or is left out.
   before" across the autumn clock change would speak an hour off its time.
   The design says an offset "subtracts its days", which does not settle
   whether calendar days were meant. Found by reading, not run.
+- **OK or Skip on an alert with the app closed may run before the typed
+  holiday dates are read** (`app/_layout.tsx` lines 107 to 111 and 190 to
+  209). Those two do not wait for the opening, as the design says, and they
+  roll the day and set the alerts. A reminder moved for a typed date could
+  then be judged on its unmoved day, until the opening runs. Which comes first
+  on the phone was not found.
 
 ## Questions that are Patrick's, not shortcuts
 
@@ -1707,22 +2546,13 @@ open.
 
 ## Seen in passing, to be read properly in a later part
 
-- **The fields that make up a Done tick are named by hand in three
-  files:** `scheduler/dailyreset.ts` lines 65 to 84, where they are
-  cleared; `modules/reminder-items.ts` line 309, where Done writes them;
-  and `components/CadenceListPage.tsx` lines 305 to 321, where Undo puts
-  them back.
-- **Restore writes the backup's last-rolled day** (`app/backup.tsx` lines
-  67 to 70). The next opening would then check every day since the backup
-  was made for misses. Whether a backup should carry that day at all is to
-  be read with the backup.
+- **The fields that make up a Done tick, named by hand in three files.**
+  Now finding 80.
+- **Restore writes the backup's last-rolled day.** Now finding 98.
 - **If it is missed's "More about" words** say a held line stays until
   the next one is due (`modules/options/when-missed/meaning.ts` line 85).
   The engine keeps it until the new one is marked Done or snoozed.
-- **The shape of a log line is typed twice:** `HistoryEntry` in
-  `modules/history-log.ts`, lines 27 to 36, and again in
-  `components/ReminderLogPage.tsx`, line 23, which also reads and writes the
-  log itself.
+- **The shape of a log line, typed twice.** Now in finding 75.
 - **If it is missed's short line** is "Choose how long a Missed & Done
   message should persist afterwards." (pinned in
   `scheduler/tests/whenmissedoption.test.ts` line 69). The answer does not
@@ -1730,13 +2560,9 @@ open.
 - **Calendar sums still written by hand, outside finding 40's list:** "how many
   days ago" divides by a day's length in `scheduler/tree.ts` (the
   missed-line days past); the weekday a moment falls on is read by hand in
-  `modules/options/flexible/meaning.ts`; Done's Quarterly day step in
-  `modules/advance-dated-item.ts` (with finding 41); and the date picker's
-  month step in `components/DateTimeControl.tsx`; the weekday a month starts
-  on and the step to the next month in `app/calendar.tsx`, lines 64 and 125
-  to 127; and whether the picked date moved to another day, in
-  `app/item-edit.tsx` lines 595 to 597. Each has its home in
-  `constants/dates.ts`.
+  `modules/options/flexible/meaning.ts`; and Done's Quarterly day step in
+  `modules/advance-dated-item.ts` (with finding 41). Each has its home in
+  `constants/dates.ts`. Those in `app/` are in finding 111.
 - **A Weekly with more than one weekday** would go to the same weekday next
   week once today's time has passed, skipping a later chosen day this week
   (`nextWeekly` in `scheduler/leadmoments.ts`). The translator gives a
