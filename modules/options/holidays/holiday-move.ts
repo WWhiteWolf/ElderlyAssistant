@@ -15,7 +15,7 @@
 // translator. The engine hands it the occurrence and a way to step back to the
 // occurrence before, and it reads its calendar sums from `constants/dates.ts`,
 // which asks nothing of any other file. The engine calls it from one place,
-// `baseMoment` in `scheduler/leadmoments.ts`, for the next fire.
+// `movedBase` in `scheduler/leadmoments.ts`.
 
 import { civilDayAhead, civilDayOf, daysLater } from '../../../constants/dates.ts';
 import type { ShapedItem } from '../../../scheduler/inputshape.ts';

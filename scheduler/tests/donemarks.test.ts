@@ -5,15 +5,14 @@
 // taken, not missed. Nothing asks which time is nearer.
 
 import {
-    alertActionApplies,
     alertFireOfItem,
     doneOnDate,
     fireIsLive,
     liveMissedDay,
-    missedFireOfItem,
     rowFireOfItem,
     missedDaysShowing,
     skippedOnDate,
+    tapTakenOn,
     tickShowsNow,
     withSkip,
 } from '../shown-on-date.ts';
@@ -78,7 +77,7 @@ export function runDoneMarkTests(): void {
 
     test('A Daily alert from last night still marks last night after midnight', () => {
         assertSame(alertFireOfItem(daily(), dec(7, 23)), dec(7, 23), 'December 7 at 11 PM');
-        assert(alertActionApplies(daily(), 'done', dec(7, 23), dec(8, 0, 30)), 'the late Done is taken');
+        assert(tapTakenOn(daily(), 'done', dec(7, 23), dec(8, 0, 30), 'alert') !== null, 'the late Done is taken');
     });
 
     test('A Daily\'s late Done covers the alert\'s day, not today', () => {
@@ -94,15 +93,15 @@ export function runDoneMarkTests(): void {
         };
         const feb28 = new Date(2027, 1, 28, 9, 0, 0, 0).getTime();
         assertSame(alertFireOfItem(lee, feb28), feb28, 'the 28th is this year\'s birthday');
-        assert(alertActionApplies(lee, 'done', feb28, feb28 + 5 * 60 * 1000), 'the Done is taken');
+        assert(tapTakenOn(lee, 'done', feb28, feb28 + 5 * 60 * 1000, 'alert') !== null, 'the Done is taken');
     });
 
     test('An alert for a time already done or skipped changes nothing', () => {
         const done = daily({ completed: true, doneAt: dec(7, 23, 5), doneFor: dec(7, 23) });
-        assert(!alertActionApplies(done, 'done', dec(7, 23), dec(8, 0, 30)), 'a second Done does nothing');
-        assert(!alertActionApplies(done, 'skip', dec(7, 23), dec(8, 0, 30)), 'nor does a Skip');
+        assert(tapTakenOn(done, 'done', dec(7, 23), dec(8, 0, 30), 'alert') === null, 'a second Done does nothing');
+        assert(tapTakenOn(done, 'skip', dec(7, 23), dec(8, 0, 30), 'alert') === null, 'nor does a Skip');
         const skipped = weekly({ skippedCycleStamp: dec(7, 17) });
-        assert(!alertActionApplies(skipped, 'done', dec(7, 17), dec(7, 18)), 'a skipped time is dealt with');
+        assert(tapTakenOn(skipped, 'done', dec(7, 17), dec(7, 18), 'alert') === null, 'a skipped time is dealt with');
     });
 
     test('Last night\'s time is still live after midnight; one two weeks back is not', () => {
@@ -120,7 +119,7 @@ export function runDoneMarkTests(): void {
 // Piece 5b, second half: the live missed line, and the day a Done is logged.
 export function runMissedLineButtonTests(): void {
     test('A missed Monday\'s line is about that Monday\'s time', () => {
-        assertSame(missedFireOfItem(weekly(), dec(7)), dec(7, 17), 'Monday December 7 at 5 PM');
+        assertSame(tapTakenOn(weekly({ missedDays: [dec(7)] }), 'done', dec(7), dec(8, 9), 'list')?.fire, dec(7, 17), 'Monday December 7 at 5 PM');
     });
 
     test('The day after, the missed line holds the live time', () => {

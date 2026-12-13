@@ -17,6 +17,21 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 221-new (2026-12-13): the two Done faults fixed on the Mac: an alert stays off the Edit page, and a tap on Done, Skip, Snooze or Delay counts once; Done after a Skip on a Weekly put right with them
+
+- **Commit.** 220-new is in the list of commits the session was shown at its start.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory Fix two Done faults", findings 95 and 71.
+- **Finding 95, Save on Edit losing a Done.** Claude's first picture of it was wrong: the list page cannot be reached from Edit, so the only Done that can land is one tapped on an alert. Patrick tried a new date on his phone and it stood. His answer: the alert does not drop down over New or Edit; it makes its sound and waits in the phone's notification list. "Just the edit." Built, in `modules/alert-showing.ts`. Save is left as it is, with three rare ways remaining, written in the finding.
+- **Finding 71, the double tap.** Every tap says which time it is for, and one question, `tapTakenOn`, says whether that time is still there to act on. What a tap does is in `modules/taps.ts`, and the list and the alerts go through the same three doors. The rule is in `docs/reminder-shape.md`, **A tap counts once**. Findings 47, 58 and 110 went with it, and half of 51: a Done is saved before its log line.
+- **What the building found.** The finding had said a Weekly only wrote a second log line; it marked next week done too. Three older faults in the same code were found by running the old and the new side by side, and fixed; they are listed at finding 71.
+- **Finding 119, Done after a Skip on a Weekly marked next week.** Found beside 71 and fixed in a go of its own.
+- **Patrick asked twice whether the work followed his rule** against the easier way and against a thing in two places. The first time, five things were put right, a rule written twice among them. The second time, a special line in the engine turned out to be a patch over finding 119; with 119 cured it came out. The shape of a push-back, written twice, was made one, the new rule in the design was told apart from un-checking, and the session numbers came out of the comments written or moved. A new date helper in `scheduler/tests/taps.test.ts` was left with his open question.
+- **Not on the phone.** App code has changed since build 139. The doors were run on the Mac with a stand-in for the phone; the alert buttons themselves were not.
+- **Left.** The rest of 51: a damaged log read in one place, and one queue for the log's writes.
+- **Waiting on Patrick.** Which findings are fixed next, and the questions listed in the handoff and the pending list.
+- **Checks.** TypeScript clean; 798 of 798.
+
 ## 220-new (2026-12-12): the code analysis, part five, `app/`, the last part, read and written up as findings 95 to 118; Patrick's check of it found a recommended fix that could have left a phone half restored, put right in the same sitting
 
 - **Commit.** Patrick said 219-new was committed.

@@ -10,7 +10,7 @@ import { clearSpentTicks } from '../dailyreset.ts';
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
 import { alertInFront, onDailyToday, shownOnDate, skippedThisTimeOf, snoozedLineShows, withDoneOnDaily, withWait } from '../shown-on-date.ts';
-import type { SnoozeTap } from '../shown-on-date.ts';
+import type { TapPlace } from '../shown-on-date.ts';
 import { advanceDatedItem } from '../../modules/advance-dated-item.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -18,7 +18,7 @@ import { assert, assertSame, test } from './runner.ts';
 const DAY: PushBackCalculationCode = 'after1CalendarDay';
 const HALF_HOUR: PushBackCalculationCode = 'after30ElapsedMinutes';
 const MONTH: PushBackCalculationCode = 'after30CalendarDays';
-const TAPS: SnoozeTap[] = ['list', 'alert'];
+const TAPS: TapPlace[] = ['list', 'alert'];
 
 // 16 September 2026 is a Wednesday. Months count from 0, so 8 is September.
 function at(day: number, hour = 8, minute = 0, month = 8): number {
@@ -68,7 +68,7 @@ function movable(): ReminderItem[] {
     ];
 }
 
-function snooze(item: ReminderItem, now: number, code: PushBackCalculationCode, tap: SnoozeTap = 'list'): ReminderItem {
+function snooze(item: ReminderItem, now: number, code: PushBackCalculationCode, tap: TapPlace = 'list'): ReminderItem {
     const action = Object.values(BANNER_ACTION_DEFINITIONS).find((one) => one.pushBackCalculationCode === code)!;
     return withWait(item, pushBackStampOf(code, now, item), action.pushBackWordCode!, now, tap);
 }

@@ -36,7 +36,6 @@ import {
     canSnoozeNow,
     comingUpLineNow,
     doneToday,
-    historyKeyFor,
     itemNameOf,
     liveMissedDayNow,
     livesOnDailyOf,
@@ -44,10 +43,12 @@ import {
     missedLinesNow,
     doneActionCodeOf,
     readReminderItems,
+    rowTimeNow,
     snoozeChoicesOf,
     snoozeLineOf,
     skipReminder,
     snoozeReminder,
+    snoozeTimeNow,
     sortDailyVisible,
     tickShowsOnRow,
     withoutMissedDays,
@@ -57,7 +58,19 @@ import {
     type SnoozeChoice,
 } from '../modules/reminder-items';
 
-type SnoozeLook = Record<string, { canSnooze: boolean; line: string | null; ticked: boolean }>;
+/**
+ * What each row shows, by reminder, all worked out at one moment: its Snooze
+ * button and line, its tick, and the times its Done and its Snooze are for.
+ * A tap hands over the time the row was showing, so a second one before the
+ * row is drawn again is for the same time, and changes nothing.
+ */
+type RowLook = Record<string, {
+    canSnooze: boolean;
+    line: string | null;
+    ticked: boolean;
+    doneTime: number | null;
+    snoozeTime: number | null;
+}>;
 type MissedLook = Record<string, MissedLine[]>;
 /** The missed day whose line carries Done and Snooze, by reminder (piece 5b). */
 type LiveMissedLook = Record<string, number>;
@@ -143,18 +156,18 @@ export default function CadenceListPage({
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [dragFromIndex, setDragFromIndex] = useState<number | null>(null);
     const [dragHoverIndex, setDragHoverIndex] = useState<number | null>(null);
-    const [snoozeItemId, setSnoozeItemId] = useState<string | null>(null);
+    // The Snooze pop-up's reminder, and the time it was opened for.
+    const [snoozeFor, setSnoozeFor] = useState<{ id: string; due: number | null } | null>(null);
     // Settings' morning, midday and evening, which place an early reminder
     // with no time; read again each time the page comes into view.
     const [clockTimes, setClockTimes] = useState<ClockTimes>(DEFAULT_CLOCK_TIMES);
-    const historyKey = historyKeyFor(kind);
 
     const itemsRef = useRef(items);
     itemsRef.current = items;
     const visible = visibleFor(kind, items);
-    const snoozeTarget = snoozeItemId ? items.find((one) => one.id === snoozeItemId) : undefined;
+    const snoozeTarget = snoozeFor ? items.find((one) => one.id === snoozeFor.id) : undefined;
     const snoozeChoices = snoozeTarget ? snoozeChoicesOf(snoozeTarget) : [];
-    const snoozeCanSkip = snoozeTarget ? canSkipNow(snoozeTarget) : false;
+    const snoozeCanSkip = snoozeFor && snoozeTarget ? canSkipNow(snoozeTarget, snoozeFor.due) : false;
     const visibleRef = useRef(visible);
     visibleRef.current = visible;
     const rowHeights = useRef<Record<string, number>>({});
@@ -206,7 +219,7 @@ export default function CadenceListPage({
     // this page is open; a tick's time can run out while it is open too. The
     // rows are handed the answers, and the page draws again only when one of
     // them changes.
-    const [snoozeLook, setSnoozeLook] = useState<SnoozeLook>({});
+    const [rowLook, setRowLook] = useState<RowLook>({});
     // The missed lines can change while the page is open too: the next one
     // comes due, or a Done or Snooze lets them go.
     const [missedLook, setMissedLook] = useState<MissedLook>({});
@@ -217,7 +230,7 @@ export default function CadenceListPage({
     useFocusEffect(
         useCallback(() => {
             const look = () => {
-                const next: SnoozeLook = {};
+                const next: RowLook = {};
                 for (const one of visibleFor(kind, items)) {
                     // A visitor has no tick on Daily, so Done is a word on its row.
                     const visitorDone = kind === 'daily' && isVisitor(one) && doneToday(one);
@@ -225,9 +238,11 @@ export default function CadenceListPage({
                         canSnooze: canSnoozeNow(one),
                         line: visitorDone ? 'Done' : snoozeLineOf(one),
                         ticked: tickShowsOnRow(one),
+                        doneTime: rowTimeNow(one),
+                        snoozeTime: snoozeTimeNow(one),
                     };
                 }
-                setSnoozeLook((before) =>
+                setRowLook((before) =>
                     JSON.stringify(before) === JSON.stringify(next) ? before : next
                 );
                 const missed: MissedLook = {};
@@ -268,14 +283,15 @@ export default function CadenceListPage({
         });
     };
 
-    // The row's Done marks the time the row shows (piece 5b).
-    const markDone = (id: string) => {
-        void markReminderDone(id, historyKey, { row: true }).then(() => refreshFromStorage());
+    // Done on a row marks the time the row shows; on a live missed line, that
+    // missed time, not the next.
+    const markDone = (id: string, due: number | null) => {
+        void markReminderDone(id, due, 'list').then(() => refreshFromStorage());
     };
 
-    // A live missed line's Done marks that missed time, not the next (#163-new).
-    const markMissedDone = (id: string, day: number) => {
-        void markReminderDone(id, historyKey, { missedDay: day }).then(() => refreshFromStorage());
+    const openSnooze = (id: string) => {
+        const look = rowLook[id];
+        if (look) setSnoozeFor({ id, due: look.snoozeTime });
     };
 
     const undoDone = (id: string) => {
@@ -327,12 +343,10 @@ export default function CadenceListPage({
     };
 
     const chooseSnooze = (choice: SnoozeChoice) => {
-        if (!snoozeItemId) return;
-        const item = items.find((one) => one.id === snoozeItemId);
-        if (!item) { setSnoozeItemId(null); return; }
-        const startedAt = Date.now();
-        setSnoozeItemId(null);
-        void snoozeReminder(item.id, choice, startedAt).then((result) => {
+        if (!snoozeFor) return;
+        const { id, due } = snoozeFor;
+        setSnoozeFor(null);
+        void snoozeReminder(id, choice, due, 'list').then((result) => {
             if (result === null) {
                 void refreshFromStorage();
                 return;
@@ -349,11 +363,10 @@ export default function CadenceListPage({
     // Skip in the Snooze pop-up finishes the live time, as the alert's Skip
     // does, and saves the same stamp (Patrick, 166-new).
     const chooseSkip = () => {
-        if (!snoozeItemId) return;
-        const id = snoozeItemId;
-        const tappedAt = Date.now();
-        setSnoozeItemId(null);
-        void skipReminder(id, tappedAt, tappedAt).then(() => refreshFromStorage());
+        if (!snoozeFor) return;
+        const { id, due } = snoozeFor;
+        setSnoozeFor(null);
+        void skipReminder(id, due, 'list').then(() => refreshFromStorage());
     };
 
     const beginDrag = useCallback((id: string, y: number) => {
@@ -514,7 +527,7 @@ export default function CadenceListPage({
             // The live one is a line of its own, never the folded line.
             const live = ownPage && liveDay !== undefined
                 && line.days.length === 1 && line.days[0] === liveDay;
-            const snoozable = live && (snoozeLook[item.id]?.canSnooze ?? false);
+            const snoozable = live && (rowLook[item.id]?.canSnooze ?? false);
             return (
                 <MissedLineRow
                     key={`${item.id}-missed-${line.days[0]}`}
@@ -522,8 +535,8 @@ export default function CadenceListPage({
                     words={line.words}
                     onTap={goToOwnPage}
                     onDelete={ownPage ? () => deleteMissed(item.id, line) : undefined}
-                    onDone={live ? () => markMissedDone(item.id, liveDay) : undefined}
-                    onSnooze={snoozable ? () => setSnoozeItemId(item.id) : undefined}
+                    onDone={live ? () => markDone(item.id, liveDay) : undefined}
+                    onSnooze={snoozable ? () => openSnooze(item.id) : undefined}
                 />
             );
         })];
@@ -649,10 +662,10 @@ export default function CadenceListPage({
                                         subtitle={kind === 'daily' ? undefined : formatItemWhen(item)}
                                         // While a missed line holds the live time, its
                                         // Snooze is on that line; the row waits (#163-new).
-                                        canSnooze={(snoozeLook[item.id]?.canSnooze ?? false) && liveMissedLook[item.id] === undefined}
-                                        snoozeLine={snoozeLook[item.id]?.line ?? null}
+                                        canSnooze={(rowLook[item.id]?.canSnooze ?? false) && liveMissedLook[item.id] === undefined}
+                                        snoozeLine={rowLook[item.id]?.line ?? null}
                                         warningLines={kind === 'appointments' ? appointmentWarningLines(item) : []}
-                                        ticked={snoozeLook[item.id]?.ticked ?? false}
+                                        ticked={rowLook[item.id]?.ticked ?? false}
                                         withButtons={kind !== 'daily' || !isVisitor(item)}
                                         onTap={() => {
                                             if (highlightId === item.id) {
@@ -671,8 +684,13 @@ export default function CadenceListPage({
                                         onDragStart={beginDrag}
                                         onDragMove={moveDrag}
                                         onDragEnd={endDrag}
-                                        onSnooze={() => setSnoozeItemId(item.id)}
-                                        onDone={() => snoozeLook[item.id]?.ticked ? undoDone(item.id) : markDone(item.id)}
+                                        onSnooze={() => openSnooze(item.id)}
+                                        onDone={() => {
+                                            const look = rowLook[item.id];
+                                            if (!look) return;
+                                            if (look.ticked) undoDone(item.id);
+                                            else markDone(item.id, look.doneTime);
+                                        }}
                                         onDelete={() => deleteEntry(item.id)}
                                         below={linesBelowFor(item)}
                                     />
@@ -689,12 +707,12 @@ export default function CadenceListPage({
             </PageFrame>
 
             <SnoozeSelector
-                visible={snoozeItemId !== null}
+                visible={snoozeFor !== null}
                 itemLabel={snoozeTarget?.label ?? ''}
                 choices={snoozeChoices}
                 onChoose={chooseSnooze}
                 onSkip={snoozeCanSkip ? chooseSkip : undefined}
-                onCancel={() => setSnoozeItemId(null)}
+                onCancel={() => setSnoozeFor(null)}
             />
         </GestureHandlerRootView>
     );

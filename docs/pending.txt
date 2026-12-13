@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -18,18 +18,16 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: yours to say. Recommended, not yet agreed: the two Done faults
-fixed together, in a fresh sitting (What's Next 6). It needs one answer
-from you first: when you pick a new date on Edit and a Done lands while
-the page is open, which one stands.
+Next: yours to say (What's Next 6).
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
 apart and steer the code wrong.
 
-Waiting on you: about ten test files each keep their own small helper for
-writing a date. Your rule says one home; you also said the findings about
-the tests wait until later. Which way is yours to say.
+Waiting on you: thirteen test files each keep their own small helper for
+writing a date, the new one for taps among them. Your rule says one home;
+you also said the findings about the tests wait until later. Which way is
+yours to say.
 
 Waiting on you: the app still rescues Birthdays saved by older builds,
 on opening and from older backups, and the design document still says
@@ -72,18 +70,18 @@ docs/code-analysis.md).
    three ways (Noted 16). The test
    findings and the leads wait until later. Part two, the Options
    folders and the rest of the app's own files, is read too: findings
-   42 to 56, nothing built; which are fixed is yours to choose. Part
-   three, the dates, colors, names and guide-words files, is read:
-   findings 57 to 70, nothing built, yours to choose the same way. Part
-   four, the shared pieces the pages are built from, is read: findings
-   71 to 94, nothing built, yours to choose the same way. Part
-   five, the pages themselves, is read: findings 95 to 118, nothing
-   built, yours to choose the same way. That was the last part.
+   42 to 56. Part three, the dates, colors, names and guide-words files,
+   is read: findings 57 to 70. Part four, the shared pieces the pages are
+   built from, is read: findings 71 to 94, and 119, found since. Part
+   five, the pages themselves, is read: findings 95 to 118. Of parts two
+   to five, the double tap on Done and Done after a Skip are fixed on the
+   Mac (findings 47, 58, 71, 110 and 119, and half of 51) and finding 95
+   is settled. The rest are not built; which are fixed is yours to choose.
    Nine things in part five go wrong in the app:
    - Save on Edit puts the reminder back as it was when you opened the
      page. A Done, Skip or Snooze tapped on its alert meanwhile is lost.
-     Recommended, not yet agreed: fixed first, together with the second
-     tap on Done, below.
+     Settled your way: an alert no longer drops down over Edit (Pending
+     2). Save itself is left as it is.
    - Replace from a backup cannot mend a list that is damaged, which is
      when you would need it most.
    - After a Replace, the alerts keep the phone's old morning, midday
@@ -91,8 +89,7 @@ docs/code-analysis.md).
      stops halfway leaves some of the old and some of the new.
    - Replace from an older backup calls every day since it was made
      missed.
-   - A save that fails says nothing. A Done that cannot be saved still
-     goes on the log.
+   - A save that fails says nothing.
    - Edit, Calendar, Scheduled Reminders and Holiday Dates show a list
      they could not read as an empty one.
    - The first pop-up a new person sees cannot be scrolled, so with very
@@ -101,15 +98,16 @@ docs/code-analysis.md).
    - Calendar left open does not show a change made meanwhile, until
      you leave it and come back.
    - Two quick taps on Save ask about a backup twice.
-   Waiting on you from part five: the new date and the Done, above;
-   whether a restored list starts from today; what a reminder's details
-   should say about when it comes; the words on Backup and Settings;
-   and, when a reminder is on the 31st and you pick April 30, whether
-   you mean the 30th or the end of every month.
-   Seven things in part four go wrong in the app:
-   - Tapping Done twice before the tick shows moves a Monthly,
-     Quarterly, Yearly or Birthday on by two instead of one. An alert's
-     buttons, tapped after a Done, can do the same.
+   Waiting on you from part five: whether a restored list starts from
+   today; what a reminder's details should say about when it comes; the
+   words on Backup and Settings; and, when a reminder is on the 31st and
+   you pick April 30, whether you mean the 30th or the end of every
+   month.
+   Eight things in part four go wrong in the app:
+   - Tapping Done twice before the tick shows counts as two Dones. Fixed
+     on the Mac (Pending 3).
+   - On a Weekly you skipped, Done on its row marked next week done
+     instead of this one. Fixed on the Mac (Pending 3).
    - A birth year typed as two digits, 45, is saved as 2045.
    - On Holidays, a typed date that is not a real one saves another
      date: January 1, for a holiday showing question marks.
@@ -190,6 +188,22 @@ Things waiting on something — mostly on a build.
    hour before. The early alert offered only OK, and its row only Done.
    At its own time, a Birthday had Done, OK and the delays on the alert,
    and Snooze beside Done on the row.
+2. ALERTS STAY OFF THE EDIT PAGE. Built on the Mac; it needs a new build
+   to reach your phone. With New or Edit open, a reminder that comes due
+   should make its sound and not drop down. Swipe down from the top of the
+   screen and it should be in the list, with its buttons. On any other
+   page it should drop down as before.
+3. A TAP COUNTS ONCE. Built on the Mac; it needs the same new build.
+   Worth trying:
+   - Tap Done twice, quickly, on a Monthly. It should move on one month,
+     not two, with one line on its log.
+   - Tap Done twice, quickly, on a Weekly. This week should be done, and
+     next week's alert should still come.
+   - Answer an alert with Done, Skip and a Snooze, each on its own
+     reminder, and see that each does what it did before.
+   - Skip a Monthly. When its next alert comes, its buttons should work.
+   - Skip a Weekly, then tap Done on its row the same day. The tick should
+     take the place of Skipped, and next week's alert should still come.
 
 
 NOTED, NOT STARTED
@@ -200,8 +214,10 @@ NOTED, NOT STARTED
 3. From the watch, Done opened and closed the app, and the missed
    notice waited for another open.
 4. A Daily alert opened the Home page.
-5. An old alert can still mark a reminder done. Finding 71 in
-   docs/code-analysis.md shows one way this happens, and the fix.
+5. An old alert can still mark a reminder done. Fixed on the Mac with
+   Pending 3: an alert acts only on the time it came for, and does
+   nothing once that time is done or skipped. An old alert for a time you
+   never answered still marks that old time, as you decided.
 6. A way to cancel a wait.
 7. Every so many weeks on Quarterly and Yearly.
 8. An automatic backup.
@@ -270,6 +286,16 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+294. 221-new (2026-12-13) — The two Done faults, fixed on the Mac. An
+    alert no longer drops down over New or Edit, your way, so a Done on
+    it cannot be lost by Save. A second tap on Done, Skip, Snooze or
+    Delay changes nothing, and an old alert acts only on the time it
+    came for. Done after a Skip on a Weekly counts for the week you
+    skipped. Some older faults in the same code went with them: alerts
+    not set after a Done on the 31st, and alert buttons that did nothing
+    after a Skip. You asked twice whether the work followed your rule; it
+    did not, fully, and it was put right. Not on your phone yet (Pending
+    2 and 3).
 293. 220-new (2026-12-12) — The code analysis, part five, read: the
     pages themselves, against your design. Twenty-four findings, 95 to
     118, written in docs/code-analysis.md. Nine are faults; the worst is

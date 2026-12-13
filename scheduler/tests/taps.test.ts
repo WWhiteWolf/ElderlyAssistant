@@ -1,0 +1,199 @@
+// Tests for a tap on Done, Skip or a push-back (modules/taps.ts).
+//
+// Each tap says which time it is for. A second tap for the same time, or an
+// old alert for a time the reminder no longer has, changes nothing.
+
+import { doneTapped, pushBackTapped, skipTapped } from '../../modules/taps.ts';
+import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { remindersFor } from '../remindersfor.ts';
+import { alertFireOfItem, doneOnDate, rowFireOfItem, skippedOnDate } from '../shown-on-date.ts';
+import { CLOCK } from './helpers.ts';
+import { assert, assertSame, test } from './runner.ts';
+
+// A moment in December 2026, or the month given, counted from 0. December 14
+// 2026 is a Monday.
+function dec(day: number, hour = 12, minute = 0, month = 11, year = 2026): number {
+    return new Date(year, month, day, hour, minute, 0, 0).getTime();
+}
+
+const DUE = dec(14, 17);
+const TAP = dec(14, 17, 5);
+const AGAIN = TAP + 1000;
+
+const dated = { year: 2026, month: 11, day: 14, hour: 17, minute: 0 };
+const weekly: ReminderItem = { id: 'w', label: 'Trash', kind: 'weekly', day: 1, hour: 17, minute: 0, timeSetAt: dec(1, 9, 0, 9) };
+const monthly: ReminderItem = { id: 'm', label: 'Filter', kind: 'monthly', ...dated };
+const everyKind: ReminderItem[] = [
+    { id: 'd', label: 'Pills', kind: 'daily', hour: 17, minute: 0 },
+    { id: 'dn', label: 'Walk', kind: 'daily' },
+    weekly,
+    { ...weekly, id: 'wf', flexible: true },
+    monthly,
+    { id: 'q', label: 'Taxes', kind: 'quarterly', ...dated },
+    { id: 'y', label: 'Smoke alarm', kind: 'yearly', ...dated },
+    { id: 'b', label: 'Pat', kind: 'birthdays', birthYear: 1950, ...dated },
+    { id: 'a', label: 'Doctor', kind: 'appointments', ...dated },
+];
+
+/** The alert the phone holds for this reminder at `now`, with the time it is for. */
+function alertOf(item: ReminderItem, now: number): { at: number; dueAt: number | null } {
+    const alert = remindersFor([item], now, CLOCK)[0];
+    return { at: alert.trigger.at, dueAt: alert.dueAt };
+}
+
+const nextDelay = { wordCode: 'delay' as const, stampAt: () => dec(15, 17, 5) };
+
+export function runTapTests(): void {
+    for (const item of everyKind) {
+        const name = item.flexible ? 'flexible weekly' : item.hour === undefined ? 'daily with no time' : item.kind;
+        test(`Two taps on Done before the tick shows count once: ${name}`, () => {
+            const shown = rowFireOfItem(item, TAP);
+            const first = doneTapped(item, shown, TAP, 'list');
+            assert(first !== null, 'the first is taken');
+            assert(first!.item.completed === true, 'it is done');
+            assertSame(doneTapped(first!.item, shown, AGAIN, 'list'), null, 'the second changes nothing');
+        });
+    }
+
+    test('A second tap on a Weekly leaves next Monday alone', () => {
+        const done = doneTapped(weekly, DUE, TAP, 'list')!.item;
+        assert(doneOnDate(done, new Date(DUE)), 'this Monday is done');
+        assertSame(alertOf(done, AGAIN).at, dec(21, 17), 'next Monday still sounds');
+    });
+
+    test('Done moves a Monthly on by one month, and its old alert then does nothing', () => {
+        const { dueAt } = alertOf(monthly, dec(14, 16));
+        assertSame(dueAt, DUE, 'the alert carries its time');
+        const done = doneTapped(monthly, dueAt, TAP, 'alert')!.item;
+        assertSame([done.year, done.month, done.day], [2027, 0, 14], 'January 14');
+        assertSame(doneTapped(done, dueAt, AGAIN, 'alert'), null, 'nor Done');
+        assertSame(skipTapped(done, dueAt, AGAIN, 'alert'), null, 'nor Skip');
+        assertSame(pushBackTapped(done, dueAt, nextDelay, AGAIN, 'alert'), null, 'nor a Delay');
+    });
+
+    test('An overdue flexible Weekly is done once, and its earlier time is then over', () => {
+        const item: ReminderItem = { ...weekly, id: 'wf', flexible: true };
+        // The Friday after, the Monday still hanging; then on a Monday, before that day's own time.
+        for (const now of [dec(18, 9), dec(21, 9)]) {
+            const shown = rowFireOfItem(item, now);
+            assertSame(shown, DUE, 'the row is about Monday December 14');
+            const done = doneTapped(item, shown, now, 'list')!.item;
+            assertSame(doneTapped(done, shown, now + 1000, 'list'), null, 'the second changes nothing');
+            assertSame(doneTapped(done, shown, now + 1000, 'alert'), null, 'nor does its old alert');
+        }
+    });
+
+    test('After un-checking, the same time can be done again', () => {
+        const { completed: _c, doneAt: _d, priorYear, priorMonth, priorDay, ...rest } = doneTapped(monthly, DUE, TAP, 'list')!.item;
+        void _c; void _d;
+        const undone: ReminderItem = { ...rest, year: priorYear, month: priorMonth, day: priorDay };
+        assertSame(doneTapped(undone, DUE, AGAIN, 'list')?.item.month, 0, 'it moves to January');
+    });
+
+    test('A Done on a listing with no date is taken once', () => {
+        const item: ReminderItem = { id: 'n', label: 'Plumber', kind: 'appointments' };
+        assertSame(rowFireOfItem(item, TAP), null, 'its row has no time to hand over');
+        const first = doneTapped(item, null, TAP, 'list');
+        assert(first !== null, 'the first is taken');
+        assertSame(doneTapped(first!.item, null, AGAIN, 'list'), null, 'the second changes nothing');
+    });
+
+    test('An old alert for a day the reminder was moved off does nothing', () => {
+        assertSame(doneTapped({ ...monthly, day: 20 }, DUE, TAP, 'alert'), null, 'the Monthly is on the 20th now');
+        assertSame(doneTapped({ ...weekly, day: 3 }, DUE, TAP, 'alert'), null, 'the Weekly is on Wednesday now');
+    });
+
+    test('A delayed alert is for the time it was moved from', () => {
+        for (const item of [weekly, monthly]) {
+            const waited = pushBackTapped(item, DUE, nextDelay, TAP, 'alert')!;
+            const alert = alertOf(waited, AGAIN);
+            assertSame(alert, { at: dec(15, 17, 5), dueAt: DUE }, `${item.kind}: it speaks on the 15th, for the 14th`);
+            assert(doneTapped(waited, alert.dueAt, dec(15, 17, 6), 'alert') !== null, 'its Done is taken');
+        }
+    });
+
+    test('A time moved off a holiday to the day before is done from its alert', () => {
+        // New Year's Day, moved to December 31.
+        const item: ReminderItem = { ...monthly, year: 2027, month: 0, day: 1, holidayMove: 'before', holidayIds: ['federal-new-years-day'] };
+        const alert = alertOf(item, dec(31, 9));
+        assertSame(alert.at, dec(31, 17), 'it speaks on December 31');
+        const done = doneTapped(item, alert.dueAt, alert.at + 60000, 'alert')!.item;
+        assertSame([done.year, done.month, done.day], [2027, 1, 1], 'February 1');
+        assertSame(doneTapped(done, alert.dueAt, alert.at + 61000, 'alert'), null, 'once');
+    });
+
+    test('The next month\'s alert is for its own day, after a miss or a Skip, and Done moves past both', () => {
+        const january = dec(14, 17, 0, 0, 2027);
+        const items: ReminderItem[] = [{ ...monthly, missedDays: [dec(14)] }, { ...monthly, skippedCycleStamp: DUE }];
+        for (const item of items) {
+            const alert = alertOf(item, dec(20));
+            assertSame(alert, { at: january, dueAt: january }, 'January 14');
+            const done = doneTapped(item, alert.dueAt, january + 60000, 'alert')!;
+            assertSame(done.fire, january, 'its Done marks January');
+            assertSame([done.item.year, done.item.month, done.item.day], [2027, 1, 14], 'February 14');
+        }
+    });
+
+    test('After a Done, the next one is not taken for done while the tick shows', () => {
+        // Each is done on its day; the next falls earlier in its month than the saved day, or in a shorter month.
+        const cases: [string, Partial<ReminderItem>, number][] = [
+            ['the 31st, then February 28', { year: 2027, month: 0, day: 31 }, dec(28, 17, 0, 1, 2027)],
+            ['the 3rd Monday, December 21 then January 18', { day: 21, weekdayOrdinal: 3, ordinalWeekday: 1 }, dec(18, 17, 0, 0, 2027)],
+            ['the 1st, then New Year\'s Day moved to December 31', { day: 1, holidayMove: 'before', holidayIds: ['federal-new-years-day'] }, dec(31, 17)],
+        ];
+        for (const [name, changes, next] of cases) {
+            const item: ReminderItem = { ...monthly, ...changes };
+            const due = rowFireOfItem(item, dec(1, 8));
+            const tapped = due! + 60000;
+            const done = doneTapped(item, due, tapped, 'list')!.item;
+            assertSame(alertOf(done, tapped), { at: next, dueAt: next }, `${name}: its alert is set`);
+            assertSame(rowFireOfItem(done, tapped), next, `${name}: its row is about it`);
+            assertSame(doneTapped(done, due, tapped + 1000, 'list'), null, `${name}: the one done stays done`);
+        }
+    });
+
+    test('After a Skip, the row\'s Done is for the skipped time, once, and the skipped alert\'s is not taken', () => {
+        for (const item of everyKind.filter((one) => one.kind !== 'appointments' && one.hour !== undefined)) {
+            const skipped: ReminderItem = { ...item, skippedCycleStamp: DUE };
+            const shown = rowFireOfItem(skipped, TAP);
+            assertSame(shown, DUE, `${item.id}: the row is about the skipped one`);
+            const done = doneTapped(skipped, shown, TAP, 'list')!.item;
+            assert(doneOnDate(done, new Date(DUE)), `${item.id}: Done takes Skip's place`);
+            assertSame(doneTapped(done, shown, AGAIN, 'list'), null, `${item.id}: once`);
+            assertSame(doneTapped(skipped, DUE, TAP, 'alert'), null, `${item.id}: its alert is over`);
+        }
+    });
+
+    test('A Weekly done after a Skip still has next week\'s alert, and from the next day its Done is ahead', () => {
+        for (const item of everyKind.filter((one) => one.kind === 'weekly')) {
+            const skipped: ReminderItem = { ...item, skippedCycleStamp: DUE };
+            const done = doneTapped(skipped, rowFireOfItem(skipped, TAP), TAP, 'list')!.item;
+            assertSame(alertOf(done, AGAIN), { at: dec(21, 17), dueAt: dec(21, 17) }, `${item.id}: next Monday sounds`);
+            assert(doneTapped(done, dec(21, 17), dec(21, 17, 5), 'alert') !== null, `${item.id}: and its Done is taken`);
+            assertSame(rowFireOfItem(skipped, dec(15, 9)), dec(21, 17), `${item.id}: on Tuesday the row is about next Monday`);
+        }
+    });
+
+    test('A missed line\'s Done counts once, and takes back the miss', () => {
+        const item: ReminderItem = { ...weekly, missedDays: [dec(14)] };
+        const first = doneTapped(item, dec(14), dec(15, 9), 'list')!;
+        assertSame(first.fire, DUE, 'it is for that Monday');
+        assertSame(first.item.missedDays, undefined, 'it is not missed');
+        assertSame(doneTapped(first.item, dec(14), dec(15, 9, 1), 'list'), null, 'the second changes nothing');
+    });
+
+    test('Two taps on Skip count once, and the next one stays', () => {
+        const live = alertFireOfItem(weekly, TAP);
+        const skipped = skipTapped(weekly, live, TAP, 'list')!.item;
+        assert(skippedOnDate(skipped, new Date(DUE)), 'this Monday is skipped');
+        assertSame(skipTapped(skipped, live, AGAIN, 'list'), null, 'the second changes nothing');
+        assertSame(alertOf(skipped, AGAIN).at, dec(21, 17), 'next Monday still sounds');
+    });
+
+    test('A Snooze pop-up left open after a Done does nothing', () => {
+        const live = alertFireOfItem(monthly, TAP);
+        const done = doneTapped(monthly, DUE, TAP, 'list')!.item;
+        assertSame(skipTapped(done, live, AGAIN, 'list'), null, 'its Skip');
+        assertSame(pushBackTapped(done, live, nextDelay, AGAIN, 'list'), null, 'its Delay');
+    });
+}

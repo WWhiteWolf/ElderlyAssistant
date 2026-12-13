@@ -157,6 +157,13 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   them again. `docs/user-guide.md` says the same sentence with the
   numbers and notes that the app takes them from the engine.
 
+## Alerts while New or Edit is open
+
+- Banners: while New or Edit is open, a reminder that comes due makes its
+  sound and does not drop down. It waits in the phone's notification list,
+  with its buttons. The rule is in `docs/designed-implementation.md`, under
+  New and Edit.
+
 ## Passages that do not match the app
 
 Each is in `docs/user-guide.md` and in `constants/user-guide.ts`, except

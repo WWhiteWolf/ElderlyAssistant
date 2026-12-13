@@ -21,6 +21,8 @@ export interface QueueEntry {
     source?: string;
     // When it fires. Null when it could not be read.
     trigger: WantedTrigger | null;
+    // The time it is for. Null when it could not be read.
+    dueAt?: number | null;
 
     // Everything below used to be only for the Scheduled Reminders screen.
     // The reconcile now compares name, heading, sentence and buttons as well
@@ -157,6 +159,7 @@ export function reconcile(
 /** True when the held request is already the wanted reminder, contents included. */
 function sameHeld(already: QueueEntry, reminder: WantedReminder): boolean {
     if (!already.trigger || already.trigger.at !== reminder.trigger.at) return false;
+    if ((already.dueAt ?? null) !== reminder.dueAt) return false;
     if (already.source !== reminder.source) return false;
     if (already.itemId !== reminder.itemId) return false;
     if (already.label !== reminder.label) return false;

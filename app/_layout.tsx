@@ -10,13 +10,13 @@ import { CoverRoot } from '../components/Cover';
 import { PurchaseNotice } from '../components/PurchaseNotice';
 import { loadEnteredHolidayDates } from '../modules/options/holidays/holiday-dates';
 import { showNewYearNotice } from '../modules/options/holidays/new-year-notice';
+import { alertShowingNow, pagesOpenAre } from '../modules/alert-showing';
 import {
-    applyReminderChange,
-    historyKeyFor,
     loadReminderItems,
     markReminderDone,
     recordEarlyOk,
     skipReminder,
+    snoozeReminder,
     type ReminderItem,
     type ReminderKind,
 } from '../modules/reminder-items';
@@ -35,8 +35,7 @@ import {
   rootOpeningCycle,
 } from '../scheduler/opening';
 import { runScheduler } from '../scheduler/scheduler';
-import { alertActionApplies, withWait, type AlertEffect } from '../scheduler/shown-on-date';
-import { readTrigger } from '../scheduler/types';
+import { readDueAt, readTrigger } from '../scheduler/types';
 
 function pageForKind(kind: ReminderKind): string | null {
   if (kind === 'daily') return '/daily';
@@ -63,14 +62,17 @@ function alertFiredAt(response: Notifications.NotificationResponse): number {
 
 const LIST_PAGE = { headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false } as const;
 
+// Pages drawn over the page that opened them, which stays in view behind.
+const SEE_THROUGH_PAGES = ['holiday-dates', 'where'];
+const SEE_THROUGH_PAGE = {
+  headerShown: false,
+  presentation: 'transparentModal',
+  contentStyle: { backgroundColor: 'transparent' },
+  animation: 'fade',
+} as const;
+
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
+  handleNotification: async () => alertShowingNow(),
 });
 
 function RootHousing() {
@@ -247,51 +249,30 @@ function RootHousing() {
       }
       if (actionDefinition.effectCode === 'keepShiftedDay') return;
 
-      // A changing action first proves that its item still exists and still
-      // carries the notification's actual category. An old or impossible
-      // category/action pair therefore changes nothing.
+      // Each button acts on the time its alert was sent for, which the alert
+      // carries. The door it goes through says whether that time is still
+      // there to act on: an old alert, or a second tap, changes nothing.
       const itemId = data?.itemId as string | undefined;
-      if (!itemId) return;
-      // The tree answers whether the button still acts: the reminder can be
-      // done, skipped or snoozed, and the time this alert belongs to has not
-      // already been dealt with (piece 5b).
-      const firedAt = alertFiredAt(response);
-      const effect: AlertEffect = actionDefinition.effectCode === 'done' ? 'done'
-        : actionDefinition.effectCode === 'skip' ? 'skip'
-        : 'delay';
-      const items = await loadReminderItems();
-      const item = items.find((one) => one.id === itemId);
-      if (!item || !alertActionApplies(item, effect, firedAt, Date.now())) return;
+      const dueAt = readDueAt(data?.dueAt);
+      if (!itemId || dueAt === null) return;
 
-      if (effect === 'done') {
-        // The alert's Done marks its own time, whatever time it is tapped: a
-        // late Done is taken, not missed (Patrick, #151-new).
-        await markReminderDone(itemId, historyKeyFor(item.kind), { alertFiredAt: firedAt });
+      if (actionDefinition.effectCode === 'done') {
+        await markReminderDone(itemId, dueAt, 'alert');
         return;
       }
 
       if (actionDefinition.effectCode === 'skip') {
-        // The one Skip door, which the Snooze pop-up uses too (piece 5b). It is
-        // logged like a Done, at the time it was tapped (Patrick, 167-new).
-        await skipReminder(itemId, firedAt);
+        await skipReminder(itemId, dueAt, 'alert');
         return;
       }
 
       const calculationCode = actionDefinition.pushBackCalculationCode;
       const wordCode = actionDefinition.pushBackWordCode;
       if (!calculationCode || !wordCode) return;
-      const startedAt = Date.now();
-      await applyReminderChange((currentItems) => {
-        const current = currentItems.find((one) => one.id === itemId);
-        if (!current || !alertActionApplies(current, 'delay', firedAt, startedAt)) {
-          return currentItems;
-        }
-        return currentItems.map((one) =>
-          one.id === itemId
-            ? withWait(one, pushBackStampOf(calculationCode, startedAt, one), wordCode, startedAt, 'alert')
-            : one
-        );
-      });
+      await snoozeReminder(itemId, {
+        wordCode,
+        stampAt: (from, item) => pushBackStampOf(calculationCode, from, item),
+      }, dueAt, 'alert');
     })().catch(() => {
       // A response failure must not take down the root housing.
     });
@@ -300,7 +281,12 @@ function RootHousing() {
   return (
     <CoverRoot>
     <PurchaseNotice />
-    <Stack screenOptions={{ orientation: Platform.OS === 'android' ? 'portrait_up' : 'default', gestureEnabled: false, fullScreenGestureEnabled: false }}>
+    <Stack
+      screenOptions={{ orientation: Platform.OS === 'android' ? 'portrait_up' : 'default', gestureEnabled: false, fullScreenGestureEnabled: false }}
+      screenListeners={{
+        state: (change) => pagesOpenAre(change.data.state.routes.map((page) => page.name), SEE_THROUGH_PAGES),
+      }}
+    >
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="home" options={{ headerShown: false }} />
       <Stack.Screen name="settings" options={{ headerShown: false }} />
@@ -308,24 +294,9 @@ function RootHousing() {
       <Stack.Screen name="user-guide" options={{ headerShown: false }} />
       <Stack.Screen name="reminders" options={{ headerShown: false }} />
       <Stack.Screen name="calendar" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="holiday-dates"
-        options={{
-          headerShown: false,
-          presentation: 'transparentModal',
-          contentStyle: { backgroundColor: 'transparent' },
-          animation: 'fade',
-        }}
-      />
-      <Stack.Screen
-        name="where"
-        options={{
-          headerShown: false,
-          presentation: 'transparentModal',
-          contentStyle: { backgroundColor: 'transparent' },
-          animation: 'fade',
-        }}
-      />
+      {SEE_THROUGH_PAGES.map((name) => (
+        <Stack.Screen key={name} name={name} options={SEE_THROUGH_PAGE} />
+      ))}
       <Stack.Screen name="daily" options={LIST_PAGE} />
       <Stack.Screen name="item-edit" options={{ headerShown: false }} />
       <Stack.Screen name="weekly" options={LIST_PAGE} />

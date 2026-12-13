@@ -20,7 +20,7 @@ import { addRun, faultSignature, mergeMisses, missesForRollover } from './health
 import type { Miss, MissableItem, RunFault, RunRecord } from './health.ts';
 import { joinMissables, missablesDueOnDays, missablesGivenWay, unprocessedDays } from './miss-candidates.ts';
 import { readLastRolledDay, writeLastRolledDay } from './last-rolled-day.ts';
-import { readTrigger } from './types.ts';
+import { readDueAt, readTrigger } from './types.ts';
 import type { WantedReminder, WantedTrigger } from './types.ts';
 
 import { REMINDER_SOURCE_CODES, keepsBirthYearOf } from './translators/translate.ts';
@@ -350,6 +350,7 @@ export async function readQueue(): Promise<QueueEntry[]> {
             key: typeof data.key === 'string' ? data.key : undefined,
             source: typeof data.source === 'string' ? data.source : undefined,
             trigger: readTrigger(data.fires),
+            dueAt: readDueAt(data.dueAt),
 
             label: typeof data.label === 'string' ? data.label : undefined,
             itemId: typeof data.itemId === 'string' ? data.itemId : undefined,
@@ -383,12 +384,14 @@ export async function applyPlan(plan: Plan): Promise<ApplyResult> {
                 content: {
                     title: reminder.title,
                     body: reminder.body,
-                    // `key` and `fires` are the scheduler's own; the rest is
-                    // what the screens have always carried, so a tapped banner
-                    // still routes and still knows its item.
+                    // `key` and `fires` are the scheduler's own. `dueAt` is
+                    // the time a tapped button acts on; the rest is what the
+                    // screens have always carried, so a tapped banner still
+                    // routes and still knows its item.
                     data: {
                         key: reminder.key,
                         fires: reminder.trigger,
+                        dueAt: reminder.dueAt,
                         source: reminder.source,
                         itemId: reminder.itemId,
                         label: reminder.label,

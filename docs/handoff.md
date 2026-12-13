@@ -32,10 +32,12 @@ text-size patch fitted again. A clean install reports six security warnings,
 all inside Expo's own packages; the report's fix is Expo 58's router, so they
 go with that step.
 
-**Build 139 is on his phone, and carries everything built so far.** He made
-it when the engine work was done, and no app code has changed since. What it
-brings that Patrick will see, and what to try on purpose, is listed for him
-under Pending in `docs/pending.txt`. The
+**Build 139 is on his phone. App code has changed since, on the Mac only.**
+Waiting for a new build: alerts stay off New and Edit, a tap on Done, Skip,
+Snooze or Delay counts once, and Done after a Skip on a Weekly counts for
+the week skipped. What build 139 brought, what the next build brings, and
+what to try on purpose, are listed for him under Pending in
+`docs/pending.txt`. The
 Options redesign, Steps 1 to 6, has been on his phone since build 137;
 whether he has tried it there is not recorded.
 
@@ -82,38 +84,39 @@ chooses.
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was built
-the easy way rather than the right way. Every part is read. Its findings, its method and the order
-of the fixes are in `docs/code-analysis.md`; a
-session fixing any of them starts there. Part one, the engine and its tests, is
-read, and its code findings are built and on his phone, except finding 41, a
-piece of its own; the findings
-about the tests and the leads under "Found and not checked" wait until
-later. Part two, the option folders and the rest of `modules/`, is read:
-findings 42 to 56, nothing built, and which are fixed is his to choose.
-Two are faults: 42, a February 29 day of the person's own on Holidays, and
-51, a Done not saved when its log is damaged. Part three, `constants/`, is
-read: findings 57 to 70, nothing built, and which are fixed is his to
-choose. Three things in it are his to say: whether he still uses the color
-tuner page, whether the glow behind the Home tiles is gone for good
-(finding 68), and whether the faint lettering on Light bothers him on the
-phone. Part four, `components/`, is read: findings 71 to 94, nothing
-built, and which are fixed is his to choose. Seven are faults, 71 to 77. The
-worst is 71: a second tap on Done before the tick shows, or an alert's button
-tapped after a Done, acts on the next month, quarter or year. What in it is
-his to say is at the end of part four, and in finding 84. Part five, `app/`,
-is read: findings 95 to 118, nothing built, and which are fixed is his to
-choose. Nine are faults, 95 to 103. The worst is 95: Save on Edit puts the
-reminder back as it was when the page opened, so a Done tapped on its alert
-meanwhile is lost. What in it is his to say is at the end of part five.
-Recommended, not yet agreed: 71 and 95 first, as one piece, in a fresh
-session. It needs his answer in finding 95: when he picks a new date on Edit
-and a Done lands meanwhile, which one stands. Restore's findings, 96, 97, 98
-and 113, are also one piece.
-Before a part's findings are called
-checked, each one is searched across the whole app and its sources are
-quoted from the file that says them. Each piece is checked on the Mac and
-stops for his review; the phone build waits for several. The test set runs
-770 of 770.
+the easy way rather than the right way. Its findings, its method and the order of the fixes
+are in `docs/code-analysis.md`; a session fixing any of them starts there.
+Every part is read, and which findings are fixed is his to choose. Each fixed one says so at its heading.
+
+- **Part one, the engine and its tests.** Its code findings are built and on
+  his phone, except 41, a piece of its own. The findings about the tests and
+  the leads under "Found and not checked" wait until later.
+- **Part two, the option folders and the rest of `modules/`,** findings 42
+  to 56. Two are faults: 42, a February 29 day of the person's own on
+  Holidays, and 51, a damaged log.
+- **Part three, `constants/`,** findings 57 to 70. Three things in it are
+  his to say: whether he still uses the color tuner page, whether the glow
+  behind the Home tiles is gone for good (finding 68), and whether the faint
+  lettering on Light bothers him on the phone.
+- **Part four, `components/`,** findings 71 to 94, and 119. Eight are
+  faults, 71 to 77 and 119. What is his to say is at the end of the part,
+  and in finding 84.
+- **Part five, `app/`,** findings 95 to 118. Nine are faults, 95 to 103.
+  What is his to say is at the end of the part.
+
+Of parts two to five, built on the Mac and not on his phone: 47, 58, 71, 95,
+110 and 119, and half of 51. The rest are not built.
+
+Three pieces are ready to choose from. What is left of 51: a damaged log read
+in one place, which the Log page uses too, and one queue for the log's
+writes. Restore's findings, 96, 97, 98 and 113, as one; 98 needs his answer.
+Finding 99, a save that fails says nothing, which can be built now that a tap
+handled twice changes nothing.
+
+Before a part's findings are called checked, each one is searched across the
+whole app and its sources are quoted from the file that says them. Each piece
+is checked on the Mac and stops for his review; the phone build waits for
+several. The test set runs 798 of 798.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -143,9 +146,8 @@ lines, decided: every time the app writes on screen is the 12-hour time,
 design's and the rulings' lists of what a backup carries leave out the
 typed holiday dates, which it does carry (`modules/backup-settings.ts`).
 
-**Waiting on Patrick: the tests' own date helpers.** About ten test files
-each keep a small helper for writing a date, and 207-new added one more
-(`dec` in `scheduler/tests/flexibleoption.test.ts`). By his rule they want
+**Waiting on Patrick: the tests' own date helpers.** Thirteen test files
+each keep a small helper for writing a date. By his rule they want
 one home in `scheduler/tests/helpers.ts`, as the tests' times of day now
 have (`CLOCK`); but he said the findings about the tests wait until later.
 The two pull against each other, and it is his to say.

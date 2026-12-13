@@ -1306,7 +1306,8 @@ spelling in another.**
 - Better way: the log's words are named once in `modules/history-log.ts`,
   and the roll, Skip and the take-back read them there.
 
-**47. A Done's log lines and a Skip's are built twice.**
+**47. A Done's log lines and a Skip's are built twice. Fixed, with finding
+71.** `logTap` in `modules/history-log.ts` writes both. As it was found:
 - Where: `markReminderDone`, `modules/reminder-items.ts` lines 186 to 199,
   and `skipReminder`, lines 239 to 247: the time tapped, the two days from
   `doneLogDays`, the line, and the missed line taken back.
@@ -1386,8 +1387,12 @@ spelling in another.**
 
 ### Tangled
 
-**51. A damaged log stops a Done from being saved.** Checked by running the
-app's own Done and Skip on the Mac, with a stand-in for the phone's storage.
+**51. A damaged log stops a Done from being saved. Half fixed, with finding
+71.** A Done is now saved before its log line is written, and the alerts are
+brought up to date even when the line cannot be. Still to do, as one piece:
+the one reader for a log that cannot be read, and the one queue for the
+log's writes. As it was found, by running the app's own Done and Skip on the
+Mac, with a stand-in for the phone's storage:
 - Where: `markReminderDone` in `modules/reminder-items.ts` writes the log
   (line 192) before it saves the Done (line 200), and the log is read with
   a bare `JSON.parse` (`modules/history-log.ts` lines 60 and 101).
@@ -1463,7 +1468,8 @@ two differ.**
   code-word entry points there.
 
 **58. Done's second log line never runs, and the design still describes
-it.**
+it. Fixed, with finding 71.** A tap finds the reminder's own log itself, and
+the second write and the design's sentence are out. As it was found:
 - Where: `markReminderDone` in `modules/reminder-items.ts`, the comment in
   lines 171 to 174 and the second write in lines 193 to 196. The design,
   under **Daily on the shared list**: "Daily's list writes a visitor on
@@ -1667,7 +1673,29 @@ piece from `components/`; `app/` is still to be read whole.
 
 ### Faults: the app does the wrong thing
 
-**71. A second tap on Done, before the tick shows, skips a whole cycle.**
+**71. A second tap on Done, before the tick shows, skips a whole cycle.
+Fixed, on the Mac.** The rule is **A tap counts once** in
+`docs/reminder-shape.md`. `modules/taps.ts` holds what a tap does to a
+reminder, with its own tests, and the three doors in
+`modules/reminder-items.ts` are the only way to it, for the list and the
+alerts alike. Findings 47, 58 and 110 and half of 51 went with it.
+- The finding said a Weekly only wrote a second log line. It did more: the
+  second tap marked next week done and left this week not done. Checked by
+  running the code as it was before the fix. That is fixed too.
+- The same code had older faults, found by running the old and the new side by
+  side, and fixed with it:
+  - After a Done on a Monthly, Quarterly or Yearly, while the tick showed, the
+    next date could count as already done, and its alert was not set. It
+    happened when the next date fell earlier in its month than the saved day:
+    the 31st before a shorter month, a weekday of the month such as the 3rd
+    Monday, and a date Holidays moves to the day before.
+  - After a Skip on one of the dated kinds, the next one's alert refused its
+    Done, Skip and Delay.
+  - The alert for the next one, when the last was missed and never answered,
+    was taken to be for the missed one.
+- A fault found beside it is finding 119, fixed too.
+
+As it was found:
 - Where: `markDone` and `markMissedDone` in `components/CadenceListPage.tsx`,
   lines 272 to 279, and the door they call, `markReminderDone` in
   `modules/reminder-items.ts`.
@@ -1701,6 +1729,20 @@ piece from `components/`; `app/` is still to be read whole.
   instead about the time a second tap would mark does not work, because on
   the four dated kinds that is the next one. It is best built with
   findings 47, 51 and 58, which are the same function.
+
+**119. On a Weekly, Done after a Skip marks next week. Fixed, on the Mac.**
+The rule is **Skip finishes this time** in `docs/designed-implementation.md`,
+and `rowFireOf` in `scheduler/tree.ts` now keeps to it. Found while finding
+71 was built. As it was found:
+- Where: `rowFireOf`, which says which time a row's Done is for, and passed
+  over a skipped one.
+- What: the design says Done is still there after a Skip and takes the place
+  of Skipped. On a Weekly, flexible or not, the row's Done went to the next
+  week instead: the tick showed and this week stayed skipped. On a Weekly
+  that is not flexible, next week's alert then did not come. Daily and
+  Monthly did as the design says.
+- Checked by running: a Monday 5:00 PM Weekly skipped on December 14, then
+  Done on its row at 5:10, was marked done for December 21.
 
 **72. A birth year typed with two digits is saved as 20-something.**
 - Where: `parseDateText` in `components/DateTimeControl.tsx`, line 69, and the
@@ -2082,26 +2124,28 @@ the phone and for its storage. Nothing was changed. TypeScript is clean and
 
 ### Faults: the app does the wrong thing
 
-**95. Save on Edit puts back the reminder as it was when the page opened.**
+**95. Save on Edit puts back the reminder as it was when the page opened.
+Settled: the alert stays off the Edit page.**
 - Where: `persist` in `app/item-edit.tsx`, lines 373 to 403, and
   `assembleFormItem` in `modules/assemble-form-item.ts`, line 88, which
   starts from the copy the page read when it opened.
 - What: anything saved on that reminder while Edit is open is lost at Save: a
   Done, Skip, Snooze or OK tapped on its alert, and a missed day written by
-  the morning roll. The alert shows over the open page, so this takes nothing
-  unusual. The design says each change "reads the latest list, applies one
-  change".
+  the morning roll. The design says each change "reads the latest list,
+  applies one change".
 - Checked by running. A Monthly due December 12, with Edit open: Done on its
   alert moved it to January 12. A word added to the note and Save put it back
   to December 12, not done, while the log still says it was done. A Weekly
   lost its Done the same way, and a Daily with "Hold it until I delete it"
   lost its missed day.
-- Better way: Save hands over only what the person changed on the form, and it
-  is put on the reminder as it is saved now, inside the saved-list change.
-  When a Done has moved the date and the person did not touch the date, the
-  moved date stands. When the person did pick a new date and a Done has landed
-  too, which of them stands is Patrick's to say. Best built with finding 71,
-  the other half of the same trouble.
+- Settled with Patrick by the rule for an alert that comes due while Edit is
+  open, in `docs/designed-implementation.md` under **New and Edit**. Built.
+- Save itself is left as it is, so three rare ways remain: the person goes
+  to the notification list and answers an alert there; an alert is answered
+  while the phone is locked or another app is in front, with Edit left open;
+  and the app marks a missed day as it comes back to an open Edit page.
+- A new date picked on Edit stands when a Done lands before Save, as it does
+  now. Patrick tried it on his phone: the date he picked was on the line.
 
 **96. Replace from Backup cannot mend a damaged list.**
 - Where: `applyReplace` in `app/backup.tsx`, line 64, through `change` in
@@ -2175,9 +2219,8 @@ the phone and for its storage. Nothing was changed. TypeScript is clean and
   row and on an alert did nothing, all with no message. A name that could not
   be saved said nothing either. The holiday date, the Log and Home were found
   by reading.
-- When the list can be read but not written, a Done still goes on the log, and
-  the reminder stays as it was. Checked by running: two tries gave two log
-  lines and no Done.
+- When the list can be read but not written, the reminder stays as it was and
+  nothing goes on the log. Checked by running.
 - On an alert it is worse. The tap is written down as dealt with before its
   work is done (`persistedResponseChecker` in `scheduler/opening.ts`, lines
   123 to 126), so a Done that fails is not tried again, and the person has
@@ -2185,8 +2228,8 @@ the phone and for its storage. Nothing was changed. TypeScript is clean and
 - Better way: the one door for a change says so when it fails, in one
   message, so no page has to remember to, and the saves that are not the list
   use the same message. An alert's tap is written down once its work is done,
-  which is safe only when a tap handled twice changes nothing the second time,
-  so finding 71 comes first. Saving the Done before its log line is finding 51.
+  which is safe because a tap handled twice changes nothing the second time
+  (finding 71).
 
 **100. Four pages show a list that could not be read as an empty one.**
 - Where: `loadReminderItems` in `modules/reminder-items.ts`, lines 95 to 98,
@@ -2242,7 +2285,7 @@ the phone and for its storage. Nothing was changed. TypeScript is clean and
 - Where: `app/item-edit.tsx`, `persist`.
 - Checked by running: two quick taps on Save for a new Daily with no time saved
   one reminder, as it should, and put up "Back Up Daily Reminders?" twice.
-- Better way: Save takes one tap until it has finished. With finding 95.
+- Better way: Save takes one tap until it has finished.
 
 ### Not as the design says
 
@@ -2342,8 +2385,8 @@ lost.**
   The 30th can still be had by picking it in a longer month.
 - Checked by running: a Monthly on March 31, with April 30 picked, was saved as
   the 31st. Left alone at April 30, it was saved as the 31st too.
-- Better way: the form hands over whether the date was picked, as finding 95
-  has it do for everything, so a date left alone keeps the 31st. What a picked
+- Better way: the form hands over whether the date was picked, so a date left
+  alone keeps the 31st. What a picked
   last day means, that day or the end of the month, is Patrick's to say.
 
 ### Done in more than one place
@@ -2362,7 +2405,8 @@ lost.**
   page is its name, said once. Home and the list page already open a page that
   way (`app/home.tsx` line 264, `components/CadenceListPage.tsx` line 494). `returnTo` comes out with finding 106.
 
-**110. The alert's Delay has its own road, beside the list's.**
+**110. The alert's Delay has its own road, beside the list's. Fixed, with
+finding 71.** `snoozeReminder` takes both. As it was found:
 - Where: `app/_layout.tsx` lines 280 to 294, and `snoozeReminder` in
   `modules/reminder-items.ts`, lines 128 to 141.
 - What: Done and Skip each have one door that an alert and a row both use. A
@@ -2425,8 +2469,8 @@ lost.**
 - Where: `app/_layout.tsx` lines 190 to 298, with the buttons' registering at
   164 to 188.
 - What: the same file draws the app's pages, asks permission, runs the opening
-  and decides what every alert button does. No Mac test reaches the last, and
-  finding 99's lost tap and finding 110's second road are both in it.
+  and hands every alert button's tap to its door. No Mac test reaches the
+  last, and finding 99's lost tap is in it.
 - Better way: what a tapped alert does goes in one plain file in `scheduler/`,
   handed the tap, with tests; the startup file only passes the tap along.
 
@@ -2466,7 +2510,6 @@ lost.**
 - **Whether a restored list starts from today:** finding 98.
 - **What a reminder's details say about when it fires:** finding 107.
 - **The words on Backup and Settings:** finding 108.
-- **A new date picked on Edit while a Done lands:** finding 95.
 - **What picking a short month's last day means:** finding 118.
 
 ### Checked and kept

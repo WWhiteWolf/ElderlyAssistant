@@ -63,19 +63,40 @@ export interface BaseMoment {
  * the spring clock change skips moves that one day only.
  */
 export function baseMoment(item: ShapedItem, now: number): BaseMoment | null {
+    // The step back is for a Day after whose set time has passed.
+    return movedBase(item, now, (upcoming) => previousSet(item, upcoming));
+}
+
+/**
+ * The fire of the cycle the saved date names, or nothing when there is no
+ * date: the last day that exists in a short month, the weekday a Monthly
+ * pair picks in that month, and a holiday move, all taken in. It is the
+ * saved date's own cycle, so the one before it is never handed back.
+ */
+export function savedCycleFire(item: ShapedItem): number | null {
+    if (item.dueMoment === undefined) return null;
+    const on = civilDayOf(item.dueMoment);
+    // A weekday can fall before the saved day of the month.
+    const picksWeekday = item.repeatWeekdayList !== undefined && item.repeatWeekdayList.length > 0;
+    const from = timeOn(picksWeekday ? { ...on, day: 1 } : on, 0, 0) - 1;
+    const found = movedBase(item, from, () => null);
+    return found === null ? null : found.moment;
+}
+
+/**
+ * The next set occurrence after `now`, moved for Holidays: Holidays' one
+ * entry in the engine (Options made plug-in), in
+ * `modules/options/holidays/holiday-move.ts`. `previousOf` is the step back
+ * to the occurrence before.
+ */
+function movedBase(
+    item: ShapedItem,
+    now: number,
+    previousOf: (upcoming: number) => BaseMoment | null,
+): BaseMoment | null {
     const found = nextBase(item, now);
-    if (found === null) {
-        return null;
-    }
-    // Holidays' one entry in the engine (Options made plug-in): the move, in
-    // `modules/options/holidays/holiday-move.ts`. It is handed the step back
-    // to the occurrence before, for a Day after whose set time has passed.
-    return nextHolidayFire(
-        found,
-        () => previousSet(item, found.moment),
-        item,
-        now,
-    );
+    if (found === null) return null;
+    return nextHolidayFire(found, () => previousOf(found.moment), item, now);
 }
 
 /**

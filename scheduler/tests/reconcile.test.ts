@@ -28,6 +28,7 @@ function want(key: string, trigger: WantedTrigger, source: ReminderSourceCode = 
         body: `Time for ${key}!`,
         categoryIdentifier: 'routineactions',
         trigger,
+        dueAt: trigger.at,
     };
 }
 
@@ -37,6 +38,7 @@ function held(identifier: string, key: string, trigger: WantedTrigger | null, so
         key,
         source,
         trigger,
+        dueAt: trigger === null ? null : trigger.at,
         itemId: key,
         label: key,
         title: 'Daily Routine',
@@ -253,6 +255,16 @@ export function runReconcileTests(): void {
         assertSame(plan.create, [], 'nothing is invented for the unread source');
         assertSame(plan.replace, [], 'it is not replaced either');
         assertSame(plan.keep, 1, 'the held reminder is left untouched');
+    });
+
+    test('A change to the time an alert is for replaces the held reminder', () => {
+        const wanted = { ...want('monthly:a:20260601', TEN, 'monthly'), dueAt: NOW - 60000 };
+        const plan = reconcile([wanted], [held('n1', 'monthly:a:20260601', TEN, 'monthly')], REMINDER_SOURCE_CODES);
+        assertSame(plan.replace.map((one) => one.identifier), ['n1'], 'it is made afresh with its time');
+        const { dueAt: _dueAt, ...unread } = held('n1', 'monthly:a:20260601', TEN, 'monthly');
+        void _dueAt;
+        const again = reconcile([wanted], [unread], REMINDER_SOURCE_CODES);
+        assertSame(again.replace.map((one) => one.identifier), ['n1'], 'so is one that carries no time');
     });
 
     test('A change to either mark an alert carries replaces the held reminder', () => {

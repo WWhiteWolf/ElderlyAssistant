@@ -43,6 +43,8 @@ import { runSavedListStorageTests } from './savedliststorage.test.ts';
 import { runBackupSettingsTests } from './backupsettings.test.ts';
 import { runHomeOrderStorageTests, runHomeOrderTests } from './homeorder.test.ts';
 import { runListPlaceTests } from './listplace.test.ts';
+import { runAlertShowingTests } from './alertshowing.test.ts';
+import { runTapTests } from './taps.test.ts';
 import { runPresentedTests } from './presented.test.ts';
 import { runPurchaseStandingTests } from './purchasestanding.test.ts';
 import { runWaitTests } from './wait.test.ts';
@@ -138,6 +140,8 @@ runWaitTests();
 
     console.log('\nList place');
     runListPlaceTests();
+    runAlertShowingTests();
+    runTapTests();
 
     console.log('\nHome arrangement');
     runHomeOrderTests();

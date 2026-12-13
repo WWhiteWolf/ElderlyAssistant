@@ -578,7 +578,8 @@ reminder, the skipped row stays and shows Skipped where a snoozed time
 shows. It says Skipped on the day that was skipped only, every kind
 alike (Patrick, #148-new). Then it goes back to its usual day. Done is
 still there after a Skip, and it takes the place of Skipped with the
-tick.
+tick. While the row says Skipped, its Done is for the skipped time, on
+every kind alike, and the next one's alert still comes.
 
 Which day it shows on follows the day its own schedule chose, including
 a holiday move. The from-line names its page; a Birthday on Daily adds
@@ -619,8 +620,8 @@ together in `modules/daily-snooze.ts`.
 `alertInFront` in `scheduler/shown-on-date.ts` is the one answer to
 whether there is an alert to snooze. The row's button, the list and the
 alert's delay all use it, and `withWait` saves the Snooze for both. The
-one app-facing `snoozeReminder` door saves the list's choice and runs the
-scheduler. The shared page supplies only the item and chosen delay.
+one app-facing `snoozeReminder` door saves a Snooze or Delay from the list
+and from an alert, and runs the scheduler.
 `snoozeStandingOf` in `scheduler/tree.ts` is the one judgment of a saved
 snooze: which time it moved, whether it has given way to the new one, and
 whether it is over. The tree's answers, `withWait`, the missed lines and
@@ -628,11 +629,11 @@ the one clean-up, `clearSpentSnoozes`, all ask it.
 
 The log is one piece. Daily, the shared list, and the banner all write
 it. They do not each write their own. The list does not show it. Log in
-the header opens that page’s log only. Daily’s list writes a visitor on
-Daily’s log, and also on that other page’s log. A banner Done writes
-the item’s own log. A Skip, from the alert or the Snooze pop-up, writes
-Skipped on the item’s own log only, never on Daily’s for a visitor
-(Patrick, #148-new).
+the header opens that page’s log only. A Done, from the list or the alert,
+writes the item’s own log. A Skip, from the alert or the Snooze pop-up,
+writes Skipped on the item’s own log only, never on Daily’s for a visitor
+(Patrick, #148-new). The line is written once the Done or the Skip is
+saved, so nothing is logged that was not saved.
 Deleting one line asks first: Remove this log entry? (Patrick, #148-new).
 Cap 50.
 
@@ -669,6 +670,14 @@ date-and-time control for that kind, then Note. The date line comes
 from the table. Birthdays say Birthdate. Options in the header
 opens the sheet. Applied options show on the form. Daily’s every-day
 New and Edit have plenty of room between Name, the time, and Note.
+
+**An alert that comes due while New or Edit is open does not drop down
+over it** (Patrick). It goes to the phone's notification list with its
+buttons, and waits there until the person goes looking for it. Its sound
+still plays. The same holds while Holiday Dates is open on top of New or
+Edit. On every other page an alert drops down as well. Built for the
+iPhone, in `modules/alert-showing.ts`; how to do it on Android is not
+worked out.
 
 After Save succeeds for a new item, Memory asks whether to back up its
 data. Back Up Now opens the existing Backup & Restore process. Not Now
@@ -721,14 +730,13 @@ choices on theirs, and offers only the choices a tap would save.
   push-back for this occurrence only. Dated rows name this set for
   that occurrence. It is not an Options choice.
 
-A response is looked up in the category carried by that notification.
-Before an effect changes anything, the housing loads the item by id
-and confirms that its current row can carry that category. An old or
-impossible action changes nothing. Done, Skip, push-back, and the log
-go through the same change door the pages use. A banner Done from an
-earlier day is the old reminder. It is thrown away and does not mark
-the current occurrence. A banner Done from today marks today. The
-list’s Done is the current occurrence. OK acknowledges. Then
+A response is looked up in the category carried by that notification; an
+action that category does not hold changes nothing. Each alert carries the
+time it is for, `dueAt`, and the housing hands that time on. Done, Skip,
+push-back, and the log go through the same change door the pages use. Which
+time a tap marks, and when it changes nothing, are under **Done marks the
+one you tapped it on** and **A tap counts once** in
+`docs/reminder-shape.md`. OK acknowledges. Then
 keeps the shifted last day. Next Day moves that occurrence to tomorrow
 at the item's saved clock time. The list popup takes its push-back
 choices and words from this same catalog.

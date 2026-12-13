@@ -20,6 +20,7 @@ function reminder(key: string): WantedReminder {
         body: `Time for ${key}!`,
         categoryIdentifier: 'routineactions',
         trigger,
+        dueAt: trigger.at,
     };
 }
 

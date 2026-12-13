@@ -30,6 +30,15 @@ export function readTrigger(value: unknown): WantedTrigger | null {
     return { kind: 'date', at: fires.at };
 }
 
+/**
+ * Read `dueAt`, the time an alert is for, back from an alert the phone holds
+ * or has shown. Anything that is not a moment comes back as null: such an
+ * alert is made afresh, and its buttons change nothing.
+ */
+export function readDueAt(value: unknown): number | null {
+    return typeof value === 'number' ? value : null;
+}
+
 /** One reminder that the saved lists call for. */
 export interface WantedReminder {
     // Names this one reminder and nothing else. See makeKey below.
@@ -49,6 +58,10 @@ export interface WantedReminder {
     // A few reminders deliberately have no buttons at all, and leave it out.
     categoryIdentifier?: string;
     trigger: WantedTrigger;
+    // The time the alert is for: the one its Done, Skip and push-backs act
+    // on. It is not always when the alert speaks, since a snooze moves that.
+    // Nothing when the reminder has no such time.
+    dueAt: number | null;
     /**
      * The due day did not exist in that month, so the last day that does
      * exist was used instead.

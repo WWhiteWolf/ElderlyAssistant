@@ -509,6 +509,18 @@ which one is nearer decides it. His example is a Daily at 11 PM for
 medication, often ticked off after midnight; with some medications,
 knowing it was taken matters a great deal.
 
+**A tap counts once.** Every tap on Done, Skip, Snooze or Delay says which
+time it is for: a row, the time it was showing; a missed line, its own day;
+the Snooze pop-up, the time it was opened for; an alert, the time it was
+sent for, which a snooze does not move. One question, `tapTakenOn` in
+`scheduler/shown-on-date.ts`, says whether that time is still there to act
+on. A time already done or skipped is not, and neither is a day the
+reminder has been moved off, so a second tap or an old alert changes
+nothing and writes nothing on the log. Once a row shows its tick, a tap on
+it is un-checking, under **What Done does** in
+`docs/designed-implementation.md`. Done on the list after a Skip is taken,
+under **Skip finishes this time** there.
+
 **One live firing** (Patrick, #151-new; built). Each reminder has
 one firing alive at a time, never more. Done, Snooze, Skip and the
 alert all work on that one. A past one still hanging is the live one;
@@ -546,9 +558,8 @@ Snooze button comes and goes is under **One live firing**. Beyond that:
   what Daily shows is under **Visitors** in
   `docs/designed-implementation.md`. To change when a coming reminder
   shows, change its time.
-- A delay tapped on an alert already done does nothing. A Weekly marked
-  done ahead of its day stays off Daily that day and is not called
-  missed.
+- A Weekly marked done ahead of its day stays off Daily that day and is
+  not called missed.
 
 **A late Done is taken, not missed** (Patrick, #151-new; built 166-new).
 Done on last night's banner after midnight records that one as taken,

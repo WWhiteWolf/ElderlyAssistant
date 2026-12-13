@@ -26,7 +26,7 @@ import { armDepthFor } from './armdepth.ts';
 import { EARLY_REMINDER_BUTTONS_CODE } from './banneractions.ts';
 import type { BannerButtonsCode } from './banneractions.ts';
 import type { LeadTime, ReminderSourceCode, ShapedItem } from './inputshape.ts';
-import { answerOn } from './tree.ts';
+import { alertFireOf, answerOn } from './tree.ts';
 import { translateReminderItem } from './translators/translate.ts';
 import { makeKey } from './types.ts';
 import type { WantedReminder } from './types.ts';
@@ -160,7 +160,7 @@ function pushBackReminder(item: ShapedItem, at: number): WantedReminder {
     return alertOf(item, source, ONE_MOMENT_PART, at, item.bannerButtonsCode);
 }
 
-/** What every alert of an item carries: its name, its words, its buttons and its moment. */
+/** What every alert of an item carries: its name, its words, its buttons, its moment and the time it is for. */
 function alertOf(
     item: ShapedItem,
     source: ReminderSourceCode,
@@ -177,6 +177,7 @@ function alertOf(
         body: item.bannerBodyText ?? '',
         categoryIdentifier: buttons,
         trigger: { kind: 'date', at },
+        dueAt: alertFireOf(item, at),
     };
 }
 

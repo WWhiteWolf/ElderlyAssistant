@@ -14,7 +14,7 @@
 
 import { fireAfter } from './leadmoments.ts';
 import type { ClockTimes } from './leadmoments.ts';
-import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, fireDealtWith, missedFireOf, reminderFactsOf, rowFireOf, snoozeStandingOf, tickShowsAt, type Snooze, type SnoozeTap } from './tree.ts';
+import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, dayFireOf, fireDealtWith, fireDone, reminderFactsOf, rowFireOf, snoozeStandingOf, tickShowsAt, type Snooze, type TapPlace } from './tree.ts';
 import { asksShortSnoozeMinutesOf, livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
 import { pushBackChoicesOf } from './banneractions.ts';
 import type { PushBackWordCode, ShapedItem } from './inputshape.ts';
@@ -22,7 +22,7 @@ import { dailyListSnoozeChoices } from '../modules/daily-snooze.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { isSameDate, noonOfDay, sameCalendarDay } from '../constants/dates.ts';
 
-export type { SnoozeTap } from './tree.ts';
+export type { TapPlace } from './tree.ts';
 
 /** True when the item's saved year, month and day are that calendar day. */
 export function isDateOf(item: ReminderItem, when: Date): boolean {
@@ -95,11 +95,11 @@ export interface AlertInFront {
  *
  * The row's button, the list's Snooze and the alert's delay all ask this.
  */
-export function alertInFront(item: ReminderItem, now: number, tap: SnoozeTap): AlertInFront | null {
+export function alertInFront(item: ReminderItem, now: number, tap: TapPlace): AlertInFront | null {
     return shapedAlertInFront(translateReminderItem(item), now, tap);
 }
 
-function shapedAlertInFront(shaped: ShapedItem, now: number, tap: SnoozeTap): AlertInFront | null {
+function shapedAlertInFront(shaped: ShapedItem, now: number, tap: TapPlace): AlertInFront | null {
     const asked = alertWordOf(shaped, now, tap);
     const answer = decide(asked.word);
     return answer.hasSnoozeButton ? { fire: asked.fire, takesSnooze: answer.takesSnooze } : null;
@@ -116,12 +116,15 @@ function pushTakes(alert: AlertInFront, wordCode: PushBackWordCode, destination:
     return alert.takesSnooze && sameCalendarDay(now, destination);
 }
 
-/** One choice in the Snooze pop-up: its name, its word, and where it moves
- *  the reminder from the tap. */
-export interface PushBackChoice {
-    label: string;
+/** A Snooze or Delay to save: its word, and where it moves the reminder from the tap. */
+export interface PushBack {
     wordCode: PushBackWordCode;
-    stampAt: (from: number) => number;
+    stampAt: (from: number, item: ReminderItem) => number;
+}
+
+/** One choice in the Snooze pop-up: a Snooze or Delay with its name. */
+export interface PushBackChoice extends PushBack {
+    label: string;
 }
 
 /**
@@ -140,7 +143,7 @@ export function pushBackChoicesNow(item: ReminderItem, now: number): PushBackCho
         stampAt: choice.stampAt,
     }));
     const offered = asksShortSnoozeMinutesOf(item.kind) ? dailyListSnoozeChoices(own) : own;
-    return offered.filter((choice) => pushTakes(alert, choice.wordCode, choice.stampAt(now), now));
+    return offered.filter((choice) => pushTakes(alert, choice.wordCode, choice.stampAt(now, item), now));
 }
 
 /**
@@ -190,7 +193,7 @@ export function withWait(
     destination: number,
     wordCode: PushBackWordCode,
     now: number,
-    tap: SnoozeTap,
+    tap: TapPlace,
 ): ReminderItem {
     const shaped = translateReminderItem(item);
     const alert = shapedAlertInFront(shaped, now, tap);
@@ -325,15 +328,15 @@ export function withSkip(item: ReminderItem, stamp: number): ReminderItem {
     return { ...withoutMissedDays(withoutWait(item), [stamp]), skippedCycleStamp: stamp };
 }
 
-/** What an alert's button does to the reminder: Done, Skip, or a delay. */
-export type AlertEffect = 'done' | 'skip' | 'delay';
+/** What a tap does to the reminder: Done, Skip, or a push-back, Snooze or Delay. */
+export type TapEffect = 'done' | 'skip' | 'pushBack';
 
 /**
- * The time an alert that spoke at `firedAt` belongs to (piece 5b): the one
- * its Done marks and its Skip finishes, whatever time it is tapped.
+ * The time of the live firing at `at`: the one an alert speaking then
+ * belongs to, and the one the Snooze pop-up acts on.
  */
-export function alertFireOfItem(item: ReminderItem, firedAt: number): number | null {
-    return alertFireOf(translateReminderItem(item), firedAt);
+export function alertFireOfItem(item: ReminderItem, at: number): number | null {
+    return alertFireOf(translateReminderItem(item), at);
 }
 
 /** The time a row's Done marks at `now`: the time the row shows (piece 5b). */
@@ -341,25 +344,42 @@ export function rowFireOfItem(item: ReminderItem, now: number): number | null {
     return rowFireOf(translateReminderItem(item), now);
 }
 
+/** A tap that is taken, with the time it is for; nothing for a listing with no time. */
+export interface TapTaken {
+    fire: number | null;
+}
+
 /**
- * True when an alert's button still acts on its reminder (piece 5b).
+ * Whether a tap for the time `due` names is taken, or nothing when it is not.
  *
- * The tree answers, in place of reading the alert's button set: the reminder
- * can be done, skipped or snoozed, and the time the alert belongs to has not
- * already been dealt with by Done or Skip. An old alert for a time already
- * dealt with changes nothing. A delay also asks the Snooze button, as the
- * row's Snooze does.
+ * A tap says which time it is for, and this is the one question asked of it:
+ * the reminder can be done, skipped or pushed back; that time is still one of
+ * the reminder's; and Done or Skip has not already dealt with it. So a second
+ * tap changes nothing, and neither does an old alert for a time already dealt
+ * with or for a day the reminder has been moved off. A row with no time, such
+ * as one with no date, hands nothing, and its Done is taken once.
+ *
+ * On the list, Done is still there after a Skip and takes its place.
+ * An alert for a skipped time is over.
  */
-export function alertActionApplies(item: ReminderItem, effect: AlertEffect, firedAt: number, now: number): boolean {
+export function tapTakenOn(
+    item: ReminderItem,
+    effect: TapEffect,
+    due: number | null,
+    now: number,
+    tap: TapPlace,
+): TapTaken | null {
     const shaped = translateReminderItem(item);
     const r = reminderFactsOf(shaped);
-    if (effect === 'done' && !r.canBeDone) return false;
-    if (effect === 'skip' && !r.repeats) return false;
-    if (effect === 'delay' && !r.canBeSnoozed) return false;
-    const fire = alertFireOf(shaped, firedAt);
-    if (fire === null) return false;
-    // A reminder that Done ends, once done, is dealt with on every day.
-    return !fireDealtWith(shaped, fire, now);
+    if (effect === 'done' && !r.canBeDone) return null;
+    if (effect === 'skip' && !(r.repeats && r.hasTime)) return null;
+    if (effect === 'pushBack' && !r.canBeSnoozed) return null;
+    if (due === null) return effect === 'done' && !shaped.isDoneBit ? { fire: null } : null;
+    const fire = dayFireOf(shaped, due);
+    if (fire === null) return null;
+    if (fireDone(shaped, fire, now)) return null;
+    const doneOverSkip = effect === 'done' && tap === 'list';
+    return !doneOverSkip && fireDealtWith(shaped, fire, now) ? null : { fire };
 }
 
 /**
@@ -380,11 +400,6 @@ function shapedFireIsLive(shaped: ShapedItem, fire: number, now: number): boolea
     return next === null || next > now;
 }
 
-/** The time a missed day's line is about: the one its Done marks (piece 5b). */
-export function missedFireOfItem(item: ReminderItem, day: number): number | null {
-    return missedFireOf(translateReminderItem(item), day);
-}
-
 /**
  * The missed day whose line carries Done and Snooze on the reminder's own
  * page, or nothing (Patrick, #163-new). That is a missed time still live:
@@ -398,7 +413,7 @@ export function liveMissedDay(item: ReminderItem, now: number): number | null {
     if (shaped.repeatUnitCode === undefined) return null;
     const days = shapedMissedDaysShowing(shaped, now);
     for (let i = days.length - 1; i >= 0; i--) {
-        const fire = missedFireOf(shaped, days[i]);
+        const fire = dayFireOf(shaped, days[i]);
         if (fire === null) continue;
         if (shapedFireIsLive(shaped, fire, now) && !fireDealtWith(shaped, fire, now)) return days[i];
     }
