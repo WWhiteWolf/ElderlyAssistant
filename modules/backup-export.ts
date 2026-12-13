@@ -1,7 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Alert, Platform } from 'react-native';
+import { phoneStorage } from './phone-storage';
 import { backupFileText, type BackupData } from './backup-file';
 import { readBackupSettings } from './backup-settings';
 import { homeOrderText, readHomeArrangement } from './home-badges';
@@ -76,8 +76,8 @@ export async function exportBackup(): Promise<void> {
     try {
         const [saved, settings, arrangement] = await Promise.all([
             readSavedReminderItems(),
-            readBackupSettings(AsyncStorage),
-            readHomeArrangement(AsyncStorage),
+            readBackupSettings(phoneStorage),
+            readHomeArrangement(phoneStorage),
         ]);
         if (saved.failed) {
             throw new Error('The saved reminder list could not be read.');

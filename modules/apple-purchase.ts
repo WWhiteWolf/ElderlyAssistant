@@ -1,5 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
+import { phoneStorage } from './phone-storage';
 import {
     FULL_PRODUCT_ID,
     addingAndChangingWaitsNow,
@@ -41,7 +41,7 @@ function openPurchaseNotice(): void {
 
 async function readStanding(): Promise<AppleStanding | null> {
     try {
-        const raw = await AsyncStorage.getItem(SAVED.applePurchase.name);
+        const raw = await phoneStorage.getItem(SAVED.applePurchase.name);
         if (!raw) return null;
         const parsed = JSON.parse(raw) as Partial<AppleStanding>;
         if (typeof parsed.purchased !== 'boolean') return null;
@@ -53,11 +53,15 @@ async function readStanding(): Promise<AppleStanding | null> {
     }
 }
 
+/**
+ * Keep Apple's answer. Saving it is quiet when it fails: the answer is in hand
+ * for now, and Apple is asked again at the next opening.
+ */
 async function writeStanding(next: AppleStanding): Promise<void> {
     standing = next;
     standingLoaded = true;
     if (next.purchased) noticeOpen = false;
-    await AsyncStorage.setItem(SAVED.applePurchase.name, JSON.stringify(next));
+    await phoneStorage.setItem(SAVED.applePurchase.name, JSON.stringify(next)).catch(() => undefined);
     notify();
 }
 

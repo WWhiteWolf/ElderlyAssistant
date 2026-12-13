@@ -1,20 +1,15 @@
 import { savedNamesWhereBackup } from '../constants/saved-names.ts';
 import type { BackupData } from './backup-file.ts';
+import type { ReadingStorage } from './phone-storage.ts';
 
 /** The one list of Settings names that a backup carries, read from the saved names. */
 export const BACKUP_SETTING_NAMES = savedNamesWhereBackup('setting');
-
-export interface KeyValueStorage {
-    getItem(key: string): Promise<string | null>;
-    setItem(key: string, value: string): Promise<void>;
-    removeItem(key: string): Promise<void>;
-}
 
 /** What Replace puts on the phone, by saved name. Null takes the thing off. */
 export type Restore = Record<string, string | null>;
 
 export async function readBackupSettings(
-    storage: Pick<KeyValueStorage, 'getItem'>,
+    storage: ReadingStorage,
 ): Promise<BackupData> {
     const out: BackupData = {};
     for (const key of BACKUP_SETTING_NAMES) {

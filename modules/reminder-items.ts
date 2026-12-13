@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PAGE_LABELS } from '../constants/page-names';
 import { DAY_NAMES, fullDateText, sameCalendarDay, twelveHourTime, weekdayDateText } from '../constants/dates';
 import {
@@ -7,6 +6,7 @@ import {
     runCycleReset,
 } from '../scheduler/scheduler';
 import { warnIfFull } from '../scheduler/warn';
+import { BANNER_ACTION_DEFINITIONS } from '../scheduler/banneractions';
 import {
     translateReminderItem,
     doneActionCodeOf,
@@ -16,13 +16,10 @@ import {
     leftOffCalendarOf,
     livesOnDailyOf,
 } from '../scheduler/translators/translate';
-export { doneActionCodeOf, hasNoDayOf, itemNameOf, keepsBirthYearOf, leftOffCalendarOf, livesOnDailyOf };
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
 import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, isDateOf, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, withoutMissedDays, type PushBack, type PushBackChoice, type TapPlace } from '../scheduler/shown-on-date';
 import { comingUpWordsOf, missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
 import type { ClockTimes } from '../scheduler/leadmoments';
-export { withoutMissedDays };
-export type { MissedLine };
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { reminderLogs, type TapWord } from './history-log';
 import { doneTapped, pushBackTapped, skipTapped, type Tapped } from './taps';
@@ -33,8 +30,13 @@ import {
     type SavedReminderListRead,
 } from './reminder-list-storage';
 import { mergeWith, replaceWith, type CheckedBackup } from './backup-restore';
+import { changeNotSaved, logLineNotSaved, savedOrSaid, tapOn } from './not-saved';
+import { phoneStorage } from './phone-storage';
 import { loadEnteredHolidayDates } from './options/holidays/holiday-dates';
 
+export { doneActionCodeOf, hasNoDayOf, itemNameOf, keepsBirthYearOf, leftOffCalendarOf, livesOnDailyOf };
+export { withoutMissedDays };
+export type { MissedLine };
 export type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types';
 export {
     quarterlyStepDaysOf,
@@ -90,30 +92,44 @@ export async function loadReminderItems(): Promise<ReminderItem[]> {
     return saved.failed ? [] : saved.items;
 }
 
-// Bring the phone's alerts up to date, and say so when they do not all fit.
-async function setAlerts(): Promise<void> {
+/**
+ * Bring the phone's alerts up to date, and say so when they do not all fit. A
+ * Settings time or a typed holiday date, once saved, only needs this.
+ */
+export async function setAlerts(): Promise<void> {
     warnIfFull(await runScheduler());
 }
 
-// One app-facing door for every change. Finish any rollover first, apply the
-// patch to the latest list inside the neutral storage queue, release that
-// queue, and only then run the scheduler. `afterSave` is what else the change
-// writes, such as its log line: it waits until the list is saved, so nothing
-// is logged that was not saved, and the phone's reminders are brought up to
-// date even when it fails.
-export async function applyReminderChange(
+// One change to the saved list. Any rollover is finished first, then the patch
+// is applied to the latest list inside the neutral storage queue. It throws
+// when the list cannot be read or saved, so only the doors below use it.
+async function changeReminders(
     patch: (items: ReminderItem[]) => ReminderItem[],
-    afterSave: () => Promise<void> = async () => {},
 ): Promise<ReminderItem[]> {
     await runDailyReset();
     await runCycleReset();
-    const next = await changeSavedReminderItems(patch);
-    try {
-        await afterSave();
-    } finally {
-        await setAlerts();
-    }
-    return next;
+    return changeSavedReminderItems(patch);
+}
+
+/**
+ * The app-facing door for a change: the list is saved, and then the phone's
+ * alerts are set from it. One that cannot be saved is said, as `what`, and the
+ * answer is null. The patch is run again for each Try Again, on the list as it
+ * is then. `alongside` is what else is saved once the list is, such as a log
+ * line; it does not hold up the alerts.
+ */
+export async function applyReminderChange(
+    patch: (items: ReminderItem[]) => ReminderItem[],
+    what?: string,
+    alongside: () => Promise<unknown> = async () => {},
+): Promise<ReminderItem[] | null> {
+    let items: ReminderItem[] = [];
+    const saved = await savedOrSaid(async () => {
+        items = await changeReminders(patch);
+    }, changeNotSaved(what));
+    if (!saved) return null;
+    await Promise.all([setAlerts(), alongside()]);
+    return items;
 }
 
 /**
@@ -124,15 +140,20 @@ export function replaceFromBackup(backup: CheckedBackup): Promise<boolean> {
     return replaceWith(backup, Date.now(), {
         rollDay: runDailyReset,
         inListTurn: takeReminderListTurn,
-        storage: AsyncStorage,
-        readHolidayDates: () => loadEnteredHolidayDates(AsyncStorage),
+        storage: phoneStorage,
+        readHolidayDates: () => loadEnteredHolidayDates(phoneStorage),
         setAlerts,
     });
 }
 
-/** The one app-facing door for adding what a backup has and the phone does not. */
-export function mergeFromBackup(backup: CheckedBackup): ReturnType<typeof mergeWith> {
-    return mergeWith(backup, applyReminderChange);
+/**
+ * The one app-facing door for adding what a backup has and the phone does not.
+ * The Backup page says what happened, so a failure is not said here.
+ */
+export async function mergeFromBackup(backup: CheckedBackup): ReturnType<typeof mergeWith> {
+    const outcome = await mergeWith(backup, changeReminders);
+    if (outcome === 'merged') await setAlerts();
+    return outcome;
 }
 
 export type SnoozeReminderResult = {
@@ -140,50 +161,65 @@ export type SnoozeReminderResult = {
     item: ReminderItem;
 };
 
+// The doors for a tap. Each acts on the time `due` names. A Done or a Skip
+// keeps the time it was tapped, however late a Try Again saves it. A push-back
+// counts from when it is saved, or a short one could be over by then.
+// `what` is how an alert's button says which tap was not saved, since the
+// person may see the message long after. A tap on a page needs none.
+
 // One app-facing door for Snooze and Delay: the list's pop-up and an alert
-// both come here. The push starts at the tap, on the time `due` names. When
-// that time is dealt with, there is no alert to push back any more, or the
-// choice is no longer taken, nothing changes and the answer is null.
+// both come here. When that time is dealt with, there is no alert to push back
+// any more, the choice is no longer taken, or it could not be saved, the
+// answer is null.
 export async function snoozeReminder(
     id: string,
     push: PushBack,
     due: number | null,
     tap: TapPlace,
-    now: number = Date.now(),
+    what?: string,
 ): Promise<SnoozeReminderResult | null> {
     let changed: ReminderItem | undefined;
-    const items = await applyReminderChange((list) => list.map((one) => {
-        if (one.id !== id) return one;
-        const waited = pushBackTapped(one, due, push, now, tap);
-        if (waited === null) return one;
-        changed = waited;
-        return waited;
-    }));
-    return changed === undefined ? null : { items, item: changed };
+    const items = await applyReminderChange((list) => {
+        changed = undefined;
+        return list.map((one) => {
+            if (one.id !== id) return one;
+            const waited = pushBackTapped(one, due, push, Date.now(), tap);
+            if (waited === null) return one;
+            changed = waited;
+            return waited;
+        });
+    }, what);
+    return items === null || changed === undefined ? null : { items, item: changed };
 }
 
+/** The button whose name a tap goes by, for each word the log has for one. */
+const BUTTON_OF: Record<TapWord, keyof typeof BANNER_ACTION_DEFINITIONS> = { done: 'done', skipped: 'skip' };
+
 /**
- * The one way a Done or a Skip is saved: the reminder is changed, and the
- * line goes on its own page's log only when the tap was taken.
+ * The one way a Done or a Skip is saved: the reminder is changed, and then the
+ * line goes on its own page's log, only when the tap was taken. The time of the
+ * tap is read once, so a Try Again saves and logs that same time.
  */
 async function saveTap(
     id: string,
-    tapOf: (item: ReminderItem) => Tapped | null,
-    what: TapWord,
-    tappedAt: number,
+    tapOf: (item: ReminderItem, tappedAt: number) => Tapped | null,
+    word: TapWord,
+    what: string | undefined,
 ): Promise<void> {
-    const taken: { before: ReminderItem; fire: number | null }[] = [];
-    await applyReminderChange(
-        (list) => list.map((one) => {
-            const tapped = one.id === id ? tapOf(one) : null;
+    const tappedAt = Date.now();
+    let taken: { before: ReminderItem; fire: number | null }[] = [];
+    await applyReminderChange((list) => {
+        taken = [];
+        return list.map((one) => {
+            const tapped = one.id === id ? tapOf(one, tappedAt) : null;
             if (tapped === null) return one;
             taken.push({ before: one, fire: tapped.fire });
             return tapped.item;
-        }),
-        async () => {
-            for (const { before, fire } of taken) await reminderLogs.logTap(before, fire, what, tappedAt);
-        },
-    );
+        });
+    }, what, () => Promise.all(taken.map(({ before, fire }) => savedOrSaid(
+        () => reminderLogs.logTap(before, fire, word, tappedAt),
+        logLineNotSaved(tapOn(BANNER_ACTION_DEFINITIONS[BUTTON_OF[word]].buttonTitle, before.label)),
+    ))));
 }
 
 /**
@@ -191,16 +227,16 @@ async function saveTap(
  * each with the time it is for. What Done does, and when a tap is
  * not taken, is in `modules/taps.ts`.
  */
-export function markReminderDone(id: string, due: number | null, tap: TapPlace, tappedAt: number = Date.now()): Promise<void> {
-    return saveTap(id, (one) => doneTapped(one, due, tappedAt, tap), 'done', tappedAt);
+export function markReminderDone(id: string, due: number | null, tap: TapPlace, what?: string): Promise<void> {
+    return saveTap(id, (one, tappedAt) => doneTapped(one, due, tappedAt, tap), 'done', what);
 }
 
 /**
  * The one door for Skip: an alert and the Snooze pop-up both come here,
  * each with the time it is for.
  */
-export function skipReminder(id: string, due: number | null, tap: TapPlace, tappedAt: number = Date.now()): Promise<void> {
-    return saveTap(id, (one) => skipTapped(one, due, tappedAt, tap), 'skipped', tappedAt);
+export function skipReminder(id: string, due: number | null, tap: TapPlace, what?: string): Promise<void> {
+    return saveTap(id, (one, tappedAt) => skipTapped(one, due, tappedAt, tap), 'skipped', what);
 }
 
 /**
@@ -209,12 +245,9 @@ export function skipReminder(id: string, due: number | null, tap: TapPlace, tapp
  * OK on any other alert changes nothing and saves nothing. It works with the
  * app left closed, as Skip does.
  */
-export async function recordEarlyOk(id: string, firedAt: number, earlyReminderBit: boolean): Promise<void> {
-    const items = await loadReminderItems();
-    const item = items.find((one) => one.id === id);
-    if (!item || withEarlyOk(item, firedAt, earlyReminderBit) === item) return;
-    await applyReminderChange((list) => list.map((one) =>
-        one.id === id ? withEarlyOk(one, firedAt, earlyReminderBit) : one));
+export async function recordEarlyOk(id: string, firedAt: number, earlyReminderBit: boolean, what?: string): Promise<void> {
+    if (!earlyReminderBit) return;
+    await applyReminderChange((list) => list.map((one) => one.id === id ? withEarlyOk(one, firedAt) : one), what);
 }
 
 /** True when Skip on this time would be taken: Skip sits in the Snooze pop-up then. */

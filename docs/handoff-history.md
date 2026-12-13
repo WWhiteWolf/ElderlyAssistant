@@ -17,6 +17,23 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 224-new (2026-12-13): a save that fails now says so, built on the Mac, findings 99 and 62; the app is to have a log of its own; a Done keeps the time it was tapped
+
+- **Commit.** Patrick said 223-new was committed.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory Fix save that fails w/o telling you".
+- **Built.** Every save the person makes says so when it fails, in one message, Not Saved, with Try Again and OK. Claude proposed the words, and Patrick agreed. The whole app uses the phone's storage through one file, which puts back what was there when a save fails. How it works is in `docs/designed-implementation.md` under **A save that fails**.
+- **Part of finding 99's better way was not used.** An alert's tap is still written down before its work. The iPhone does not hand a tap back once the app has been closed, and a Snooze or Delay handled twice can move the reminder again; the second was run on the Mac, the first read in the notification tool's code. That the iPhone's storage goes on handing back a value it could not save was read in the storage tool's code, not seen on a phone.
+- **Two places the finding had missed were fixed with it:** the look in Settings, and Apple's saved answer about the purchase.
+- **Patrick asked whether the work followed his rule** against the easier way and against a thing in two places. It did not, fully: five easier ways and two repeats. Among them, two messages could come up at once, Not Saved could come before the opening notice, two quick taps on + in Letters or Page moved one step, and the test that watches for silent saves could pass a file that had one. All seven were put right on a go of their own. Finding 62, the saved look read by two copies of the same code, went with them.
+- **How rare it is.** Patrick asked what would have to be full, and said he could not live long enough to fill his phone. He was fine with it as a small safety net.
+- **Decided: the app gets a log of its own.** He asked whether the log could also keep track of things for the app. His answer to his own question: a separate log, for the app to work from and never shown, apart from every other function. The ruling is in `docs/rulings.md`. What it logs is for its own sitting.
+- **Decided: a Done keeps the time it was tapped** when Try Again saves it later, and Skip the same. Run through a midnight on every kind that has them. Snooze and Delay count from Try Again, Claude's choice, told to him before his go.
+- **An order suggested, at his asking.** Claude's, not his ruling: the failed saves, finding 100, a phone build, Expo 58, the app's log, the medicines log, backups that carry the logs.
+- **Found beside it, not fixed.** Snooze on yesterday's Daily alert, tapped after today's has come, snoozes today's.
+- **Next.** Finding 100, which Patrick chose to start fresh in the next sitting.
+- **Checks.** TypeScript clean; 838 of 838. The app bundles for the iPhone. Nothing from this sitting is on the phone.
+
 ## 223-new (2026-12-13): Restore from a backup fixed on the Mac as one piece, findings 96, 97, 98 and 113; protection for a Replace cut off partway built and taken out again; build 141 on his phone
 
 - **Commit.** Patrick said 222-new was committed.

@@ -1,6 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, createElement, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, createElement, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Appearance } from 'react-native';
+import { savedOrSaid } from '../modules/not-saved';
+import { phoneStorage } from '../modules/phone-storage';
 import { SAVED } from './saved-names';
 
 // Shared two-theme foundation (session #45).
@@ -196,6 +197,7 @@ export const Themes: Record<ThemeName, Theme> = {
 // First-launch default and fallback when no stored choice exists (#48:
 // the Settings "App Colors" buttons are now the way to switch themes).
 export const DEFAULT_THEME: ThemeName = 'light';
+const DEFAULT_POPUP_STYLE: PopupStyle = 'match';
 
 // ---- Live theme switching (built #48) ----------------------------------
 // ThemeProvider (wrapped around the app in app/_layout.tsx) holds the
@@ -233,8 +235,27 @@ function parseLookShift(raw: string | null): LookShift {
 
 async function readLookByTheme(keys: Record<ThemeName, string>): Promise<LookByTheme> {
     return {
-        light: parseLookShift(await AsyncStorage.getItem(keys.light)),
-        dark: parseLookShift(await AsyncStorage.getItem(keys.dark)),
+        light: parseLookShift(await phoneStorage.getItem(keys.light)),
+        dark: parseLookShift(await phoneStorage.getItem(keys.dark)),
+    };
+}
+
+interface SavedLook {
+    themeName: ThemeName;
+    popupStyle: PopupStyle;
+    lettering: LookByTheme;
+    page: LookByTheme;
+}
+
+/** The look as it is saved, the whole of it, with the app's own for what was never chosen. */
+async function readSavedLook(): Promise<SavedLook> {
+    const theme = await phoneStorage.getItem(SAVED.theme.name);
+    const popup = await phoneStorage.getItem(SAVED.popupStyle.name);
+    return {
+        themeName: theme === 'light' || theme === 'dark' ? theme : DEFAULT_THEME,
+        popupStyle: popup === 'match' || popup === 'phone' ? popup : DEFAULT_POPUP_STYLE,
+        lettering: await readLookByTheme(LETTERING_STORAGE_KEYS),
+        page: await readLookByTheme(PAGE_STORAGE_KEYS),
     };
 }
 
@@ -351,7 +372,7 @@ const ThemeContext = createContext<ThemeControls | null>(null);
 // with createElement instead.
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const [themeName, setThemeNameState] = useState<ThemeName>(DEFAULT_THEME);
-    const [popupStyle, setPopupStyleState] = useState<PopupStyle>('match');
+    const [popupStyle, setPopupStyleState] = useState<PopupStyle>(DEFAULT_POPUP_STYLE);
     const [letteringByTheme, setLetteringByTheme] = useState<LookByTheme>(MIDDLE_LOOK);
     const [pageByTheme, setPageByTheme] = useState<LookByTheme>(MIDDLE_LOOK);
     const [preferencesReady, setPreferencesReady] = useState(false);
@@ -359,33 +380,29 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const letteringShift = letteringByTheme[themeName];
     const pageShift = pageByTheme[themeName];
 
+    // Show the whole look as it is saved. When any of it cannot be read, what
+    // is showing stays.
+    const reloadPreferences = useCallback(async () => {
+        try {
+            const look = await readSavedLook();
+            setThemeNameState(look.themeName);
+            setPopupStyleState(look.popupStyle);
+            setLetteringByTheme(look.lettering);
+            setPageByTheme(look.page);
+            // Set before the health notice can run, so Alert styling is right.
+            Appearance.setColorScheme(look.popupStyle === 'match' ? look.themeName : 'unspecified');
+        } catch (problem) {
+            console.error(problem);
+        }
+    }, []);
+
     // Load the saved choices once at startup. Until they arrive the app
     // shows DEFAULT_THEME, so a dark-theme user may see a brief light
     // flash on launch.
     useEffect(() => {
-        (async () => {
-            let loadedTheme: ThemeName = DEFAULT_THEME;
-            let loadedPopup: PopupStyle = 'match';
-            try {
-                const t = await AsyncStorage.getItem(SAVED.theme.name);
-                if (t === 'light' || t === 'dark') loadedTheme = t;
-                const p = await AsyncStorage.getItem(SAVED.popupStyle.name);
-                if (p === 'match' || p === 'phone') loadedPopup = p;
-                const letters = await readLookByTheme(LETTERING_STORAGE_KEYS);
-                const page = await readLookByTheme(PAGE_STORAGE_KEYS);
-                setThemeNameState(loadedTheme);
-                setPopupStyleState(loadedPopup);
-                setLetteringByTheme(letters);
-                setPageByTheme(page);
-            } catch (e) {
-                console.error(e);
-            } finally {
-                // Set before the health notice can run, so Alert styling is right.
-                Appearance.setColorScheme(loadedPopup === 'match' ? loadedTheme : 'unspecified');
-                setPreferencesReady(true);
-            }
-        })();
-    }, []);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- nothing is set until the look has been read
+        void reloadPreferences().finally(() => setPreferencesReady(true));
+    }, [reloadPreferences]);
 
     // Tell iOS which style its own pieces (Alert popups, share sheet,
     // file picker) should use: the app's theme, or the phone's setting
@@ -394,43 +411,35 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         Appearance.setColorScheme(popupStyle === 'match' ? themeName : 'unspecified');
     }, [themeName, popupStyle]);
 
+    // A choice shows at once. When it could not be saved, the look goes back to
+    // the one that is, before the person is told.
+    const keep = (savedName: string, value: string, show: () => void) => {
+        void savedOrSaid(async () => {
+            show();
+            try {
+                await phoneStorage.setItem(savedName, value);
+            } catch (problem) {
+                await reloadPreferences();
+                throw problem;
+            }
+        });
+    };
+
     const setThemeName = (name: ThemeName) => {
-        setThemeNameState(name);
-        AsyncStorage.setItem(SAVED.theme.name, name).catch(console.error);
+        keep(SAVED.theme.name, name, () => setThemeNameState(name));
     };
     const setPopupStyle = (style: PopupStyle) => {
-        setPopupStyleState(style);
-        AsyncStorage.setItem(SAVED.popupStyle.name, style).catch(console.error);
+        keep(SAVED.popupStyle.name, style, () => setPopupStyleState(style));
     };
     const setLetteringShift = (n: LookShift) => {
         const next = clampLookShift(n);
-        setLetteringByTheme((prev) => ({ ...prev, [themeName]: next }));
-        AsyncStorage.setItem(LETTERING_STORAGE_KEYS[themeName], String(next)).catch(console.error);
+        keep(LETTERING_STORAGE_KEYS[themeName], String(next), () =>
+            setLetteringByTheme((prev) => ({ ...prev, [themeName]: next })));
     };
     const setPageShift = (n: LookShift) => {
         const next = clampLookShift(n);
-        setPageByTheme((prev) => ({ ...prev, [themeName]: next }));
-        AsyncStorage.setItem(PAGE_STORAGE_KEYS[themeName], String(next)).catch(console.error);
-    };
-
-    const reloadPreferences = async () => {
-        let loadedTheme: ThemeName = DEFAULT_THEME;
-        let loadedPopup: PopupStyle = 'match';
-        try {
-            const t = await AsyncStorage.getItem(SAVED.theme.name);
-            if (t === 'light' || t === 'dark') loadedTheme = t;
-            const p = await AsyncStorage.getItem(SAVED.popupStyle.name);
-            if (p === 'match' || p === 'phone') loadedPopup = p;
-            const letters = await readLookByTheme(LETTERING_STORAGE_KEYS);
-            const page = await readLookByTheme(PAGE_STORAGE_KEYS);
-            setThemeNameState(loadedTheme);
-            setPopupStyleState(loadedPopup);
-            setLetteringByTheme(letters);
-            setPageByTheme(page);
-        } catch (e) {
-            console.error(e);
-        }
-        Appearance.setColorScheme(loadedPopup === 'match' ? loadedTheme : 'unspecified');
+        keep(PAGE_STORAGE_KEYS[themeName], String(next), () =>
+            setPageByTheme((prev) => ({ ...prev, [themeName]: next })));
     };
 
     return createElement(

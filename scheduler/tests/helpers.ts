@@ -3,7 +3,7 @@
 import { baseMoment, leadMomentsOf } from '../leadmoments.ts';
 import type { ClockTimes } from '../leadmoments.ts';
 import type { ShapedItem } from '../inputshape.ts';
-import type { KeyValueStorage } from '../../modules/backup-settings.ts';
+import type { KeyValueStorage } from '../../modules/phone-storage.ts';
 
 /**
  * The Settings morning, midday and evening the tests hand in. They are not

@@ -2,7 +2,7 @@
 // the phone's storage that can be made to fail.
 
 import { backupFileText, type BackupData } from '../../modules/backup-file.ts';
-import type { KeyValueStorage } from '../../modules/backup-settings.ts';
+import type { KeyValueStorage } from '../../modules/phone-storage.ts';
 import { mergeWith, readBackup, replaceWith, type CheckedBackup } from '../../modules/backup-restore.ts';
 import { createSavedReminderListStore } from '../../modules/reminder-list-storage.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';

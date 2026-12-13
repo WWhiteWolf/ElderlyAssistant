@@ -3,6 +3,9 @@
 // This file is plain TypeScript. The root housing supplies the phone work and
 // the native notice, so Node can prove the order without React Native or Expo.
 
+import { SAVED } from '../constants/saved-names.ts';
+import type { ReadingStorage, SavingStorage } from '../modules/phone-storage.ts';
+
 /** The work that belongs to one opening of Memory. */
 export interface OpeningWork {
     /** Rolls the day and week over, then brings the phone reminders up to date. */
@@ -28,14 +31,29 @@ export function responseWaitsForOpening(
     return bodyTap || leavesAppClosedBit === false;
 }
 
-/** One root-owned opening cycle and the banner destinations waiting behind it. */
+/** What waits behind an opening, and how to tell the one who asked how it went. */
+interface Waiter {
+    destination: () => void | Promise<void>;
+    resolve: () => void;
+    reject: (problem: unknown) => void;
+}
+
+/** One root-owned opening cycle, and what waits behind it. */
 export interface RootOpeningCycle {
-    /** Start the one cycle belonging to this launch or foreground return. */
-    begin: (work: OpeningWork) => Promise<void>;
+    /**
+     * Start the one cycle belonging to this launch or foreground return. A
+     * launch behind a closed app, for an alert's button, is not in front.
+     */
+    begin: (work: OpeningWork, inFront?: boolean) => Promise<void>;
     /** Forget the prior cycle when Memory leaves the foreground. */
     prepareForNext: () => void;
     /** Release a banner destination after the current cycle has completed. */
     releaseAfterCurrent: (destination: () => void | Promise<void>) => Promise<void>;
+    /**
+     * Release something the person has to see: after the current cycle when the
+     * app is in front of them, and otherwise after the next one that is.
+     */
+    releaseInFront: (destination: () => void | Promise<void>) => Promise<void>;
 }
 
 /**
@@ -45,39 +63,44 @@ export interface RootOpeningCycle {
  */
 export function rootOpeningCycle(): RootOpeningCycle {
     let current: Promise<void> | null = null;
-    const waiting: Array<{
-        destination: () => void | Promise<void>;
-        resolve: () => void;
-        reject: (problem: unknown) => void;
-    }> = [];
+    let currentIsInFront = false;
+    const waitingForAny: Waiter[] = [];
+    const waitingForFront: Waiter[] = [];
 
     const releaseAfter = (
         cycle: Promise<void>,
         destination: () => void | Promise<void>,
     ): Promise<void> => cycle.then(destination);
 
+    const waitIn = (waiting: Waiter[], destination: () => void | Promise<void>): Promise<void> =>
+        new Promise<void>((resolve, reject) => {
+            waiting.push({ destination, resolve, reject });
+        });
+
+    const releaseAll = (waiting: Waiter[], cycle: Promise<void>): void => {
+        for (const waiter of waiting.splice(0)) {
+            void releaseAfter(cycle, waiter.destination).then(waiter.resolve, waiter.reject);
+        }
+    };
+
     return {
-        begin: (work) => {
+        begin: (work, inFront = true) => {
             const cycle = completeOpening(work);
             current = cycle;
-
-            for (const waiter of waiting.splice(0)) {
-                void releaseAfter(cycle, waiter.destination).then(
-                    waiter.resolve,
-                    waiter.reject,
-                );
-            }
+            currentIsInFront = inFront;
+            releaseAll(waitingForAny, cycle);
+            if (inFront) releaseAll(waitingForFront, cycle);
             return cycle;
         },
         prepareForNext: () => {
             current = null;
         },
-        releaseAfterCurrent: (destination) => {
-            if (current) return releaseAfter(current, destination);
-            return new Promise<void>((resolve, reject) => {
-                waiting.push({ destination, resolve, reject });
-            });
-        },
+        releaseAfterCurrent: (destination) =>
+            current ? releaseAfter(current, destination) : waitIn(waitingForAny, destination),
+        releaseInFront: (destination) =>
+            current && currentIsInFront
+                ? releaseAfter(current, destination)
+                : waitIn(waitingForFront, destination),
     };
 }
 
@@ -109,10 +132,11 @@ export function sharePresentation(
  *
  * The in-memory set closes the small gap while storage is being read. The
  * saved key closes the larger gap after the app has been killed and reopened.
+ * A key that cannot be read or saved does not stop the tap: the person tapped,
+ * and the tap's own door says so if its work cannot be saved.
  */
 export function persistedResponseChecker(
-    readLastKey: () => Promise<string | null>,
-    writeLastKey: (key: string) => Promise<void>,
+    storage: ReadingStorage & SavingStorage,
 ): (key: string) => Promise<boolean> {
     const claimed = new Set<string>();
 
@@ -120,13 +144,9 @@ export function persistedResponseChecker(
         if (claimed.has(key)) return false;
         claimed.add(key);
 
-        try {
-            if (await readLastKey() === key) return false;
-            await writeLastKey(key);
-            return true;
-        } catch (problem) {
-            claimed.delete(key);
-            throw problem;
-        }
+        const last = await storage.getItem(SAVED.lastBannerTap.name).catch(() => null);
+        if (last === key) return false;
+        await storage.setItem(SAVED.lastBannerTap.name, key).catch(() => undefined);
+        return true;
     };
 }

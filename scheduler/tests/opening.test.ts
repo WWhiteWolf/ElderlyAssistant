@@ -7,6 +7,8 @@ import {
     sharePresentation,
 } from '../opening.ts';
 import { BANNER_ACTION_DEFINITIONS } from '../banneractions.ts';
+import { SAVED } from '../../constants/saved-names.ts';
+import { memoryStorage } from './helpers.ts';
 import { assert, assertSame, asyncTest } from './runner.ts';
 
 interface Deferred<T> {
@@ -140,6 +142,40 @@ export async function runOpeningTests(): Promise<void> {
         );
     });
 
+    await asyncTest('What the person has to see waits for an opening in front of them', async () => {
+        const order: string[] = [];
+        const okay = deferred<void>();
+        const cycle = rootOpeningCycle();
+        const work = (showHealthNotice: () => Promise<void>) => ({
+            runScheduler: async () => {},
+            showNewYearNotice: async () => {},
+            showHealthNotice,
+        });
+
+        // An alert's button, with the app closed: launched, but not in front.
+        const behind = cycle.begin(work(async () => {}), false);
+        const early = cycle.releaseInFront(() => { order.push('first message'); });
+        await behind;
+        const late = cycle.releaseInFront(() => { order.push('second message'); });
+        await nextTurn();
+        assertSame(order, [], 'nobody is there to see it');
+
+        // The person opens the app, and it has a notice of its own.
+        cycle.prepareForNext();
+        const inFront = cycle.begin(work(async () => {
+            order.push('notice');
+            await okay.promise;
+        }));
+        await nextTurn();
+        assertSame(order, ['notice'], 'the notice comes first');
+        okay.resolve(undefined);
+        await Promise.all([inFront, early, late]);
+        assertSame(order, ['notice', 'first message', 'second message'], 'then what was waiting');
+
+        await cycle.releaseInFront(() => { order.push('at once'); });
+        assertSame(order.at(-1), 'at once', 'with the app in front there is no wait');
+    });
+
     await asyncTest('The New Year notice comes after the health notice is closed', async () => {
         const order: string[] = [];
         const okay = deferred<void>();
@@ -197,26 +233,29 @@ export async function runOpeningTests(): Promise<void> {
     });
 
     await asyncTest('A banner response is handled once after a cold launch', async () => {
-        let saved: string | null = null;
+        const { storage, store } = memoryStorage();
         let handled = 0;
-        const read = async () => saved;
-        const write = async (key: string) => {
-            saved = key;
-        };
         const responseKey = 'banner-12:expo.modules.notifications.actions.DEFAULT';
 
-        const firstSession = persistedResponseChecker(read, write);
+        const firstSession = persistedResponseChecker(storage);
         if (await firstSession(responseKey)) handled++;
 
         // A killed app loses its in-memory claims, but not the saved key.
-        const coldSession = persistedResponseChecker(read, write);
+        const coldSession = persistedResponseChecker(storage);
         if (await coldSession(responseKey)) handled++;
 
         assertSame(
-            [handled, saved],
+            [handled, store[SAVED.lastBannerTap.name]],
             [1, responseKey],
             'the persisted notification-and-action pair should prevent replay',
         );
+    });
+
+    await asyncTest('A tap is still done when its mark cannot be read or saved', async () => {
+        const refuses = async () => { throw new Error('no'); };
+        const unreadable = persistedResponseChecker({ getItem: refuses, setItem: refuses });
+        assert(await unreadable('banner-12:done'), 'the tap goes ahead');
+        assert(!(await unreadable('banner-12:done')), 'and still counts once while the app is open');
     });
 
     await asyncTest('Opening actions wait for readiness while OK and Skip stay closed', async () => {

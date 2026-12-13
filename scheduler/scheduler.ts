@@ -9,10 +9,10 @@
 // It answers one question — given everything saved on this phone right now,
 // which reminders should exist? — and then makes that true.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { SchedulableTriggerInputTypes } from 'expo-notifications';
 
+import { phoneStorage } from '../modules/phone-storage.ts';
 import { reconcile } from './reconcile.ts';
 import type { Plan, QueueEntry } from './reconcile.ts';
 import { clearSpentMisses, clearSpentSnoozes, clearSpentTicks, isNewDay } from './dailyreset.ts';
@@ -200,10 +200,10 @@ async function recordMisses(items: MissableItem[]): Promise<void> {
         const fresh = missesForRollover(items);
         if (fresh.length === 0) return;
 
-        const raw = await AsyncStorage.getItem(SAVED.misses.name);
+        const raw = await phoneStorage.getItem(SAVED.misses.name);
         const parsed = raw ? JSON.parse(raw) : [];
         const waiting: Miss[] = Array.isArray(parsed) ? parsed : [];
-        await AsyncStorage.setItem(SAVED.misses.name, JSON.stringify(mergeMisses(waiting, fresh)));
+        await phoneStorage.setItem(SAVED.misses.name, JSON.stringify(mergeMisses(waiting, fresh)));
     } catch {
         // Nothing can be done, and the reset itself must still go ahead.
     }
@@ -287,7 +287,7 @@ export async function gatherWanted(
 }> {
     const [saved, times] = await Promise.all([
         readSavedReminderItems(),
-        readClockTimes(AsyncStorage),
+        readClockTimes(phoneStorage),
     ]);
 
     const faults: RunFault[] = saved.failed ? [{ kind: 'list' }] : [];
@@ -406,10 +406,10 @@ async function recordRun(record: RunRecord): Promise<void> {
             faults.push(fault);
         }
 
-        const raw = await AsyncStorage.getItem(SAVED.health.name);
+        const raw = await phoneStorage.getItem(SAVED.health.name);
         const parsed = raw ? JSON.parse(raw) : [];
         const previous: RunRecord[] = Array.isArray(parsed) ? parsed : [];
-        await AsyncStorage.setItem(SAVED.health.name, JSON.stringify(addRun(previous, { ...record, faults })));
+        await phoneStorage.setItem(SAVED.health.name, JSON.stringify(addRun(previous, { ...record, faults })));
     } catch {
         // Nothing can be done and nowhere to say so.
     }

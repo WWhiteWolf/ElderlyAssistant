@@ -160,14 +160,11 @@ export function comingUpOf(item: ReminderItem, now: number, clockTimes: ClockTim
 }
 
 /**
- * The saved item with the OK on an early reminder written down, or the
- * item as it was (piece 6). The alert says itself whether it is an early
- * reminder, its `earlyReminderBit`. An OK on any other alert only
- * acknowledges, as before.
+ * The saved item with the OK on an early reminder written down (piece 6).
+ * Whether the alert is an early reminder is asked by the door,
+ * `recordEarlyOk`.
  */
-export function withEarlyOk(item: ReminderItem, firedAt: number, earlyReminderBit: boolean): ReminderItem {
-    if (!earlyReminderBit) return item;
-    if (item.okedEarlyAt === firedAt) return item;
+export function withEarlyOk(item: ReminderItem, firedAt: number): ReminderItem {
     return { ...item, okedEarlyAt: firedAt };
 }
 

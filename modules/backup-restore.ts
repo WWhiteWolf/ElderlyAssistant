@@ -10,15 +10,13 @@ import { dayKeyOf } from '../constants/dates.ts';
 import { SAVED, ownWayByName, savedNamesWhereBackup } from '../constants/saved-names.ts';
 import { sanitizeCurrentReminderItems } from '../scheduler/translators/translate.ts';
 import { dataInBackupFile, type BackupData, type BackupFileProblem } from './backup-file.ts';
-import { settingsFromBackup, type KeyValueStorage, type Restore } from './backup-settings.ts';
+import { settingsFromBackup, type Restore } from './backup-settings.ts';
 import { homeArrangementFromBackup, homeOrderText } from './home-badges.ts';
 import { oneTimesAsAppointmentsIn } from './one-time-to-appointment.ts';
+import type { KeyValueStorage } from './phone-storage.ts';
 import type { ReminderItem } from './reminder-types.ts';
-import { SavedListUnread, listInText, textOfList, type TakeTurn } from './saved-list-store.ts';
-
-/** The way back when the reminders on the phone cannot be read. */
-export const REPLACE_IS_THE_WAY_BACK =
-    'If you have a backup, Replace from Backup in Settings can put your reminders back.';
+import { SavedListUnread, listInText, textOfList } from './saved-list-store.ts';
+import type { TakeTurn } from './turns.ts';
 
 /** A backup that has been read and checked, ready to Replace or Merge. */
 export interface CheckedBackup {
@@ -121,8 +119,8 @@ export function mergeReminderLists(current: ReminderItem[], incoming: ReminderIt
 }
 
 /**
- * Add what a backup has and the phone does not. `changeList` is the app's one
- * door for a change. Every answer but 'merged' means nothing was changed, and
+ * Add what a backup has and the phone does not. `changeList` makes one change
+ * to the saved list, and throws when it cannot. Every answer but 'merged' means nothing was changed, and
  * says why: the list could not be read, or it could not be saved.
  */
 export async function mergeWith(

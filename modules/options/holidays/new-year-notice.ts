@@ -4,10 +4,10 @@
 // it speaks and what it says lives and is tested. This file only reads,
 // shows, and writes down.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, type Href } from 'expo-router';
 import { Alert } from 'react-native';
 
+import { phoneStorage } from '../../phone-storage';
 import { enteredHolidayDates } from './holiday-lists';
 import {
     newYearNoticeHolidays,
@@ -33,7 +33,7 @@ async function presentNewYearNotice(): Promise<void> {
             year: now.getFullYear(),
             enteredList: enteredHolidayDates(),
             todayKey,
-            laterDayKey: await AsyncStorage.getItem(SAVED.newYearLater.name),
+            laterDayKey: await phoneStorage.getItem(SAVED.newYearLater.name),
         });
         if (holidays.length === 0) return;
 
@@ -48,7 +48,7 @@ async function presentNewYearNotice(): Promise<void> {
                         onPress: () => {
                             // If the write fails the notice simply comes again,
                             // which is the safe way round.
-                            AsyncStorage.setItem(SAVED.newYearLater.name, todayKey).then(
+                            phoneStorage.setItem(SAVED.newYearLater.name, todayKey).then(
                                 () => resolve('later'),
                                 () => resolve('later'),
                             );

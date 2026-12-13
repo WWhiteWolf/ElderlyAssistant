@@ -5,15 +5,15 @@
 // here. A backup does not carry it: a restored list starts from the day of the
 // restore, which `modules/backup-restore.ts` writes with the rest of it.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { phoneStorage } from '../modules/phone-storage.ts';
 import { SAVED } from '../constants/saved-names.ts';
 
 /** The last day the list was rolled over, or nothing when it has never been rolled. */
 export async function readLastRolledDay(): Promise<string | null> {
-    return AsyncStorage.getItem(SAVED.lastRolledDay.name);
+    return phoneStorage.getItem(SAVED.lastRolledDay.name);
 }
 
 /** Write down the day the list has just been rolled over. */
 export async function writeLastRolledDay(dayKey: string): Promise<void> {
-    await AsyncStorage.setItem(SAVED.lastRolledDay.name, dayKey);
+    await phoneStorage.setItem(SAVED.lastRolledDay.name, dayKey);
 }

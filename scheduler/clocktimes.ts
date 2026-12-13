@@ -6,6 +6,8 @@
 
 import { twentyFourHourTime } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
+import { savedOrSaid } from '../modules/not-saved.ts';
+import type { ReadingStorage, SavingStorage } from '../modules/phone-storage.ts';
 import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
 
 export const DEFAULT_CLOCK_TIMES: ClockTimes = {
@@ -21,11 +23,6 @@ const CLOCK_TIME_NAMES: Record<keyof ClockTimes, string> = {
     evening: SAVED.eveningTime.name,
 };
 
-export interface ClockTimeStorage {
-    getItem(key: string): Promise<string | null>;
-    setItem(key: string, value: string): Promise<void>;
-}
-
 /** A saved time, or the default when it is missing or not a time. */
 function clockTimeFromSaved(raw: string | null, fallback: TimeOfDay): TimeOfDay {
     if (!raw) return fallback;
@@ -37,7 +34,7 @@ function clockTimeFromSaved(raw: string | null, fallback: TimeOfDay): TimeOfDay 
 }
 
 /** The three times as Settings has them. */
-export async function readClockTimes(storage: Pick<ClockTimeStorage, 'getItem'>): Promise<ClockTimes> {
+export async function readClockTimes(storage: ReadingStorage): Promise<ClockTimes> {
     return {
         morning: clockTimeFromSaved(await storage.getItem(CLOCK_TIME_NAMES.morning), DEFAULT_CLOCK_TIMES.morning),
         midday: clockTimeFromSaved(await storage.getItem(CLOCK_TIME_NAMES.midday), DEFAULT_CLOCK_TIMES.midday),
@@ -45,11 +42,12 @@ export async function readClockTimes(storage: Pick<ClockTimeStorage, 'getItem'>)
     };
 }
 
-/** Save one of the three times. */
-export async function writeClockTime(
-    storage: Pick<ClockTimeStorage, 'setItem'>,
+/** Save one of the three times. The answer is whether it was saved. */
+export function writeClockTime(
+    storage: SavingStorage,
     which: keyof ClockTimes,
     time: TimeOfDay,
-): Promise<void> {
-    await storage.setItem(CLOCK_TIME_NAMES[which], twentyFourHourTime(time.hour, time.minute));
+): Promise<boolean> {
+    return savedOrSaid(() =>
+        storage.setItem(CLOCK_TIME_NAMES[which], twentyFourHourTime(time.hour, time.minute)));
 }

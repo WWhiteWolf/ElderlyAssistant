@@ -18,7 +18,10 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: yours to say (What's Next 6).
+Next: the pages that look empty when the phone cannot read your reminders,
+and tapping an alert's own words, which then opens nothing and says nothing
+(finding 100, in What's Next 6).
+You chose to start it fresh next session.
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -71,7 +74,8 @@ docs/code-analysis.md).
    five, the pages themselves, is read: findings 95 to 118. Of parts two
    to five, the double tap on Done, Done after a Skip, and the log are on
    your phone in build 141 (findings 46, 47, 51, 58, 71, 74, 75, 110 and
-   119), Restore is fixed on the Mac (54, 96, 97, 98 and 113), and
+   119), Restore and the failed saves are fixed on the Mac (54, 62, 96, 97,
+   98, 99 and 113), and
    finding 95 is settled. The rest are not built; which are fixed is yours to choose.
    Nine things in part five go wrong in the app:
    - Save on Edit puts the reminder back as it was when you opened the
@@ -86,9 +90,9 @@ docs/code-analysis.md).
      the Mac (Pending 5).
    - Replace from an older backup calls every day since it was made
      missed. Fixed on the Mac (Pending 5).
-   - A save that fails says nothing.
+   - A save that fails says nothing. Fixed on the Mac (Pending 6).
    - Edit, Calendar, Scheduled Reminders and Holiday Dates show a list
-     they could not read as an empty one.
+     they could not read as an empty one. Next.
    - The first pop-up a new person sees cannot be scrolled, so with very
      large letters "Got it" can be off the screen. Worked out, not seen
      on a phone.
@@ -135,6 +139,16 @@ docs/code-analysis.md).
    not touch Yearly reminders or Birthdays, which each keep their own
    date. Recommended, not yet agreed: it gets its own sitting, now that
    the calendar work is done.
+8. A LOG FOR THE APP ITSELF. Your decision: the app gets a log of its own,
+   for it to work from and never shown to you. It is kept totally separate
+   from everything else, your Log pages included, and nothing the app does
+   now changes or leans on it. It simply logs what the app needs to know.
+   What that is, and how long it is kept, is the first thing to settle, in
+   a sitting of its own.
+   The order suggested, not yet your ruling: the pages that show a list they
+   could not read as an empty one (finding 100); a phone build when you
+   choose; Expo 58; this log; the medicines log (4); backups that carry the
+   logs (5).
 
 
 PENDING
@@ -232,6 +246,19 @@ Things waiting on something — mostly on a build.
    way to try that on purpose. If Replace ever says some of your backup may
    not be in place, tap it again. A reminder you really missed between the
    backup and the restore is not reported.
+6. A SAVE THAT FAILS NOW SAYS SO. Built on the Mac; it needs a new build.
+   When something you did could not be saved, a message called Not Saved says
+   what it was, with Try Again and OK, and the page shows only what is really
+   saved. If Try Again saves a Done or a Skip later, the log keeps the time
+   you first tapped it. There is no way to try a failed save on purpose. Worth trying, since
+   the code behind them changed, that each still saves as before:
+   - Light and Dark, Popup Colors, Letters and Page in Settings. Each
+     should look the same as now.
+   - Your name, and a morning, midday or evening time.
+   - Moving a badge on Home, then leaving Home and coming back.
+   - A note on a log line. Its box closes once the note is saved.
+   - A typed holiday date, and taking one away.
+   - Done, Skip, Snooze and OK, on an alert and on a page.
 
 
 NOTED, NOT STARTED
@@ -253,7 +280,7 @@ NOTED, NOT STARTED
 10. The two time boxes on add and edit, one for AM and PM and one for
     24-hour time, are easy to mix up.
 11. If saving a typed holiday date to the phone fails, nobody is told;
-    the date box just stays open. It is fixed with finding 99.
+    the date box just stays open. Fixed on the Mac (Pending 6).
 12. Which kinds can be without a time is decided in one place by naming
     Daily, not by the kinds' table. Nothing you see changes.
 13. The features document (docs/Memory features.docx) is behind the app.
@@ -275,6 +302,8 @@ NOTED, NOT STARTED
     that repeats, moves nothing in a year without a February 29. Your
     ruling says it goes to February 28. The Holidays page also shows it
     as March 1 in such a year. Checked by running the code (finding 42).
+17. Snooze on yesterday's Daily alert, tapped after today's alert has
+    come, snoozes today's. Checked by running the code.
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
@@ -307,6 +336,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+297. 224-new (2026-12-13) — A save that fails now says so, on the Mac.
+    A message called Not Saved comes up, with Try Again and OK, and the
+    page shows only what is really saved. Your decisions: the app will
+    have a log of its own, never shown and apart from everything else
+    (What's Next 8), and a Done keeps the time you tapped it. You asked
+    whether the work followed your rule; it did not, fully, and it was put
+    right. Not on your phone yet (Pending 6).
 296. 223-new (2026-12-13) — Restore from a backup, fixed on the Mac.
     Replace can mend a damaged list, and sets the alerts from the restored
     times. A restored list starts from the day you tapped Replace, so the days since
@@ -315,6 +351,7 @@ docs/handoff-history.md.
     carries now has your typed holiday dates. I first built in protection
     for a Replace cut off partway; you pointed out you could never leave
     one that fast, and it came out. Not on your phone yet (Pending 5).
+    Committed (you, 224-new).
 295. 222-new (2026-12-13) — The rest of the log, fixed on the Mac. A
     damaged log starts again and says so. Lines written together are all
     kept, and an open Log page cannot wipe out a newer one. A note sits

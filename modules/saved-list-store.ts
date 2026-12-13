@@ -5,11 +5,8 @@
 // next change starts, so two changes made together are both kept. A read waits
 // for the changes already in line.
 
-/** Where a list is saved. The phone's storage, or a stand-in for a test. */
-export interface SavedListStorage {
-    getItem(key: string): Promise<string | null>;
-    setItem(key: string, value: string): Promise<void>;
-}
+import type { ReadingStorage, SavingStorage } from './phone-storage.ts';
+import { createTurns, type TakeTurn } from './turns.ts';
 
 export interface SavedListRead<T> {
     items: T[];
@@ -17,9 +14,6 @@ export interface SavedListRead<T> {
     failed: boolean;
     raw: string | null;
 }
-
-/** Waits for its turn, does the work, and hands back what the work gave. */
-export type TakeTurn = <R>(work: () => Promise<R>) => Promise<R>;
 
 export type SavedListChange<T> = (items: T[]) => T[] | Promise<T[]>;
 
@@ -38,8 +32,12 @@ export interface SavedListStore<T> {
 
 /** A change was asked of a list that could not be read, so nothing was changed. */
 export class SavedListUnread extends Error {
-    constructor(name: string) {
-        super(`The list saved as ${name} could not be read.`);
+    /** The name the list is saved under. */
+    readonly listName: string;
+
+    constructor(listName: string) {
+        super(`The list saved as ${listName} could not be read.`);
+        this.listName = listName;
     }
 }
 
@@ -57,26 +55,16 @@ export function listInText(raw: string): unknown[] {
 
 /**
  * Make the store for the list saved under `name`. `itemsIn` reads the list out
- * of the saved text, and throws when it cannot.
+ * of the saved text, and throws when it cannot. The storage is the phone's, or
+ * a stand-in for a test.
  */
 export function createSavedListStore<T>(
-    storage: SavedListStorage,
+    storage: ReadingStorage & SavingStorage,
     name: string,
     itemsIn: (raw: string) => T[],
 ): SavedListStore<T> {
-    let transactionTail: Promise<void> = Promise.resolve();
+    const takeTurn = createTurns();
     const hearers = new Set<() => void>();
-
-    // One piece of work at a time, in the order asked for. One that fails
-    // tells the one who asked, and the next still gets its turn.
-    const takeTurn: TakeTurn = (work) => {
-        const run = transactionTail.then(work);
-        transactionTail = run.then(
-            () => undefined,
-            () => undefined,
-        );
-        return run;
-    };
 
     const readNow = async (): Promise<SavedListRead<T>> => {
         try {

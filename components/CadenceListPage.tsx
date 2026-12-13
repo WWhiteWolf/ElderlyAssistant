@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -20,10 +19,11 @@ import SnoozeSelector from './SnoozeSelector';
 import { twelveHourTime } from '../constants/dates';
 import { PAGE_LABELS, pageLabelFor } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
-import { REPLACE_IS_THE_WAY_BACK } from '../modules/backup-restore';
 import { dayListLine } from '../modules/birth-year';
 import { appointmentWarningLines } from '../modules/one-time-to-appointment';
 import { placeInList, rowUnderPlace } from '../modules/list-place';
+import { REPLACE_IS_THE_WAY_BACK } from '../modules/not-saved';
+import { phoneStorage } from '../modules/phone-storage';
 import { DEFAULT_CLOCK_TIMES, readClockTimes } from '../scheduler/clocktimes';
 import type { ClockTimes } from '../scheduler/leadmoments';
 import {
@@ -200,7 +200,7 @@ export default function CadenceListPage({
         }
         setItems(saved.items);
         setListReadFailed(false);
-        const times = await readClockTimes(AsyncStorage);
+        const times = await readClockTimes(phoneStorage);
         setClockTimes((before) =>
             JSON.stringify(before) === JSON.stringify(times) ? before : times
         );
@@ -277,10 +277,21 @@ export default function CadenceListPage({
         }, [items, kind, clockTimes]),
     );
 
+    // The list as a change left it. After one that could not be saved, the page
+    // reads the list again and shows that.
+    const showList = useCallback((next: ReminderItem[] | null) => {
+        if (next === null) {
+            void refreshFromStorage();
+            return;
+        }
+        itemsRef.current = next;
+        setItems(next);
+    }, [refreshFromStorage]);
+
     const writeItems = (patch: (list: ReminderItem[]) => ReminderItem[]) => {
         void addingAndChangingWaits().then((waits) => {
             if (waits) return;
-            void applyReminderChange(patch).then(setItems);
+            void applyReminderChange(patch).then(showList);
         });
     };
 
@@ -348,11 +359,8 @@ export default function CadenceListPage({
         const { id, due } = snoozeFor;
         setSnoozeFor(null);
         void snoozeReminder(id, choice, due, 'list').then((result) => {
-            if (result === null) {
-                void refreshFromStorage();
-                return;
-            }
-            setItems(result.items);
+            showList(result === null ? null : result.items);
+            if (result === null) return;
             const line = snoozeLineOf(result.item);
             Alert.alert(
                 'Snoozed',
@@ -427,10 +435,7 @@ export default function CadenceListPage({
                     kind === 'daily'
                         ? dragVisibleTo(list, held.id, place)
                         : dragKindTo(list, kind, held.id, place)
-                ).then((next) => {
-                    itemsRef.current = next;
-                    setItems(next);
-                });
+                ).then(showList);
             });
         }
         dragMeta.current = null;
@@ -439,7 +444,7 @@ export default function CadenceListPage({
         setDraggingId(null);
         setDragFromIndex(null);
         setDragHoverIndex(null);
-    }, [kind]);
+    }, [kind, showList]);
 
     const deleteEntry = (id: string) => {
         void addingAndChangingWaits().then((waits) => {

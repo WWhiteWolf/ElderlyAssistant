@@ -9,9 +9,9 @@ does not copy the checks, and it does not keep a run.
 
 ## The Mac checks that stay
 
-They live in `scheduler/tests`. There are 819 of them, in 48
+They live in `scheduler/tests`. There are 838 of them, in 49
 files. Each one fixes the moment it is about, so the day it is
-run does not change the answer. On Expo 57 all 819 pass, and
+run does not change the answer. On Expo 57 all 838 pass, and
 TypeScript is clean. They run with
 `node --experimental-strip-types scheduler/tests/run-all.ts`.
 
@@ -23,13 +23,14 @@ What they are about:
 - Save writing from the table.
 - Backup reading the Settings keys, and Replace writing them.
 - Restoring from a backup: a file that cannot be used, Replace over a damaged list, the alerts set once from the restored times, an older backup calling nothing missed, a save that fails, and Merge.
+- A save that fails: what was there is put back, the person is told in the right words, Try Again does it again, two messages take turns, and no save anywhere in the app says nothing without a reason on the list.
 - Banner buttons and the list's Snooze choices sharing one catalog. One Time has no Skip.
 - Birthday lines, the age, and the next year.
 - A new day taking the Daily tick off.
 - What the opening pop-up says, and what it stays quiet about.
 - A lead time becoming a moment, including holidays, the 31st, and Weekly Done holding until the next real fire.
 - Which items were due on the days that rolled, and so which misses get written.
-- The one ordered path when Memory opens.
+- The one ordered path when Memory opens, and what waits until the app is in front of the person.
 - Banners already on the phone coming down when Done is saved.
 - The words on Scheduled Reminders.
 - A wanted list against a pretended phone queue, including the ceiling and an unreadable list.

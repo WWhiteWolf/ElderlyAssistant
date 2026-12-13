@@ -64,6 +64,12 @@ instead.
 - **What a backup carries, and what Replace and Merge do with each thing,
   the Settings and the home arrangement included,** is in
   `docs/designed-implementation.md` under **Backup**, and only there.
+- **The app's own log is for the app to work from, and is never shown**
+  (Patrick). It is built for that only. It is separate from every other
+  function: nothing else depends on it, it takes nothing over, and it is not
+  compared with, trimmed against or fed from the Log pages. It logs what the
+  app needs to know. Not built; what it logs is settled in a sitting of its
+  own.
 - **Landscape is an optional view.** The allowed turns are 0°, 90°
   counter-clockwise, and 270° counter-clockwise. 180° upside-down is
   out.

@@ -381,6 +381,63 @@ offers Feedback if the warning remains. Feedback opens the existing
 Feedback popup in Settings. There is no separate saved marker for an
 empty page.
 
+## A save that fails
+
+**When something the person did could not be saved, the app says so**, in one
+message for every page and every alert button (Claude's recommendation,
+Patrick agreed). Its title is Not Saved and its buttons are Try Again, which
+does the same save again, and OK. The words are in `modules/not-saved.ts`:
+
+- On a page: "Your change could not be saved on this phone. Nothing was
+  changed."
+- From an alert, whose button may have been tapped long before: "Done on
+  "Pills" could not be saved on this phone. Nothing was changed."
+- When the reminders cannot be read: "Your change could not be saved. Your
+  reminders on this phone could not be read, so nothing was changed.", and
+  then that Replace from Backup is the way back.
+- When a Done or a Skip was saved and only its log line was not: "Done on
+  "Pills" was saved, but its line could not be added to the log." The alerts
+  are set without waiting for the answer.
+
+**Every save the person makes goes through `savedOrSaid`**, inside the file
+that saves the thing, so no page has to remember to. A page is told whether it
+was saved, and stays as it was when it was not: the Edit form, a Settings
+time, a holiday date or a log note is still there to save again. Replace and
+Merge say what happened in their own words, on the Backup page.
+
+**What the app shows is only what is saved.** The iPhone's storage goes on
+handing back a value it could not save until the app is closed. So the whole
+app uses the phone's storage through `modules/phone-storage.ts`, which puts
+back what was there when a save fails, and lets nothing be read in between.
+
+**From an alert, the message waits** until the app is in front of the person
+and the opening has finished. If the iPhone has closed the app by then, the
+message is lost. The reminder is as it was, so it still shows as not done. The
+iPhone does not hand a tap back after the app is closed, so the tap itself is
+not tried again. **Try Again keeps the time of the tap** (Patrick). A Done or a
+Skip is saved, and logged, at the time it was first tapped, however late Try
+Again saves it. A Snooze or a Delay counts from Try Again, or a short one could
+be over before it is saved. When midnight passes in between, the reminder comes
+out as if the tap had been saved when it was made. The log then has a Missed
+line for that day as well, as it does for any late Done.
+
+**One message at a time.** When two saves fail together, the second message
+comes when the first is answered.
+
+**The look in Settings shows at once**, before it is saved, so each tap on +
+or − moves from the one before. When it cannot be saved, the look goes back to
+the saved one.
+
+**What stays quiet** is what the app saves for itself, when it simply comes
+again or is tried again, and the mark that an alert's tap was handled, which
+never stops the tap. Home's first pop-up comes again the next time the app is
+started. Which ones are quiet, and why each is, is kept in one place,
+`scheduler/tests/notsaved.test.ts`. It reads the app's own code, and fails when
+a page saves by itself, when any other save says nothing and is not on that
+list, or when a second file uses the storage library.
+
+## Picking a time or a date
+
 When a time or a date does not have to be picked, tapping a field to
 set one still leaves a way back to none. That way back is No time on
 the date-and-time control. The 12-hour and 24-hour spinners are popups.
@@ -784,7 +841,7 @@ A banner body destination is released only after that sequence. With
 nothing to say, its item opens without another stop. With a notice,
 the correct page and highlighted item wait behind OK. The persisted
 notification-id and action pair prevents an old response from replaying
-after a cold launch. Banner action buttons still perform their catalog
+after a cold launch; a pair that cannot be saved does not stop the tap. Banner action buttons still perform their catalog
 effect. A save runs scheduling but does not present the opening notice.
 
 **The days the app saves for itself** — the last day the list was rolled,

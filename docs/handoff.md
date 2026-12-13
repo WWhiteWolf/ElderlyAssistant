@@ -32,9 +32,9 @@ all inside Expo's own packages; the report's fix is Expo 58's router, so they
 go with that step.
 
 **Build 141 is on his phone,** installed after he deleted the app, so it
-started empty. It carries everything built except Restore, which is fixed on
-the Mac only and waits for the next build. On build 141 the old Restore
-still runs. He has not yet said what he found on 141. What it brought, what
+started empty. It carries everything built except Restore and the failed
+saves, which are fixed on the Mac only and wait for the next build. On build
+141 the old Restore still runs, and a save that fails says nothing. He has not yet said what he found on 141. What it brought, what
 waits, and what to try on purpose are listed for him under Pending in
 `docs/pending.txt`.
 
@@ -79,9 +79,20 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Nothing is placed in the order now.** What comes next is Patrick's to
-say. Nothing below has had its go to build. A phone build comes when he
-chooses.
+**Next: finding 100 of the code analysis.** When the reminders cannot be
+read, Edit, Calendar, Scheduled Reminders and Holiday Dates look empty and do
+not say anything is wrong, and a tap on an alert's own words opens nothing and
+says nothing. The alert's buttons already speak. Patrick chose to start it
+fresh. It begins with reading those four pages and that tap, a light read on
+high, and then goes to him as a proposal. The reading has not had its go.
+How a failed save speaks, which the finding leans on, is in the design under
+**A save that fails**.
+
+**The order after it, suggested by Claude and not his ruling:** a phone
+build when he chooses; Expo 58; the app's own log (the ruling is in
+`docs/rulings.md`, and its sitting first settles what it logs and for how
+long); the medicines log; backups that carry the logs. Nothing below has had
+its go to build.
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was built
@@ -107,9 +118,8 @@ Every part is read, and which findings are fixed is his to choose. Each fixed on
 
 Of parts two to five, on his phone in build 141: 46, 47, 51, 58, 71, 74, 75,
 95, 110 and 119. Built on the Mac and not on his phone: Restore, findings 54,
-96, 97, 98 and 113. The rest are not built.
-
-A piece ready to choose: finding 99, a save that fails says nothing.
+96, 97, 98 and 113, and the failed saves, findings 62 and 99. The rest are
+not built.
 
 **Protection for a Replace cut off partway is not to be built.** It was built
 and taken out: a restore is over before anyone could leave it, and tapping
@@ -119,7 +129,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 819 of 819.
+several. The test set runs 838 of 838.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -158,7 +168,8 @@ day it now comes on, asked of Flexible's file, and Save starts the schedule
 again only when a different day is picked. The Edit page and Flexible's
 file have not been read for it.
 
-**Seen in passing, not placed.** Then and Next Day stay on a Monthly,
+**Seen in passing, not placed.** Snooze on yesterday's Daily alert, tapped
+after today's has come, snoozes today's; run on the Mac. Then and Next Day stay on a Monthly,
 Quarterly or Yearly reminder's own alert on a missing day of the month.
 Found by reading, not run: Then changes nothing on any kind, since the last
 day that exists is already kept; Patrick had never heard of the two

@@ -15,11 +15,11 @@ import { Theme, useTheme, useThemeControls } from '../constants/Themes';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
 import {
-    REPLACE_IS_THE_WAY_BACK,
     readBackup,
     type BackupProblem,
     type CheckedBackup,
 } from '../modules/backup-restore';
+import { REMINDERS_UNREAD } from '../modules/not-saved';
 import { mergeFromBackup, replaceFromBackup } from '../modules/reminder-items';
 
 /** What is said of a file that cannot be used. */
@@ -79,7 +79,7 @@ export default function BackupScreen() {
             Alert.alert(
                 'Merge failed',
                 outcome === 'unread'
-                    ? `Your reminders on this phone could not be read, so nothing was changed. ${REPLACE_IS_THE_WAY_BACK}`
+                    ? REMINDERS_UNREAD
                     : 'The merged list could not be saved. Nothing was changed.',
             );
         }

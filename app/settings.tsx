@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Cover } from '../components/Cover';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -17,9 +16,10 @@ import {
 import DateTimeControl from '../components/DateTimeControl';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
 import { twelveHourTime } from '../constants/dates';
-import { SAVED } from '../constants/saved-names';
 import { Theme, useTheme, useThemeControls } from '../constants/Themes';
-import { applyReminderChange } from '../modules/reminder-items';
+import { phoneStorage } from '../modules/phone-storage';
+import { setAlerts } from '../modules/reminder-items';
+import { readUserName, writeUserName } from '../modules/user-name';
 import { DEFAULT_CLOCK_TIMES, readClockTimes, writeClockTime } from '../scheduler/clocktimes';
 import type { ClockTimes, TimeOfDay } from '../scheduler/leadmoments';
 
@@ -114,9 +114,9 @@ export default function SettingsScreen() {
 
     const loadSettings = async () => {
         try {
-            const name = await AsyncStorage.getItem(SAVED.userName.name);
+            const name = await readUserName(phoneStorage);
             if (name) { setUserName(name); setNewUserName(name); }
-            setClockTimes(await readClockTimes(AsyncStorage));
+            setClockTimes(await readClockTimes(phoneStorage));
         } catch (e) {
             console.error(e);
         }
@@ -140,9 +140,9 @@ export default function SettingsScreen() {
         }
         const t = pendingTime ?? todayAt(clockTimes[editingWhich]);
         const time: TimeOfDay = { hour: t.getHours(), minute: t.getMinutes() };
+        if (!(await writeClockTime(phoneStorage, editingWhich, time))) return;
         setClockTimes((before) => ({ ...before, [editingWhich]: time }));
-        await writeClockTime(AsyncStorage, editingWhich, time);
-        await applyReminderChange((items) => items);
+        await setAlerts();
         setShowTimeModal(false);
     };
 
@@ -151,7 +151,7 @@ export default function SettingsScreen() {
             Alert.alert('Missing Name', 'Please enter your name.');
             return;
         }
-        await AsyncStorage.setItem(SAVED.userName.name, newUserName.trim());
+        if (!(await writeUserName(phoneStorage, newUserName.trim()))) return;
         setUserName(newUserName.trim());
         setEditingName(false);
         Alert.alert('Saved', 'Your name has been updated.');

@@ -77,6 +77,12 @@ function earlyMarkOf(item: ReminderItem, firedAt: number): boolean {
     return alert!.earlyReminderBit === true;
 }
 
+/** The item after OK on the early reminder that went off at `firedAt`. */
+function okOnEarly(item: ReminderItem, firedAt: number): ReminderItem {
+    assert(earlyMarkOf(item, firedAt), 'the alert is marked early');
+    return withEarlyOk(item, firedAt);
+}
+
 function comingUp(item: ReminderItem, now: number): number | null {
     return comingUpOf(item, now, DEFAULT_CLOCK_TIMES);
 }
@@ -159,17 +165,17 @@ export function runComingUpTests(): void {
     });
 
     test('OK on that early reminder clears the line', () => {
-        const oked = withEarlyOk(birthday(), at(10, 14), earlyMarkOf(birthday(), at(10, 14)));
+        const oked = okOnEarly(birthday(), at(10, 14));
         assertSame(oked.okedEarlyAt, at(10, 14), 'the OK is recorded');
         assertSame(comingUp(oked, at(10, 15)), null, 'no line once OK is tapped');
-        const okedAppointment = withEarlyOk(appointment(), at(11, 14), earlyMarkOf(appointment(), at(11, 14)));
+        const okedAppointment = okOnEarly(appointment(), at(11, 14));
         assertSame(comingUp(okedAppointment, at(11, 15)), null, 'the same rule on an Appointment');
     });
 
     test('The next early reminder in line takes its place; its own OK clears it', () => {
-        const oked = withEarlyOk(birthday(), at(10, 14), earlyMarkOf(birthday(), at(10, 14)));
+        const oked = okOnEarly(birthday(), at(10, 14));
         assertSame(comingUp(oked, at(12, 12, 30)), at(12, 14), 'two hours before: the line is back');
-        const okedAgain = withEarlyOk(oked, at(12, 12), earlyMarkOf(oked, at(12, 12)));
+        const okedAgain = okOnEarly(oked, at(12, 12));
         assertSame(comingUp(okedAgain, at(12, 12, 30)), null, 'its OK clears it');
     });
 
@@ -188,11 +194,11 @@ export function runComingUpTests(): void {
         assertSame(comingUp(done, at(11, 17)), null, 'a done Appointment has no line');
     });
 
-    test('An OK on any other alert is not written down', () => {
+    test('Any other alert is not marked early, so its OK is not written down', () => {
         const item = birthday();
-        assert(withEarlyOk(item, at(12, 14), earlyMarkOf(item, at(12, 14))) === item, 'OK at the birthday itself');
+        assert(!earlyMarkOf(item, at(12, 14)), 'OK at the birthday itself');
         const monthly: ReminderItem = { id: 'm1', kind: 'monthly', label: 'Filter', year: 2026, month: 11, day: 12, hour: 8, minute: 0 };
-        assert(withEarlyOk(monthly, at(12, 8), earlyMarkOf(monthly, at(12, 8))) === monthly, 'a kind with no early reminders');
+        assert(!earlyMarkOf(monthly, at(12, 8)), 'a kind with no early reminders');
         assertSame(comingUp(monthly, at(12, 7)), null, 'and it never shows Coming up');
     });
 

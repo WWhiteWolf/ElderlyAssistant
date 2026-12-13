@@ -3,6 +3,8 @@
 
 import { PAGE_LABELS } from '../constants/page-names.ts';
 import { SAVED } from '../constants/saved-names.ts';
+import { savedOrSaid } from './not-saved.ts';
+import type { ReadingStorage, SavingStorage } from './phone-storage.ts';
 
 export type HomeBadge = {
     id: string;
@@ -54,21 +56,19 @@ export function applySavedHomeOrder(saved: string[] | null): HomeBadge[] {
     return out;
 }
 
-type HomeOrderRead = { getItem(key: string): Promise<string | null> };
-type HomeOrderWrite = { setItem(key: string, value: string): Promise<void> };
-
 /** The saved arrangement is the badge ids, in the order Home shows. */
 export function homeOrderText(list: HomeBadge[]): string {
     return JSON.stringify(list.map((one) => one.id));
 }
 
-export async function readHomeArrangement(storage: HomeOrderRead): Promise<HomeBadge[]> {
+export async function readHomeArrangement(storage: ReadingStorage): Promise<HomeBadge[]> {
     const raw = await storage.getItem(SAVED.homeOrder.name);
     return applySavedHomeOrder(parseSavedHomeOrder(raw));
 }
 
-export async function writeHomeArrangement(storage: HomeOrderWrite, list: HomeBadge[]): Promise<void> {
-    await storage.setItem(SAVED.homeOrder.name, homeOrderText(list));
+/** Save the arrangement. The answer is whether it was saved. */
+export function writeHomeArrangement(storage: SavingStorage, list: HomeBadge[]): Promise<boolean> {
+    return savedOrSaid(() => storage.setItem(SAVED.homeOrder.name, homeOrderText(list)));
 }
 
 /**

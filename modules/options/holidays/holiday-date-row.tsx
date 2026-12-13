@@ -8,15 +8,14 @@
 // (Patrick, 188-new reopened). The rows watch the typed dates, so a saved,
 // cleared or restored date shows at once wherever it is listed.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { Theme, useTheme } from '../../../constants/Themes';
 import { monthDayText, noonOn } from '../../../constants/dates';
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape';
-import { runScheduler } from '../../../scheduler/scheduler';
-import { warnIfFull } from '../../../scheduler/warn';
+import { phoneStorage } from '../../phone-storage';
+import { setAlerts } from '../../reminder-items';
 import { clearEnteredHolidayDate, saveEnteredHolidayDate } from './holiday-dates';
 import {
     enteredHolidayDates,
@@ -99,20 +98,19 @@ function TypingBox({
 
     const afterChange = async () => {
         onClose();
-        warnIfFull(await runScheduler());
+        await setAlerts();
     };
     const save = async () => {
-        await saveEnteredHolidayDate(AsyncStorage, {
+        const saved = await saveEnteredHolidayDate(phoneStorage, {
             holidayIdText: holiday.holidayIdText,
             year,
             month: draft.getMonth(),
             day: draft.getDate(),
         });
-        await afterChange();
+        if (saved) await afterChange();
     };
     const undo = async () => {
-        await clearEnteredHolidayDate(AsyncStorage, holiday.holidayIdText, year);
-        await afterChange();
+        if (await clearEnteredHolidayDate(phoneStorage, holiday.holidayIdText, year)) await afterChange();
     };
 
     return (

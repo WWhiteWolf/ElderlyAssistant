@@ -1531,7 +1531,10 @@ colors.**
 
 ### Done in more than one place
 
-**62. The saved look is read by two copies of the same code.**
+**62. The saved look is read by two copies of the same code. Fixed, with
+finding 99.** `readSavedLook` in `constants/Themes.ts` reads the whole look or
+none of it, and launch, a restore and a look that could not be saved all use
+it. What was found:
 - Where: `constants/Themes.ts`, the read at launch, lines 365 to 388, and
   `reloadPreferences` after a restore, lines 416 to 434.
 - What: each reads the theme, the popup colors, Letters and Page, checks
@@ -1635,7 +1638,7 @@ the pictures in two.**
 - Better way: the colors and the sums go in a plain file with no React
   Native, with tests that every step shows and that the two themes agree on
   what they hold; the saving and the switching stay in a file that reads
-  it. Findings 62 and 63 are best built with it.
+  it. Finding 63 is best built with it; 62 is fixed.
 
 ### Names and comments
 
@@ -2228,7 +2231,17 @@ with finding 97.** A restored list starts from the day Replace was tapped
   that day. The design says it rides in the backup, so this is Patrick's to
   say. If it goes, Merge's rule goes with it.
 
-**99. A save that fails says nothing.**
+**99. A save that fails says nothing. Fixed, on the Mac.** How it works is in
+`docs/designed-implementation.md` under **A save that fails**. Two places this
+finding missed are fixed with it: the look in Settings, and Apple's saved
+answer about the purchase, which could stop the first tap on a change. Part of
+the better way below is not used: an alert's tap is still written down before
+its work. The iPhone does not hand a tap back once the app has been closed, so
+writing it after would bring nothing back, and a Snooze or Delay handled twice
+can move the reminder a second time (checked by running). Home's first pop-up
+stays quiet, since it only comes again. A tap on an alert's own words, which
+opens its page, and the four pages of finding 100 still say nothing when the
+list cannot be read. What was found:
 - Where: Save on Edit (`app/item-edit.tsx` lines 421 and 729); a reminder time
   and the person's name on Settings (`app/settings.tsx` lines 136 to 147 and
   149 to 158); a holiday date (`holiday-date-row.tsx` line 105); a change on
@@ -2263,10 +2276,13 @@ with finding 97.** A restored list starts from the day Replace was tapped
   Holiday Dates (`holiday-dates-screen.tsx` line 37) and Scheduled Reminders
   (`app/reminders.tsx` line 78), which has the same fault in reading the
   phone, lines 82 to 87.
-- Five other places use it: Done and OK (`modules/reminder-items.ts` lines 182
+- Since finding 99 was fixed, Done, OK and the alert's other buttons no longer
+  use it, and say so when the list cannot be read. A tap on an alert's own
+  words and the New Year notice still use it.
+- Five other places used it: Done and OK (`modules/reminder-items.ts` lines 182
   and 258), an alert's tap and its buttons (`app/_layout.tsx` lines 228 and
-  262), and the New Year notice (`new-year-notice.ts` line 32). Each takes the
-  empty list to mean the reminder is gone, and does nothing.
+  262), and the New Year notice (`new-year-notice.ts` line 32). Each took the
+  empty list to mean the reminder is gone, and did nothing.
 - What: the design says "A failed read is unknown, not empty". The list pages
   do as it says. Calendar shows an empty month. Holiday Dates says "Every
   ticked holiday has its date." Scheduled Reminders, when the
@@ -2502,7 +2518,8 @@ own form, which Export and the page each had a part of, is
   and hands every alert button's tap to its door. No Mac test reaches the
   last, and finding 99's lost tap is in it.
 - Better way: what a tapped alert does goes in one plain file in `scheduler/`,
-  handed the tap, with tests; the startup file only passes the tap along.
+  handed the tap, with tests; the startup file only passes the tap along. The
+  lost tap is fixed with finding 99; moving the work is not done.
 
 **115. The tool that speeds up drawing passes over six pages.**
 - Checked by running it over all of `app/`, as finding 93 did for

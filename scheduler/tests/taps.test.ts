@@ -55,6 +55,19 @@ export function runTapTests(): void {
         });
     }
 
+    test('A tap saved after midnight is the same as one saved when it was tapped', () => {
+        // The save failed at 11:55 PM. By the time Try Again saves it, the day
+        // has rolled over and written the day down as missed.
+        const night = dec(14, 23, 55);
+        for (const item of everyKind.filter((one) => one.hour !== undefined)) {
+            const rolled: ReminderItem = { ...item, missedDays: [DUE] };
+            const { missedDays, ...late } = doneTapped(rolled, DUE, night, 'alert')!.item;
+            assertSame(late, doneTapped(item, DUE, night, 'alert')!.item, `${item.id}: Done`);
+            assertSame(missedDays ?? [], [], `${item.id}: and it is not missed`);
+            assertSame(late.doneAt, night, `${item.id}: at the time it was tapped`);
+        }
+    });
+
     test('A second tap on a Weekly leaves next Monday alone', () => {
         const done = doneTapped(weekly, DUE, TAP, 'list')!.item;
         assert(doneOnDate(done, new Date(DUE)), 'this Monday is done');

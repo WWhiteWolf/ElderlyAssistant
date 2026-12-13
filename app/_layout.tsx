@@ -1,9 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Stack, useRootNavigationState, useRouter, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Alert, Platform } from 'react-native';
-import { SAVED } from '../constants/saved-names';
 import { ThemeProvider, useThemeControls } from '../constants/Themes';
 import { AppOrientationProvider } from '../components/AppOrientation';
 import { CoverRoot } from '../components/Cover';
@@ -11,6 +9,8 @@ import { PurchaseNotice } from '../components/PurchaseNotice';
 import { loadEnteredHolidayDates } from '../modules/options/holidays/holiday-dates';
 import { showNewYearNotice } from '../modules/options/holidays/new-year-notice';
 import { alertShowingNow, pagesOpenAre } from '../modules/alert-showing';
+import { NOT_SAVED_TITLE, TRY_AGAIN, notSavedIsSaidBy, tapOn } from '../modules/not-saved';
+import { phoneStorage } from '../modules/phone-storage';
 import {
     loadReminderItems,
     markReminderDone,
@@ -91,13 +91,29 @@ function RootHousing() {
     openingCycleRef.current = rootOpeningCycle();
   }
   if (!responseCheckerRef.current) {
-    responseCheckerRef.current = persistedResponseChecker(
-      () => AsyncStorage.getItem(SAVED.lastBannerTap.name),
-      (key) => AsyncStorage.setItem(SAVED.lastBannerTap.name, key),
-    );
+    responseCheckerRef.current = persistedResponseChecker(phoneStorage);
   }
   const openingCycle = openingCycleRef.current;
   const shouldHandleResponse = responseCheckerRef.current;
+
+  // How the app says that something the person did was not saved. An alert's
+  // button can work with the app closed, so it waits until the app is in front
+  // and the opening has said what it has to say.
+  useEffect(() => {
+    notSavedIsSaidBy((words) => new Promise((resolve) => {
+      void openingCycle.releaseInFront(() => {
+        Alert.alert(
+          NOT_SAVED_TITLE,
+          words,
+          [
+            { text: TRY_AGAIN, onPress: () => resolve(true) },
+            { text: 'OK', onPress: () => resolve(false) },
+          ],
+          { cancelable: false },
+        );
+      });
+    }));
+  }, [openingCycle]);
 
   // Finish the one-time launch preparation before either the ordinary opening
   // or a banner body tap can begin the shared sequence.
@@ -109,7 +125,7 @@ function RootHousing() {
     void (async () => {
       // The holiday dates the person typed, read once before the first
       // scheduler run, so every reminder is armed with them.
-      await loadEnteredHolidayDates(AsyncStorage);
+      await loadEnteredHolidayDates(phoneStorage);
       if (cancelled) return;
 
       const { status } = await Notifications.requestPermissionsAsync();
@@ -153,7 +169,7 @@ function RootHousing() {
         // The existing permission alert already speaks on a denied first launch.
         showHealthNotice: firstNoticeEnabledRef.current ? showHealthNotice : async () => {},
         showNewYearNotice,
-      });
+      }, AppState.currentState !== 'background');
     }
 
     return () => {
@@ -239,12 +255,17 @@ function RootHousing() {
 
       if (!categoryCode || !actionDefinition) return;
 
+      // How this tap is named if it cannot be saved.
+      const what = typeof data?.label === 'string'
+        ? tapOn(actionDefinition.buttonTitle, data.label)
+        : undefined;
+
       // OK acknowledges. On an early reminder it is also written down,
       // so the "Coming up" line clears (piece 6). Then accepts the shifted
       // last day and changes nothing.
       if (actionDefinition.effectCode === 'acknowledge') {
         const okItemId = data?.itemId as string | undefined;
-        if (okItemId) await recordEarlyOk(okItemId, alertFiredAt(response), data?.earlyReminderBit === true);
+        if (okItemId) await recordEarlyOk(okItemId, alertFiredAt(response), data?.earlyReminderBit === true, what);
         return;
       }
       if (actionDefinition.effectCode === 'keepShiftedDay') return;
@@ -257,12 +278,12 @@ function RootHousing() {
       if (!itemId || dueAt === null) return;
 
       if (actionDefinition.effectCode === 'done') {
-        await markReminderDone(itemId, dueAt, 'alert');
+        await markReminderDone(itemId, dueAt, 'alert', what);
         return;
       }
 
       if (actionDefinition.effectCode === 'skip') {
-        await skipReminder(itemId, dueAt, 'alert');
+        await skipReminder(itemId, dueAt, 'alert', what);
         return;
       }
 
@@ -272,7 +293,7 @@ function RootHousing() {
       await snoozeReminder(itemId, {
         wordCode,
         stampAt: (from, item) => pushBackStampOf(calculationCode, from, item),
-      }, dueAt, 'alert');
+      }, dueAt, 'alert', what);
     })().catch(() => {
       // A response failure must not take down the root housing.
     });

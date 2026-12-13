@@ -8,9 +8,9 @@
 // — a save's own warning is `warn.ts`, which is about what the person just did.
 // This one is about the app having failed, which is not their doing at all.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
 
+import { phoneStorage } from '../modules/phone-storage.ts';
 import { markSeen, noticeFor } from './health.ts';
 import type { Miss, NoticeSeen, RunRecord } from './health.ts';
 import { dayKeyOf } from '../constants/dates.ts';
@@ -19,7 +19,7 @@ import { sharePresentation } from './opening.ts';
 
 /** The last run the module wrote down, or nothing if it has never run. */
 async function readLatestRun(): Promise<RunRecord | null> {
-    const raw = await AsyncStorage.getItem(SAVED.health.name);
+    const raw = await phoneStorage.getItem(SAVED.health.name);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) return null;
@@ -28,14 +28,14 @@ async function readLatestRun(): Promise<RunRecord | null> {
 
 /** What has already been tapped away, and on which day. */
 async function readSeen(): Promise<NoticeSeen | null> {
-    const raw = await AsyncStorage.getItem(SAVED.noticeSeen.name);
+    const raw = await phoneStorage.getItem(SAVED.noticeSeen.name);
     if (!raw) return null;
     return JSON.parse(raw) as NoticeSeen;
 }
 
 /** The reminders that never arrived and have not been told of yet. */
 async function readMisses(): Promise<Miss[]> {
-    const raw = await AsyncStorage.getItem(SAVED.misses.name);
+    const raw = await phoneStorage.getItem(SAVED.misses.name);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as Miss[]) : [];
@@ -68,7 +68,7 @@ async function presentHealthNotice(): Promise<void> {
                         // If either write fails the thing is simply said again,
                         // which is the safe way round.
                         const writes = [
-                            AsyncStorage.setItem(
+                            phoneStorage.setItem(
                                 SAVED.noticeSeen.name,
                                 JSON.stringify(markSeen(seen, notice.signatures, today)),
                             ),
@@ -77,7 +77,7 @@ async function presentHealthNotice(): Promise<void> {
                         if (notice.missIds.length > 0) {
                             const told = new Set(notice.missIds);
                             const left = misses.filter((miss) => !told.has(miss.itemId));
-                            writes.push(AsyncStorage.setItem(SAVED.misses.name, JSON.stringify(left)));
+                            writes.push(phoneStorage.setItem(SAVED.misses.name, JSON.stringify(left)));
                         }
 
                         Promise.all(writes).then(

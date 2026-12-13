@@ -14,14 +14,11 @@ import {
     withoutEnteredHolidayDate,
 } from './holiday-lists.ts';
 import { SAVED } from '../../../constants/saved-names.ts';
-
-export interface HolidayDateStorage {
-    getItem(key: string): Promise<string | null>;
-    setItem(key: string, value: string): Promise<void>;
-}
+import { savedOrSaid } from '../../not-saved.ts';
+import type { ReadingStorage, SavingStorage } from '../../phone-storage.ts';
 
 /** Read the typed dates from storage into the app's in-memory copy. */
-export async function loadEnteredHolidayDates(storage: HolidayDateStorage): Promise<void> {
+export async function loadEnteredHolidayDates(storage: ReadingStorage): Promise<void> {
     let list: EnteredHolidayDate[] = [];
     try {
         list = await storedList(storage);
@@ -33,7 +30,7 @@ export async function loadEnteredHolidayDates(storage: HolidayDateStorage): Prom
 
 // A write starts from what storage holds, not from the copy in memory, so
 // it can never lose a date the copy has not yet been read with.
-async function storedList(storage: HolidayDateStorage): Promise<EnteredHolidayDate[]> {
+async function storedList(storage: ReadingStorage): Promise<EnteredHolidayDate[]> {
     const raw = await storage.getItem(SAVED.holidayDates.name);
     if (!raw) return [];
     try {
@@ -43,24 +40,32 @@ async function storedList(storage: HolidayDateStorage): Promise<EnteredHolidayDa
     }
 }
 
-async function writeAll(storage: HolidayDateStorage, list: EnteredHolidayDate[]): Promise<void> {
+async function writeAll(storage: SavingStorage, list: EnteredHolidayDate[]): Promise<void> {
     await storage.setItem(SAVED.holidayDates.name, JSON.stringify(list));
     setEnteredHolidayDates(list);
 }
 
-/** Save one holiday's date for one year, in storage and in memory together. */
-export async function saveEnteredHolidayDate(
-    storage: HolidayDateStorage,
+/**
+ * Save one holiday's date for one year, in storage and in memory together. The
+ * answer is whether it was saved.
+ */
+export function saveEnteredHolidayDate(
+    storage: ReadingStorage & SavingStorage,
     entered: EnteredHolidayDate,
-): Promise<void> {
-    await writeAll(storage, withEnteredHolidayDate(await storedList(storage), entered));
+): Promise<boolean> {
+    return savedOrSaid(async () =>
+        writeAll(storage, withEnteredHolidayDate(await storedList(storage), entered)));
 }
 
-/** Take one holiday's typed date for one year away, in storage and in memory together. */
-export async function clearEnteredHolidayDate(
-    storage: HolidayDateStorage,
+/**
+ * Take one holiday's typed date for one year away, in storage and in memory
+ * together. The answer is whether that was saved.
+ */
+export function clearEnteredHolidayDate(
+    storage: ReadingStorage & SavingStorage,
     holidayIdText: string,
     year: number,
-): Promise<void> {
-    await writeAll(storage, withoutEnteredHolidayDate(await storedList(storage), holidayIdText, year));
+): Promise<boolean> {
+    return savedOrSaid(async () =>
+        writeAll(storage, withoutEnteredHolidayDate(await storedList(storage), holidayIdText, year)));
 }

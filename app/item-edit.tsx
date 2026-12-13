@@ -390,11 +390,13 @@ export default function ItemEditScreen() {
             note: noteRef.current,
         });
 
-        await applyReminderChange((list) =>
+        const saved = await applyReminderChange((list) =>
             list.some((one) => one.id === id)
                 ? list.map((one) => (one.id === id ? next : one))
                 : [...list, next]
         );
+        // Not saved, and said: the form stays as it is.
+        if (saved === null) return;
         setExisting(next);
         if (leave) {
             if (editingId) afterSave();

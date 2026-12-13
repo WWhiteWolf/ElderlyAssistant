@@ -1,26 +1,25 @@
 // The one saved reminder list, read and changed through its one queue.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { phoneStorage, type ReadingStorage, type SavingStorage } from './phone-storage.ts';
 import type { ReminderItem } from './reminder-types.ts';
 import {
     createSavedListStore,
     listInText,
     type SavedListChange,
     type SavedListRead,
-    type SavedListStorage,
     type SavedListStore,
-    type TakeTurn,
 } from './saved-list-store.ts';
+import type { TakeTurn } from './turns.ts';
 import { SAVED } from '../constants/saved-names.ts';
 
 export type SavedReminderListRead = SavedListRead<ReminderItem>;
 
 /** The store over any storage, so the tests can hand it a stand-in. */
-export function createSavedReminderListStore(storage: SavedListStorage): SavedListStore<ReminderItem> {
+export function createSavedReminderListStore(storage: ReadingStorage & SavingStorage): SavedListStore<ReminderItem> {
     return createSavedListStore(storage, SAVED.reminderList.name, (raw) => listInText(raw) as ReminderItem[]);
 }
 
-const savedReminderListStore = createSavedReminderListStore(AsyncStorage);
+const savedReminderListStore = createSavedReminderListStore(phoneStorage);
 
 /** Read the list after every transaction that was already waiting. */
 export function readSavedReminderItems(): Promise<SavedReminderListRead> {

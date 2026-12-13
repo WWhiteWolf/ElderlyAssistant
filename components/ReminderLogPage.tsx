@@ -54,10 +54,11 @@ export default function ReminderLogPage({
         }, [kind, refresh]),
     );
 
-    // The page draws again when the change is saved. One that could not be saved
-    // leaves the log, and so the page, as it was.
-    const change = (made: Promise<void>) => {
-        made.catch(() => undefined);
+    // The page draws again when a change is saved. The note's box closes then
+    // too, so a note that could not be saved is still there.
+    const saveNote = async () => {
+        if (!editLine) return;
+        if (await reminderLogs.setNote(kind, editLine.id, editNote.trim())) setEditLine(null);
     };
 
     const goBack = () => {
@@ -76,7 +77,7 @@ export default function ReminderLogPage({
             {
                 text: 'Delete',
                 style: 'destructive',
-                onPress: () => change(reminderLogs.deleteLine(kind, id)),
+                onPress: () => void reminderLogs.deleteLine(kind, id),
             },
         ]);
     };
@@ -90,7 +91,7 @@ export default function ReminderLogPage({
                 {
                     text: 'Clear All',
                     style: 'destructive',
-                    onPress: () => change(reminderLogs.clear(kind)),
+                    onPress: () => void reminderLogs.clear(kind),
                 },
             ],
         );
@@ -176,11 +177,7 @@ export default function ReminderLogPage({
                             </TouchableOpacity>
                             <TouchableOpacity
                                 style={styles.confirmBtn}
-                                onPress={() => {
-                                    if (!editLine) return;
-                                    change(reminderLogs.setNote(kind, editLine.id, editNote.trim()));
-                                    setEditLine(null);
-                                }}
+                                onPress={() => void saveNote()}
                             >
                                 <Text style={styles.confirmBtnText}>Save</Text>
                             </TouchableOpacity>

@@ -9,13 +9,13 @@
 // Here on its own so the morning roll in the scheduler can write a missed day
 // without reaching into the list module, which itself calls the scheduler.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { savedOrSaid } from './not-saved.ts';
+import { phoneStorage, type ReadingStorage, type SavingStorage } from './phone-storage.ts';
 import type { ReminderItem, ReminderKind } from './reminder-types.ts';
 import {
     createSavedListStore,
     listInText,
     type SavedListRead,
-    type SavedListStorage,
     type SavedListStore,
 } from './saved-list-store.ts';
 import { dayKeyOf, hourMinuteOf, noonOfDayKey, twelveHourTime } from '../constants/dates.ts';
@@ -162,15 +162,18 @@ export interface ReminderLogs {
     read(kind: ReminderKind): Promise<SavedListRead<LogLine>>;
     /** Hear of every change to a page's log. Gives back the way to stop. */
     onChange(kind: ReminderKind, heard: () => void): () => void;
+    /** Throws when the line cannot be saved. The door for the tap says so. */
     logTap(before: ReminderItem, fire: number | null, what: TapWord, tappedAt: number): Promise<void>;
     logMissed(missed: MissedReminder[]): Promise<void>;
-    setNote(kind: ReminderKind, id: string, note: string): Promise<void>;
-    deleteLine(kind: ReminderKind, id: string): Promise<void>;
-    clear(kind: ReminderKind): Promise<void>;
+    // The person's own changes on the Log page. One that cannot be saved is
+    // said, and the answer is whether it was saved.
+    setNote(kind: ReminderKind, id: string, note: string): Promise<boolean>;
+    deleteLine(kind: ReminderKind, id: string): Promise<boolean>;
+    clear(kind: ReminderKind): Promise<boolean>;
 }
 
 /** The logs over any storage, so the tests can hand them a stand-in. */
-export function createReminderLogs(storage: SavedListStorage): ReminderLogs {
+export function createReminderLogs(storage: ReadingStorage & SavingStorage): ReminderLogs {
     const logs = Object.fromEntries(
         Object.entries(LOG_OF).map(([kind, name]) => [kind, createSavedListStore(storage, name, linesIn)]),
     ) as Record<ReminderKind, SavedListStore<LogLine>>;
@@ -223,19 +226,15 @@ export function createReminderLogs(storage: SavedListStorage): ReminderLogs {
                 logs[kind].change((lines) => withLinesAdded(lines, added.sort(earlierFirst)))));
         },
 
-        async setNote(kind, id, note) {
-            await logs[kind].change((lines) => lines.map((line) => line.id === id ? { ...line, note } : line));
-        },
+        setNote: (kind, id, note) => savedOrSaid(() =>
+            logs[kind].change((lines) => lines.map((line) => line.id === id ? { ...line, note } : line))),
 
-        async deleteLine(kind, id) {
-            await logs[kind].change((lines) => lines.filter((line) => line.id !== id));
-        },
+        deleteLine: (kind, id) => savedOrSaid(() =>
+            logs[kind].change((lines) => lines.filter((line) => line.id !== id))),
 
-        async clear(kind) {
-            await logs[kind].change(() => []);
-        },
+        clear: (kind) => savedOrSaid(() => logs[kind].change(() => [])),
     };
 }
 
 /** The app's logs, on this phone. */
-export const reminderLogs = createReminderLogs(AsyncStorage);
+export const reminderLogs = createReminderLogs(phoneStorage);

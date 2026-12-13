@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -16,7 +15,6 @@ import { Cover } from '../components/Cover';
 import { HeaderButton, PageFrame, rotateToFillStyle, uprightInLandscape, useLandscape } from '../components/PageFrame';
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
-import { SAVED } from '../constants/saved-names';
 import { FIRST_OPEN_PARAGRAPHS } from '../constants/user-guide';
 import {
     HOME_BADGES,
@@ -25,6 +23,9 @@ import {
     writeHomeArrangement,
     type HomeBadge,
 } from '../modules/home-badges';
+import { markGuideSeen, readGuideSeen } from '../modules/guide-seen';
+import { phoneStorage } from '../modules/phone-storage';
+import { readUserName } from '../modules/user-name';
 
 const HOME_COLUMNS = 2;
 const GRID_INSET = 12;
@@ -238,23 +239,24 @@ export default function HomeScreen() {
     const badgesRef = useRef(badges);
     badgesRef.current = badges;
     const slots = useRef<Record<string, { x: number; y: number; w: number; h: number }>>({});
-    const dragMeta = useRef<{ id: string } | null>(null);
+    const dragMeta = useRef<{ id: string; before: HomeBadge[] } | null>(null);
     const dragToIndex = useRef(0);
     const dragCells = useRef<{ x: number; y: number; w: number; h: number }[] | null>(null);
     const rebaseDrag = useRef<((sx: number, sy: number) => void) | null>(null);
 
-    const saveOrder = useCallback(async (list: HomeBadge[]) => {
-        await writeHomeArrangement(AsyncStorage, list);
+    // Saved each time a badge is let go. When it could not be saved, the badges
+    // go back to where they were before the drag.
+    const saveOrder = useCallback(async (list: HomeBadge[], before: HomeBadge[]) => {
+        if (!(await writeHomeArrangement(phoneStorage, list))) setBadges(before);
     }, []);
 
     useFocusEffect(
         useCallback(() => {
             const load = async () => {
-                const name = await AsyncStorage.getItem(SAVED.userName.name);
+                const name = await readUserName(phoneStorage);
                 if (name) setUserName(name);
-                setBadges(await readHomeArrangement(AsyncStorage));
-                const seen = await AsyncStorage.getItem(SAVED.userGuideSeen.name);
-                setShowWelcome(seen !== 'true');
+                setBadges(await readHomeArrangement(phoneStorage));
+                setShowWelcome(!(await readGuideSeen(phoneStorage)));
             };
             load();
         }, [])
@@ -266,7 +268,7 @@ export default function HomeScreen() {
 
     const beginDrag = useCallback((id: string, _x: number, _y: number) => {
         const list = badgesRef.current;
-        dragMeta.current = { id };
+        dragMeta.current = { id, before: list };
         dragToIndex.current = list.findIndex((one) => one.id === id);
         dragCells.current = list.map((one) => slots.current[one.id]).filter(
             (slot): slot is { x: number; y: number; w: number; h: number } => slot != null,
@@ -307,7 +309,7 @@ export default function HomeScreen() {
             const next = moveHomeBadge(badgesRef.current, meta.id, dragToIndex.current);
             badgesRef.current = next;
             setBadges(next);
-            void saveOrder(next);
+            void saveOrder(next, meta.before);
         }
         dragMeta.current = null;
         dragCells.current = null;
@@ -316,12 +318,11 @@ export default function HomeScreen() {
 
     const leaveEdit = useCallback(() => {
         setEditing(false);
-        void saveOrder(badgesRef.current);
-    }, [saveOrder]);
+    }, []);
 
     const dismissWelcome = useCallback(() => {
         setShowWelcome(false);
-        void AsyncStorage.setItem(SAVED.userGuideSeen.name, 'true');
+        void markGuideSeen(phoneStorage);
     }, []);
 
     const ready = !landscape || bodySize.width > 0;
