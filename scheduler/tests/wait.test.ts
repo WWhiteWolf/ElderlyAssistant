@@ -253,8 +253,8 @@ export function runWaitTests(): void {
         const skippedDaily = daily({ skippedCycleStamp: at(16) });
         const twoDays = [new Date(at(17, 12)), new Date(at(16, 12))];
         assertSame(missablesDueOnDays([skippedDaily], twoDays).length, 1, 'Daily: Thursday was not skipped');
-        const changed = weekly({ skippedCycleStamp: at(16), timeSetAt: at(16, 10) });
-        assertSame(missablesDueOnDays([changed], wednesday).length, 1, 'a Skip before the time was changed does not count');
+        const changed = weekly({ hour: 14, skippedCycleStamp: at(16), timeSetAt: at(16, 10) });
+        assertSame(missablesDueOnDays([changed], wednesday).length, 1, 'a Skip before the time was changed to two does not count');
     });
 
     test('A skipped row says Skipped until Done takes its place', () => {

@@ -5,4 +5,3 @@ would go wrong without: a decision, a change built, a fault found, or
 something left open. Not the talk along the way. At the close, what still
 matters moves to the handoff, the designs, and the history, and this pad is
 cleared for the next sitting.
-

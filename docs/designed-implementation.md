@@ -494,7 +494,8 @@ Done is a code, `doneActionCode`. The three words are:
   Bucket List. They are not the dated tick.
 
 How long each tick shows is under **How long the Done tick stays** in
-`docs/reminder-shape.md`. Done removes nothing for good, so it asks
+`docs/reminder-shape.md`, and what un-check does with a snooze that was waiting is
+under **Undo after Done** there. Done removes nothing for good, so it asks
 nothing extra (Patrick, #148-new).
 
 A Weekly's Done needs no stamp of its own. Every Done saves its time in
@@ -679,7 +680,8 @@ Save writes `timeSetAt` when the day or time is new or changed, or an
 option that is part of the schedule changes, as Flexible and the Monthly
 pair are. Anything at or before it belongs to the old schedule: a moment
 before it never spoke, so a reminder added after its time has no Snooze
-until it comes up, and a Done, a Skip or a snooze from before it belongs
+until it comes up and is not called missed for it, and a Done, a Skip, a snooze
+or an early reminder's OK from before it belongs
 to the old time, so a flexible Weekly does not count from that Done. The
 rule is written once, `belongsToThisSchedule` in `scheduler/inputshape.ts`,
 and the tree and Flexible's file read it. Save sets the stamp before the
@@ -757,6 +759,52 @@ log line (`modules/history-log.ts`), and `doneLogDays` in
 **The time on a log line is the 12-hour time**, "9:15 AM", the
 same as every other time the app writes, with no leading zero. The typed 24-hour box and
 the stored Settings times keep the 24-hour form.
+
+## The app's own log
+
+**Not built.** This is the plan. What the log is for, and who looks in it, is the
+ruling in `docs/rulings.md`, under **The app's design**. It has no page, and it is
+not one of the logs under **Log** above.
+
+**What happened to a reminder** is kept 13 months, so a Yearly still has its last
+one. A line is written when a reminder is made, changed or deleted, when it is
+called missed, and for each Done, un-check, OK, Skip, Snooze and Delay. An OK is
+written on every alert, early or not. Each line holds:
+
+- which reminder it was, by its own id, with its kind and its name then;
+- the time it was due;
+- what happened, and when;
+- whether it came from an alert or from a page.
+
+**What the app itself did** is kept two weeks, long enough to notice something odd,
+or to do a set of steps, and send the file (Patrick: these do not have to stay
+long). A line is written when the app is opened, for each alert it sets or takes
+off and which reminder the alert is for, for each Settings change that moves
+alerts, and for anything that failed.
+
+Older lines drop off by themselves. The phone does not tell a closed app that an
+alert came up, so no line can say so; what was seen and heard is asked of the person.
+
+**When the log cannot be read or written,** the app carries on as it does without
+it, and nothing the person does is held up.
+
+**Replace looks in it.** Once the backup's reminders are in place, a Done made since
+the backup is put back on its reminder. Replace leaves the phone's log as it is and
+does not bring in the one in the file, since the phone's is the one that knows what
+was done since.
+
+**How it reaches the Mac.** Export Backup carries it in the backup file. Patrick
+exports from Backup & Restore on his iPhone, sends the file to his Mac with AirDrop,
+and says it is in Downloads. It is also how steps Claude asks him to try are looked
+at afterward.
+
+**Still to be worked out, in its build sheet:**
+
+- Export makes no file when the reminder list cannot be read, which is when the log
+  may be wanted most.
+- Whether Replace puts back anything besides a Done, such as a Skip, and what it does
+  when the reminder was changed since the backup.
+- How it is saved, so that a tap never waits on a year of lines.
 
 ## New and Edit
 

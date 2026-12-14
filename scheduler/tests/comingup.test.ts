@@ -180,6 +180,31 @@ export function runComingUpTests(): void {
         assertSame(comingUp(okedAgain, at(12, 12, 30)), null, 'its OK clears it');
     });
 
+    test('OK on an older early reminder, tapped after the newer one\'s, does not bring the line back', () => {
+        // Two hours and one hour before, both still on the phone.
+        const item = appointment({ reminders: [{ id: 'r1', amount: 2, unit: 'hours' }, { id: 'r2', amount: 1, unit: 'hours' }] });
+        const newer = okOnEarly(item, at(12, 13));
+        assertSame(comingUp(newer, at(12, 13, 10)), null, 'OK on the newer one clears it');
+        const both = okOnEarly(newer, at(12, 12));
+        assertSame(comingUp(both, at(12, 13, 10)), null, 'and OK on the older one leaves it clear');
+        const inOrder = okOnEarly(okOnEarly(item, at(12, 12)), at(12, 13));
+        assertSame(both, inOrder, 'the two OKs come to the same in either order');
+    });
+
+    test('OK on an early reminder from before the time was changed does not count for the new time', () => {
+        // At two, reminded an hour before. At five past one it is moved to four.
+        const before = appointment({ reminders: [{ id: 'r1', amount: 1, unit: 'hours' }] });
+        const moved: ReminderItem = { ...before, hour: 16, timeSetAt: at(12, 13, 5) };
+        for (const [name, item] of [
+            ['OK after the change', withEarlyOk(moved, at(12, 13))],
+            ['OK before the change', { ...okOnEarly(before, at(12, 13)), hour: 16, timeSetAt: at(12, 13, 5) }],
+        ] as const) {
+            assertSame(comingUp(item, at(12, 14)), null, `${name}: the new one has not gone off yet`);
+            assertSame(comingUp(item, at(12, 15, 5)), at(12, 16), `${name}: the new one went off with no OK`);
+            assertSame(comingUp(okOnEarly(item, at(12, 15)), at(12, 15, 5)), null, `${name}: its own OK clears it`);
+        }
+    });
+
     test('The line ends when the day itself arrives', () => {
         assertSame(comingUp(birthday(), at(12, 14)), null, 'Birthday at two: its own alert takes over');
         assertSame(comingUp(appointment(), at(12, 14, 1)), null, 'Appointment just after two');

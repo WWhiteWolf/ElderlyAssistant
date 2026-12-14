@@ -11,6 +11,7 @@ import { sameCalendarDay } from '../constants/dates.ts';
 import {
     shapedOnDailyToday,
     tapTakenOn,
+    waitOf,
     withSkip,
     withWait,
     withoutMissedDays,
@@ -58,28 +59,38 @@ export function doneTapped(item: ReminderItem, due: number | null, now: number, 
 
 /**
  * The reminder after Un-check: this one was not done. The tick comes off with
- * everything Done saved with it, and a dated kind gets back the date Done
- * moved it from.
+ * everything Done saved with it, a dated kind gets back the date Done moved it
+ * from, and a snooze that was waiting is waiting again.
  */
 export function unchecked(item: ReminderItem): ReminderItem {
     const plain = withoutTick<ReminderItem>(item);
     const { priorYear: year, priorMonth: month, priorDay: day } = item;
     const movedBit = doneActionCodeOf(item.kind) === 'advanceDate'
         && year !== undefined && month !== undefined && day !== undefined;
-    return movedBit ? { ...plain, year, month, day } : plain;
+    return { ...plain, ...(movedBit ? { year, month, day } : {}), ...item.priorSnooze };
 }
 
-/** The reminder after Skip on the time `due` names, or nothing when the tap is not taken. */
+/**
+ * The reminder after Skip on the time `due` names, or nothing when the tap is
+ * not taken. As with Done, a Skip on a time whose next one's due date has come
+ * takes back the miss and leaves the newer time as it was: its own Skip, and
+ * its snooze.
+ */
 export function skipTapped(item: ReminderItem, due: number | null, now: number, tap: TapPlace): Tapped | null {
-    const taken = tapTakenOn(translateReminderItem(item), 'skip', due, now, tap);
+    const shaped = translateReminderItem(item);
+    const taken = tapTakenOn(shaped, 'skip', due, now, tap);
     if (taken === null || taken.fire === null) return null;
-    return { item: withSkip(item, taken.fire), fire: taken.fire };
+    const { fire } = taken;
+    return {
+        item: fireIsLive(shaped, fire, now) ? withSkip(item, fire) : withoutMissedDays(item, [fire]),
+        fire,
+    };
 }
 
 /**
  * The reminder after a Snooze or Delay on the time `due` names, or nothing
- * when the tap is not taken: that time is dealt with, or there is no alert to
- * push back any more.
+ * when the tap is not taken: that time is dealt with, its next one's due date
+ * has come, or there is no alert to push back any more.
  */
 export function pushBackTapped(
     item: ReminderItem,
@@ -89,7 +100,8 @@ export function pushBackTapped(
     tap: TapPlace,
 ): ReminderItem | null {
     const shaped = translateReminderItem(item);
-    if (tapTakenOn(shaped, 'pushBack', due, now, tap) === null) return null;
+    const taken = tapTakenOn(shaped, 'pushBack', due, now, tap);
+    if (taken === null || taken.fire === null || !fireIsLive(shaped, taken.fire, now)) return null;
     const waited = withWait(item, shaped, push.stampAt(now, item), push.wordCode, now, tap);
     return waited === item ? null : waited;
 }
@@ -119,7 +131,8 @@ function withDateMovedPast(one: ReminderItem, shaped: ShapedItem, fire: number |
  * guessing. Nothing wipes the ticks: the tree counts the tick's length from
  * the time marked. The tap time is also kept apart from the tick: a missed
  * line held until the next one comes goes once the new one is marked Done. A
- * dated kind's date moves on, with the old one kept for Un-check. Done also
+ * dated kind's date moves on, with the old one kept for Un-check, and so is a
+ * snooze that was waiting. Done also
  * saves whether the reminder was on Daily when it was tapped, because it takes
  * a snooze off and moves a date on, and either one hides which day it was
  * showing on (Patrick, #148-new).
@@ -133,12 +146,14 @@ function markedDone(one: ReminderItem, shaped: ShapedItem, fire: number | null, 
         && typeof one.day === 'number'
         ? { priorYear: one.year, priorMonth: one.month, priorDay: one.day }
         : {};
+    const waited = waitOf(one);
     const tick: DoneTick = {
         completed: true,
         doneAt: now,
         ...(fire === null ? {} : { doneFor: fire }),
         ...(shapedOnDailyToday(shaped, now) ? { doneOnDaily: true } : {}),
         ...prior,
+        ...(waited === undefined ? {} : { priorSnooze: waited }),
     };
     return { ...moved, ...tick, doneOrSnoozedAt: now };
 }

@@ -113,6 +113,9 @@ export interface DayFacts {
     // Skip covers this day.
     skipCoversThisDay: boolean;
     place: DayPlace;
+    // For a past day: its time had already gone by when the day and time were
+    // saved, so it never spoke.
+    goneByWhenSaved: boolean;
     // For a past day: today is no more than three days after it.
     pastAtMostThreeDays: boolean;
     // For a past day: today is no more than seven days after it.
@@ -229,12 +232,14 @@ function carriesNotDoneWarning(r: ReminderFacts, d: DayFacts): boolean {
 
 // The missed notice. A skipped day is not missed. A snooze to a later time
 // the same day, not done, is still missed. A snooze to another day is not
-// missed on the day it left. No time means no miss.
+// missed on the day it left. No time means no miss, and neither does a time
+// that had gone by when it was saved.
 function calledMissed(r: ReminderFacts, d: DayFacts): boolean {
     if (!r.canBeDone) return false;
     if (!r.hasTime) return false;
     if (d.place !== 'past') return false;
     if (!isItsDay(d)) return false;
+    if (d.goneByWhenSaved) return false;
     if (d.snoozedAwayFromThisDay) return false;
     return !dealtWith(d);
 }
@@ -442,6 +447,10 @@ export function dayImpossible(r: ReminderFacts, d: DayFacts): string | null {
     if (d.place !== 'past' && (d.missedOnRecord || d.doneOrSnoozedSince)) {
         return 'only a past day is missed, or acted on since';
     }
+    if (d.goneByWhenSaved && (d.place !== 'past' || !d.fallsOnThisDay)) {
+        return 'only a past day of its own had gone by when it was saved';
+    }
+    if (d.goneByWhenSaved && d.snoozedToThisDay) return 'a snooze to this day spoke on it';
     if (d.missedOnRecord && (!r.hasTime || !r.canBeDone)) return 'only a reminder with a time is missed';
     if (d.pastAtMostThreeDays && !d.pastAtMostAWeek) return 'three days past is within a week';
     if (d.nextOneHasComeDue && !r.repeats) return 'it does not repeat';
@@ -551,6 +560,8 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
     const daysPast = place === 'past' ? Math.round((today - dayStart) / 86_400_000) : 0;
     const missedOnRecord = place === 'past'
         && (shaped.missedDayStampList ?? []).some((one) => sameCalendarDay(one, stamp));
+    const fireThen = place === 'past' && fallsOnThisDay && !snoozedToThisDay ? dayFireOf(shaped, stamp) : null;
+    const goneByWhenSaved = fireThen !== null && !belongsToThisSchedule(fireThen, shaped.timeSetAtStamp);
     const actedAt = shaped.doneOrSnoozedAtStamp;
     // The snooze that gave way was tapped before the new one's day; it does
     // not count as the new one snoozed.
@@ -580,6 +591,7 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
         doneWhileOnDaily,
         skipCoversThisDay,
         place,
+        goneByWhenSaved,
         pastAtMostThreeDays: place === 'past' && daysPast <= 3,
         pastAtMostAWeek: place === 'past' && daysPast <= 7,
         nextOneHasComeDue,
@@ -737,7 +749,8 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: TapPlace): { w
  * latest early reminder for it has gone off without an OK. One that
  * would have gone off before the day and time were saved never spoke. The OK
  * recorded answers the early reminder it was tapped on: it falls after the one
- * before in line, so the next one going off is not answered by it. The clock
+ * before in line, so the next one going off is not answered by it. One from
+ * before the day and time were saved was for the old time. The clock
  * times are the Settings morning, midday and evening, which place a clock
  * early reminder.
  */
@@ -764,7 +777,8 @@ export function comingUpWordOf(
         const place = early.indexOf(latest);
         const before = place > 0 ? early[place - 1] : -Infinity;
         const oked = shaped.okedEarlyAtStamp;
-        unanswered = oked === undefined || oked <= before || oked >= due;
+        unanswered = oked === undefined || oked <= before || oked >= due
+            || !belongsToThisSchedule(oked, shaped.timeSetAtStamp);
     }
     return {
         word: {

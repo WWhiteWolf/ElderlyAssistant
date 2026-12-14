@@ -33,8 +33,9 @@ go with that step.
 
 **Build 141 is on his phone,** installed after he deleted the app, so it
 started empty. It carries everything built except Restore, the failed saves,
-the pages that could not read the reminders, and Done on the dated kinds,
-which are fixed on the Mac only and wait for the next build. On build 141 the
+the pages that could not read the reminders, Done on the dated kinds, and
+un-check, answering an older alert, and a new reminder called missed, which are
+fixed on the Mac only and wait for the next build. On build 141 the
 old Restore still runs, a save that fails says nothing, Edit can open blank,
 and Done can show no tick on a Monthly, Quarterly, Yearly or Birthday. He has not yet said what he found on 141. What it brought, what
 waits, and what to try on purpose are listed for him under Pending in
@@ -101,28 +102,39 @@ not. Do not tell him a part is finished on the word of a document.
   writes the next one's date from its due date on. From that day the older missed line
   has no buttons, on Weekly too, and on "Hold it until I delete it" it stays after the
   new one is done. The rule is under **One live firing** in `docs/reminder-shape.md`.
-- **One is a fault he could meet:** 122, a new reminder called missed for a time
-  before it was made.
+- **Also built on the Mac:** 122, a new reminder is not called missed for a time before
+  it was made; 125, un-check brings back a waiting snooze; and 126, an OK, Skip, Snooze
+  or Delay on an older alert leaves the newer one alone. What to try is Pending 9.
 - **28 and 121 belong together,** and 121 is against his standing ruling above:
   Bucket List has no Done, and its page still shows the button.
-- **Which is built first is his to say.**
+- **The order, agreed with him:** 28 and 121 in the next sitting; then 11, 18, 23, 29, 40,
+  124 and what is left of 126, with a last check over the whole engine; then one phone build that carries
+  the whole engine. Expo 58 and the app's own log are not in that build.
+- **Waiting on Patrick, and meant for that build:** what he wants to see when he
+  un-checks something a day or two later. Today a Weekly done on Monday and un-checked
+  on Wednesday shows no missed line and is never called missed, even on "Hold it until I
+  delete it", since the morning roll has passed Monday as done. Checked by running.
 
 **Suggested to him and not answered:** a fresh sitting, not the one that did the
 work, checks it before it is called finished; each finding carries what was
 checked and what was found, with a test where one can be written; he gets one
 thing to try where it shows on his phone; and what was not checked is said first.
 
-**Not placed against that order, and his to say:** a phone build; Expo 58; the
-app's own log (the ruling is in `docs/rulings.md`, and its sitting is first a talk
-with no code: what it logs, for how long, and whether the app is to go by it for
-what was done, which the ruling does not say); the medicines log; backups that carry the logs.
+**Not placed against that order, and his to say:** Expo 58; the medicines log;
+backups that carry the logs.
+
+**The app's own log is ready for its build sheet.** None of it is built until the phone
+build above is on his phone and tried (Claude's recommendation, Patrick agreed). What it
+is for is in `docs/rulings.md`, and its plan, with what is still to be worked out, is in
+`docs/designed-implementation.md` under **The app's own log**. The build sheet is a
+piece with no code.
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 124 findings: 45 finished, 11 about the tests and
-left out, and 68 open. Each finished one says so at its heading, and one with
+Every part is read. There are 126 findings: 48 finished, 11 about the tests and
+left out, and 67 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Open: the closed list. The leads under
@@ -144,7 +156,7 @@ Of parts two to five, on his phone in build 141: 46, 47, 51, 58, 71, 74, 75,
 95, 110 and 119. Built on the Mac and not on his phone: Restore, findings 54,
 96, 97, 98 and 113; the failed saves, findings 62 and 99; and the pages that
 could not read the reminders, findings 100 and 102, with part of 109 and 111;
-and Un-check, finding 80.
+Un-check, findings 80 and 125; and an OK or a Skip on an older alert, finding 126.
 The rest are not built.
 
 **Protection for a Replace cut off partway is not to be built.** It was built
@@ -155,7 +167,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 918 of 918.
+several. The test set runs 938 of 938.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -193,8 +205,7 @@ day it now comes on, asked of Flexible's file, and Save starts the schedule
 again only when a different day is picked. The Edit page and Flexible's
 file have not been read for it.
 
-**Seen in passing, not placed.** Snooze on yesterday's Daily alert, tapped
-after today's has come, snoozes today's; run on the Mac. Then and Next Day stay on a Monthly,
+**Seen in passing, not placed.** Then and Next Day stay on a Monthly,
 Quarterly or Yearly reminder's own alert on a missing day of the month.
 Found by reading, not run: Then changes nothing on any kind, since the last
 day that exists is already kept; Patrick had never heard of the two

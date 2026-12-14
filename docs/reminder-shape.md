@@ -252,7 +252,7 @@ out.
 - What is true of this due day: a day it normally falls on, holiday
   moves included; the day a snooze moved it to; the day a snooze moved
   it away from; Done covers this day; Skip covers this day; past, today,
-  or ahead; near enough to set an alert.
+  or ahead; its time had gone by when it was saved; near enough to set an alert.
 - What is true at this moment, for the Snooze button only: the alert
   has come; a snooze is waiting. (The next one being nearer than the
   last was a fact here until #151-new; the live firing replaces it.)
@@ -417,7 +417,8 @@ record, not a limit on it.
 
 **Undo after Done** (Patrick, #164-new). Undoing a Done does not bring
 back missed lines that Done let go: the person undoing it has already
-seen the miss.
+seen the miss. It does bring back a snooze that was waiting: Done sets it aside
+with its own tap time, `priorSnooze`, and takes it away with the tick's other notes.
 
 **The record of missed days** (built #164-new). Each reminder keeps its
 own list of the days it was missed, saved on the reminder as
@@ -467,7 +468,9 @@ one rule for every early reminder, so no kind has to be remembered
 on its own.
 
 - **The OK is recorded.** The app keeps that OK was tapped on that early
-  alert, and the OK clears the highlight. An early reminder swiped away or
+  alert, and the OK clears the highlight. An OK on an older one, tapped after a
+  newer one's, leaves the newer one's as it was. An OK on an alert from before the
+  day or time was changed was for the old time, and does not count for the new. An early reminder swiped away or
   never seen stays highlighted.
 - **It shows the way a missed reminder does:** a line on Daily and on its
   own page, bold red under the name.
@@ -507,7 +510,8 @@ missed line may stay under it, with no buttons; when the new one is marked
 Done, all of it goes, except on "Hold it until I delete it", where the line
 stays, with no buttons, until it is deleted (Patrick). Done on an old alert,
 once the newer one's due date has come, marks the old one only: no tick
-shows, and the newer one and its snooze stay.
+shows, and the newer one and its snooze stay. A Skip on an old alert does the same:
+the old one is not missed, and the newer one keeps its own Skip or snooze.
 On its own page, while the missed one is still live (its next one's due
 date not yet come), its Done and Snooze are on its own line, and the reminder's
 row has no Snooze; the row waits for its next time. A missed
@@ -527,7 +531,8 @@ on. A time already done or skipped is not, and neither is a day the
 reminder has been moved off, so a second tap or an old alert changes
 nothing and writes nothing on the log. Once a row shows its tick, a tap on
 it is un-checking, under **What Done does** in
-`docs/designed-implementation.md`. Done on the list after a Skip is taken,
+`docs/designed-implementation.md`. A Snooze or Delay on an old alert, once the
+newer one's due date has come, changes nothing on any kind. Done on the list after a Skip is taken,
 under **Skip finishes this time** there.
 
 **One live firing** (Patrick, #151-new; built). Each reminder has
@@ -621,7 +626,7 @@ what matters by priority is a miss (Patrick, #159-new, in place of
 #150-new's tick lasting as long as the warning). The length counts from
 the day it was due, not the day Done was tapped (Patrick, #156-new).
 Nothing wipes the ticks; once a tick no longer shows, it is cleared with
-its notes: the Done time, the time it marked, the old date kept for
+its notes: the Done time, the time it marked, the old date and the snooze kept for
 Undo, and whether it was done on Daily (Patrick, #156-new).
 
 ## How far ahead
@@ -673,7 +678,9 @@ has a time. Each day is seen from the morning after: the tree's
 calledMissed answers it, and the saved Done time says whether Done
 covered it, after a stretch away as on an ordinary morning. A skipped
 reminder is not called missed, and the notice says nothing about it
-(Patrick, #147-new). A reminder snoozed to a later time the same day,
+(Patrick, #147-new). Neither is a time that had already gone by when the day
+and time were saved, under `timeSetAt` in `docs/designed-implementation.md`. A
+reminder snoozed to a later time the same day,
 and not done, is still called missed. One snoozed to another day is not
 called missed on the day it left (Patrick, #149-new). A snooze that gave
 way to the new one is written as missed once, by the first roll after

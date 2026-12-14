@@ -19,7 +19,7 @@ import { asksShortSnoozeMinutesOf, livesOnDailyOf, translateReminderItem } from 
 import { pushBackChoicesOf } from './banneractions.ts';
 import type { PushBackWordCode, ShapedItem } from './inputshape.ts';
 import { dailyListSnoozeChoices } from '../modules/daily-snooze.ts';
-import type { ReminderItem } from '../modules/reminder-types.ts';
+import type { ReminderItem, SavedSnooze } from '../modules/reminder-types.ts';
 import { isSameDate, noonOfDay, sameCalendarDay, type CivilDay } from '../constants/dates.ts';
 
 export type { TapPlace } from './tree.ts';
@@ -154,10 +154,11 @@ export function comingUpOf(item: ReminderItem, now: number, clockTimes: ClockTim
 /**
  * The saved item with the OK on an early reminder written down (piece 6).
  * Whether the alert is an early reminder is asked by the door,
- * `recordEarlyOk`.
+ * `recordEarlyOk`. An OK on an older one, tapped after a newer one's, leaves
+ * the newer one's as it was.
  */
 export function withEarlyOk(item: ReminderItem, firedAt: number): ReminderItem {
-    return { ...item, okedEarlyAt: firedAt };
+    return { ...item, okedEarlyAt: Math.max(firedAt, item.okedEarlyAt ?? firedAt) };
 }
 
 /**
@@ -203,6 +204,20 @@ export function withWait(
     // once the new one is snoozed (piece 5a).
     const waited = { ...withoutWait(item), snoozedUntil: destination, doneOrSnoozedAt: now };
     return left === undefined ? waited : { ...waited, leftCycleStamp: left };
+}
+
+/**
+ * The wait saved on this item, with the time it was tapped, or nothing. Done
+ * sets it aside as it takes it off, so Un-check can put it back.
+ */
+export function waitOf(item: ReminderItem): SavedSnooze | undefined {
+    const { snoozedUntil, leftCycleStamp, doneOrSnoozedAt } = item;
+    if (snoozedUntil === undefined) return undefined;
+    return {
+        snoozedUntil,
+        ...(leftCycleStamp === undefined ? {} : { leftCycleStamp }),
+        ...(doneOrSnoozedAt === undefined ? {} : { doneOrSnoozedAt }),
+    };
 }
 
 /** The saved item with its wait taken off, destination and left fire together. */

@@ -438,8 +438,8 @@ export interface ShapedItemFields {
      * When the time or day was last set, or nothing.
      *
      * What came before it belongs to the old schedule: a time saved after
-     * its moment had gone by has not spoken yet, and a Done, a Skip or a
-     * snooze from before the change does not count. The rule is written once,
+     * its moment had gone by has not spoken yet, and a Done, a Skip, a
+     * snooze or an early reminder's OK from before the change does not count. The rule is written once,
      * in `belongsToThisSchedule` below.
      */
     timeSetAtStamp?: number;
@@ -504,8 +504,8 @@ export interface ShapedItemFields {
      */
     doneOrSnoozedAtStamp?: number;
     /**
-     * The time the early reminder went off that OK was last tapped on,
-     * or nothing (piece 6). The tree reads it to tell whether the early
+     * The time the latest early reminder with an OK went off, or nothing
+     * (piece 6). The tree reads it to tell whether the early
      * alert that has gone off was answered.
      */
     okedEarlyAtStamp?: number;

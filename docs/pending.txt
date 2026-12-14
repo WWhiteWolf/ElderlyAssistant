@@ -22,7 +22,15 @@ Next: finish the engine. You were told it was finished, and it was not.
 Everything in it marked fixed has now been checked against the code
 itself. Nine things are left, and they are listed in What's Next 6. The
 Done that was ignored and the Monthly that went silent are fixed on the
-Mac (Pending 8). Which comes next is yours to say.
+Mac (Pending 8), and so are un-check, answering an older alert, and a new
+reminder called missed (Pending 9). Agreed with you: Bucket List's Done
+comes out next, then the rest of the engine's list with a last check, and
+then one phone build that carries all of it.
+
+Waiting on you, and meant for that build: when you un-check something a
+day or two later, what you want to see. Today, a Weekly done on Monday and
+un-checked on Wednesday goes on to next Monday, and nothing says this
+Monday was missed.
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -64,21 +72,21 @@ docs/code-analysis.md).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 124 of them, 45 finished, 11 about the tests and
-   left out, and 68 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 126 of them, 48 finished, 11 about the tests and
+   left out, and 67 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
    Part one, the engine, is not finished. It was checked on the Mac and
    not on your phone. Nine things are left in it.
-   One goes wrong in the app:
-   - A new reminder is called missed the next morning when the time you
-     gave it had already gone by that day (finding 122).
    Two go against what you ruled:
    - Bucket List still has a Done. Its page still shows the "Done?"
      button (finding 121).
    - The app still reads Dones saved by older builds (finding 124).
-   Three were marked fixed and have something left:
+   Four were marked fixed and have something left:
+   - If you take one early reminder off an Appointment or Birthday and put
+     on another, without changing its time, an OK on the old one can count
+     for the new one, and "Coming up" does not show (finding 126).
    - Noon, and one date's words, are still written by hand in two places
      (finding 11).
    - Four names that only the tests use (finding 18).
@@ -163,14 +171,22 @@ docs/code-analysis.md).
    date. Recommended, not yet agreed: it gets its own sitting, now that
    the calendar work is done.
 8. A LOG FOR THE APP ITSELF. Your decision: the app gets a log of its own,
-   for it to work from and never shown to you. It is kept totally separate
-   from everything else, your Log pages included, and nothing the app does
-   now changes or leans on it. It simply logs what the app needs to know.
-   What that is, and how long it is kept, is the first thing to settle, in
-   a sitting of its own.
-   Not placed against your order for the code analysis, and yours to say: a
-   phone build; Expo 58; this log; the medicines log (4); backups that carry
-   the logs (5).
+   never shown to you and kept separate from your Log pages. It is a plain
+   record of who did what and when, for the oddballs. Everyday things do not
+   go by it; each reminder carries its own facts for those. Talked through
+   and written into the design. Not built. The next step is its build
+   sheet, and none of it goes in until the next phone build is tried.
+   - What happened to your reminders is kept 13 months: made, changed,
+     deleted, missed, Done, un-checked, OK, Skip, Snooze and Delay.
+   - What the app itself did is kept two weeks: opened, alerts set and taken
+     off, Settings times changed, and anything that failed.
+   - Two things look in it. Replace from a backup, so a Done you made since
+     the backup is not lost. And Claude, when something odd happens or you
+     try a set of steps: you tap Export Backup, send the file to your Mac,
+     and say it is in Downloads.
+   Not placed against your order for the code analysis, and yours to say:
+   Expo 58; the medicines log (4); backups that carry the logs
+   (5).
 
 
 PENDING
@@ -178,8 +194,8 @@ PENDING
 Things waiting on something — mostly on a build.
 
 1. WHAT TO LOOK FOR ON YOUR PHONE. Build 141 is on it, installed after
-   deleting the app. It carries everything built so far except Restore
-   (Pending 5). What you will see, besides Pending 2, 3 and 4:
+   deleting the app. It carries everything built so far except what is in
+   Pending 5 to 9. What you will see, besides Pending 2, 3 and 4:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -318,6 +334,25 @@ Things waiting on something — mostly on a build.
    no tick showed, open Calendar after the new build and see that next
    month's day is there. If it is not, make that reminder again.
 
+9. UN-CHECK, OLDER ALERTS, AND A NEW REMINDER CALLED MISSED. Built on the Mac; it needs a new
+   build. Worth trying:
+   - Snooze a reminder for 15 minutes, tap Done, then un-check it. The row
+     should say it is snoozed again, and the snoozed alert should still come.
+   - Make an Appointment three hours from now, with early reminders 2 hours
+     and 1 hour before. When both have come, tap OK on the newer one, then on
+     the older one. The red "Coming up" line should go, and stay gone.
+   - Make a Daily this afternoon for 8 this morning. Tomorrow when you open
+     the app, it should not say it was missed today.
+   - Make an Appointment with a 1 hour early reminder. When that comes,
+     move the Appointment a few hours later, then tap OK on the old alert.
+     When the new early reminder comes, "Coming up" should show.
+   A Skip, Snooze or Delay on an old alert now leaves today's alone. The app
+   takes yesterday's alerts down when it opens, so you may never meet that
+   one.
+   One thing to know: if an alert comes, you don't answer it, and you then
+   change its time to one already gone by that day, that day is not called
+   missed. The app goes by the new time.
+
 
 NOTED, NOT STARTED
 ------------------------------------------------------------------
@@ -358,7 +393,7 @@ NOTED, NOT STARTED
     ruling says it goes to February 28. The Holidays page also shows it
     as March 1 in such a year. Checked by running the code (finding 42).
 17. Snooze on yesterday's Daily alert, tapped after today's alert has
-    come, snoozes today's. Checked by running the code.
+    come, snoozes today's. Fixed on the Mac (Pending 9).
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
@@ -391,6 +426,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+300. 227-new (2026-12-13) — The app's own log was talked through and
+    planned, not built: a plain record for the oddballs, which comes to me
+    inside your backup file (What's Next 8). Fixed on the Mac: un-check
+    brings back a snooze; answering an older alert leaves the newer one
+    alone; and a new reminder is not called missed for a time that had
+    already gone by. Agreed: Bucket List's Done next, then the rest of the
+    engine, then one phone build before any of the log goes in. Not on
+    your phone yet (Pending 9).
 299. 226-new (2026-12-13) — The engine was checked against its own code,
     and nine things are left in it. Done is no longer ignored on a
     Monthly, Quarterly, Yearly or Birthday, on the Mac, and a Monthly

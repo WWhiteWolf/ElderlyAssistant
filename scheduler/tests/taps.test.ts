@@ -5,8 +5,9 @@
 
 import { doneTapped, pushBackTapped, skipTapped, unchecked } from '../../modules/taps.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { clearSpentSnoozes, clearSpentTicks } from '../dailyreset.ts';
 import { remindersFor } from '../remindersfor.ts';
-import { alertFireOfItem, doneOnDate, onDailyToday, rowFireOfItem, skippedOnDate, tickShowsNow } from '../shown-on-date.ts';
+import { alertFireOfItem, doneOnDate, onDailyToday, rowFireOfItem, skippedOnDate, snoozedLineShows, tickShowsNow } from '../shown-on-date.ts';
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { fireAfter } from '../leadmoments.ts';
 import { translateReminderItem } from '../translators/translate.ts';
@@ -38,6 +39,11 @@ const everyKind: ReminderItem[] = [
     { id: 'a', label: 'Doctor', kind: 'appointments', ...dated },
 ];
 
+/** A reminder's fields, whatever order they were saved in. */
+function fieldsOf(item: ReminderItem): [string, unknown][] {
+    return Object.entries(item).sort(([a], [b]) => a.localeCompare(b));
+}
+
 /** The alert the phone holds for this reminder at `now`, with the time it is for. */
 function alertOf(item: ReminderItem, now: number): { at: number; dueAt: number | null } {
     const alert = remindersFor([item], now, CLOCK)[0];
@@ -45,6 +51,7 @@ function alertOf(item: ReminderItem, now: number): { at: number; dueAt: number |
 }
 
 const nextDelay = { wordCode: 'delay' as const, stampAt: () => dec(15, 17, 5) };
+const laterToday = { wordCode: 'snooze' as const, stampAt: () => dec(14, 18, 5) };
 
 export function runTapTests(): void {
     for (const item of everyKind) {
@@ -114,6 +121,38 @@ export function runTapTests(): void {
             assertSame(unchecked(done), { ...item, doneOrSnoozedAt: TAP }, 'nothing of the Done is left');
         });
     }
+
+    // Every kind that can be pushed back. A Delay of a Daily runs into its next
+    // day, so a Daily is only snoozed.
+    for (const item of everyKind.filter((one) => one.kind !== 'appointments' && one.hour !== undefined)) {
+        for (const push of item.kind === 'daily' ? [laterToday] : [laterToday, nextDelay]) {
+            test(`Un-check brings back a waiting ${push.wordCode}: ${item.flexible ? 'flexible weekly' : item.kind}`, () => {
+                const waited = pushBackTapped(item, DUE, push, TAP, 'alert')!;
+                const before = alertOf(waited, AGAIN);
+                assertSame(before.at, push.stampAt(), 'it waits');
+                const done = doneTapped(waited, rowFireOfItem(waited, AGAIN), AGAIN, 'list')!.item;
+                assert(!snoozedLineShows(done, AGAIN), 'Done takes it off');
+                assert(!remindersFor([done], AGAIN, CLOCK).some((one) => one.trigger.at === before.at), 'and its alert');
+                const undone = unchecked(done);
+                assertSame(fieldsOf(undone), fieldsOf(waited), 'the reminder is as it was');
+                assertSame(alertOf(undone, AGAIN + 1000), before, 'and its alert is set again');
+                assert(snoozedLineShows(undone, AGAIN + 1000), 'and the row says so');
+            });
+        }
+    }
+
+    test('A snooze Done took off goes with the tick, and does not come back on a new time', () => {
+        const waited = pushBackTapped(weekly, DUE, laterToday, TAP, 'alert')!;
+        const done = doneTapped(waited, DUE, AGAIN, 'list')!.item;
+        const { doneOrSnoozedAt, ...cleared } = clearSpentTicks([done], dec(18, 9))[0];
+        assertSame(doneOrSnoozedAt, AGAIN, 'when Done was last tapped is kept');
+        assertSame(cleared, weekly, 'nothing else is left once the tick has run its time');
+        // A new time is saved while the tick shows, and then it is un-checked.
+        const changed: ReminderItem = { ...done, hour: 20, timeSetAt: AGAIN + 1000 };
+        const undone = unchecked(changed);
+        assertSame(alertOf(undone, AGAIN + 2000).at, dec(14, 20), 'only the new time sounds');
+        assertSame(clearSpentSnoozes([undone], AGAIN + 2000)[0].snoozedUntil, undefined, 'the old snooze is cleared');
+    });
 
     test('Un-check on a reminder changed to a Weekly after its Done leaves its weekday', () => {
         const done = doneTapped(monthly, DUE, TAP, 'list')!.item;
@@ -300,6 +339,43 @@ export function runTapTests(): void {
         assert(skippedOnDate(skipped, new Date(DUE)), 'this Monday is skipped');
         assertSame(skipTapped(skipped, live, AGAIN, 'list'), null, 'the second changes nothing');
         assertSame(alertOf(skipped, AGAIN).at, dec(21, 17), 'next Monday still sounds');
+    });
+
+    test('Skip on an old alert takes back that miss only, and the newer one stays as it was', () => {
+        // Yesterday's alert, or last Monday's, after the newer one has come.
+        const daily = everyKind[0];
+        for (const [item, old] of [[daily, dec(13, 17)], [weekly, dec(7, 17)]] as const) {
+            const missed: ReminderItem = { ...item, missedDays: [old] };
+            const skipped = skipTapped(missed, DUE, TAP, 'alert')!.item;
+            const afterSkip = skipTapped(skipped, old, AGAIN, 'alert')!;
+            assertSame(afterSkip.fire, old, `${item.kind}: the Skip is for the old one`);
+            assert(skippedOnDate(afterSkip.item, new Date(DUE)), `${item.kind}: the newer one is still skipped`);
+            assertSame(missablesDueOnDays([afterSkip.item], [new Date(DUE)]).length, 0, `${item.kind}: and not called missed`);
+            assertSame(afterSkip.item.missedDays, undefined, `${item.kind}: the old one is not missed any more`);
+
+            const waited = pushBackTapped(missed, DUE, laterToday, TAP, 'alert')!;
+            const afterWait = skipTapped(waited, old, AGAIN, 'alert')!.item;
+            assertSame(alertOf(afterWait, AGAIN).at, laterToday.stampAt(), `${item.kind}: the newer one's snooze still sounds`);
+        }
+    });
+
+    test('Snooze or Delay on an old alert, once the newer one has come, changes nothing', () => {
+        const oldDates: Partial<Record<ReminderItem['kind'], Partial<ReminderItem>>> = {
+            monthly: { month: 10 }, quarterly: { month: 8 }, yearly: { year: 2025 }, birthdays: { year: 2025 },
+        };
+        const oldTimes: Partial<Record<ReminderItem['kind'], number>> = {
+            daily: dec(13, 17), weekly: dec(7, 17), monthly: dec(14, 17, 0, 10), quarterly: dec(14, 17, 0, 8),
+            yearly: dec(14, 17, 0, 11, 2025), birthdays: dec(14, 17, 0, 11, 2025),
+        };
+        for (const one of everyKind.filter((each) => each.kind !== 'appointments' && each.hour !== undefined)) {
+            const item: ReminderItem = { ...one, ...oldDates[one.kind] };
+            const old = oldTimes[one.kind]!;
+            assertSame(alertFireOfItem(item, TAP), DUE, `${item.id}: the newer one has come`);
+            for (const push of [laterToday, nextDelay]) {
+                assertSame(pushBackTapped(item, old, push, TAP, 'alert'), null, `${item.id}: the ${push.wordCode} is not taken`);
+            }
+            assert(pushBackTapped(item, DUE, laterToday, TAP, 'alert') !== null, `${item.id}: the newer one's own is`);
+        }
     });
 
     test('A Snooze pop-up left open after a Done does nothing', () => {

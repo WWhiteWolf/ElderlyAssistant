@@ -65,11 +65,15 @@ instead.
   the Settings and the home arrangement included,** is in
   `docs/designed-implementation.md` under **Backup**, and only there.
 - **The app's own log is for the app to work from, and is never shown**
-  (Patrick). It is built for that only. It is separate from every other
-  function: nothing else depends on it, it takes nothing over, and it is not
-  compared with, trimmed against or fed from the Log pages. It logs what the
-  app needs to know. Not built; what it logs is settled in a sitting of its
-  own.
+  (Patrick). It is a plain record of who did what and when, for the
+  oddballs. It is separate from every other function: it takes nothing over,
+  and it is not compared with, trimmed against or fed from the Log pages. No
+  everyday decision rests on it; each reminder carries its own facts for those.
+  Two things look in it: Replace from a backup, for what was done since the
+  backup was made, and Claude, when Patrick sends it to have a fault found
+  (Claude's recommendation, Patrick agreed). What it holds, for how long, and
+  how it reaches the Mac are Claude's to work out (Patrick). Not built. The plan
+  is in `docs/designed-implementation.md` under **The app's own log**.
 - **Landscape is an optional view.** The allowed turns are 0°, 90°
   counter-clockwise, and 270° counter-clockwise. 180° upside-down is
   out.

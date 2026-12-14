@@ -17,6 +17,24 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 227-new (2026-12-13): the app's own log talked through and planned, not built; un-check, answering an older alert, and a new reminder called missed, fixed on the Mac, findings 122, 125 and 126
+
+- **Commit.** Claude asked whether 226-new was committed; Patrick's answer was about the log, and it was not asked again.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory The new app log". No edit without his explicit Go.
+- **Why he wanted the log.** The checks kept turning up something the app did not know: "you log who did what and just keep it there for when that kind of information is needed". What it logs and how it works he left to Claude.
+- **The log weighed against the code.** Claude first proposed that the app look things up in it. Patrick asked whether that was the best way, or whether it was a good way to catch the oddballs. The second: each reminder carries its own facts for everyday decisions, and the log is a plain record beside them. Claude had leaned too hard on the log, and had said it would settle the new reminder called missed, which the app's own saved time already could.
+- **Agreed.** Two things look in it: Replace from a backup, and Claude when hunting a fault. It leaves the phone inside the backup file, and Patrick says when it is in Downloads. It also serves for steps Claude asks him to try. Lines about what happened to a reminder are kept 13 months; lines about what the app did, two weeks, since Patrick said those do not have to stay long. The ruling is in `docs/rulings.md` and the plan in `docs/designed-implementation.md` under **The app's own log**.
+- **Two faults found while weighing it, by running the app's own code.** Un-check lost a snooze that was waiting (125). An OK on an older early alert undid the OK on a newer one (126).
+- **Built, on two goes.** Un-check puts the snooze back. An OK, Skip, Snooze or Delay on an older alert leaves the newer one alone, and an OK from before the time was changed does not count for the new time. A time already gone by when it was saved is not called missed (122). Each test was seen to fail first, on the code as it was.
+- **An older test was changed,** in `scheduler/tests/wait.test.ts`: it had called missed a time that had gone by when it was saved. And a time changed, after its alert went unanswered, to one already gone by that day is no longer called missed that day. Both were told to Patrick.
+- **Left of 126.** An early reminder swapped for another, with the time left alone. It is on the engine's closed list, which is nine.
+- **Patrick's worry:** "I hope this doesn't break things. This is like the 4th new thing I've added in 2 weeks." Claude's answer: the bigger risk is how much waits before he tries it on his phone, so the next phone build is tried before any of the log goes in. He agreed.
+- **Agreed: the order.** Bucket List's Done in the next sitting; then the rest of the engine's list, with a last check over the whole engine; then one phone build. Claude's estimate was three sittings, this one counted.
+- **Asked and not answered.** What he wants to see when he un-checks something a day or two later.
+- **Next.** Bucket List's Done, findings 28 and 121. It has not had its go.
+- **Checks.** TypeScript clean; 938 of 938. Nothing from this sitting is on the phone.
+
 ## 226-new (2026-12-13): the engine checked against its code, what is left a closed list of nine; Done no longer ignored on the dated kinds, and one left undone gives way to the next on its due date, built on the Mac, findings 41, 123, 22, 24 and 80
 
 - **Commit.** Whether 225-new was committed was not asked.

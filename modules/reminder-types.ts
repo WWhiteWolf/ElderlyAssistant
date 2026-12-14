@@ -18,6 +18,11 @@ export interface LeadReminder {
     timeOfDay?: 'morning' | 'midday' | 'evening';
 }
 
+// A waiting snooze: the fields of `ReminderItem` it is saved in.
+export type SavedSnooze =
+    Required<Pick<ReminderItem, 'snoozedUntil'>>
+    & Pick<ReminderItem, 'leftCycleStamp' | 'doneOrSnoozedAt'>;
+
 export type ReminderKind =
     | 'daily'
     | 'weekly'
@@ -75,9 +80,12 @@ export interface ReminderItem
     priorYear?: number;
     priorMonth?: number;
     priorDay?: number;
+    // The snooze that was waiting when Done was tapped, with its own tap time.
+    // Un-check puts it back. Cleared with the tick.
+    priorSnooze?: SavedSnooze;
     // When this day and time were saved. A moment before it never spoke, so
-    // there is no alert there to snooze, and a snooze tapped before it
-    // belonged to the old time, so the tree counts it as over. Absent on an
+    // there is no alert there to snooze and nothing was missed, and a snooze
+    // tapped before it belonged to the old time, so the tree counts it as over. Absent on an
     // older save.
     timeSetAt?: number;
     // A One Time turned into an Appointment, or an Appointment saved with no
@@ -104,8 +112,7 @@ export interface ReminderItem
     // It is not cleared with the tick. A missed line held until the next
     // one comes goes once the new one is marked Done or snoozed.
     doneOrSnoozedAt?: number;
-    // The time the early reminder went off that OK was last tapped on
-    // (piece 6). The OK is recorded so the "Coming up" line clears; an early
+    // The time the latest early reminder with an OK went off (piece 6). The OK is recorded so the "Coming up" line clears; an early
     // alert swiped away or never seen leaves nothing here. An older value
     // answers no later alert, so it is never cleared.
     okedEarlyAt?: number;

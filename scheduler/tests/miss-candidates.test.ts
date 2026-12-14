@@ -463,4 +463,35 @@ export function runMissCandidateTests(): void {
         const done = { ...undone, completed: true, doneAt: new Date(2026, 7, 31, 9).getTime() };
         assertSame(missablesDueOnDays([done], days).length, 0, 'expected no miss once done on Monday');
     });
+
+    test('A time that had gone by when it was saved is not missed, and its next one is', () => {
+        // Each comes at 8 on Wednesday.
+        const date = { year: 2026, month: 8, day: 2 };
+        const items = [
+            item({ kind: 'daily' }),
+            item({ kind: 'weekly', day: WEDNESDAY.getDay() }),
+            item({ kind: 'weekly', day: WEDNESDAY.getDay(), flexible: true }),
+            ...(['monthly', 'quarterly', 'yearly', 'birthdays', 'appointments'] as const).map((kind) => item({ kind, ...date })),
+        ];
+        const next: Partial<Record<ReminderItem['kind'], Date>> = {
+            daily: THURSDAY, weekly: new Date(2026, 8, 9), monthly: new Date(2026, 9, 2),
+            quarterly: new Date(2026, 11, 2), yearly: new Date(2027, 8, 2), birthdays: new Date(2027, 8, 2),
+        };
+        for (const one of items) {
+            const misses = (timeSetAt: number, day: Date) => missablesDueOnDays([{ ...one, timeSetAt }], [day]).length;
+            const at7 = new Date(2026, 8, 2, 7).getTime();
+            const at5pm = new Date(2026, 8, 2, 17).getTime();
+            assertSame(misses(at5pm, WEDNESDAY), 0, `${one.kind}, saved at 5 PM for 8 that morning`);
+            assertSame(misses(at7, WEDNESDAY), 1, `${one.kind}, saved an hour before its time`);
+            const after = next[one.kind];
+            if (after !== undefined) assertSame(misses(at5pm, after), 1, `${one.kind}: its next one, left undone`);
+        }
+    });
+
+    test('A day snoozed and left undone is still missed', () => {
+        const saved = item({ kind: 'weekly', day: WEDNESDAY.getDay(), timeSetAt: new Date(2026, 8, 1, 17).getTime() });
+        const moved = waitedTo(saved, new Date(2026, 8, 3, 8).getTime(), 'delay', WEDNESDAY.getTime());
+        assertSame(missablesDueOnDays([moved], [THURSDAY]).length, 1, 'the day it was moved to');
+        assertSame(missablesDueOnDays([moved], [WEDNESDAY]).length, 0, 'not the day it left');
+    });
 }

@@ -7,7 +7,8 @@ import type { ReminderItem } from './reminder-types.ts';
 
 /**
  * The tick, when Done was tapped, the time it marked, whether the reminder was
- * on Daily then, and the saved date as it was before Done moved it.
+ * on Daily then, the saved date as it was before Done moved it, and the snooze
+ * Done took off.
  */
 const TICK_FIELDS = [
     'completed',
@@ -17,6 +18,7 @@ const TICK_FIELDS = [
     'priorYear',
     'priorMonth',
     'priorDay',
+    'priorSnooze',
 ] as const;
 
 /** The fields a Done leaves on a reminder. */

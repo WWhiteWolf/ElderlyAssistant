@@ -214,14 +214,12 @@ files in `modules/` that the engine stands on, was read again against the
 findings marked Fixed and against the rulings. These nine are what is
 left. The proof and the better way are at each finding.
 
-- **The app does the wrong thing:** 122, a new reminder is called missed for a
-  time before it was made.
 - **Against a ruling:** 121, Bucket List has a Done; 124, code still reads old
   saves.
 - **Nothing uses it:** 28, "can be marked done"; 29, a length.
 - **Wrong words:** 23, comments.
 - **Marked Fixed, with something left:** 11, two pieces by hand; 18, four names only the tests use; 40, date sums by
-  hand.
+  hand; 126, an OK for one early reminder can count for another put in its place.
 
 **What holds:** 3 to 10, 12 to 17, 19 to 22, 24, 25, 27's code half, and 39, by
 reading the code and searching the app, with the test set passing. They were not
@@ -1225,7 +1223,15 @@ change Sunday at a time it skips, and is left as it is.
 - Better way: each step is the date moved on, at the reminder's own time,
   with a test of a walk across the change.
 
-**122. A new reminder is called missed for a time before it was made.**
+**122. A new reminder is called missed for a time before it was made. Fixed, on the
+Mac.** The tree has one more fact of a past day, `goneByWhenSaved`, read from the one
+rule, `belongsToThisSchedule`, and the missed answer asks it. Tested on every kind with
+a time: saved at 5 PM for 8 that morning, not missed; saved an hour before, missed; and
+its next one left undone, missed. It also means that a reminder whose alert came and was
+not answered, and whose time was then changed to one already gone by that day, is not
+called missed that day. One older test, in `scheduler/tests/wait.test.ts`, had called
+such a time missed; its changed time is now one still ahead. Not checked: the phone. As
+it was found:
 - Where: `calledMissed` in `scheduler/tree.ts` (line 233), asked at the day-roll
   by `scheduler/miss-candidates.ts`.
 - What: it never asks whether the reminder was set by then. Snooze and the "Coming
@@ -1250,6 +1256,56 @@ weekday and one every 30 days. As it was found:
   read, not run.
 - Better way: the walk starts near now, as the yearly one above it already does.
   It belongs with finding 41, whose one place would hold it.
+
+**125. Un-check does not bring back a snooze that was waiting. Fixed, on the Mac.**
+Done sets the snooze aside as one field, `priorSnooze`, on the one list of what a Done
+leaves, and Un-check puts it back with its own tap time. A new day or time saved before
+the Un-check ends it, as it ends any snooze. Tested on every kind that can be snoozed or
+delayed: the reminder is as it was and its alert is set again. All of those tests failed
+on the code as it was. Not checked: the phone. As it was found:
+- Where: `markedDone` and `unchecked` in `modules/taps.ts`, and the fields a Done
+  leaves, listed in `modules/done-tick.ts`.
+- What: Done takes a waiting snooze off and keeps nothing of it, so Un-check has
+  nothing to put back. The snoozed line does not return and the snoozed alert never
+  comes. The design's un-check is "this cycle was not done", and Done already keeps
+  the old date of a dated kind for it.
+- Checked by running, on a Daily, a Weekly, a Monthly and a Birthday, each due at 8:00
+  on December 14, pushed back at 8:05, marked done at 8:10 and un-checked at 8:11. The
+  Daily, Weekly and Birthday had been snoozed to 9:05, the Monthly delayed to the next
+  day. On all four the alert was gone afterward. The next one on the Daily and the
+  Weekly was the next regular one; the Monthly and the Birthday had none set.
+- The test of Un-check in `scheduler/tests/taps.test.ts` had no snooze waiting.
+- Better way: Done keeps the snooze it takes off among the fields listed in
+  `modules/done-tick.ts`, and Un-check puts it back. The snooze's own tap time goes with
+  it, since `savedSnoozeOf` in `scheduler/tree.ts` reads the last tap as the snooze's
+  own and the Done has written over it.
+
+**126. An OK on an older early alert undoes the OK on a newer one. Fixed, on the Mac.**
+The later of the two is kept. Skip had the same shape and more: a Skip on an old alert,
+once the newer one's due date had come, replaced the newer one's Skip and took off its
+snooze. It now does what a Done there does: it takes back the old one's miss and leaves
+the newer one alone. Two more of the kind were fixed with it. A Snooze or Delay on an old alert, once the
+newer one's due date had come, pushed back the newer one, on every kind; it now changes
+nothing. An OK on an early alert from before the time was changed counted for the new
+time; it no longer does. Each is a test that failed on the code as it was. Not checked:
+the phone. Left, checked by running: when only the early reminders are changed and not
+the time, an OK on the one taken off can count for the one put on, since the OK is saved
+as a time and not as which early reminder it was for. Better way: the alert says which
+one it is, and the OK saves that. As it was found:
+- Where: `withEarlyOk` in `scheduler/shown-on-date.ts`, read by `comingUpWordOf` in
+  `scheduler/tree.ts`.
+- What: the reminder keeps one OK, the last one tapped, as the time its alert went off.
+  With two early alerts waiting, OK on the newer and then on the older leaves the older
+  one's time saved, and the red "Coming up" line comes back.
+- It can be met: the Edit page offers 30 minutes, 1 hour and 2 hours before, and an
+  alert from the same day stays on the phone until it is answered.
+- Checked by running: an Appointment at 5:00 PM with alerts 2 hours and 1 hour before.
+  After OK on the 4:00 alert the line was gone; after OK on the 3:00 alert it was back.
+- Better way: the later of the two is kept.
+- Beside it, the same shape on Skip: a reminder keeps one Skip, the last. Run: Skip on
+  today's Daily and then on yesterday's alert leaves today called missed. Every run of
+  the scheduler takes yesterday's alerts off the phone, so whether a person can meet it
+  was not found.
 
 ### One rule made in more than one place
 

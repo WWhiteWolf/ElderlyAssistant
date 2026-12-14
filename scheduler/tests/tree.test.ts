@@ -96,6 +96,7 @@ const DAY_FIELDS = [
     'doneTappedToday',
     'doneWhileOnDaily',
     'skipCoversThisDay',
+    'goneByWhenSaved',
     'pastAtMostThreeDays',
     'pastAtMostAWeek',
     'nextOneHasComeDue',
@@ -285,6 +286,7 @@ function brokenClaim(w: ControlWord, a: TreeAnswer): string | null {
     if (a.carriesNotDoneWarning && !d.missedOnRecord) return 'a warning with no missed day on record';
     if (a.calledMissed && d.place !== 'past') return 'missed before its day was over';
     if (a.calledMissed && dealt) return 'missed after Done or Skip';
+    if (a.calledMissed && d.goneByWhenSaved) return 'missed at a time that never spoke';
     if (a.calledMissed && d.snoozedAwayFromThisDay) return 'missed on the day a snooze left';
     if (a.setsSnoozeAlert && !d.snoozedToThisDay) return 'a snooze alert off the snooze day';
     if (a.setsUsualAlert && (dealt || d.snoozedAwayFromThisDay)) return 'a usual alert on a quieted day';
@@ -339,6 +341,7 @@ function dayOf(place: DayPlace, over: Partial<DayFacts> = {}): DayFacts {
         doneWhileOnDaily: false,
         skipCoversThisDay: false,
         place,
+        goneByWhenSaved: false,
         pastAtMostThreeDays: false,
         pastAtMostAWeek: false,
         nextOneHasComeDue: false,
