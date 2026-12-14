@@ -129,8 +129,8 @@ It waits sixty days. The lead list is the moment itself, then any
 before-chips the person set. The banner set is birthdayactions, a
 missing day's included. If no time is entered, 12:00 pm is the default.
 
-**bucketlist** — does not repeat. Done finishes the item. It cannot
-be pushed back. It has no time and an empty lead list, so it is never
+**bucketlist** — a list, not a reminder. It does not repeat. Done
+finishes the item, and it stays (Patrick). It cannot be pushed back. It has no time and an empty lead list, so it is never
 armed. It has no banner set.
 
 The code words, the option bits, and the exclusive group on the Monthly
@@ -180,9 +180,9 @@ in that shape, is under "What a person chooses in Options" in
 to count from, that Done as `countsFromDoneStamp`, with its weekday in
 place of the one picked.
 
-**What the kind is allowed to do.** `canBeDoneBit`.
-`pushBackSourceCode`, left off when a push-back is not allowed; the tree
-reads "can be snoozed" from whether it is there. How it is made is under
+**What the kind is allowed to do.** `pushBackSourceCode`, left off when a
+push-back is not allowed; the tree reads "can be snoozed" from whether it
+is there. How it is made is under
 **Code words** in `docs/designed-implementation.md`. `doneActionCode`,
 the three words. `waitsUntilNearDays`,
 left off when the kind does not wait. There is no group banner.
@@ -469,9 +469,19 @@ on its own.
 
 - **The OK is recorded.** The app keeps that OK was tapped on that early
   alert, and the OK clears the highlight. An OK on an older one, tapped after a
-  newer one's, leaves the newer one's as it was. An OK on an alert from before the
-  day or time was changed was for the old time, and does not count for the new. An early reminder swiped away or
+  newer one's, leaves the newer one's as it was. The OK is saved with the time of
+  the appointment or birthday it was about, which the alert carries as its
+  `dueAt`, so it counts for no other: not for a new day or time, and not for
+  next year's Birthday. An OK from before an early reminder was put on was for
+  another, and does not count for it. An early reminder swiped away or
   never seen stays highlighted.
+- **One put on after its moment never spoke,** so it is not highlighted.
+  (Claude's choice, not Patrick's, here and for a changed Settings time below.
+  Whether the line shows there is his to say; see `docs/handoff.md`.) Each
+  carries when it was put on, `setAt`, under `timeSetAt` in
+  `docs/designed-implementation.md`. One at the morning, midday or evening goes
+  by what Settings had when its moment came: changed in time, it sounds at the
+  new time; one that had already sounded stays until its OK.
 - **It shows the way a missed reminder does:** a line on Daily and on its
   own page, bold red under the name.
 - **Its words:** "Coming up Sat Dec 12, 2:00 PM", the day and time of the

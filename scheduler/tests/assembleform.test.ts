@@ -302,6 +302,17 @@ export function runAssembleFormTests(): void {
         );
     });
 
+    test('An early reminder carries when it was put on, and a later Save leaves it', () => {
+        const r1 = { id: 'r1', amount: 2, unit: 'hours' as const, kind: 'offset' as const };
+        const r2 = { id: 'r2', amount: 1, unit: 'hours' as const, kind: 'offset' as const };
+        const first = assembleFormItem(parts({ editKind: 'appointments', reminders: [r1], nowMs: 1000 }));
+        assertSame(first.reminders, [{ ...r1, setAt: 1000 }], 'put on at the first Save');
+        // The page still holds r1 as it was picked, with no time on it.
+        const second = assembleFormItem(parts({ editKind: 'appointments', existing: first, reminders: [r1, r2], nowMs: 2000 }));
+        assertSame(second.reminders, [{ ...r1, setAt: 1000 }, { ...r2, setAt: 2000 }], 'only the new one is new');
+        assertSame(second.timeSetAt, 1000, 'and the time itself is as it was');
+    });
+
     test('A new Birthday writes the year of birth from the date', () => {
         const next = assembleFormItem(parts({
             editKind: 'birthdays',

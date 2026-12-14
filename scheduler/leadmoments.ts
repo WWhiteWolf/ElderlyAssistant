@@ -14,7 +14,7 @@
 // the phone, so Node can check it in a fraction of a second.
 
 import { nextHolidayFire } from '../modules/options/holidays/holiday-move.ts';
-import type { LeadTime, RepeatWeekday, ShapedItem } from './inputshape.ts';
+import { belongsToThisSchedule, type LeadTime, type RepeatWeekday, type ShapedItem } from './inputshape.ts';
 import {
     civilDayAhead,
     civilDayOf,
@@ -38,11 +38,17 @@ export interface TimeOfDay {
     minute: number;
 }
 
+/** One of the Settings times, with what it was before it was last changed. */
+export interface ClockTime extends TimeOfDay {
+    /** When it was changed to this, and from what, or nothing when it has been this all along. */
+    changed?: { at: number; from: ClockTime };
+}
+
 /** The three fixed times of day, read from Settings by the caller. */
 export interface ClockTimes {
-    morning: TimeOfDay;
-    midday: TimeOfDay;
-    evening: TimeOfDay;
+    morning: ClockTime;
+    midday: ClockTime;
+    evening: ClockTime;
 }
 
 /**
@@ -408,8 +414,12 @@ function momentFromLead(lead: LeadTime, base: number, clockTimes: ClockTimes): n
         if (lead.leadUnitCode === 'days') howLongBefore = lead.leadAmount * 24 * 60 * 60 * 1000;
         return base - howLongBefore;
     }
-    const which = clockTimes[lead.leadNamedTimeCode];
-    return timeOn(civilDayAhead(civilDayOf(base), -lead.leadDaysBefore), which.hour, which.minute);
+    return clockMoment(lead, base, clockTimes[lead.leadNamedTimeCode]);
+}
+
+/** A clock lead time's moment, at this time of day. */
+function clockMoment(lead: Extract<LeadTime, { leadFormCode: 'clock' }>, base: number, time: TimeOfDay): number {
+    return timeOn(civilDayAhead(civilDayOf(base), -lead.leadDaysBefore), time.hour, time.minute);
 }
 
 // ---------------------------------------------------------------------------
@@ -447,9 +457,34 @@ export function baseAfter(shaped: ShapedItem, moment: number): BaseMoment | null
     return null;
 }
 
-/** The moments one due fire's lead times speak at, in the order of the lead list, gone or not. */
-export function leadMomentsOf(item: ShapedItem, due: number, clockTimes: ClockTimes): number[] {
-    return item.leadTimeList.map((lead) => momentFromLead(lead, due, clockTimes));
+/** One due fire's lead times, each with the moment it speaks at, in the order of the lead list, gone or not. */
+export function leadMomentsOf(item: ShapedItem, due: number, clockTimes: ClockTimes): { lead: LeadTime; at: number }[] {
+    return item.leadTimeList.map((lead) => ({ lead, at: momentFromLead(lead, due, clockTimes) }));
+}
+
+/**
+ * The same, by the Settings times as they stood when each moment came. A time
+ * changed after its new moment had gone by never spoke at it, and one that
+ * spoke before the change still did. The alerts to come go by `leadMomentsOf`.
+ */
+export function leadMomentsAsTheyCame(item: ShapedItem, due: number, clockTimes: ClockTimes): { lead: LeadTime; at: number }[] {
+    const came: { lead: LeadTime; at: number }[] = [];
+    for (const lead of item.leadTimeList) {
+        if (lead.leadFormCode === 'offset') {
+            came.push({ lead, at: momentFromLead(lead, due, clockTimes) });
+            continue;
+        }
+        // Newest first: each held from its own change until the next one.
+        let time: ClockTime | undefined = clockTimes[lead.leadNamedTimeCode];
+        let until = Infinity;
+        while (time !== undefined) {
+            const at = clockMoment(lead, due, time);
+            if (at <= until && belongsToThisSchedule(at, time.changed?.at)) came.push({ lead, at });
+            until = time.changed?.at ?? until;
+            time = time.changed?.from;
+        }
+    }
+    return came;
 }
 
 /** The latest fire before this moment, walked up to from two cycles back. */

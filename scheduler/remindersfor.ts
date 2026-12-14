@@ -115,21 +115,22 @@ function alertsForDue(
     now: number,
     clockTimes: ClockTimes,
 ): WantedReminder[] {
-    const moments = leadMomentsOf(shaped, due.moment, clockTimes);
-    return shaped.leadTimeList
-        .map((lead, index) => ({ lead, at: moments[index] }))
+    return leadMomentsOf(shaped, due.moment, clockTimes)
         .filter((one) => one.at > now)
         .sort((a, b) => a.at - b.at)
         .slice(0, armDepthFor())
-        .map((one) => usualAlert(shaped, one.lead, one.at, due.shiftedForMissingDayBit));
+        .map((one) => usualAlert(shaped, one.lead, one.at, due));
 }
 
 /** One alert of the due fire, saying whether it is an early reminder. */
-function usualAlert(shaped: ShapedItem, lead: LeadTime, at: number, shiftedBit: boolean): WantedReminder {
+function usualAlert(shaped: ShapedItem, lead: LeadTime, at: number, due: BaseMoment): WantedReminder {
+    const shiftedBit = due.shiftedForMissingDayBit;
     const earlyBit = lead.leadIsEarlyBit;
     const buttons = alertButtonsOf(shaped, earlyBit, shiftedBit);
+    // An early one is for the time it is ahead of, never one before it left undone.
+    const dueAt = earlyBit ? due.moment : alertFireOf(shaped, at);
     return {
-        ...alertOf(shaped, shaped.sourceScreenCode, keyPartOf(shaped, lead, at), at, buttons),
+        ...alertOf(shaped, shaped.sourceScreenCode, keyPartOf(shaped, lead, at), at, dueAt, buttons),
         ...(shiftedBit ? { shiftedForMissingDayBit: true } : {}),
         ...(earlyBit ? { earlyReminderBit: true } : {}),
     };
@@ -157,7 +158,7 @@ function pushBackReminder(item: ShapedItem, at: number): WantedReminder {
     if (source === undefined) {
         throw new Error('A pushed-back item must name its reminder source');
     }
-    return alertOf(item, source, ONE_MOMENT_PART, at, item.bannerButtonsCode);
+    return alertOf(item, source, ONE_MOMENT_PART, at, alertFireOf(item, at), item.bannerButtonsCode);
 }
 
 /** What every alert of an item carries: its name, its words, its buttons, its moment and the time it is for. */
@@ -166,6 +167,7 @@ function alertOf(
     source: ReminderSourceCode,
     part: string,
     at: number,
+    dueAt: number | null,
     buttons: BannerButtonsCode | undefined,
 ): WantedReminder {
     return {
@@ -177,7 +179,7 @@ function alertOf(
         body: item.bannerBodyText ?? '',
         categoryIdentifier: buttons,
         trigger: { kind: 'date', at },
-        dueAt: alertFireOf(item, at),
+        dueAt,
     };
 }
 

@@ -7,12 +7,14 @@
 // that has gone off without an OK shows "Coming up" until OK is tapped, the
 // next one in line goes off, or the day itself arrives.
 
-import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
+import { DEFAULT_CLOCK_TIMES, clockTimeSetTo } from '../clocktimes.ts';
+import type { ClockTimes } from '../leadmoments.ts';
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { pageNameOfSource } from '../queueview.ts';
 import { remindersFor } from '../remindersfor.ts';
 import { comingUpWordsOf } from '../missed-lines.ts';
 import { alertInFront, comingUpOf, liveMissedDay, withEarlyOk, withMissedDays } from '../shown-on-date.ts';
+import { doneTapped } from '../../modules/taps.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { withWait } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -64,28 +66,31 @@ function appointment(changes: Partial<ReminderItem> = {}): ReminderItem {
     };
 }
 
-function armed(item: ReminderItem, now: number) {
-    return remindersFor([item], now, DEFAULT_CLOCK_TIMES);
+function armed(item: ReminderItem, now: number, clockTimes = DEFAULT_CLOCK_TIMES) {
+    return remindersFor([item], now, clockTimes);
 }
 
-/**
- * The early-reminder mark on the alert armed for this moment, as the banner
- * hands it back when OK is tapped.
- */
-function earlyMarkOf(item: ReminderItem, firedAt: number): boolean {
-    const alert = armed(item, firedAt - 1).find((one) => one.trigger.at === firedAt);
+/** The alert armed for this moment, as the banner hands it back when OK is tapped. */
+function alertAt(item: ReminderItem, firedAt: number, clockTimes = DEFAULT_CLOCK_TIMES) {
+    const alert = armed(item, firedAt - 1, clockTimes).find((one) => one.trigger.at === firedAt);
     assert(alert !== undefined, 'an alert is armed for that moment');
-    return alert!.earlyReminderBit === true;
+    return alert!;
 }
 
 /** The item after OK on the early reminder that went off at `firedAt`. */
-function okOnEarly(item: ReminderItem, firedAt: number): ReminderItem {
-    assert(earlyMarkOf(item, firedAt), 'the alert is marked early');
-    return withEarlyOk(item, firedAt);
+function okOnEarly(item: ReminderItem, firedAt: number, clockTimes = DEFAULT_CLOCK_TIMES): ReminderItem {
+    const alert = alertAt(item, firedAt, clockTimes);
+    assert(alert.earlyReminderBit === true, 'the alert is marked early');
+    return withEarlyOk(item, firedAt, alert.dueAt!);
 }
 
-function comingUp(item: ReminderItem, now: number): number | null {
-    return comingUpOf(item, now, DEFAULT_CLOCK_TIMES);
+function comingUp(item: ReminderItem, now: number, clockTimes = DEFAULT_CLOCK_TIMES): number | null {
+    return comingUpOf(item, now, clockTimes);
+}
+
+/** These Settings times, with the evening changed to `hour` at `when`. */
+function eveningChanged(before: ClockTimes, hour: number, when: number): ClockTimes {
+    return { ...before, evening: clockTimeSetTo(before.evening, { hour, minute: 0 }, when) };
 }
 
 export function runComingUpTests(): void {
@@ -167,7 +172,7 @@ export function runComingUpTests(): void {
 
     test('OK on that early reminder clears the line', () => {
         const oked = okOnEarly(birthday(), at(10, 14));
-        assertSame(oked.okedEarlyAt, at(10, 14), 'the OK is recorded');
+        assertSame([oked.okedEarlyAt, oked.okedEarlyFor], [at(10, 14), at(12, 14)], 'the OK is recorded, with what it was about');
         assertSame(comingUp(oked, at(10, 15)), null, 'no line once OK is tapped');
         const okedAppointment = okOnEarly(appointment(), at(11, 14));
         assertSame(comingUp(okedAppointment, at(11, 15)), null, 'the same rule on an Appointment');
@@ -196,12 +201,84 @@ export function runComingUpTests(): void {
         const before = appointment({ reminders: [{ id: 'r1', amount: 1, unit: 'hours' }] });
         const moved: ReminderItem = { ...before, hour: 16, timeSetAt: at(12, 13, 5) };
         for (const [name, item] of [
-            ['OK after the change', withEarlyOk(moved, at(12, 13))],
+            ['OK after the change', withEarlyOk(moved, at(12, 13), at(12, 14))],
             ['OK before the change', { ...okOnEarly(before, at(12, 13)), hour: 16, timeSetAt: at(12, 13, 5) }],
         ] as const) {
             assertSame(comingUp(item, at(12, 14)), null, `${name}: the new one has not gone off yet`);
             assertSame(comingUp(item, at(12, 15, 5)), at(12, 16), `${name}: the new one went off with no OK`);
             assertSame(comingUp(okOnEarly(item, at(12, 15)), at(12, 15, 5)), null, `${name}: its own OK clears it`);
+        }
+    });
+
+    test('OK on an early reminder taken off does not count for the one put on in its place', () => {
+        // At two, reminded two hours before. After its OK that one is taken off,
+        // and one hour before is put on at half past twelve.
+        const before = appointment({ reminders: [{ id: 'r1', amount: 2, unit: 'hours' }] });
+        const swapped = (item: ReminderItem): ReminderItem =>
+            ({ ...item, reminders: [{ id: 'r2', amount: 1, unit: 'hours', setAt: at(12, 12, 30) }] });
+        for (const [name, item] of [
+            ['OK before the swap', swapped(okOnEarly(before, at(12, 12)))],
+            ['OK after the swap', withEarlyOk(swapped(before), at(12, 12), at(12, 14))],
+        ] as const) {
+            assertSame(comingUp(item, at(12, 12, 45)), null, `${name}: the new one has not gone off yet`);
+            assertSame(comingUp(item, at(12, 13, 5)), at(12, 14), `${name}: the new one went off with no OK`);
+            assertSame(comingUp(okOnEarly(item, at(12, 13)), at(12, 13, 5)), null, `${name}: its own OK clears it`);
+        }
+    });
+
+    test('An early reminder put on after its moment never spoke', () => {
+        const oneHour = { id: 'r2', amount: 1, unit: 'hours' as const, setAt: at(12, 13, 30) };
+        assertSame(comingUp(appointment({ reminders: [oneHour] }), at(12, 13, 40)), null, 'alone: no line');
+        const both = okOnEarly(appointment({ reminders: [{ id: 'r1', amount: 2, unit: 'hours' }] }), at(12, 12));
+        assertSame(comingUp({ ...both, reminders: [...both.reminders!, oneHour] }, at(12, 13, 40)), null, 'beside one with its OK: no line');
+        const unanswered = appointment({ reminders: [{ id: 'r1', amount: 2, unit: 'hours' }, oneHour] });
+        assertSame(comingUp(unanswered, at(12, 13, 40)), at(12, 14), 'beside one with no OK: that one still shows');
+    });
+
+    test('OK counts when two early reminders come at the same moment', () => {
+        // A day before noon and midday the day before are both noon on the 11th.
+        const item = appointment({ hour: 12, reminders: [
+            { id: 'r1', amount: 1, unit: 'days' },
+            { id: 'r2', kind: 'clock', amount: 1, unit: 'days', daysBefore: 1, timeOfDay: 'midday' },
+        ] });
+        assertSame(comingUp(item, at(11, 13)), at(12, 12), 'no OK: the line');
+        assertSame(comingUp(okOnEarly(item, at(11, 12)), at(11, 13)), null, 'OK clears it');
+    });
+
+    test('A Settings time changed after its new moment has not spoken', () => {
+        // The evening before the 12th, with the evening at eight. At seven it is changed to six.
+        const item = appointment({ reminders: [{ id: 'r1', kind: 'clock', amount: 1, unit: 'days', daysBefore: 1, timeOfDay: 'evening' }] });
+        const eight = eveningChanged(DEFAULT_CLOCK_TIMES, 20, at(1));
+        const six = eveningChanged(eight, 18, at(11, 19));
+        assertSame(comingUp(item, at(11, 19, 5), six), null, 'six had gone by, so nothing sounded: no line');
+        assertSame(comingUp(item, at(11, 20, 5), six), null, 'and eight is no longer the evening');
+        const nine = eveningChanged(six, 21, at(11, 19, 10));
+        assertSame(comingUp(item, at(11, 20, 5), nine), null, 'changed again to nine: not yet');
+        assertSame(comingUp(item, at(11, 21, 5), nine), at(12, 14), 'nine sounds with no OK: the line');
+        assertSame(comingUp(okOnEarly(item, at(11, 21), nine), at(11, 21, 5), nine), null, 'its own OK clears it');
+    });
+
+    test('An early reminder that sounded before its Settings time was changed still counts', () => {
+        const item = appointment({ reminders: [{ id: 'r1', kind: 'clock', amount: 1, unit: 'days', daysBefore: 1, timeOfDay: 'evening' }] });
+        // It sounds at five. The evening is changed the next morning, and changed again.
+        const changed = eveningChanged(eveningChanged(DEFAULT_CLOCK_TIMES, 18, at(12, 9)), 19, at(12, 9, 1));
+        assertSame(comingUp(item, at(12, 10), changed), at(12, 14), 'with no OK: the line stays');
+        const oked = okOnEarly(item, at(11, 17));
+        assertSame(comingUp(oked, at(12, 10), changed), null, 'with its OK: no line');
+        // Changed at half past five the same evening, it sounds a second time, at six.
+        const again = eveningChanged(DEFAULT_CLOCK_TIMES, 18, at(11, 17, 30));
+        assertSame(comingUp(oked, at(11, 17, 35), again), null, 'before the second: its OK still counts');
+        assertSame(comingUp(oked, at(11, 18, 5), again), at(12, 14), 'after the second: that one has no OK');
+        assertSame(comingUp(okOnEarly(oked, at(11, 18), again), at(11, 18, 5), again), null, 'its own OK clears it');
+    });
+
+    test('OK on this year\'s Birthday reminder does not count for next year\'s', () => {
+        const nextYear = (day: number, hour: number) => new Date(2027, 11, day, hour).getTime();
+        const oked = okOnEarly(birthday({ reminders: [{ id: 'r1', amount: 2, unit: 'days' }] }), at(10, 14));
+        const done = doneTapped(oked, at(12, 14), at(12, 14, 5), 'alert')!.item;
+        for (const [name, item] of [['done', done], ['left undone', oked]] as const) {
+            assertSame(comingUp(item, nextYear(10, 15)), nextYear(12, 14), `${name}: next year\'s went off with no OK`);
+            assertSame(comingUp(okOnEarly(item, nextYear(10, 14)), nextYear(10, 15)), null, `${name}: its own OK clears it`);
         }
     });
 
@@ -222,9 +299,9 @@ export function runComingUpTests(): void {
 
     test('Any other alert is not marked early, so its OK is not written down', () => {
         const item = birthday();
-        assert(!earlyMarkOf(item, at(12, 14)), 'OK at the birthday itself');
+        assert(!alertAt(item, at(12, 14)).earlyReminderBit, 'OK at the birthday itself');
         const monthly: ReminderItem = { id: 'm1', kind: 'monthly', label: 'Filter', year: 2026, month: 11, day: 12, hour: 8, minute: 0 };
-        assert(!earlyMarkOf(monthly, at(12, 8)), 'a kind with no early reminders');
+        assert(!alertAt(monthly, at(12, 8)).earlyReminderBit, 'a kind with no early reminders');
         assertSame(comingUp(monthly, at(12, 7)), null, 'and it never shows Coming up');
     });
 

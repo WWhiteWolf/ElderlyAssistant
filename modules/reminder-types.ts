@@ -16,6 +16,9 @@ export interface LeadReminder {
     kind?: 'offset' | 'clock';
     daysBefore?: number;
     timeOfDay?: 'morning' | 'midday' | 'evening';
+    // When this early reminder was saved on the reminder. One whose moment had
+    // already gone by never spoke.
+    setAt?: number;
 }
 
 // A waiting snooze: the fields of `ReminderItem` it is saved in.
@@ -112,10 +115,13 @@ export interface ReminderItem
     // It is not cleared with the tick. A missed line held until the next
     // one comes goes once the new one is marked Done or snoozed.
     doneOrSnoozedAt?: number;
-    // The time the latest early reminder with an OK went off (piece 6). The OK is recorded so the "Coming up" line clears; an early
-    // alert swiped away or never seen leaves nothing here. An older value
-    // answers no later alert, so it is never cleared.
+    // The time the latest early reminder with an OK went off, and the time of
+    // the appointment or birthday it was about (piece 6). The OK is recorded
+    // so the "Coming up" line clears; an early alert swiped away or never seen
+    // leaves nothing here. An older pair answers no later alert, so it is never
+    // cleared.
     okedEarlyAt?: number;
+    okedEarlyFor?: number;
     // Every option's fields are described in its own folder and taken in
     // above. Fields nothing writes any more are not described here: Float,
     // Then or Next Day on a shifted banner, the same-week move, and the old

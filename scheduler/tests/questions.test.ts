@@ -9,7 +9,7 @@ import type { WhenMissedCode } from '../inputshape.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
 import { clearSpentTicks } from '../dailyreset.ts';
 import { fireAfter } from '../leadmoments.ts';
-import { reminderFactsOf, tickLasts, warningLasts } from '../tree.ts';
+import { reminderFactsOf, warningLasts } from '../tree.ts';
 import {
     allowedOptionIdsOf,
     sanitizeCurrentReminderItems,
@@ -81,7 +81,7 @@ export function runQuestionTests(): void {
     test('An answer reaches the tree, and the tick stays by its kind', () => {
         const facts = reminderFactsOf(translateReminderItem(monthly({ whenMissed: 'holdUntilNext' })));
         assertSame(facts.whenMissed, 'holdUntilNext', 'the tree reads the answer');
-        assertSame(tickLasts(facts), 'aWeek', 'a Monthly tick is a week, whatever the answer');
+        assertSame(facts.tickLasts, 'aWeek', 'a Monthly tick is a week, whatever the answer');
         const daily: ReminderItem = { id: 'd', label: 'Pill', kind: 'daily', hour: 8, minute: 0, whenMissed: 'holdUntilDeleted' };
         assertSame(reminderFactsOf(translateReminderItem(daily)).whenMissed, 'holdUntilDeleted', 'Daily asks now');
     });
@@ -98,8 +98,8 @@ export function runQuestionTests(): void {
         const facts = reminderFactsOf(translateReminderItem(monthly()));
         assertSame(facts.whenMissed, 'drop', 'nothing chosen');
         assertSame(reminderFactsOf(translateReminderItem(weekly())).whenMissed, 'drop', 'a Weekly too');
-        assertSame(tickLasts(facts), 'aWeek', 'a Monthly is a week');
-        assertSame(tickLasts(reminderFactsOf(translateReminderItem(weekly()))), 'threeDays', 'a Weekly is three days');
+        assertSame(facts.tickLasts, 'aWeek', 'a Monthly is a week');
+        assertSame(reminderFactsOf(translateReminderItem(weekly())).tickLasts, 'threeDays', 'a Weekly is three days');
     });
 
     test('An old yes or no is not carried over; it reads as Drop it', () => {

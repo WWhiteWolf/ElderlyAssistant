@@ -60,6 +60,14 @@ function sameSchedule(before: ReminderItem | null, after: ReminderItem): boolean
         );
 }
 
+/**
+ * The early reminders as Save writes them: one already on the reminder stays as
+ * it was saved, and a new one carries when it was put on.
+ */
+function savedLeads(picked: LeadReminder[], before: LeadReminder[], now: number): LeadReminder[] {
+    return picked.map((one) => before.find((had) => had.id === one.id) ?? { ...one, setAt: now });
+}
+
 export type AssembleFormParts = {
     existing: ReminderItem | null;
     id: string;
@@ -79,6 +87,7 @@ export type AssembleFormParts = {
 
 export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     const kind = parts.editKind;
+    const now = parts.nowMs ?? Date.now();
     const base: ReminderItem = parts.existing ?? {
         id: parts.id,
         kind,
@@ -101,10 +110,10 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     } else if (dateCode === 'calendar') {
         writePendingDate(next, parts.pendingDate, parts.existing?.day);
     } else if (dateCode === 'today') {
-        const now = new Date();
-        next.year = now.getFullYear();
-        next.month = now.getMonth();
-        next.day = now.getDate();
+        const today = new Date(now);
+        next.year = today.getFullYear();
+        next.month = today.getMonth();
+        next.day = today.getDate();
     } else if (dateCode === 'required') {
         writePendingDate(next, parts.pendingDate, parts.existing?.day);
     }
@@ -147,11 +156,10 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     }
 
     if (keepsLeadChipsOf(kind)) {
-        if (timeCode === 'ifTimeSet' && !parts.timeSet) {
-            next.reminders = parts.reminders.filter((one) => one.kind === 'clock');
-        } else {
-            next.reminders = parts.reminders;
-        }
+        const picked = timeCode === 'ifTimeSet' && !parts.timeSet
+            ? parts.reminders.filter((one) => one.kind === 'clock')
+            : parts.reminders;
+        next.reminders = savedLeads(picked, parts.existing?.reminders ?? [], now);
     } else {
         delete next.reminders;
     }
@@ -171,7 +179,7 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     if (keepsBirthYearOf(kind)) {
         next.birthYear = parts.pendingDate.getFullYear();
         if (typeof next.month === 'number' && typeof next.day === 'number') {
-            next.year = nextBirthdayYear(next, parts.nowMs ?? Date.now(), translateReminderItem);
+            next.year = nextBirthdayYear(next, now, translateReminderItem);
         }
     } else {
         delete next.birthYear;
@@ -186,7 +194,7 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     // it is missed asking only a reminder with a time. Two options complete
     // that shut each other out are both taken off there too.
     next = writeOptionValues(next, parts.optionValues);
-    if (!sameSchedule(parts.existing, next)) next.timeSetAt = parts.nowMs ?? Date.now();
+    if (!sameSchedule(parts.existing, next)) next.timeSetAt = now;
     next = keepOfferedOptions(next, optionsOfferedFor(next));
     next = dropRetiredFields(next);
 

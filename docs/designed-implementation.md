@@ -256,7 +256,6 @@ compiler's checking. That is how it is now, and it stays.
 for the kind, in the translator's table. After Done is a code, the
 option bits that remain are:
 
-- it can be marked done at all
 - it can be pushed back
 - Save keeps the reminders-before chips
 - Save keeps a year of birth that Done does not move
@@ -689,6 +688,16 @@ options are kept, so an option drops what belonged to the old schedule
 there, as Flexible drops its kept Done. The options are compared as the engine reads them, both
 reminders kept by the same rule Save and Restore use, so a reminder saved
 unchanged keeps its stamp, damaged or stray saved fields included.
+
+Each early reminder has a stamp of its own, `setAt`, written by the Save that
+puts it on and left alone by later ones, since changing the early reminders
+does not start the schedule again. The tree reads it by the same rule.
+
+Each Settings time is saved with when it was changed and what it was until
+then, in the one saved value (`scheduler/clocktimes.ts`), and a backup carries
+them together. The alerts to come go by the time it is now. "Coming up" goes
+by the one in force when each moment came, `leadMomentsAsTheyCame` in
+`scheduler/leadmoments.ts`.
 
 The popup's words remain **remind me again**.
 

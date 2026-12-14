@@ -2,13 +2,15 @@
 // each is saved and read back. Settings writes them here, and the engine and
 // the list pages read them here.
 //
-// Each is saved on the 24-hour clock, "08:00".
+// Each is saved on the 24-hour clock, "08:00". Once it has been changed, when
+// and from what is saved behind it, newest first: "18:00@1797033600000 20:00".
+// "Coming up" needs the time an early reminder really sounded at.
 
 import { twentyFourHourTime } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
 import { savedOrSaid } from '../modules/not-saved.ts';
 import type { ReadingStorage, SavingStorage } from '../modules/phone-storage.ts';
-import type { ClockTimes, TimeOfDay } from './leadmoments.ts';
+import type { ClockTime, ClockTimes, TimeOfDay } from './leadmoments.ts';
 
 export const DEFAULT_CLOCK_TIMES: ClockTimes = {
     morning: { hour: 8, minute: 0 },
@@ -24,13 +26,27 @@ const CLOCK_TIME_NAMES: Record<keyof ClockTimes, string> = {
 };
 
 /** A saved time, or the default when it is missing or not a time. */
-function clockTimeFromSaved(raw: string | null, fallback: TimeOfDay): TimeOfDay {
-    if (!raw) return fallback;
-    const [h, m] = raw.split(':');
-    const hour = parseInt(h, 10);
-    const minute = parseInt(m, 10);
-    if (Number.isNaN(hour) || Number.isNaN(minute)) return fallback;
-    return { hour, minute };
+function clockTimeFromSaved(raw: string | null, fallback: TimeOfDay): ClockTime {
+    return timesInText(raw ?? '') ?? fallback;
+}
+
+function timesInText(text: string): ClockTime | undefined {
+    const [, hour, minute, at, earlier] = /^(\d+):(\d+)(?:@(\d+) (.+))?/.exec(text) ?? [];
+    if (hour === undefined) return undefined;
+    const time = { hour: Number(hour), minute: Number(minute) };
+    const from = earlier === undefined ? undefined : timesInText(earlier);
+    return from === undefined ? time : { ...time, changed: { at: Number(at), from } };
+}
+
+function textOfTimes(time: ClockTime): string {
+    const clock = twentyFourHourTime(time.hour, time.minute);
+    return time.changed === undefined ? clock : `${clock}@${time.changed.at} ${textOfTimes(time.changed.from)}`;
+}
+
+/** A Settings time once it is changed to `to`. The same time again is no change. */
+export function clockTimeSetTo(from: ClockTime, to: TimeOfDay, now: number): ClockTime {
+    if (from.hour === to.hour && from.minute === to.minute) return from;
+    return { hour: to.hour, minute: to.minute, changed: { at: now, from } };
 }
 
 /** The three times as Settings has them. */
@@ -42,12 +58,15 @@ export async function readClockTimes(storage: ReadingStorage): Promise<ClockTime
     };
 }
 
-/** Save one of the three times. The answer is whether it was saved. */
+/** Save one of the three times, changed at `now`. The answer is whether it was saved. */
 export function writeClockTime(
-    storage: SavingStorage,
+    storage: ReadingStorage & SavingStorage,
     which: keyof ClockTimes,
     time: TimeOfDay,
+    now: number,
 ): Promise<boolean> {
-    return savedOrSaid(() =>
-        storage.setItem(CLOCK_TIME_NAMES[which], twentyFourHourTime(time.hour, time.minute)));
+    return savedOrSaid(async () => {
+        const changed = clockTimeSetTo((await readClockTimes(storage))[which], time, now);
+        await storage.setItem(CLOCK_TIME_NAMES[which], textOfTimes(changed));
+    });
 }

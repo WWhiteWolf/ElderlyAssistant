@@ -239,7 +239,7 @@ export async function runNotSavedTests(): Promise<void> {
         phone.refuses = true;
         const saves: [string, () => Promise<boolean>][] = [
             ['the name', () => writeUserName(app, 'Pat')],
-            ['a Settings time', () => writeClockTime(app, 'morning', { hour: 7, minute: 0 })],
+            ['a Settings time', () => writeClockTime(app, 'morning', { hour: 7, minute: 0 }, Date.now())],
             ['the Home order', () => writeHomeArrangement(app, HOME_BADGES)],
             ['a holiday date', () => saveEnteredHolidayDate(app, { holidayIdText: 'diwali', year: 2027, month: 9, day: 29 })],
             ['taking one away', () => clearEnteredHolidayDate(app, 'diwali', 2027)],

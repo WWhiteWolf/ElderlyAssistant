@@ -37,7 +37,6 @@ function item(changes: Partial<ShapedItemFields> = {}): ShapedItem {
         itemNameText: 'Book the boiler',
         hasDueTimeBit: true,
         dueMoment: at(2026, 11, 25, 9, 0),
-        canBeDoneBit: false,
         pushBackSourceCode: 'appointmentssnooze',
         doneActionCode: 'advanceDate',
         tickLastsCode: 'aWeek',

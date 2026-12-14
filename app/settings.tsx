@@ -140,7 +140,7 @@ export default function SettingsScreen() {
         }
         const t = pendingTime ?? todayAt(clockTimes[editingWhich]);
         const time: TimeOfDay = { hour: t.getHours(), minute: t.getMinutes() };
-        if (!(await writeClockTime(phoneStorage, editingWhich, time))) return;
+        if (!(await writeClockTime(phoneStorage, editingWhich, time, Date.now()))) return;
         setClockTimes((before) => ({ ...before, [editingWhich]: time }));
         await setAlerts();
         setShowTimeModal(false);

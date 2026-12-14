@@ -211,15 +211,15 @@ stand-in for the phone.
 
 Every file in `scheduler/` but the tests, with `constants/dates.ts` and the
 files in `modules/` that the engine stands on, was read again against the
-findings marked Fixed and against the rulings. These nine are what is
+findings marked Fixed and against the rulings. These seven are what is
 left. The proof and the better way are at each finding.
 
-- **Against a ruling:** 121, Bucket List has a Done; 124, code still reads old
-  saves.
-- **Nothing uses it:** 28, "can be marked done"; 29, a length.
+- **The app does the wrong thing:** 128, an Appointment a holiday moves.
+- **Against a ruling:** 124, code still reads old saves.
+- **Nothing uses it:** 29, a length.
 - **Wrong words:** 23, comments.
 - **Marked Fixed, with something left:** 11, two pieces by hand; 18, four names only the tests use; 40, date sums by
-  hand; 126, an OK for one early reminder can count for another put in its place.
+  hand.
 
 **What holds:** 3 to 10, 12 to 17, 19 to 22, 24, 25, 27's code half, and 39, by
 reading the code and searching the app, with the test set passing. They were not
@@ -960,9 +960,10 @@ that road went with it. The tests half waits.
   and Appointments, built through the translator, with the carried Day
   after alert tried on a Monthly.
 
-**28. "Can be marked done" is yes on every kind.**
-- Not built. The better way below rests on Bucket List's yes, which is against
-  Patrick's ruling (finding 121), so it is to be thought through again with it.
+**28. "Can be marked done" is yes on every kind. Fixed on the Mac.**
+- The bit is gone from the table, the common shape and the tree, with every place
+  that tested it. Every kind has a Done, Bucket List included, and the three-word
+  code says what it does. As found:
 - Where: `canBeDoneBit` on the kinds' table in
   `scheduler/translators/translate.ts`, and the seven places
   `scheduler/tree.ts` tests its no: lines 210, 223, 322, 342, 368, 417 and
@@ -989,8 +990,11 @@ that road went with it. The tests half waits.
   363). Nothing else in the app names it.
 - Better way: it comes off the list of lengths, with its two readers.
 
-**121. Bucket List has a Done, against Patrick's ruling.**
-- The ruling: Bucket List is a list, not a reminder, and there is no Done.
+**121. Bucket List has a Done. Withdrawn: it was never a fault.**
+- Patrick said Bucket List is not a reminder. He never said it has no Done; the
+  notes added that, and he likes the Done there. It stays. The ruling is in
+  `docs/handoff.md`. As wrongly written up:
+- The ruling as it was noted: Bucket List is a list, not a reminder, and there is no Done.
 - Where: its row of the kinds' table in `scheduler/translators/translate.ts`
   gives it `canBeDoneBit`, a tick that lasts until it is deleted, and the Done
   word `endItem`. Its page shows the "Done?" button, since
@@ -1288,10 +1292,17 @@ the newer one alone. Two more of the kind were fixed with it. A Snooze or Delay 
 newer one's due date had come, pushed back the newer one, on every kind; it now changes
 nothing. An OK on an early alert from before the time was changed counted for the new
 time; it no longer does. Each is a test that failed on the code as it was. Not checked:
-the phone. Left, checked by running: when only the early reminders are changed and not
-the time, an OK on the one taken off can count for the one put on, since the OK is saved
-as a time and not as which early reminder it was for. Better way: the alert says which
-one it is, and the OK saves that. As it was found:
+the phone.
+- **The rest, fixed on the Mac.** An OK on an early reminder taken off no longer counts
+  for one put on in its place. Found with it, by running: an OK on this year's Birthday
+  early reminder counted for next year's, so "Coming up" did not show; and an early
+  reminder put on after its moment showed "Coming up" though it never spoke. The OK now
+  saves the time it was about, and each early reminder carries when it was put on. The
+  better way first written here, the alert saying which early reminder it is, was not
+  used: it does not cover the second and third. Each is a test that failed on the code
+  as it was. Whether the third one's line comes back is Patrick's to say (`docs/handoff.md`).
+
+As it was found:
 - Where: `withEarlyOk` in `scheduler/shown-on-date.ts`, read by `comingUpWordOf` in
   `scheduler/tree.ts`.
 - What: the reminder keeps one OK, the last one tapped, as the time its alert went off.
@@ -1306,6 +1317,39 @@ one it is, and the OK saves that. As it was found:
   today's Daily and then on yesterday's alert leaves today called missed. Every run of
   the scheduler takes yesterday's alerts off the phone, so whether a person can meet it
   was not found.
+
+**127. "Coming up" showed for an early reminder a Settings change had silenced. Fixed, on the Mac.**
+- Where: `comingUpWordOf` in `scheduler/tree.ts` and `scheduler/clocktimes.ts`.
+- What: an early reminder at the morning, midday or evening was judged by the time
+  Settings has now. With the evening at 8:00 PM, changed at 7:00 PM to 6:00 PM, nothing
+  sounded, and the line showed.
+- As it is now: each Settings time is saved with when it was changed and what it was until
+  then, so the line goes by the time that was in force when each moment came. One that
+  sounded before the change still shows until its OK. The alerts to come go by the new
+  time, as before. Keeping only the time of the last change was not used: it took the
+  line away from one that had sounded.
+- Checked by a test that failed on the code as it was, and by running 3,000 made-up
+  reminders with their Settings times changed along the way: the line matched what had
+  sounded every time. Not checked: the phone.
+- Found by that run and fixed: the rest of 126's fix had made OK do nothing when two
+  early reminders come at the same moment, as "1 hour before" 9:00 AM and an 8:00 AM
+  "Morning of" do.
+- Open: whether the line comes back where nothing sounded is Patrick's to say
+  (`docs/handoff.md`).
+
+**128. An Appointment that a holiday moves is taken for the holiday's own day.**
+- Where: `dayFactsOf` in `scheduler/tree.ts`, which asks whether a day is the saved date
+  of a reminder that does not repeat, and not the day Holidays moved it to. `oneOffAlert` in
+  `scheduler/remindersfor.ts` asks it about the saved date too.
+- Checked by running: an Appointment on December 25, moved to the day before. Its alert
+  comes on the 24th, and the calendar and its row say the 24th. Daily shows it on the
+  25th, it is called missed on the 25th, and "Coming up" never shows. A Monthly is right
+  in all of these.
+- The design says a reminder belongs on the day its own schedule chose, a holiday move
+  included.
+- Better way: the day a one-off falls on is worked out from its moved date, in the one
+  place every answer reads. It changes which day Daily shows the Appointment, so it waits
+  for Patrick.
 
 ### One rule made in more than one place
 

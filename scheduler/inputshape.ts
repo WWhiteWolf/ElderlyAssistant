@@ -231,6 +231,9 @@ export type LeadTime = {
     // them. Used as the third part of a one-off's key so two leads on one
     // appointment never share a name. The moment itself leaves it off.
     leadPartText?: string;
+    // When this early reminder was saved, as saved. Left off on the moment
+    // itself.
+    leadSetAtStamp?: number;
 } & (
     | {
         leadFormCode: 'offset';
@@ -387,8 +390,6 @@ export interface ShapedItemFields {
 
     // ---- capability bits: what this kind of item is allowed to do ----
 
-    /** The item can be marked done at all. */
-    canBeDoneBit: boolean;
     /**
      * The source word for a pushed-back moment, made by the translator from
      * the kind and its row's push-back word, so the join never names kinds.
@@ -509,6 +510,8 @@ export interface ShapedItemFields {
      * alert that has gone off was answered.
      */
     okedEarlyAtStamp?: number;
+    /** The due time that early reminder was ahead of, or nothing. */
+    okedEarlyForStamp?: number;
 
     // ---- how far ahead to speak ----
 

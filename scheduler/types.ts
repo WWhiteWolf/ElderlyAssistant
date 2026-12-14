@@ -59,7 +59,8 @@ export interface WantedReminder {
     categoryIdentifier?: string;
     trigger: WantedTrigger;
     // The time the alert is for: the one its Done, Skip and push-backs act
-    // on. It is not always when the alert speaks, since a snooze moves that.
+    // on. It is not always when the alert speaks, since a snooze moves that. An
+    // early reminder's is the time it is ahead of, which its OK is saved with.
     // Nothing when the reminder has no such time.
     dueAt: number | null;
     /**

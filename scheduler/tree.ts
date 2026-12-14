@@ -32,14 +32,14 @@ import {
     fireAfter,
     fireBefore,
     fireOnCalendarDay,
-    leadMomentsOf,
+    leadMomentsAsTheyCame,
     occursOn,
     savedCycleFire,
     weeklyDoneCovers,
     weeklyHoldsUntilAfter,
 } from './leadmoments.ts';
 import { pushBackActionsOf } from './banneractions.ts';
-import { belongsToThisSchedule, type HowLongCode, type ShapedItem, type WhenMissedCode } from './inputshape.ts';
+import { belongsToThisSchedule, type HowLongCode, type LeadTime, type ShapedItem, type WhenMissedCode } from './inputshape.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
 import { dayThatExists, daysLater, isSameDate, noonOfDay, noonOn, sameCalendarDay, startOfDay, startOfDayAhead } from '../constants/dates.ts';
@@ -64,7 +64,6 @@ export interface ReminderFactsFields {
     livesOnDaily: boolean;
     // How long the Done tick on its own page lasts.
     tickLasts: HowLong;
-    canBeDone: boolean;
     canBeSnoozed: boolean;
     // Its choices include a Delay, by days, which stands past midnight; a
     // Snooze, by minutes, ends at midnight (Patrick).
@@ -221,7 +220,6 @@ function dealtWith(d: DayFacts): boolean {
 // there from calledMissed, on its day, so the record says it was its day, and
 // a missed line deleted is gone (piece 5a).
 function carriesNotDoneWarning(r: ReminderFacts, d: DayFacts): boolean {
-    if (!r.canBeDone) return false;
     if (!r.hasTime) return false;
     if (d.place !== 'past') return false;
     if (!d.missedOnRecord) return false;
@@ -235,7 +233,6 @@ function carriesNotDoneWarning(r: ReminderFacts, d: DayFacts): boolean {
 // missed on the day it left. No time means no miss, and neither does a time
 // that had gone by when it was saved.
 function calledMissed(r: ReminderFacts, d: DayFacts): boolean {
-    if (!r.canBeDone) return false;
     if (!r.hasTime) return false;
     if (d.place !== 'past') return false;
     if (!isItsDay(d)) return false;
@@ -340,16 +337,15 @@ function showsOnDaily(r: ReminderFacts, d: DayFacts, warning: boolean): boolean 
     return d.snoozedAwayFromThisDay && !d.doneCoversThisDay;
 }
 
-// The Done tick on its own page lasts as long as its fact says (#159-new).
+// The Done tick on its own page lasts as long as its fact says. It does not
+// follow the answer to "If it is missed" (Patrick, #159-new).
 // Daily: that day. Appointments and Bucket List: until deleted.
 function tickShows(r: ReminderFacts, d: DayFacts): boolean {
-    if (!r.canBeDone) return false;
     if (!d.doneCoversThisDay) return false;
-    const lasts = tickLasts(r);
     // That day is the day Done marked, and it is today. A late Done tapped
     // after midnight marks last night's, so today's row has no tick (piece 5b).
-    if (lasts === 'thatDay') return d.doneTappedToday && d.place !== 'past';
-    return lastsTill(lasts, d);
+    if (r.tickLasts === 'thatDay') return d.doneTappedToday && d.place !== 'past';
+    return lastsTill(r.tickLasts, d);
 }
 
 // ---------------------------------------------------------------------------
@@ -364,7 +360,7 @@ export type HowLong = HowLongCode;
  *  is missed's spots; its entry is `reminderFactsOf`. */
 export function warningLasts(r: ReminderFacts): HowLong {
     // Nothing with no day is ever missed.
-    if (!r.canBeDone || r.hasNoDay) return 'never';
+    if (r.hasNoDay) return 'never';
     switch (r.whenMissed) {
         case 'holdUntilDeleted':
             return 'untilDeleted';
@@ -383,13 +379,6 @@ export function warningLasts(r: ReminderFacts): HowLong {
             // 181-new), and the length where the question is not asked.
             return r.missedLineLasts;
     }
-}
-
-/** How long the Done tick on its own page lasts. It stands on its own fact;
- *  it does not follow the answer to "If it is missed" (Patrick, #159-new). */
-export function tickLasts(r: ReminderFacts): HowLong {
-    if (!r.canBeDone) return 'never';
-    return r.tickLasts;
 }
 
 /** Whether a length measured from the due day still holds. A day today or
@@ -438,7 +427,6 @@ export function dayImpossible(r: ReminderFacts, d: DayFacts): string | null {
     if (d.snoozedToThisDay && d.snoozedAwayFromThisDay) return 'a snooze that stays on this day has not left it';
     if (snoozed && !r.canBeSnoozed) return 'it cannot be snoozed';
     if (snoozed && !r.hasTime) return 'with no time there is no alert to snooze';
-    if (d.doneCoversThisDay && !r.canBeDone) return 'it cannot be done';
     if (d.doneCoversThisDay && d.skipCoversThisDay) return "Done takes Skip's place";
     if ((d.doneTappedToday || d.doneWhileOnDaily) && !d.doneCoversThisDay) return 'when Done was tapped needs a Done';
     if (d.place !== 'past' && (d.pastAtMostThreeDays || d.pastAtMostAWeek || d.nextOneHasComeDue)) {
@@ -451,7 +439,7 @@ export function dayImpossible(r: ReminderFacts, d: DayFacts): string | null {
         return 'only a past day of its own had gone by when it was saved';
     }
     if (d.goneByWhenSaved && d.snoozedToThisDay) return 'a snooze to this day spoke on it';
-    if (d.missedOnRecord && (!r.hasTime || !r.canBeDone)) return 'only a reminder with a time is missed';
+    if (d.missedOnRecord && !r.hasTime) return 'only a reminder with a time is missed';
     if (d.pastAtMostThreeDays && !d.pastAtMostAWeek) return 'three days past is within a week';
     if (d.nextOneHasComeDue && !r.repeats) return 'it does not repeat';
     if (!d.nearEnoughToAlert && (!r.waitsUntilNear || d.place !== 'ahead')) {
@@ -493,7 +481,6 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
         ...(shaped.hasNoDayBit === true
             ? { hasNoDay: true as const }
             : { hasNoDay: false as const, missedLineLasts: shaped.missedLineLastsCode }),
-        canBeDone: shaped.canBeDoneBit,
         canBeSnoozed: shaped.pushBackSourceCode !== undefined,
         canBeDelayed: shaped.bannerButtonsCode !== undefined
             && pushBackActionsOf(shaped.bannerButtonsCode).some((action) => action.pushBackWordCode === 'delay'),
@@ -746,11 +733,13 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: TapPlace): { w
  * The word for the "Coming up" line, with the due moment it is about.
  *
  * The day is the next due one still ahead. The moment fact says whether the
- * latest early reminder for it has gone off without an OK. One that
- * would have gone off before the day and time were saved never spoke. The OK
- * recorded answers the early reminder it was tapped on: it falls after the one
- * before in line, so the next one going off is not answered by it. One from
- * before the day and time were saved was for the old time. The clock
+ * latest early reminder for it has gone off without an OK. One that would have
+ * gone off before the day and time were saved, or before it was itself put on,
+ * never spoke. The OK recorded answers the early reminder it was tapped on: it
+ * was about this same due time, and it falls after the one before in line, so
+ * the next one going off is not answered by it. One from before the day and
+ * time were saved was for the old time, and one from before this early reminder
+ * was put on was for another. The clock
  * times are the Settings morning, midday and evening, which place a clock
  * early reminder.
  */
@@ -766,19 +755,19 @@ export function comingUpWordOf(
     if (due === null || due <= now) {
         return { word: { reminder, day: dayFactsOf(shaped, new Date(now), now), moment: NO_MOMENT }, due: null };
     }
-    const moments = leadMomentsOf(shaped, due, clockTimes);
-    const early = moments
-        .filter((at, index) => shaped.leadTimeList[index]?.leadIsEarlyBit === true && at < due)
-        .sort((a, b) => a - b);
+    // A time counts for an early reminder when it falls after both were set.
+    const countsFor = (lead: LeadTime, stamp: number) => belongsToThisSchedule(stamp, shaped.timeSetAtStamp)
+        && belongsToThisSchedule(stamp, lead.leadSetAtStamp);
+    const spoken = leadMomentsAsTheyCame(shaped, due, clockTimes)
+        .filter((one) => one.lead.leadIsEarlyBit && one.at < due && one.at <= now && countsFor(one.lead, one.at))
+        .sort((a, b) => a.at - b.at);
+    const latest = spoken.at(-1);
     let unanswered = false;
-    const gone = early.filter((at) => at <= now && belongsToThisSchedule(at, shaped.timeSetAtStamp));
-    if (gone.length > 0) {
-        const latest = gone[gone.length - 1];
-        const place = early.indexOf(latest);
-        const before = place > 0 ? early[place - 1] : -Infinity;
+    if (latest !== undefined) {
+        const before = spoken.filter((one) => one.at < latest.at).at(-1)?.at ?? -Infinity;
         const oked = shaped.okedEarlyAtStamp;
-        unanswered = oked === undefined || oked <= before || oked >= due
-            || !belongsToThisSchedule(oked, shaped.timeSetAtStamp);
+        unanswered = oked === undefined || shaped.okedEarlyForStamp !== due
+            || oked <= before || !countsFor(latest.lead, oked);
     }
     return {
         word: {

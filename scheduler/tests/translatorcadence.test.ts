@@ -647,8 +647,8 @@ export function runTranslatorCadenceTests(): void {
             minute: 0,
         }));
         assertSame(
-            [monthly.canBeDoneBit, birthday.canBeDoneBit],
-            [true, true],
+            [monthly.doneActionCode, birthday.doneActionCode],
+            ['advanceDate', 'advanceDate'],
             'dated kinds are allowed a tick; the three-word code says what it means',
         );
     });

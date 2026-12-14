@@ -42,6 +42,7 @@ import { runOpeningTests } from './opening.test.ts';
 import { runSavedListStorageTests } from './savedliststorage.test.ts';
 import { runReminderLogTests } from './reminderlogs.test.ts';
 import { runNotSavedTests } from './notsaved.test.ts';
+import { runClockTimeTests } from './clocktimes.test.ts';
 import { runBackupSettingsTests } from './backupsettings.test.ts';
 import { runBackupRestoreTests } from './backuprestore.test.ts';
 import { runHomeOrderStorageTests, runHomeOrderTests } from './homeorder.test.ts';
@@ -145,6 +146,9 @@ runWaitTests();
 
     console.log('\nA save that fails');
     await runNotSavedTests();
+
+    console.log('\nThe Settings times');
+    await runClockTimeTests();
 
     console.log('\nBackup Settings');
     await runBackupSettingsTests();

@@ -81,18 +81,38 @@ These are the rulings needed every session. The rest are in
   app, and how they are arranged is Claude's to choose. They are no finding,
   no piece of work and no question for him. Tests for new work are still
   written and run.
-- **Bucket List is not a reminder.** It is a list. Nothing on it fires,
-  so nothing on it is ever missed, and there is no Done. It has no part
-  in any work on alerts, missed lines, Done or snoozes. Do not bring it
-  up there.
+- **Bucket List is not a reminder.** It is a list, a whimsical page for
+  things he wants no reminder for. Nothing on it fires, so nothing on it is
+  ever missed. It has no part in any work on alerts, missed lines or snoozes.
+  Do not bring it up there.
+- **Bucket List has a Done, and it stays** (Patrick). He likes it there: he
+  went to Hawaii, marked it Done, and leaves it on the list. "It just sits
+  there saying, you've done one of those things you always wanted to do."
+  Nothing else happens because of it. The tick stays until he deletes the
+  line or un-checks it. He never said it has no Done; earlier notes added
+  that to his words.
 
 ## What is open in front of it
 
 **Next: finish the engine.** Patrick had been told it was finished, and it was
 not. Do not tell him a part is finished on the word of a document.
 
+- **First: the "Coming up" line was taken away in two places, and he did not
+  like it.** It no longer shows when an early reminder never sounded because its
+  time in Settings was changed to one already gone by, or because it was put on
+  after its moment. His words: "So it used to give you a little warning, and now
+  you took the warning away." Claude had counted the line as a fault; with no
+  alert, it was the only warning. Claude's recommendation: put it back in both
+  places and keep the other "Coming up" fixes. He said no to doing it in the same
+  sitting, and has not said whether he wants it. Where it is done:
+  `leadMomentsAsTheyCame` in `scheduler/leadmoments.ts`, and `leadSetAtStamp` in
+  `comingUpWordOf` in `scheduler/tree.ts`; the tests are in
+  `scheduler/tests/comingup.test.ts`. An OK must still count only for its own
+  early reminder.
+- **Do not go looking for more rare "Coming up" cases.** "We're going backwards
+  instead of forwards" (Patrick).
 - **The engine has been checked against the code, and what is left is a closed
-  list of nine,** at the head of part one in `docs/code-analysis.md`, with the
+  list of seven,** at the head of part one in `docs/code-analysis.md`, with the
   proof at each finding.
 - **Built on the Mac, and waiting for a phone build:** 41 and 123,
   Done ignored on some dated reminders, and a Monthly going silent after four
@@ -104,11 +124,18 @@ not. Do not tell him a part is finished on the word of a document.
   new one is done. The rule is under **One live firing** in `docs/reminder-shape.md`.
 - **Also built on the Mac:** 122, a new reminder is not called missed for a time before
   it was made; 125, un-check brings back a waiting snooze; and 126, an OK, Skip, Snooze
-  or Delay on an older alert leaves the newer one alone. What to try is Pending 9.
-- **28 and 121 belong together,** and 121 is against his standing ruling above:
-  Bucket List has no Done, and its page still shows the button.
-- **The order, agreed with him:** 28 and 121 in the next sitting; then 11, 18, 23, 29, 40,
-  124 and what is left of 126, with a last check over the whole engine; then one phone build that carries
+  or Delay on an older alert leaves the newer one alone. An OK on an early reminder
+  counts only for that one, and only for that day: not for one put on in its place, and
+  not for next year's Birthday. What to try is Pending 9.
+- **28 is built on the Mac:** the "can be marked done" setting is gone, since every
+  kind has a Done. Nothing he sees changes. **121 is withdrawn:** it was no fault.
+- **127 is built on the Mac,** and is one of the two places above. An early reminder
+  that sounded before its Settings time was changed keeps its line until its OK.
+- **128 is open, and new:** an Appointment a holiday moves shows on Daily, and is called
+  missed, on the holiday and not the day it moved to. It changes a day he sees, so it
+  needs his word before it is built. Claude told him it would wait for later.
+- **The order, agreed with him, with 128 not placed in it:** 11, 18, 23, 29, 40 and
+  124, with a last check over the whole engine; then one phone build that carries
   the whole engine. Expo 58 and the app's own log are not in that build.
 - **Waiting on Patrick, and meant for that build:** what he wants to see when he
   un-checks something a day or two later. Today a Weekly done on Monday and un-checked
@@ -133,8 +160,8 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 126 findings: 48 finished, 11 about the tests and
-left out, and 67 open. Each finished one says so at its heading, and one with
+Every part is read. There are 128 findings: 50 finished, 1 withdrawn, 11 about the tests and
+left out, and 66 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Open: the closed list. The leads under
@@ -156,7 +183,8 @@ Of parts two to five, on his phone in build 141: 46, 47, 51, 58, 71, 74, 75,
 95, 110 and 119. Built on the Mac and not on his phone: Restore, findings 54,
 96, 97, 98 and 113; the failed saves, findings 62 and 99; and the pages that
 could not read the reminders, findings 100 and 102, with part of 109 and 111;
-Un-check, findings 80 and 125; and an OK or a Skip on an older alert, finding 126.
+Un-check, findings 80 and 125; and an OK or a Skip on an older alert, finding 126; and
+"Coming up", 127.
 The rest are not built.
 
 **Protection for a Replace cut off partway is not to be built.** It was built
@@ -167,12 +195,13 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 938 of 938.
+several. The test set runs 951 of 951.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
 setting on trust. The judgment given him, not his ruling: the pieces are
 routine on high. Name the load and the setting before each piece, unasked.
+Say so as soon as a sitting has grown too long, before the next piece is started.
 
 **His idea, not yet weighed: the year's dates worked out once** (What's
 Next 7). Everything whose dates change with the year, such as the holiday

@@ -239,21 +239,23 @@ function RootHousing() {
         ? tapOn(actionDefinition.buttonTitle, data.label)
         : undefined;
 
+      // The time its alert was sent for, which the alert carries.
+      const dueAt = readDueAt(data?.dueAt);
+
       // OK acknowledges. On an early reminder it is also written down,
       // so the "Coming up" line clears (piece 6). Then accepts the shifted
       // last day and changes nothing.
       if (actionDefinition.effectCode === 'acknowledge') {
         const okItemId = data?.itemId as string | undefined;
-        if (okItemId) await recordEarlyOk(okItemId, alertFiredAt(response), data?.earlyReminderBit === true, what);
+        if (okItemId) await recordEarlyOk(okItemId, alertFiredAt(response), dueAt, data?.earlyReminderBit === true, what);
         return;
       }
       if (actionDefinition.effectCode === 'keepShiftedDay') return;
 
-      // Each button acts on the time its alert was sent for, which the alert
-      // carries. The door it goes through says whether that time is still
-      // there to act on: an old alert, or a second tap, changes nothing.
+      // Each button acts on that time. The door it goes through says whether
+      // it is still there to act on: an old alert, or a second tap, changes
+      // nothing.
       const itemId = data?.itemId as string | undefined;
-      const dueAt = readDueAt(data?.dueAt);
       if (!itemId || dueAt === null) return;
 
       if (actionDefinition.effectCode === 'done') {

@@ -242,13 +242,19 @@ export function skipReminder(id: string, due: number | null, tap: TapPlace, what
 
 /**
  * Write down an OK tapped on an early reminder (piece 6), so its "Coming
- * up" line clears. The alert's own mark says whether it was an early reminder; an
- * OK on any other alert changes nothing and saves nothing. It works with the
- * app left closed, as Skip does.
+ * up" line clears. `due` is the time it was about. The alert's own mark says
+ * whether it was an early reminder; an OK on any other alert changes nothing
+ * and saves nothing. It works with the app left closed, as Skip does.
  */
-export async function recordEarlyOk(id: string, firedAt: number, earlyReminderBit: boolean, what?: string): Promise<void> {
-    if (!earlyReminderBit) return;
-    await applyReminderChange((list) => list.map((one) => one.id === id ? withEarlyOk(one, firedAt) : one), what);
+export async function recordEarlyOk(
+    id: string,
+    firedAt: number,
+    due: number | null,
+    earlyReminderBit: boolean,
+    what?: string,
+): Promise<void> {
+    if (!earlyReminderBit || due === null) return;
+    await applyReminderChange((list) => list.map((one) => one.id === id ? withEarlyOk(one, firedAt, due) : one), what);
 }
 
 /** True when Skip on this time would be taken: Skip sits in the Snooze pop-up then. */

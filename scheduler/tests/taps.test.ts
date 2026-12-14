@@ -27,6 +27,7 @@ const AGAIN = TAP + 1000;
 const dated = { year: 2026, month: 11, day: 14, hour: 17, minute: 0 };
 const weekly: ReminderItem = { id: 'w', label: 'Trash', kind: 'weekly', day: 1, hour: 17, minute: 0, timeSetAt: dec(1, 9, 0, 9) };
 const monthly: ReminderItem = { id: 'm', label: 'Filter', kind: 'monthly', ...dated };
+const bucket: ReminderItem = { id: 'k', label: 'Paris', kind: 'bucketlist' };
 const everyKind: ReminderItem[] = [
     { id: 'd', label: 'Pills', kind: 'daily', hour: 17, minute: 0 },
     { id: 'dn', label: 'Walk', kind: 'daily' },
@@ -37,7 +38,14 @@ const everyKind: ReminderItem[] = [
     { id: 'y', label: 'Smoke alarm', kind: 'yearly', ...dated },
     { id: 'b', label: 'Pat', kind: 'birthdays', birthYear: 1950, ...dated },
     { id: 'a', label: 'Doctor', kind: 'appointments', ...dated },
+    bucket,
 ];
+
+/** The kind, as a test's name says it. */
+function kindName(item: ReminderItem): string {
+    if (item.flexible) return 'flexible weekly';
+    return item.kind === 'daily' && item.hour === undefined ? 'daily with no time' : item.kind;
+}
 
 /** A reminder's fields, whatever order they were saved in. */
 function fieldsOf(item: ReminderItem): [string, unknown][] {
@@ -55,8 +63,7 @@ const laterToday = { wordCode: 'snooze' as const, stampAt: () => dec(14, 18, 5) 
 
 export function runTapTests(): void {
     for (const item of everyKind) {
-        const name = item.flexible ? 'flexible weekly' : item.hour === undefined ? 'daily with no time' : item.kind;
-        test(`Two taps on Done before the tick shows count once: ${name}`, () => {
+        test(`Two taps on Done before the tick shows count once: ${kindName(item)}`, () => {
             const shown = rowFireOfItem(item, TAP);
             const first = doneTapped(item, shown, TAP, 'list');
             assert(first !== null, 'the first is taken');
@@ -64,6 +71,13 @@ export function runTapTests(): void {
             assertSame(doneTapped(first!.item, shown, AGAIN, 'list'), null, 'the second changes nothing');
         });
     }
+
+    test('Done on a Bucket List line stays, years later, until it is deleted or un-checked', () => {
+        const done = doneTapped(bucket, rowFireOfItem(bucket, TAP), TAP, 'list')!.item;
+        const later = dec(14, 12, 0, 11, 2031);
+        assert(tickShowsNow(done, later), 'the tick still shows');
+        assert(clearSpentTicks([done], later)[0] === done, 'and nothing cleans it off');
+    });
 
     test('A tap saved after midnight is the same as one saved when it was tapped', () => {
         // The save failed at 11:55 PM. By the time Try Again saves it, the day
@@ -114,8 +128,7 @@ export function runTapTests(): void {
     });
 
     for (const item of everyKind) {
-        const name = item.flexible ? 'flexible weekly' : item.hour === undefined ? 'daily with no time' : item.kind;
-        test(`Un-check puts the reminder back as it was before Done: ${name}`, () => {
+        test(`Un-check puts the reminder back as it was before Done: ${kindName(item)}`, () => {
             const done = doneTapped(item, rowFireOfItem(item, TAP), TAP, 'list')!.item;
             // When Done or a Snooze was last tapped is kept on purpose.
             assertSame(unchecked(done), { ...item, doneOrSnoozedAt: TAP }, 'nothing of the Done is left');
@@ -126,7 +139,7 @@ export function runTapTests(): void {
     // day, so a Daily is only snoozed.
     for (const item of everyKind.filter((one) => one.kind !== 'appointments' && one.hour !== undefined)) {
         for (const push of item.kind === 'daily' ? [laterToday] : [laterToday, nextDelay]) {
-            test(`Un-check brings back a waiting ${push.wordCode}: ${item.flexible ? 'flexible weekly' : item.kind}`, () => {
+            test(`Un-check brings back a waiting ${push.wordCode}: ${kindName(item)}`, () => {
                 const waited = pushBackTapped(item, DUE, push, TAP, 'alert')!;
                 const before = alertOf(waited, AGAIN);
                 assertSame(before.at, push.stampAt(), 'it waits');

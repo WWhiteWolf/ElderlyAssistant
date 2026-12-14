@@ -155,10 +155,12 @@ export function comingUpOf(item: ReminderItem, now: number, clockTimes: ClockTim
  * The saved item with the OK on an early reminder written down (piece 6).
  * Whether the alert is an early reminder is asked by the door,
  * `recordEarlyOk`. An OK on an older one, tapped after a newer one's, leaves
- * the newer one's as it was.
+ * the newer one's as it was. `due` is the time the alert was about, saved with
+ * it, so the OK counts for no other time.
  */
-export function withEarlyOk(item: ReminderItem, firedAt: number): ReminderItem {
-    return { ...item, okedEarlyAt: Math.max(firedAt, item.okedEarlyAt ?? firedAt) };
+export function withEarlyOk(item: ReminderItem, firedAt: number, due: number): ReminderItem {
+    if (item.okedEarlyAt !== undefined && item.okedEarlyAt > firedAt) return item;
+    return { ...item, okedEarlyAt: firedAt, okedEarlyFor: due };
 }
 
 /**
@@ -370,7 +372,7 @@ export interface TapTaken {
  * Whether a tap for the time `due` names is taken, or nothing when it is not.
  *
  * A tap says which time it is for, and this is the one question asked of it:
- * the reminder can be done, skipped or pushed back; that time is still one of
+ * a Skip or a push-back is one the reminder can have; that time is still one of
  * the reminder's; and Done or Skip has not already dealt with it. So a second
  * tap changes nothing, and neither does an old alert for a time already dealt
  * with or for a day the reminder has been moved off. A row with no time, such
@@ -388,7 +390,6 @@ export function tapTakenOn(
     tap: TapPlace,
 ): TapTaken | null {
     const r = reminderFactsOf(shaped);
-    if (effect === 'done' && !r.canBeDone) return null;
     if (effect === 'skip' && !(r.repeats && r.hasTime)) return null;
     if (effect === 'pushBack' && !r.canBeSnoozed) return null;
     if (due === null) return effect === 'done' && !shaped.isDoneBit ? { fire: null } : null;

@@ -34,7 +34,7 @@ export const CLOCK: ClockTimes = {
 export function momentsFor(item: ShapedItem, now: number, clockTimes: ClockTimes): number[] {
     const base = baseMoment(item, now);
     if (base === null) return [];
-    return leadMomentsOf(item, base.moment, clockTimes).filter((at) => at > now);
+    return leadMomentsOf(item, base.moment, clockTimes).map((one) => one.at).filter((at) => at > now);
 }
 
 /** A stand-in for the phone's storage, and what it holds. */

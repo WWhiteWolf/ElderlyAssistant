@@ -100,8 +100,6 @@ interface ScreenRulesFields {
      * The weekday this saved item comes due on, when its kind has one.
      */
     weekdayNumberOf?: (saved: ReminderItem) => number | undefined;
-    /** The items can be marked done at all. */
-    canBeDoneBit: boolean;
     /**
      * How the kind is pushed back: snoozed or delayed. Left off, it cannot
      * be pushed back. Its pushed-back alerts' source word is made from it,
@@ -269,7 +267,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
 
         // ---- capability bits: what this kind of item is allowed to do ----
 
-        canBeDoneBit: rules.canBeDoneBit,
         ...(rules.livesOnDailyBit ? { livesOnDailyBit: true } : {}),
         tickLastsCode: rules.tickLastsCode,
         ...(rules.hasNoDayBit === true
@@ -318,6 +315,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : {}),
         ...(typeof saved.okedEarlyAt === 'number'
             ? { okedEarlyAtStamp: saved.okedEarlyAt }
+            : {}),
+        ...(typeof saved.okedEarlyFor === 'number'
+            ? { okedEarlyForStamp: saved.okedEarlyFor }
             : {}),
 
         // ---- how far ahead to speak ----
@@ -397,24 +397,27 @@ function leadTimesFromReminders(item: ReminderItem): LeadTime[] {
         return [];
     }
     return item.reminders.map((reminder) => {
+        const named = {
+            leadIsEarlyBit: true,
+            leadPartText: reminder.id,
+            ...(typeof reminder.setAt === 'number' ? { leadSetAtStamp: reminder.setAt } : {}),
+        };
         if (reminder.kind === 'clock') {
-            const named = reminder.timeOfDay === 'evening' ? 'evening'
+            const timeOfDay = reminder.timeOfDay === 'evening' ? 'evening'
                 : reminder.timeOfDay === 'midday' ? 'midday'
                     : 'morning';
             return {
                 leadFormCode: 'clock' as const,
                 leadDaysBefore: reminder.daysBefore ?? 0,
-                leadNamedTimeCode: named,
-                leadIsEarlyBit: true,
-                leadPartText: reminder.id,
+                leadNamedTimeCode: timeOfDay,
+                ...named,
             };
         }
         return {
             leadFormCode: 'offset' as const,
             leadAmount: reminder.amount,
             leadUnitCode: reminder.unit,
-            leadIsEarlyBit: true,
-            leadPartText: reminder.id,
+            ...named,
         };
     });
 }
@@ -466,7 +469,6 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         missedLineLastsCode: 'threeDaysPastTheNext',
         repeatUnitCode: 'day',
         repeatIntervalCount: 1,
-        canBeDoneBit: true,
         pushBackWordCode: 'snooze',
         livesOnDailyBit: true,
         asksShortSnoozeMinutesBit: true,
@@ -491,7 +493,6 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         missedLineLastsCode: 'threeDays',
         repeatUnitCode: 'week',
         repeatIntervalCount: 1,
-        canBeDoneBit: true,
         pushBackWordCode: 'snooze',
         doneActionCode: 'thisCycle',
         dateWriteCode: 'weekday',
@@ -524,7 +525,6 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         missedLineLastsCode: 'aWeek',
         repeatUnitCode: 'month',
         repeatIntervalCount: 1,
-        canBeDoneBit: true,
         pushBackWordCode: 'delay',
         doneActionCode: 'advanceDate',
         dateWriteCode: 'calendar',
@@ -545,7 +545,6 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         missedLineLastsCode: 'aWeek',
         repeatUnitCode: 'month',
         repeatIntervalCount: 3,
-        canBeDoneBit: true,
         pushBackWordCode: 'delay',
         doneActionCode: 'advanceDate',
         dateWriteCode: 'calendar',
@@ -567,7 +566,6 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         missedLineLastsCode: 'aWeek',
         repeatUnitCode: 'year',
         repeatIntervalCount: 1,
-        canBeDoneBit: true,
         pushBackWordCode: 'delay',
         doneActionCode: 'advanceDate',
         dateWriteCode: 'calendar',
@@ -591,7 +589,6 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         tickLastsCode: 'untilDeleted',
         // Not asked; it stays until it is deleted.
         missedLineLastsCode: 'untilDealtWith',
-        canBeDoneBit: true,
         doneActionCode: 'endItem',
         dateWriteCode: 'required',
         // An Appointment must have a time (Patrick, #161-new).
@@ -645,7 +642,6 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         missedLineLastsCode: 'aWeek',
         repeatUnitCode: 'year',
         repeatIntervalCount: 1,
-        canBeDoneBit: true,
         pushBackWordCode: 'snooze',
         // The same choices as Daily: 1 to 60 minutes, never by days (#149-new).
         // A snooze ends at midnight, as on every kind (Patrick).
@@ -677,9 +673,11 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         bannerBodyTextOf: birthdayReminderLine,
     },
 
+    // A list, not a reminder: nothing on it fires or is missed. It has a Done
+    // because Patrick likes one there, and the tick stays until the line is
+    // deleted.
     bucketlist: {
         tickLastsCode: 'untilDeleted',
-        canBeDoneBit: true,
         leftOffCalendarBit: true,
         hasNoDayBit: true,
         doneActionCode: 'endItem',
