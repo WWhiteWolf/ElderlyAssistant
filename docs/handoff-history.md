@@ -17,6 +17,33 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 230-new (2026-12-16): every fix on the Mac and not on build 141 checked by a fresh sitting; each works, and four small spots were done the easier way; "Hold it until the next one comes" stays as it is
+
+- **Commit.** Asked; Patrick said 229-new was committed.
+- **The model.** Named as heavy reading on Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory Assessment of app status: fixes actually wok?" No edit without his explicit Go. Read back to him and confirmed: check each fix on the Mac and not on build 141 for whether it works and was done the right way instead of patched, by reading and test runs only, starting from `docs/fault-origins.md`. Two pieces, each with its own Go: the engine fixes, then the screen fixes.
+- **Git read, by his leave.** "yes, read the git history read-only", for this check. Used read-only, with git's optional locks off. Whether it stands for later sittings is still his to say.
+- **How it was checked.** The changes since build 141 were read in git. Runs were written for the check, not taken from the fixing sittings' own tests. Each was also made on build 141's code, or on build 141's own steps copied from its pages where Restore and Un-check lived, and failed there, so it can catch a fault. The pages themselves cannot run on the Mac and were read. Test set 951 of 951; TypeScript clean. The runs were in the session's scratch folder, which does not last.
+- **The engine fixes: each works.**
+  - Done on Monthly, Quarterly, Yearly and Birthday, and the Done called missed on a Monthly set by weekday. A reminder was lived through the app's own doors (alert, morning roll, row, missed line, a late Done) against a schedule worked out separately: twelve kinds, started on every day of 2027, with each of the four "If it is missed" answers, about 200,000 times due. Nothing wrong. On build 141's code the same runs fail by the thousand.
+  - A Monthly left undone for years keeps sounding, from a saved date as far back as 2000.
+  - A new reminder is not called missed for a time before it was made, on every kind. As the finding said, a time changed to one already gone by is not called missed that day, even if the old time went unanswered.
+  - Done, Skip, Snooze or Delay on an older alert leaves the newer one alone.
+  - "Coming up" matched what really sounded in 4,000 made-up appointments, with Settings changes, OKs and early reminders put on late. The two places it was taken away still show no line.
+  - The "can be marked done" setting is gone cleanly, and each tap translates its reminder once.
+- **The screen fixes: each works.**
+  - Restore. Replace mends a damaged list, sets the alerts once after the backup's reminder times and holiday dates are in, starts the list from the day of the restore, and a Replace that stopped partway is put right by Replace again. Merge changes only the list, and nothing over a damaged list or a phone that cannot save. Old backups still read. 54 of 54; build 141's steps, 19 not.
+  - A save that fails, on every save the person makes: he is told, Try Again saves it, and the phone is left as it was. The saved look is read by one reader. 26 of 26.
+  - The pages that could not read the reminders each show the warning; Edit opens no form for a reminder it did not find; Calendar reads again when the app comes back and hears each change. By reading.
+  - Un-check, on every kind, with and without a waiting Snooze or Delay; a time saved in between ends the snooze. 120 of 120; build 141's Un-check, 28 not.
+- **Done the easier way, small, nothing he sees changes.** In `docs/code-analysis.md`: a Birthday's year handed the translator; when the next one's day starts, worked out twice; a Settings time keeping every change it has had; and the Birthday year code reading old saves, added to finding 124.
+- **A slip of Claude's, put right in the record.** He was told only the last few days of a Settings time's changes can matter. It is up to about a month, the furthest early reminder.
+- **Found.** A late Monthly showing its missed line, done from its row and un-checked, comes back undone without its missed line. It joins the question already waiting on him about un-checking a day or two later.
+- **He asked for the effects in plain words.** "Tell me the effect of what these fixes do without how you verified theme." Then, of a line saying a Monthly "keeps sounding": "no shorthand, no code talk no jargon".
+- **"Hold it until the next one comes."** Asked how missed lines build up, he said it was not working right. Laid beside "Hold it until I delete it", which also piles them up, he said: "leave it as is." The ruling is in `docs/rulings.md`. Its help words, which say the line goes when the next one is due, are unchanged.
+- **Not checked.** The phone; Done ahead of time; holiday moves other than New Year's; early reminders on Birthdays; and that the iPhone's storage keeps showing a value it failed to save, which the put-back is built on.
+- **Checks.** Nothing in the app was changed. The documents' check passes.
+
 ## 229-new (2026-12-16): where the problems behind the Mac fixes came from, traced in the git history; most were in build 128, some came with the engine rebuild, and the fixing of December 13 brought in a fault that is on build 141
 
 - **Commit.** Not asked. Git showed nothing uncommitted, with 227-new the last commit.

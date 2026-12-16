@@ -46,6 +46,12 @@ instead.
   Taking the time off takes the snooze away too. In his words: "Have the
   new time replace the snooze," and "The snooze should go away also."
 - **Do not connect `floatDay`** unless Patrick says otherwise.
+- **"Hold it until the next one comes" stays as it works.** Missed lines
+  pile up beside the new one, and all go together once the new one is
+  done or snoozed. He first said it was not working right; once the
+  piling up was laid beside "Hold it until I delete it", he said: "leave
+  it as is." Its help words, which say the line goes when the next one is
+  due, are a separate matter and are not settled by this.
 
 ## The app's design
 

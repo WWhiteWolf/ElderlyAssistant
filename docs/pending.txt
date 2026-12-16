@@ -24,12 +24,14 @@ docs/fault-origins.md. Most were already in the App Store version. Some
 came with the engine rebuild in early December. The fixing on December 13
 brought in one: Done on a Monthly set by weekday being called missed the
 next morning. That one is on your phone in build 141 (Pending 8). The
-same fixing also took away the "Coming up" warning. Proposed next, not
-yet agreed: in a fresh sitting, check each fix on the Mac for whether it
-works and was done the right way, not patched.
+same fixing also took away the "Coming up" warning. Then a fresh sitting
+checked every fix that is on the Mac and not on your phone (Pending 5 to
+9). Each one works, and none was found to break anything else. Four small
+spots were done the easier way; nothing you see changes because of them,
+and they are noted in docs/code-analysis.md. Nothing on the phone itself
+was checked.
 
-Then finish the engine, the order you agreed before. Whether the check
-above comes first is yours to say. You were told it was finished, and it was not.
+Then finish the engine, the order you agreed before. You were told it was finished, and it was not.
 Everything in it marked fixed has now been checked against the code
 itself. Seven things are left, and they are listed in What's Next 6. The
 Done that was ignored and the Monthly that went silent are fixed on the
@@ -41,7 +43,9 @@ with a last check, and then one phone build that carries all of it.
 Waiting on you, and meant for that build: when you un-check something a
 day or two later, what you want to see. Today, a Weekly done on Monday and
 un-checked on Wednesday goes on to next Monday, and nothing says this
-Monday was missed.
+Monday was missed. The same goes for a late Monthly showing its missed
+line: tap Done on its row, then un-check it, and it comes back as not
+done, but its missed line does not come back.
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -450,6 +454,16 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+303. 230-new (2026-12-16) — A fresh sitting checked every fix that is on
+    the Mac and not on your phone, by reading and by runs of its own, which
+    also catch the old faults on build 141. Each one works: Done on
+    Monthly, Quarterly, Yearly and Birthday, a Monthly going silent after
+    years, a new reminder called missed, answering an older alert, "Coming
+    up", Restore, a save that fails, pages that couldn't read your
+    reminders, and un-check. Four small spots were done the easier way,
+    with nothing you see changing. You looked at "Hold it until the next
+    one comes" and said to leave it as it is. Nothing in the app was
+    changed.
 302. 229-new (2026-12-16) — You said the fixing seems to break more than
     it fixes, and that the errors are in my work. I traced where each
     problem behind the Mac fixes came from, in your git history, which you

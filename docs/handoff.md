@@ -111,16 +111,24 @@ patched.
   - The fixing of December 13 brought in a Done called missed on a Monthly set
     by weekday, which is on his phone in build 141. It also took the "Coming
     up" warning away in two places.
-- **Proposed next, not yet given its go:** in a fresh sitting, check each fix
-  that is on the Mac and not on his phone, for whether it works and whether it
-  was done the right way, with reading and test runs only. It starts from
-  `docs/fault-origins.md` and is heavy reading. Whether it comes before
-  finishing the engine is his to say.
+- **The second is answered too.** A fresh sitting checked every fix that is on
+  the Mac and not on his phone, by reading the changes in git and by runs written
+  for the check. Each run was also made on build 141's code, or on build 141's own
+  steps where they lived in a page, and failed there, so it can catch a fault.
+  Every fix works, and none was found to break anything else. The verdicts are in
+  `docs/handoff-history.md` under that sitting. Four small spots done the easier
+  way are in `docs/code-analysis.md`: three under "Seen in passing", and one
+  added to finding 124.
+  - Not checked: the phone; Done ahead of time; holiday moves other than New
+    Year's; early reminders on Birthdays; how the pages look, since they cannot
+    run on the Mac; and that the iPhone's storage keeps showing a value it
+    failed to save, which the put-back after a failed save is built on.
 - **Not traced:** the fixes already on build 141, and the 66 open findings.
 - **Reading git.** Patrick: "I give you permission to read all the Gits, just
-  don't write them." He gave it for this tracing. It runs against the root
-  rule that Claude runs no git commands, so whether it stands for later
-  sittings is his to say. It was used read-only, with git's optional locks off.
+  don't write them." He gave it for the tracing, and again, read-only, for the
+  check of the Mac fixes. It runs against the root rule that Claude runs no git
+  commands, so whether it stands for later sittings is his to say. It was used
+  read-only, with git's optional locks off.
 
 **Finishing the engine,** the order agreed before this concern. Patrick had been
 told it was finished, and it was not. Do not tell him a part is finished on the
@@ -170,6 +178,9 @@ word of a document.
   un-checks something a day or two later. Today a Weekly done on Monday and un-checked
   on Wednesday shows no missed line and is never called missed, even on "Hold it until I
   delete it", since the morning roll has passed Monday as done. Checked by running.
+  The same question covers a late Monthly showing its missed line: Done from its row
+  takes the line off, and Un-check brings the Monthly back as not done but does not
+  bring the line back. Checked by running.
 
 **Suggested to him and not answered:** a fresh sitting, not the one that did the
 work, checks it before it is called finished; each finding carries what was

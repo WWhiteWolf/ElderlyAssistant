@@ -815,7 +815,11 @@ code also builds a new zone formatter on every call,
   `weeklyDoneFire`, `tickCoversDay` and `doneDayOf` in `scheduler/tree.ts` (lines
   942, 606 and 651) and `doneTakesThisTime` in `modules/taps.ts` (line 83) then go
   by when it was tapped. The comments in `scheduler/inputshape.ts` (lines 489 to
-  492) and `modules/reminder-types.ts` (lines 63 to 68) describe it.
+  492) and `modules/reminder-types.ts` (lines 63 to 68) describe it. The same goes
+  for `nextBirthdayYear` in `modules/birth-year.ts` (line 62), which goes by now when
+  a ticked Birthday has no marked time; found in the check of the Mac fixes. A
+  Done on a Birthday saves the time it marked with or without a time of day,
+  checked by running.
 - Where, second: `dropRetiredFields` in `scheduler/translators/translate.ts`, and
   the One Time to Appointment turn, `modules/one-time-to-appointment.ts`.
 - Found by reading, not run. Every Done saves the time it marked, on every kind,
@@ -2973,3 +2977,20 @@ open.
   called their Snooze and their before-chip alert not built (lines 126 to
   133). No code names onetimeactions, Birthdays carry appointmentactions,
   and their Snooze is built. Fixed with finding 24.
+- **A Birthday's year is handed the translator.** Found in the check of the
+  Mac fixes, by reading. `nextBirthdayYear` and `withDerivedBirthdaySetting`
+  in `modules/birth-year.ts` take `translateReminderItem` as an argument, from
+  `modules/assemble-form-item.ts`, `scheduler/scheduler.ts` and
+  `scheduler/translators/translate.ts`, because the translator reads that file
+  for a Birthday's words. It works. The better way settles which file owns a
+  Birthday's year, so neither has to be handed the other.
+- **When the next one's day starts is worked out twice,** both in
+  `scheduler/tree.ts`: in `fireIsLive`, for whether a time is still live, and
+  in `snoozeStandingOf`, for when a snooze gives way. Found in the check of
+  the Mac fixes, by reading. They agree today; one home would keep them from
+  drifting.
+- **A Settings time keeps every change it has had,** in `clockTimeSetTo` in
+  `scheduler/clocktimes.ts`. Found in the check of the Mac fixes, by running:
+  forty changes come to about 800 characters. Only the changes since the
+  furthest early reminder, the "Month" one on the Edit page, can matter to
+  what sounded. Small today.
