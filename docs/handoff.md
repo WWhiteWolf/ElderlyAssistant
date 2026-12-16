@@ -37,7 +37,9 @@ the pages that could not read the reminders, Done on the dated kinds, and
 un-check, answering an older alert, and a new reminder called missed, which are
 fixed on the Mac only and wait for the next build. On build 141 the
 old Restore still runs, a save that fails says nothing, Edit can open blank,
-and Done can show no tick on a Monthly, Quarterly, Yearly or Birthday. He has not yet said what he found on 141. What it brought, what
+and Done can show no tick on a Monthly, Quarterly, Yearly or Birthday. On a
+Monthly set by weekday, a Done can also be called missed the next morning; the
+fixing brought that fault in, and `docs/fault-origins.md` traces it. He has not yet said what he found on 141. What it brought, what
 waits, and what to try on purpose are listed for him under Pending in
 `docs/pending.txt`.
 
@@ -94,8 +96,35 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Next: finish the engine.** Patrick had been told it was finished, and it was
-not. Do not tell him a part is finished on the word of a document.
+**Patrick's concern: the fixing breaks more than it fixes.** His words: "The
+errors are with your work." He has asked for no patchwork and no easier way
+over the right way, and says the work has done the opposite. He asked two
+things: whether the problems behind the fixes on the Mac are old or recently
+brought in, and whether those fixes work and were done properly instead of
+patched.
+
+- **The first is answered in `docs/fault-origins.md`,** from the git history
+  and by running older copies of the engine.
+  - Most were already in build 128.
+  - The no-tick on the dated kinds, and the early-reminder OK and "Coming up"
+    faults, came with the engine rebuild of December 5 to 7.
+  - The fixing of December 13 brought in a Done called missed on a Monthly set
+    by weekday, which is on his phone in build 141. It also took the "Coming
+    up" warning away in two places.
+- **Proposed next, not yet given its go:** in a fresh sitting, check each fix
+  that is on the Mac and not on his phone, for whether it works and whether it
+  was done the right way, with reading and test runs only. It starts from
+  `docs/fault-origins.md` and is heavy reading. Whether it comes before
+  finishing the engine is his to say.
+- **Not traced:** the fixes already on build 141, and the 66 open findings.
+- **Reading git.** Patrick: "I give you permission to read all the Gits, just
+  don't write them." He gave it for this tracing. It runs against the root
+  rule that Claude runs no git commands, so whether it stands for later
+  sittings is his to say. It was used read-only, with git's optional locks off.
+
+**Finishing the engine,** the order agreed before this concern. Patrick had been
+told it was finished, and it was not. Do not tell him a part is finished on the
+word of a document.
 
 - **First: the "Coming up" line was taken away in two places, and he did not
   like it.** It no longer shows when an early reminder never sounded because its

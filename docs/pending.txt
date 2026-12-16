@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-13
+Last updated: 2026-12-16
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -18,7 +18,18 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: finish the engine. You were told it was finished, and it was not.
+First, your worry that the fixing breaks more than it fixes. Where each
+problem behind the fixes on the Mac came from is in
+docs/fault-origins.md. Most were already in the App Store version. Some
+came with the engine rebuild in early December. The fixing on December 13
+brought in one: Done on a Monthly set by weekday being called missed the
+next morning. That one is on your phone in build 141 (Pending 8). The
+same fixing also took away the "Coming up" warning. Proposed next, not
+yet agreed: in a fresh sitting, check each fix on the Mac for whether it
+works and was done the right way, not patched.
+
+Then finish the engine, the order you agreed before. Whether the check
+above comes first is yours to say. You were told it was finished, and it was not.
 Everything in it marked fixed has now been checked against the code
 itself. Seven things are left, and they are listed in What's Next 6. The
 Done that was ignored and the Monthly that went silent are fixed on the
@@ -320,7 +331,10 @@ Things waiting on something — mostly on a build.
    and be called missed the next morning. And on a Monthly, Quarterly,
    Yearly or Birthday, Done showed no tick if you had left an earlier one
    undone. A Monthly you never mark Done no longer goes silent after four
-   years. Worth trying:
+   years. Being called missed on a Monthly set by weekday came in with a
+   fix made on December 13, and it is on your phone in build 141. The
+   missing tick is older, from the engine rebuild in early December.
+   Worth trying:
    - Make a Monthly for a weekday whose day has already gone by this
      month. Tap Done on its row. The tick should show and stay.
    - Un-check it. The tick should go, and the reminder should be as it was
@@ -436,6 +450,15 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+302. 229-new (2026-12-16) — You said the fixing seems to break more than
+    it fixes, and that the errors are in my work. I traced where each
+    problem behind the Mac fixes came from, in your git history, which you
+    let me read but not write. Most were already in the App Store version.
+    Some came with the engine rebuild in early December. One came from the
+    fixing itself, on December 13, and it is on your phone in build 141:
+    Done on a Monthly set by weekday called missed the next morning. The
+    fixing also took the "Coming up" warning away. It is all in
+    docs/fault-origins.md. Nothing in the app was changed.
 301. 227-new, second sitting (2026-12-13) — Bucket List's Done was taken
     out on a ruling in the notes that you never made. You like it there,
     and it was put back. An OK on an early reminder now counts only for

@@ -29,6 +29,7 @@ sheets.
 - **`rfc-eval.md`** — In: the app weighed against RFC 5545 and RFC 8984. Out: reference for calendar-standard questions.
 - **`clock-places.md`** — In: where the live app asks the real clock. Out: reference when a change touches the clock.
 - **`code-analysis.md`** — In: the shortcuts found by reading the code against the design, part by part, each with its place and the better way. Out: what Patrick chooses the fixes from.
+- **`fault-origins.md`** — In: where each problem behind the fixes waiting on the Mac came from, traced in the git history and by running older copies of the engine, with how to make the run again. Out: whether the fixing is breaking things, and the starting point for checking each Mac fix.
 
 ## Live design — in `docs`
 

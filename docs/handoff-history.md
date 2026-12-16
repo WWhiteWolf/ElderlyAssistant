@@ -17,6 +17,22 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 229-new (2026-12-16): where the problems behind the Mac fixes came from, traced in the git history; most were in build 128, some came with the engine rebuild, and the fixing of December 13 brought in a fault that is on build 141
+
+- **Commit.** Not asked. Git showed nothing uncommitted, with 227-new the last commit.
+- **The model.** Opus 5.5 on extra high, his choice.
+- **The goal.** Patrick's opener named it "Memory Assessment of app status". No edit without his explicit Go.
+- **His concern.** "I make fixes, and more errors keep flowing. It seems we are breaking more than we are fixing." He explained that the errors aren't showing up on his phone: "The errors are with your work." Then: "I have constantly asked for no patchwork, and not to take the easy way over the right way, and you have consistently done the opposite. So I want to first know if these are old errors or ones recently introduced."
+- **Git read, by his leave.** "I give you permission to read all the Gits, just don't write them." It was used read-only, with git's optional locks off. Whether it stands for later sittings is his to say (`docs/handoff.md`).
+- **What was found,** in `docs/fault-origins.md`. Build 128 is the code at 145-new.
+  - Most of the problems behind the Mac fixes were already in build 128: Restore, saves that fail, Edit and Calendar showing an empty list, Un-check, a new reminder called missed, and the Monthly that goes silent after four years.
+  - The no-tick on the dated kinds, and the early-reminder OK and "Coming up" faults, came with the engine rebuild of December 5 to 7.
+  - The fixing itself brought in Done called missed on a Monthly set by weekday. 221-new caused it, and it is on his phone in build 141. Shown by running copies of the engine from ten points in the history.
+  - The fixing also took the "Coming up" warning away, and, by the notes, broke and mended OK on two early reminders at the same moment.
+- **Not checked.** The phone; the fixes already on build 141; the 66 open findings. Only Done on the dated kinds was run; the rest was read.
+- **Proposed next, not given its go.** In a fresh sitting, check each fix on the Mac for whether it works and was done the right way, from `docs/fault-origins.md`. He asked whether this sitting had room; it did not, and he chose to close.
+- **Checks.** Nothing in the app was changed. The documents' check passes.
+
 ## 227-new, second sitting (2026-12-13): Bucket List's Done taken out and put back; an OK on an early reminder counts only for its own; "Coming up" taken away in two places, which Patrick did not like, findings 28, 121, 126 and 127
 
 - **The name.** Patrick's chat carries the same number as the sitting below; this one came after it.
