@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 231-new (2026-12-16): the Bucket List page comes off the app for good; "Coming up" put back in both places, built on the Mac
+
+- **Commit.** Asked; Patrick said 230-new was committed.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory Assessment of 100+ FINDINGS". No edit without his explicit Go. He then dropped the assessment and chose the engine piece instead.
+- **The Bucket List page comes off the app for good** (his decision). Nothing on it is corrected, and no finding about it is worked on. When and how it comes out is not yet said. Two standing rulings were retired from the handoff with it: "Bucket List is not a reminder. It is a list, a whimsical page for things he wants no reminder for. Nothing on it fires, so nothing on it is ever missed. It has no part in any work on alerts, missed lines or snoozes. Do not bring it up there." And: "Bucket List has a Done, and it stays. He likes it there: he went to Hawaii, marked it Done, and leaves it on the list. 'It just sits there saying, you've done one of those things you always wanted to do.' Nothing else happens because of it. The tick stays until he deletes the line or un-checks it. He never said it has no Done; earlier notes added that to his words." The design documents and the code analysis were not yet checked for it.
+- **"Coming up" put back in both places** (his decision, on Claude's recommendation): an early reminder put on after its moment, and one whose Settings time was changed to one already gone by, show the line though they never sounded, since it is their only warning. One that has sounded is not shown again for a time it never sounded at, so an OK already tapped stands. An OK still counts only for its own early reminder. Built in `leadMomentsAsTheyCame` in `scheduler/leadmoments.ts`, which now says of each moment whether it sounded, and in `comingUpWordOf` in `scheduler/tree.ts`. The tests were seen to fail first.
+- **Found by the closing check, in the sitting's own change, and fixed.** With two early reminders at one moment, one put on late, the answer depended on which was listed first. The OK now has to count for each early reminder at that moment. Its test failed first.
+- **Not changed:** a brand-new reminder made with an early reminder already gone by shows no line, as from the start; it was not one of the two places.
+- **Documents brought in line:** `docs/reminder-shape.md` under **Early reminders**, `docs/designed-implementation.md`, findings 126 and 127 in `docs/code-analysis.md`, `docs/fault-origins.md`, and the pending list, with what to try as Pending 10.
+- **Next.** The engine's six remaining findings, 11, 18, 23, 29, 40 and 124, read and built in a fresh sitting. Patrick asked whether this sitting had room; Claude said enough for the reading and a plan but not the building, and recommended a fresh one.
+- **Checks.** TypeScript clean; 953 of 953. Nothing from this sitting is on the phone.
+
 ## 230-new (2026-12-16): every fix on the Mac and not on build 141 checked by a fresh sitting; each works, and four small spots were done the easier way; "Hold it until the next one comes" stays as it is
 
 - **Commit.** Asked; Patrick said 229-new was committed.

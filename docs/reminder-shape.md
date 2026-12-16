@@ -475,13 +475,17 @@ on its own.
   next year's Birthday. An OK from before an early reminder was put on was for
   another, and does not count for it. An early reminder swiped away or
   never seen stays highlighted.
-- **One put on after its moment never spoke,** so it is not highlighted.
-  (Claude's choice, not Patrick's, here and for a changed Settings time below.
-  Whether the line shows there is his to say; see `docs/handoff.md`.) Each
-  carries when it was put on, `setAt`, under `timeSetAt` in
-  `docs/designed-implementation.md`. One at the morning, midday or evening goes
-  by what Settings had when its moment came: changed in time, it sounds at the
-  new time; one that had already sounded stays until its OK.
+- **One that never sounded is highlighted all the same,** since the line is
+  its only warning: one put on after its moment, and one at the morning, midday
+  or evening whose Settings time was changed to one already gone by. It is
+  highlighted from the moment it has now. This is Patrick's decision, on
+  Claude's recommendation. Each early reminder carries when it was put on,
+  `setAt`, under `timeSetAt` in `docs/designed-implementation.md`. One at the
+  morning, midday or evening otherwise goes by what Settings had when its moment
+  came: changed in time, it sounds at the new time; one that had already
+  sounded stays until its OK, and is not highlighted again for a time it never
+  sounded at. When several early reminders come at the same moment, the OK
+  clears the highlight only if it counts for each of them.
 - **It shows the way a missed reminder does:** a line on Daily and on its
   own page, bold red under the name.
 - **Its words:** "Coming up Sat Dec 12, 2:00 PM", the day and time of the

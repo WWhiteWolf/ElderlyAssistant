@@ -36,8 +36,7 @@ Everything in it marked fixed has now been checked against the code
 itself. Seven things are left, and they are listed in What's Next 6. The
 Done that was ignored and the Monthly that went silent are fixed on the
 Mac (Pending 8), and so are un-check, answering an older alert, and a new
-reminder called missed (Pending 9). Bucket List keeps its Done, because you
-like it there. Agreed with you: the rest of the engine's list comes next,
+reminder called missed (Pending 9). Agreed with you: the rest of the engine's list comes next,
 with a last check, and then one phone build that carries all of it.
 
 Waiting on you, and meant for that build: when you un-check something a
@@ -57,12 +56,12 @@ to. Your ruling is not to worry about past saves. Whether the ruling
 holds for Birthdays too is yours to say (finding 43 in
 docs/code-analysis.md).
 
-Waiting on you, and first: I took the red "Coming up" line away in two
+First: I took the red "Coming up" line away in two
 places, and should have asked you. One is when you change a time in
 Settings so an early reminder never sounds. The other is when you put an
 early reminder on too late for it to sound. In both, the line was the only
-warning you got. I think it should go back in both. Not built until you
-say.
+warning you got. Your decision: it goes back in both. Built on the Mac; it
+needs a new build (Pending 10).
 
 1. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on
    your phone. Then 58. Starting April 2027, Apple
@@ -206,6 +205,9 @@ say.
    Not placed against your order for the code analysis, and yours to say:
    Expo 58; the medicines log (4); backups that carry the logs
    (5).
+9. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
+   it does, nothing on it is corrected, and no finding about it is worked
+   on. When it comes out is yours to say.
 
 
 PENDING
@@ -380,6 +382,19 @@ Things waiting on something — mostly on a build.
    One thing to know: if an alert comes, you don't answer it, and you then
    change its time to one already gone by that day, that day is not called
    missed. The app goes by the new time.
+10. "COMING UP" WHERE NOTHING SOUNDED. Built on the Mac; it needs a new
+   build. When an early reminder never sounds, the red "Coming up" line
+   still shows, as its only warning. Worth trying:
+   - Make an Appointment for tomorrow with an early reminder the evening
+     before. This evening, before your evening time comes, change it in
+     Settings to a time already gone by, but after you made the
+     Appointment. The red line should show on Daily, and stay until the
+     Appointment itself comes.
+   - Make an Appointment three hours from now with no early reminder. A
+     little over an hour later, open it on Edit, put on 2 hours before, and
+     Save. The red line should show.
+   One thing to know: an early reminder that has sounded and had its OK
+   does not come back when you change its time in Settings afterward.
 
 
 NOTED, NOT STARTED
@@ -454,6 +469,11 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+304. 231-new (2026-12-16) — You decided the Bucket List page comes off
+    the app for good, so nothing on it is corrected. The red "Coming up"
+    line is put back on the Mac in both places it was taken away: a Settings
+    time changed so an early reminder never sounds, and an early reminder
+    put on too late to sound. What to try is Pending 10. Tests 953 of 953.
 303. 230-new (2026-12-16) — A fresh sitting checked every fix that is on
     the Mac and not on your phone, by reading and by runs of its own, which
     also catch the old faults on build 141. Each one works: Done on

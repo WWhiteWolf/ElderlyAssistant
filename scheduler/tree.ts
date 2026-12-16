@@ -734,14 +734,16 @@ export function alertWordOf(shaped: ShapedItem, now: number, tap: TapPlace): { w
  *
  * The day is the next due one still ahead. The moment fact says whether the
  * latest early reminder for it has gone off without an OK. One that would have
- * gone off before the day and time were saved, or before it was itself put on,
- * never spoke. The OK recorded answers the early reminder it was tapped on: it
- * was about this same due time, and it falls after the one before in line, so
- * the next one going off is not answered by it. One from before the day and
- * time were saved was for the old time, and one from before this early reminder
- * was put on was for another. The clock
- * times are the Settings morning, midday and evening, which place a clock
- * early reminder.
+ * gone off before the day and time were saved never spoke. One that never
+ * sounded because it was put on after its moment, or because its Settings time
+ * was changed to one already gone by, counts at the moment it has now, since
+ * the line is its only warning; once it has sounded, a moment it never sounded
+ * at does not count. The OK recorded answers the early reminder it was tapped
+ * on: it was about this same due time, and it falls after the one before in
+ * line, so the next one going off is not answered by it. One from before the
+ * day and time were saved was for the old time, and one from before this early
+ * reminder was put on was for another. The clock times are the Settings
+ * morning, midday and evening, which place a clock early reminder.
  */
 export function comingUpWordOf(
     shaped: ShapedItem,
@@ -755,19 +757,25 @@ export function comingUpWordOf(
     if (due === null || due <= now) {
         return { word: { reminder, day: dayFactsOf(shaped, new Date(now), now), moment: NO_MOMENT }, due: null };
     }
-    // A time counts for an early reminder when it falls after both were set.
-    const countsFor = (lead: LeadTime, stamp: number) => belongsToThisSchedule(stamp, shaped.timeSetAtStamp)
-        && belongsToThisSchedule(stamp, lead.leadSetAtStamp);
-    const spoken = leadMomentsAsTheyCame(shaped, due, clockTimes)
-        .filter((one) => one.lead.leadIsEarlyBit && one.at < due && one.at <= now && countsFor(one.lead, one.at))
+    const came = leadMomentsAsTheyCame(shaped, due, clockTimes)
+        .filter((one) => one.lead.leadIsEarlyBit && one.at < due && one.at <= now
+            && belongsToThisSchedule(one.at, shaped.timeSetAtStamp));
+    const counted = came
+        .filter((one) => one.soundedBit
+            || (one.currentBit && !came.some((other) => other.lead === one.lead && other.soundedBit)))
         .sort((a, b) => a.at - b.at);
-    const latest = spoken.at(-1);
+    // An OK counts for an early reminder when it falls after both were set.
+    const okCountsFor = (lead: LeadTime, oked: number) => belongsToThisSchedule(oked, shaped.timeSetAtStamp)
+        && belongsToThisSchedule(oked, lead.leadSetAtStamp);
+    const latestAt = counted.at(-1)?.at;
     let unanswered = false;
-    if (latest !== undefined) {
-        const before = spoken.filter((one) => one.at < latest.at).at(-1)?.at ?? -Infinity;
+    if (latestAt !== undefined) {
+        // Every early reminder at the latest moment needs the OK to count for it.
+        const latest = counted.filter((one) => one.at === latestAt);
+        const before = counted.filter((one) => one.at < latestAt).at(-1)?.at ?? -Infinity;
         const oked = shaped.okedEarlyAtStamp;
         unanswered = oked === undefined || shaped.okedEarlyForStamp !== due
-            || oked <= before || !countsFor(latest.lead, oked);
+            || oked <= before || latest.some((one) => !okCountsFor(one.lead, oked));
     }
     return {
         word: {

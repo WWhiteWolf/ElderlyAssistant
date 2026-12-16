@@ -34,8 +34,8 @@ go with that step.
 **Build 141 is on his phone,** installed after he deleted the app, so it
 started empty. It carries everything built except Restore, the failed saves,
 the pages that could not read the reminders, Done on the dated kinds, and
-un-check, answering an older alert, and a new reminder called missed, which are
-fixed on the Mac only and wait for the next build. On build 141 the
+un-check, answering an older alert, a new reminder called missed, and "Coming
+up" where nothing sounded, which are fixed on the Mac only and wait for the next build. On build 141 the
 old Restore still runs, a save that fails says nothing, Edit can open blank,
 and Done can show no tick on a Monthly, Quarterly, Yearly or Birthday. On a
 Monthly set by weekday, a Done can also be called missed the next morning; the
@@ -83,16 +83,9 @@ These are the rulings needed every session. The rest are in
   app, and how they are arranged is Claude's to choose. They are no finding,
   no piece of work and no question for him. Tests for new work are still
   written and run.
-- **Bucket List is not a reminder.** It is a list, a whimsical page for
-  things he wants no reminder for. Nothing on it fires, so nothing on it is
-  ever missed. It has no part in any work on alerts, missed lines or snoozes.
-  Do not bring it up there.
-- **Bucket List has a Done, and it stays** (Patrick). He likes it there: he
-  went to Hawaii, marked it Done, and leaves it on the list. "It just sits
-  there saying, you've done one of those things you always wanted to do."
-  Nothing else happens because of it. The tick stays until he deletes the
-  line or un-checks it. He never said it has no Done; earlier notes added
-  that to his words.
+- **The Bucket List page comes off the app for good** (his decision).
+  Nothing on it is corrected, and no finding about it is worked on. When and
+  how it comes out is not yet said.
 
 ## What is open in front of it
 
@@ -110,7 +103,7 @@ patched.
     faults, came with the engine rebuild of December 5 to 7.
   - The fixing of December 13 brought in a Done called missed on a Monthly set
     by weekday, which is on his phone in build 141. It also took the "Coming
-    up" warning away in two places.
+    up" warning away in two places, now put back on the Mac.
 - **The second is answered too.** A fresh sitting checked every fix that is on
   the Mac and not on his phone, by reading the changes in git and by runs written
   for the check. Each run was also made on build 141's code, or on build 141's own
@@ -134,18 +127,12 @@ patched.
 told it was finished, and it was not. Do not tell him a part is finished on the
 word of a document.
 
-- **First: the "Coming up" line was taken away in two places, and he did not
-  like it.** It no longer shows when an early reminder never sounded because its
-  time in Settings was changed to one already gone by, or because it was put on
-  after its moment. His words: "So it used to give you a little warning, and now
-  you took the warning away." Claude had counted the line as a fault; with no
-  alert, it was the only warning. Claude's recommendation: put it back in both
-  places and keep the other "Coming up" fixes. He said no to doing it in the same
-  sitting, and has not said whether he wants it. Where it is done:
-  `leadMomentsAsTheyCame` in `scheduler/leadmoments.ts`, and `leadSetAtStamp` in
-  `comingUpWordOf` in `scheduler/tree.ts`; the tests are in
-  `scheduler/tests/comingup.test.ts`. An OK must still count only for its own
-  early reminder.
+- **"Coming up" is back in both places, built on the Mac and waiting for a phone
+  build.** An early reminder that never sounded, because its Settings time was
+  changed to one already gone by or because it was put on after its moment, shows
+  the line, since it is its only warning (his decision, on Claude's
+  recommendation). The rule is under **Early reminders** in
+  `docs/reminder-shape.md`. What to try is Pending 10.
 - **Do not go looking for more rare "Coming up" cases.** "We're going backwards
   instead of forwards" (Patrick).
 - **The engine has been checked against the code, and what is left is a closed
@@ -172,7 +159,8 @@ word of a document.
   missed, on the holiday and not the day it moved to. It changes a day he sees, so it
   needs his word before it is built. Claude told him it would wait for later.
 - **The order, agreed with him, with 128 not placed in it:** 11, 18, 23, 29, 40 and
-  124, with a last check over the whole engine; then one phone build that carries
+  124, read and built in one fresh sitting (Claude's recommendation, Patrick
+  agreed), with a last check over the whole engine; then one phone build that carries
   the whole engine. Expo 58 and the app's own log are not in that build.
 - **Waiting on Patrick, and meant for that build:** what he wants to see when he
   un-checks something a day or two later. Today a Weekly done on Monday and un-checked
@@ -260,6 +248,11 @@ every place that asks for a year's dates.
 `docs/reminder-shape.md` and `docs/designed-implementation.md`, for
 passages that could drift into a conflict, as the two design documents
 were with each other.
+
+**Also waiting, not placed in the order: the Bucket List page in the
+documents.** The page comes off the app, so the design documents and the code
+analysis are to be checked for what they say about it, and brought in line.
+Not read for it yet.
 
 **Waiting on Patrick: Birthdays saved by older builds.** The app still
 rescues them, at opening and on Restore, and the design says to. Whether

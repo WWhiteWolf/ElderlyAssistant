@@ -462,25 +462,48 @@ export function leadMomentsOf(item: ShapedItem, due: number, clockTimes: ClockTi
     return item.leadTimeList.map((lead) => ({ lead, at: momentFromLead(lead, due, clockTimes) }));
 }
 
+/** One early reminder's moment for the "Coming up" line, with whether it sounded there. */
+export type LeadMomentAsItCame = {
+    lead: LeadTime;
+    at: number;
+    // The moment it has now, by the Settings time it is now. Every lead has
+    // exactly one such moment.
+    currentBit: boolean;
+    // It sounded there: it came after this early reminder was put on, and by
+    // the Settings time in force at that moment. Whether it came after the day
+    // and time were saved is the tree's to ask, as for every alert.
+    soundedBit: boolean;
+};
+
 /**
- * The same, by the Settings times as they stood when each moment came. A time
- * changed after its new moment had gone by never spoke at it, and one that
- * spoke before the change still did. The alerts to come go by `leadMomentsOf`.
+ * One due fire's lead times as their moments came. Each lead has its moment by
+ * the Settings time it is now, whether it sounded there or not: a time changed
+ * to one already gone by, and an early reminder put on after its moment, never
+ * sounded. A Settings time it had before adds its moment only where it sounded
+ * before being changed. The alerts to come go by `leadMomentsOf`.
  */
-export function leadMomentsAsTheyCame(item: ShapedItem, due: number, clockTimes: ClockTimes): { lead: LeadTime; at: number }[] {
-    const came: { lead: LeadTime; at: number }[] = [];
+export function leadMomentsAsTheyCame(item: ShapedItem, due: number, clockTimes: ClockTimes): LeadMomentAsItCame[] {
+    const came: LeadMomentAsItCame[] = [];
     for (const lead of item.leadTimeList) {
+        const putOnBy = (at: number) => belongsToThisSchedule(at, lead.leadSetAtStamp);
         if (lead.leadFormCode === 'offset') {
-            came.push({ lead, at: momentFromLead(lead, due, clockTimes) });
+            const at = momentFromLead(lead, due, clockTimes);
+            came.push({ lead, at, currentBit: true, soundedBit: putOnBy(at) });
             continue;
         }
-        // Newest first: each held from its own change until the next one.
-        let time: ClockTime | undefined = clockTimes[lead.leadNamedTimeCode];
-        let until = Infinity;
-        while (time !== undefined) {
+        const timeNow: ClockTime = clockTimes[lead.leadNamedTimeCode];
+        const atNow = clockMoment(lead, due, timeNow);
+        const soundedNow = putOnBy(atNow) && belongsToThisSchedule(atNow, timeNow.changed?.at);
+        came.push({ lead, at: atNow, currentBit: true, soundedBit: soundedNow });
+        // The times before, newest first: each held from its own change until the next one.
+        let until = timeNow.changed?.at;
+        let time = timeNow.changed?.from;
+        while (time !== undefined && until !== undefined) {
             const at = clockMoment(lead, due, time);
-            if (at <= until && belongsToThisSchedule(at, time.changed?.at)) came.push({ lead, at });
-            until = time.changed?.at ?? until;
+            if (at <= until && belongsToThisSchedule(at, time.changed?.at) && putOnBy(at)) {
+                came.push({ lead, at, currentBit: false, soundedBit: true });
+            }
+            until = time.changed?.at;
             time = time.changed?.from;
         }
     }

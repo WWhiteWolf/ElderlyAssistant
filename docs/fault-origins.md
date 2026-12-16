@@ -28,7 +28,7 @@ Three things were brought in by the fixing itself, all on December 13. One of th
 - **It is on your phone in build 141,** which carries 221-new and 222-new.
 - Found and fixed on the Mac at 226-new. The current code has none.
 
-**2. The "Coming up" warning taken away in two places.** This happened in the second sitting of 227-new, and it's still away. It's the one you didn't like. It isn't on your phone.
+**2. The "Coming up" warning taken away in two places.** This happened in the second sitting of 227-new. It's the one you didn't like. It isn't on your phone. At your decision it is put back in both places, on the Mac.
 
 **3. OK doing nothing when two early reminders come at the same moment.** According to the notes, the second sitting of 227-new caused this and mended it before it ended. The history can't confirm it, because both happened between two commits.
 

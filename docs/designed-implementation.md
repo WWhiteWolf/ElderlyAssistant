@@ -691,13 +691,16 @@ unchanged keeps its stamp, damaged or stray saved fields included.
 
 Each early reminder has a stamp of its own, `setAt`, written by the Save that
 puts it on and left alone by later ones, since changing the early reminders
-does not start the schedule again. The tree reads it by the same rule.
+does not start the schedule again. The tree reads it by the same rule, for
+whether the early reminder sounded and whether an OK counts for it.
 
 Each Settings time is saved with when it was changed and what it was until
 then, in the one saved value (`scheduler/clocktimes.ts`), and a backup carries
-them together. The alerts to come go by the time it is now. "Coming up" goes
-by the one in force when each moment came, `leadMomentsAsTheyCame` in
-`scheduler/leadmoments.ts`.
+them together. The alerts to come go by the time it is now. "Coming up" takes
+each early reminder's moment by the time it is now, whether it sounded there or
+not, and its moment by an earlier time where it sounded before the change:
+`leadMomentsAsTheyCame` in `scheduler/leadmoments.ts`. Which of them is
+highlighted is under **Early reminders** in `docs/reminder-shape.md`.
 
 The popup's words remain **remind me again**.
 

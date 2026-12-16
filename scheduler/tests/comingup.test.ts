@@ -226,13 +226,29 @@ export function runComingUpTests(): void {
         }
     });
 
-    test('An early reminder put on after its moment never spoke', () => {
+    test('An early reminder put on after its moment shows Coming up, though it never sounded', () => {
+        // One hour before two, put on at half past one: it never sounds, and the line is its only warning.
         const oneHour = { id: 'r2', amount: 1, unit: 'hours' as const, setAt: at(12, 13, 30) };
-        assertSame(comingUp(appointment({ reminders: [oneHour] }), at(12, 13, 40)), null, 'alone: no line');
+        assertSame(comingUp(appointment({ reminders: [oneHour] }), at(12, 13, 40)), at(12, 14), 'alone: the line');
         const both = okOnEarly(appointment({ reminders: [{ id: 'r1', amount: 2, unit: 'hours' }] }), at(12, 12));
-        assertSame(comingUp({ ...both, reminders: [...both.reminders!, oneHour] }, at(12, 13, 40)), null, 'beside one with its OK: no line');
+        assertSame(comingUp({ ...both, reminders: [...both.reminders!, oneHour] }, at(12, 13, 40)), at(12, 14), 'beside one with its OK: the other\'s OK does not answer it');
         const unanswered = appointment({ reminders: [{ id: 'r1', amount: 2, unit: 'hours' }, oneHour] });
-        assertSame(comingUp(unanswered, at(12, 13, 40)), at(12, 14), 'beside one with no OK: that one still shows');
+        assertSame(comingUp(unanswered, at(12, 13, 40)), at(12, 14), 'beside one with no OK: the line');
+        assertSame(comingUp(appointment({ reminders: [oneHour] }), at(12, 14, 1)), null, 'it ends when the appointment itself arrives');
+    });
+
+    test('One put on late at the same moment as one that sounded is not answered by the other\'s OK, in either order', () => {
+        // Noon on the 12th. A day before sounds at noon on the 11th and has its OK;
+        // midday the day before, the same moment, is put on at half past twelve.
+        const dayBefore = { id: 'r1', amount: 1, unit: 'days' as const };
+        const middayLate = { id: 'r2', kind: 'clock' as const, amount: 1, unit: 'days' as const, daysBefore: 1, timeOfDay: 'midday' as const, setAt: at(11, 12, 30) };
+        const oked = okOnEarly(appointment({ hour: 12, reminders: [dayBefore] }), at(11, 12));
+        for (const [name, reminders] of [
+            ['the late one second', [dayBefore, middayLate]],
+            ['the late one first', [middayLate, dayBefore]],
+        ] as const) {
+            assertSame(comingUp({ ...oked, reminders: [...reminders] }, at(11, 13)), at(12, 12), `${name}: the line`);
+        }
     });
 
     test('OK counts when two early reminders come at the same moment', () => {
@@ -245,17 +261,25 @@ export function runComingUpTests(): void {
         assertSame(comingUp(okOnEarly(item, at(11, 12)), at(11, 13)), null, 'OK clears it');
     });
 
-    test('A Settings time changed after its new moment has not spoken', () => {
+    test('A Settings time changed to one already gone by shows Coming up, though nothing sounded', () => {
         // The evening before the 12th, with the evening at eight. At seven it is changed to six.
         const item = appointment({ reminders: [{ id: 'r1', kind: 'clock', amount: 1, unit: 'days', daysBefore: 1, timeOfDay: 'evening' }] });
         const eight = eveningChanged(DEFAULT_CLOCK_TIMES, 20, at(1));
         const six = eveningChanged(eight, 18, at(11, 19));
-        assertSame(comingUp(item, at(11, 19, 5), six), null, 'six had gone by, so nothing sounded: no line');
-        assertSame(comingUp(item, at(11, 20, 5), six), null, 'and eight is no longer the evening');
+        assertSame(comingUp(item, at(11, 19, 5), six), at(12, 14), 'six had gone by, so nothing sounded: the line is the only warning');
+        assertSame(comingUp(item, at(11, 20, 5), six), at(12, 14), 'it stays, since eight is no longer the evening');
         const nine = eveningChanged(six, 21, at(11, 19, 10));
-        assertSame(comingUp(item, at(11, 20, 5), nine), null, 'changed again to nine: not yet');
+        assertSame(comingUp(item, at(11, 20, 5), nine), null, 'changed again to nine: not yet, since nine will sound');
         assertSame(comingUp(item, at(11, 21, 5), nine), at(12, 14), 'nine sounds with no OK: the line');
         assertSame(comingUp(okOnEarly(item, at(11, 21), nine), at(11, 21, 5), nine), null, 'its own OK clears it');
+    });
+
+    test('An early reminder that has sounded does not show again for a Settings time it never sounded at', () => {
+        // It sounds at five, the evening as Settings has it. At seven the evening is changed to six.
+        const item = appointment({ reminders: [{ id: 'r1', kind: 'clock', amount: 1, unit: 'days', daysBefore: 1, timeOfDay: 'evening' }] });
+        const six = eveningChanged(DEFAULT_CLOCK_TIMES, 18, at(11, 19));
+        assertSame(comingUp(okOnEarly(item, at(11, 17)), at(11, 19, 5), six), null, 'with its OK at five: no line');
+        assertSame(comingUp(item, at(11, 19, 5), six), at(12, 14), 'with no OK: the line, for five');
     });
 
     test('An early reminder that sounded before its Settings time was changed still counts', () => {

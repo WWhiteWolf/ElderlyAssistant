@@ -1304,7 +1304,10 @@ the phone.
   saves the time it was about, and each early reminder carries when it was put on. The
   better way first written here, the alert saying which early reminder it is, was not
   used: it does not cover the second and third. Each is a test that failed on the code
-  as it was. Whether the third one's line comes back is Patrick's to say (`docs/handoff.md`).
+  as it was. At Patrick's decision, the third one shows "Coming up" all the same, since
+  the line is its only warning; an OK on another early reminder does not answer it.
+  Checked by tests that failed on the code before that decision was built. Not checked:
+  the phone.
 
 As it was found:
 - Where: `withEarlyOk` in `scheduler/shown-on-date.ts`, read by `comingUpWordOf` in
@@ -1338,8 +1341,11 @@ As it was found:
 - Found by that run and fixed: the rest of 126's fix had made OK do nothing when two
   early reminders come at the same moment, as "1 hour before" 9:00 AM and an 8:00 AM
   "Morning of" do.
-- Open: whether the line comes back where nothing sounded is Patrick's to say
-  (`docs/handoff.md`).
+- Where nothing sounded because the Settings time was changed to one already gone
+  by, the line shows from the time Settings has now, at Patrick's decision, since it
+  is the only warning. One that has sounded is not shown again for a time it never
+  sounded at. Checked by tests, the first of which failed on the code before that
+  decision was built. Not checked: the phone.
 
 **128. An Appointment that a holiday moves is taken for the holiday's own day.**
 - Where: `dayFactsOf` in `scheduler/tree.ts`, which asks whether a day is the saved date
