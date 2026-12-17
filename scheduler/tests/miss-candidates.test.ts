@@ -187,6 +187,10 @@ export function runMissCandidateTests(): void {
             kind: 'monthly',
             weekdayOrdinal: 1,
             ordinalWeekday: 4,
+            // Save writes the date picked on every Monthly.
+            year: 2026,
+            month: 8,
+            day: 1,
             hour: 8,
             minute: 0,
         });

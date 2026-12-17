@@ -428,6 +428,33 @@ export function fireOnCalendarDay(shaped: ShapedItem, stamp: number): number | n
     return base.moment;
 }
 
+/**
+ * The set time behind this fire, before any holiday move, or nothing when no
+ * set time of this schedule moves to it. A holiday moves a set time one day
+ * at most, so only the set times from a day before the fire to a day after it
+ * are asked. Skip saves this, so a holiday date changed after the Skip moves
+ * the skipped time with it.
+ */
+export function setTimeOf(shaped: ShapedItem, fire: number): number | null {
+    const last = daysLater(fire, 1);
+    let set = nextBase(shaped, daysLater(fire, -1) - 1);
+    while (set !== null && set.moment <= last) {
+        if (nextHolidayFire(set, () => null, shaped, fire).moment === fire) return set.moment;
+        set = nextBase(shaped, set.moment);
+    }
+    return null;
+}
+
+/**
+ * The fire of this set time, holiday move included, or nothing when it is not
+ * a set time of this schedule. `setTimeOf`, the other way round.
+ */
+export function fireOfSetTime(shaped: ShapedItem, setTime: number): number | null {
+    const set = nextBase(shaped, setTime - 1);
+    if (set === null || set.moment !== setTime) return null;
+    return nextHolidayFire(set, () => null, shaped, setTime).moment;
+}
+
 /** The first fire after this moment. A holiday move back to a day already gone is passed over. */
 export function fireAfter(shaped: ShapedItem, moment: number): number | null {
     const base = baseAfter(shaped, moment);

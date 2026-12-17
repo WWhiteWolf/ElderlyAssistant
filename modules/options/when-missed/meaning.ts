@@ -3,7 +3,8 @@
 // How long a missed reminder's line stays. It is offered only on a reminder
 // that comes due at a time. Its entry in the engine is `reminderFactsOf` in
 // `scheduler/tree.ts`, which reads the answer into the facts; `warningLasts`
-// and `reminderImpossible` there act on it.
+// there acts on it. The tree's check, `scheduler/tests/tree.test.ts`, lists
+// an answer on a reminder that is not asked as a word that cannot happen.
 //
 // How long "a short while" is comes from the kinds' table, handed in, the
 // same length the engine reads, so the words say what the reminder does.

@@ -225,7 +225,9 @@ finding, under **Part one — the engine, the last check**.
   no date; 132, the tree's checks of words that cannot happen.
 - **Comments that say the wrong thing:** 133.
 
-**Fixed from this list, on the Mac:** 11, 18, 23, 29, 40, 124 and 128. An
+**Fixed from this list, on the Mac:** 11, 18, 23, 29, 40, 124, 128, 129, 130, 131,
+132 and 133. Every finding on the closed list is fixed on the Mac; none is tried on
+the phone. An
 early reminder some days before no longer comes an hour off on the night the
 clocks change; no Edit page choice makes one today. An Appointment a holiday
 moves shows on Daily, and is called missed, on the day it moved to. The One
@@ -1574,7 +1576,17 @@ one saved last month.
 
 ### One rule made in more than one place
 
-**129. Which time a Skip was for is worked out again by nearness.**
+**129. Which time a Skip was for is worked out again by nearness. Fixed, on the
+Mac,** by the better way below, not as first written. Skip saves the set time behind
+the time it skipped, before any holiday move, and when it was tapped:
+`setTimeOf` in `scheduler/leadmoments.ts`, written by `withSkip` in
+`scheduler/shown-on-date.ts`. `skippedFire` in `scheduler/tree.ts` moves the set time
+by the holidays as they are now, by `fireOfSetTime`, and reads the tap time for
+`belongsToThisSchedule`, as Done and Snooze do; the saved time alone would let a
+"Day before" Skip count after a Holidays choice changed the same day. Tested in
+`scheduler/tests/taps.test.ts`: a typed Ramadan date changed after a Skip, and the
+Holidays choice changed after one. Fifteen tests that saved a Skip by hand carry a
+tap time.
 - Where: `skippedFire` in `scheduler/tree.ts`.
 - What: for a Weekly, and for a Monthly, Quarterly or Yearly, it treats the saved
   Skip as "the set date" and takes the time nearest it, by `weeklyDoneCovers` or by
@@ -1585,10 +1597,22 @@ one saved last month.
   reading and searching.
 - Better way: the saved Skip is the time it was for, read as it is, on every kind
   that repeats, once it belongs to this schedule.
+- Found when it was read for its fix, by reading, not run: on a Daily or a Weekly the
+  saved time read as it is holds. On a Monthly, Quarterly or Yearly a holiday moves,
+  a holiday's date changed on the Holidays page after the Skip and before the time
+  moves the time and does not start the schedule again; the nearness finds the moved
+  time, and the saved time read as it is would not, so the skipped one would sound.
+  The better way there: Skip saves the cycle, the set time before any holiday move,
+  as `docs/reminder-shape.md` already names the saved field, and the tree moves it by
+  the walk the alerts use. Whether the calendar code can hand back that set time is
+  not yet read.
 
 ### Leftovers
 
-**130. A date-write word no kind gives.**
+**130. A date-write word no kind gives. Fixed, on the Mac.** The word is off the
+list, with Save's branch for it. Save's "calendar" and "required" branches were then
+the same, so the two words are one, `pickedDate`: Save writes the date picked
+(Patrick).
 - Where: `today` in `DateWriteCode`, `scheduler/inputshape.ts`, and its branch in
   `assembleFormItem`, `modules/assemble-form-item.ts`.
 - What: no row of the kinds' table gives it, so Save's branch for it never runs.
@@ -1597,7 +1621,12 @@ one saved last month.
 - Better way: the word comes off the list, with its branch, as finding 29's length
   did.
 
-**131. A dated reminder with a time and no date.**
+**131. A dated reminder with a time and no date. Fixed, on the Mac.** With no
+saved date it has no time, as a Weekly with no day. `savedDateFire` read the walk
+alone, so it is gone and the tree asks `savedCycleFire` itself; the engine's copy of
+the saved date, `savedDate`, had no reader left and is gone. Tested in
+`scheduler/tests/translatorcadence.test.ts`. Two tests made a Monthly with no date,
+which Save never does, and now carry the date Save writes.
 - Where: `datedDueOf` in `scheduler/translators/translate.ts`, and the noon in
   `savedDateFire` in `scheduler/tree.ts`.
 - What: the translator still hands a Monthly, Quarterly, Yearly or Birthday with a
@@ -1609,7 +1638,10 @@ one saved last month.
 - Better way: a dated reminder with no date is handed no time, as a Weekly with no
   day is, and `savedDateFire` reads the walk alone.
 
-**132. The tree's checks of words that cannot happen are the tests' alone.**
+**132. The tree's checks of words that cannot happen are the tests' alone. Fixed,
+on the Mac.** They are held apart from the app, in the tree's check,
+`scheduler/tests/tree.test.ts`, and the comment in
+`modules/options/when-missed/meaning.ts` names the check.
 - Where: `reminderImpossible`, `dayImpossible` and `momentImpossible` in
   `scheduler/tree.ts`.
 - What: only `scheduler/tests/tree.test.ts` calls them, and the comment at
@@ -1621,7 +1653,9 @@ one saved last month.
 
 ### Comments and documents that say the wrong thing
 
-**133. Comments and entries that name what is gone.**
+**133. Comments and entries that name what is gone. Fixed, on the Mac:** the
+comments in `scheduler/opening.ts` and `scheduler/inputshape.ts`, and the one at
+`skippedFire` with 129.
 - `scheduler/opening.ts`: the scheduler "rolls the day and week over". There is no
   week roll.
 - `scheduler/inputshape.ts`, at the banner's words: "The output side has not been

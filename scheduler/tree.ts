@@ -31,6 +31,7 @@ import {
     baseMoment,
     fireAfter,
     fireBefore,
+    fireOfSetTime,
     fireOnCalendarDay,
     leadMomentsAsTheyCame,
     occursOn,
@@ -42,7 +43,7 @@ import { pushBackActionsOf } from './banneractions.ts';
 import { belongsToThisSchedule, type HowLongCode, type LeadTime, type ShapedItem, type WhenMissedCode } from './inputshape.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
-import { calendarDaysBetween, dayThatExists, daysLater, noonOfDay, noonOn, sameCalendarDay, startOfDay, startOfDayAhead } from '../constants/dates.ts';
+import { calendarDaysBetween, daysLater, noonOfDay, sameCalendarDay, startOfDay, startOfDayAhead } from '../constants/dates.ts';
 
 // ---------------------------------------------------------------------------
 // The control word
@@ -404,59 +405,6 @@ function lastsTill(lasts: HowLong, d: DayFacts): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Words that cannot happen
-// ---------------------------------------------------------------------------
-// Stage one never writes these. The check lists them so they are seen.
-
-/** Why the reminder's facts cannot happen, or null. Its If it is missed
- *  lines are one of that option's spots; its entry is `reminderFactsOf`. */
-export function reminderImpossible(r: ReminderFacts): string | null {
-    if (r.canBeDelayed && !r.canBeSnoozed) return 'a Delay is one of the ways it is pushed back';
-    if (r.whenMissed === 'unanswered') return null;
-    if (!r.repeats) return 'only a reminder that repeats is asked if it is missed';
-    if (!r.hasTime) return 'a reminder with no time is not asked if it is missed';
-    return null;
-}
-
-/** Why the day's facts cannot happen for this reminder, or null. */
-export function dayImpossible(r: ReminderFacts, d: DayFacts): string | null {
-    const snoozed = d.snoozedToThisDay || d.snoozedAwayFromThisDay;
-    if (r.hasNoDay && (d.fallsOnThisDay || snoozed)) return 'it has no day';
-    if (d.snoozedToThisDay && d.snoozedAwayFromThisDay) return 'a snooze that stays on this day has not left it';
-    if (snoozed && !r.canBeSnoozed) return 'it cannot be snoozed';
-    if (snoozed && !r.hasTime) return 'with no time there is no alert to snooze';
-    if (d.doneCoversThisDay && d.skipCoversThisDay) return "Done takes Skip's place";
-    if ((d.doneTappedToday || d.doneWhileOnDaily) && !d.doneCoversThisDay) return 'when Done was tapped needs a Done';
-    if (d.place !== 'past' && (d.pastAtMostThreeDays || d.pastAtMostAWeek || d.nextOneHasComeDue)) {
-        return 'only a past day can be days past';
-    }
-    if (d.place !== 'past' && (d.missedOnRecord || d.doneOrSnoozedSince)) {
-        return 'only a past day is missed, or acted on since';
-    }
-    if (d.goneByWhenSaved && (d.place !== 'past' || !d.fallsOnThisDay)) {
-        return 'only a past day of its own had gone by when it was saved';
-    }
-    if (d.goneByWhenSaved && d.snoozedToThisDay) return 'a snooze to this day spoke on it';
-    if (d.missedOnRecord && !r.hasTime) return 'only a reminder with a time is missed';
-    if (d.pastAtMostThreeDays && !d.pastAtMostAWeek) return 'three days past is within a week';
-    if (d.nextOneHasComeDue && !r.repeats) return 'it does not repeat';
-    if (!d.nearEnoughToAlert && (!r.waitsUntilNear || d.place !== 'ahead')) {
-        return 'only a day ahead, on a kind that waits, can be not yet near';
-    }
-    return null;
-}
-
-/** Why the moment's facts cannot happen for this reminder, or null. */
-export function momentImpossible(r: ReminderFacts, m: MomentFacts): string | null {
-    if ((m.alertHasCome || m.snoozeWaiting) && !r.hasTime) return 'with no time there is no alert';
-    if (m.snoozeWaiting && !r.canBeSnoozed) return 'it cannot be snoozed';
-    if (m.snoozeWaiting && !m.alertHasCome) return 'a snooze waits only after its alert came';
-    if (m.earlyReminderUnanswered && !r.hasTime) return 'with no time there is no alert';
-    if (m.earlyReminderUnanswered && m.snoozeWaiting) return 'an early reminder comes before its day, when no snooze waits';
-    return null;
-}
-
-// ---------------------------------------------------------------------------
 // Stage one: the control word, from the translated reminder
 // ---------------------------------------------------------------------------
 // Each fact is read from the translated reminder or the calendar walkers in
@@ -509,7 +457,7 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
 
     // A reminder that does not repeat falls on the day of its one time, holiday
     // move included, as a repeating one falls on its moved day (finding 128).
-    const fallsOnThisDay = repeats ? occursOn(shaped, day) : coversDay(savedDateFire(shaped), stamp);
+    const fallsOnThisDay = repeats ? occursOn(shaped, day) : coversDay(savedCycleFire(shaped), stamp);
 
     // The saved snooze, as the tree judges it. One that runs into the next
     // one's day never speaks; once that day has started it is gone, and the
@@ -602,7 +550,7 @@ function tickCoversDay(
     // Done moved the date on. The days from the one it marked to the new
     // date's own are covered.
     const marked = shaped.doneForStamp;
-    const saved = savedDateFire(shaped);
+    const saved = savedCycleFire(shaped);
     if (marked === undefined || saved === null) return false;
     return dayStart >= startOfDay(marked) && dayStart < startOfDay(saved);
 }
@@ -776,20 +724,17 @@ export function comingUpWordOf(
     };
 }
 
-/** The fire a Skip was for, or nothing. A Skip from before the day or time was changed belongs to the old time. */
+/**
+ * The fire a Skip was for, or nothing: the set time it saved, moved by the
+ * holidays as they are now. A Skip tapped before the day or time was last set
+ * belongs to the old schedule.
+ */
 function skippedFire(shaped: ShapedItem): number | null {
-    const stamp = shaped.skippedCycleStamp;
-    if (stamp === undefined || shaped.repeatUnitCode === undefined) return null;
-    if (!belongsToThisSchedule(stamp, shaped.timeSetAtStamp)) return null;
-    if (shaped.repeatUnitCode === 'day') return stamp;
-    if (shaped.repeatUnitCode === 'week') return weeklyDoneCovers(shaped, stamp);
-    // The stamp is the set date. A holiday can move the fire a day or so
-    // either way, so the fire nearest the stamp is the one skipped.
-    const before = fireBefore(shaped, stamp + 1);
-    const after = fireAfter(shaped, stamp);
-    if (before === null) return after;
-    if (after === null) return before;
-    return stamp - before <= after - stamp ? before : after;
+    const setTime = shaped.skippedCycleStamp;
+    const tapped = shaped.skippedAtStamp;
+    if (setTime === undefined || tapped === undefined || shaped.repeatUnitCode === undefined) return null;
+    if (!belongsToThisSchedule(tapped, shaped.timeSetAtStamp)) return null;
+    return fireOfSetTime(shaped, setTime);
 }
 
 // ---------------------------------------------------------------------------
@@ -935,18 +880,6 @@ function snoozedFireAt(shaped: ShapedItem, at: number): number | null {
     return standingOnly(snoozeStandingOf(shaped, at))?.movedFire ?? null;
 }
 
-/** The time of the saved date of a reminder that does not repeat, or that
- *  Done moves on: the one its row is about. */
-function savedDateFire(shaped: ShapedItem): number | null {
-    const saved = shaped.savedDate;
-    return savedCycleFire(shaped)
-        ?? (saved === undefined ? null : noonOn(
-            saved.yearNumber,
-            saved.monthNumber,
-            dayThatExists(saved.yearNumber, saved.monthNumber, saved.dayNumber),
-        ));
-}
-
 /**
  * The time an alert that speaks at `at` belongs to: the one its Done marks and
  * its Skip finishes. The alert carries it from when it is set. A banner
@@ -954,14 +887,14 @@ function savedDateFire(shaped: ShapedItem): number | null {
  * snooze's alert belongs to the time it moved. A Daily's is its day.
  */
 export function alertFireOf(shaped: ShapedItem, at: number): number | null {
-    if (shaped.repeatUnitCode === undefined) return savedDateFire(shaped);
+    if (shaped.repeatUnitCode === undefined) return savedCycleFire(shaped);
     if (shaped.livesOnDailyBit === true) return dayFireOf(shaped, at);
     const snoozed = snoozedFireAt(shaped, at);
     if (snoozed !== null) return snoozed;
     const fire = fireBefore(shaped, at + 1) ?? fireAfter(shaped, at);
     if (shaped.doneActionCode !== 'advanceDate') return fire;
     // Done has dealt with everything before the saved date.
-    const saved = savedDateFire(shaped);
+    const saved = savedCycleFire(shaped);
     return fire !== null && saved !== null ? Math.max(fire, saved) : fire ?? saved;
 }
 
@@ -979,9 +912,9 @@ export function alertFireOf(shaped: ShapedItem, at: number): number | null {
  * to come due; with none come due, its saved date's.
  */
 export function rowFireOf(shaped: ShapedItem, now: number): number | null {
-    if (shaped.repeatUnitCode === undefined) return savedDateFire(shaped);
+    if (shaped.repeatUnitCode === undefined) return savedCycleFire(shaped);
     if (shaped.doneActionCode === 'advanceDate') {
-        const saved = savedDateFire(shaped);
+        const saved = savedCycleFire(shaped);
         if (saved === null) return null;
         return dayFireOf(shaped, now) ?? Math.max(saved, fireBefore(shaped, now) ?? saved);
     }
@@ -1012,7 +945,7 @@ export function rowFireOf(shaped: ShapedItem, now: number): number | null {
  */
 export function dayFireOf(shaped: ShapedItem, day: number): number | null {
     if (shaped.repeatUnitCode === undefined || shaped.doneActionCode === 'advanceDate') {
-        const saved = savedDateFire(shaped);
+        const saved = savedCycleFire(shaped);
         if (saved === null || startOfDay(day) < startOfDay(saved)) return null;
         if (sameCalendarDay(saved, day)) return saved;
         if (shaped.repeatUnitCode === undefined) return null;

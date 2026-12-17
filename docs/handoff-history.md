@@ -17,6 +17,20 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 235-new (2026-12-17): the engine's closed list, findings 129 to 133, fixed on the Mac; Skip saves its set time and tap time; Save's two date words merged into `pickedDate`; a fresh check next, by Patrick's decision
+
+- **Commit.** Asked; Patrick said the last sitting's work was committed.
+- **The model.** Opus 5.5 on high. Each piece named medium or light before it began.
+- **The goal.** Patrick's opener named it "Memory 100+ FINISH the Engine changes". No edit without his explicit Go. Read back to him as findings 129 to 133.
+- **130 to 133, built.** The "today" date word is off the list with Save's branch. A Monthly, Quarterly or Yearly with no saved date has no time, as a Weekly with no day; the tree's noon fallback, `savedDateFire` and the shaped `savedDate` are gone, the tree asking `savedCycleFire`. The three impossible-word checks moved into the tree's check, `scheduler/tests/tree.test.ts`. The comments in `scheduler/opening.ts` and `scheduler/inputshape.ts` say what is there. Two tests had made a Monthly with no date, which Save never does, and now carry the date Save writes.
+- **129, found not as written.** Reading it for the fix found that the saved time read as it is would let a skipped Monthly, Quarterly or Yearly sound once a holiday's date was changed on the Holidays page after the Skip; the nearness covered it. Claude proposed the better way and Patrick gave the Go: Skip saves the set time before any holiday move, `setTimeOf` in `scheduler/leadmoments.ts`, and its tap time, `skippedAt`; the tree moves the set time by the holidays as they are now, `fireOfSetTime`, and reads the tap time for the old-schedule rule, as Done and Snooze do. The tap time was needed because a "Day before" set time can fall after a schedule change made the same day. Tested in `scheduler/tests/taps.test.ts` with a typed Ramadan date; fifteen tests that saved a Skip by hand carry a tap time. `docs/reminder-shape.md`'s line on the saved Skip says so.
+- **Save's date words merged (Patrick).** With "today" gone, "calendar" and "required" did the same thing everywhere. Asked what the side issue was, he said to merge them and give the one word a name that means something: `pickedDate`, Save writes the date picked.
+- **Decided (Patrick).** A new sitting checks this work fresh, before the engine is called finished and before the phone build. The list of what to check is in `docs/handoff.md`.
+- **Documents brought in line:** findings 129 to 133 and the closed list in `docs/code-analysis.md`; `docs/reminder-shape.md`; the pending list, Done 308; `docs/handoff.md`; the master hand-off's status.
+- **Counts.** 133 findings: 60 finished, 1 withdrawn, 11 about the tests, 61 open.
+- **Next.** The fresh check, in a new sitting; then one phone build that carries the whole engine.
+- **Checks.** TypeScript silent; the code checker silent on the changed files; 960 of 960. Nothing from this sitting is on the phone.
+
 ## 234-new (2026-12-17): the last check over the whole engine, five small findings left; finding 128 built, and a holiday-moved row's date, by Patrick's decision, on the Mac
 
 - **Commit.** Asked; Patrick said the last sitting's work was committed.

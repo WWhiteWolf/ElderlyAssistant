@@ -20,6 +20,7 @@ import {
     type TapPlace,
 } from '../scheduler/shown-on-date.ts';
 import type { ShapedItem } from '../scheduler/inputshape.ts';
+import { setTimeOf } from '../scheduler/leadmoments.ts';
 import { fireIsLive } from '../scheduler/tree.ts';
 import { doneActionCodeOf, translateReminderItem } from '../scheduler/translators/translate.ts';
 import { advanceDatedItem } from './advance-dated-item.ts';
@@ -74,17 +75,18 @@ export function unchecked(item: ReminderItem): ReminderItem {
  * The reminder after Skip on the time `due` names, or nothing when the tap is
  * not taken. As with Done, a Skip on a time whose next one's due date has come
  * takes back the miss and leaves the newer time as it was: its own Skip, and
- * its snooze.
+ * its snooze. Every time of the schedule has a set time behind it; a time
+ * with none is not one to skip.
  */
 export function skipTapped(item: ReminderItem, due: number | null, now: number, tap: TapPlace): Tapped | null {
     const shaped = translateReminderItem(item);
     const taken = tapTakenOn(shaped, 'skip', due, now, tap);
     if (taken === null || taken.fire === null) return null;
     const { fire } = taken;
-    return {
-        item: fireIsLive(shaped, fire, now) ? withSkip(item, fire) : withoutMissedDays(item, [fire]),
-        fire,
-    };
+    if (!fireIsLive(shaped, fire, now)) return { item: withoutMissedDays(item, [fire]), fire };
+    const setTime = setTimeOf(shaped, fire);
+    if (setTime === null) return null;
+    return { item: withSkip(item, fire, setTime, now), fire };
 }
 
 /**

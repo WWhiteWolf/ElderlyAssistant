@@ -90,21 +90,27 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Next, his decision: finish the engine,** findings 129 to 133. **Then one phone
+**Next, his decision: a fresh check of the engine's last fixes, in a new sitting,**
+before the engine is called finished and before the phone build. **Then one phone
 build that carries the whole engine.** He makes it.
 It comes before the app's own log (Claude's recommendation, Patrick agreed).
 Expo 58 and the app's own log are not in it.
 
-- **Findings 129 to 133 are fixed before that build** (Patrick). They are what the
-  check over the whole engine left, in a
-  fresh sitting, at the head of part one in `docs/code-analysis.md`. None is a
-  fault he meets: a Skip's time worked out again by nearness (129); a "today"
-  date word no kind uses (130); a dated reminder saved with no date never sounds,
-  and the app never saves one (131); checks for impossible days used only by the
-  tests (132); and comments naming what is gone (133). What that check did not
-  cover is listed there too: the phone, the pages, Done ahead of time, holiday
-  moves other than New Year's and Christmas, early reminders on Birthdays, and an
-  alert answered with the app closed.
+- **The fresh check** (Patrick), in a sitting that did not do the work. Every
+  finding on the closed list at the head of part one in `docs/code-analysis.md`,
+  129 to 133, is fixed on the Mac, and Save's date words "calendar" and "required"
+  are one word, `pickedDate` (at finding 130). The check reads each against its
+  entry there and against the code, and runs it where it can. Changed:
+  `scheduler/tree.ts`, `scheduler/leadmoments.ts`, `scheduler/shown-on-date.ts`,
+  `scheduler/inputshape.ts`, `scheduler/opening.ts`,
+  `scheduler/translators/translate.ts`, `modules/taps.ts`,
+  `modules/reminder-types.ts`, `modules/assemble-form-item.ts`,
+  `modules/options/when-missed/meaning.ts`, and the line on the saved Skip in
+  `docs/reminder-shape.md`; and the tests `tree`, `taps`, `translatorcadence`,
+  `miss-candidates`, `donemarks`, `remindersfor` and `wait`. Still not covered by
+  any check: the phone, the pages, Done ahead of time, holiday moves other than New
+  Year's and Christmas, early reminders on Birthdays, and an alert answered with
+  the app closed.
 - **What the build carries, built and checked on the Mac.** What to try is Pending 5
   to 11 in `docs/pending.txt`.
   - Restore, which leaves out a reminder it does not know and keeps the rest; the
@@ -119,7 +125,9 @@ Expo 58 and the app's own log are not in it.
     it moved to (finding 128); its row shows that day for that one time only, then
     its own date (Patrick), under **Done marks the one you tapped it on** there.
   - The engine's cleanup, with nothing he sees changing: findings 11, 18, 22, 23,
-    28, 29, 40 and 124.
+    28, 29, 40, 124, and 129 to 133.
+  - A skipped Monthly, Quarterly or Yearly stays skipped when that holiday's date is
+    changed on the Holidays page (finding 129).
 - **Do not tell him a part is finished on the word of a document.** He had been
   told the engine was finished, and it was not.
 - **Do not go looking for more rare "Coming up" cases.** "We're going backwards
@@ -142,8 +150,7 @@ Expo 58 and the app's own log are not in it.
   Monday as done. A late Monthly un-checked from its row comes back as not done
   without its missed line. Both checked by running. Not yet placed in the order.
 
-**Suggested to him and not answered:** a fresh sitting, not the one that did the
-work, checks it before it is called finished; each finding carries what was
+**Suggested to him and not answered:** each finding carries what was
 checked and what was found, with a test where one can be written; he gets one
 thing to try where it shows on his phone; and what was not checked is said first.
 
@@ -160,11 +167,12 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 133 findings: 55 finished, 1 withdrawn, 11 about the tests and
-left out, and 66 open. Each finished one says so at its heading, and one with
+Every part is read. There are 133 findings: 60 finished, 1 withdrawn, 11 about the tests and
+left out, and 61 open. Each finished one says so at its heading, and one with
 something left says what.
 
-- **Part one, the engine and its tests.** Open: the closed list, 129 to 133. The leads under
+- **Part one, the engine and its tests.** Every finding is fixed on the Mac; the fresh
+  check above comes before it is called finished. The leads under
   "Found and not checked" wait until later.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
   to 56, and 120. Three are faults: 42, a February 29 day of the person's own on
@@ -192,7 +200,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 958 of 958.
+several. The test set runs 960 of 960.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -235,8 +243,7 @@ file have not been read for it.
 
 **Seen in passing, not placed.** A Birthday's "has a month and day" is written
 by hand in four places. The row's date line and the Edit page name the dated
-kinds by hand rather than asking the kinds' table. Save writing today's date by
-hand is now finding 130. Holidays still reads reminders saved before its redesign, against "do not
+kinds by hand rather than asking the kinds' table. Holidays still reads reminders saved before its redesign, against "do not
 worry about past saves". Then and Next Day stay on a Monthly,
 Quarterly or Yearly reminder's own alert on a missing day of the month.
 Found by reading, not run: Then changes nothing on any kind, since the last

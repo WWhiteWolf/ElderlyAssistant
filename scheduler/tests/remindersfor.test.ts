@@ -213,6 +213,7 @@ export function runRemindersForTests(): void {
             hour: 8,
             minute: 0,
             skippedCycleStamp: todayDue,
+            skippedAt: now,
         }), now);
         assertSame(
             armed.map((r) => readable((r.trigger as { at: number }).at)),
@@ -784,7 +785,7 @@ export function runRemindersForTests(): void {
     test('A weekly Tuesday chore, skipped this Tuesday, from Monday arms the following Tuesday', () => {
         const tuesday = new Date(2026, 5, 2, 18, 0, 0, 0).getTime();
         const monday = new Date(2026, 5, 1, 9, 0, 0, 0).getTime();
-        const wanted = remindersFor([bins({ skippedCycleStamp: tuesday })], monday, CLOCK);
+        const wanted = remindersFor([bins({ skippedCycleStamp: tuesday, skippedAt: monday })], monday, CLOCK);
         const base = wanted.filter((r) => r.source === 'weekly');
         assertSame(base.length, 1, 'skip arms the next event; the item is not treated as done');
         assertSame(
@@ -797,7 +798,7 @@ export function runRemindersForTests(): void {
     test('The same chore, from the Wednesday after the skipped Tuesday, uses the ordinary next', () => {
         const tuesday = new Date(2026, 5, 2, 18, 0, 0, 0).getTime();
         const wednesday = new Date(2026, 5, 3, 9, 0, 0, 0).getTime();
-        const wanted = remindersFor([bins({ skippedCycleStamp: tuesday })], wednesday, CLOCK);
+        const wanted = remindersFor([bins({ skippedCycleStamp: tuesday, skippedAt: tuesday })], wednesday, CLOCK);
         const base = wanted.filter((r) => r.source === 'weekly');
         assertSame(
             readable((base[0].trigger as { at: number }).at),
@@ -832,6 +833,7 @@ export function runRemindersForTests(): void {
                 completed: true,
                 doneAt: afterTuesday,
                 skippedCycleStamp: new Date(2026, 5, 2, 18, 0, 0, 0).getTime(),
+                skippedAt: new Date(2026, 5, 2, 18, 5, 0, 0).getTime(),
             })],
             afterTuesday,
             CLOCK,
@@ -879,7 +881,7 @@ export function runRemindersForTests(): void {
         // not a sentence (#153-new; isStillWanted's bit before).
         const tuesday = new Date(2026, 5, 2, 18, 0, 0, 0).getTime();
         const monday = new Date(2026, 5, 1, 9, 0, 0, 0).getTime();
-        const skipped = bins({ skippedCycleStamp: tuesday });
+        const skipped = bins({ skippedCycleStamp: tuesday, skippedAt: monday });
         const wanted = remindersFor([skipped], monday, CLOCK);
         const word = controlWordOn(translateReminderItem(skipped), new Date(tuesday), monday);
         assert(word.day.skipCoversThisDay, 'the fact is what the loop reads');

@@ -304,12 +304,13 @@ export function withoutMissedDays(item: ReminderItem, days: number[]): ReminderI
 }
 
 /**
- * The saved item with Skip on this time (piece 5b): the stamp the engine
- * reads, any wait taken off, and the day's miss taken back, since a skipped
- * time is not missed (Patrick, 167-new). The alert and the page save this.
+ * The saved item with Skip on the time `fire` (piece 5b): its set time,
+ * before any holiday move, and when Skip was tapped, which the engine reads;
+ * any wait taken off; and the day's miss taken back, since a skipped time is
+ * not missed (Patrick, 167-new). The alert and the page save this.
  */
-export function withSkip(item: ReminderItem, stamp: number): ReminderItem {
-    return { ...withoutMissedDays(withoutWait(item), [stamp]), skippedCycleStamp: stamp };
+export function withSkip(item: ReminderItem, fire: number, setTime: number, now: number): ReminderItem {
+    return { ...withoutMissedDays(withoutWait(item), [fire]), skippedCycleStamp: setTime, skippedAt: now };
 }
 
 /** What a tap does to the reminder: Done, Skip, or a push-back, Snooze or Delay. */

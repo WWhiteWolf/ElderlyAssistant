@@ -100,7 +100,7 @@ export function runDoneMarkTests(): void {
         const done = daily({ completed: true, doneAt: dec(7, 23, 5), doneFor: dec(7, 23) });
         assert(tapTakenOn(done, 'done', dec(7, 23), dec(8, 0, 30), 'alert') === null, 'a second Done does nothing');
         assert(tapTakenOn(done, 'skip', dec(7, 23), dec(8, 0, 30), 'alert') === null, 'nor does a Skip');
-        const skipped = weekly({ skippedCycleStamp: dec(7, 17) });
+        const skipped = weekly({ skippedCycleStamp: dec(7, 17), skippedAt: dec(7, 17, 5) });
         assert(tapTakenOn(skipped, 'done', dec(7, 17), dec(7, 18), 'alert') === null, 'a skipped time is dealt with');
     });
 
@@ -139,7 +139,7 @@ export function runMissedLineButtonTests(): void {
     });
 
     test('A skipped missed time has no live line', () => {
-        const item = weekly({ missedDays: [dec(7)], skippedCycleStamp: dec(7, 17) });
+        const item = weekly({ missedDays: [dec(7)], skippedCycleStamp: dec(7, 17), skippedAt: dec(8, 9) });
         assertSame(liveMissedDay(item, dec(8, 9)), null, 'Skip dealt with it');
     });
 
@@ -181,7 +181,7 @@ export function runMissedLineButtonTests(): void {
     });
 
     test('Skip on a missed line takes back the miss and finishes that time', () => {
-        const item = withSkip(weekly({ missedDays: [dec(7)] }), dec(7, 17));
+        const item = withSkip(weekly({ missedDays: [dec(7)] }), dec(7, 17), dec(7, 17), dec(8, 9));
         assertSame(item.missedDays, undefined, 'the missed day is off the record');
         assertSame(missedDaysShowing(item, dec(8, 9)).length, 0, 'no missed line');
         assert(skippedOnDate(item, new Date(dec(7))), 'Monday December 7 is skipped');
@@ -192,6 +192,8 @@ export function runMissedLineButtonTests(): void {
         const item = withSkip(
             weekly({ missedDays: [dec(30, 12, 0, 10), dec(7)], snoozedUntil: dec(8, 10), leftCycleStamp: dec(7, 17) }),
             dec(7, 17),
+            dec(7, 17),
+            dec(8, 9),
         );
         assertSame(item.snoozedUntil, undefined, 'no wait');
         assertSame(item.missedDays?.length, 1, 'November 30 stays');

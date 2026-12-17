@@ -228,8 +228,8 @@ export function runWaitTests(): void {
     });
 
     test('Once it is skipped, there is nothing to snooze until it comes up again', () => {
-        const skippedDaily = daily({ skippedCycleStamp: at(16) });
-        const skippedWeekly = weekly({ skippedCycleStamp: at(16) });
+        const skippedDaily = daily({ skippedCycleStamp: at(16), skippedAt: at(16, 8, 5) });
+        const skippedWeekly = weekly({ skippedCycleStamp: at(16), skippedAt: at(16, 8, 5) });
         for (const item of [skippedDaily, skippedWeekly]) {
             assert(!canSnooze(item, at(16, 9)), `${item.kind}: no button after Skip`);
             for (const tap of TAPS) {
@@ -239,27 +239,27 @@ export function runWaitTests(): void {
         assert(!canSnooze(skippedWeekly, at(17, 9)), 'Weekly: still skipped the next day');
         assert(canSnooze(skippedDaily, at(17, 8)), 'Daily: back when tomorrow comes up');
         assert(canSnooze(skippedWeekly, at(23, 8)), 'Weekly: back when next Wednesday comes up');
-        const changed = weekly({ day: 4, skippedCycleStamp: at(16), timeSetAt: at(16, 10) });
+        const changed = weekly({ day: 4, skippedCycleStamp: at(16), skippedAt: at(16, 8, 5), timeSetAt: at(16, 10) });
         assert(canSnooze(changed, at(17, 8)), 'a new day saved after the Skip comes up as its own');
     });
 
     test('A skipped reminder is not called missed, and a day it was not skipped still is', () => {
         const wednesday = [new Date(at(16, 12))];
         for (const item of [daily(), weekly(), dated('monthly')]) {
-            const skipped = { ...item, skippedCycleStamp: at(16) };
+            const skipped = { ...item, skippedCycleStamp: at(16), skippedAt: at(16, 8, 5) };
             assertSame(missablesDueOnDays([item], wednesday).length, 1, `${item.kind}: not skipped, missed`);
             assertSame(missablesDueOnDays([skipped], wednesday).length, 0, `${item.kind}: skipped, not missed`);
         }
-        const skippedDaily = daily({ skippedCycleStamp: at(16) });
+        const skippedDaily = daily({ skippedCycleStamp: at(16), skippedAt: at(16, 8, 5) });
         const twoDays = [new Date(at(17, 12)), new Date(at(16, 12))];
         assertSame(missablesDueOnDays([skippedDaily], twoDays).length, 1, 'Daily: Thursday was not skipped');
-        const changed = weekly({ hour: 14, skippedCycleStamp: at(16), timeSetAt: at(16, 10) });
+        const changed = weekly({ hour: 14, skippedCycleStamp: at(16), skippedAt: at(16, 8, 5), timeSetAt: at(16, 10) });
         assertSame(missablesDueOnDays([changed], wednesday).length, 1, 'a Skip before the time was changed to two does not count');
     });
 
     test('A skipped row says Skipped until Done takes its place', () => {
         for (const item of [daily(), weekly(), dated('monthly')]) {
-            const skipped = { ...item, skippedCycleStamp: at(16) };
+            const skipped = { ...item, skippedCycleStamp: at(16), skippedAt: at(16, 8, 5) };
             assert(!skippedThisTimeOf(item, at(16, 9)), `${item.kind}: no Skipped without a Skip`);
             assert(skippedThisTimeOf(skipped, at(16, 9)), `${item.kind}: Skipped after the Skip`);
             // Done as the app saves it: the time, the time it marked, and a dated kind moved on.
@@ -270,7 +270,7 @@ export function runWaitTests(): void {
             assert(!skippedThisTimeOf(done, at(16, 9)), `${item.kind}: Done takes its place`);
         }
         for (const item of [daily(), weekly(), dated('monthly')]) {
-            const skipped = { ...item, skippedCycleStamp: at(16) };
+            const skipped = { ...item, skippedCycleStamp: at(16), skippedAt: at(16, 8, 5) };
             assert(!skippedThisTimeOf(skipped, at(17, 9)), `${item.kind}: gone the next day`);
         }
     });

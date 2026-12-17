@@ -11,6 +11,7 @@ import { alertFireOfItem, doneOnDate, onDailyToday, rowFireOfItem, skippedOnDate
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { fireAfter } from '../leadmoments.ts';
 import { translateReminderItem } from '../translators/translate.ts';
+import { setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 import { CLOCK } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -207,7 +208,7 @@ export function runTapTests(): void {
 
     test('The next month\'s alert is for its own day, after a miss or a Skip, and Done moves past both', () => {
         const january = dec(14, 17, 0, 0, 2027);
-        const items: ReminderItem[] = [{ ...monthly, missedDays: [dec(14)] }, { ...monthly, skippedCycleStamp: DUE }];
+        const items: ReminderItem[] = [{ ...monthly, missedDays: [dec(14)] }, { ...monthly, skippedCycleStamp: DUE, skippedAt: TAP }];
         for (const item of items) {
             const alert = alertOf(item, dec(20));
             assertSame(alert, { at: january, dueAt: january }, 'January 14');
@@ -318,7 +319,7 @@ export function runTapTests(): void {
 
     test('After a Skip, the row\'s Done is for the skipped time, once, and the skipped alert\'s is not taken', () => {
         for (const item of everyKind.filter((one) => one.kind !== 'appointments' && one.hour !== undefined)) {
-            const skipped: ReminderItem = { ...item, skippedCycleStamp: DUE };
+            const skipped: ReminderItem = { ...item, skippedCycleStamp: DUE, skippedAt: TAP };
             const shown = rowFireOfItem(skipped, TAP);
             assertSame(shown, DUE, `${item.id}: the row is about the skipped one`);
             const done = doneTapped(skipped, shown, TAP, 'list')!.item;
@@ -330,7 +331,7 @@ export function runTapTests(): void {
 
     test('A Weekly done after a Skip still has next week\'s alert, and from the next day its Done is ahead', () => {
         for (const item of everyKind.filter((one) => one.kind === 'weekly')) {
-            const skipped: ReminderItem = { ...item, skippedCycleStamp: DUE };
+            const skipped: ReminderItem = { ...item, skippedCycleStamp: DUE, skippedAt: TAP };
             const done = doneTapped(skipped, rowFireOfItem(skipped, TAP), TAP, 'list')!.item;
             assertSame(alertOf(done, AGAIN), { at: dec(21, 17), dueAt: dec(21, 17) }, `${item.id}: next Monday sounds`);
             assert(doneTapped(done, dec(21, 17), dec(21, 17, 5), 'alert') !== null, `${item.id}: and its Done is taken`);
@@ -352,6 +353,38 @@ export function runTapTests(): void {
         assert(skippedOnDate(skipped, new Date(DUE)), 'this Monday is skipped');
         assertSame(skipTapped(skipped, live, AGAIN, 'list'), null, 'the second changes nothing');
         assertSame(alertOf(skipped, AGAIN).at, dec(21, 17), 'next Monday still sounds');
+    });
+
+    test('Skip saves the set time, so a holiday date changed after it moves the skipped time too', () => {
+        // Rent on the 8th of each month, the day before a ticked Start of
+        // Ramadan, whose date the person types on the Holidays page.
+        const rent: ReminderItem = {
+            id: 'r', label: 'Rent', kind: 'monthly', year: 2027, month: 1, day: 8, hour: 9, minute: 0,
+            holidayMove: 'before', holidayIds: ['ramadan'],
+        };
+        const feb = (day: number, hour = 12, minute = 0) => dec(day, hour, minute, 1, 2027);
+        setEnteredHolidayDates([{ holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 }]);
+        try {
+            assertSame(alertFireOfItem(rent, feb(7, 9, 5)), feb(7, 9), 'the 8th is Ramadan, so it sounds on the 7th');
+            const skipped = skipTapped(rent, feb(7, 9), feb(7, 9, 5), 'alert')!.item;
+            assertSame(skipped.skippedCycleStamp, feb(8, 9), 'Skip saves the 8th, before the holiday move');
+            assertSame(skipped.skippedAt, feb(7, 9, 5), 'and when it was tapped');
+            assert(skippedOnDate(skipped, new Date(feb(7))), 'the 7th is skipped');
+
+            // The date typed again: Ramadan starts on the 9th, so Rent is back on the 8th.
+            setEnteredHolidayDates([{ holidayIdText: 'ramadan', year: 2027, month: 1, day: 9 }]);
+            assert(skippedOnDate(skipped, new Date(feb(8))), 'the skipped time moved with the holiday date');
+            assertSame(alertOf(skipped, feb(7, 10)).at, dec(8, 9, 0, 2, 2027), 'the next to sound is March 8');
+
+            // The Holidays choice changed on its Edit page after the Skip: Day
+            // after now, the 10th. The Skip belongs to the old schedule.
+            setEnteredHolidayDates([{ holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 }]);
+            const changed: ReminderItem = { ...skipped, holidayMove: 'after', timeSetAt: feb(7, 11) };
+            assert(!skippedOnDate(changed, new Date(feb(9))), 'a Skip tapped before the change does not count');
+            assertSame(alertOf(changed, feb(7, 12)).at, feb(9, 9), 'the 9th sounds');
+        } finally {
+            setEnteredHolidayDates([]);
+        }
     });
 
     test('Skip on an old alert takes back that miss only, and the newer one stays as it was', () => {

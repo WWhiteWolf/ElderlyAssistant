@@ -8,7 +8,7 @@ import type { ReadingStorage, SavingStorage } from '../modules/phone-storage.ts'
 
 /** The work that belongs to one opening of Memory. */
 export interface OpeningWork {
-    /** Rolls the day and week over, then brings the phone reminders up to date. */
+    /** Rolls the day over, then brings the phone reminders up to date. */
     runScheduler: () => Promise<unknown>;
     /** Decides whether there is anything to say and waits for OK when there is. */
     showHealthNotice: () => Promise<void>;

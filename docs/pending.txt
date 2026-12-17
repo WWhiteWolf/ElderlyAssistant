@@ -18,18 +18,12 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next, your decision: finish the engine. The check over the whole engine
-(Done 307) found five small things left, and they are fixed next. None of
-them goes wrong in the app:
-- On a Weekly, Monthly, Quarterly or Yearly, the app works out again which
-  time a Skip was for, by looking for the nearest, though Skip already
-  saved that time (finding 129).
-- A word for "write today's date" that no kind uses (finding 130).
-- A Monthly, Quarterly, Yearly or Birthday saved with a time and no date
-  never sounds. The app never saves one that way (finding 131).
-- Checks for impossible days that only the tests use (finding 132).
-- Comments in the code that name things taken out (finding 133).
-Then one phone build that carries the whole engine and everything in
+The engine: the five small things the check over the whole engine found
+(Done 307) are all fixed on the Mac (Done 308). Nothing on the engine's
+list is left. None of it is tried on your phone yet.
+Your decision: a new sitting checks this work, fresh, before the engine is
+called finished and before the phone build.
+Then: one phone build that carries the whole engine and everything in
 Pending 5 to 11.
 
 Waiting on you, from the engine work:
@@ -90,13 +84,12 @@ docs/code-analysis.md).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 133 of them, 55 finished, 1 withdrawn, 11 about the
-   tests and left out, and 66 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 133 of them, 60 finished, 1 withdrawn, 11 about the
+   tests and left out, and 61 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
-   Part one, the engine: the five small things above are all that is left
-   in it. It was checked on the Mac and not on your phone. The leads wait
+   Part one, the engine: every finding is fixed. It was checked on the Mac and not on your phone. The leads wait
    until later.
    Part two, the Options folders and the rest of the app's own files:
    findings 42 to 56, and 120, the holiday dates you type in: if they cannot
@@ -423,6 +416,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+308. 235-new (2026-12-17) — The five small things left in the engine are
+    fixed on the Mac: the unused "today's date" word is gone; a Monthly,
+    Quarterly or Yearly with no date has no time, as a Weekly with no day;
+    the checks for impossible cases live with the test that uses them;
+    three wrong comments are put right; and Skip saves the reminder's own
+    time before any holiday move, and when it was tapped, so a skipped
+    Monthly, Quarterly or Yearly stays skipped when you change that
+    holiday's date on the Holidays page. Tests 960 of 960.
 307. 234-new (2026-12-17) — The last check over the whole engine was made
     in a fresh sitting. It found five small things, none going wrong in the
     app, and you decided they are fixed next, before the phone build. You

@@ -229,7 +229,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : undefined;
     const quarterlyStep = rules.quarterlyStepOf?.(saved);
     const quarterlyDays = quarterlyStep !== undefined ? quarterlyStepDaysOf(quarterlyStep) : undefined;
-    const savedDay = savedDayOf(saved);
     // Only real stamps are carried; anything else on an older or hand-made
     // save is passed over.
     const missedDays = Array.isArray(saved.missedDays)
@@ -288,9 +287,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         ...(typeof saved.timeSetAt === 'number'
             ? { timeSetAtStamp: saved.timeSetAt }
             : {}),
-        ...(savedDay !== null
-            ? { savedDate: { yearNumber: savedDay.year, monthNumber: savedDay.month, dayNumber: savedDay.day } }
-            : {}),
         // Carried through exactly as saved, a stamp already in the past
         // included. Whether a stamp has been spent is a judgment, and
         // the decision tree already makes it; making it twice, in two places,
@@ -301,6 +297,9 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : {}),
         ...(typeof saved.skippedCycleStamp === 'number'
             ? { skippedCycleStamp: saved.skippedCycleStamp }
+            : {}),
+        ...(typeof saved.skippedAt === 'number'
+            ? { skippedAtStamp: saved.skippedAt }
             : {}),
         ...(typeof saved.doneAt === 'number'
             ? { doneAtStamp: saved.doneAt }
@@ -360,15 +359,11 @@ const atTheMomentItself: LeadTime[] = [
     { leadFormCode: 'offset', leadAmount: 0, leadUnitCode: 'minutes', leadIsEarlyBit: false },
 ];
 
-/** A dated item's due fields. The day of the month stays the saved day. */
+/** A dated item's due fields. The day of the month stays the saved day. With
+ *  no saved date it has no time, as a Weekly with no day has none. */
 function datedDueOf(item: ReminderItem, hour: number | undefined, minute: number | undefined): DueFields {
     const saved = savedDayOf(item);
-    if (saved === null) {
-        if (hour !== undefined && minute !== undefined) {
-            return { hasDueTimeBit: true, dueHour: hour, dueMinute: minute };
-        }
-        return { hasDueTimeBit: false };
-    }
+    if (saved === null) return { hasDueTimeBit: false };
     const dueHour = hour ?? NO_TIME_HOUR;
     const dueMinute = minute ?? NO_TIME_MINUTE;
     const { year, month } = saved;
@@ -525,7 +520,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         repeatIntervalCount: 1,
         pushBackWordCode: 'delay',
         doneActionCode: 'advanceDate',
-        dateWriteCode: 'calendar',
+        dateWriteCode: 'pickedDate',
         timeWriteCode: 'alwaysPendingDate',
         allowedOptionIds: ['holidays', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
         keepsLeadChipsBit: false,
@@ -545,7 +540,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         repeatIntervalCount: 3,
         pushBackWordCode: 'delay',
         doneActionCode: 'advanceDate',
-        dateWriteCode: 'calendar',
+        dateWriteCode: 'pickedDate',
         timeWriteCode: 'alwaysPendingDate',
         allowedOptionIds: ['holidays', 'whenMissed'],
         keepsLeadChipsBit: false,
@@ -566,7 +561,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         repeatIntervalCount: 1,
         pushBackWordCode: 'delay',
         doneActionCode: 'advanceDate',
-        dateWriteCode: 'calendar',
+        dateWriteCode: 'pickedDate',
         timeWriteCode: 'alwaysPendingDate',
         allowedOptionIds: ['holidays', 'whenMissed'],
         keepsLeadChipsBit: false,
@@ -588,7 +583,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         // Not asked; it stays until it is deleted.
         missedLineLastsCode: 'untilDealtWith',
         doneActionCode: 'endItem',
-        dateWriteCode: 'required',
+        dateWriteCode: 'pickedDate',
         // An Appointment must have a time (Patrick, #161-new).
         timeWriteCode: 'alwaysPendingDate',
         allowedOptionIds: ['holidays'],
@@ -625,7 +620,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         // A snooze ends at midnight, as on every kind (Patrick).
         asksShortSnoozeMinutesBit: true,
         doneActionCode: 'advanceDate',
-        dateWriteCode: 'required',
+        dateWriteCode: 'pickedDate',
         timeWriteCode: 'ifTimeSet',
         // Holidays came off Birthdays: a birthday stays on its date (174-new).
         allowedOptionIds: ['whenMissed'],

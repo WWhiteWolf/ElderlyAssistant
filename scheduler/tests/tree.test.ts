@@ -17,9 +17,6 @@
 import { assert, report, test } from './runner.ts';
 import {
     decide,
-    dayImpossible,
-    momentImpossible,
-    reminderImpossible,
     type ControlWord,
     type DayFacts,
     type DayPlace,
@@ -33,6 +30,61 @@ import {
 } from '../tree.ts';
 import type { ReminderKind } from '../../modules/reminder-types.ts';
 import { alertInFront, skippedOnDate } from '../shown-on-date.ts';
+
+// ---------------------------------------------------------------------------
+// Words that cannot happen
+// ---------------------------------------------------------------------------
+// Stage one never writes these. The check lists them so they are seen; they
+// are the check's own, and the app never asks them.
+
+/** Why the reminder's facts cannot happen, or null. Its If it is missed
+ *  lines follow where that option is offered: on a reminder that repeats and
+ *  has a time. */
+function reminderImpossible(r: ReminderFacts): string | null {
+    if (r.canBeDelayed && !r.canBeSnoozed) return 'a Delay is one of the ways it is pushed back';
+    if (r.whenMissed === 'unanswered') return null;
+    if (!r.repeats) return 'only a reminder that repeats is asked if it is missed';
+    if (!r.hasTime) return 'a reminder with no time is not asked if it is missed';
+    return null;
+}
+
+/** Why the day's facts cannot happen for this reminder, or null. */
+function dayImpossible(r: ReminderFacts, d: DayFacts): string | null {
+    const snoozed = d.snoozedToThisDay || d.snoozedAwayFromThisDay;
+    if (r.hasNoDay && (d.fallsOnThisDay || snoozed)) return 'it has no day';
+    if (d.snoozedToThisDay && d.snoozedAwayFromThisDay) return 'a snooze that stays on this day has not left it';
+    if (snoozed && !r.canBeSnoozed) return 'it cannot be snoozed';
+    if (snoozed && !r.hasTime) return 'with no time there is no alert to snooze';
+    if (d.doneCoversThisDay && d.skipCoversThisDay) return "Done takes Skip's place";
+    if ((d.doneTappedToday || d.doneWhileOnDaily) && !d.doneCoversThisDay) return 'when Done was tapped needs a Done';
+    if (d.place !== 'past' && (d.pastAtMostThreeDays || d.pastAtMostAWeek || d.nextOneHasComeDue)) {
+        return 'only a past day can be days past';
+    }
+    if (d.place !== 'past' && (d.missedOnRecord || d.doneOrSnoozedSince)) {
+        return 'only a past day is missed, or acted on since';
+    }
+    if (d.goneByWhenSaved && (d.place !== 'past' || !d.fallsOnThisDay)) {
+        return 'only a past day of its own had gone by when it was saved';
+    }
+    if (d.goneByWhenSaved && d.snoozedToThisDay) return 'a snooze to this day spoke on it';
+    if (d.missedOnRecord && !r.hasTime) return 'only a reminder with a time is missed';
+    if (d.pastAtMostThreeDays && !d.pastAtMostAWeek) return 'three days past is within a week';
+    if (d.nextOneHasComeDue && !r.repeats) return 'it does not repeat';
+    if (!d.nearEnoughToAlert && (!r.waitsUntilNear || d.place !== 'ahead')) {
+        return 'only a day ahead, on a kind that waits, can be not yet near';
+    }
+    return null;
+}
+
+/** Why the moment's facts cannot happen for this reminder, or null. */
+function momentImpossible(r: ReminderFacts, m: MomentFacts): string | null {
+    if ((m.alertHasCome || m.snoozeWaiting) && !r.hasTime) return 'with no time there is no alert';
+    if (m.snoozeWaiting && !r.canBeSnoozed) return 'it cannot be snoozed';
+    if (m.snoozeWaiting && !m.alertHasCome) return 'a snooze waits only after its alert came';
+    if (m.earlyReminderUnanswered && !r.hasTime) return 'with no time there is no alert';
+    if (m.earlyReminderUnanswered && m.snoozeWaiting) return 'an early reminder comes before its day, when no snooze waits';
+    return null;
+}
 
 // ---------------------------------------------------------------------------
 // The kinds, from the design
@@ -649,7 +701,8 @@ export function runTreeTests(printRows = false): void {
         };
         const now = new Date(2026, 11, 24, 10, 0).getTime();
         assert(alertInFront(bills, now, 'alert')?.fire === new Date(2026, 11, 24, 9, 0).getTime(), 'it fires on the 24th');
-        const skipped = { ...bills, skippedCycleStamp: new Date(2026, 11, 25, 9, 0).getTime() };
+        // Skip saves the set time, the 25th, before the holiday move.
+        const skipped = { ...bills, skippedCycleStamp: new Date(2026, 11, 25, 9, 0).getTime(), skippedAt: now };
         assert(skippedOnDate(skipped, new Date(2026, 11, 24, 12)), 'the Skip is for the 24th');
         assert(alertInFront(skipped, now, 'alert') === null, 'no Snooze from the alert');
         assert(alertInFront(skipped, now, 'list') === null, 'no Snooze on the row');

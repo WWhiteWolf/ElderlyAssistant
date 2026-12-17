@@ -384,6 +384,10 @@ export function runTranslatorCadenceTests(): void {
     test('A saved second Thursday fires on that weekday', () => {
         const shaped = shapeOf(item({
             kind: 'monthly',
+            // Save writes the date picked on every Monthly.
+            year: 2026,
+            month: 5,
+            day: 1,
             hour: 8,
             minute: 0,
             weekdayOrdinal: 2,
@@ -394,6 +398,14 @@ export function runTranslatorCadenceTests(): void {
             [new Date(2026, 5, 11, 8, 0, 0, 0).getTime()],
             'June 2026\'s second Thursday is the 11th',
         );
+    });
+
+    test('A dated reminder with no saved date has no time, as a Weekly with no day has none', () => {
+        for (const kind of ['monthly', 'quarterly', 'yearly'] as const) {
+            const shaped = shapeOf(item({ kind, hour: 8, minute: 0 }));
+            assertSame(shaped.hasDueTimeBit, false, `${kind}: no time without a date`);
+            assertSame(momentsFor(shaped, NOW, CLOCK), [], `${kind}: it never sounds`);
+        }
     });
 
     test('Completing one of the Monthly pair turns the other off', () => {
@@ -877,7 +889,7 @@ export function runTranslatorCadenceTests(): void {
                 dateWriteCodeOf('birthdays'),
                 dateWriteCodeOf('bucketlist'),
             ],
-            ['none', 'weekday', 'calendar', 'calendar', 'calendar', 'required', 'required', 'none'],
+            ['none', 'weekday', 'pickedDate', 'pickedDate', 'pickedDate', 'pickedDate', 'pickedDate', 'none'],
             'Save asks the table what date fields belong',
         );
         assertSame(

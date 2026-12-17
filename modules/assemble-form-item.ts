@@ -106,14 +106,7 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
         next.day = parts.pendingDay;
         delete next.year;
         delete next.month;
-    } else if (dateCode === 'calendar') {
-        writePendingDate(next, parts.pendingDate, parts.existing?.day);
-    } else if (dateCode === 'today') {
-        const today = new Date(now);
-        next.year = today.getFullYear();
-        next.month = today.getMonth();
-        next.day = today.getDate();
-    } else if (dateCode === 'required') {
+    } else if (dateCode === 'pickedDate') {
         writePendingDate(next, parts.pendingDate, parts.existing?.day);
     }
 

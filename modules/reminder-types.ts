@@ -102,9 +102,10 @@ export interface ReminderItem
     // The fire a wait moved off this time. Absent when the wait stays on
     // that fire's day. It is cleared with the wait, not on its own.
     leftCycleStamp?: number;
-    // Skip: the due moment of the cycle that was skipped. The engine drops
-    // that cycle and arms the next. Not Done.
+    // Skip: the set time that was skipped, before any holiday move, and when
+    // Skip was tapped. The engine drops that time and arms the next. Not Done.
     skippedCycleStamp?: number;
+    skippedAt?: number;
     // "If it is missed" and Flexible's fields are described in their own
     // folders and taken in above.
     // The days this reminder was missed, each a moment at noon on that day

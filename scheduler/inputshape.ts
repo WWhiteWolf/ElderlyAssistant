@@ -87,13 +87,6 @@ export interface RepeatWeekday {
     weekdayOrdinalCount?: number;
 }
 
-/** A saved calendar date, as saved. The month counts from 0. */
-export interface SavedDate {
-    yearNumber: number;
-    monthNumber: number;
-    dayNumber: number;
-}
-
 /**
  * The answer to "If it is missed" (Patrick, #158-new to #160-new, and
  * 179-new). Only one of the four is in force. Longest first:
@@ -153,18 +146,14 @@ export type HowLongCode =
  * What Save writes for year, month, and day.
  *
  * none — drop them.
- * weekday — day is the weekday number; drop year and month.
- * calendar — write the pending date as the cycle anchor. A weekday pattern
- * may use that anchor as well.
- * today — write today’s date.
- * required — always write the pending date.
+ * weekday — day is the weekday picked; drop year and month.
+ * pickedDate — write the date picked. A reminder that repeats counts its
+ * times from it.
  */
 export type DateWriteCode =
     | 'none'
     | 'weekday'
-    | 'calendar'
-    | 'today'
-    | 'required';
+    | 'pickedDate';
 
 /**
  * What Save writes for hour and minute.
@@ -444,14 +433,6 @@ export interface ShapedItemFields {
      */
     timeSetAtStamp?: number;
     /**
-     * The saved year, month and day, as saved, or nothing.
-     *
-     * Written only when all three are there. A Weekly's saved day is its
-     * weekday and has no year or month, so it has none. The month counts
-     * from 0, as saved.
-     */
-    savedDate?: SavedDate;
-    /**
      * The one moment this occurrence is pushed back to, or nothing.
      *
      * One stamp per item: pushing back a second time moves that moment rather
@@ -469,14 +450,21 @@ export interface ShapedItemFields {
      */
     leftCycleStamp?: number;
     /**
-     * The millisecond due of the cycle that was skipped, or nothing.
+     * The set time that was skipped, before any holiday move, or nothing.
      *
-     * One stamp, like push-back. Skip is this cycle, then the next event is
-     * armed. It is not done. A one-off has no next event, so a stamp on an
-     * item with no repeat unit is ignored. The translator reads this from the
-     * saved item when Skip has written it.
+     * One stamp, like push-back. Skip is this time, then the next event is
+     * armed. It is not done. The tree moves it by the holidays as they are
+     * now, so a holiday date changed after the Skip moves the skipped time
+     * with it. A one-off has no next event, so a stamp on an item with no
+     * repeat unit is ignored. The translator reads this from the saved item
+     * when Skip has written it.
      */
     skippedCycleStamp?: number;
+    /**
+     * When Skip was tapped, or nothing. A Skip tapped before the day or time
+     * was last set belongs to the old schedule, by `belongsToThisSchedule`.
+     */
+    skippedAtStamp?: number;
     /**
      * When Done was pressed, or nothing. Every kind saves it (#156-new).
      *
@@ -536,10 +524,6 @@ export interface ShapedItemFields {
      * They are optional so that a test or a caller concerned only with when an
      * item comes due can write a shaped item without them. The translator sets
      * them for every kind that can produce a reminder.
-     *
-     * The placement is deliberately reversible. The output side has not been
-     * designed yet, so if that work wants the words held somewhere else, it is
-     * three fields moving.
      */
     bannerTitleText?: string;
     /** The sentence under the heading. */

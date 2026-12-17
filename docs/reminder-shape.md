@@ -206,7 +206,10 @@ missed.
 **What has happened.** `isDoneBit` is done right now.
 `pushedBackToStamp` is the one moment a push-back was set to.
 Pushing back again moves that moment. `skippedCycleStamp` is the
-cycle that was skipped. `doneAtStamp` is when Done was pressed; every
+set time that was skipped, before any holiday move, and the tree moves it by
+the holidays as they are now; `skippedAtStamp` is when Skip was tapped, and a
+Skip tapped before the day or time was last set belongs to the old schedule.
+`doneAtStamp` is when Done was pressed; every
 Done saves it.
 
 **How far ahead to speak.** `leadTimeList`. An offset carries an
