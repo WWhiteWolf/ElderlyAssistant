@@ -16,6 +16,7 @@ import { HOLIDAY_PLACES, placeNameOf } from './holiday-places';
 import type { OptionPageProps } from '../option-shape';
 import {
     MOST_OWN_DAYS,
+    ownDayOn,
     tickedHolidayIds,
     withHolidayChange,
     type HolidayChange,
@@ -102,15 +103,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
         change({ customHolidays: days });
     };
 
-    // A day of the person's own comes once on a reminder that comes once, so
-    // it keeps its year; on one that repeats, it comes every year.
-    const addOwnDay = () => {
-        const today = new Date();
-        const fresh: SavedCustomHoliday = comesOnce
-            ? { name: '', month: today.getMonth(), day: today.getDate(), year: today.getFullYear() }
-            : { name: '', month: today.getMonth(), day: today.getDate() };
-        change({ customHolidays: [...ownDays, fresh] });
-    };
+    const addOwnDay = () => change({ customHolidays: [...ownDays, ownDayOn('', new Date(), comesOnce)] });
 
     return (
         <View>
@@ -178,9 +171,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                         <DateTimeControl
                             mode="date"
                             value={new Date(noonOn(one.year ?? thisYear, one.month, one.day))}
-                            onChange={(d) => setOwnDay(index, comesOnce
-                                ? { name: one.name, month: d.getMonth(), day: d.getDate(), year: d.getFullYear() }
-                                : { name: one.name, month: d.getMonth(), day: d.getDate() })}
+                            onChange={(d) => setOwnDay(index, ownDayOn(one.name, d, comesOnce))}
                         />
                         <TouchableOpacity style={styles.plainBtn} onPress={() => setOwnDay(index, null)}>
                             <Text style={styles.plainBtnText}>Remove this day</Text>
@@ -208,7 +199,7 @@ const makeStyles = (t: Theme) =>
         section: { marginTop: 16, gap: 6 },
         sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
         sectionTitle: { fontSize: 17, fontWeight: '600', color: t.cardTitle },
-        link: { fontSize: 15, color: t.headerButton, fontWeight: '600' },
+        link: { fontSize: 15, color: t.link, fontWeight: '600' },
         row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, gap: 10 },
         rowBorder: { borderTopWidth: 0.5, borderTopColor: t.cardBorder },
         tickArea: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -221,13 +212,13 @@ const makeStyles = (t: Theme) =>
         hint: { fontSize: 15, color: t.bodyText, lineHeight: 21, marginTop: 6 },
         plainBtn: {
             borderWidth: 1,
-            borderColor: t.headerButton,
+            borderColor: t.link,
             borderRadius: 8,
             paddingVertical: 8,
             paddingHorizontal: 14,
             alignSelf: 'flex-start',
         },
-        plainBtnText: { color: t.headerButton, fontSize: 15, fontWeight: '600' },
+        plainBtnText: { color: t.link, fontSize: 15, fontWeight: '600' },
         addBtn: { marginTop: 4 },
         yearLine: { marginTop: 10 },
         ownDay: { padding: 12, gap: 8, marginTop: 6 },

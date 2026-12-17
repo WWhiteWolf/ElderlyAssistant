@@ -18,7 +18,8 @@
 
 import type { ReminderItem } from '../reminder-types.ts';
 import type { ShapedItem } from '../../scheduler/inputshape.ts';
-import type { AnyOptionMeaning, KindFacts, OptionMeaning, OptionRowWords, SaveStop } from './option-shape.ts';
+import { namesInWords } from '../../constants/words.ts';
+import type { AnyOptionMeaning, KindFacts, OfferingKind, OptionMeaning, OptionRowWords, SaveStop } from './option-shape.ts';
 import { holidaysOption } from './holidays/meaning.ts';
 import { flexibleOption } from './flexible/meaning.ts';
 import { whenMissedOption } from './when-missed/meaning.ts';
@@ -64,11 +65,7 @@ export type OptionCase<Id extends string = OptionId> = { id: Id } & OptionRowWor
  * out, naming them: "It cannot be used together with Same Day Nth Week."
  */
 export function shutOutSentence(names: readonly string[]): string {
-    const last = names[names.length - 1];
-    const named = names.length === 1 ? last
-        : names.length === 2 ? `${names[0]} or ${last}`
-            : `${names.slice(0, -1).join(', ')}, or ${last}`;
-    return `It cannot be used together with ${named}.`;
+    return `It cannot be used together with ${namesInWords(names, 'or')}.`;
 }
 
 // The Guide's own words, before and after the options' lines. The words are
@@ -95,14 +92,16 @@ export function optionListOf<L extends OptionList>(list: L) {
      * word is named, so the TypeScript check refuses this if a word is added
      * to the row and left out here.
      *
-     * The More about text is the option's own, and for an option that shuts
-     * others out, a last sentence naming them, made here from `shutsOut` and
-     * the names on the list. So the words cannot disagree with the link.
+     * The More about text is the option's own, made from the kinds offering
+     * it, and for an option that shuts others out, a last sentence naming
+     * them, made here from `shutsOut` and the names on the list. So the words
+     * cannot disagree with the kinds' table or with the link.
      */
-    function rowWordsOf(one: AnyOptionMeaning): OptionRowWords {
+    function rowWordsOf(one: AnyOptionMeaning, offering: readonly OfferingKind[]): OptionRowWords {
         const { words } = one;
         const shutOutNames = (one.completion?.shutsOut ?? []).flatMap((id) => listedOption(id)?.words.name ?? []);
-        const more = shutOutNames.length === 0 ? words.more : `${words.more} ${shutOutSentence(shutOutNames)}`;
+        const own = words.more(offering);
+        const more = shutOutNames.length === 0 ? own : `${own} ${shutOutSentence(shutOutNames)}`;
         return { icon: words.icon, name: words.name, body: words.body, more };
     }
 
@@ -308,12 +307,16 @@ export function optionListOf<L extends OptionList>(list: L) {
         return out;
     }
 
-    /** Turn the options a reminder is offered into their rows on the sheet, in order. */
-    function optionCasesFor(ids: readonly Id[]): OptionCase<Id>[] {
+    /**
+     * Turn the options a reminder is offered into their rows on the sheet, in
+     * order. `offeringOf` gives the kinds that offer each option, from the
+     * kinds' table, handed in.
+     */
+    function optionCasesFor(ids: readonly Id[], offeringOf: (id: Id) => readonly OfferingKind[]): OptionCase<Id>[] {
         const cases: OptionCase<Id>[] = [];
         for (const id of ids) {
             const listed = listedOption(id);
-            if (listed) cases.push({ id, ...rowWordsOf(listed) });
+            if (listed) cases.push({ id, ...rowWordsOf(listed, offeringOf(id)) });
         }
         return cases;
     }

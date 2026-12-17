@@ -665,6 +665,9 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
     },
 };
 
+/** Every kind, in the table's order. */
+const TABLE_KINDS = Object.keys(rulesByKind) as ReminderKind[];
+
 /** True when a value names one row in the current saved-kind table. */
 export function isCurrentSavedKind(value: unknown): value is ReminderItem['kind'] {
     return typeof value === 'string'
@@ -842,6 +845,11 @@ export function allowedOptionIdsOf(kind: ReminderItem['kind']): readonly OptionI
     return rulesByKind[kind].allowedOptionIds;
 }
 
+/** The kinds whose row on the table allows this option, in the table's order. */
+export function kindsOffering(optionId: OptionId): ReminderKind[] {
+    return TABLE_KINDS.filter((kind) => allowedOptionIdsOf(kind).includes(optionId));
+}
+
 /**
  * The options one saved reminder is offered: its kind's list, less any whose
  * own condition it does not meet. Whether it comes due at a time is the
@@ -880,7 +888,7 @@ export interface ReminderSource {
  * Bucket List's word is here too, though it never makes an alert.
  */
 const sourcePairs: readonly [ReminderSourceCode, ReminderSource][] =
-    (Object.keys(rulesByKind) as ReminderKind[]).flatMap((kind) => {
+    TABLE_KINDS.flatMap((kind) => {
         const word = rulesByKind[kind].pushBackWordCode;
         const own: [ReminderSourceCode, ReminderSource] = [kind, { kind }];
         return word === undefined

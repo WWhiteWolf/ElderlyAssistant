@@ -5,7 +5,7 @@
 // summary line, and what goes to the engine.
 
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
-import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
+import { chosenOptionLinesOfItem, offeringKindsOf } from '../../modules/chosen-options.ts';
 import {
     emptyOptionValues,
     optionCasesFor,
@@ -62,7 +62,7 @@ function saveNew(kind: ReminderKind, hasTime: boolean, whenMissed: WhenMissedCod
 
 export function runWhenMissedOptionTests(): void {
     test('If it is missed\'s words are the ones the sheet showed', () => {
-        const [one] = optionCasesFor(['whenMissed']);
+        const [one] = optionCasesFor(['whenMissed'], offeringKindsOf);
         assertSame(
             [one.id, one.icon, one.name, one.body],
             ['whenMissed', '⏳', 'If it is missed', 'Choose how long a Missed & Done message should persist afterwards.'],

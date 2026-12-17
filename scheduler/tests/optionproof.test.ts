@@ -26,7 +26,7 @@
 // the Mac tests cannot open a page.
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import type { OptionMeaning } from '../../modules/options/option-shape.ts';
+import type { OfferingKind, OptionMeaning } from '../../modules/options/option-shape.ts';
 import {
     ALL_OPTIONS,
     emptyOptionValues as appEmptyOptionValues,
@@ -34,6 +34,9 @@ import {
 } from '../../modules/options/all-options.ts';
 import { kindFactsOf, translateReminderItem } from '../translators/translate.ts';
 import { assert, assertSame, test } from './runner.ts';
+
+/** No kind offers a pretend option, so none is named in its More about. */
+const noKinds = (): OfferingKind[] => [];
 
 /** The pretend options' saved fields. */
 type PretendField = 'pretendNote' | 'pretendDayA' | 'pretendDayB';
@@ -77,7 +80,7 @@ const pretendOption: OptionMeaning<'pretend', string> = {
         icon: '🧪',
         name: 'Pretend',
         body: 'A pretend option, for the proof.',
-        more: 'Only the tests know it.',
+        more: () => 'Only the tests know it.',
         guide: 'Monthly.',
     },
     savedFields: [asSavedField('pretendNote')],
@@ -140,7 +143,7 @@ function pretendDayOption<Id extends 'pretendDayA' | 'pretendDayB'>(
 ): OptionMeaning<Id, number | undefined> {
     return {
         id,
-        words: { icon: '🧪', name, body: 'A pretend day, for the proof.', more: 'Only the tests know it.', guide: 'Monthly.' },
+        words: { icon: '🧪', name, body: 'A pretend day, for the proof.', more: () => 'Only the tests know it.', guide: 'Monthly.' },
         savedFields: [asSavedField(id)],
         empty() {
             return undefined;
@@ -196,7 +199,7 @@ export function runOptionProofTests(): void {
     test('The sheet offers the pretend option, with its row and its Guide line', () => {
         const offered = offeredForMonthly(true);
         assertSame(offered, ['holidays', 'whenMissed', 'pretend', 'pretendDayA', 'pretendDayB'], 'offered where the kind lists it');
-        const rows = withPretend.optionCasesFor(offered);
+        const rows = withPretend.optionCasesFor(offered, noKinds);
         assertSame(
             rows.map((one) => one.name),
             ['Holidays', 'If it is missed', 'Pretend', 'Pretend day A', 'Pretend day B'],
@@ -281,7 +284,7 @@ export function runOptionProofTests(): void {
             pretend: 'feed the fish',
             pretendDayA: 5,
         };
-        const cases = withPretend.optionCasesFor(MONTHLY_OFFERS);
+        const cases = withPretend.optionCasesFor(MONTHLY_OFFERS, noKinds);
         assertSame(
             withPretend.chosenOptionLines({ values, cases, kindFacts: kindFactsOf('monthly') }),
             ['If it is missed: Hold it until I delete it', 'Pretend: feed the fish', 'Pretend day A: the 5'],
@@ -357,7 +360,7 @@ export function runOptionProofTests(): void {
 
     test('The pretend pair\'s More about names the other, with nothing written by hand', () => {
         assertSame(
-            withPretend.optionCasesFor(['pretendDayA', 'pretendDayB', 'pretend']).map((row) => row.more),
+            withPretend.optionCasesFor(['pretendDayA', 'pretendDayB', 'pretend'], noKinds).map((row) => row.more),
             [
                 'Only the tests know it. It cannot be used together with Pretend day B.',
                 'Only the tests know it. It cannot be used together with Pretend day A.',

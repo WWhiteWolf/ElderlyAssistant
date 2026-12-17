@@ -58,5 +58,5 @@ const makeStyles = (t: Theme) =>
         },
         caseBody: { padding: 16, gap: 12 },
         hint: { fontSize: 16, color: t.bodyText, lineHeight: 22 },
-        moreLink: { fontSize: 15, color: t.headerButton, fontWeight: '600', textDecorationLine: 'underline' },
+        moreLink: { fontSize: 15, color: t.link, fontWeight: '600', textDecorationLine: 'underline' },
     });

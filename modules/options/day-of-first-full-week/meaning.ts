@@ -60,7 +60,7 @@ const WORDS: OptionWords = {
     icon: '📅',
     name: 'Day of First Full Week',
     body: 'A particular day in the first full week of each month. You pick the weekday and the day.',
-    more: 'For a reminder that comes on a set weekday a number of days into the month, such as the Wednesday after the 6th. Pick the weekday and the day.',
+    more: () => 'For a reminder that comes on a set weekday a number of days into the month, such as the Wednesday after the 6th. Pick the weekday and the day.',
     guide: 'Monthly.',
 };
 

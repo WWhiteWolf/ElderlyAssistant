@@ -1,9 +1,9 @@
 import { PAGE_LABELS } from '../constants/page-names';
 import { DAY_NAMES, fullDateText, sameCalendarDay, savedDayOf, twelveHourTime, twelveHourTimeOf, weekdayDateText } from '../constants/dates';
 import {
+    bringListUpToDate,
     runDailyReset,
     runScheduler,
-    runCycleReset,
 } from '../scheduler/scheduler';
 import { warnIfFull } from '../scheduler/warn';
 import { BANNER_ACTION_DEFINITIONS } from '../scheduler/banneractions';
@@ -82,8 +82,7 @@ export function snoozeTimeNow(item: ReminderItem): number | null {
  * cleared first. A page reads them through `components/SavedReminders.tsx`.
  */
 export async function readReminderItems(): Promise<SavedReminderListRead> {
-    await runDailyReset();
-    await runCycleReset();
+    await bringListUpToDate();
     return readSavedReminderItems();
 }
 
@@ -110,8 +109,7 @@ export async function setAlerts(): Promise<void> {
 async function changeReminders(
     patch: (items: ReminderItem[]) => ReminderItem[],
 ): Promise<ReminderItem[]> {
-    await runDailyReset();
-    await runCycleReset();
+    await bringListUpToDate();
     return changeSavedReminderItems(patch);
 }
 

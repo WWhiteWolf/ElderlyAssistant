@@ -49,14 +49,16 @@ function countsFromOf(item: ReminderItem): number | undefined {
     return belongsToThisSchedule(latest, item.timeSetAt) ? latest : undefined;
 }
 
+const MORE = [
+    'A weekly reminder normally stays on its weekday. Trash day is Tuesday whether or not last week\'s was done on time.',
+    'A Flexible one comes a week after it was last marked done. If the laundry set for Monday is done on Thursday, the next one comes the following Thursday.',
+].join('\n\n');
+
 const WORDS: OptionWords = {
     icon: '🔄',
     name: 'Flexible',
     body: 'Counts the next one from when this one is marked done, like laundry. Left alone, it stays on its day, like trash day.',
-    more: [
-        'A weekly reminder normally stays on its weekday. Trash day is Tuesday whether or not last week\'s was done on time.',
-        'A Flexible one comes a week after it was last marked done. If the laundry set for Monday is done on Thursday, the next one comes the following Thursday.',
-    ].join('\n\n'),
+    more: () => MORE,
     guide: 'Weekly.',
 };
 

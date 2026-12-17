@@ -6,7 +6,7 @@
 // flexible Weekly moved while its tick shows, and a new one never done.
 
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
-import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
+import { chosenOptionLinesOfItem, offeringKindsOf } from '../../modules/chosen-options.ts';
 import {
     emptyOptionValues,
     optionCasesFor,
@@ -62,7 +62,7 @@ function restored(item: ReminderItem): unknown[] {
 
 export function runFlexibleOptionTests(): void {
     test('Flexible\'s words are the ones the sheet showed', () => {
-        const [one] = optionCasesFor(['flexible']);
+        const [one] = optionCasesFor(['flexible'], offeringKindsOf);
         assertSame(
             [one.id, one.icon, one.name, one.body],
             ['flexible', '🔄', 'Flexible', 'Counts the next one from when this one is marked done, like laundry. Left alone, it stays on its day, like trash day.'],

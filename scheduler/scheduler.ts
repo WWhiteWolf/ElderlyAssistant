@@ -77,6 +77,19 @@ export async function runDailyReset(): Promise<RunFault[]> {
     });
 }
 
+/**
+ * The saved list brought up to now: the day rolled over first, so the misses
+ * are written from the list as it was, then what has run its time cleared.
+ * A page's read of the list, a change to it, and each scheduler run start with
+ * this. Restore rolls the day alone, for the list it is about to replace. It
+ * answers with whatever went wrong in the roll.
+ */
+export async function bringListUpToDate(): Promise<RunFault[]> {
+    const faults = await runDailyReset();
+    await runCycleReset();
+    return faults;
+}
+
 /** True for a saved Birthday whose year of birth is still in its saved year. */
 function needsSplit(item: ReminderItem, now: number): boolean {
     return keepsBirthYearOf(item.kind) && needsBirthYearSplit(item, now);
@@ -180,7 +193,7 @@ async function rollTheDayOver(): Promise<RunFault[]> {
  * decides what shows, and it tries again the next time the app opens
  * (Patrick, #156-new).
  */
-export async function runCycleReset(): Promise<void> {
+async function runCycleReset(): Promise<void> {
     try {
         await changeSavedReminderItems((items) => {
             const now = Date.now();
@@ -455,10 +468,7 @@ async function runOnce(): Promise<Plan | null> {
 
         const faults: RunFault[] = [];
 
-        // The day is rolled over first, so the misses are written from the
-        // list as it was; then what has run its time is cleared.
-        faults.push(...(await runDailyReset()));
-        await runCycleReset();
+        faults.push(...(await bringListUpToDate()));
 
         const now = Date.now();
         const gathered = await gatherWanted(now);

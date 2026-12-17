@@ -38,6 +38,7 @@ export interface Theme {
     bodyText: string;    // paragraphs on the page background
     mutedText: string;   // secondary / hint text
     headerButton: string; // header pill button border + text
+    link: string;         // a link's lettering, and an outlined button's border + text, on a card or the page: the card heading color, set by `withLink`
     buttonPrimary: string;     // solid action buttons + selected chip
     buttonPrimaryText: string; // text on those buttons
     // list & form extras
@@ -86,7 +87,10 @@ export interface Theme {
     statusBarOnPage: 'light' | 'dark';
 }
 
-export const Themes: Record<ThemeName, Theme> = {
+/** A theme's own colors: everything but what is set from them. */
+type ThemeColors = Omit<Theme, 'link'>;
+
+export const Themes: Record<ThemeName, ThemeColors> = {
     // Light — the polished light-blue look (#45): original typography,
     // icon circles in soft teal 3a, no white cards.
     light: {
@@ -334,7 +338,16 @@ function shiftHex(hex: string, steps: LookShift): string {
     return rgbToHex(next.r, next.g, next.b);
 }
 
-function applyLookShifts(theme: Theme, lettering: LookShift, page: LookShift): Theme {
+/**
+ * The theme with what is set from its own colors. A link takes the card
+ * heading color (Claude's recommendation, Patrick agreed), so it follows the
+ * headings, Letters included.
+ */
+function withLink(colors: ThemeColors): Theme {
+    return { ...colors, link: colors.cardTitle };
+}
+
+function applyLookShifts(theme: ThemeColors, lettering: LookShift, page: LookShift): ThemeColors {
     if (lettering === 0 && page === 0) return theme;
     const next = { ...theme };
     if (page !== 0) {
@@ -470,7 +483,7 @@ export function useTheme(): Theme {
     const lettering = ctx ? ctx.letteringShift : 0;
     const page = ctx ? ctx.pageShift : 0;
     return useMemo(
-        () => applyLookShifts(Themes[name], lettering, page),
+        () => withLink(applyLookShifts(Themes[name], lettering, page)),
         [name, lettering, page],
     );
 }

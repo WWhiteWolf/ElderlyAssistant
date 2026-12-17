@@ -73,18 +73,20 @@ export function whenMissedWordsOf(code: WhenMissedCode, missedLineLasts: HowLong
     }
 }
 
+const MORE = [
+    'When a reminder goes by without being marked done, the app tells you the next time it opens. These answers say what happens after that.',
+    'Hold it until I delete it: the missed line stays until the reminder is done or deleted.',
+    'Hold it until the next one comes, then let it go: the missed line stays until the next one is due.',
+    'The missed line stays a short while: 3 days on Daily and Weekly, and a week on Monthly, Quarterly, Yearly, and Birthdays.',
+    'Drop it: the opening message names it, and then it is gone. With nothing chosen, a missed reminder is dropped.',
+].join('\n\n');
+
 const WORDS: OptionWords = {
     icon: '⏳',
     name: 'If it is missed',
     // The question it asks, in Patrick's words (171-new).
     body: 'Choose how long a Missed & Done message should persist afterwards.',
-    more: [
-        'When a reminder goes by without being marked done, the app tells you the next time it opens. These answers say what happens after that.',
-        'Hold it until I delete it: the missed line stays until the reminder is done or deleted.',
-        'Hold it until the next one comes, then let it go: the missed line stays until the next one is due.',
-        'The missed line stays a short while: 3 days on Daily and Weekly, and a week on Monthly, Quarterly, Yearly, and Birthdays.',
-        'Drop it: the opening message names it, and then it is gone. With nothing chosen, a missed reminder is dropped.',
-    ].join('\n\n'),
+    more: () => MORE,
     guide: 'Daily (once it has a time), Weekly, Monthly, Quarterly, Yearly, and Birthdays.',
 };
 

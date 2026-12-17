@@ -180,10 +180,10 @@ const makeStyles = (t: Theme) =>
             marginHorizontal: 12,
             marginTop: 12,
             borderWidth: 1,
-            borderColor: t.headerButton,
+            borderColor: t.link,
             borderRadius: 8,
             paddingVertical: 6,
             paddingHorizontal: 14,
         },
-        guideBtnText: { color: t.headerButton, fontSize: 15, fontWeight: '600' },
+        guideBtnText: { color: t.link, fontSize: 15, fontWeight: '600' },
     });

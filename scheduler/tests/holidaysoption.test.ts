@@ -10,7 +10,7 @@
 // list now open a reminder whose own days are not a list, where they used to
 // stop with an error. Both are checked below.
 
-import { chosenOptionLinesOfItem, optionValuesOfSaved } from '../../modules/chosen-options.ts';
+import { chosenOptionLinesOfItem, offeringKindsOf, optionValuesOfSaved } from '../../modules/chosen-options.ts';
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import {
     emptyOptionValues,
@@ -23,12 +23,14 @@ import {
 import {
     MOST_OWN_DAYS,
     holidaysOption,
+    ownDayOn,
     tickedHolidayIds,
     tickedHolidayIdsOfSaved,
     withHolidayChange,
     type HolidayChange,
 } from '../../modules/options/holidays/meaning.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import type { OfferingKind } from '../../modules/options/option-shape.ts';
 import {
     FEDERAL_HOLIDAY_IDS,
     holidayById,
@@ -39,8 +41,6 @@ import {
 } from '../../modules/options/holidays/holiday-lists.ts';
 import { newYearNoticeHolidays, tickedHolidaysOf } from '../../modules/options/holidays/new-year.ts';
 import {
-    allowedOptionIdsOf,
-    comesOnceOf,
     kindFactsOf,
     sanitizeCurrentReminderItem,
     translateReminderItem,
@@ -127,7 +127,7 @@ export function runHolidaysOptionTests(): void {
     });
 
     test('Holidays\' words are the ones the sheet showed', () => {
-        const [one] = optionCasesFor(['holidays']);
+        const [one] = optionCasesFor(['holidays'], offeringKindsOf);
         assertSame(
             [one.id, one.icon, one.name, one.body],
             ['holidays', '🎉', 'Holidays', 'Moves this reminder off the holidays you tick: to the day before, or to the day after if you choose Day after.'],
@@ -226,6 +226,12 @@ export function runHolidaysOptionTests(): void {
         );
     });
 
+    test('A day of your own keeps its year only on a reminder that comes once', () => {
+        const on = new Date(2026, 6, 4, 12);
+        assertSame(ownDayOn('Picnic', on, true), { name: 'Picnic', month: 6, day: 4, year: 2026 }, 'once, as on an Appointment');
+        assertSame(ownDayOn('Picnic', on, false), { name: 'Picnic', month: 6, day: 4 }, 'every year, as on a Monthly');
+    });
+
     test('A reminder whose own days are not a list opens on Edit and in the details', () => {
         assertSame(chosenOptionLinesOfItem(SAVED.notLists), ['Holidays: Day before · 11 days'], 'the details');
         const values = optionValuesOfSaved(SAVED.notLists);
@@ -256,6 +262,11 @@ export function runHolidaysOptionTests(): void {
                 fixLabel: 'Pick the Date',
             },
             'one without a date',
+        );
+        assertSame(
+            saveStopOf(values(['ramadan', 'diwali', 'holi']), offered, { year: 2026 })?.stop.message,
+            'Start of Ramadan, Diwali, and Holi have no dates for 2026 yet. Pick their dates on the Holidays page, or untick them, then save.',
+            'three without dates, named the way the app joins names',
         );
         setEnteredHolidayDates([{ holidayIdText: 'ramadan', year: 2026, month: 1, day: 18 }]);
         assertSame(saveStopOf(values(['ramadan']), offered, { year: 2026 }), undefined, 'a typed date lets Save go');
@@ -295,21 +306,29 @@ export function runHolidaysOptionTests(): void {
         assertSame(tickedHolidaysOf({ ...SAVED.full, kind: 'weekly', day: 2 }), [], 'a kind without Holidays has none');
     });
 
-    test('Whether a person\'s own days come once is the kinds\' table\'s to say, and the words agree', () => {
-        const offering = new Map<string, boolean>();
-        for (const kind of ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'] as const) {
-            if (allowedOptionIdsOf(kind).includes('holidays')) {
-                offering.set(kind, comesOnceOf(kind));
-            }
-        }
-        // More about says: "On a Monthly, Quarterly, or Yearly reminder they
-        // come every year; on an Appointment, once."
+    test('Holidays\' More about names the kinds from the kinds\' table, in the words Patrick approved', () => {
+        const [one] = optionCasesFor(['holidays'], offeringKindsOf);
         assertSame(
-            [...offering],
-            [['monthly', false], ['quarterly', false], ['yearly', false], ['appointments', true]],
-            'every kind with Holidays, and whether it comes once',
+            one.more.split('\n\n').pop(),
+            'You can also add up to three days of your own, each with a name and a date. On Monthly, Quarterly, and Yearly reminders they come every year; on Appointments, once.',
+            'the last paragraph',
         );
-        assert(holidaysOption.words.more.includes('On a Monthly, Quarterly, or Yearly reminder they come every year; on an Appointment, once.'), 'the words say so');
+        const lastParagraph = (offering: OfferingKind[]) => holidaysOption.words.more(offering).split('\n\n').pop();
+        assertSame(
+            lastParagraph([{ name: 'Weekly', comesOnce: false }, { name: 'Monthly', comesOnce: false }]),
+            'You can also add up to three days of your own, each with a name and a date. On Weekly and Monthly reminders they come every year.',
+            'a table that changed: the words follow it',
+        );
+        assertSame(
+            lastParagraph([{ name: 'Appointments', comesOnce: true }]),
+            'You can also add up to three days of your own, each with a name and a date. On Appointments, once.',
+            'only kinds that come once',
+        );
+        assertSame(
+            lastParagraph([]),
+            'You can also add up to three days of your own, each with a name and a date.',
+            'no kinds, no sentence',
+        );
     });
 
     test('A typed date is taken away in words that say what comes back (Patrick, 188-new reopened)', () => {

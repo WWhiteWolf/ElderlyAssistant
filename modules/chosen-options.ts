@@ -6,7 +6,9 @@
 // the kinds' table, and they must not.
 
 import type { ReminderItem, ReminderKind } from './reminder-types';
-import { allowedOptionIdsOf, kindFactsOf } from '../scheduler/translators/translate.ts';
+import { allowedOptionIdsOf, kindFactsOf, kindsOffering } from '../scheduler/translators/translate.ts';
+import { pageLabelFor } from '../constants/page-names.ts';
+import type { OfferingKind } from './options/option-shape.ts';
 import {
     chosenOptionLines,
     keepOfferedOptions,
@@ -39,7 +41,12 @@ export function sheetCasesOfReminder(parts: {
     const offeredIds = offeredOf(allowedOptionIdsOf(parts.kind), {
         hasTime: parts.kind !== 'daily' || parts.hasTime,
     });
-    return { offeredIds, cases: optionCasesFor(offeredIds) };
+    return { offeredIds, cases: optionCasesFor(offeredIds, offeringKindsOf) };
+}
+
+/** The kinds that offer an option, as the kinds' table gives them, with the names a person sees. */
+export function offeringKindsOf(id: OptionId): OfferingKind[] {
+    return kindsOffering(id).map((kind) => ({ name: pageLabelFor(kind), comesOnce: kindFactsOf(kind).comesOnce }));
 }
 
 /**

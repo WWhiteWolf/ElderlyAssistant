@@ -16,7 +16,8 @@ import {
     tickedHolidaysWithoutDate,
 } from './holiday-lists.ts';
 import { isRealDay } from '../../../constants/dates.ts';
-import type { OptionMeaning, OptionWords, SaveStop } from '../option-shape.ts';
+import { namesInWords } from '../../../constants/words.ts';
+import type { OfferingKind, OptionMeaning, OptionWords, SaveStop } from '../option-shape.ts';
 
 /** Which way a reminder moves off a ticked holiday. */
 export type HolidayMove = 'before' | 'after';
@@ -24,13 +25,23 @@ export type HolidayMove = 'before' | 'after';
 /**
  * A day of the person's own on a reminder's Holidays. Months count from 0.
  * A year makes it once only, as on an Appointment; without one it comes
- * every year. The page decides which, with nobody asked.
+ * every year. `ownDayOn` decides which, with nobody asked.
  */
 export interface SavedCustomHoliday {
     name: string;
     month: number;
     day: number;
     year?: number;
+}
+
+/**
+ * A day of the person's own, named and on a date. On a reminder that comes
+ * once it keeps its year, so it too comes once; on one that repeats, it comes
+ * every year.
+ */
+export function ownDayOn(name: string, date: Date, comesOnce: boolean): SavedCustomHoliday {
+    const day = { name, month: date.getMonth(), day: date.getDate() };
+    return comesOnce ? { ...day, year: date.getFullYear() } : day;
 }
 
 /**
@@ -227,23 +238,39 @@ function whatMoves(value: HolidaysValue): string {
     return JSON.stringify([choice.holidayMoveCode, ticked, ownDates]);
 }
 
-/** "A, B and C", for the words that name holidays. */
-function namesInWords(names: readonly string[]): string {
-    return names.length === 1
-        ? names[0]
-        : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+/**
+ * How a day of the person's own comes, by the kinds offering Holidays: "On
+ * Monthly, Quarterly, and Yearly reminders they come every year; on
+ * Appointments, once" (Patrick approved the words). It comes as its reminder
+ * does, as `ownDayOn` saves it. With no kinds, nothing.
+ */
+function ownDaysComeSentence(offering: readonly OfferingKind[]): string | undefined {
+    const namesWhere = (comesOnce: boolean) =>
+        namesInWords(offering.filter((one) => one.comesOnce === comesOnce).map((one) => one.name), 'and');
+    const everyYear = namesWhere(false);
+    const once = namesWhere(true);
+    const halves = [
+        ...(everyYear === '' ? [] : [`on ${everyYear} reminders they come every year`]),
+        ...(once === '' ? [] : [`on ${once}, once`]),
+    ];
+    if (halves.length === 0) return undefined;
+    const sentence = halves.join('; ');
+    return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
 }
 
 const WORDS: OptionWords = {
     icon: '🎉',
     name: 'Holidays',
     body: 'Moves this reminder off the holidays you tick: to the day before, or to the day after if you choose Day after.',
-    more: [
-        'Tick the holidays this reminder should step around. When it falls on one, it moves to the day before. Choose Day after for things like trash pickup, which come the day after a holiday instead. If the move would land on another holiday you ticked, it goes the other way.',
-        'Pick your state to see its own holidays. Select all ticks a whole list, and any one can still be unticked.',
-        'Six holidays follow the moon: Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year. You type their dates in. Any date showing question marks is one the app does not know; tap it to type the date. A date is typed once, and every reminder with that holiday ticked uses it. At the start of each year a notice asks for the new dates. Until a date is in, that holiday moves no reminder.',
-        'You can also add up to three days of your own, each with a name and a date. On a Monthly, Quarterly, or Yearly reminder they come every year; on an Appointment, once.',
-    ].join('\n\n'),
+    more: (offering) => {
+        const ownDays = ['You can also add up to three days of your own, each with a name and a date.', ownDaysComeSentence(offering)];
+        return [
+            'Tick the holidays this reminder should step around. When it falls on one, it moves to the day before. Choose Day after for things like trash pickup, which come the day after a holiday instead. If the move would land on another holiday you ticked, it goes the other way.',
+            'Pick your state to see its own holidays. Select all ticks a whole list, and any one can still be unticked.',
+            'Six holidays follow the moon: Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year. You type their dates in. Any date showing question marks is one the app does not know; tap it to type the date. A date is typed once, and every reminder with that holiday ticked uses it. At the start of each year a notice asks for the new dates. Until a date is in, that holiday moves no reminder.',
+            ownDays.filter((sentence) => sentence !== undefined).join(' '),
+        ].join('\n\n');
+    },
     guide: 'Monthly, Quarterly, Yearly, and Appointments.',
 };
 
@@ -283,7 +310,7 @@ export const holidaysOption: OptionMeaning<'holidays', HolidaysValue> = {
         if (!holidaysAreOn(value)) return undefined;
         const missing = tickedHolidaysWithoutDate(tickedHolidayIds(value), year, enteredHolidayDates());
         if (missing.length === 0) return undefined;
-        const listed = namesInWords(missing.map((one) => one.nameText));
+        const listed = namesInWords(missing.map((one) => one.nameText), 'and');
         const one = missing.length === 1;
         return {
             title: 'Holiday Date Needed',

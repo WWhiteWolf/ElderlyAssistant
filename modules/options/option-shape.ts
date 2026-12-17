@@ -32,22 +32,35 @@ export type KindFacts = {
     missedLineLasts: HowLongCode;
 };
 
+/**
+ * A kind that offers an option, as the option is handed it: the name a person
+ * sees, and whether it comes once. Whoever asks the kinds' table hands these in.
+ */
+export type OfferingKind = {
+    name: string;
+    comesOnce: boolean;
+};
+
 /** The words the sheet shows for an option, on its row and its page. */
 export type OptionRowWords = {
     icon: string;
     name: string;
     /** The short line at the top of its page. */
     body: string;
-    /**
-     * Its own explanation, opened from its "More about" link. An option that
-     * shuts others out does not name them here: the list adds the sentence
-     * from `shutsOut`.
-     */
+    /** Its explanation, opened from its "More about" link. */
     more: string;
 };
 
 /** All of an option's words: its row's and page's, and its Guide line. */
-export type OptionWords = OptionRowWords & {
+export type OptionWords = Omit<OptionRowWords, 'more'> & {
+    /**
+     * Its own explanation, opened from its "More about" link, made from the
+     * kinds that offer it, handed in. An option that names those kinds makes
+     * the words from them, where they belong in its text, so the words cannot
+     * disagree with the kinds' table. An option that shuts others out does
+     * not name them here: the list adds the sentence from `shutsOut`.
+     */
+    more(offering: readonly OfferingKind[]): string;
     /**
      * Its line in the Options sheet's Guide, after its name: which kinds
      * offer it. The Guide is built from these lines, in the list's order.

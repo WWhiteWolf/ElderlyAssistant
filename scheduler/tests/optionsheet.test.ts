@@ -4,7 +4,7 @@
 // (Options made plug-in, Step 5): that it is built from each option's own
 // line, and that each line names the kinds the kinds' table offers it on.
 
-import { chosenOptionLinesFor, chosenOptionLinesOfItem, sheetCasesOfReminder } from '../../modules/chosen-options.ts';
+import { chosenOptionLinesFor, chosenOptionLinesOfItem, offeringKindsOf, sheetCasesOfReminder } from '../../modules/chosen-options.ts';
 import {
     ALL_OPTIONS,
     chosenOptionLines,
@@ -14,6 +14,7 @@ import {
     shutOutSentence,
 } from '../../modules/options/all-options.ts';
 import { PAGE_LABELS } from '../../constants/page-names.ts';
+import { namesInWords } from '../../constants/words.ts';
 import { allowedOptionIdsOf, isCurrentSavedKind, kindFactsOf } from '../translators/translate.ts';
 import { holidaysOption, tickedHolidayIds, withHolidayChange } from '../../modules/options/holidays/meaning.ts';
 import {
@@ -197,7 +198,7 @@ export function runOptionSheetTests(): void {
     });
 
     test('Edit\'s quick list names only what was opted into', () => {
-        const cases = optionCasesFor(['flexible', 'whenMissed']);
+        const cases = optionCasesFor(['flexible', 'whenMissed'], offeringKindsOf);
         assertSame(chosenOptionLines({ values: emptyOptionValues(), cases, kindFacts: kindFactsOf('weekly') }), [], 'nothing chosen');
         assertSame(
             chosenOptionLines({ values: answered(false, 'drop'), cases, kindFacts: kindFactsOf('weekly') }),
@@ -211,7 +212,7 @@ export function runOptionSheetTests(): void {
         );
         const holidays = withHolidayChange(holidaysOption.empty(), { holidayIds: ['federal-christmas', 'easter'] });
         assertSame(
-            chosenOptionLines({ values: { ...emptyOptionValues(), holidays }, cases: optionCasesFor(['holidays']), kindFacts: kindFactsOf('appointments') }),
+            chosenOptionLines({ values: { ...emptyOptionValues(), holidays }, cases: optionCasesFor(['holidays'], offeringKindsOf), kindFacts: kindFactsOf('appointments') }),
             ['Holidays: Day before · 2 days'],
             'Holidays with its count',
         );
@@ -264,7 +265,7 @@ export function runOptionSheetTests(): void {
     });
 
     test('If it is missed\'s More about says each kind\'s short while as the table gives it', () => {
-        assertSame(shortWhileMoreProblems(whenMissedOption.words.more, allowedOptionIdsOf, tableShortWhile), [], 'nothing wrong');
+        assertSame(shortWhileMoreProblems(whenMissedOption.words.more(offeringKindsOf('whenMissed')), allowedOptionIdsOf, tableShortWhile), [], 'nothing wrong');
     });
 
     test('The short while check fails where it should', () => {
@@ -286,12 +287,25 @@ export function runOptionSheetTests(): void {
         );
         assertSame(
             shortWhileMoreProblems(
-                whenMissedOption.words.more,
+                whenMissedOption.words.more(offeringKindsOf('whenMissed')),
                 allowedOptionIdsOf,
                 (kind) => (kind === 'weekly' ? 'aWeek' : tableShortWhile(kind)),
             ),
             ['the short while says 3 days on Weekly, and the table says a week'],
             'the table changed and the words did not',
+        );
+    });
+
+    test('Names are joined into words one way, by "and" or by "or"', () => {
+        assertSame(
+            [namesInWords([], 'and'), namesInWords(['A'], 'and'), namesInWords(['A', 'B'], 'and'), namesInWords(['A', 'B', 'C'], 'and')],
+            ['', 'A', 'A and B', 'A, B, and C'],
+            'by "and"',
+        );
+        assertSame(
+            [namesInWords(['A', 'B'], 'or'), namesInWords(['A', 'B', 'C'], 'or')],
+            ['A or B', 'A, B, or C'],
+            'by "or"',
         );
     });
 
@@ -329,18 +343,18 @@ export function runOptionSheetTests(): void {
     });
 
     test('The sheet\'s rows carry the words they show, and not the Guide line', () => {
-        const [row] = optionCasesFor(['flexible']);
+        const [row] = optionCasesFor(['flexible'], offeringKindsOf);
         assertSame(Object.keys(row).sort(), ['body', 'icon', 'id', 'more', 'name'], 'the row\'s words only');
     });
 
     test('More about names what an option shuts out, made from the link alone', () => {
         for (const one of ALL_OPTIONS) {
-            const shown = optionCasesFor([one.id])[0].more;
+            const shown = optionCasesFor([one.id], offeringKindsOf)[0].more;
             const shutsOut: readonly string[] = one.completion?.shutsOut ?? [];
             for (const other of ALL_OPTIONS) {
                 if (other.id === one.id) continue;
                 assert(
-                    !one.words.more.includes(other.words.name),
+                    !one.words.more(offeringKindsOf(one.id)).includes(other.words.name),
                     `${one.words.name}'s own words do not name ${other.words.name}; the list adds that`,
                 );
                 assertSame(
@@ -351,7 +365,7 @@ export function runOptionSheetTests(): void {
             }
         }
         assertSame(
-            optionCasesFor(['secondThursday', 'wednesdayAfter']).map((row) => row.more.split('. ').pop()),
+            optionCasesFor(['secondThursday', 'wednesdayAfter'], offeringKindsOf).map((row) => row.more.split('. ').pop()),
             ['It cannot be used together with Day of First Full Week.', 'It cannot be used together with Same Day Nth Week.'],
             'the Monthly pair, each naming the other in its last sentence',
         );

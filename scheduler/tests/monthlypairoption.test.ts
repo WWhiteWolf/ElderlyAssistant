@@ -9,7 +9,7 @@
 // dropped rather than kept.
 
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
-import { chosenOptionLinesOfItem } from '../../modules/chosen-options.ts';
+import { chosenOptionLinesOfItem, offeringKindsOf } from '../../modules/chosen-options.ts';
 import {
     clearDayPickers,
     dayPickedByOption,
@@ -65,7 +65,7 @@ function pairEngine(item: ReminderItem): unknown[] {
 
 export function runMonthlyPairOptionTests(): void {
     test('The pair\'s words are the ones the sheet showed', () => {
-        const [nth, first] = optionCasesFor(['secondThursday', 'wednesdayAfter']);
+        const [nth, first] = optionCasesFor(['secondThursday', 'wednesdayAfter'], offeringKindsOf);
         assertSame(
             [nth.id, nth.icon, nth.name, nth.body],
             ['secondThursday', '📆', 'Same Day Nth Week', 'The same day of one particular week of each month. You pick the weekday and which week: 1st, 2nd, 3rd, 4th, or Last.'],

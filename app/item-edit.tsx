@@ -822,10 +822,10 @@ const makeStyles = (t: Theme) =>
         optionName: { fontSize: 15, color: t.cardTitle },
         optionEditBtn: {
             borderWidth: 1,
-            borderColor: t.headerButton,
+            borderColor: t.link,
             borderRadius: 8,
             paddingVertical: 6,
             paddingHorizontal: 14,
         },
-        optionEditText: { color: t.headerButton, fontSize: 15, fontWeight: '600' },
+        optionEditText: { color: t.link, fontSize: 15, fontWeight: '600' },
     });

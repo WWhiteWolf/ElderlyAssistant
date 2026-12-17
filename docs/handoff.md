@@ -17,7 +17,7 @@ Version 1.2.0 stays off the App Store. The App Store pages, pictures and build h
 `docs/connect-submit.md`.
 
 **Expo has a deadline.** Build 128 was built with the iOS 26 tools, on
-Expo's 54 set. The project is on Expo's 57 set, and build 141, made from
+Expo's 54 set. The project is on Expo's 57 set, and build 142, made from
 it, is on his iPhone. From April
 2027 an upload has to be built with the iOS 27 tools, so the move to Expo's
 58 set must be done before the first upload from then on. Do not switch
@@ -26,20 +26,16 @@ iOS 27. Build 128 does not have to be replaced for it.
 
 **Expo goes up one version at a time, in a session of its own.** Expo
 matches the Xcode to each. He tries each one on his phone before the next.
-Expo 57 is on his phone as build 141; 58 is next. Each step may need the
+Expo 57 is on his phone as build 142; 58 is next. Each step may need the
 text-size patch fitted again. A clean install reports six security warnings,
 all inside Expo's own packages; the report's fix is Expo 58's router, so they
 go with that step.
 
-**Build 141 is on his phone,** installed after he deleted the app, so it
-started empty. It carries everything built except what waits for the next
-build, listed under **What is open in front of it**. On build 141 the
-old Restore still runs, a save that fails says nothing, Edit can open blank,
-and Done can show no tick on a Monthly, Quarterly, Yearly or Birthday. On a
-Monthly set by weekday, a Done can also be called missed the next morning; the
-fixing brought that fault in, and `docs/fault-origins.md` traces it. He has not yet said what he found on 141. What it brought, what
-waits, and what to try on purpose are listed for him under Pending in
-`docs/pending.txt`.
+**Build 142 is on his phone,** made from the 236-new commit. It carries the
+whole engine and everything built up to Pending 12; what waits for the next
+build is under **What is open in front of it**. He has not yet said what he
+found on it. What it brought, what waits, and what to try on purpose are
+listed for him under Pending in `docs/pending.txt`.
 
 ## Standing rulings
 
@@ -90,16 +86,20 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Next: one phone build that carries the whole engine.** He makes it. The fresh
-check of the engine's last fixes, findings 129 to 133, was made in a sitting that
-did not do the work, as he decided: they hold, by reading, by searching the whole
-app and by running. Still not covered by any check: the phone, the pages, Done ahead
-of time, holiday moves other than New Year's and Christmas, early reminders on
-Birthdays, and an alert answered with the app closed.
-The build comes before the app's own log (Claude's recommendation, Patrick agreed).
-Expo 58 and the app's own log are not in it.
+**Build 142, which carries the whole engine, is on his phone.** What he finds on
+it is not yet said. The fresh check of the engine's last fixes, findings 129 to
+133, found they hold, by reading, by searching the whole app and by running. Still
+not covered by any check: the phone, the pages, Done ahead of time, holiday moves
+other than New Year's and Christmas, early reminders on Birthdays, and an alert
+answered with the app closed. The app's own log waits until build 142 is tried
+(Claude's recommendation, Patrick agreed).
 
-- **What the build carries, built and checked on the Mac.** What to try is Pending 5
+**Waiting for the next build: Pending 13.** Links and outlined buttons on the
+option pages take the card heading color, `link` in `constants/Themes.ts`; the
+Holidays More about sentence on days of one's own is written by the app; and Holiday
+Date Needed puts a comma before "and" when it names three or more.
+
+- **What build 142 carries that build 141 did not.** What to try is Pending 5
   to 12 in `docs/pending.txt`.
   - Restore, which leaves out a reminder it does not know and keeps the rest; the
     design is under **Backup** in `docs/designed-implementation.md`.
@@ -160,8 +160,8 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 133 findings: 61 finished, 1 withdrawn, 11 about the tests and
-left out, and 60 open. Each finished one says so at its heading, and one with
+Every part is read. There are 133 findings: 62 finished, 1 withdrawn, 11 about the tests and
+left out, and 59 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -169,8 +169,15 @@ something left says what.
   "Found and not checked" wait until later. Seen in the check and not placed: a day
   of the person's own goes to the engine with its name, and nothing there reads it.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
-  to 56, and 120. Three are faults: 42, a February 29 day of the person's own on
-  Holidays, 51, a damaged log, and 120, typed holiday dates that cannot be read.
+  to 56, and 120: the work now, one finding at a time (Patrick). Finished: 44, 46,
+  47, 50, 51 and 54. Open: 42 and 120, the two faults left, a February 29 day of
+  the person's own on Holidays and typed holiday dates that cannot be read; 43,
+  waiting on his ruling; and 45, 48, 49, 52, 53, 55 and 56.
+  - Found while fixing 50, not placed: the Options Guide lines, If it is missed's
+    short-while paragraph and Flexible's More about each name kinds by hand, where
+    Holidays' sentence is now made from the kinds handed in; "up to three days of
+    your own" is typed where `MOST_OWN_DAYS` holds the number; and the six moon
+    holidays are named by hand where the holiday list marks them.
 - **Part three, `constants/`,** findings 57 to 70. Decided (Patrick): the color
   tuner page comes out; the glow behind the Home tiles is gone for good and its code
   is cleaned out (finding 68); the faint lettering on Light is made darker.
@@ -194,7 +201,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 960 of 960.
+several. The test set runs 964 of 964.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher

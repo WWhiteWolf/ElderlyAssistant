@@ -23,6 +23,7 @@ import {
     REMINDER_SOURCE_CODES,
 } from '../translators/translate.ts';
 import { pageNameOfSource } from '../queueview.ts';
+import { offeringKindsOf } from '../../modules/chosen-options.ts';
 import { CLOCK, momentsFor, waitsUntilNearDaysOf } from './helpers.ts';
 import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 
@@ -50,7 +51,7 @@ function shapeOf(saved: ReminderItem) {
 }
 
 function optionCaseIdsFor(kind: ReminderItem['kind']) {
-    return optionCasesFor(allowedOptionIdsOf(kind)).map((one) => one.id);
+    return optionCasesFor(allowedOptionIdsOf(kind), offeringKindsOf).map((one) => one.id);
 }
 
 export function runTranslatorCadenceTests(): void {

@@ -1,7 +1,9 @@
-// The buttons the option pages share: one button to opt into, and a row of
-// chips. Each option's own page draws them from here.
+// The buttons the option pages share: one button to opt into, a row of
+// chips, and the row of weekday chips. Each option's own page draws them from
+// here.
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { DAY_NAMES } from '../constants/dates';
 import { Theme, useTheme } from '../constants/Themes';
 
 /** One button for the side a person opts into; tapped again, it is off. */
@@ -24,26 +26,29 @@ export function OneButton({
     );
 }
 
-/** A row of chips, at most one lit; the lit one tapped again is off. */
-export function ChipRow<T extends string>({
+/**
+ * A row of chips, each the number an option saves, at most one lit; the lit
+ * one tapped again is off.
+ */
+export function ChipRow({
     options,
     value,
     onChange,
 }: {
-    options: { id: T; label: string }[];
-    value?: T;
-    onChange: (next: T | undefined) => void;
+    options: readonly { value: number; label: string }[];
+    value?: number;
+    onChange: (next: number | undefined) => void;
 }) {
     const styles = makeStyles(useTheme());
     return (
         <View style={styles.chipRow}>
             {options.map((one) => {
-                const on = value === one.id;
+                const on = value === one.value;
                 return (
                     <TouchableOpacity
-                        key={one.id}
+                        key={one.value}
                         style={[styles.chip, on && styles.chipOn]}
-                        onPress={() => onChange(on ? undefined : one.id)}
+                        onPress={() => onChange(on ? undefined : one.value)}
                     >
                         <Text style={[styles.chipText, on && styles.chipTextOn]}>{one.label}</Text>
                     </TouchableOpacity>
@@ -51,6 +56,19 @@ export function ChipRow<T extends string>({
             })}
         </View>
     );
+}
+
+const WEEKDAY_CHOICES = DAY_NAMES.map((label, weekday) => ({ value: weekday, label }));
+
+/** The weekdays, Sun to Sat, as a row of chips: the weekday's number, 0 for Sunday, or none. */
+export function WeekdayChipRow({
+    value,
+    onChange,
+}: {
+    value?: number;
+    onChange: (next: number | undefined) => void;
+}) {
+    return <ChipRow options={WEEKDAY_CHOICES} value={value} onChange={onChange} />;
 }
 
 const makeStyles = (t: Theme) =>

@@ -139,12 +139,12 @@ const makeStyles = (t: Theme) =>
     StyleSheet.create({
         row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 10 },
         dateSet: { fontSize: 15, color: t.mutedText },
-        dateEditable: { fontSize: 15, color: t.headerButton, fontWeight: '600', textDecorationLine: 'underline' },
+        dateEditable: { fontSize: 15, color: t.link, fontWeight: '600', textDecorationLine: 'underline' },
         typeBox: { paddingBottom: 12, gap: 6 },
         hint: { fontSize: 15, color: t.bodyText, lineHeight: 21 },
         buttonRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
         solidBtn: { backgroundColor: t.buttonPrimary, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14 },
         solidBtnText: { color: t.buttonPrimaryText, fontSize: 15, fontWeight: '600' },
-        plainBtn: { borderWidth: 1, borderColor: t.headerButton, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14 },
-        plainBtnText: { color: t.headerButton, fontSize: 15, fontWeight: '600' },
+        plainBtn: { borderWidth: 1, borderColor: t.link, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14 },
+        plainBtnText: { color: t.link, fontSize: 15, fontWeight: '600' },
     });

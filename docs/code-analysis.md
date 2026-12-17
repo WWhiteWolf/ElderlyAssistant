@@ -115,9 +115,9 @@ Each part is done the same way, so the parts can be trusted alike.
   Settings times keep the 24-hour form; they are not the app writing a
   time for the person to read. Built on the Mac, with the rest of finding
   51. Written in `docs/designed-implementation.md`.
-- **The tests are left out of the cleanup.** They are not in the app, and
-  how they are arranged is Claude's to choose. The findings about them, under
-  **Where the tests take the easier way**, are not worked through.
+- **The tests are left out of the cleanup.** The ruling is under **Standing
+  rulings** in `docs/handoff.md`. So the findings under **Where the tests take
+  the easier way** are not worked through.
 - **The work now is the engine, down to the end of its closed list.** The leads under
   "Found and not checked" wait until later. They are not the analysis asked for, which is what code was
   built the easy way rather than the right way.
@@ -1666,6 +1666,7 @@ comments in `scheduler/opening.ts` and `scheduler/inputshape.ts`, and the one at
 - Found by reading the files whole, and by searching the engine for the words of
   things taken out.
 
+## Part two — `modules/`
 
 Read on 2026-12-12; line numbers are as read then. Each finding was
 checked by reading and by searching the whole app; findings 42 and 51 were
@@ -1829,33 +1830,49 @@ spelling in another. Fixed, with the rest of finding 51.** The words are
 - Better way: the sum is written once in `constants/dates.ts`, as the
   ruling on dates says, and the push-backs read it.
 
-**50. Small copies.**
+**50. Small copies. Fixed, on the Mac.** Each one below says how. The Edit
+page's Weekly day buttons are a third row of weekdays; they are part four's,
+under the rounded choice buttons written again on the Edit page.
 - `hourMinuteOf` was written twice, the same: `modules/reminder-items.ts`
   line 53 and `modules/assemble-form-item.ts` line 27. **Fixed:** it is
   written once, in `constants/dates.ts`.
 - The weekday chips are built the same way on two option pages:
   `same-day-nth-week/page.tsx` line 18 and
-  `day-of-first-full-week/page.tsx` line 17.
+  `day-of-first-full-week/page.tsx` line 17. **Fixed:** `WeekdayChipRow` in
+  `components/OptionPageParts.tsx`, which both pages draw. The chip row takes
+  the numbers the options save, so no page turns them into text and back.
 - The shape of the phone's storage is typed in five files:
   `HolidayDateStorage` (`holidays/holiday-dates.ts` line 18),
   `ReminderListStorageBackend` (`reminder-list-storage.ts` line 5),
   `KeyValueStorage` (`backup-settings.ts` line 6), the two in
   `home-badges.ts` (lines 57 and 58), and `ClockTimeStorage`
-  (`scheduler/clocktimes.ts` line 24).
+  (`scheduler/clocktimes.ts` line 24). **Fixed:** it is typed once, in
+  `modules/phone-storage.ts`, and every file takes it from there.
 - Joining names into words is written twice: `shutOutSentence` in
   `all-options.ts`, lines 66 to 72, with "or", and `namesInWords` in
-  `holidays/meaning.ts`, lines 194 to 198, with "and".
+  `holidays/meaning.ts`, lines 194 to 198, with "and". **Fixed:**
+  `namesInWords` in `constants/words.ts`, handed "and" or "or": "A, B, and C".
 - Rolling the day and then clearing what has run its time is called as a
   pair in three places: `modules/reminder-items.ts` lines 88 and 89, and 112
-  and 113, and `scheduler/scheduler.ts` lines 483 and 484.
+  and 113, and `scheduler/scheduler.ts` lines 483 and 484. **Fixed:**
+  `bringListUpToDate` in `scheduler/scheduler.ts` does both, in that order,
+  and the three call it. Restore rolls the day alone.
 - On the Holidays page, "a day of the person's own keeps its year only on
   a reminder that comes once" is written twice: `addOwnDay`, lines 107 to
-  113, and the date control's change, lines 181 to 183.
+  113, and the date control's change, lines 181 to 183. **Fixed:**
+  `ownDayOn` in `holidays/meaning.ts`, which the page uses for both.
 - Holidays' More about names the kinds by hand ("On a Monthly, Quarterly,
   or Yearly reminder they come every year; on an Appointment, once";
   `holidays/meaning.ts` line 208), where the page itself asks
   `comesOnce`. The Guide lines and If it is missed's lengths are checked
-  against the table by tests; this sentence is not.
+  against the table by tests; this sentence is not. **Fixed:** the app writes the
+  sentence, "On Monthly, Quarterly, and Yearly reminders they come every year;
+  on Appointments, once" (Patrick approved the words), from the page names and
+  the kinds' table. Each option's More about words are made from the kinds
+  that offer it, handed in by `offeringKindsOf` in `modules/chosen-options.ts`,
+  which asks the table through `kindsOffering` in
+  `scheduler/translators/translate.ts`. Holidays puts the sentence in its own
+  paragraph on days of one's own.
 
 **56. Dragging a row is written twice.**
 - Where: `modules/reminder-items.ts`. `dragKindTo` with `placeKind`, lines

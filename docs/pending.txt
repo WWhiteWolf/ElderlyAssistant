@@ -18,8 +18,8 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Next: one phone build, which you make, that carries the whole engine and
-everything in Pending 5 to 12. None of it is on your phone yet.
+Build 142, made from the 236 commit, is on your phone. It carries the whole
+engine and everything in Pending 5 to 12. What you find on it is not yet said.
 
 Waiting on you, from the engine work:
 - A reminder saved before the app began noting when its day or time was
@@ -79,8 +79,8 @@ docs/code-analysis.md).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 133 of them, 61 finished, 1 withdrawn, 11 about the
-   tests and left out, and 60 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 133 of them, 62 finished, 1 withdrawn, 11 about the
+   tests and left out, and 59 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
@@ -91,12 +91,18 @@ docs/code-analysis.md).
    there uses.
    Part two, the Options folders and the rest of the app's own files:
    findings 42 to 56, and 120, the holiday dates you type in: if they cannot
-   be read, the app acts as if you never typed them. Part three, the dates,
+   be read, the app acts as if you never typed them. This is the work now,
+   one finding at a time, your way. Finished: 44, 46, 47, 50, 51 and 54.
+   Found while fixing 50, waiting: the Options Guide lines, the "If it is
+   missed" explanation and Flexible's "More about" name the kinds of reminder
+   by hand, where the app already knows them; "up to three days of your own"
+   is typed where the app keeps the 3; and the six moon holidays are named by
+   hand where the holiday list already marks them. Part three, the dates,
    colors, names and guide-words files: findings 57 to 70. Part four, the
    shared pieces the pages are built from: findings 71 to 94, and 119. Part
    five, the pages themselves: findings 95 to 118. What is fixed of parts two
-   to five is on your phone (Pending 2 to 4) or waits for the next build
-   (Pending 5 to 7). The rest are not built.
+   to five is on your phone in build 142 (Pending 2 to 7), or waits for the
+   next build (Pending 13). The rest are not built.
    Still going wrong in the app, from part five:
    - The first pop-up a new person sees cannot be scrolled, so with very
      large letters "Got it" can be off the screen. Worked out, not seen
@@ -141,7 +147,7 @@ docs/code-analysis.md).
    record of who did what and when, for the oddballs. Everyday things do not
    go by it; each reminder carries its own facts for those. Talked through
    and written into the design. Not built. The next step is its build
-   sheet, and none of it goes in until the next phone build is tried.
+   sheet, and none of it goes in until build 142 is tried.
    - What happened to your reminders is kept 13 months: made, changed,
      deleted, missed, Done, un-checked, OK, Skip, Snooze and Delay.
    - What the app itself did is kept two weeks: opened, alerts set and taken
@@ -162,9 +168,8 @@ PENDING
 ------------------------------------------------------------------
 Things waiting on something — mostly on a build.
 
-1. WHAT TO LOOK FOR ON YOUR PHONE. Build 141 is on it, installed after
-   deleting the app. It carries everything built so far except what is in
-   Pending 5 to 12. What you will see, besides Pending 2, 3 and 4:
+1. WHAT TO LOOK FOR ON YOUR PHONE. Build 142 is on it. It carries
+   everything built so far. What you will see, besides Pending 2 to 12:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -201,12 +206,12 @@ Things waiting on something — mostly on a build.
    and mark something Done or Skip and see its line on that page's log.
    And since alerts now come off the phone before new ones go on: change
    a reminder's time and see that it sounds once, at its new time.
-2. ALERTS STAY OFF THE EDIT PAGE. On your phone in build 141.
+2. ALERTS STAY OFF THE EDIT PAGE. On your phone in build 142.
    With New or Edit open, a reminder that comes due should make its sound
    and not drop down. Swipe down from the top of the screen and it should
    be in the list, with its buttons. On any other page it should drop down
    as before.
-3. A TAP COUNTS ONCE. On your phone in build 141.
+3. A TAP COUNTS ONCE. On your phone in build 142.
    Worth trying:
    - Tap Done twice, quickly, on a Monthly. It should move on one month,
      not two, with one line on its log.
@@ -217,7 +222,7 @@ Things waiting on something — mostly on a build.
    - Skip a Monthly. When its next alert comes, its buttons should work.
    - Skip a Weekly, then tap Done on its row the same day. The tick should
      take the place of Skipped, and next week's alert should still come.
-4. THE LOG. On your phone in build 141.
+4. THE LOG. On your phone in build 142.
    Worth trying:
    - Mark something Done and look at its log. The time should read
      "9:15 AM".
@@ -231,10 +236,7 @@ Things waiting on something — mostly on a build.
    - Swipe a line and Delete it, and try Clear All.
    If a log is ever damaged, it starts again with a line saying "Earlier
    log entries could not be read." There is no way to try that on purpose.
-5. RESTORE FROM A BACKUP. Built on the Mac; it needs a new build. Build 141
-   still has the old Restore: after a Replace the days since the backup may
-   be called missed, and the "Morning of" alerts are right only once you
-   leave the app and come back.
+5. RESTORE FROM A BACKUP. On your phone in build 142.
    Backups you already have still work. If a backup holds a reminder this
    version does not know, the rest come in, and the question before you tap
    Replace or Merge names each one left out. Worth trying:
@@ -251,7 +253,7 @@ Things waiting on something — mostly on a build.
    way to try that on purpose. If Replace ever says some of your backup may
    not be in place, tap it again. A reminder you really missed between the
    backup and the restore is not reported.
-6. A SAVE THAT FAILS NOW SAYS SO. Built on the Mac; it needs a new build.
+6. A SAVE THAT FAILS NOW SAYS SO. On your phone in build 142.
    When something you did could not be saved, a message called Not Saved says
    what it was, with Try Again and OK, and the page shows only what is really
    saved. If Try Again saves a Done or a Skip later, the log keeps the time
@@ -264,8 +266,8 @@ Things waiting on something — mostly on a build.
    - A note on a log line. Its box closes once the note is saved.
    - A typed holiday date, and taking one away.
    - Done, Skip, Snooze and OK, on an alert and on a page.
-7. PAGES THAT LOOKED EMPTY NOW SAY SO. Built on the Mac; it needs a new
-   build. When the phone cannot read your reminders, Edit, Calendar and
+7. PAGES THAT LOOKED EMPTY NOW SAY SO. On your phone in build 142.
+   When the phone cannot read your reminders, Edit, Calendar and
    Holiday Dates show a warning instead of looking empty, and Edit cannot
    save a blank form over a real reminder. Scheduled Reminders says so when
    the phone does not answer. There is no way to try that on purpose. Worth
@@ -278,13 +280,13 @@ Things waiting on something — mostly on a build.
    - Done, Skip, Snooze, un-check, delete and drag on a list page.
    - Open a reminder, change it and Save. Then Cancel, from a list page and
      from Calendar.
-8. DONE IS NO LONGER IGNORED. Built on the Mac; it needs a new build. Done on a
+8. DONE IS NO LONGER IGNORED. On your phone in build 142. Done on a
    Monthly set by weekday, such as the second Thursday, could show no tick
    and be called missed the next morning. And on a Monthly, Quarterly,
    Yearly or Birthday, Done showed no tick if you had left an earlier one
    undone. A Monthly you never mark Done no longer goes silent after four
    years. Being called missed on a Monthly set by weekday came in with a
-   fix made on December 13, and it is on your phone in build 141. The
+   fix made on December 13. The
    missing tick is older, from the engine rebuild in early December.
    Worth trying:
    - Make a Monthly for a weekday whose day has already gone by this
@@ -304,8 +306,8 @@ Things waiting on something — mostly on a build.
    no tick showed, open Calendar after the new build and see that next
    month's day is there. If it is not, make that reminder again.
 
-9. UN-CHECK, OLDER ALERTS, AND A NEW REMINDER CALLED MISSED. Built on the Mac; it needs a new
-   build. Worth trying:
+9. UN-CHECK, OLDER ALERTS, AND A NEW REMINDER CALLED MISSED. On your phone in build 142.
+   Worth trying:
    - Snooze a reminder for 15 minutes, tap Done, then un-check it. The row
      should say it is snoozed again, and the snoozed alert should still come.
    - Make an Appointment three hours from now, with early reminders 2 hours
@@ -328,8 +330,8 @@ Things waiting on something — mostly on a build.
    One thing to know: if an alert comes, you don't answer it, and you then
    change its time to one already gone by that day, that day is not called
    missed. The app goes by the new time.
-10. "COMING UP" WHERE NOTHING SOUNDED. Built on the Mac; it needs a new
-   build. When an early reminder never sounds, the red "Coming up" line
+10. "COMING UP" WHERE NOTHING SOUNDED. On your phone in build 142.
+   When an early reminder never sounds, the red "Coming up" line
    still shows, as its only warning. Worth trying:
    - Make an Appointment for tomorrow with an early reminder the evening
      before. This evening, before your evening time comes, change it in
@@ -341,19 +343,18 @@ Things waiting on something — mostly on a build.
      Save. The red line should show.
    One thing to know: an early reminder that has sounded and had its OK
    does not come back when you change its time in Settings afterward.
-11. A REMINDER MOVED OFF A HOLIDAY. Built on the Mac; it needs a new
-   build. Your decision: one moved off a holiday shows, sounds and is
+11. A REMINDER MOVED OFF A HOLIDAY. On your phone in build 142.
+   Your decision: one moved off a holiday shows, sounds and is
    called missed on the day it moved to, for that one time only. Then its
    own date and time come back. An Appointment showed on Daily, and was
-   called missed, on the holiday itself. Worth trying, if the build is on
-   your phone before Christmas:
+   called missed, on the holiday itself. Worth trying, before Christmas:
    - Make an Appointment for December 25, with Holidays set to move it the
      day before. Its row should say Dec 24, it should be on Daily on the
      24th, and on the 25th it should not be called missed.
    - Make a Monthly on the 25th, moved the same way. Its row should say
      Dec 24. Mark it Done, and the row should say Jan 25.
-12. A CHANGE TO HOLIDAYS STARTS THE REMINDER OVER. Built on the Mac; it
-   needs a new build. Your decision: when you change a reminder's Holidays
+12. A CHANGE TO HOLIDAYS STARTS THE REMINDER OVER. On your phone in
+   build 142. Your decision: when you change a reminder's Holidays
    on Edit after a Skip, the Skip no longer counts. It works as a new day or
    time does: a waiting Snooze or Delay goes too. What counts is a change to
    what moves it: Day before or Day after, the holidays ticked, or the date
@@ -364,6 +365,22 @@ Things waiting on something — mostly on a build.
      Day after, and Save. It should sound on its new day.
    - Skip one again, then open it on Edit and Save without changing
      anything. It should stay skipped.
+13. THE OPTION PAGES READ PROPERLY. Built on the Mac; it needs a new build.
+   The "More about" link, the Guide button, the Edit button beside the
+   chosen options, the links, buttons and typed dates on Holidays, and the
+   plus and minus on Day of First Full Week used the color meant for the
+   band across the top: white on a white card in Light, dark brown on a
+   brown card in Dark. They now take the color of the card's headings, teal
+   in Light and gold in Dark, and follow your Letters setting. Also on these
+   pages: Holidays' More about now ends "On Monthly, Quarterly, and Yearly
+   reminders they come every year; on Appointments, once", in your words, and
+   Holiday Date Needed puts a comma before "and" when it names three or more.
+   Worth trying, in Light and in Dark:
+   - Open Options on a Monthly. Each "More about" link and the Guide button
+     should be easy to read.
+   - Open Holidays: "Add a day of your own", "Remove this day" and a typed
+     date should be easy to read.
+   - Open Day of First Full Week: the plus and minus should be easy to read.
 
 
 NOTED, NOT STARTED
@@ -423,6 +440,18 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+310. 237-new (2026-12-17) — Build 142, from the 236 commit, is on your
+    phone. Finding 50, the small copies, is fixed on the Mac: the weekday
+    buttons on the two Monthly options, joining names into a sentence,
+    rolling the day and clearing, and the year on a day of your own are each
+    written once. Holidays' "More about" now says "On Monthly, Quarterly, and
+    Yearly reminders they come every year; on Appointments, once", in your
+    words, written by the app from what it knows. The "More about" link and
+    the other links and buttons on the option pages, invisible in Light and
+    hard to read in Dark, take the color of the card headings (Pending 13).
+    Your ruling about the tests now lives in one place. Your checks of the
+    work found five shortcuts of mine, all fixed. Tests 964 of 964.
+
 309. 236-new (2026-12-17) — A fresh sitting checked the engine's last five
     fixes: they hold. You decided that changing a reminder's Holidays on Edit
     after a Skip means the Skip no longer counts; built on the Mac, so a
@@ -436,6 +465,7 @@ docs/handoff-history.md.
     offered only OK, and its row only Done. At its own time, the alert had
     Done, OK and the delays, and the row had Snooze beside Done.
     The pending list was read whole and brought to where things stand.
+    Committed (you, 237-new).
 308. 235-new (2026-12-17) — The five small things left in the engine are
     fixed on the Mac: the unused "today's date" word is gone; a Monthly,
     Quarterly or Yearly with no date has no time, as a Weekly with no day;

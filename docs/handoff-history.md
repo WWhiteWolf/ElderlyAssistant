@@ -17,6 +17,22 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 237-new (2026-12-17): build 142 recorded; finding 50 fixed on the Mac; Holidays' More about sentence written by the app; the option pages' links readable in both themes
+
+- **Commit.** Patrick said 236-new was committed. Build 142, made from that commit, is on his phone; what he finds on it is not yet said.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory Part 2". No edit without his explicit Go. Read back to him as part two of the code analysis; he chose one finding at a time, starting with 50.
+- **The record.** The pending list brought to build 142: Pending 2 to 12 are on the phone. Part two's heading in `docs/code-analysis.md`, lost under the engine's last check, put back.
+- **Finding 50, fixed.** One weekday chip row, `WeekdayChipRow`, for the two Monthly option pages, and the chip row takes the numbers the options save, so no page turns them into text and back (that last found by Patrick's check). Names joined into words once, `namesInWords` in `constants/words.ts`; Holiday Date Needed puts a comma before "and" for three or more, as the app's other words do. One step, `bringListUpToDate`, rolls the day and then clears what has run its time; Restore rolls the day alone. The own-day year rule once, `ownDayOn`. The storage shape was found already in one home, `modules/phone-storage.ts`, and marked.
+- **Holidays' More about.** First fixed by a test that watched the sentence against the kinds' table. Patrick's check found it the wrong fix: the sentence is app code, and its second copy is to be removed, not watched. Claude had said the app kept no names to build it from; Patrick pointed out the page names are kept. New words, approved by Patrick: "On Monthly, Quarterly, and Yearly reminders they come every year; on Appointments, once." Every option's More about is made from the kinds that offer it, `words.more(offering)`, handed in by `offeringKindsOf` in `modules/chosen-options.ts` through `kindsOffering` and the table's one list of kinds, `TABLE_KINDS`, in `scheduler/translators/translate.ts`. Holidays places the sentence in its own paragraph. Both tests that watched the sentence are gone.
+- **The tests ruling.** It was written in the handoff and in the findings file in different words. It now lives in the handoff's standing rulings only, and the findings file points to it. Patrick: his ruling was not the mistake; Claude's use of a test in place of a fix was.
+- **The lettering.** Patrick found the More about link very hard to read in Dark and invisible in Light. The links and outlined buttons on the option pages used the header band's color: white on a white card, dark brown on a brown card. The theme has `link`, set once from the card heading color by `withLink` in `constants/Themes.ts` (Claude's recommendation, Patrick agreed), so it follows the headings and Letters. Built on the Mac; Pending 13.
+- **Patrick's checks of the work** against "do not use an easier way over the better or best way", asked after each piece, found and had fixed: the number-to-text turn left on the week row; the Holidays sentence placed by the shared code instead of by Holidays; the new kinds step reading the table around its own lookup; the link colors written twice; and the More about test above.
+- **Waiting, not placed.** The Options Guide lines, If it is missed's short-while paragraph and Flexible's More about name kinds by hand; "up to three days of your own" beside `MOST_OWN_DAYS`; the six moon holidays named by hand.
+- **Counts.** 133 findings: 62 finished, 1 withdrawn, 11 about the tests, 59 open.
+- **Next.** What he finds on build 142; part two's open findings, one at a time.
+- **Checks.** TypeScript silent; 964 of 964. Nothing from this sitting is on the phone.
+
 ## 236-new (2026-12-17): the fresh check of findings 129 to 133, which hold; a change to Holidays on Edit starts the schedule again, by Patrick's decision; Save's noon from the dates file; the out-of-date writing put right
 
 - **Commit.** Patrick said 235-new was committed.
