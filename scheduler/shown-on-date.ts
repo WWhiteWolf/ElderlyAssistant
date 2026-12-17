@@ -12,7 +12,6 @@
 // stage one there writes the word from it, and the tree gives the answer
 // (#154-new).
 
-import { savedDateOf } from './leadmoments.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, dayFireOf, fireDealtWith, fireDone, fireIsLive, reminderFactsOf, rowFireOf, snoozeStandingOf, tickShowsAt, type Snooze, type TapPlace } from './tree.ts';
 import { asksShortSnoozeMinutesOf, livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
@@ -20,15 +19,9 @@ import { pushBackChoicesOf } from './banneractions.ts';
 import type { PushBackWordCode, ShapedItem } from './inputshape.ts';
 import { dailyListSnoozeChoices } from '../modules/daily-snooze.ts';
 import type { ReminderItem, SavedSnooze } from '../modules/reminder-types.ts';
-import { isSameDate, noonOfDay, sameCalendarDay, savedDayOf, type CivilDay } from '../constants/dates.ts';
+import { civilDayOf, noonOfDay, sameCalendarDay, type CivilDay } from '../constants/dates.ts';
 
 export type { TapPlace } from './tree.ts';
-
-/** True when the item's saved year, month and day are that calendar day. */
-export function isDateOf(item: ReminderItem, when: Date): boolean {
-    const saved = savedDayOf(item);
-    return saved !== null && isSameDate(saved.year, saved.month, saved.day, when);
-}
 
 /**
  * True when this item is on Daily today.
@@ -336,15 +329,18 @@ export function rowFireOfItem(item: ReminderItem, now: number): number | null {
 }
 
 /**
- * The date a row writes at `now`, on a kind whose Done moves its date: the
- * date of the time its Done marks. With an earlier one left undone, that is
- * the earlier one's date until the next one's due date, and the next one's
- * from then on (Patrick). Nothing on any other kind.
+ * The date a row writes at `now`, on a reminder with a saved date: one whose
+ * Done moves it, or one that comes once. It is the day of the time the row is
+ * about, the one its Done marks. With an earlier one left undone, that is the
+ * earlier one's day until the next one's due date, and the next one's from
+ * then on (Patrick). A holiday move is part of that day: the row writes the
+ * day it moved to, for that one time, and the next one's own day after it
+ * (Patrick). Nothing on any other kind.
  */
 export function rowDateOf(shaped: ShapedItem, now: number): CivilDay | null {
-    if (shaped.doneActionCode !== 'advanceDate') return null;
+    if (shaped.doneActionCode !== 'advanceDate' && shaped.repeatUnitCode !== undefined) return null;
     const fire = rowFireOf(shaped, now);
-    return fire === null ? null : savedDateOf(shaped, fire);
+    return fire === null ? null : civilDayOf(fire);
 }
 
 /** A tap that is taken, with the time it is for; nothing for a listing with no time. */

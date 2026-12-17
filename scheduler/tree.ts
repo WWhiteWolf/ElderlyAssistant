@@ -42,7 +42,7 @@ import { pushBackActionsOf } from './banneractions.ts';
 import { belongsToThisSchedule, type HowLongCode, type LeadTime, type ShapedItem, type WhenMissedCode } from './inputshape.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
-import { calendarDaysBetween, dayThatExists, daysLater, isSameDate, noonOfDay, noonOn, sameCalendarDay, startOfDay, startOfDayAhead } from '../constants/dates.ts';
+import { calendarDaysBetween, dayThatExists, daysLater, noonOfDay, noonOn, sameCalendarDay, startOfDay, startOfDayAhead } from '../constants/dates.ts';
 
 // ---------------------------------------------------------------------------
 // The control word
@@ -464,12 +464,6 @@ export function momentImpossible(r: ReminderFacts, m: MomentFacts): string | nul
 
 const NO_MOMENT: MomentFacts = { alertHasCome: false, snoozeWaiting: false, earlyReminderUnanswered: false };
 
-/** True when the saved year, month and day are that calendar day. */
-function isSavedDateOf(shaped: ShapedItem, when: Date): boolean {
-    const saved = shaped.savedDate;
-    return saved !== undefined && isSameDate(saved.yearNumber, saved.monthNumber, saved.dayNumber, when);
-}
-
 /** What the reminder is, from the translator's table. */
 export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
     return {
@@ -513,7 +507,9 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
     const place: DayPlace = dayStart < today ? 'past' : dayStart > today ? 'ahead' : 'today';
     const repeats = shaped.repeatUnitCode !== undefined;
 
-    const fallsOnThisDay = repeats ? occursOn(shaped, day) : isSavedDateOf(shaped, day);
+    // A reminder that does not repeat falls on the day of its one time, holiday
+    // move included, as a repeating one falls on its moved day (finding 128).
+    const fallsOnThisDay = repeats ? occursOn(shaped, day) : coversDay(savedDateFire(shaped), stamp);
 
     // The saved snooze, as the tree judges it. One that runs into the next
     // one's day never speaks; once that day has started it is gone, and the

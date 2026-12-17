@@ -2,10 +2,18 @@
 //
 // The bits are read alone first: the moment each set of facts gives, with no
 // calendar at all. Then the facts gathered from real days. Then three cases
-// the engine's holiday tests did not cover, through the engine itself.
+// the engine's holiday tests did not cover, through the engine itself. Last,
+// an Appointment a holiday moves, made through the translator: it belongs on
+// the day it moved to everywhere it shows.
 
-import { baseMoment } from '../leadmoments.ts';
+import { baseMoment, shadedDaysInMonth } from '../leadmoments.ts';
 import type { ShapedItem, ShapedItemFields } from '../inputshape.ts';
+import { missablesDueOnDays } from '../miss-candidates.ts';
+import { remindersFor } from '../remindersfor.ts';
+import { comingUpOf, onDailyToday, rowFireOfItem } from '../shown-on-date.ts';
+import { translateReminderItem } from '../translators/translate.ts';
+import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { CLOCK } from './helpers.ts';
 import { FEDERAL_HOLIDAY_IDS } from '../../modules/options/holidays/holiday-lists.ts';
 import {
     carriedBitsOf,
@@ -241,5 +249,47 @@ export function runHolidayMoveTests(): void {
             chosenHolidayIdList: FEDERAL,
         }), at(2026, 10, 26, 13, 0));
         assertSame(found?.moment, at(2026, 10, 27, 12, 0), 'Friday at noon, once, whichever road found it');
+    });
+
+    // An Appointment a holiday moves belongs on the day it moved to, as a
+    // repeating kind's does (Patrick, finding 128). Built through the
+    // translator, as the app builds it.
+    const doctor: ReminderItem = {
+        id: 'a', kind: 'appointments', label: 'Doctor',
+        year: 2026, month: 11, day: 25, hour: 10, minute: 0,
+        timeSetAt: at(2026, 10, 1, 9, 0),
+        holidayMove: 'before', holidayIds: ['federal-christmas'],
+    };
+
+    test('A moved Appointment is on Daily on the day it moved to, not its saved day', () => {
+        assertSame(onDailyToday(doctor, at(2026, 11, 24, 8, 0)), true, 'on the 24th');
+        assertSame(onDailyToday(doctor, at(2026, 11, 25, 8, 0)), false, 'not on the 25th');
+    });
+
+    test('A moved Appointment left undone is missed on the day it moved to, not its saved day', () => {
+        const missedOn = (day: number) => missablesDueOnDays([doctor], [new Date(at(2026, 11, day, 12, 0))])
+            .flatMap((one) => one.missedDays);
+        assertSame(missedOn(24).length, 1, 'missed on the 24th');
+        assertSame(missedOn(25).length, 0, 'not on the 25th');
+    });
+
+    test('A moved Appointment sounds, and its row and calendar stand, on the day it moved to', () => {
+        assertSame(remindersFor([doctor], at(2026, 11, 20, 8, 0), CLOCK)[0]?.trigger.at, at(2026, 11, 24, 10, 0), 'its alert');
+        assertSame(rowFireOfItem(doctor, at(2026, 11, 20, 8, 0)), at(2026, 11, 24, 10, 0), 'the time its row marks');
+        assertSame(shadedDaysInMonth(translateReminderItem(doctor), 2026, 11).join(), '24', 'its calendar day');
+    });
+
+    test('A moved Appointment\'s early reminder not answered shows Coming up for the day it moved to', () => {
+        const withEarly: ReminderItem = {
+            ...doctor,
+            reminders: [{ id: 'r1', amount: 1, unit: 'days', setAt: at(2026, 10, 1, 9, 0) }],
+        };
+        assertSame(comingUpOf(withEarly, at(2026, 11, 23, 12, 0), CLOCK), at(2026, 11, 24, 10, 0), 'Coming up the 24th');
+    });
+
+    test('An Appointment no holiday moves stays on its saved day', () => {
+        const plain: ReminderItem = { ...doctor, day: 28 };
+        assertSame(onDailyToday(plain, at(2026, 11, 28, 8, 0)), true, 'on its day');
+        assertSame(onDailyToday(plain, at(2026, 11, 27, 8, 0)), false, 'not the day before');
     });
 }

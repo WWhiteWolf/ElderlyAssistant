@@ -17,7 +17,7 @@ import {
     livesOnDailyOf,
 } from '../scheduler/translators/translate';
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, isDateOf, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowDateOf, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, withoutMissedDays, type PushBack, type PushBackChoice, type TapPlace } from '../scheduler/shown-on-date';
+import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowDateOf, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, withoutMissedDays, type PushBack, type PushBackChoice, type TapPlace } from '../scheduler/shown-on-date';
 import { comingUpWordsOf, missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
 import type { ClockTimes } from '../scheduler/leadmoments';
 import type { ReminderItem, ReminderKind } from './reminder-types';
@@ -265,10 +265,6 @@ export function canSkipNow(item: ReminderItem, due: number | null): boolean {
 /** The missed day whose line carries Done and Snooze now, or nothing (piece 5b). */
 export function liveMissedDayNow(item: ReminderItem): number | null {
     return liveMissedDay(item, Date.now());
-}
-
-export function isTodayDate(item: ReminderItem) {
-    return isDateOf(item, new Date());
 }
 
 export function shownOnDaily(item: ReminderItem) {

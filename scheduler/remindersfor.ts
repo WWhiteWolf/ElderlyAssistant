@@ -31,7 +31,7 @@ import { translateReminderItem } from './translators/translate.ts';
 import { makeKey } from './types.ts';
 import type { WantedReminder } from './types.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
-import { dayKeyOf, noonOn } from '../constants/dates.ts';
+import { dayKeyOf } from '../constants/dates.ts';
 
 /**
  * The key's third part for an alert at one moment of its own: a one-off's
@@ -73,18 +73,14 @@ export function remindersFor(
 }
 
 /**
- * A one-off has one due day, asked about at its saved date. When it has
- * fired, the next run arms the next of its lead times.
+ * A one-off has one due day, the day of its one time, holiday move included,
+ * as the tree reads it. When it has fired, the next run arms the next of its
+ * lead times.
  */
 function oneOffAlert(shaped: ShapedItem, now: number, clockTimes: ClockTimes): WantedReminder[] {
     const base = baseMoment(shaped, now);
     if (base === null) return [];
-    // The saved date is the due day, as the tree reads it.
-    const saved = shaped.savedDate;
-    const day = saved !== undefined
-        ? noonOn(saved.yearNumber, saved.monthNumber, saved.dayNumber)
-        : base.moment;
-    if (!answerOn(shaped, day, now).setsUsualAlert) return [];
+    if (!answerOn(shaped, base.moment, now).setsUsualAlert) return [];
     return alertsForDue(shaped, base, now, clockTimes);
 }
 

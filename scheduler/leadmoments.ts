@@ -97,23 +97,11 @@ export function savedCycleFire(item: ShapedItem): number | null {
  * Monthly pair picks the day, the date is the day it picks.
  */
 export function savedDateAfter(item: ShapedItem, fire: number): CivilDay | null {
-    return firstSavedDate(item, fire, (moment) => moment > fire);
-}
-
-/**
- * The date that stands for the time `fire`, written as Done would save it:
- * the set date, not the day a holiday moved it to. Nothing when the reminder
- * has no date.
- */
-export function savedDateOf(item: ShapedItem, fire: number): CivilDay | null {
-    return firstSavedDate(item, fire, (moment) => moment >= fire);
-}
-
-/** The date of the first set time, from the saved date on, whose own moment, holiday move included, is the one. */
-function firstSavedDate(item: ShapedItem, fire: number, isIt: (moment: number) => boolean): CivilDay | null {
     if (item.dueMoment === undefined) return null;
+    // The first set time, from the saved date on, whose own moment, holiday
+    // move included, comes after the one done.
     const found = firstSet(item, item.dueMoment, (set) =>
-        isIt(nextHolidayFire(set.base, () => null, item, fire).moment));
+        nextHolidayFire(set.base, () => null, item, fire).moment > fire);
     return found === null ? null : found.savedDay;
 }
 

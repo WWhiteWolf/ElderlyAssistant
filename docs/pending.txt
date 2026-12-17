@@ -18,35 +18,21 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-First, your worry that the fixing breaks more than it fixes. Where each
-problem behind the fixes on the Mac came from is in
-docs/fault-origins.md. Most were already in the App Store version. Some
-came with the engine rebuild in early December. The fixing on December 13
-brought in one: Done on a Monthly set by weekday being called missed the
-next morning. That one is on your phone in build 141 (Pending 8). The
-same fixing also took away the "Coming up" warning. Then a fresh sitting
-checked every fix that is on the Mac and not on your phone (Pending 5 to
-9). Each one works, and none was found to break anything else. Four small
-spots were done the easier way; nothing you see changes because of them,
-and they are noted in docs/code-analysis.md. Nothing on the phone itself
-was checked.
+Next, your decision: finish the engine. The check over the whole engine
+(Done 307) found five small things left, and they are fixed next. None of
+them goes wrong in the app:
+- On a Weekly, Monthly, Quarterly or Yearly, the app works out again which
+  time a Skip was for, by looking for the nearest, though Skip already
+  saved that time (finding 129).
+- A word for "write today's date" that no kind uses (finding 130).
+- A Monthly, Quarterly, Yearly or Birthday saved with a time and no date
+  never sounds. The app never saves one that way (finding 131).
+- Checks for impossible days that only the tests use (finding 132).
+- Comments in the code that name things taken out (finding 133).
+Then one phone build that carries the whole engine and everything in
+Pending 5 to 11.
 
-Then finish the engine, the order you agreed before. You were told it was finished, and it was not.
-Everything in it marked fixed has now been checked against the code
-itself. One thing is left, and it is in What's Next 6. The
-Done that was ignored and the Monthly that went silent are fixed on the
-Mac (Pending 8), and so are un-check, answering an older alert, and a new
-reminder called missed (Pending 9). The rest of the engine's list is fixed
-on the Mac too. Agreed with you: next is a last check over the whole engine,
-in a fresh sitting, and then one phone build that carries all of it.
-
-Your decision: a One Time saved by the App Store version still becomes an
-Appointment, on your phone and from a backup. It is the one exception to
-not worrying about past saves. And a backup that holds a reminder this
-version does not know is no longer turned away whole: the rest come in, and
-the ones left out are named (Pending 5).
-
-Waiting on you, from that work:
+Waiting on you, from the engine work:
 - A reminder saved before the app began noting when its day or time was
   set is treated as if it always had that day and time. Only a note in the
   code changed. Whether that is enough is yours to say.
@@ -57,12 +43,12 @@ Waiting on you, from that work:
   tap Replace or Merge, since Replace cannot be undone. If you would rather
   hear it afterwards, that is a small change.
 
-Waiting on you, and meant for that build: when you un-check something a
-day or two later, what you want to see. Today, a Weekly done on Monday and
-un-checked on Wednesday goes on to next Monday, and nothing says this
-Monday was missed. The same goes for a late Monthly showing its missed
-line: tap Done on its row, then un-check it, and it comes back as not
-done, but its missed line does not come back.
+Your decision, not built yet: when you un-check something after its day,
+it does not move on as if nothing happened. It is listed as missed and
+treated as any miss. Today, a Weekly done on Monday and un-checked on
+Wednesday goes on to next Monday, and nothing says this Monday was missed;
+and a late Monthly un-checked from its row comes back as not done, without
+its missed line.
 
 Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
@@ -74,13 +60,6 @@ to. Your ruling is not to worry about past saves. Whether the ruling
 holds for Birthdays too is yours to say (finding 43 in
 docs/code-analysis.md).
 
-First: I took the red "Coming up" line away in two
-places, and should have asked you. One is when you change a time in
-Settings so an early reminder never sounds. The other is when you put an
-early reminder on too late for it to sound. In both, the line was the only
-warning you got. Your decision: it goes back in both. Built on the Mac; it
-needs a new build (Pending 10).
-
 1. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on
    your phone. Then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -88,9 +67,9 @@ needs a new build (Pending 10).
    have to be replaced for it.
 2. A FLEXIBLE WEEKLY'S EDIT PAGE shows the weekday it was first set
    to, not the one it now comes on. The reminder itself comes on the
-   right day. Waiting on your answer: on a flexible Weekly, what the Edit
-   page should show and what Save should do with it, since Save writes the
-   weekday shown and a new one starts the schedule again.
+   right day. Your decision, not built yet: the Edit page shows the day
+   it now comes on, and Save starts the schedule again only when you pick
+   a different day.
 3. THE USER'S GUIDE REWRITE. The guide has fallen behind the app: it
    still describes One Time and Time zone, says a Birthday reminder
    tells the age, says the app leaves 8 places free instead of 3, and
@@ -111,85 +90,49 @@ needs a new build (Pending 10).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 128 of them, 54 finished, 1 withdrawn, 11 about the
-   tests and left out, and 62 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 133 of them, 55 finished, 1 withdrawn, 11 about the
+   tests and left out, and 66 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
-   Part one, the engine, is not finished. It was checked on the Mac and
-   not on your phone. One thing is left in it, and it goes wrong in the app:
-   - An Appointment a holiday moves shows on Daily on the holiday, not on
-     the day it was moved to, and that is the day it is called missed
-     (finding 128). It waits for later, and for your word.
-   Fixed on the Mac, and nothing you see changes: four names only the
-   tests used, a length of time nothing used, wrong comments in the
-   code, dates and date sums worked out by hand, and Dones saved by older
-   builds no longer read (findings 18, 29, 23, 40, 11 and 124). One small gain: an early reminder set some days
-   before no longer comes an hour off on the night the clocks change. No
-   choice on the Edit page makes one today.
-   The leads wait until later. Part two, the Options
-   folders and the rest of the app's own files, is read too: findings
-   42 to 56, and 120, the holiday dates you type in: if they cannot be read,
-   the app acts as if you never typed them. Part three, the dates, colors, names and guide-words files,
-   is read: findings 57 to 70. Part four, the shared pieces the pages are
-   built from, is read: findings 71 to 94, and 119, found since. Part
-   five, the pages themselves, is read: findings 95 to 118. Of parts two
-   to five, the double tap on Done, Done after a Skip, and the log are on
-   your phone in build 141 (findings 46, 47, 51, 58, 71, 74, 75, 110 and
-   119). Restore, the failed saves and the pages that looked empty are fixed
-   on the Mac (54, 62, 96, 97, 98, 99, 100, 102 and 113), and finding 95 is
-   settled. The rest are not built.
-   Nine things in part five go wrong in the app:
-   - Save on Edit puts the reminder back as it was when you opened the
-     page. A Done, Skip or Snooze tapped on its alert meanwhile is lost.
-     Settled your way: an alert no longer drops down over Edit (Pending
-     2). Save itself is left as it is.
-   - Replace from a backup cannot mend a list that is damaged, which is
-     when you would need it most. Fixed on the Mac (Pending 5).
-   - After a Replace, the alerts keep the phone's old morning, midday
-     and evening times until the app is next opened. A restore that
-     stops halfway leaves some of the old and some of the new. Fixed on
-     the Mac (Pending 5).
-   - Replace from an older backup calls every day since it was made
-     missed. Fixed on the Mac (Pending 5).
-   - A save that fails says nothing. Fixed on the Mac (Pending 6).
-   - Edit, Calendar, Scheduled Reminders and Holiday Dates show a list
-     they could not read as an empty one. Fixed on the Mac (Pending 7).
+   Part one, the engine: the five small things above are all that is left
+   in it. It was checked on the Mac and not on your phone. The leads wait
+   until later.
+   Part two, the Options folders and the rest of the app's own files:
+   findings 42 to 56, and 120, the holiday dates you type in: if they cannot
+   be read, the app acts as if you never typed them. Part three, the dates,
+   colors, names and guide-words files: findings 57 to 70. Part four, the
+   shared pieces the pages are built from: findings 71 to 94, and 119. Part
+   five, the pages themselves: findings 95 to 118. What is fixed of parts two
+   to five is on your phone (Pending 2 to 4) or waits for the next build
+   (Pending 5 to 7). The rest are not built.
+   Still going wrong in the app, from part five:
    - The first pop-up a new person sees cannot be scrolled, so with very
      large letters "Got it" can be off the screen. Worked out, not seen
      on a phone.
-   - Calendar left open does not show a change made meanwhile, until
-     you leave it and come back. Fixed on the Mac (Pending 7).
    - Two quick taps on Save ask about a backup twice.
-   Waiting on you from part five: what a reminder's details should say
-   about when it comes; the words on Backup and Settings; and, when a reminder is on the 31st and
-   you pick April 30, whether you mean the 30th or the end of every
-   month.
-   Eight things in part four go wrong in the app:
-   - Tapping Done twice before the tick shows counts as two Dones. Fixed,
-     in build 141 (Pending 3).
-   - On a Weekly you skipped, Done on its row marked next week done
-     instead of this one. Fixed, in build 141 (Pending 3).
+   Your decision from part five: when a reminder is on the 31st and you
+   pick April 30, you mean the 30th. To bring up later: what a reminder's
+   details should say about when it comes, and the words on Backup and
+   Settings.
+   Still going wrong in the app, from part four:
    - A birth year typed as two digits, 45, is saved as 2045.
    - On Holidays, a typed date that is not a real one saves another
      date: January 1, for a holiday showing question marks.
-   - A note on a "Missed" or "Skipped" log line replaced the word. Fixed,
-     in build 141 (Pending 4).
-   - A log page left open could wipe out a line written since. Fixed, in
-     build 141 (Pending 4).
    - Cancel on the time pop-up leaves a Daily with no time set at noon,
      and forgets which clock the time was set with.
    - On the day the clocks go ahead, a time from 2:00 to 2:59 in the
      morning cannot be picked, and opening one shows it an hour later.
-   Waiting on you from part four: whether un-checking, deleting, deleting a
+   Your decision from part four: the ring in the empty corner beside a
+   page's title comes off. Waiting on you: which name a Birthday goes by
+   in the pop-ups, the one on its row with the date, or the name alone.
+   To bring up on its own: whether un-checking, deleting, deleting a
    missed line and reordering should wait for payment after the free
-   month, as they do now; whether the empty corner beside a page's title
-   shows a ring or nothing; and which name a Birthday goes by in the
-   pop-ups, the one on its row with the date, or the name alone.
-   Waiting on you from part three: whether you still use the color tuner
-   page; whether the glow behind the Home tiles, switched off now, is
-   gone for good; and whether the small headings and gray hint lines on
-   Light are too faint on your phone.
+   month, as they do now.
+   Your decisions from part three: the color tuner page comes out; the
+   glow behind the Home tiles, switched off now, is gone for good, and its
+   code is cleaned out; and the small headings and gray hint lines on
+   Light are made darker.
 7. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose
    dates change with the year, such as the holiday dates and the moon
    dates you type in, is worked out once, in one place, at the start
@@ -229,7 +172,7 @@ Things waiting on something — mostly on a build.
 
 1. WHAT TO LOOK FOR ON YOUR PHONE. Build 141 is on it, installed after
    deleting the app. It carries everything built so far except what is in
-   Pending 5 to 9. What you will see, besides Pending 2, 3 and 4:
+   Pending 5 to 11. What you will see, besides Pending 2, 3 and 4:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -410,6 +353,17 @@ Things waiting on something — mostly on a build.
      Save. The red line should show.
    One thing to know: an early reminder that has sounded and had its OK
    does not come back when you change its time in Settings afterward.
+11. A REMINDER MOVED OFF A HOLIDAY. Built on the Mac; it needs a new
+   build. Your decision: one moved off a holiday shows, sounds and is
+   called missed on the day it moved to, for that one time only. Then its
+   own date and time come back. An Appointment showed on Daily, and was
+   called missed, on the holiday itself. Worth trying, if the build is on
+   your phone before Christmas:
+   - Make an Appointment for December 25, with Holidays set to move it the
+     day before. Its row should say Dec 24, it should be on Daily on the
+     24th, and on the 25th it should not be called missed.
+   - Make a Monthly on the 25th, moved the same way. Its row should say
+     Dec 24. Mark it Done, and the row should say Jan 25.
 
 
 NOTED, NOT STARTED
@@ -420,38 +374,23 @@ NOTED, NOT STARTED
 3. From the watch, Done opened and closed the app, and the missed
    notice waited for another open.
 4. A Daily alert opened the Home page.
-5. An old alert can still mark a reminder done. Fixed, in build 141, with
-   Pending 3: an alert acts only on the time it came for, and does
-   nothing once that time is done or skipped. An old alert for a time you
-   never answered still marks that old time, as you decided.
-6. A way to cancel a wait.
-7. Every so many weeks on Quarterly and Yearly.
-8. An automatic backup.
-9. A backup offer after a delete.
-10. The two time boxes on add and edit, one for AM and PM and one for
-    24-hour time, are easy to mix up.
-11. If saving a typed holiday date to the phone fails, nobody is told;
-    the date box just stays open. Fixed on the Mac (Pending 6).
-12. Which kinds can be without a time is decided in one place by naming
+5. A way to cancel a wait.
+6. Every so many weeks on Quarterly and Yearly.
+7. An automatic backup.
+8. A backup offer after a delete.
+9. The two time boxes on add and edit, one for AM and PM and one for
+   24-hour time, are easy to mix up.
+10. Which kinds can be without a time is decided in one place by naming
     Daily, not by the kinds' table. Nothing you see changes.
-13. The features document (docs/Memory features.docx) is behind the app.
+11. The features document (docs/Memory features.docx) is behind the app.
     It says the backup carries the logs, describes One Time as its own
     page, calls the someday page Extended rather than Bucket List, and
     lists Time zone under Options; there may be more. Your decision:
     left for later.
-14. When is the next one? The app worked that out three separate ways, in
-    three places. One place answers it now, and the others ask it. Fixed
-    on the Mac (Pending 8).
-15. An early reminder counted in days counts a whole 24 hours for each, so
-    on the night the clocks go back it would come an hour off. Checked by
-    running the code. It cannot happen to you today: every "days before"
-    you can pick on the Edit page comes at a set time of day.
-16. A day of your own on February 29, on a Holidays list of a reminder
+12. A day of your own on February 29, on a Holidays list of a reminder
     that repeats, moves nothing in a year without a February 29. Your
     ruling says it goes to February 28. The Holidays page also shows it
     as March 1 in such a year. Checked by running the code (finding 42).
-17. Snooze on yesterday's Daily alert, tapped after today's alert has
-    come, snoozes today's. Fixed on the Mac (Pending 9).
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
@@ -484,6 +423,16 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+307. 234-new (2026-12-17) — The last check over the whole engine was made
+    in a fresh sitting. It found five small things, none going wrong in the
+    app, and you decided they are fixed next, before the phone build. You
+    decided a reminder moved off a holiday shows on Daily, and is called
+    missed, on the day it moved to, and its row shows that day for that one
+    time only, then its own date again. Built on the Mac. Tests 958 of 958.
+    Also decided: un-check after its day counts as a miss; a flexible
+    Weekly's Edit page shows the day it now comes on; the color tuner page,
+    the Home glow's code and the corner ring come out; the faint lettering
+    on Light is darkened; the 31st with April 30 picked means the 30th.
 306. 233-new (2026-12-17) — You decided a One Time from the App Store
     version still becomes an Appointment, on your phone and from a backup.
     Built on the Mac, and nothing you see changes: the engine no longer reads

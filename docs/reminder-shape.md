@@ -518,7 +518,10 @@ firing, and Done marks that one: on today's row, today's; on a Weekly's
 own page while the hanging one shows with its warning, the hanging one. A
 dated kind's row is about today's, or else the latest to come due, or its
 first one ahead, and the date it writes is that one's (`rowDateOf`).
-With an earlier one left undone, the row stays the earlier one's until the
+That date is the day the one's time comes on, a holiday move included: a
+one moved off a holiday shows the day it moved to, for that one time only,
+and after it the next one's own day (Patrick). An Appointment's row reads
+the same way. With an earlier one left undone, the row stays the earlier one's until the
 next one's due date, and from that day it is the next one's (Patrick). The
 missed line may stay under it, with no buttons; when the new one is marked
 Done, all of it goes, except on "Hold it until I delete it", where the line

@@ -32,12 +32,8 @@ all inside Expo's own packages; the report's fix is Expo 58's router, so they
 go with that step.
 
 **Build 141 is on his phone,** installed after he deleted the app, so it
-started empty. It carries everything built except Restore, the failed saves,
-the pages that could not read the reminders, Done on the dated kinds, and
-un-check, answering an older alert, a new reminder called missed, "Coming
-up" where nothing sounded, the engine's last old-save readers, and Restore
-leaving out a reminder it does not know, which are fixed on the Mac only and
-wait for the next build. On build 141 the
+started empty. It carries everything built except what waits for the next
+build, listed under **What is open in front of it**. On build 141 the
 old Restore still runs, a save that fails says nothing, Edit can open blank,
 and Done can show no tick on a Monthly, Quarterly, Yearly or Birthday. On a
 Monthly set by weekday, a Done can also be called missed the next morning; the
@@ -94,103 +90,57 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Patrick's concern: the fixing breaks more than it fixes.** His words: "The
-errors are with your work." He has asked for no patchwork and no easier way
-over the right way, and says the work has done the opposite. He asked two
-things: whether the problems behind the fixes on the Mac are old or recently
-brought in, and whether those fixes work and were done properly instead of
-patched.
+**Next, his decision: finish the engine,** findings 129 to 133. **Then one phone
+build that carries the whole engine.** He makes it.
+It comes before the app's own log (Claude's recommendation, Patrick agreed).
+Expo 58 and the app's own log are not in it.
 
-- **The first is answered in `docs/fault-origins.md`,** from the git history
-  and by running older copies of the engine.
-  - Most were already in build 128.
-  - The no-tick on the dated kinds, and the early-reminder OK and "Coming up"
-    faults, came with the engine rebuild of December 5 to 7.
-  - The fixing of December 13 brought in a Done called missed on a Monthly set
-    by weekday, which is on his phone in build 141. It also took the "Coming
-    up" warning away in two places, now put back on the Mac.
-- **The second is answered too.** A fresh sitting checked every fix that is on
-  the Mac and not on his phone, by reading the changes in git and by runs written
-  for the check. Each run was also made on build 141's code, or on build 141's own
-  steps where they lived in a page, and failed there, so it can catch a fault.
-  Every fix works, and none was found to break anything else. The verdicts are in
-  `docs/handoff-history.md` under that sitting. Four small spots done the easier
-  way are in `docs/code-analysis.md`: three under "Seen in passing", and one
-  added to finding 124.
-  - Not checked: the phone; Done ahead of time; holiday moves other than New
-    Year's; early reminders on Birthdays; how the pages look, since they cannot
-    run on the Mac; and that the iPhone's storage keeps showing a value it
-    failed to save, which the put-back after a failed save is built on.
-- **Not traced:** the fixes already on build 141, and the open findings.
-- **Reading git.** Patrick: "I give you permission to read all the Gits, just
-  don't write them." He gave it for the tracing, and again, read-only, for the
-  check of the Mac fixes. It runs against the root rule that Claude runs no git
-  commands, so whether it stands for later sittings is his to say. It was used
-  read-only, with git's optional locks off.
-
-**Finishing the engine,** the order agreed before this concern. Patrick had been
-told it was finished, and it was not. Do not tell him a part is finished on the
-word of a document.
-
-- **"Coming up" is back in both places, built on the Mac and waiting for a phone
-  build.** An early reminder that never sounded, because its Settings time was
-  changed to one already gone by or because it was put on after its moment, shows
-  the line, since it is its only warning (his decision, on Claude's
-  recommendation). The rule is under **Early reminders** in
-  `docs/reminder-shape.md`. What to try is Pending 10.
+- **Findings 129 to 133 are fixed before that build** (Patrick). They are what the
+  check over the whole engine left, in a
+  fresh sitting, at the head of part one in `docs/code-analysis.md`. None is a
+  fault he meets: a Skip's time worked out again by nearness (129); a "today"
+  date word no kind uses (130); a dated reminder saved with no date never sounds,
+  and the app never saves one (131); checks for impossible days used only by the
+  tests (132); and comments naming what is gone (133). What that check did not
+  cover is listed there too: the phone, the pages, Done ahead of time, holiday
+  moves other than New Year's and Christmas, early reminders on Birthdays, and an
+  alert answered with the app closed.
+- **What the build carries, built and checked on the Mac.** What to try is Pending 5
+  to 11 in `docs/pending.txt`.
+  - Restore, which leaves out a reminder it does not know and keeps the rest; the
+    design is under **Backup** in `docs/designed-implementation.md`.
+  - A save that fails says so, and pages that could not read the reminders say so.
+  - Done on the dated kinds, a Monthly no longer silent after years, and one left
+    undone giving way to the next on its due date, under **One live firing** in
+    `docs/reminder-shape.md`.
+  - Un-check, an older alert, and a new reminder called missed.
+  - "Coming up" where nothing sounded, under **Early reminders** there.
+  - A reminder moved off a holiday shows on Daily, and is called missed, on the day
+    it moved to (finding 128); its row shows that day for that one time only, then
+    its own date (Patrick), under **Done marks the one you tapped it on** there.
+  - The engine's cleanup, with nothing he sees changing: findings 11, 18, 22, 23,
+    28, 29, 40 and 124.
+- **Do not tell him a part is finished on the word of a document.** He had been
+  told the engine was finished, and it was not.
 - **Do not go looking for more rare "Coming up" cases.** "We're going backwards
   instead of forwards" (Patrick).
-- **The engine has been checked against the code, and what is left is a closed
-  list, now one, 128,** at the head of part one in `docs/code-analysis.md`, with
-  the proof at each finding. 11, 18, 23, 29, 40 and 124 are fixed on the Mac.
-  Nothing he sees changes, but an early reminder some days before no longer comes
-  an hour off on the night the clocks change; no Edit page choice makes one today.
-- **124 on the Mac:** which time a Done was for is read from the time it marked
-  alone, and the dropping of fields nothing writes is gone. A full saved date is
-  asked of `savedDayOf` in `constants/dates.ts`, in nine places. The One Time turn
-  stays, by his decision, and reads noon and the day from `constants/dates.ts`.
-- **Restore leaves out a reminder it does not know, and keeps the rest,** built on
-  the Mac (Claude's recommendation, Patrick agreed). The question before Replace or
-  Merge names each one left out. The design is under **Backup** in
-  `docs/designed-implementation.md`.
-- **Built on the Mac, and waiting for a phone build:** 41 and 123,
-  Done ignored on some dated reminders, and a Monthly going silent after four
-  years. One walk now says when the next one is. With them 22, a tap translating
-  its reminder twice, and 80, Un-check. What to try is Pending 8.
-- **Also built on the Mac:** a Monthly, Quarterly, Yearly or Birthday row left undone
-  writes the next one's date from its due date on. From that day the older missed line
-  has no buttons, on Weekly too, and on "Hold it until I delete it" it stays after the
-  new one is done. The rule is under **One live firing** in `docs/reminder-shape.md`.
-- **Also built on the Mac:** 122, a new reminder is not called missed for a time before
-  it was made; 125, un-check brings back a waiting snooze; and 126, an OK, Skip, Snooze
-  or Delay on an older alert leaves the newer one alone. An OK on an early reminder
-  counts only for that one, and only for that day: not for one put on in its place, and
-  not for next year's Birthday. What to try is Pending 9.
-- **28 is built on the Mac:** the "can be marked done" setting is gone, since every
-  kind has a Done. Nothing he sees changes. **121 is withdrawn:** it was no fault.
-- **127 is built on the Mac,** and is one of the two places above. An early reminder
-  that sounded before its Settings time was changed keeps its line until its OK.
-- **128 is open, and new:** an Appointment a holiday moves shows on Daily, and is called
-  missed, on the holiday and not the day it moved to. It changes a day he sees, so it
-  needs his word before it is built. Claude told him it would wait for later.
-- **The order, agreed with him, with 128 not placed in it:** 11, 18, 23, 29, 40 and
-  124 are built. Next is the last check over the whole engine, in a fresh sitting
-  (Claude's recommendation, Patrick agreed), then one phone build that carries the
-  whole engine. They come before the app's own log (Claude's recommendation,
-  Patrick agreed). Expo 58 and the app's own log are not in that build.
+- **His concern, that the fixing breaks more than it fixes,** is answered in
+  `docs/fault-origins.md` and by the fresh check of every Mac fix, in
+  `docs/handoff-history.md`. Not traced: the fixes already on build 141, and the
+  open findings. His leave to read git ended with the tracing; a later sitting
+  that needs it asks again (Patrick).
 - **Waiting on Patrick, from 124:** a reminder with no saved "time set" mark is
-  read as having one schedule, the rule early reminders share, and only its comment
-  changed; whether that is enough is his to say. And the warning "Time set to 12
-  noon" repeats the noon fact in words he sees.
+  read as having one schedule, and only its comment changed; whether that is
+  enough is his to say. And the warning "Time set to 12 noon" repeats the noon
+  fact in words he sees.
 - **Waiting on Patrick, from Restore:** the names left out are said before the
   tap, since Replace cannot be undone; whether he wants them after instead.
-- **Waiting on Patrick, and meant for that build:** what he wants to see when he
-  un-checks something a day or two later. Today a Weekly done on Monday and un-checked
-  on Wednesday shows no missed line and is never called missed, even on "Hold it until I
-  delete it", since the morning roll has passed Monday as done. Checked by running.
-  The same question covers a late Monthly showing its missed line: Done from its row
-  takes the line off, and Un-check brings the Monthly back as not done but does not
-  bring the line back. Checked by running.
+- **Un-check after its day, decided and not built:** it does not move on to the next
+  one as undone; it is listed as missed and treated as any miss (Patrick). Today a
+  Weekly done on Monday and un-checked on Wednesday shows no missed line and is never
+  called missed, even on "Hold it until I delete it", since the morning roll has passed
+  Monday as done. A late Monthly un-checked from its row comes back as not done
+  without its missed line. Both checked by running. Not yet placed in the order.
 
 **Suggested to him and not answered:** a fresh sitting, not the one that did the
 work, checks it before it is called finished; each finding carries what was
@@ -210,32 +160,29 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 128 findings: 54 finished, 1 withdrawn, 11 about the tests and
-left out, and 62 open. Each finished one says so at its heading, and one with
+Every part is read. There are 133 findings: 55 finished, 1 withdrawn, 11 about the tests and
+left out, and 66 open. Each finished one says so at its heading, and one with
 something left says what.
 
-- **Part one, the engine and its tests.** Open: the closed list. The leads under
+- **Part one, the engine and its tests.** Open: the closed list, 129 to 133. The leads under
   "Found and not checked" wait until later.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
   to 56, and 120. Three are faults: 42, a February 29 day of the person's own on
   Holidays, 51, a damaged log, and 120, typed holiday dates that cannot be read.
-- **Part three, `constants/`,** findings 57 to 70. Three things in it are
-  his to say: whether he still uses the color tuner page, whether the glow
-  behind the Home tiles is gone for good (finding 68), and whether the faint
-  lettering on Light bothers him on the phone.
+- **Part three, `constants/`,** findings 57 to 70. Decided (Patrick): the color
+  tuner page comes out; the glow behind the Home tiles is gone for good and its code
+  is cleaned out (finding 68); the faint lettering on Light is made darker.
 - **Part four, `components/`,** findings 71 to 94, and 119. Eight are
-  faults, 71 to 77 and 119. What is his to say is at the end of the part,
-  and in finding 84.
+  faults, 71 to 77 and 119. Decided (Patrick): the ring in the empty corner beside a
+  page's title comes off. Still his: which name a Birthday goes by in the pop-ups,
+  and finding 84. Payment after the free month is brought up on its own.
 - **Part five, `app/`,** findings 95 to 118. Nine are faults, 95 to 103.
-  What is his to say is at the end of the part.
+  Decided (Patrick): a reminder on the 31st with April 30 picked means the 30th.
+  Brought up later: what a reminder's details say about when it comes, and the
+  words on Backup and Settings.
 
-Of parts two to five, on his phone in build 141: 46, 47, 51, 58, 71, 74, 75,
-95, 110 and 119. Built on the Mac and not on his phone: Restore, findings 54,
-96, 97, 98 and 113; the failed saves, findings 62 and 99; and the pages that
-could not read the reminders, findings 100 and 102, with part of 109 and 111;
-Un-check, findings 80 and 125; and an OK or a Skip on an older alert, finding 126;
-"Coming up", 127; and Restore leaving out a reminder it does not know.
-The rest are not built.
+Of parts two to five, what is fixed is on build 141 or in the phone build above;
+the rest are not built.
 
 **Protection for a Replace cut off partway is not to be built.** It was built
 and taken out: a restore is over before anyone could leave it, and tapping
@@ -245,7 +192,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 952 of 952.
+several. The test set runs 958 of 958.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher
@@ -280,19 +227,16 @@ Not read for it yet.
 rescues them, at opening and on Restore, and the design says to. Whether
 "do not worry about past saves" covers them too is his to say (finding 43).
 
-**Waiting on Patrick: a flexible Weekly's Edit page** shows the weekday it
-was first set to, not the one it now comes on; the reminder itself comes on
-the right day. Save writes the weekday shown, and a new one starts the
-schedule again, so what the page shows and what Save does with it is his to
-say (What's Next 2). Claude's suggestion, not his ruling: the page shows the
-day it now comes on, asked of Flexible's file, and Save starts the schedule
-again only when a different day is picked. The Edit page and Flexible's
+**A flexible Weekly's Edit page, decided and not built** (What's Next 2): the page
+shows the day it now comes on, asked of Flexible's file, and Save starts the
+schedule again only when a different day is picked (Patrick). Today it shows the
+weekday first set, and Save writes the weekday shown. The Edit page and Flexible's
 file have not been read for it.
 
 **Seen in passing, not placed.** A Birthday's "has a month and day" is written
 by hand in four places. The row's date line and the Edit page name the dated
-kinds by hand rather than asking the kinds' table. Save writes today's date by
-hand. Holidays still reads reminders saved before its redesign, against "do not
+kinds by hand rather than asking the kinds' table. Save writing today's date by
+hand is now finding 130. Holidays still reads reminders saved before its redesign, against "do not
 worry about past saves". Then and Next Day stay on a Monthly,
 Quarterly or Yearly reminder's own alert on a missing day of the month.
 Found by reading, not run: Then changes nothing on any kind, since the last

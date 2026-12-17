@@ -7,7 +7,7 @@
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
 import { doneTapped, unchecked } from '../../modules/taps.ts';
 import { WHEN_MISSED_ANSWERS } from '../../modules/options/when-missed/meaning.ts';
-import { civilDayAhead, civilDayOf, dayThatExists, daysLater, startOfDay, timeOn, type CivilDay } from '../../constants/dates.ts';
+import { civilDayAhead, civilDayOf, daysLater, startOfDay, timeOn, type CivilDay } from '../../constants/dates.ts';
 import { clearSpentMisses } from '../dailyreset.ts';
 import { fireAfter, savedDateAfter } from '../leadmoments.ts';
 import { alertInFront, liveMissedDay, missedDaysShowing, pushBackChoicesNow, rowFireOfItem, tickShowsNow } from '../shown-on-date.ts';
@@ -68,31 +68,41 @@ export function runRowDateTests(): void {
         }
     });
 
-    test('A 31st stays the 31st, for the page to write as the month\'s last day', () => {
+    test('A Monthly on the 31st writes the last day a shorter month has, and stays the 31st', () => {
         const item = dated('monthly', { month: 9, day: 31 });
-        const november = rowDateOf(item, at(2026, 10, 30, 8))!;
-        assertSame(text(november), '2026-11-31', 'November\'s');
-        assertSame(dayThatExists(november.year, november.month, november.day), 30, 'written November 30');
+        assertSame(text(rowDateOf(item, at(2026, 10, 30, 8))), '2026-11-30', 'November 30');
+        const done = doneTapped(item, rowFireOfItem(item, at(2026, 10, 30, 10)), at(2026, 10, 30, 10), 'list')!.item;
+        assertSame(text(rowDateOf(done, at(2026, 11, 1, 8))), '2026-12-31', 'and December 31 after it');
     });
 
-    test('A holiday move changes the day the row switches, not the date it writes', () => {
-        // December 25 moves to the 24th.
+    test('A holiday move: the row writes the day it moved to for that one time, then the next one\'s own day', () => {
+        // December 25 moves to the 24th (Patrick).
         const item = dated('monthly', { day: 25, holidayMove: 'before', holidayIds: ['federal-christmas'] });
         const now = at(2026, 11, 24, 8);
-        assertSame(text(civilDayOf(rowFireOfItem(item, now)!)), '2026-12-24', 'it comes on the 24th');
         assertSame(text(rowDateOf(item, at(2026, 11, 23))), '2026-11-25', 'November\'s until then');
-        assertSame(text(rowDateOf(item, now)), '2026-12-25', 'the set date, as a row has always written it');
+        assertSame(text(rowDateOf(item, now)), '2026-12-24', 'the day it moved to');
+        const done = doneTapped(item, rowFireOfItem(item, now), now, 'list')!.item;
+        assertSame(text(rowDateOf(done, at(2026, 11, 26))), '2027-1-25', 'then January\'s own day');
 
         // And with Day after, to the 26th.
         const after: ReminderItem = { ...item, holidayMove: 'after' };
         assertSame(text(rowDateOf(after, at(2026, 11, 25, 10))), '2026-11-25', 'still November\'s on the 25th');
-        assertSame(text(rowDateOf(after, at(2026, 11, 26, 8))), '2026-12-25', 'December\'s on the 26th');
+        assertSame(text(rowDateOf(after, at(2026, 11, 26, 8))), '2026-12-26', 'the 26th, the day it moved to');
     });
 
-    test('A kind whose Done does not move its date has no such answer', () => {
-        for (const kind of ['daily', 'weekly', 'appointments', 'bucketlist'] as ReminderKind[]) {
+    test('An Appointment writes its own day, and the day a holiday moved it to', () => {
+        assertSame(text(rowDateOf(dated('appointments', { month: 11, day: 28 }), at(2026, 11, 5))), '2026-12-28', 'its own day');
+        const moved = dated('appointments', { month: 11, day: 25, holidayMove: 'before', holidayIds: ['federal-christmas'] });
+        assertSame(text(rowDateOf(moved, at(2026, 11, 5))), '2026-12-24', 'the day it moved to');
+        assertSame(text(rowDateOf(moved, at(2026, 11, 26))), '2026-12-24', 'and it stays that day');
+    });
+
+    test('A kind with no saved date has no such answer', () => {
+        for (const kind of ['daily', 'weekly'] as ReminderKind[]) {
             assertSame(rowDateOf(dated(kind, kind === 'weekly' ? { day: 1 } : {}), at(2026, 11, 5)), null, kind);
         }
+        // Save writes no date on a Bucket List line.
+        assertSame(rowDateOf({ id: 'k', kind: 'bucketlist', label: 'Paris' }, at(2026, 11, 5)), null, 'bucketlist');
     });
 
     // Each kind's own next one after a time left undone, from the start of its
