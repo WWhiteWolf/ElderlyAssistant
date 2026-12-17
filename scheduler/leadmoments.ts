@@ -21,6 +21,7 @@ import {
     dayThatExists,
     daysInMonth,
     daysLater,
+    minutesLater,
     isSameDate,
     monthAhead,
     nearestDayOnWeekday,
@@ -401,18 +402,16 @@ function daysMatching(item: SetSchedule, { year, month }: CivilDay, weekday: Rep
 /**
  * One lead time, as a moment, counted back from the base.
  *
- * Offset amounts are converted by multiplication: minutes times sixty
- * thousand, hours times three million six hundred thousand, and days times
- * eighty-six million four hundred thousand. Clock lead times step the
- * calendar day.
+ * Minutes and hours before are lengths of time, so they are counted as
+ * elapsed time. Days before count calendar days, at the same time of day, so
+ * a clock change in between does not move the time. Clock lead times step the
+ * calendar day to their Settings time.
  */
 function momentFromLead(lead: LeadTime, base: number, clockTimes: ClockTimes): number {
     if (lead.leadFormCode === 'offset') {
-        let howLongBefore = 0;
-        if (lead.leadUnitCode === 'minutes') howLongBefore = lead.leadAmount * 60 * 1000;
-        if (lead.leadUnitCode === 'hours') howLongBefore = lead.leadAmount * 60 * 60 * 1000;
-        if (lead.leadUnitCode === 'days') howLongBefore = lead.leadAmount * 24 * 60 * 60 * 1000;
-        return base - howLongBefore;
+        if (lead.leadUnitCode === 'days') return daysLater(base, -lead.leadAmount);
+        const minutesBefore = lead.leadUnitCode === 'hours' ? lead.leadAmount * 60 : lead.leadAmount;
+        return minutesLater(base, -minutesBefore);
     }
     return clockMoment(lead, base, clockTimes[lead.leadNamedTimeCode]);
 }

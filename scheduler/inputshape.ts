@@ -137,7 +137,6 @@ export type DoneActionCode = 'thisCycle' | 'advanceDate' | 'endItem';
  * threeDaysPastTheNext — three days, even after the next one comes due:
  *   Daily's missed line, where the next one comes the next day (181-new).
  * aWeek — a week.
- * untilNextComesDue — until the next one comes due.
  * untilNewOneDoneOrSnoozed — until the new one is marked Done or snoozed.
  */
 export type HowLongCode =
@@ -148,7 +147,6 @@ export type HowLongCode =
     | 'threeDays'
     | 'threeDaysPastTheNext'
     | 'aWeek'
-    | 'untilNextComesDue'
     | 'untilNewOneDoneOrSnoozed';
 
 /**
@@ -314,8 +312,8 @@ export interface ShapedItemFields {
     /**
      * The item actually has a time.
      *
-     * The wanted-block asks this as its last question: an item with no time
-     * has nothing to arm, though a promise already made to it can still stand.
+     * An item with no time has nothing to arm: no alert is set for it, and it
+     * is never called missed.
      */
     hasDueTimeBit: boolean;
     /**
@@ -419,9 +417,10 @@ export interface ShapedItemFields {
     tickLastsCode: HowLongCode;
 
     /**
-     * The answer to "If it is missed" (#160-new). Left off while unanswered,
-     * and on a kind or a reminder that is not asked; the tree then keeps
-     * the length the kind had before the question.
+     * The answer to "If it is missed" (#160-new). Where it is asked and
+     * nothing is chosen, it is Drop it. It is left off only on a kind or a
+     * reminder that is not asked; the tree then keeps the kind's own
+     * missed-line length.
      */
     whenMissedCode?: WhenMissedCode;
 
@@ -518,9 +517,9 @@ export interface ShapedItemFields {
     /**
      * The lead times, if any.
      *
-     * An empty list is answered by whether the item repeats rather than
-     * globally: repeating items speak at the moment itself, and a one-off
-     * with no lead time speaks never.
+     * The kinds' table puts the moment itself on the list wherever a
+     * reminder speaks at its own time, with any early reminders after it. An
+     * empty list speaks never.
      */
     leadTimeList: LeadTime[];
 

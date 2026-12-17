@@ -52,9 +52,10 @@ export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number)
  * The list with every saved missed day whose warning no longer shows taken
  * off (piece 5a). The tree decides, from the answer to "If it is missed": a
  * line held until deleted stays; one held until the next goes once the new
- * one is marked Done or snoozed; a dropped one goes when the next comes due,
- * or at once on Daily. An item with nothing to take off is handed back
- * exactly as it was.
+ * one is marked Done or snoozed; one held a short while goes after its
+ * kind's own length; a dropped one, or one where nothing was chosen, never
+ * shows. Where the question is not asked, the kind's own length stands. An
+ * item with nothing to take off is handed back exactly as it was.
  */
 export function clearSpentMisses<T extends ReminderItem>(items: T[], now: number): T[] {
     return items.map((item) => {

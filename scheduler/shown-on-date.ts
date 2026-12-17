@@ -33,25 +33,11 @@ export function isDateOf(item: ReminderItem, when: Date): boolean {
 }
 
 /**
- * True when this item belongs on Daily on `when`.
- *
- * Daily items belong every day, and keep their place after Done. Every
- * other reminder belongs on the day its
- * own schedule chose, including a holiday move and a day after the set day,
- * until it is marked done. A Weekly marked done ahead of its day stays off
- * that day. A wait onto another day shows on that day for this time only,
- * and the day it left stays quiet. Bucket List never belongs; it has no day.
- * The tree's belongsOnDaily answers it.
- */
-export function shownOnDate(item: ReminderItem, when: Date): boolean {
-    return decide(controlWordOn(translateReminderItem(item), when, when.getTime())).belongsOnDaily;
-}
-
-/**
  * True when this item is on Daily today.
  *
- * It is what `shownOnDate` answers, and one more thing: a reminder from
- * another page that was due today stays until the day ends, whatever is
+ * It is whether the item belongs on Daily today, and one more thing: a
+ * reminder from another page that was due today stays until the day ends,
+ * whatever is
  * done with it (Patrick, #147-new). Marked done today, it stays with the
  * word Done, when it was on Daily as Done was tapped. Snoozed to another
  * day, it stays with the snoozed line. Skipped, it already stays. Done
@@ -265,8 +251,8 @@ export function doneOnDate(item: ReminderItem, when: Date): boolean {
 /**
  * True when the Done tick shows on the item's own page at `now`.
  *
- * Nothing wipes the ticks (Patrick, #155-new). The tick lasts as long as the
- * warning would, counted from the day it was due: Daily that
+ * Nothing wipes the ticks (Patrick, #155-new). The tick lasts its kind's own
+ * length, from the kinds' table, counted from the day it was due: Daily that
  * day, Weekly three days, the dated kinds a week, Appointments and Bucket
  * List until deleted. The tree's tickShows answers it.
  */

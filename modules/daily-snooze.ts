@@ -1,5 +1,6 @@
 import { pushBackTitleOf } from '../scheduler/banneractions.ts';
 import type { PushBackWordCode } from '../scheduler/inputshape.ts';
+import { minutesLater } from '../constants/dates.ts';
 
 export const DAILY_SHORT_SNOOZE_MINUTES = [1, 5, 10] as const;
 
@@ -8,7 +9,7 @@ export function dailyShortSnoozeLabel(minutes: number): string {
 }
 
 export function dailySnoozeStamp(startsAt: number, minutes: number): number {
-    return startsAt + minutes * 60 * 1000;
+    return minutesLater(startsAt, minutes);
 }
 
 export function dailyShortSnoozeChoices(): {

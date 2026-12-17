@@ -176,7 +176,31 @@ export function runLeadMomentsTests(): void {
                 ],
             }),
             [at(2026, 5, 7, 14, 0)],
-            'three days by multiplication, the same arithmetic readToDo uses',
+            'three days before the tenth at two is the seventh at two',
+        );
+    });
+
+    test('Days before keep the time of day across a clock change', () => {
+        // November 1, 2026 is the day the clocks go back.
+        assertSame(
+            momentsOf({
+                dueMoment: at(2026, 10, 1, 14, 0),
+                leadTimeList: [
+                    { leadFormCode: 'offset', leadAmount: 1, leadUnitCode: 'days', leadIsEarlyBit: true },
+                ],
+            }, at(2026, 9, 25, 9, 0)),
+            [at(2026, 9, 31, 14, 0)],
+            'one day before two o\'clock on November 1 is two o\'clock on October 31',
+        );
+        assertSame(
+            momentsOf({
+                dueMoment: at(2026, 2, 9, 14, 0),
+                leadTimeList: [
+                    { leadFormCode: 'offset', leadAmount: 2, leadUnitCode: 'days', leadIsEarlyBit: true },
+                ],
+            }, at(2026, 2, 1, 9, 0)),
+            [at(2026, 2, 7, 14, 0)],
+            'two days before two o\'clock on March 9 is two o\'clock on March 7, across the spring change',
         );
     });
 

@@ -211,15 +211,18 @@ stand-in for the phone.
 
 Every file in `scheduler/` but the tests, with `constants/dates.ts` and the
 files in `modules/` that the engine stands on, was read again against the
-findings marked Fixed and against the rulings. These seven are what is
+findings marked Fixed and against the rulings. These three are what is
 left. The proof and the better way are at each finding.
 
 - **The app does the wrong thing:** 128, an Appointment a holiday moves.
 - **Against a ruling:** 124, code still reads old saves.
-- **Nothing uses it:** 29, a length.
-- **Wrong words:** 23, comments.
-- **Marked Fixed, with something left:** 11, two pieces by hand; 18, four names only the tests use; 40, date sums by
-  hand.
+- **Marked Fixed, with something left:** 11, noon written by hand in the One Time
+  turn, which goes out with 124.
+
+**Fixed from this list, on the Mac:** 18, 23, 29 and 40, and 11 but for its noon.
+Nothing Patrick sees changes, but an early reminder some days before no longer
+comes an hour off on the night the clocks change; no Edit page choice makes one
+today.
 
 **What holds:** 3 to 10, 12 to 17, 19 to 22, 24, 25, 27's code half, and 39, by
 reading the code and searching the app, with the test set passing. They were not
@@ -550,11 +553,16 @@ which no real tap or alert can meet. As it was found:
   Undo, and two of the files are not yet read.
 
 **11. Dates and times are worked out or worded by hand in many places.
-Fixed, but for two things.**
+Fixed, but for one thing.**
 - **Left:** `modules/one-time-to-appointment.ts` (lines 58 and 59) writes noon by
-  hand. It may go out with finding 124.
-- **Left:** `formatDay` in `scheduler/queueview.ts` (line 158) words a date by
-  hand.
+  hand. It goes out with finding 124.
+- **Fixed:** Scheduled Reminders' "Friday, August 21" is `fullWeekdayDateText`
+  in `constants/dates.ts`, and its weekday alone is `fullDayNameOf`. A moment's
+  "2:05 PM" is `twelveHourTimeOf`, read by Scheduled Reminders, the "Coming up"
+  line and the snooze line, where it was put together by hand three times. The
+  tests are in `scheduler/tests/dates.test.ts`.
+- **Outside the engine, for their own parts:** the Edit page, the date picker,
+  Settings, Save and the log still read a moment's hour and minute by hand.
 
 Each piece below is written once in `constants/dates.ts`, and its
 tests are in `scheduler/tests/dates.test.ts`. "So many days later, at the
@@ -726,12 +734,13 @@ and the first line of `momentsOfTheDay`, line 849, serve a reminder that
 lives on Daily and does not repeat. There is none since One Time came out
 of Daily. Two of the file's imports exist only for them.
 
-**18. Names that nothing uses, or nothing sets. Fixed, but for four names only
-the tests use.** They are not marked as such, as Patrick's decision asks:
-`carriedBitsOf` in `modules/options/holidays/holiday-move.ts`, `describeHowFull`
-in `scheduler/queueview.ts`, `shownOnDate` in `scheduler/shown-on-date.ts`, and
-`waitsUntilNearDaysOf` in `scheduler/translators/translate.ts`. Found by
-searching the whole app. The names this finding first listed are each out of the
+**18. Names that nothing uses, or nothing sets. Fixed.** The last four were
+names only the tests used. `shownOnDate` and `waitsUntilNearDaysOf` now live in
+`scheduler/tests/helpers.ts`. `describeHowFull` is out, with its two tests:
+Scheduled Reminders writes its own words, so that part of finding 111 is done too.
+`carriedBitsOf` in `modules/options/holidays/holiday-move.ts` stays, marked for
+the tests only, since the facts it hands back are gathered privately in that
+file. The names this finding first listed are each out of the
 app, with the tests that held only it: the every-other-week test and the
 last-date test. `weeklyDoneHoldsUntil`'s test now checks the step the app
 takes, `weeklyHoldsUntilAfter`. `scheduler/readers/` is gone: `dayStamp`
@@ -824,16 +833,37 @@ code also builds a new zone formatter on every call,
   the One Time to Appointment turn, `modules/one-time-to-appointment.ts`.
 - Found by reading, not run. Every Done saves the time it marked, on every kind,
   unless the reminder has no time.
+- Where, third, found in the reading for the fix: `belongsToThisSchedule` in
+  `scheduler/inputshape.ts` counts a reminder with no saved `timeSetAt` as set
+  before every moment. Save writes `timeSetAt` on every new reminder, so only an
+  older save has none. The comments at `timeSetAt` in `modules/reminder-types.ts`
+  and at `doneFor` say "Absent on an older save".
 - `weeklyDoneCovers` is not itself an old-save reader: a flexible Weekly counts
   from the Done through it.
+- What goes with the One Time turn, found in the reading for the fix: its noon,
+  the rest of finding 11; the two warning lines it can put on an Appointment's row
+  (`appointmentWarningLines`, read by `components/CadenceListPage.tsx`), with the
+  saved marks `timeSetToNoon` and `dateSetToToday` and Save's clearing of them in
+  `modules/assemble-form-item.ts`; Restore's turn of a backup's list in
+  `modules/backup-restore.ts`; the test file `scheduler/tests/onetimeturn.test.ts`;
+  and the passage **One Time came out of Daily** in
+  `docs/designed-implementation.md`. The Appointments row's fallback to noon for a
+  missing time is then for old saves only, since an Appointment must have a time.
+- Patrick's to answer before it is built: with the turn gone, Restore turns down
+  a whole backup that holds a One Time, as "a reminder this version does not
+  know". Pending 5 tells him the backups he already has still work.
 - Better way: they come out, with their comments, and a Done on a reminder with no
   time keeps the one plain answer it needs. Birthdays from older builds are
-  finding 43 and wait on Patrick.
+  finding 43 and wait on Patrick. The saved shape, Claude's to choose and
+  recommended: Done saves `doneFor` every time, the moment it was tapped where
+  there is no time to mark, so every reader reads `doneFor` alone and none falls
+  back to `doneAt`.
 
 ### Comments and documents that say the wrong thing
 
-**23. Comments that say the wrong thing.** Not built. Each was read against the
-code beside it.
+**23. Comments that say the wrong thing. Fixed.** Each now says what the code
+beside it does, and the app was searched for the same stale words. As it was
+found, each read against the code beside it:
 - `scheduler/scheduler.ts` lines 3 to 5: the one file that touches storage and
   the phone, and "the blocks". `notice.ts` and `warn.ts` touch them too, and the
   blocks are gone. `scheduler/presented.ts` line 7 says the same of the scheduler.
@@ -983,8 +1013,8 @@ that road went with it. The tests half waits.
   goes is a design question.
 - Better way: the bit comes out, with its seven branches.
 
-**29. A length no kind and no answer gives.**
-- Not built. Still in the code at all three places.
+**29. A length no kind and no answer gives. Fixed.** It is off the list of
+lengths, with its two readers. As it was found:
 - Where: `untilNextComesDue`, named in `scheduler/inputshape.ts` lines 147
   and 158, read in `lastsTill` in `scheduler/tree.ts` line 389, and given
   words in `modules/options/when-missed/meaning.ts` line 53.
@@ -1363,8 +1393,13 @@ As it was found:
 
 ### One rule made in more than one place
 
-**40. Calendar sums written outside the dates file. Fixed in what it listed, and
-not everywhere.** Left, found by reading:
+**40. Calendar sums written outside the dates file. Fixed.** The last of them
+read `constants/dates.ts`, each with its test: the days past on a missed line,
+`calendarDaysBetween`; an Appointment's moment and Next Day's time, `timeOn`; the
+weekday a Done fell on, `weekdayOf`; days before, `daysLater`, so they keep the
+time of day across a clock change; and every snooze and early reminder in
+minutes or hours, `minutesLater`, in place of five hand counts of a minute's
+length. As they were found, by reading:
 - the days past on a missed line, divided by a day's length (`scheduler/tree.ts`
   line 550);
 - a date and time put together by hand, in the Appointments row
@@ -2800,8 +2835,9 @@ finding 71.** `snoozeReminder` takes both. As it was found:
   again at Done, lines 310 and 319.
 - Every page in `app/_layout.tsx` says it has no header of its own, and
   `LIST_PAGE` repeats the two settings already given to all, line 303.
-- "Your phone has room for" is written on Scheduled Reminders, line 134, and
-  as `describeHowFull` in `scheduler/queueview.ts`, which only a test uses.
+- "Your phone has room for" was written on Scheduled Reminders, line 134, and
+  as `describeHowFull` in `scheduler/queueview.ts`, which only a test used.
+  **Fixed,** with finding 18: `describeHowFull` is out.
 - Whether adding and changing waits is asked by the list page before it opens
   Edit, and by Edit itself. Calendar and Helper leave it to Edit, so from
   there the form shows for a moment and goes.
@@ -2990,6 +3026,13 @@ open.
   `scheduler/translators/translate.ts`, because the translator reads that file
   for a Birthday's words. It works. The better way settles which file owns a
   Birthday's year, so neither has to be handed the other.
+- **Holidays reads reminders saved before the Options redesign.** A reminder
+  with Holidays on and no ticked list is read as moving for the 11 federal
+  holidays: `tickedHolidayIds` in `modules/options/holidays/meaning.ts` and
+  `tickedHolidaysOf` in `modules/options/holidays/new-year.ts`. Every reminder
+  set up on the Options page saves its list, so only an older save has none. It
+  goes against the ruling on past saves, as finding 124 does. Found by searching,
+  in the reading for finding 124; part two.
 - **When the next one's day starts is worked out twice,** both in
   `scheduler/tree.ts`: in `fireIsLive`, for whether a time is still live, and
   in `snoozeStandingOf`, for when a snooze gives way. Found in the check of

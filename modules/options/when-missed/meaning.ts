@@ -50,8 +50,6 @@ export function shortWhileWordsOf(lasts: HowLongCode): string {
             return 'until it is done or deleted';
         case 'untilDeleted':
             return 'until it is deleted';
-        case 'untilNextComesDue':
-            return 'until the next one comes due';
         case 'untilNewOneDoneOrSnoozed':
             return 'until the new one is done or snoozed';
     }

@@ -1,7 +1,8 @@
 // The words for the days and months, how many days a month has, the calendar
-// sums (a day so many days away, a month so many months away, the weekday a
-// day falls on, the nth weekday of a month), how the app writes a date
-// ("Dec 5, 2026", "Mon Dec 9") and a time, the 12-hour way ("2:05 PM") and
+// sums (a day so many days away, a month so many months away, how many days
+// from one day to another, the weekday a day falls on, the nth weekday of a
+// month), how the app writes a date ("Dec 5, 2026", "Mon Dec 9", "Friday,
+// August 21") and a time, the 12-hour way ("2:05 PM") and
 // the 24-hour way ("09:05"), and the one fixed form the app saves a day in for
 // itself (2026-12-10). Each is kept here once, and the app, the engine and
 // Holidays all read them from here. This file asks nothing of any other, so
@@ -40,6 +41,15 @@ export const MONTH_DELAY_DAYS = 30;
  * nobody gets less than the store page's "1 month".
  */
 export const FREE_MONTH_DAYS = 31;
+
+/**
+ * This many minutes after this moment, as elapsed time: a clock change in
+ * between does not stretch or shorten it. A negative count goes back. Every
+ * snooze and early reminder counted in minutes or hours reads this.
+ */
+export function minutesLater(stamp: number, minutes: number): number {
+    return stamp + minutes * 60_000;
+}
 
 /**
  * This many calendar days after this moment, at the same time of day. It
@@ -94,6 +104,21 @@ export function timeOn(on: CivilDay, hour: number, minute: number): number {
  */
 export function civilDayAhead(on: CivilDay, days: number): CivilDay {
     return civilDayOf(noonOn(on.year, on.month, on.day + days));
+}
+
+/** A day's length in UTC, where every day has the same length. */
+const UTC_DAY_LENGTH = 86_400_000;
+
+/**
+ * How many calendar days from the day `from` falls on to the day `to` falls
+ * on: 1 for the next day, a negative count when `to` is the earlier. It counts
+ * calendar days, so a clock change in between never makes a day longer or
+ * shorter.
+ */
+export function calendarDaysBetween(from: number, to: number): number {
+    const start = civilDayOf(from);
+    const end = civilDayOf(to);
+    return (Date.UTC(end.year, end.month, end.day) - Date.UTC(start.year, start.month, start.day)) / UTC_DAY_LENGTH;
 }
 
 /** The month this many months after this one, and its year; a negative count goes back. Months count from 0. */
@@ -270,7 +295,18 @@ export function dateText(when: Date, now: Date): string {
 
 /** "Mon Dec 9", with the year when it is not this year's: "Mon Dec 9, 2027". */
 export function weekdayDateText(when: Date, now: Date): string {
-    return `${DAY_NAMES[when.getDay()]} ${dateText(when, now)}`;
+    return `${DAY_NAMES[weekdayOf(civilDayOf(when.getTime()))]} ${dateText(when, now)}`;
+}
+
+/** "Friday": the full name of the weekday this moment falls on. */
+export function fullDayNameOf(stamp: number): string {
+    return FULL_DAY_NAMES[weekdayOf(civilDayOf(stamp))];
+}
+
+/** "Friday, August 21": the day this moment falls on, with its weekday and month written out. */
+export function fullWeekdayDateText(stamp: number): string {
+    const on = civilDayOf(stamp);
+    return `${fullDayNameOf(stamp)}, ${FULL_MONTH_NAMES[on.month]} ${on.day}`;
 }
 
 /** A saved time of day, only when it has both its hour and its minute; otherwise nothing. */
@@ -300,6 +336,12 @@ export function halfOfDay(hour: number): 'AM' | 'PM' {
  */
 export function twelveHourTime(hour: number, minute: number): string {
     return `${twelveHourOf(hour)}:${String(minute).padStart(2, '0')} ${halfOfDay(hour)}`;
+}
+
+/** A moment's time of day as the app writes it: "2:05 PM". */
+export function twelveHourTimeOf(stamp: number): string {
+    const when = new Date(stamp);
+    return twelveHourTime(when.getHours(), when.getMinutes());
 }
 
 /**

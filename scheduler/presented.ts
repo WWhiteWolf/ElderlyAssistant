@@ -4,8 +4,8 @@
 // has also finished its work, even when another copy of that banner was already
 // delivered before Done reached the saved list.
 //
-// This file only selects identifiers. The scheduler remains the one place that
-// touches the phone.
+// This file only selects identifiers. The scheduler is the one place that
+// takes them down.
 
 import { doneOnDate } from './shown-on-date.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';

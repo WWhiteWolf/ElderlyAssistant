@@ -7,7 +7,7 @@
 //
 // Nothing here touches storage, the phone, React Native or Expo. It is plain
 // data and plain arithmetic, so Node can run every case of it on a Mac with no
-// build and no simulator — the same shape as the six readers and the reconcile.
+// build and no simulator — the same shape as the decision tree and the reconcile.
 // The scheduler writes the record; the housing reads it and speaks.
 
 import { dayKeyOf, noonOfDayKey, startOfDayAhead, weekdayDateText } from '../constants/dates.ts';

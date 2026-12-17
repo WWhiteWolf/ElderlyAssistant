@@ -19,12 +19,11 @@ import {
     optionsOfferedFor,
     dateLabelTextOf,
     itemNameOf,
-    waitsUntilNearDaysOf,
     sanitizeCurrentReminderItems,
     REMINDER_SOURCE_CODES,
 } from '../translators/translate.ts';
 import { pageNameOfSource } from '../queueview.ts';
-import { CLOCK, momentsFor } from './helpers.ts';
+import { CLOCK, momentsFor, waitsUntilNearDaysOf } from './helpers.ts';
 import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';

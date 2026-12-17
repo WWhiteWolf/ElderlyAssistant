@@ -1,10 +1,12 @@
 // The scheduler's top.
 //
-// This is the one file in the scheduler that touches storage and the phone.
-// Everything it decides is decided by the translators, the blocks and the
-// reconcile, which are plain and are tested; this file only fetches, converts
-// and applies. It is kept thin on purpose, because it is the part Node cannot
-// check.
+// This is the one file that sets and takes down the phone's alerts. It is
+// not the only one that touches storage or speaks: `last-rolled-day.ts` keeps
+// the day of the last roll, and `notice.ts` and `warn.ts` are the engine's two
+// pop-ups. Everything this file decides is decided by the translator, the
+// decision tree and the reconcile, which are plain and are tested; this file
+// only fetches, converts and applies. It is kept thin on purpose, because it
+// is the part Node cannot check.
 //
 // It answers one question — given everything saved on this phone right now,
 // which reminders should exist? — and then makes that true.
@@ -125,10 +127,10 @@ async function rollTheDayOver(): Promise<RunFault[]> {
         let missed: MissableItem[] = [];
         let rolled: ReminderItem[] = [];
         await changeSavedReminderItems(async (items) => {
-            // Daily, Weekly, Monthly, Quarterly, Yearly and Appointments: anything
-            // that fell on an unprocessed day is written as a miss from this
-            // same pre-clear snapshot. Bucket List has no day and is not in this
-            // set.
+            // Daily, Weekly, Monthly, Quarterly, Yearly, Birthdays and
+            // Appointments: anything that fell on an unprocessed day is written
+            // as a miss from this same pre-clear snapshot. Bucket List has no
+            // day and is never missed.
             let next = items;
             if (savedDay) {
                 const days = unprocessedDays(savedDay, now);

@@ -7,7 +7,7 @@
 // how the page draws the record, not a limit on it. Nothing here touches
 // storage or the phone.
 
-import { dateText, twelveHourTime, weekdayDateText } from '../constants/dates.ts';
+import { dateText, twelveHourTimeOf, weekdayDateText } from '../constants/dates.ts';
 
 /** How many missed days keep a line of their own before the rest fold. */
 export const MISSED_LINES_OF_THEIR_OWN = 7;
@@ -49,7 +49,6 @@ export function missedLinesOf(days: number[], now: number): MissedLine[] {
  * 170-new).
  */
 export function comingUpWordsOf(due: number, hasTime: boolean, now: number): string {
-    const when = new Date(due);
-    const day = weekdayDateText(when, new Date(now));
-    return hasTime ? `Coming up ${day}, ${twelveHourTime(when.getHours(), when.getMinutes())}` : `Coming up ${day}`;
+    const day = weekdayDateText(new Date(due), new Date(now));
+    return hasTime ? `Coming up ${day}, ${twelveHourTimeOf(due)}` : `Coming up ${day}`;
 }

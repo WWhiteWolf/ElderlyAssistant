@@ -2,6 +2,7 @@
 // and the engine read.
 
 import {
+    calendarDaysBetween,
     civilDayAhead,
     civilDayOf,
     dateText,
@@ -9,9 +10,12 @@ import {
     daysLater,
     dayThatExists,
     fullDateText,
+    fullDayNameOf,
+    fullWeekdayDateText,
     halfOfDay,
     isRealDay,
     isSameDate,
+    minutesLater,
     monthAhead,
     monthDayText,
     nearestDayOnWeekday,
@@ -25,6 +29,7 @@ import {
     timeOn,
     twelveHourOf,
     twelveHourTime,
+    twelveHourTimeOf,
     hourMinuteOf,
     twentyFourHourTime,
     weekdayDateText,
@@ -182,6 +187,19 @@ export function runDatesTests(): void {
         assertSame(dateText(new Date(2025, 11, 31, 12), now), 'Dec 31, 2025', 'expected the year last year');
     });
 
+    test('A moment\'s time reads the way the app writes it, midnight and noon as twelve', () => {
+        assertSame(twelveHourTimeOf(new Date(2026, 7, 21, 8, 5).getTime()), '8:05 AM', 'expected a morning time');
+        assertSame(twelveHourTimeOf(new Date(2026, 7, 21, 0, 0).getTime()), '12:00 AM', 'expected midnight');
+        assertSame(twelveHourTimeOf(new Date(2026, 7, 21, 12, 0).getTime()), '12:00 PM', 'expected noon');
+        assertSame(twelveHourTimeOf(new Date(2026, 7, 21, 16, 15).getTime()), '4:15 PM', 'expected an afternoon time');
+    });
+
+    test('A day reads with its weekday and month written out', () => {
+        assertSame(fullWeekdayDateText(new Date(2026, 7, 21, 10, 0).getTime()), 'Friday, August 21', 'expected Friday, August 21');
+        assertSame(fullWeekdayDateText(new Date(2026, 11, 13, 23, 59).getTime()), 'Sunday, December 13', 'expected late on a Sunday');
+        assertSame(fullDayNameOf(new Date(2026, 10, 26, 0, 0).getTime()), 'Thursday', 'expected Thanksgiving at midnight a Thursday');
+    });
+
     test('A day reads with its weekday, and with its year when not this year\'s', () => {
         const now = new Date(2026, 11, 10, 9, 0);
         assertSame(weekdayDateText(new Date(2026, 11, 7, 12), now), 'Mon Dec 7', 'expected Monday December 7');
@@ -209,6 +227,14 @@ export function runDatesTests(): void {
         assertSame(civilDayAhead({ year: 2026, month: 11, day: 10 }, 0), { year: 2026, month: 11, day: 10 }, 'expected the day itself');
     });
 
+    test('The days from one day to another count calendar days, across a clock change, forward and back', () => {
+        assertSame(calendarDaysBetween(new Date(2026, 11, 10, 23, 59).getTime(), new Date(2026, 11, 11, 0, 0).getTime()), 1, 'expected one day for a minute across midnight');
+        assertSame(calendarDaysBetween(new Date(2026, 11, 10, 0, 0).getTime(), new Date(2026, 11, 10, 23, 59).getTime()), 0, 'expected the same day');
+        assertSame(calendarDaysBetween(new Date(2026, 2, 7, 0, 0).getTime(), new Date(2026, 2, 10, 0, 0).getTime()), 3, 'expected three days across the spring change');
+        assertSame(calendarDaysBetween(new Date(2026, 9, 31, 0, 0).getTime(), new Date(2026, 10, 3, 0, 0).getTime()), 3, 'expected three days across the autumn change');
+        assertSame(calendarDaysBetween(new Date(2027, 0, 1, 12, 0).getTime(), new Date(2026, 11, 31, 12, 0).getTime()), -1, 'expected one day back across the year');
+    });
+
     test('A month so many months away carries the year, forward and back', () => {
         assertSame(monthAhead(2026, 10, 3), { year: 2027, month: 1 }, 'expected February 2027');
         assertSame(monthAhead(2026, 1, -3), { year: 2025, month: 10 }, 'expected November 2025');
@@ -226,6 +252,15 @@ export function runDatesTests(): void {
         assertSame(nthWeekdayInMonth(2026, 4, 1, -1), 25, 'expected the last Monday in May 2026');
         assertSame(nthWeekdayInMonth(2026, 10, 4, 5), null, 'expected no fifth Thursday');
         assertSame(nthWeekdayInMonth(2026, 10, 4, 0), null, 'expected nothing for a count of nought');
+    });
+
+    test('So many minutes later is elapsed time, so the clock reads an hour more across the spring change', () => {
+        const from = new Date(2026, 11, 10, 9, 15).getTime();
+        assertSame(minutesLater(from, 90), new Date(2026, 11, 10, 10, 45).getTime(), 'expected an hour and a half on');
+        assertSame(minutesLater(from, -15), new Date(2026, 11, 10, 9, 0).getTime(), 'expected a quarter of an hour back');
+        const beforeChange = new Date(2026, 2, 8, 1, 30).getTime();
+        const after = new Date(minutesLater(beforeChange, 60));
+        assertSame([after.getHours(), after.getMinutes()], [3, 30], 'expected 3:30, an hour of elapsed time across the skipped hour');
     });
 
     test('So many days later keeps the time of day, to the second, across a clock change', () => {

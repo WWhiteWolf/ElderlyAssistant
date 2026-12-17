@@ -8,7 +8,7 @@ import type { SavedListRead } from '../../modules/saved-list-store.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import * as dated from '../../modules/advance-dated-item.ts';
 import * as shown from '../shown-on-date.ts';
-import { fireIsLive as fireIsLiveShaped } from '../tree.ts';
+import { controlWordOn, decide, fireIsLive as fireIsLiveShaped } from '../tree.ts';
 import { translateReminderItem } from '../translators/translate.ts';
 import type { CivilDay } from '../../constants/dates.ts';
 
@@ -35,6 +35,26 @@ export function momentsFor(item: ShapedItem, now: number, clockTimes: ClockTimes
     const base = baseMoment(item, now);
     if (base === null) return [];
     return leadMomentsOf(item, base.moment, clockTimes).map((one) => one.at).filter((at) => at > now);
+}
+
+/**
+ * True when this item belongs on Daily on `when`, as the tree's belongsOnDaily
+ * answers it for that day, seen at that moment.
+ *
+ * Daily items belong every day, and keep their place after Done. Every other
+ * reminder belongs on the day its own schedule chose, including a holiday move
+ * and a day after the set day, until it is marked done. A Weekly marked done
+ * ahead of its day stays off that day. A wait onto another day shows on that
+ * day for this time only, and the day it left stays quiet. Bucket List never
+ * belongs; it has no day.
+ */
+export function shownOnDate(item: ReminderItem, when: Date): boolean {
+    return decide(controlWordOn(translateReminderItem(item), when, when.getTime())).belongsOnDaily;
+}
+
+/** How many days ahead a kind's due date may be before it takes a slot, from the kinds' table. */
+export function waitsUntilNearDaysOf(kind: ReminderItem['kind']): number | undefined {
+    return translateReminderItem({ id: 'near', label: 'near', kind }).waitsUntilNearDays;
 }
 
 /** A stand-in for the phone's storage, and what it holds. */

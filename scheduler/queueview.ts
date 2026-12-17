@@ -12,7 +12,7 @@
 // Reminders screen reads, so that a reminder which has quietly gone can be
 // found on a quiet afternoon instead of on the morning it lets you down.
 
-import { FULL_DAY_NAMES, FULL_MONTH_NAMES, startOfDayAhead, twelveHourTime } from '../constants/dates.ts';
+import { fullDayNameOf, fullWeekdayDateText, startOfDayAhead, twelveHourTimeOf } from '../constants/dates.ts';
 import { PAGE_LABELS } from '../constants/page-names.ts';
 import type { QueueEntry } from './reconcile.ts';
 import type { WantedTrigger } from './types.ts';
@@ -148,21 +148,9 @@ export function groupByWhen(reminders: PendingReminder[], now: number): Group[] 
     return groups;
 }
 
-/** A moment's time of day, as the rest of the app writes it — "8:00 AM". */
-export function formatClock(at: number): string {
-    const d = new Date(at);
-    return twelveHourTime(d.getHours(), d.getMinutes());
-}
-
-/** A moment's day — "Friday, August 21". */
-export function formatDay(at: number): string {
-    const d = new Date(at);
-    return `${FULL_DAY_NAMES[d.getDay()]}, ${FULL_MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;
-}
-
 /** A whole moment — "Friday, August 21 at 4:15 PM". */
 export function formatMoment(at: number): string {
-    return `${formatDay(at)} at ${formatClock(at)}`;
+    return `${fullWeekdayDateText(at)} at ${twelveHourTimeOf(at)}`;
 }
 
 /**
@@ -176,9 +164,9 @@ export function formatMoment(at: number): string {
 export function describeWhenNext(reminder: PendingReminder, now: number): string {
     if (reminder.nextDue == null) return 'Time not known';
     const group = groupFor(reminder, now);
-    if (group === 'Today' || group === 'Tomorrow') return formatClock(reminder.nextDue);
+    if (group === 'Today' || group === 'Tomorrow') return twelveHourTimeOf(reminder.nextDue);
     if (group === 'This Week') {
-        return `${FULL_DAY_NAMES[new Date(reminder.nextDue).getDay()]} at ${formatClock(reminder.nextDue)}`;
+        return `${fullDayNameOf(reminder.nextDue)} at ${twelveHourTimeOf(reminder.nextDue)}`;
     }
     return formatMoment(reminder.nextDue);
 }
@@ -187,18 +175,6 @@ export function describeWhenNext(reminder: PendingReminder, now: number): string
 export function describeTrigger(trigger: WantedTrigger | null): string {
     if (!trigger) return 'The app has no record of when this one fires.';
     return `Once, on ${formatMoment(trigger.at)}`;
-}
-
-/**
- * How full the phone is, in plain words.
- *
- * The ceiling is Apple's, and it is the thing that silently throws reminders
- * away, so it is worth saying — but as a sentence rather than as a number in a
- * heading, which is where the engineering language would show.
- */
-export function describeHowFull(held: number, ceiling: number): string {
-    const word = held === 1 ? 'reminder' : 'reminders';
-    return `Your phone is holding ${held} ${word}. It has room for ${ceiling}.`;
 }
 
 /**

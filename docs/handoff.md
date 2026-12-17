@@ -116,7 +116,7 @@ patched.
     Year's; early reminders on Birthdays; how the pages look, since they cannot
     run on the Mac; and that the iPhone's storage keeps showing a value it
     failed to save, which the put-back after a failed save is built on.
-- **Not traced:** the fixes already on build 141, and the 66 open findings.
+- **Not traced:** the fixes already on build 141, and the open findings.
 - **Reading git.** Patrick: "I give you permission to read all the Gits, just
   don't write them." He gave it for the tracing, and again, read-only, for the
   check of the Mac fixes. It runs against the root rule that Claude runs no git
@@ -136,8 +136,11 @@ word of a document.
 - **Do not go looking for more rare "Coming up" cases.** "We're going backwards
   instead of forwards" (Patrick).
 - **The engine has been checked against the code, and what is left is a closed
-  list of seven,** at the head of part one in `docs/code-analysis.md`, with the
-  proof at each finding.
+  list, now three,** at the head of part one in `docs/code-analysis.md`, with the
+  proof at each finding. 18, 23, 29 and 40 are fixed on the Mac, and 11 but for
+  its noon in the One Time turn, which goes with 124. Nothing he sees changes, but
+  an early reminder some days before no longer comes an hour off on the night the
+  clocks change; no Edit page choice makes one today.
 - **Built on the Mac, and waiting for a phone build:** 41 and 123,
   Done ignored on some dated reminders, and a Monthly going silent after four
   years. One walk now says when the next one is. With them 22, a tap translating
@@ -160,7 +163,11 @@ word of a document.
   needs his word before it is built. Claude told him it would wait for later.
 - **The order, agreed with him, with 128 not placed in it:** 11, 18, 23, 29, 40 and
   124, read and built in one fresh sitting (Claude's recommendation, Patrick
-  agreed), with a last check over the whole engine; then one phone build that carries
+  agreed), with a last check over the whole engine. They come before the app's own
+  log (Claude's recommendation, Patrick agreed). 18, 23, 29, 40 and 11 are built
+  but for 11's noon; 124 is next, in a fresh sitting, and waits on one question for
+  him first: whether a
+  backup from an older build that holds a One Time may be turned down by Restore; then one phone build that carries
   the whole engine. Expo 58 and the app's own log are not in that build.
 - **Waiting on Patrick, and meant for that build:** what he wants to see when he
   un-checks something a day or two later. Today a Weekly done on Monday and un-checked
@@ -188,8 +195,8 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 128 findings: 50 finished, 1 withdrawn, 11 about the tests and
-left out, and 66 open. Each finished one says so at its heading, and one with
+Every part is read. There are 128 findings: 52 finished, 1 withdrawn, 11 about the tests and
+left out, and 64 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Open: the closed list. The leads under
@@ -223,7 +230,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 951 of 951.
+several. The test set runs 952 of 952.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher

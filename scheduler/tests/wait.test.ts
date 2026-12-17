@@ -9,11 +9,11 @@ import { DEFAULT_CLOCK_TIMES } from '../clocktimes.ts';
 import { clearSpentTicks } from '../dailyreset.ts';
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
-import { alertInFront, onDailyToday, shownOnDate, skippedThisTimeOf, snoozedLineShows } from '../shown-on-date.ts';
+import { alertInFront, onDailyToday, skippedThisTimeOf, snoozedLineShows } from '../shown-on-date.ts';
 import type { TapPlace } from '../shown-on-date.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { doneTapped } from '../../modules/taps.ts';
-import { advanceDatedItem, withWait } from './helpers.ts';
+import { advanceDatedItem, shownOnDate, withWait } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 const DAY: PushBackCalculationCode = 'after1CalendarDay';

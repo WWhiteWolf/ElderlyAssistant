@@ -4,12 +4,9 @@
 // answers do not change from one day to the next.
 
 import {
-    describeHowFull,
     describeTrigger,
     describeWhatIsNotShown,
     describeWhenNext,
-    formatClock,
-    formatDay,
     formatMoment,
     groupByWhen,
     groupFor,
@@ -241,22 +238,6 @@ export function runQueueViewTests(): void {
 
     // ---- Saying it in words ----------------------------------------------
 
-    test('Morning times read as the rest of the app writes them', () => {
-        assertSame(formatClock(moment(21, 8, 5)), '8:05 AM', 'expected a padded morning time');
-    });
-
-    test('Midnight reads as twelve rather than zero', () => {
-        assertSame(formatClock(moment(21, 0, 0)), '12:00 AM', 'expected midnight');
-    });
-
-    test('Noon reads as twelve in the afternoon', () => {
-        assertSame(formatClock(moment(21, 12, 0)), '12:00 PM', 'expected noon');
-    });
-
-    test('A day reads with its weekday and its date', () => {
-        assertSame(formatDay(NOW), 'Friday, August 21', 'expected the day named');
-    });
-
     test('A whole moment joins the day and the time', () => {
         assertSame(formatMoment(moment(21, 16, 15)), 'Friday, August 21 at 4:15 PM', 'expected both');
     });
@@ -299,18 +280,6 @@ export function runQueueViewTests(): void {
 
     test('A reminder with no known trigger says so plainly', () => {
         assert(describeTrigger(null).includes('no record'), 'expected the plain admission');
-    });
-
-    test('How full the phone is reads as a sentence', () => {
-        assertSame(
-            describeHowFull(23, 64),
-            'Your phone is holding 23 reminders. It has room for 64.',
-            'expected the plain sentence',
-        );
-    });
-
-    test('One reminder is not called reminders', () => {
-        assert(describeHowFull(1, 64).includes('1 reminder.'), 'expected the singular');
     });
 
     test('Nothing hidden means nothing is said about it', () => {

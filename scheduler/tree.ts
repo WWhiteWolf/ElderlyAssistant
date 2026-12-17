@@ -42,7 +42,7 @@ import { pushBackActionsOf } from './banneractions.ts';
 import { belongsToThisSchedule, type HowLongCode, type LeadTime, type ShapedItem, type WhenMissedCode } from './inputshape.ts';
 import type { ClockTimes } from './leadmoments.ts';
 import type { ReminderKind } from '../modules/reminder-types.ts';
-import { dayThatExists, daysLater, isSameDate, noonOfDay, noonOn, sameCalendarDay, startOfDay, startOfDayAhead } from '../constants/dates.ts';
+import { calendarDaysBetween, dayThatExists, daysLater, isSameDate, noonOfDay, noonOn, sameCalendarDay, startOfDay, startOfDayAhead } from '../constants/dates.ts';
 
 // ---------------------------------------------------------------------------
 // The control word
@@ -398,8 +398,6 @@ function lastsTill(lasts: HowLong, d: DayFacts): boolean {
             return d.pastAtMostThreeDays;
         case 'aWeek':
             return d.pastAtMostAWeek && !d.nextOneHasComeDue;
-        case 'untilNextComesDue':
-            return !d.nextOneHasComeDue;
         case 'untilNewOneDoneOrSnoozed':
             return !d.doneOrSnoozedSince;
     }
@@ -544,7 +542,7 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
 
     const skipCoversThisDay = !doneCoversThisDay && coversDay(skippedFire(shaped), stamp);
 
-    const daysPast = place === 'past' ? Math.round((today - dayStart) / 86_400_000) : 0;
+    const daysPast = place === 'past' ? calendarDaysBetween(dayStart, today) : 0;
     const missedOnRecord = place === 'past'
         && (shaped.missedDayStampList ?? []).some((one) => sameCalendarDay(one, stamp));
     const fireThen = place === 'past' && fallsOnThisDay && !snoozedToThisDay ? dayFireOf(shaped, stamp) : null;

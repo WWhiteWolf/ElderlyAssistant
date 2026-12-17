@@ -11,6 +11,7 @@
 // and is never counted, by the engine's one rule, `belongsToThisSchedule`.
 
 import type { ReminderItem } from '../../reminder-types.ts';
+import { civilDayOf, weekdayOf } from '../../../constants/dates.ts';
 import { belongsToThisSchedule, type ShapedItem } from '../../../scheduler/inputshape.ts';
 import type { OptionMeaning, OptionWords } from '../option-shape.ts';
 
@@ -120,7 +121,7 @@ export const flexibleOption: OptionMeaning<'flexible', FlexibleValue> = {
             countsFromDoneBit: true,
             countsFromDoneStamp: from,
             ...(shaped.repeatWeekdayList !== undefined
-                ? { repeatWeekdayList: [{ weekdayNumber: new Date(from).getDay() }] }
+                ? { repeatWeekdayList: [{ weekdayNumber: weekdayOf(civilDayOf(from)) }] }
                 : {}),
         };
     },

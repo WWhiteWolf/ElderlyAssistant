@@ -602,15 +602,11 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
                 && typeof item.day === 'number') {
                 return {
                     hasDueTimeBit: true,
-                    dueMoment: new Date(
-                        item.year,
-                        item.month,
-                        item.day,
+                    dueMoment: timeOn(
+                        { year: item.year, month: item.month, day: item.day },
                         item.hour ?? NO_TIME_HOUR,
                         item.minute ?? NO_TIME_MINUTE,
-                        0,
-                        0,
-                    ).getTime(),
+                    ),
                 };
             }
             return { hasDueTimeBit: false };
@@ -832,11 +828,6 @@ export function itemNameOf(item: ReminderItem): string {
 /** The date line on New and Edit, or Due Date when the table leaves it off. */
 export function dateLabelTextOf(kind: ReminderItem['kind']): string {
     return rulesByKind[kind].dateLabelText ?? 'Due Date';
-}
-
-/** How many days ahead the date may be, from the translator's table. */
-export function waitsUntilNearDaysOf(kind: ReminderItem['kind']): number | undefined {
-    return rulesByKind[kind].waitsUntilNearDays;
 }
 
 /**

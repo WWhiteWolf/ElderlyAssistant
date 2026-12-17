@@ -9,8 +9,8 @@
 // on every return to the front, and a pop-up at those moments would be about
 // nothing the person just did.
 //
-// The words live here rather than in the six screens, so there is one wording
-// to change and no chance of six drifting apart.
+// The words live here rather than on each page that saves, so there is one
+// wording to change and no copies to drift apart.
 
 import { Alert } from 'react-native';
 

@@ -137,6 +137,9 @@ function gatherCarried(
  * `previousOf` is the engine's step back to the occurrence before the
  * upcoming one; it is taken only when Day after is chosen on a reminder
  * that repeats.
+ *
+ * For the tests only: the app asks `nextHolidayFire`, which gathers the same
+ * facts itself. The tests ask for each fact on its own.
  */
 export function carriedBitsOf(
     upcomingFire: Occurrence,

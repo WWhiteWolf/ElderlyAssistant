@@ -1,5 +1,5 @@
 import { PAGE_LABELS } from '../constants/page-names';
-import { DAY_NAMES, fullDateText, sameCalendarDay, twelveHourTime, weekdayDateText } from '../constants/dates';
+import { DAY_NAMES, fullDateText, sameCalendarDay, twelveHourTime, twelveHourTimeOf, weekdayDateText } from '../constants/dates';
 import {
     runDailyReset,
     runScheduler,
@@ -429,8 +429,7 @@ export function snoozeLineOf(item: ReminderItem): string | null {
     const now = Date.now();
     if (skippedThisTimeOf(item, now)) return 'Skipped';
     if (!snoozedLineShows(item, now) || item.snoozedUntil == null) return null;
-    const when = new Date(item.snoozedUntil);
-    const time = twelveHourTime(when.getHours(), when.getMinutes());
+    const time = twelveHourTimeOf(item.snoozedUntil);
     if (sameCalendarDay(item.snoozedUntil, now)) return `Snoozed till: ${time}`;
-    return `Snoozed to ${weekdayDateText(when, new Date(now))} at ${time}`;
+    return `Snoozed to ${weekdayDateText(new Date(item.snoozedUntil), new Date(now))} at ${time}`;
 }

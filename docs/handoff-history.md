@@ -17,6 +17,21 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 231-new (2026-12-16): the engine's list down to three; findings 18, 23, 29 and 40 fixed, and 11 but for its noon, built on the Mac
+
+- **Commit.** Asked; Patrick said the last sitting's work was committed.
+- **The model.** Opus 5.5 on high. The reading was named heavy, the building light to moderate.
+- **The goal.** Patrick's opener named it "Memory 100+ FINDINGS/Engine pieces". No edit without his explicit Go. Read back to him as the engine's six, 11, 18, 23, 29, 40 and 124.
+- **Before or after the app's own log.** He asked Claude to consider it. Claude recommended the engine's six first: nothing he sees changes in them, the log hooks into the same places in the engine and is better fitted once to its finished shape, and the log already waits for a tried phone build. The case for waiting was laid out too: a log on the phone would show what went wrong if the date sums broke something. His decision: "Do the engine's six now, before the log."
+- **The reading and the plan.** The six findings and the engine code behind them were read, with the whole app searched for each fact's home. All six held as written. Three pieces were proposed, each stopping for his review: the quiet tidy-up, dates in one home, and old saves out.
+- **Piece 1, findings 29, 23 and 18.** The missed-line length nothing gave is out. Seven wrong comments say what the code does; two had an unanswered "If it is missed" wrong, which is Drop it. `shownOnDate` and `waitsUntilNearDaysOf` moved into the tests' helpers; `describeHowFull` is out with its two tests, since Scheduled Reminders writes its own words (part of finding 111); `carriedBitsOf` is marked for the tests only.
+- **Piece 2, findings 11 and 40.** "Friday, August 21", the full weekday and a moment's "2:05 PM" each have one home in `constants/dates.ts`. The days past on a missed line, an Appointment's moment, Next Day's time, a flexible Weekly's weekday and days before read the dates file. Days before now keep the time of day across a clock change; no Edit page choice makes one today. Found by the closing check in the piece's own work and fixed: a minute's length was counted by hand in five places, the three short snoozes, Daily's short snoozes and the early reminders in minutes and hours; all read `minutesLater` now. Tests were added for each new home, and one for days before across both clock changes.
+- **Found in the reading, for piece 3.** One more old-save reader in the engine, the guard for a reminder with no saved `timeSetAt`. What goes with the One Time turn is listed under finding 124. Outside the engine: Holidays reads reminders saved before the Options redesign, under "Seen in passing". The Edit page, the date picker, Settings, Save and the log still read a moment's hour and minute by hand, noted at finding 11.
+- **The test count.** The handoff said 951 when the last sitting had ended at 953. After piece 1 it was 951, after piece 2 952.
+- **Room in the session.** He asked whether there was enough room. Claude said piece 2 fitted, and piece 3 should go to a fresh sitting: it reaches Restore, the Appointment rows, the Done readers and the design document, and it waits on his answer about old backups.
+- **Next.** Piece 3, finding 124, in a fresh sitting, after his answer: once the One Time turn is gone, Restore turns down a whole backup from an older build that holds a One Time. Then the last check over the whole engine, then one phone build.
+- **Checks.** TypeScript clean, the code checker clean on every file touched, 952 of 952. Nothing from this sitting is on the phone.
+
 ## 231-new (2026-12-16): the Bucket List page comes off the app for good; "Coming up" put back in both places, built on the Mac
 
 - **Commit.** Asked; Patrick said 230-new was committed.

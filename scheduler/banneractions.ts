@@ -4,7 +4,7 @@
 // read this file. React Native and Expo stay outside it, so Node can prove the
 // action sets and their calendar arithmetic without a phone.
 
-import { MONTH_DELAY_DAYS, NO_TIME_HOUR, NO_TIME_MINUTE, daysLater } from '../constants/dates.ts';
+import { MONTH_DELAY_DAYS, NO_TIME_HOUR, NO_TIME_MINUTE, civilDayAhead, civilDayOf, daysLater, minutesLater, timeOn } from '../constants/dates.ts';
 import type { PushBackWordCode } from './inputshape.ts';
 
 /** Every action identifier Expo may register and return. */
@@ -251,21 +251,18 @@ export function pushBackStampOf(
     now: number,
     item: SavedBannerClock = {},
 ): number {
-    if (code === 'after15ElapsedMinutes') return now + 15 * 60 * 1000;
-    if (code === 'after30ElapsedMinutes') return now + 30 * 60 * 1000;
-    if (code === 'after60ElapsedMinutes') return now + 60 * 60 * 1000;
+    if (code === 'after15ElapsedMinutes') return minutesLater(now, 15);
+    if (code === 'after30ElapsedMinutes') return minutesLater(now, 30);
+    if (code === 'after60ElapsedMinutes') return minutesLater(now, 60);
 
     if (code === 'after1CalendarDay') return daysLater(now, 1);
     if (code === 'after7CalendarDays') return daysLater(now, 7);
     if (code === 'after30CalendarDays') return daysLater(now, MONTH_DELAY_DAYS);
-    const target = new Date(daysLater(now, 1));
-    target.setHours(
+    return timeOn(
+        civilDayAhead(civilDayOf(now), 1),
         typeof item.hour === 'number' ? item.hour : NO_TIME_HOUR,
         typeof item.minute === 'number' ? item.minute : NO_TIME_MINUTE,
-        0,
-        0,
     );
-    return target.getTime();
 }
 
 /** The page-facing push-back choices for one banner set. */

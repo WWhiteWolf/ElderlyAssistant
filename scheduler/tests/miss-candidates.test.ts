@@ -8,9 +8,8 @@ import {
     missablesDueOnDays,
     unprocessedDays,
 } from '../miss-candidates.ts';
-import { shownOnDate } from '../shown-on-date.ts';
 import { dayKeyOf } from '../../constants/dates.ts';
-import { advanceDatedItem, withWait } from './helpers.ts';
+import { advanceDatedItem, shownOnDate, withWait } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 /** This item waited to one exact moment, from the alert. */

@@ -33,7 +33,7 @@ was checked.
 
 Then finish the engine, the order you agreed before. You were told it was finished, and it was not.
 Everything in it marked fixed has now been checked against the code
-itself. Seven things are left, and they are listed in What's Next 6. The
+itself. Three things are left, and they are listed in What's Next 6. The
 Done that was ignored and the Monthly that went silent are fixed on the
 Mac (Pending 8), and so are un-check, answering an older alert, and a new
 reminder called missed (Pending 9). Agreed with you: the rest of the engine's list comes next,
@@ -93,27 +93,28 @@ needs a new build (Pending 10).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 128 of them, 50 finished, 1 withdrawn, 11 about the
-   tests and left out, and 66 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 128 of them, 52 finished, 1 withdrawn, 11 about the
+   tests and left out, and 64 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
    Part one, the engine, is not finished. It was checked on the Mac and
-   not on your phone. Seven things are left in it.
+   not on your phone. Three things are left in it.
    One goes wrong in the app:
    - An Appointment a holiday moves shows on Daily on the holiday, not on
      the day it was moved to, and that is the day it is called missed
      (finding 128). It waits for later, and for your word.
    One goes against what you ruled:
    - The app still reads Dones saved by older builds (finding 124).
-   Three were marked fixed and have something left:
-   - Noon, and one date's words, are still written by hand in two places
-     (finding 11).
-   - Four names that only the tests use (finding 18).
-   - Date sums still done by hand in several places (finding 40).
-   Two change nothing you see:
-   - A length of time nothing uses (finding 29).
-   - Wrong comments in the code (finding 23).
+   One was marked fixed and has something left:
+   - Noon is still written by hand where an old One Time becomes an
+     Appointment (finding 11). It goes with finding 124.
+   Fixed on the Mac, and nothing you see changes: four names only the
+   tests used, a length of time nothing used, wrong comments in the
+   code, and dates and date sums worked out by hand (findings 18, 29, 23,
+   40 and the rest of 11). One small gain: an early reminder set some days
+   before no longer comes an hour off on the night the clocks change. No
+   choice on the Edit page makes one today.
    The leads wait until later. Part two, the Options
    folders and the rest of the app's own files, is read too: findings
    42 to 56, and 120, the holiday dates you type in: if they cannot be read,
@@ -469,6 +470,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+305. 231-new (2026-12-16) — You decided the engine's last findings come
+    before the app's own log. Built on the Mac, and nothing you see
+    changes: four names only the tests used, a length nothing used, wrong
+    comments, and dates and date sums worked out by hand. One small gain: an
+    early reminder set some days before no longer comes an hour off on the
+    night the clocks change. Three things are left in the engine. Tests 952
+    of 952.
 304. 231-new (2026-12-16) — You decided the Bucket List page comes off
     the app for good, so nothing on it is corrected. The red "Coming up"
     line is put back on the Mac in both places it was taken away: a Settings
