@@ -14,8 +14,9 @@
 // One direction: this file never asks the engine, the kinds' table or the
 // translator. The engine hands it the occurrence and a way to step back to the
 // occurrence before, and it reads its calendar sums from `constants/dates.ts`,
-// which asks nothing of any other file. The engine calls it from one place,
-// `movedBase` in `scheduler/leadmoments.ts`.
+// which asks nothing of any other file. The engine calls it only from
+// `scheduler/leadmoments.ts`: `nextHolidayFire` for the next fire, and
+// `movedOccurrence` for one set time on its own.
 
 import { civilDayAhead, civilDayOf, daysLater } from '../../../constants/dates.ts';
 import type { ShapedItem } from '../../../scheduler/inputshape.ts';
@@ -68,8 +69,12 @@ export function moveStepOf(bits: MoveBits): -1 | 0 | 1 {
     return bits.landsOnAnotherBit ? -1 : 1;
 }
 
-/** One occurrence, moved for Holidays when its bits say so: the same time of day, a day away. */
-function movedOccurrence(occurrence: Occurrence, item: ShapedItem): Occurrence {
+/**
+ * One occurrence, moved for Holidays when its bits say so: the same time of
+ * day, a day away. The engine asks this for one set time on its own: the date
+ * Done saves, and the set time a Skip saves and the fire it moves to.
+ */
+export function movedOccurrence(occurrence: Occurrence, item: ShapedItem): Occurrence {
     const step = moveStepOf(moveBitsOf(occurrence, item));
     if (step === 0) {
         return occurrence;

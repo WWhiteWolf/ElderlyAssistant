@@ -415,11 +415,18 @@ export function runMissCandidateTests(): void {
                 kind: 'monthly',
                 weekdayOrdinal: 1,
                 ordinalWeekday: 4,
+                // Save writes the date picked on every Monthly.
+                year: 2026,
+                month: 8,
+                day: 1,
                 label: 'Sit first Thursday',
             })],
             [WEDNESDAY]
         );
         assert(misses.length === 0, 'expected no miss the day before it falls');
+        assertSame(missesOn([item({
+            kind: 'monthly', weekdayOrdinal: 1, ordinalWeekday: 4, year: 2026, month: 8, day: 1, label: 'Sit first Thursday',
+        })], [THURSDAY]).length, 1, 'expected the miss on the Thursday itself');
     });
 
     test('A Weekly miss from a stretch away is one notice line, dated the day it was missed', () => {

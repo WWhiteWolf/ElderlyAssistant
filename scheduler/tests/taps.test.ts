@@ -12,6 +12,9 @@ import { missablesDueOnDays } from '../miss-candidates.ts';
 import { fireAfter } from '../leadmoments.ts';
 import { translateReminderItem } from '../translators/translate.ts';
 import { setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
+import { withHolidayChange } from '../../modules/options/holidays/meaning.ts';
+import { optionValuesFromItem } from '../../modules/options/all-options.ts';
+import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import { CLOCK } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -377,9 +380,17 @@ export function runTapTests(): void {
             assertSame(alertOf(skipped, feb(7, 10)).at, dec(8, 9, 0, 2, 2027), 'the next to sound is March 8');
 
             // The Holidays choice changed on its Edit page after the Skip: Day
-            // after now, the 10th. The Skip belongs to the old schedule.
+            // after now, the 9th. A change to Holidays starts the schedule
+            // again, so the Skip belongs to the old one (Patrick).
             setEnteredHolidayDates([{ holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 }]);
-            const changed: ReminderItem = { ...skipped, holidayMove: 'after', timeSetAt: feb(7, 11) };
+            const values = optionValuesFromItem(skipped);
+            const changed = assembleFormItem({
+                existing: skipped, id: 'r', name: 'Rent', editKind: 'monthly',
+                pendingDay: 0, pendingTime: null, pendingDate: new Date(feb(8, 9)), timeSet: true,
+                reminders: [], quarterlyStep: 'none', note: '', nowMs: feb(7, 11),
+                optionValues: { ...values, holidays: withHolidayChange(values.holidays, { dayAfter: true }) },
+            });
+            assertSame([changed.holidayMove, changed.timeSetAt], ['after', feb(7, 11)], 'Save starts the schedule again');
             assert(!skippedOnDate(changed, new Date(feb(9))), 'a Skip tapped before the change does not count');
             assertSame(alertOf(changed, feb(7, 12)).at, feb(9, 9), 'the 9th sounds');
         } finally {

@@ -45,6 +45,12 @@ instead.
 - **A new day or time saved while a snooze waits replaces the snooze.**
   Taking the time off takes the snooze away too. In his words: "Have the
   new time replace the snooze," and "The snooze should go away also."
+- **A change to Holidays on Edit starts the schedule again, as a new day
+  or time does.** Asked of a Skip, he said: "the Skip no longer counts."
+  Holidays counting as part of the schedule, so that a waiting snooze and
+  an early reminder's OK from before belong to the old schedule too, was
+  Claude's recommendation, and Patrick agreed. What counts as a change is
+  under `timeSetAt` in `docs/designed-implementation.md`.
 - **Do not connect `floatDay`** unless Patrick says otherwise.
 - **"Hold it until the next one comes" stays as it works.** Missed lines
   pile up beside the new one, and all go together once the new one is

@@ -90,29 +90,17 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Next, his decision: a fresh check of the engine's last fixes, in a new sitting,**
-before the engine is called finished and before the phone build. **Then one phone
-build that carries the whole engine.** He makes it.
-It comes before the app's own log (Claude's recommendation, Patrick agreed).
+**Next: one phone build that carries the whole engine.** He makes it. The fresh
+check of the engine's last fixes, findings 129 to 133, was made in a sitting that
+did not do the work, as he decided: they hold, by reading, by searching the whole
+app and by running. Still not covered by any check: the phone, the pages, Done ahead
+of time, holiday moves other than New Year's and Christmas, early reminders on
+Birthdays, and an alert answered with the app closed.
+The build comes before the app's own log (Claude's recommendation, Patrick agreed).
 Expo 58 and the app's own log are not in it.
 
-- **The fresh check** (Patrick), in a sitting that did not do the work. Every
-  finding on the closed list at the head of part one in `docs/code-analysis.md`,
-  129 to 133, is fixed on the Mac, and Save's date words "calendar" and "required"
-  are one word, `pickedDate` (at finding 130). The check reads each against its
-  entry there and against the code, and runs it where it can. Changed:
-  `scheduler/tree.ts`, `scheduler/leadmoments.ts`, `scheduler/shown-on-date.ts`,
-  `scheduler/inputshape.ts`, `scheduler/opening.ts`,
-  `scheduler/translators/translate.ts`, `modules/taps.ts`,
-  `modules/reminder-types.ts`, `modules/assemble-form-item.ts`,
-  `modules/options/when-missed/meaning.ts`, and the line on the saved Skip in
-  `docs/reminder-shape.md`; and the tests `tree`, `taps`, `translatorcadence`,
-  `miss-candidates`, `donemarks`, `remindersfor` and `wait`. Still not covered by
-  any check: the phone, the pages, Done ahead of time, holiday moves other than New
-  Year's and Christmas, early reminders on Birthdays, and an alert answered with
-  the app closed.
 - **What the build carries, built and checked on the Mac.** What to try is Pending 5
-  to 11 in `docs/pending.txt`.
+  to 12 in `docs/pending.txt`.
   - Restore, which leaves out a reminder it does not know and keeps the rest; the
     design is under **Backup** in `docs/designed-implementation.md`.
   - A save that fails says so, and pages that could not read the reminders say so.
@@ -128,6 +116,11 @@ Expo 58 and the app's own log are not in it.
     28, 29, 40, 124, and 129 to 133.
   - A skipped Monthly, Quarterly or Yearly stays skipped when that holiday's date is
     changed on the Holidays page (finding 129).
+  - A change to Holidays on Edit starts the schedule again, as a new day or time
+    does (Patrick), in `docs/rulings.md`; what counts is under `timeSetAt` in
+    `docs/designed-implementation.md`.
+  - Save's Weekly with no time picked takes noon from the dates file, with
+    nothing he sees changing.
 - **Do not tell him a part is finished on the word of a document.** He had been
   told the engine was finished, and it was not.
 - **Do not go looking for more rare "Coming up" cases.** "We're going backwards
@@ -167,13 +160,14 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 133 findings: 60 finished, 1 withdrawn, 11 about the tests and
-left out, and 61 open. Each finished one says so at its heading, and one with
+Every part is read. There are 133 findings: 61 finished, 1 withdrawn, 11 about the tests and
+left out, and 60 open. Each finished one says so at its heading, and one with
 something left says what.
 
-- **Part one, the engine and its tests.** Every finding is fixed on the Mac; the fresh
-  check above comes before it is called finished. The leads under
-  "Found and not checked" wait until later.
+- **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
+  fresh check found the fixes hold; none is tried on the phone. The leads under
+  "Found and not checked" wait until later. Seen in the check and not placed: a day
+  of the person's own goes to the engine with its name, and nothing there reads it.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
   to 56, and 120. Three are faults: 42, a February 29 day of the person's own on
   Holidays, 51, a damaged log, and 120, typed holiday dates that cannot be read.
@@ -248,9 +242,8 @@ worry about past saves". Then and Next Day stay on a Monthly,
 Quarterly or Yearly reminder's own alert on a missing day of the month.
 Found by reading, not run: Then changes nothing on any kind, since the last
 day that exists is already kept; Patrick had never heard of the two
-buttons. "A day at a set time" is still put together by hand in the Appointments row
-of `translate.ts` (finding 40) and in `app/item-edit.tsx`, where `timeOn` in
-`constants/dates.ts` is the home. The Edit page's own noon, where its picker opens for a new
+buttons. "A day at a set time" is still put together by hand in
+`app/item-edit.tsx`, where `timeOn` in `constants/dates.ts` is the home. The Edit page's own noon, where its picker opens for a new
 reminder, is a different fact from the engine's noon and is in finding 111.
 The missing-day mark an alert carries is read back by the reconcile and by
 nothing else.
@@ -276,12 +269,9 @@ The other noted items, and the tester's join link, are on
 
 ## Facts worth carrying
 
-**The code checker reports older findings.** Run on the files Options
-plug-in touched, eslint reports some that predate it: the
-two test-file warnings; the reminder list file's
-imports out of order; and in `scheduler/tree.ts` a name,
-`doneAction`, given a value and never used. Its reports on `components/`
-are all in finding 93 of `docs/code-analysis.md`, and those on `app/` in
+**The code checker is silent on `scheduler/`, `modules/` and
+`constants/`.** Its reports on `components/`
+are in finding 93 of `docs/code-analysis.md`, and those on `app/` in
 finding 115. None is a fault seen in use.
 Changing them is a piece of its own, if Patrick wants it.
 

@@ -424,7 +424,8 @@ export interface ShapedItemFields {
      */
     doneOnDailyBit: boolean;
     /**
-     * When the time or day was last set, or nothing.
+     * When the schedule was last set, or nothing: its day or time, or an
+     * option that is part of it.
      *
      * What came before it belongs to the old schedule: a time saved after
      * its moment had gone by has not spoken yet, and a Done, a Skip, a

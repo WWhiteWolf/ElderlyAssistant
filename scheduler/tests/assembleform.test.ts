@@ -2,6 +2,7 @@
 
 import { assembleFormItem, type AssembleFormParts } from '../../modules/assemble-form-item.ts';
 import { emptyOptionValues } from '../../modules/options/all-options.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE } from '../../constants/dates.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 function parts(changes: Partial<AssembleFormParts> & Pick<AssembleFormParts, 'editKind'>): AssembleFormParts {
@@ -42,6 +43,11 @@ export function runAssembleFormTests(): void {
             [2, undefined, undefined],
             'Weekly’s day is the weekday, not a calendar date',
         );
+    });
+
+    test('Weekly with no time picked is saved at the time of a reminder with no time', () => {
+        const next = assembleFormItem(parts({ editKind: 'weekly', pendingTime: null }));
+        assertSame([next.hour, next.minute], [NO_TIME_HOUR, NO_TIME_MINUTE], 'noon, from the dates file');
     });
 
     test('Monthly with no weekday pattern writes the calendar date', () => {

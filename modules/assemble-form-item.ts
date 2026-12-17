@@ -128,9 +128,10 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
             delete next.minute;
         }
     } else if (timeCode === 'alwaysPendingTime') {
-        const t = parts.pendingTime ?? new Date(new Date().setHours(NO_TIME_HOUR, NO_TIME_MINUTE, 0, 0));
-        next.hour = t.getHours();
-        next.minute = t.getMinutes();
+        // With no time picked, it is at the time of a reminder with no time.
+        const t = parts.pendingTime;
+        next.hour = t === null ? NO_TIME_HOUR : t.getHours();
+        next.minute = t === null ? NO_TIME_MINUTE : t.getMinutes();
     } else if (timeCode === 'alwaysPendingDate') {
         next.hour = parts.pendingDate.getHours();
         next.minute = parts.pendingDate.getMinutes();

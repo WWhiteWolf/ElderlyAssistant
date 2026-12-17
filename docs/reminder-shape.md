@@ -208,7 +208,8 @@ missed.
 Pushing back again moves that moment. `skippedCycleStamp` is the
 set time that was skipped, before any holiday move, and the tree moves it by
 the holidays as they are now; `skippedAtStamp` is when Skip was tapped, and a
-Skip tapped before the day or time was last set belongs to the old schedule.
+Skip tapped before the schedule was last set belongs to the old schedule, under
+`timeSetAt` in `docs/designed-implementation.md`.
 `doneAtStamp` is when Done was pressed; every
 Done saves it.
 
@@ -310,7 +311,8 @@ the new day (#155-new).
 **A snooze, judged once.** The tree alone says which time a saved
 snooze belongs to and when it is over, the same way on every kind. It is
 over once the next one after the time it moved has come due, or once a
-new day or time was saved after it was tapped, or the time taken off.
+new schedule was saved after it was tapped, under `timeSetAt` in
+`docs/designed-implementation.md`, or the time taken off.
 Every reader asks the tree: the rows, Daily, the alerts, the missed
 lines, the row's Snooze and the alert's Delay. One clean-up takes off a
 snooze the tree says is over; the new day itself clears none. An

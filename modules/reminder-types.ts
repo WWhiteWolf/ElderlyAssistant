@@ -89,9 +89,10 @@ export interface ReminderItem
     // When this day and time were saved. A moment before it never spoke, so
     // there is no alert there to snooze and nothing was missed, and a snooze
     // tapped before it belonged to the old time, so the tree counts it as over.
-    // Save writes it on every new reminder and whenever the day or time
-    // changes. With none saved, there is only the one schedule, by the
-    // engine's one rule, `belongsToThisSchedule`.
+    // Save writes it on every new reminder, whenever the day or time
+    // changes, and whenever an option that says it is part of the schedule
+    // changes (`changesSchedule`). With none saved, there is only the one
+    // schedule, by the engine's one rule, `belongsToThisSchedule`.
     timeSetAt?: number;
     // A One Time turned into an Appointment, or an Appointment saved with no
     // time, had its time set to 12 noon or its date set to the day it came

@@ -13,7 +13,7 @@
 // time it is. The file reads nothing, writes nothing, and knows nothing about
 // the phone, so Node can check it in a fraction of a second.
 
-import { nextHolidayFire } from '../modules/options/holidays/holiday-move.ts';
+import { movedOccurrence, nextHolidayFire } from '../modules/options/holidays/holiday-move.ts';
 import { belongsToThisSchedule, type LeadTime, type RepeatWeekday, type ShapedItem } from './inputshape.ts';
 import {
     civilDayAhead,
@@ -101,14 +101,14 @@ export function savedDateAfter(item: ShapedItem, fire: number): CivilDay | null 
     // The first set time, from the saved date on, whose own moment, holiday
     // move included, comes after the one done.
     const found = firstSet(item, item.dueMoment, (set) =>
-        nextHolidayFire(set.base, () => null, item, fire).moment > fire);
+        movedOccurrence(set.base, item).moment > fire);
     return found === null ? null : found.savedDay;
 }
 
 /**
- * The next set occurrence after `now`, moved for Holidays: Holidays' one
- * entry in the engine (Options made plug-in), in
- * `modules/options/holidays/holiday-move.ts`. `previousOf` is the step back
+ * The next set occurrence after `now`, moved for Holidays by
+ * `nextHolidayFire` in `modules/options/holidays/holiday-move.ts`, Holidays'
+ * entry in the engine (Options made plug-in). `previousOf` is the step back
  * to the occurrence before.
  */
 function movedBase(
@@ -439,7 +439,7 @@ export function setTimeOf(shaped: ShapedItem, fire: number): number | null {
     const last = daysLater(fire, 1);
     let set = nextBase(shaped, daysLater(fire, -1) - 1);
     while (set !== null && set.moment <= last) {
-        if (nextHolidayFire(set, () => null, shaped, fire).moment === fire) return set.moment;
+        if (movedOccurrence(set, shaped).moment === fire) return set.moment;
         set = nextBase(shaped, set.moment);
     }
     return null;
@@ -452,7 +452,7 @@ export function setTimeOf(shaped: ShapedItem, fire: number): number | null {
 export function fireOfSetTime(shaped: ShapedItem, setTime: number): number | null {
     const set = nextBase(shaped, setTime - 1);
     if (set === null || set.moment !== setTime) return null;
-    return nextHolidayFire(set, () => null, shaped, setTime).moment;
+    return movedOccurrence(set, shaped).moment;
 }
 
 /** The first fire after this moment. A holiday move back to a day already gone is passed over. */

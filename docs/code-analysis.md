@@ -1582,11 +1582,14 @@ the time it skipped, before any holiday move, and when it was tapped:
 `setTimeOf` in `scheduler/leadmoments.ts`, written by `withSkip` in
 `scheduler/shown-on-date.ts`. `skippedFire` in `scheduler/tree.ts` moves the set time
 by the holidays as they are now, by `fireOfSetTime`, and reads the tap time for
-`belongsToThisSchedule`, as Done and Snooze do; the saved time alone would let a
-"Day before" Skip count after a Holidays choice changed the same day. Tested in
-`scheduler/tests/taps.test.ts`: a typed Ramadan date changed after a Skip, and the
-Holidays choice changed after one. Fifteen tests that saved a Skip by hand carry a
-tap time.
+`belongsToThisSchedule`, as Done and Snooze do, so a Skip from before a new
+schedule does not count. A change to Holidays on Edit starts the schedule again
+(Patrick): Holidays says so by `changesSchedule` in
+`modules/options/holidays/meaning.ts`. Tested in `scheduler/tests/taps.test.ts`: a
+typed Ramadan date changed after a Skip moves the skipped time, and the Holidays
+choice changed after one, through Save, leaves the Skip behind; and in
+`scheduler/tests/holidaysoption.test.ts`, which changes to Holidays start the schedule
+again. Fifteen tests that saved a Skip by hand carry a tap time.
 - Where: `skippedFire` in `scheduler/tree.ts`.
 - What: for a Weekly, and for a Monthly, Quarterly or Yearly, it treats the saved
   Skip as "the set date" and takes the time nearest it, by `weeklyDoneCovers` or by
@@ -1604,8 +1607,7 @@ tap time.
   time, and the saved time read as it is would not, so the skipped one would sound.
   The better way there: Skip saves the cycle, the set time before any holiday move,
   as `docs/reminder-shape.md` already names the saved field, and the tree moves it by
-  the walk the alerts use. Whether the calendar code can hand back that set time is
-  not yet read.
+  the walk the alerts use.
 
 ### Leftovers
 
@@ -1737,7 +1739,8 @@ read old saves; there are more.
 ### Done in more than one place
 
 **44. Save's words for the date: one no kind uses, and two that do the
-same thing.**
+same thing. Fixed, on the Mac, with finding 130:** the words are none,
+weekday and `pickedDate`, in the code and in the design's list.
 - Where: `DateWriteCode` in `scheduler/inputshape.ts`, lines 164 to 170,
   and `assembleFormItem` in `modules/assemble-form-item.ts`, lines 98 to
   116.
@@ -3038,9 +3041,10 @@ own form, which Export and the page each had a part of, is
   drawn; Settings uses `loadSettings` above where it is written; Backup and
   Scheduled Reminders have a form of try the tool does not know. Nothing slow
   was seen.
-- The code checker gives 61 reports on `app/`. Thirteen are quote marks in
-  plain words. Thirty are Home's, nearly all these same two causes. None is a
-  fault by itself.
+- The code checker gave 61 reports on `app/` when this part was read, and
+  gives 64 on 2026-12-17; which three came since is not traced. Thirteen are
+  quote marks in plain words. Thirty are Home's, nearly all these same two
+  causes. None is a fault by itself.
 - Better way: most of it goes with findings 85, 106, 112, 113 and 114. What is
   left is small.
 

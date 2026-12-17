@@ -11,10 +11,12 @@
 // stop with an error. Both are checked below.
 
 import { chosenOptionLinesOfItem, optionValuesOfSaved } from '../../modules/chosen-options.ts';
+import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import {
     emptyOptionValues,
     keepOfferedOptions,
     optionCasesFor,
+    optionValuesFromItem,
     saveStopOf,
     writeOptionValues,
 } from '../../modules/options/all-options.ts';
@@ -23,6 +25,8 @@ import {
     holidaysOption,
     tickedHolidayIds,
     tickedHolidayIdsOfSaved,
+    withHolidayChange,
+    type HolidayChange,
 } from '../../modules/options/holidays/meaning.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import {
@@ -84,7 +88,44 @@ function engineFields(item: ReminderItem): unknown[] {
     return [shaped.holidayMoveCode, shaped.chosenHolidayIdList, shaped.customHolidayDayList, shaped.enteredHolidayDateList];
 }
 
+/** Save this reminder on Edit, its day and time as they were, with one change made on the Holidays page. */
+function savedWithChange(existing: ReminderItem, change: HolidayChange | null): ReminderItem {
+    const values = optionValuesFromItem(existing);
+    return assembleFormItem({
+        existing,
+        id: existing.id,
+        name: existing.label,
+        editKind: existing.kind,
+        pendingDay: 0,
+        pendingTime: null,
+        pendingDate: new Date(existing.year!, existing.month!, existing.day!, existing.hour!, existing.minute!),
+        timeSet: true,
+        reminders: [],
+        quarterlyStep: 'none',
+        optionValues: change === null ? values : { ...values, holidays: withHolidayChange(values.holidays, change) },
+        note: '',
+        nowMs: 777,
+    });
+}
+
 export function runHolidaysOptionTests(): void {
+    test('A change on Edit to what moves the reminder starts its schedule again; the rest does not (Patrick)', () => {
+        const full: ReminderItem = { ...SAVED.full, timeSetAt: 1 };
+        const startsAgain = (existing: ReminderItem, change: HolidayChange | null) =>
+            savedWithChange(existing, change).timeSetAt === 777;
+        assert(!startsAgain(full, null), 'saved unchanged');
+        assert(startsAgain(full, { dayAfter: true }), 'Day after in place of Day before');
+        assert(startsAgain(full, { holidayIds: ['federal-christmas', 'easter'] }), 'a holiday unticked');
+        assert(startsAgain(full, { holidayIds: [], customHolidays: [] }), 'Holidays turned off');
+        assert(!startsAgain(full, { holidayIds: ['tx-san-jacinto-day', 'easter', 'federal-christmas'] }), 'the same holidays in another order');
+        assert(!startsAgain(full, { customHolidays: [{ name: 'Our day', month: 5, day: 14 }] }), 'a day of its own renamed');
+        assert(startsAgain(full, { customHolidays: [{ name: 'Anniversary', month: 5, day: 15 }] }), 'a day of its own on another date');
+        assert(startsAgain(full, { holidayState: 'CA' }), 'a new state, which unticks the old state\'s day');
+        const noStateDays: ReminderItem = { ...SAVED.afterEmptyList, timeSetAt: 1 };
+        assert(!startsAgain(noStateDays, { holidayState: 'CA' }), 'a new state with none of its days ticked');
+        assert(startsAgain({ ...base, timeSetAt: 1 }, { holidayIds: ['easter'] }), 'Holidays turned on');
+    });
+
     test('Holidays\' words are the ones the sheet showed', () => {
         const [one] = optionCasesFor(['holidays']);
         assertSame(

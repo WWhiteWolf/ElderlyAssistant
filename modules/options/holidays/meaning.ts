@@ -190,6 +190,43 @@ export function withHolidayChange(value: HolidaysValue, change: HolidayChange): 
     };
 }
 
+/** What Holidays hands the engine for one reminder's move. */
+type EngineChoice = Pick<ShapedItem, 'holidayMoveCode' | 'chosenHolidayIdList' | 'customHolidayDayList'>;
+
+/**
+ * What Holidays hands the engine for one reminder's move, or nothing while it
+ * is off: the side, the holidays ticked, and the person's own days. The one
+ * list: the engine is handed it, and the schedule rule compares it.
+ */
+function engineChoiceOf(value: HolidaysValue): EngineChoice | null {
+    if (!holidaysAreOn(value)) return null;
+    const custom = (value.customHolidays ?? []).map((one) => ({
+        nameText: one.name,
+        month: one.month,
+        day: one.day,
+        ...(one.year !== undefined ? { year: one.year } : {}),
+    }));
+    return {
+        holidayMoveCode: value.holidayMove,
+        chosenHolidayIdList: tickedHolidayIds(value),
+        ...(custom.length > 0 ? { customHolidayDayList: custom } : {}),
+    };
+}
+
+/**
+ * What moves the reminder, as one text, read from what the engine is handed.
+ * The order of the lists moves nothing, and the engine finds a day of the
+ * person's own by its date alone, so its name moves nothing either.
+ */
+function whatMoves(value: HolidaysValue): string {
+    const choice = engineChoiceOf(value);
+    if (choice === null) return '';
+    const ticked = [...new Set(choice.chosenHolidayIdList)].sort();
+    const ownDates = [...new Set((choice.customHolidayDayList ?? [])
+        .map((one) => `${one.year ?? 'every year'} ${one.month} ${one.day}`))].sort();
+    return JSON.stringify([choice.holidayMoveCode, ticked, ownDates]);
+}
+
 /** "A, B and C", for the words that name holidays. */
 function namesInWords(names: readonly string[]): string {
     return names.length === 1
@@ -232,6 +269,14 @@ export const holidaysOption: OptionMeaning<'holidays', HolidaysValue> = {
         return `${WORDS.name}: ${side} · ${count} ${count === 1 ? 'day' : 'days'}`;
     },
 
+    // Holidays is part of the schedule: a change on Edit to what moves the
+    // reminder starts it again, as a new day or time does, so a Skip, a
+    // snooze or an OK from before belongs to the old schedule (Patrick). A
+    // date typed for a holiday is not a Save, and a Skip moves with it.
+    changesSchedule(before, after) {
+        return whatMoves(before) !== whatMoves(after);
+    },
+
     // A ticked holiday showing question marks for the year stops Save until
     // its date is picked or it is unticked (Patrick, 182-new).
     stopsSave(value, { year }): SaveStop | undefined {
@@ -253,20 +298,12 @@ export const holidaysOption: OptionMeaning<'holidays', HolidaysValue> = {
     // the app's typed dates go across together. The typed dates are the
     // app's one copy, handed to every reminder.
     toEngine(saved, shaped): ShapedItem {
-        const value = read(saved);
-        if (!holidaysAreOn(value)) return shaped;
-        const custom = (value.customHolidays ?? []).map((one) => ({
-            nameText: one.name,
-            month: one.month,
-            day: one.day,
-            ...(one.year !== undefined ? { year: one.year } : {}),
-        }));
+        const choice = engineChoiceOf(read(saved));
+        if (choice === null) return shaped;
         const entered = enteredHolidayDates();
         return {
             ...shaped,
-            holidayMoveCode: value.holidayMove,
-            chosenHolidayIdList: tickedHolidayIds(value),
-            ...(custom.length > 0 ? { customHolidayDayList: custom } : {}),
+            ...choice,
             ...(entered.length > 0 ? { enteredHolidayDateList: [...entered] } : {}),
         };
     },

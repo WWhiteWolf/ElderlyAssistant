@@ -814,6 +814,7 @@ export function runRemindersForTests(): void {
             [{
                 id: 'l1', kind: 'appointments', label: 'Call', year: 2026, month: 5, day: 10, hour: 14, minute: 0,
                 skippedCycleStamp: new Date(2026, 5, 1, 18, 0, 0, 0).getTime(),
+                skippedAt: new Date(2026, 5, 1, 18, 5, 0, 0).getTime(),
             }],
             now,
             CLOCK,

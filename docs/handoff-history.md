@@ -17,6 +17,21 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 236-new (2026-12-17): the fresh check of findings 129 to 133, which hold; a change to Holidays on Edit starts the schedule again, by Patrick's decision; Save's noon from the dates file; the out-of-date writing put right
+
+- **Commit.** Patrick said 235-new was committed.
+- **The model.** Opus 5.5 on high. Each piece named heavy or light before it began.
+- **The goal.** Patrick's opener named it "Memory 100+ FINISH Engine final check": the fresh check, in a sitting that did not do the work. No edit without his explicit Go.
+- **The check.** Findings 129 to 133 read against their entries and the code, with every word taken out searched for across the app; the seven changed tests read; the whole set, TypeScript and the code checker run; and Save run from the scratch folder. The five fixes hold. Three of the seven tests were at first only searched, which Patrick's later check of the work caught; read whole, one test of a Monthly with no date passed for a reason other than its name, and one Skip test did too. Both now prove what their names say.
+- **Found, and decided (Patrick).** A change to Holidays on Edit did not start the schedule again, so a Skip carried to the moved day; the Ramadan test had written the schedule stamp by hand, and finding 129's entry gave that case as the reason for the tap time. Asked what a Skip should do, he said "the Skip no longer counts." Claude recommended Holidays count as part of the schedule, as Flexible and the Monthly pair do, and he agreed. Built: `changesSchedule` in `modules/options/holidays/meaning.ts`, by what moves the reminder, the side, the holidays ticked and the dates of the person's own days, read from the one list Holidays hands the engine, `engineChoiceOf`. A typed holiday date is not a Save, and a Skip moves with it. Tested through Save. Written in `docs/rulings.md`, under `timeSetAt` in `docs/designed-implementation.md`, in `docs/reminder-shape.md`'s Skip and snooze lines, at finding 129, and as Pending 12.
+- **Save's noon (Patrick).** A Weekly saved with no time picked takes noon from `NO_TIME_HOUR` and `NO_TIME_MINUTE` in `constants/dates.ts`, in place of a date built by hand. Tested. Nothing he sees changes.
+- **The plain holiday move.** The date Done saves and the Skip's two sums now ask `movedOccurrence` in `modules/options/holidays/holiday-move.ts`, in place of the next-fire sum with nothing to step back to.
+- **Writing put right.** The design's list of Save's date words is none, weekday and `pickedDate`; finding 44 is marked Fixed with 130; the holiday-move file's header names its callers; the handoff's code-checker paragraph and its Appointments-row line are current; finding 115 records 64 reports on `app/` against the 61 it counted, the three new ones not traced.
+- **Patrick's check of the work** against "do not use an easier way over the better or best way" found five shortcuts of this sitting's own, all fixed: the Holidays list written twice, the typed-date point in two documents, a handoff sentence carried unchecked, the side door to the plain holiday move not brought to him during the check, and the tests not all read.
+- **Counts.** 133 findings: 61 finished, 1 withdrawn, 11 about the tests, 60 open.
+- **Next.** One phone build that carries the whole engine and Pending 5 to 12. Still waiting, older than this sitting: an own day's name goes to the engine and nothing there reads it.
+- **Checks.** TypeScript silent; the code checker silent on `scheduler/`, `modules/` and `constants/`; 962 of 962. Nothing from this sitting is on the phone.
+
 ## 235-new (2026-12-17): the engine's closed list, findings 129 to 133, fixed on the Mac; Skip saves its set time and tap time; Save's two date words merged into `pickedDate`; a fresh check next, by Patrick's decision
 
 - **Commit.** Asked; Patrick said the last sitting's work was committed.

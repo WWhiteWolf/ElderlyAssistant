@@ -199,13 +199,13 @@ translator and banner boundaries are:
 - **What Done does** — thisCycle, advanceDate, endItem. This code is
   on the translator's table. The two-way bit is not enough, because
   there are three actions. The code replaces that bit.
-- **What Save writes for the date** — none, weekday, calendar, today,
-  required. This code is on the translator's table. none drops year,
-  month, and day. weekday writes the weekday number as day, and drops
-  year and month. calendar always writes the pending date, the day
-  the reminder starts from. A weekday pattern is written beside it, and its
-  first time is the first one on or after that date.
-  today writes today’s date. required always writes the pending date.
+- **What Save writes for the date** — none, weekday, pickedDate. This
+  code is on the translator's table. none drops year, month, and day.
+  weekday writes the weekday number as day, and drops year and month.
+  pickedDate always writes the date picked: an Appointment's day, a
+  Birthday's date, and the day a Monthly, Quarterly or Yearly starts from.
+  On those three, a weekday pattern is written beside it, and its first
+  time is the first one on or after that date.
 - **What Save writes for the time** — none, ifPendingTime,
   alwaysPendingTime, alwaysPendingDate, ifTimeSet. This code is on the
   translator's table. none drops hour and minute. ifPendingTime writes
@@ -676,8 +676,11 @@ live firing**. On a page, the row's Snooze comes when the alert comes,
 while the page is open, without leaving the page.
 
 Save writes `timeSetAt` when the day or time is new or changed, or an
-option that is part of the schedule changes, as Flexible and the Monthly
-pair are. Anything at or before it belongs to the old schedule: a moment
+option that is part of the schedule changes, as Flexible, the Monthly
+pair and Holidays are. Holidays changes it when what moves the reminder
+changes: the side, the holidays ticked, or the date of a day of the
+person's own. A date typed for a holiday is not a Save, and a Skip moves
+with it. Anything at or before it belongs to the old schedule: a moment
 before it never spoke, so a reminder added after its time has no Snooze
 until it comes up and is not called missed for it, and a Done, a Skip, a snooze
 or an early reminder's OK from before it belongs

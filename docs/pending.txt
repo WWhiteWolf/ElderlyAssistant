@@ -21,10 +21,11 @@ WHAT'S NEXT
 The engine: the five small things the check over the whole engine found
 (Done 307) are all fixed on the Mac (Done 308). Nothing on the engine's
 list is left. None of it is tried on your phone yet.
-Your decision: a new sitting checks this work, fresh, before the engine is
-called finished and before the phone build.
-Then: one phone build that carries the whole engine and everything in
-Pending 5 to 11.
+The fresh check of that work is made: the five fixes hold, by reading, by
+searching the whole app and by running. It found one thing for you, now
+decided and built on the Mac (Pending 12).
+Next: one phone build that carries the whole engine and everything in
+Pending 5 to 12.
 
 Waiting on you, from the engine work:
 - A reminder saved before the app began noting when its day or time was
@@ -84,8 +85,8 @@ docs/code-analysis.md).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 133 of them, 60 finished, 1 withdrawn, 11 about the
-   tests and left out, and 61 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 133 of them, 61 finished, 1 withdrawn, 11 about the
+   tests and left out, and 60 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
@@ -165,7 +166,7 @@ Things waiting on something — mostly on a build.
 
 1. WHAT TO LOOK FOR ON YOUR PHONE. Build 141 is on it, installed after
    deleting the app. It carries everything built so far except what is in
-   Pending 5 to 11. What you will see, besides Pending 2, 3 and 4:
+   Pending 5 to 12. What you will see, besides Pending 2, 3 and 4:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -357,6 +358,18 @@ Things waiting on something — mostly on a build.
      24th, and on the 25th it should not be called missed.
    - Make a Monthly on the 25th, moved the same way. Its row should say
      Dec 24. Mark it Done, and the row should say Jan 25.
+12. A CHANGE TO HOLIDAYS STARTS THE REMINDER OVER. Built on the Mac; it
+   needs a new build. Your decision: when you change a reminder's Holidays
+   on Edit after a Skip, the Skip no longer counts. It works as a new day or
+   time does: a waiting Snooze or Delay goes too. What counts is a change to
+   what moves it: Day before or Day after, the holidays ticked, or the date
+   of a day of your own. Renaming a day of your own does not, and neither
+   does typing a holiday's date on the Holidays page: a Skip moves with that
+   date. Worth trying:
+   - Skip a Monthly that a holiday moves. Then on Edit change Day before to
+     Day after, and Save. It should sound on its new day.
+   - Skip one again, then open it on Edit and Save without changing
+     anything. It should stay skipped.
 
 
 NOTED, NOT STARTED
@@ -416,6 +429,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+309. 236-new (2026-12-17) — A fresh sitting checked the engine's last five
+    fixes: they hold. You decided that changing a reminder's Holidays on Edit
+    after a Skip means the Skip no longer counts; built on the Mac, so a
+    change to Holidays starts the reminder over, as a new day or time does
+    (Pending 12). A Weekly saved with no time takes its noon from the one
+    place the app keeps it. Out-of-date writing in the documents put right,
+    and your check of the work found five shortcuts of the sitting's own,
+    all fixed. Nothing you see changes besides Pending 12. Tests 962 of 962.
 308. 235-new (2026-12-17) — The five small things left in the engine are
     fixed on the Mac: the unused "today's date" word is gone; a Monthly,
     Quarterly or Yearly with no date has no time, as a Weekly with no day;
