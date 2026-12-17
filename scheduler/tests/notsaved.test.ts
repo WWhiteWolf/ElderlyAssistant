@@ -17,7 +17,7 @@ import {
     tapOn,
 } from '../../modules/not-saved.ts';
 import { enteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
-import { clearEnteredHolidayDate, saveEnteredHolidayDate } from '../../modules/options/holidays/holiday-dates.ts';
+import { createTypedDateStore } from '../../modules/options/holidays/holiday-dates.ts';
 import { withPutBack, type KeyValueStorage } from '../../modules/phone-storage.ts';
 import { createSavedReminderListStore } from '../../modules/reminder-list-storage.ts';
 import { SavedListUnread } from '../../modules/saved-list-store.ts';
@@ -84,6 +84,7 @@ const HANDED_ON: Record<string, string[]> = {
     'modules/reminder-list-storage.ts': ['changeSavedReminderItems'],
     'modules/reminder-items.ts': ['changeReminders'],
     'modules/history-log.ts': ['.logTap'],
+    'modules/options/holidays/holiday-dates.ts': ['.setLostDatesMark'],
     'scheduler/last-rolled-day.ts': ['writeLastRolledDay'],
 };
 
@@ -236,13 +237,14 @@ export async function runNotSavedTests(): Promise<void> {
         const { storage, onDisk, phone } = iPhoneStorage();
         const app = withPutBack(storage);
         const logs = createReminderLogs(app);
+        const typed = createTypedDateStore(app);
         phone.refuses = true;
         const saves: [string, () => Promise<boolean>][] = [
             ['the name', () => writeUserName(app, 'Pat')],
             ['a Settings time', () => writeClockTime(app, 'morning', { hour: 7, minute: 0 }, Date.now())],
             ['the Home order', () => writeHomeArrangement(app, HOME_BADGES)],
-            ['a holiday date', () => saveEnteredHolidayDate(app, { holidayIdText: 'diwali', year: 2027, month: 9, day: 29 })],
-            ['taking one away', () => clearEnteredHolidayDate(app, 'diwali', 2027)],
+            ['a holiday date', () => typed.save({ holidayIdText: 'diwali', year: 2027, month: 9, day: 29 })],
+            ['taking one away', () => typed.clear('diwali', 2027)],
             ['a log note', () => logs.setNote('daily', 'a', 'note')],
             ['a log line deleted', () => logs.deleteLine('daily', 'a')],
             ['Clear All', () => logs.clear('daily')],

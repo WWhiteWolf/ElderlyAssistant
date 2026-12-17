@@ -18,6 +18,7 @@ import { runHealthTests } from './health.test.ts';
 import { runMissCandidateTests } from './miss-candidates.test.ts';
 import { runArmDepthTests } from './armdepth.test.ts';
 import { runTranslatorCadenceTests } from './translatorcadence.test.ts';
+import { runTypedDateTests } from './typeddates.test.ts';
 import { runAssembleFormTests } from './assembleform.test.ts';
 import { runAdvanceDatedTests } from './advancedated.test.ts';
 import { runBirthYearTests } from './birthyear.test.ts';
@@ -125,6 +126,9 @@ runWaitTests();
 
     console.log('\nThe New Year notice');
     runNewYearTests();
+
+    console.log('\nThe typed holiday dates');
+    await runTypedDateTests();
 
     console.log('\nLead moments');
     runLeadMomentsTests();

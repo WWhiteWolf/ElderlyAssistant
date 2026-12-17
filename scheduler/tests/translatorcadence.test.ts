@@ -25,7 +25,12 @@ import {
 import { pageNameOfSource } from '../queueview.ts';
 import { offeringKindsOf } from '../../modules/chosen-options.ts';
 import { CLOCK, momentsFor, waitsUntilNearDaysOf } from './helpers.ts';
-import { enteredHolidayDates, FEDERAL_HOLIDAY_IDS, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
+import {
+    enteredHolidayDates,
+    FEDERAL_HOLIDAY_IDS,
+    sanitizeEnteredHolidayDates,
+    setEnteredHolidayDates,
+} from '../../modules/options/holidays/holiday-lists.ts';
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import {
@@ -1057,20 +1062,21 @@ export function runTranslatorCadenceTests(): void {
     });
 
     test('The typed dates are the app\'s one copy, handed to every reminder', () => {
-        setEnteredHolidayDates([
+        setEnteredHolidayDates(sanitizeEnteredHolidayDates([
             { holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 },
             { holidayIdText: 'christmas', year: 2027, month: 11, day: 26 },
             { holidayIdText: 'ramadan', year: 2027, month: 1, day: 30 },
-        ]);
+        ]));
         try {
+            const want = [{ holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 }];
             assertSame(
                 enteredHolidayDates(),
-                [{ holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 }],
+                { knownBit: true, dates: want },
                 'a set date is not typed over, and 30 February is passed over',
             );
             const a = shapeOf(item({ kind: 'monthly', year: 2027, month: 1, day: 8, hour: 9, minute: 0, holidayMove: 'before', holidayIds: ['ramadan'] }));
             const b = shapeOf(item({ id: 'i2', kind: 'yearly', year: 2027, month: 1, day: 8, hour: 9, minute: 0, holidayMove: 'after', holidayIds: [] }));
-            assertSame([a.enteredHolidayDateList, b.enteredHolidayDateList], [enteredHolidayDates(), enteredHolidayDates()], 'both reminders');
+            assertSame([a.enteredHolidayDateList, b.enteredHolidayDateList], [want, want], 'both reminders');
         } finally {
             setEnteredHolidayDates([]);
         }

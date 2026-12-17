@@ -24,6 +24,7 @@
 
 import {
     civilDayAhead,
+    dayThatExists,
     isRealDay,
     nthWeekdayInMonth,
     sameCivilDay,
@@ -499,6 +500,19 @@ export interface HolidayChoice {
 }
 
 /**
+ * The calendar day a day of the person's own stands for in a year: its own
+ * date when it has a year and so comes once, or that year's date when it
+ * comes every year. A day the month does not have in that year is the
+ * month's last, so a February 29 is the 28th in a year without one
+ * (Patrick). The move and the Holidays page both place a day of one's own
+ * here.
+ */
+export function ownDayIn(own: Pick<CustomHolidayDay, 'month' | 'day' | 'year'>, year: number): CivilDay {
+    const placedYear = own.year ?? year;
+    return { year: placedYear, month: own.month, day: dayThatExists(placedYear, own.month, own.day) };
+}
+
+/**
  * Which of this reminder's chosen days fall on a calendar day, by name: a
  * holiday's id, or `custom-0` through `custom-2` for the person's own days.
  * Empty when none does. The names let a move tell the same holiday's kept
@@ -522,11 +536,7 @@ export function chosenDaysOn(on: CivilDay, choice: HolidayChoice): string[] {
         }
     }
     (choice.customHolidayDayList ?? []).forEach((custom, index) => {
-        if (
-            custom.month === on.month
-            && custom.day === on.day
-            && (custom.year === undefined || custom.year === on.year)
-        ) {
+        if (sameCivilDay(ownDayIn(custom, on.year), on)) {
             found.push(`custom-${index}`);
         }
     });
@@ -694,23 +704,47 @@ function isFederalHolidayItself(on: CivilDay): boolean {
 
 // ---- the dates the person typed, kept once for the whole app ----
 
-// The app's one copy, in memory. The phone's storage is the record: it is
-// read into this copy when the app opens, and saving a typed date writes the
-// storage and this copy together (`holiday-dates.ts`). The
+// The app's one copy, in memory. The phone's storage is the record; when it
+// is read into this copy, and how saving writes the storage and this copy
+// together, is in `holiday-dates.ts`. The
 // translator hands this copy to every reminder, so it never waits on
 // storage. Whoever shows the dates watches the copy, and is told each time
 // it is replaced, so a saved, cleared or restored date shows at once.
-let typedDates: readonly EnteredHolidayDate[] = [];
+
+/**
+ * The typed dates as the app knows them. Until they are read, and while the
+ * phone will not hand them over, they are not known, which is not the same as
+ * none typed, so the copy then has no dates: the TypeScript check stops
+ * whoever uses them before asking whether they are known.
+ */
+export type TypedDates =
+    | { knownBit: true; dates: readonly EnteredHolidayDate[] }
+    | { knownBit: false };
+
+// Not known until the first read, so nothing before it takes them as none typed.
+let typedDates: TypedDates = { knownBit: false };
 const typedDateWatchers = new Set<() => void>();
 
-/** The typed dates the translator hands to every reminder. */
-export function enteredHolidayDates(): readonly EnteredHolidayDate[] {
+/** The typed dates the translator hands to every reminder, or not known. */
+export function enteredHolidayDates(): TypedDates {
     return typedDates;
 }
 
-/** Replace the in-memory copy, after a read or a write of the storage. */
-export function setEnteredHolidayDates(list: readonly EnteredHolidayDate[]): void {
-    typedDates = sanitizeEnteredHolidayDates(list);
+/**
+ * Replace the in-memory copy, after a read or a write of the storage, with
+ * dates already kept to those that count (`sanitizeEnteredHolidayDates`).
+ */
+export function setEnteredHolidayDates(dates: readonly EnteredHolidayDate[]): void {
+    replaceTypedDates({ knownBit: true, dates });
+}
+
+/** The phone would not hand the typed dates over: the copy is not known until a read works. */
+export function setEnteredHolidayDatesUnknown(): void {
+    replaceTypedDates({ knownBit: false });
+}
+
+function replaceTypedDates(next: TypedDates): void {
+    typedDates = next;
     for (const watcher of [...typedDateWatchers]) watcher();
 }
 
@@ -741,8 +775,32 @@ export function undoTypedDateWords(
 }
 
 /**
- * Keep only real typed dates: a holiday whose date is the person's to edit,
- * in a year it is held, on a day that exists. One per holiday and year; the later one wins.
+ * A typed date that can be read: a holiday's id and a day that exists. One
+ * that cannot be read is damaged; one that can be read may still no longer
+ * count, which `sanitizeEnteredHolidayDates` decides.
+ */
+export function readableTypedDate(value: unknown): EnteredHolidayDate | undefined {
+    if (!value || typeof value !== 'object') {
+        return undefined;
+    }
+    const { holidayIdText, year, month, day } = value as Partial<EnteredHolidayDate>;
+    if (
+        typeof holidayIdText !== 'string'
+        || typeof year !== 'number'
+        || typeof month !== 'number'
+        || typeof day !== 'number'
+        || !isRealDay(year, month, day)
+    ) {
+        return undefined;
+    }
+    return { holidayIdText, year, month, day };
+}
+
+/**
+ * Keep only the typed dates that count: readable, for a holiday whose date is
+ * the person's to edit, in a year it is held. One per holiday and year; the
+ * later one wins. One that no longer counts, as for a holiday the lists no
+ * longer hold, is passed over without a word: it is not damage.
  */
 export function sanitizeEnteredHolidayDates(value: unknown): EnteredHolidayDate[] {
     if (!Array.isArray(value)) {
@@ -750,26 +808,19 @@ export function sanitizeEnteredHolidayDates(value: unknown): EnteredHolidayDate[
     }
     const byKey = new Map<string, EnteredHolidayDate>();
     for (const one of value) {
-        if (!one || typeof one !== 'object') {
+        const typed = readableTypedDate(one);
+        if (typed === undefined) {
             continue;
         }
-        const { holidayIdText, year, month, day } = one as Partial<EnteredHolidayDate>;
-        if (typeof holidayIdText !== 'string') {
-            continue;
-        }
-        const holiday = BY_ID.get(holidayIdText);
+        const holiday = BY_ID.get(typed.holidayIdText);
         if (
             holiday === undefined
             || !holidayDateIsEditableBit(holiday)
-            || typeof year !== 'number'
-            || !holidayIsHeldIn(holiday, year)
-            || typeof month !== 'number'
-            || typeof day !== 'number'
-            || !isRealDay(year, month, day)
+            || !holidayIsHeldIn(holiday, typed.year)
         ) {
             continue;
         }
-        byKey.set(`${holidayIdText}:${year}`, { holidayIdText, year, month, day });
+        byKey.set(`${typed.holidayIdText}:${typed.year}`, typed);
     }
     return [...byKey.values()];
 }

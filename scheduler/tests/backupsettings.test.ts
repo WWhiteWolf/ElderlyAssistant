@@ -3,11 +3,7 @@ import {
     readBackupSettings,
     settingsFromBackup,
 } from '../../modules/backup-settings.ts';
-import {
-    clearEnteredHolidayDate,
-    loadEnteredHolidayDates,
-    saveEnteredHolidayDate,
-} from '../../modules/options/holidays/holiday-dates.ts';
+import { createTypedDateStore } from '../../modules/options/holidays/holiday-dates.ts';
 import { enteredHolidayDates, setEnteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 import { memoryStorage } from './helpers.ts';
 import { assert, assertSame, asyncTest, test } from './runner.ts';
@@ -60,20 +56,21 @@ export async function runBackupSettingsTests(): Promise<void> {
             getItem: async (key: string) => kept.get(key) ?? null,
             setItem: async (key: string, value: string) => { kept.set(key, value); },
         };
+        const typed = createTypedDateStore(storage);
         try {
-            await saveEnteredHolidayDate(storage, { holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 });
-            await saveEnteredHolidayDate(storage, { holidayIdText: 'diwali', year: 2027, month: 9, day: 29 });
-            await saveEnteredHolidayDate(storage, { holidayIdText: 'ramadan', year: 2027, month: 1, day: 9 });
+            await typed.save({ holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 });
+            await typed.save({ holidayIdText: 'diwali', year: 2027, month: 9, day: 29 });
+            await typed.save({ holidayIdText: 'ramadan', year: 2027, month: 1, day: 9 });
             const want = [
                 { holidayIdText: 'ramadan', year: 2027, month: 1, day: 9 },
                 { holidayIdText: 'diwali', year: 2027, month: 9, day: 29 },
             ];
             assertSame(JSON.parse(kept.get(NAME('holidayDates')) ?? '[]'), want, 'in storage, the later date for a year wins');
-            assertSame(enteredHolidayDates(), want, 'in the app\'s copy at once');
-            await clearEnteredHolidayDate(storage, 'diwali', 2027);
+            assertSame(enteredHolidayDates(), { knownBit: true, dates: want }, 'in the app\'s copy at once');
+            await typed.clear('diwali', 2027);
             setEnteredHolidayDates([]);
-            await loadEnteredHolidayDates(storage);
-            assertSame(enteredHolidayDates(), [want[0]], 'read back at opening, the cleared one gone');
+            await typed.read();
+            assertSame(enteredHolidayDates(), { knownBit: true, dates: [want[0]] }, 'read back at opening, the cleared one gone');
             assert(BACKUP_SETTING_NAMES.includes(NAME('holidayDates')), 'a backup carries the typed dates');
         } finally {
             setEnteredHolidayDates([]);

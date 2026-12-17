@@ -1,7 +1,7 @@
 // Tests for the holiday move's own file (Options made plug-in, Step 4).
 //
 // The bits are read alone first: the moment each set of facts gives, with no
-// calendar at all. Then the facts gathered from real days. Then three cases
+// calendar at all. Then the facts gathered from real days. Then four cases
 // the engine's holiday tests did not cover, through the engine itself. Last,
 // an Appointment a holiday moves, made through the translator: it belongs on
 // the day it moved to everywhere it shows.
@@ -146,6 +146,20 @@ export function runHolidayMoveTests(): void {
         );
     });
 
+    test('A day of one\'s own on February 29 falls on February 28 in a year without one', () => {
+        // Saved on a reminder that repeats, so it has no year (finding 42).
+        const leapDay = item({
+            holidayMoveCode: 'before',
+            chosenHolidayIdList: [],
+            customHolidayDayList: [{ nameText: 'Leap Day', month: 1, day: 29 }],
+        });
+        const chosenOn = (moment: number) => moveBitsOf(occurrence(moment), leapDay).onChosenDayBit;
+        assertSame(chosenOn(at(2027, 1, 28, 9, 0)), true, 'February 28, 2027 is the day');
+        assertSame(chosenOn(at(2027, 2, 1, 9, 0)), false, 'March 1, 2027 is not');
+        assertSame(chosenOn(at(2028, 1, 29, 9, 0)), true, 'February 29, 2028 is the day');
+        assertSame(chosenOn(at(2028, 1, 28, 9, 0)), false, 'February 28, 2028 is not');
+    });
+
     test('Thanksgiving afternoon on a Thursday weekly at noon: the carried Friday alert comes first', () => {
         // Thanksgiving 2026 is Thursday 26 November. At one o'clock the noon
         // alert has gone; the engine's next is Thursday 3 December. The
@@ -210,7 +224,7 @@ export function runHolidayMoveTests(): void {
         assertSame(asked, 1, 'a repeating Day after steps back once');
     });
 
-    // ---- three cases through the engine ----
+    // ---- four cases through the engine ----
 
     test('A monthly 31st that a short month moves onto a chosen day stays on it', () => {
         // November has no 31st, so the reminder comes on the 30th, which is
@@ -227,6 +241,21 @@ export function runHolidayMoveTests(): void {
             customHolidayDayList: [{ nameText: 'Own', month: 10, day: 30 }],
         }), at(2026, 10, 1, 0, 0));
         assertSame(found, { moment: at(2026, 10, 30, 9, 0), shiftedForMissingDayBit: true }, 'the 30th, as the short month left it');
+    });
+
+    test('A monthly 28th with a day of one\'s own on February 29 moves to the 27th in 2027', () => {
+        const found = baseMoment(item({
+            sourceScreenCode: 'monthly',
+            repeatUnitCode: 'month',
+            dueMoment: at(2027, 0, 28, 9, 0),
+            dueMonthDay: 28,
+            dueHour: 9,
+            dueMinute: 0,
+            holidayMoveCode: 'before',
+            chosenHolidayIdList: [],
+            customHolidayDayList: [{ nameText: 'Leap Day', month: 1, day: 29 }],
+        }), at(2027, 1, 1, 0, 0));
+        assertSame(found?.moment, at(2027, 1, 27, 9, 0), 'February 28 is the own day this year, so the day before');
     });
 
     test('Christmas 2026 on Day after, with the 26th also chosen, goes to the 24th', () => {

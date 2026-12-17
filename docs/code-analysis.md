@@ -1675,7 +1675,13 @@ run as well. Nothing was changed.
 ### Not as the design says
 
 **42. A day of the person's own on February 29 moves nothing in three
-years of four.**
+years of four. Fixed, on the Mac.** `ownDayIn` in `holiday-lists.ts`, the one
+place that says which day a day of one's own falls on in a year, reads
+`dayThatExists`, and both `chosenDaysOn` and the page ask it, so a February
+29 is the 28th in a year without one, for the move and on the page.
+Two tests: the days matched in 2027 and 2028, and a Monthly on the 28th moved
+in 2027. The Options document no longer says February 29 is never an Options
+question.
 - Where: `chosenDaysOn` in `modules/options/holidays/holiday-lists.ts`,
   lines 524 to 532, which matches a day of the person's own by its month
   and day alone. Holidays keeps a February 29 with no year
@@ -1885,7 +1891,14 @@ under the rounded choice buttons written again on the Edit page.
 - Better way: the move is written once, handed the rows that are showing,
   and both pages and Home use it.
 
-**120. Typed holiday dates that cannot be read count as never typed.**
+**120. Typed holiday dates that cannot be read count as never typed. Fixed, on
+the Mac.** The typed dates are kept through `saved-list-store.ts`, in
+`holiday-dates.ts`, so a read that failed is not known and nothing is saved
+over dates that could not be read. Damaged ones are kept the log's way, by
+Patrick's decision: what can be read is kept, and a mark makes the New Year
+notice say so. While not known, Save does not stop for a date, nothing goes to
+the engine, and each opening reads them again. How it works is under **Typed
+dates that cannot be read** in `docs/options.md`. As it was found:
 - Where: `loadEnteredHolidayDates` and `storedList` in
   `modules/options/holidays/holiday-dates.ts`.
 - What: when the dates cannot be read, the alerts are set without them, and the

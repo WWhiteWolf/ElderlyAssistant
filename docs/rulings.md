@@ -73,6 +73,10 @@ instead.
   same rule for the Options sheet, Save, Restore, the quick list and the
   engine; nothing is guessed. Decided for Time zone, the Monthly pair and
   Holidays in turn, so it governs every option.
+- **Approved words live in the code only; the design points to them**
+  (Patrick). A design document says what a message says and names the file
+  that holds its exact words, rather than quoting them, so a change to the
+  words cannot leave a second copy behind.
 - **What a backup carries, and what Replace and Merge do with each thing,
   the Settings and the home arrangement included,** is in
   `docs/designed-implementation.md` under **Backup**, and only there.

@@ -6,7 +6,7 @@ import { ThemeProvider, useThemeControls } from '../constants/Themes';
 import { AppOrientationProvider } from '../components/AppOrientation';
 import { CoverRoot } from '../components/Cover';
 import { PurchaseNotice } from '../components/PurchaseNotice';
-import { loadEnteredHolidayDates } from '../modules/options/holidays/holiday-dates';
+import { typedDateStore } from '../modules/options/holidays/holiday-dates';
 import { showNewYearNotice } from '../modules/options/holidays/new-year-notice';
 import { alertShowingNow, pagesOpenAre } from '../modules/alert-showing';
 import { NOT_SAVED_TITLE, TRY_AGAIN, notSavedIsSaidBy, tapOn } from '../modules/not-saved';
@@ -109,9 +109,10 @@ function RootHousing() {
     let cancelled = false;
 
     void (async () => {
-      // The holiday dates the person typed, read once before the first
-      // scheduler run, so every reminder is armed with them.
-      await loadEnteredHolidayDates(phoneStorage);
+      // The holiday dates the person typed, read before the first scheduler
+      // run, so every reminder is armed with them. While they cannot be read,
+      // each opening reads them again (`scheduler/opening.ts`).
+      await typedDateStore.read();
       if (cancelled) return;
 
       const { status } = await Notifications.requestPermissionsAsync();
@@ -134,6 +135,15 @@ function RootHousing() {
   useEffect(() => {
     if (!openingReady) return;
 
+    // The opening's work, the same at every opening but for the health notice
+    // on the first launch.
+    const openingWork = (health: () => Promise<void>) => ({
+      readHolidayDates: typedDateStore.readWhileUnread,
+      runScheduler,
+      showHealthNotice: health,
+      showNewYearNotice,
+    });
+
     appStateRef.current = AppState.currentState;
     const sub = AppState.addEventListener('change', (next) => {
       if (next.match(/inactive|background/)) {
@@ -143,19 +153,18 @@ function RootHousing() {
         appStateRef.current.match(/inactive|background/)
         && next === 'active'
       ) {
-        void openingCycle.begin({ runScheduler, showHealthNotice, showNewYearNotice });
+        void openingCycle.begin(openingWork(showHealthNotice));
       }
       appStateRef.current = next;
     });
 
     if (!initialOpeningStartedRef.current) {
       initialOpeningStartedRef.current = true;
-      void openingCycle.begin({
-        runScheduler,
+      void openingCycle.begin(
         // The existing permission alert already speaks on a denied first launch.
-        showHealthNotice: firstNoticeEnabledRef.current ? showHealthNotice : async () => {},
-        showNewYearNotice,
-      }, AppState.currentState !== 'background');
+        openingWork(firstNoticeEnabledRef.current ? showHealthNotice : async () => {}),
+        AppState.currentState !== 'background',
+      );
     }
 
     return () => {

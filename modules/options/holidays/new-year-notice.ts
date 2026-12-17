@@ -8,21 +8,19 @@ import { router, type Href } from 'expo-router';
 import { Alert } from 'react-native';
 
 import { phoneStorage } from '../../phone-storage';
-import { enteredHolidayDates } from './holiday-lists';
-import {
-    newYearNoticeHolidays,
-    newYearNoticeText,
-} from './new-year';
+import { datesOf, lostDatesMarkOf, typedDateStore } from './holiday-dates';
+import { newYearNoticeStep } from './new-year';
 import { dayKeyOf } from '../../../constants/dates';
 import { SAVED } from '../../../constants/saved-names';
 import { sharePresentation } from '../../../scheduler/opening';
 import { readReminderItems } from '../../reminder-items';
 
 /**
- * Show the notice when a ticked holiday lacks this year's date. "Later"
- * writes today down; "Enter dates" lets the opening finish and then opens the
- * page of date boxes. A notice closed any other way, as by the app being
- * closed on it, comes back at the next opening.
+ * Show the notice when a ticked holiday lacks this year's date, or when some
+ * typed dates could not be read. "Later" writes today down; "Enter dates" lets
+ * the opening finish and then opens the page of date boxes. A notice closed
+ * any other way, as by the app being closed on it, comes back at the next
+ * opening, and so does one whose mark could not be written down.
  */
 async function presentNewYearNotice(): Promise<void> {
     try {
@@ -30,22 +28,43 @@ async function presentNewYearNotice(): Promise<void> {
         // Not known, so there is nothing to ask. The health notice speaks of a
         // list that cannot be read, and this one comes again at the next opening.
         if (saved.failed) return;
+        // The same for the typed dates: the pages say they cannot be read,
+        // and the next opening reads them again.
+        const typed = await typedDateStore.read();
+        if (typed.failed) return;
 
         const now = new Date();
         const todayKey = dayKeyOf(now);
-        const holidays = newYearNoticeHolidays({
+        const step = newYearNoticeStep({
             items: saved.items,
             year: now.getFullYear(),
-            enteredList: enteredHolidayDates(),
+            enteredList: datesOf(typed.items),
+            lostMark: lostDatesMarkOf(typed.items),
             todayKey,
             laterDayKey: await phoneStorage.getItem(SAVED.newYearLater.name),
         });
-        if (holidays.length === 0) return;
+        // Written down after the notice is answered, so one closed with the
+        // app comes back.
+        const markAfter = async () => {
+            if (step.markAfter !== undefined) await typedDateStore.setLostDatesMark(step.markAfter);
+        };
+
+        if (step.stepCode === 'quiet') {
+            await markAfter();
+            return;
+        }
+        if (step.stepCode === 'tell') {
+            await new Promise<void>((resolve) => {
+                Alert.alert(step.title, step.text, [{ text: 'OK', onPress: () => resolve() }], { cancelable: false });
+            });
+            await markAfter();
+            return;
+        }
 
         const choice = await new Promise<'enter' | 'later'>((resolve) => {
             Alert.alert(
-                'New Year',
-                newYearNoticeText(holidays.map((one) => one.nameText)),
+                step.title,
+                step.text,
                 [
                     {
                         text: 'Later',
@@ -70,6 +89,7 @@ async function presentNewYearNotice(): Promise<void> {
             // middle of it.
             setTimeout(() => router.push('/holiday-dates' as Href), 0);
         }
+        await markAfter();
     } catch {
         // The notice failing is not worth a notice of its own.
     }

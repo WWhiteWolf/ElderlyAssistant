@@ -94,10 +94,14 @@ other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed. The app's own log waits until build 142 is tried
 (Claude's recommendation, Patrick agreed).
 
-**Waiting for the next build: Pending 13.** Links and outlined buttons on the
+**Waiting for the next build: Pending 13 to 15.** Links and outlined buttons on the
 option pages take the card heading color, `link` in `constants/Themes.ts`; the
 Holidays More about sentence on days of one's own is written by the app; and Holiday
-Date Needed puts a comma before "and" when it names three or more.
+Date Needed puts a comma before "and" when it names three or more. A day of one's own
+on February 29 comes on February 28 in a year without one, for the move and on the
+Holidays page (finding 42). Typed holiday dates that cannot be read are not known,
+never empty, and damaged ones are kept the log's way (finding 120), under **Typed dates
+that cannot be read** in `docs/options.md`.
 
 - **What build 142 carries that build 141 did not.** What to try is Pending 5
   to 12 in `docs/pending.txt`.
@@ -160,8 +164,8 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 133 findings: 62 finished, 1 withdrawn, 11 about the tests and
-left out, and 59 open. Each finished one says so at its heading, and one with
+Every part is read. There are 133 findings: 64 finished, 1 withdrawn, 11 about the tests and
+left out, and 57 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -169,15 +173,18 @@ something left says what.
   "Found and not checked" wait until later. Seen in the check and not placed: a day
   of the person's own goes to the engine with its name, and nothing there reads it.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
-  to 56, and 120: the work now, one finding at a time (Patrick). Finished: 44, 46,
-  47, 50, 51 and 54. Open: 42 and 120, the two faults left, a February 29 day of
-  the person's own on Holidays and typed holiday dates that cannot be read; 43,
-  waiting on his ruling; and 45, 48, 49, 52, 53, 55 and 56.
+  to 56, and 120: the work now, one finding at a time (Patrick). Finished: 42, 44,
+  46, 47, 50, 51, 54 and 120; no fault is left in it. Open: 43, waiting on his
+  ruling; and 45, 48, 49, 52, 53, 55 and 56.
   - Found while fixing 50, not placed: the Options Guide lines, If it is missed's
     short-while paragraph and Flexible's More about each name kinds by hand, where
     Holidays' sentence is now made from the kinds handed in; "up to three days of
     your own" is typed where `MOST_OWN_DAYS` holds the number; and the six moon
     holidays are named by hand where the holiday list marks them.
+  - Found while fixing 120, not placed: Replace from Backup writes the typed
+    holiday dates outside their queue (`replaceWith` in `modules/backup-restore.ts`).
+    It reads them again straight after, so nothing goes wrong, but it is not the
+    proper road.
 - **Part three, `constants/`,** findings 57 to 70. Decided (Patrick): the color
   tuner page comes out; the glow behind the Home tiles is gone for good and its code
   is cleaned out (finding 68); the faint lettering on Light is made darker.
@@ -226,6 +233,11 @@ every place that asks for a year's dates.
 `docs/reminder-shape.md` and `docs/designed-implementation.md`, for
 passages that could drift into a conflict, as the two design documents
 were with each other.
+
+**Also waiting, not placed in the order: approved words quoted in the design
+documents.** His ruling, in `docs/rulings.md`, is that they live in the code only
+and the design points to them. Only the typed-dates passage in `docs/options.md`
+is brought in line; the other design documents are not yet searched.
 
 **Also waiting, not placed in the order: the Bucket List page in the
 documents.** The page comes off the app, so the design documents and the code

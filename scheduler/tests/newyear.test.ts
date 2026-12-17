@@ -1,7 +1,12 @@
 // Tests for when the New Year notice speaks, and what it names.
 
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import { newYearNoticeHolidays, newYearNoticeText } from '../../modules/options/holidays/new-year.ts';
+import {
+    LOST_DATES_TEXT,
+    lostDatesAskText,
+    newYearNoticeStep,
+    newYearNoticeText,
+} from '../../modules/options/holidays/new-year.ts';
 import { assertSame, test } from './runner.ts';
 
 function reminder(id: string, parts: Partial<ReminderItem>): ReminderItem {
@@ -11,15 +16,21 @@ function reminder(id: string, parts: Partial<ReminderItem>): ReminderItem {
 const TODAY = '2027-01-01';
 const typed2026 = [{ holidayIdText: 'ramadan', year: 2026, month: 1, day: 18 }];
 
-function named(items: ReminderItem[], extra: Partial<Parameters<typeof newYearNoticeHolidays>[0]> = {}): string[] {
-    return newYearNoticeHolidays({
+function stepOf(items: ReminderItem[], extra: Partial<Parameters<typeof newYearNoticeStep>[0]> = {}) {
+    return newYearNoticeStep({
         items,
         year: 2027,
         enteredList: typed2026,
+        lostMark: null,
         todayKey: TODAY,
         laterDayKey: null,
         ...extra,
-    }).map((one) => one.holidayIdText);
+    });
+}
+
+function named(items: ReminderItem[], extra: Partial<Parameters<typeof newYearNoticeStep>[0]> = {}): string[] {
+    const step = stepOf(items, extra);
+    return step.stepCode === 'ask' ? step.holidays.map((one) => one.holidayIdText) : [];
 }
 
 export function runNewYearTests(): void {
@@ -66,6 +77,43 @@ export function runNewYearTests(): void {
             newYearNoticeText(['Start of Ramadan', 'Lundi Gras']),
             'It\'s a new year. Please enter this year\'s dates for: Start of Ramadan, Lundi Gras.',
             'the notice\'s words',
+        );
+        assertSame(
+            lostDatesAskText(['Start of Ramadan', 'Lundi Gras']),
+            'Some holiday dates you typed could not be read. Please enter the dates again for: Start of Ramadan, Lundi Gras.',
+            'the words when some could not be read',
+        );
+    });
+
+    test('Dates that could not be read are said, the log\'s way', () => {
+        const ticked = [reminder('a', { holidayMove: 'before', holidayIds: ['ramadan'] })];
+        const unsaid = { lostBit: true as const, saidBit: false };
+        const said = { lostBit: true as const, saidBit: true };
+
+        const asked = stepOf(ticked, { lostMark: unsaid });
+        assertSame(
+            asked.stepCode === 'ask' ? [asked.title, asked.text, asked.markAfter] : asked.stepCode,
+            ['Holiday Dates', lostDatesAskText(['Start of Ramadan']), said],
+            'a ticked holiday left without a date is asked for in those words, and the mark is then marked said',
+        );
+        const askedAgain = stepOf(ticked, { lostMark: said });
+        assertSame(
+            askedAgain.stepCode === 'ask' ? [askedAgain.text, askedAgain.markAfter] : askedAgain.stepCode,
+            [lostDatesAskText(['Start of Ramadan']), undefined],
+            'asked again in the same words while one is left, with nothing to write',
+        );
+        assertSame(stepOf(ticked, { lostMark: unsaid, laterDayKey: TODAY }), { stepCode: 'quiet' }, 'Later tapped today keeps it quiet');
+
+        const noneLeft = { enteredList: [...typed2026, { holidayIdText: 'ramadan', year: 2027, month: 1, day: 8 }] };
+        assertSame(
+            stepOf(ticked, { ...noneLeft, lostMark: unsaid }),
+            { stepCode: 'tell', title: 'Holiday Dates', text: LOST_DATES_TEXT, markAfter: null },
+            'with none left and never said, it says only that, once, and the mark comes off',
+        );
+        assertSame(
+            stepOf(ticked, { ...noneLeft, lostMark: said }),
+            { stepCode: 'quiet', markAfter: null },
+            'once said and with none left, the mark comes off quietly',
         );
     });
 }

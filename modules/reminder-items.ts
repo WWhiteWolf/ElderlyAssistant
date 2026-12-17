@@ -33,7 +33,7 @@ import {
 import { mergeWith, replaceWith, type CheckedBackup } from './backup-restore';
 import { changeNotSaved, logLineNotSaved, savedOrSaid, tapOn } from './not-saved';
 import { phoneStorage } from './phone-storage';
-import { loadEnteredHolidayDates } from './options/holidays/holiday-dates';
+import { typedDateStore } from './options/holidays/holiday-dates';
 
 export { doneActionCodeOf, hasNoDayOf, itemNameOf, keepsBirthYearOf, leftOffCalendarOf, livesOnDailyOf };
 export { withoutMissedDays };
@@ -140,7 +140,9 @@ export function replaceFromBackup(backup: CheckedBackup): Promise<boolean> {
         rollDay: runDailyReset,
         inListTurn: takeReminderListTurn,
         storage: phoneStorage,
-        readHolidayDates: () => loadEnteredHolidayDates(phoneStorage),
+        readHolidayDates: async () => {
+            await typedDateStore.read();
+        },
         setAlerts,
     });
 }

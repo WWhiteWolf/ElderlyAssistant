@@ -79,8 +79,8 @@ docs/code-analysis.md).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 133 of them, 62 finished, 1 withdrawn, 11 about the
-   tests and left out, and 59 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 133 of them, 64 finished, 1 withdrawn, 11 about the
+   tests and left out, and 57 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
@@ -90,9 +90,8 @@ docs/code-analysis.md).
    your own on Holidays goes to the engine with its name, which nothing
    there uses.
    Part two, the Options folders and the rest of the app's own files:
-   findings 42 to 56, and 120, the holiday dates you type in: if they cannot
-   be read, the app acts as if you never typed them. This is the work now,
-   one finding at a time, your way. Finished: 44, 46, 47, 50, 51 and 54.
+   findings 42 to 56, and 120. This is the work now, one finding at a time,
+   your way. Finished: 42, 44, 46, 47, 50, 51, 54 and 120.
    Found while fixing 50, waiting: the Options Guide lines, the "If it is
    missed" explanation and Flexible's "More about" name the kinds of reminder
    by hand, where the app already knows them; "up to three days of your own"
@@ -102,7 +101,7 @@ docs/code-analysis.md).
    shared pieces the pages are built from: findings 71 to 94, and 119. Part
    five, the pages themselves: findings 95 to 118. What is fixed of parts two
    to five is on your phone in build 142 (Pending 2 to 7), or waits for the
-   next build (Pending 13). The rest are not built.
+   next build (Pending 13 to 15). The rest are not built.
    Still going wrong in the app, from part five:
    - The first pop-up a new person sees cannot be scrolled, so with very
      large letters "Got it" can be off the screen. Worked out, not seen
@@ -381,6 +380,31 @@ Things waiting on something — mostly on a build.
    - Open Holidays: "Add a day of your own", "Remove this day" and a typed
      date should be easy to read.
    - Open Day of First Full Week: the plus and minus should be easy to read.
+14. A DAY OF YOUR OWN ON FEBRUARY 29. Built on the Mac; it needs a new build.
+   On a Monthly, Quarterly or Yearly reminder, a day of your own on February
+   29 moved nothing in a year without a 29th, and the Holidays page showed it
+   as March 1. Now it counts as February 28 in such a year, as your ruling
+   says for every date, and the page shows it as the 28th (finding 42).
+   Nothing to try on the phone yet: the page takes this year's dates only,
+   so a February 29 can be picked only in a leap year. The tests on the
+   Mac cover it.
+15. HOLIDAY DATES YOU TYPED THAT CANNOT BE READ. Built on the Mac; it needs
+   a new build. Until now, if the phone could not hand over the dates you
+   typed for holidays like Ramadan or Diwali, the app acted as if you never
+   typed them, and if they were damaged, typing one new date wiped out the
+   rest without a word. Now:
+   - If the phone fails to hand them over, the app tries again each time
+     you open it, and moves your reminders once it can. Until then Save
+     does not stop with "Holiday Date Needed", and the Holidays page and
+     the Holiday Dates page say "Your typed holiday dates could not be read
+     just now. Close and reopen the app."
+   - If they are damaged, your decision: the app keeps every date it can
+     still read, and the notice at opening says "Some holiday dates you
+     typed could not be read. Please enter the dates again for:" and names
+     the ticked holidays left without a date. With none left, it says only
+     the first sentence, once.
+   Nothing to try on the phone: neither can be made to happen on purpose.
+   The tests on the Mac cover both (finding 120).
 
 
 NOTED, NOT STARTED
@@ -404,10 +428,6 @@ NOTED, NOT STARTED
     page, calls the someday page Extended rather than Bucket List, and
     lists Time zone under Options; there may be more. Your decision:
     left for later.
-12. A day of your own on February 29, on a Holidays list of a reminder
-    that repeats, moves nothing in a year without a February 29. Your
-    ruling says it goes to February 28. The Holidays page also shows it
-    as March 1 in such a year. Checked by running the code (finding 42).
 
 
 DECISIONS TO MAKE WHEN YOU'RE READY
@@ -439,6 +459,13 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+311. 238-new (2026-12-17) — Finding 42 is fixed on the Mac: a day of your
+    own on February 29 comes on February 28 in a year without one, and the
+    Holidays page shows it as the 28th, not March 1 (Pending 14). Finding
+    120 is fixed on the Mac: holiday dates you typed that cannot be read are
+    no longer taken as never typed, and damaged ones are kept your way, the
+    log's way (Pending 15). Part two has no fault left. Tests 972 of 972.
 
 310. 237-new (2026-12-17) — Build 142, from the 236 commit, is on your
     phone. Finding 50, the small copies, is fixed on the Mac: the weekday

@@ -11,7 +11,7 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import DateTimeControl from '../../../components/DateTimeControl';
 import { Theme, useTheme } from '../../../constants/Themes';
 import { noonOn } from '../../../constants/dates';
-import HolidayDateRow from './holiday-date-row';
+import HolidayDateRow, { TypedDatesUnread, useEnteredHolidayDates } from './holiday-date-row';
 import { HOLIDAY_PLACES, placeNameOf } from './holiday-places';
 import type { OptionPageProps } from '../option-shape';
 import {
@@ -23,7 +23,7 @@ import {
     type HolidaysValue,
     type SavedCustomHoliday,
 } from './meaning';
-import { HOLIDAYS, type Holiday } from './holiday-lists';
+import { HOLIDAYS, ownDayIn, type Holiday } from './holiday-lists';
 
 export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageProps<HolidaysValue>) {
     const { comesOnce } = kindFacts;
@@ -33,6 +33,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
     const thisYear = new Date().getFullYear();
     const [pickingPlace, setPickingPlace] = useState(false);
     const [typingId, setTypingId] = useState<string | null>(null);
+    const typed = useEnteredHolidayDates();
 
     const ticked = new Set(tickedHolidayIds(value));
     const ownDays = value.customHolidays ?? [];
@@ -119,6 +120,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
             <Text style={styles.hint}>Left alone, the reminder moves to the day before.</Text>
 
             <Text style={[styles.hint, styles.yearLine]}>{`Dates shown are for ${thisYear}.`}</Text>
+            {!typed.knownBit && <TypedDatesUnread />}
 
             {list('Federal', federal, true)}
 
@@ -159,25 +161,28 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                 <Text style={styles.hint}>
                     {comesOnce ? 'Each one comes once, on its date.' : 'Each one comes every year on its date.'}
                 </Text>
-                {ownDays.map((one, index) => (
-                    <View key={index} style={[styles.card, styles.ownDay]}>
-                        <TextInput
-                            style={styles.nameInput}
-                            value={one.name}
-                            onChangeText={(name) => setOwnDay(index, { ...one, name })}
-                            placeholder="Name of the day"
-                            placeholderTextColor={theme.mutedText}
-                        />
-                        <DateTimeControl
-                            mode="date"
-                            value={new Date(noonOn(one.year ?? thisYear, one.month, one.day))}
-                            onChange={(d) => setOwnDay(index, ownDayOn(one.name, d, comesOnce))}
-                        />
-                        <TouchableOpacity style={styles.plainBtn} onPress={() => setOwnDay(index, null)}>
-                            <Text style={styles.plainBtnText}>Remove this day</Text>
-                        </TouchableOpacity>
-                    </View>
-                ))}
+                {ownDays.map((one, index) => {
+                    const shown = ownDayIn(one, thisYear);
+                    return (
+                        <View key={index} style={[styles.card, styles.ownDay]}>
+                            <TextInput
+                                style={styles.nameInput}
+                                value={one.name}
+                                onChangeText={(name) => setOwnDay(index, { ...one, name })}
+                                placeholder="Name of the day"
+                                placeholderTextColor={theme.mutedText}
+                            />
+                            <DateTimeControl
+                                mode="date"
+                                value={new Date(noonOn(shown.year, shown.month, shown.day))}
+                                onChange={(d) => setOwnDay(index, ownDayOn(one.name, d, comesOnce))}
+                            />
+                            <TouchableOpacity style={styles.plainBtn} onPress={() => setOwnDay(index, null)}>
+                                <Text style={styles.plainBtnText}>Remove this day</Text>
+                            </TouchableOpacity>
+                        </View>
+                    );
+                })}
                 {ownDays.length < MOST_OWN_DAYS && (
                     <TouchableOpacity style={[styles.plainBtn, styles.addBtn]} onPress={addOwnDay}>
                         <Text style={styles.plainBtnText}>Add a day of your own</Text>

@@ -35,6 +35,7 @@ import {
     FEDERAL_HOLIDAY_IDS,
     holidayById,
     setEnteredHolidayDates,
+    setEnteredHolidayDatesUnknown,
     tickedHolidaysWithoutDate,
     undoTypedDateWords,
     watchEnteredHolidayDates,
@@ -193,6 +194,20 @@ export function runHolidaysOptionTests(): void {
         );
     });
 
+    test('While the typed dates cannot be read, Save does not stop for one and none goes to the engine', () => {
+        const ramadan = { holidayMove: 'before' as const, holidayIds: ['ramadan'] };
+        const stop = (year: number) => holidaysOption.stopsSave?.(ramadan, { year })?.title;
+        try {
+            setEnteredHolidayDates([]);
+            assertSame(stop(2027), 'Holiday Date Needed', 'known, and no date typed: Save stops');
+            setEnteredHolidayDatesUnknown();
+            assertSame(stop(2027), undefined, 'not known: Save does not stop');
+            assertSame(engineFields(SAVED.full)[3], undefined, 'not known: no typed dates go to the engine');
+        } finally {
+            setEnteredHolidayDates([]);
+        }
+    });
+
     test('Holidays to the engine: the move, the ticked list, own days and the typed dates together', () => {
         setEnteredHolidayDates([{ holidayIdText: 'ramadan', year: 2026, month: 1, day: 18 }]);
         assertSame(
@@ -242,6 +257,8 @@ export function runHolidaysOptionTests(): void {
         const values = (holidayIds: string[]) =>
             ({ ...emptyOptionValues(), holidays: { holidayMove: 'before' as const, holidayIds } });
         const offered = ['holidays', 'whenMissed'] as const;
+        // Known, with none typed: the app's copy is not known until it is set.
+        setEnteredHolidayDates([]);
         assertSame(
             saveStopOf(values(['ramadan', 'diwali', 'federal-christmas']), offered, { year: 2026 }),
             {
@@ -289,7 +306,7 @@ export function runHolidaysOptionTests(): void {
         assertSame(missing, [], 'no year without a federal date');
         assertSame(
             newYearNoticeHolidays({
-                items: [SAVED.beforeRedesign], year: 2027, enteredList: [], todayKey: '2027-01-02', laterDayKey: null,
+                items: [SAVED.beforeRedesign], year: 2027, enteredList: [],
             }),
             [],
             'a reminder saved before the redesign gives the notice nothing to say',

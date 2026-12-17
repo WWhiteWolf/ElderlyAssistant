@@ -14,10 +14,9 @@ import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Theme, useTheme } from '../../../constants/Themes';
-import { dayKeyOf } from '../../../constants/dates';
 import { RemindersUnread, useSavedRemindersOnce } from '../../../components/SavedReminders';
 import type { ReminderItem } from '../../reminder-items';
-import HolidayDateRow from './holiday-date-row';
+import HolidayDateRow, { TypedDatesUnread, useEnteredHolidayDates } from './holiday-date-row';
 import { enteredHolidayDates, type Holiday } from './holiday-lists';
 import { newYearNoticeHolidays } from './new-year';
 
@@ -27,34 +26,35 @@ export default function HolidayDatesScreen() {
     const styles = makeStyles(theme);
     const year = new Date().getFullYear();
 
-    const [holidays, setHolidays] = useState<Holiday[]>([]);
+    // Not known while the typed dates cannot be read.
+    const [holidays, setHolidays] = useState<Holiday[] | null>([]);
     const [typingId, setTypingId] = useState<string | null>(null);
+    const typed = useEnteredHolidayDates();
 
     const reading = useSavedRemindersOnce(useCallback((items: ReminderItem[]) => {
-        const now = new Date();
-        setHolidays(newYearNoticeHolidays({
+        const read = enteredHolidayDates();
+        setHolidays(!read.knownBit ? null : newYearNoticeHolidays({
             items,
-            year: now.getFullYear(),
-            enteredList: enteredHolidayDates(),
-            todayKey: dayKeyOf(now),
-            laterDayKey: null,
+            year: new Date().getFullYear(),
+            enteredList: read.dates,
         }));
     }, []));
+    const datesUnread = !typed.knownBit || holidays === null;
 
     return (
         <View style={styles.overlay}>
             <View style={styles.card}>
                 <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
                     <Text style={styles.title}>{`Holiday Dates for ${year}`}</Text>
-                    {reading === 'unread' ? <RemindersUnread /> : (
+                    {reading === 'unread' ? <RemindersUnread /> : datesUnread ? <TypedDatesUnread /> : (
                         <Text style={styles.hint}>
                             Tap the question marks to pick each date. A date is used by every reminder with that holiday ticked.
                         </Text>
                     )}
-                    {reading === 'read' && holidays.length === 0 && (
+                    {reading === 'read' && !datesUnread && holidays.length === 0 && (
                         <Text style={styles.hint}>Every ticked holiday has its date.</Text>
                     )}
-                    {holidays.map((holiday, index) => (
+                    {!datesUnread && holidays.map((holiday, index) => (
                         <View key={holiday.holidayIdText} style={index > 0 ? styles.rowBorder : undefined}>
                             <HolidayDateRow
                                 holiday={holiday}

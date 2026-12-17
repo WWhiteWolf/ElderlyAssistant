@@ -17,6 +17,20 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 238-new (2026-12-17): findings 42 and 120 fixed on the Mac, so part two has no fault left; damaged typed holiday dates kept the log's way, by Patrick's decision; approved words live in the code only
+
+- **Commit.** Patrick said 237-new was committed.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory Part 2: 42, a fault". No edit without his explicit Go.
+- **Finding 42, fixed.** A day of the person's own on February 29 moved nothing in three years of four, and the Holidays page showed it as March 1. His rulings already settled it (February 29 goes to February 28 outside a leap year; every finding is done): when Claude asked a Go phrased as if it were open, he pointed to the files. `ownDayIn` in `holiday-lists.ts` is the one place that says which day a day of one's own falls on in a year, through `dayThatExists`; `chosenDaysOn` and the page both ask it. Pending 14.
+- **Finding 120, fixed.** Typed holiday dates that could not be read counted as never typed, and when damaged, typing one saved over the rest. They are now kept through `saved-list-store.ts` in `holiday-dates.ts` (`typedDateStore`), and the app's copy is known or not known (`knownBit`), starting not known until read. While not known: Save does not stop for a date, nothing goes to the engine, the New Year notice is quiet, the pages show `TypedDatesUnread`, and each opening reads them again (`readHolidayDates`, the opening's first step). Damaged, by Patrick's decision, the log's way: what can be read is kept, and a mark saved with the dates makes the New Year notice say so (`newYearNoticeStep` in `new-year.ts`); the Later rule now lives only there. Design under **Typed dates that cannot be read** in `docs/options.md`. Pending 15.
+- **His ruling.** Approved words live in the code only; the design points to them. In `docs/rulings.md`; the typed-dates passage in `docs/options.md` follows it, and the other design documents are not yet searched.
+- **Patrick's checks of the work** against "do not use an easier way over the better or best way", asked after each finding, found and had fixed: the day of one's own placed in a year twice, in the move and on the page; the Options design repeating his February 29 ruling; the typed dates starting as known and empty; the app's copy re-checking dates for the tests' sake; and the approved words in two places. Claude's own closing checks found the opening's work written twice in the root, two stale comments, and a test leaning on what earlier tests left.
+- **Found, not placed.** Replace from Backup writes the typed dates outside their queue, and reads them again at once.
+- **Counts.** 133 findings: 64 finished, 1 withdrawn, 11 about the tests, 57 open. Part two's open: 43, waiting on his ruling; 45, 48, 49, 52, 53, 55 and 56.
+- **Next.** What he finds on build 142; part two's next finding, 45.
+- **Checks.** TypeScript silent; 972 of 972. Nothing from this sitting is on the phone.
+
 ## 237-new (2026-12-17): build 142 recorded; finding 50 fixed on the Mac; Holidays' More about sentence written by the app; the option pages' links readable in both themes
 
 - **Commit.** Patrick said 236-new was committed. Build 142, made from that commit, is on his phone; what he finds on it is not yet said.

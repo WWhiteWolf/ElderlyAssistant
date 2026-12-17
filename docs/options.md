@@ -118,6 +118,25 @@ Options decision.
   next year's dates in January.
 - **The Holidays page shows this year's dates only** (Patrick, 181-new),
   not a choice of this year or next.
+- **Typed dates that cannot be read** (Patrick, finding 120). They are kept
+  as the reminders and the logs are, and a read that failed is not known,
+  never empty.
+  - **Damaged, the log's way** (Patrick): every date that can still be read
+    is kept, and the app says so. The New Year notice, under its own title,
+    says some typed dates could not be read and asks for the ticked
+    holidays left without a date, naming them. With none left without a
+    date, it says only that some could not be read, once. A mark kept with
+    the typed dates carries this until nothing is left to ask for. A typed
+    date that can be read and no longer counts, as for a holiday the lists
+    no longer hold, is passed over without a word. The title and the words
+    are in `modules/options/holidays/new-year.ts`.
+  - **The phone failing to hand them over**: the app reads them again at
+    each opening until it can, and the alerts are set again then. Until
+    then Save does not stop for a date, the New Year notice is quiet, and
+    the Holidays page and the page of date boxes say the typed dates could
+    not be read just now and to close and reopen the app, where the typed
+    dates would show. A set date still shows. The words are
+    `TypedDatesUnread` in `modules/options/holidays/holiday-date-row.tsx`.
 - **Reminders saved before the redesign** that move for holidays get the
   11 federal holidays ticked, so they keep behaving the same (Patrick,
   176-new).
@@ -243,8 +262,9 @@ out), or table (follows the moon; the person fills in its date each year,
 
 ## Open
 
-The weekend lookup was done at 177-new. February 29 is never a holiday, so it is not an Options
-question; how a February 29 birthday is handled belongs to Birthdays.
+The weekend lookup was done at 177-new. No listed holiday falls on February 29. A day of
+the person's own on February 29 follows the February 29 ruling in
+`docs/designed-implementation.md`; how a February 29 birthday is handled belongs to Birthdays.
 
 Patrick settled the two small questions at 181-new. Both differ from what
 is built, so the code changes:

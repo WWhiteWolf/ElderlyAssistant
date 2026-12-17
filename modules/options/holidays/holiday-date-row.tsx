@@ -6,7 +6,10 @@
 // runs the scheduler again and every reminder with that holiday moves at
 // once. The button that takes a typed date away shows once one is typed
 // (Patrick, 188-new reopened). The rows watch the typed dates, so a saved,
-// cleared or restored date shows at once wherever it is listed.
+// cleared or restored date shows at once wherever it is listed. While the
+// typed dates cannot be read, a date the person types shows nothing and
+// cannot be opened, and the page above says why with `TypedDatesUnread`, the
+// one warning both pages show.
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -14,9 +17,8 @@ import DateTimeControl from '../../../components/DateTimeControl';
 import { Theme, useTheme } from '../../../constants/Themes';
 import { monthDayText, noonOn } from '../../../constants/dates';
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape';
-import { phoneStorage } from '../../phone-storage';
 import { setAlerts } from '../../reminder-items';
-import { clearEnteredHolidayDate, saveEnteredHolidayDate } from './holiday-dates';
+import { typedDateStore } from './holiday-dates';
 import {
     enteredHolidayDates,
     holidayDateIn,
@@ -25,17 +27,33 @@ import {
     undoTypedDateWords,
     watchEnteredHolidayDates,
     type Holiday,
+    type TypedDates,
 } from './holiday-lists';
 
-/** The typed dates, read again each time they are replaced. */
-export function useEnteredHolidayDates(): readonly EnteredHolidayDate[] {
+/** The typed dates, or not known, read again each time they are replaced. */
+export function useEnteredHolidayDates(): TypedDates {
     return useSyncExternalStore(watchEnteredHolidayDates, enteredHolidayDates);
 }
 
-/** The date a row shows: the day, question marks, or nothing in a year it is not held. */
-function dateWordsOf(holiday: Holiday, year: number, entered: readonly EnteredHolidayDate[]): string {
+/** The words in place of the dates while the typed dates cannot be read. */
+export function TypedDatesUnread() {
+    const styles = makeStyles(useTheme());
+    return (
+        <Text style={styles.hint}>
+            Your typed holiday dates could not be read just now. Close and reopen the app.
+        </Text>
+    );
+}
+
+/**
+ * The date a row shows: the day, question marks, or nothing in a year it is
+ * not held. While the typed dates cannot be read, a date the person types
+ * shows nothing; a set date needs no typed one, so it still shows.
+ */
+function dateWordsOf(holiday: Holiday, year: number, typed: TypedDates): string {
     if (!holidayIsHeldIn(holiday, year)) return '';
-    const on = holidayDateIn(holiday, year, entered);
+    if (!typed.knownBit && holidayDateIsEditableBit(holiday)) return '';
+    const on = typed.knownBit ? holidayDateIn(holiday, year, typed.dates) : holidayDateIn(holiday, year);
     return on === null ? '?? ??' : monthDayText(on.month, on.day);
 }
 
@@ -55,9 +73,9 @@ export default function HolidayDateRow({
     onTypingChange: (typing: boolean) => void;
 }) {
     const styles = makeStyles(useTheme());
-    const entered = useEnteredHolidayDates();
-    const editable = holidayDateIsEditableBit(holiday) && holidayIsHeldIn(holiday, year);
-    const words = dateWordsOf(holiday, year, entered);
+    const typed = useEnteredHolidayDates();
+    const editable = holidayDateIsEditableBit(holiday) && holidayIsHeldIn(holiday, year) && typed.knownBit;
+    const words = dateWordsOf(holiday, year, typed);
     return (
         <View>
             <View style={styles.row}>
@@ -70,8 +88,8 @@ export default function HolidayDateRow({
                     <Text style={styles.dateSet}>{words}</Text>
                 )}
             </View>
-            {typing && editable && (
-                <TypingBox holiday={holiday} year={year} entered={entered} onClose={() => onTypingChange(false)} />
+            {typing && editable && typed.knownBit && (
+                <TypingBox holiday={holiday} year={year} entered={typed.dates} onClose={() => onTypingChange(false)} />
             )}
         </View>
     );
@@ -101,7 +119,7 @@ function TypingBox({
         await setAlerts();
     };
     const save = async () => {
-        const saved = await saveEnteredHolidayDate(phoneStorage, {
+        const saved = await typedDateStore.save({
             holidayIdText: holiday.holidayIdText,
             year,
             month: draft.getMonth(),
@@ -110,7 +128,7 @@ function TypingBox({
         if (saved) await afterChange();
     };
     const undo = async () => {
-        if (await clearEnteredHolidayDate(phoneStorage, holiday.holidayIdText, year)) await afterChange();
+        if (await typedDateStore.clear(holiday.holidayIdText, year)) await afterChange();
     };
 
     return (

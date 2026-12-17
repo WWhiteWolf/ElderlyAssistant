@@ -305,10 +305,14 @@ export const holidaysOption: OptionMeaning<'holidays', HolidaysValue> = {
     },
 
     // A ticked holiday showing question marks for the year stops Save until
-    // its date is picked or it is unticked (Patrick, 182-new).
+    // its date is picked or it is unticked (Patrick, 182-new). While the typed
+    // dates cannot be read, which holidays lack one is not known, so nothing
+    // stops Save.
     stopsSave(value, { year }): SaveStop | undefined {
         if (!holidaysAreOn(value)) return undefined;
-        const missing = tickedHolidaysWithoutDate(tickedHolidayIds(value), year, enteredHolidayDates());
+        const typed = enteredHolidayDates();
+        if (!typed.knownBit) return undefined;
+        const missing = tickedHolidaysWithoutDate(tickedHolidayIds(value), year, typed.dates);
         if (missing.length === 0) return undefined;
         const listed = namesInWords(missing.map((one) => one.nameText), 'and');
         const one = missing.length === 1;
@@ -323,15 +327,16 @@ export const holidaysOption: OptionMeaning<'holidays', HolidaysValue> = {
 
     // When on, the move, the ticked list, the days of the person's own, and
     // the app's typed dates go across together. The typed dates are the
-    // app's one copy, handed to every reminder.
+    // app's one copy, handed to every reminder. While they cannot be read,
+    // none goes across: the alerts are set again once they can be.
     toEngine(saved, shaped): ShapedItem {
         const choice = engineChoiceOf(read(saved));
         if (choice === null) return shaped;
-        const entered = enteredHolidayDates();
+        const typed = enteredHolidayDates();
         return {
             ...shaped,
             ...choice,
-            ...(entered.length > 0 ? { enteredHolidayDateList: [...entered] } : {}),
+            ...(typed.knownBit && typed.dates.length > 0 ? { enteredHolidayDateList: [...typed.dates] } : {}),
         };
     },
 };
