@@ -18,14 +18,8 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-The engine: the five small things the check over the whole engine found
-(Done 307) are all fixed on the Mac (Done 308). Nothing on the engine's
-list is left. None of it is tried on your phone yet.
-The fresh check of that work is made: the five fixes hold, by reading, by
-searching the whole app and by running. It found one thing for you, now
-decided and built on the Mac (Pending 12).
-Next: one phone build that carries the whole engine and everything in
-Pending 5 to 12.
+Next: one phone build, which you make, that carries the whole engine and
+everything in Pending 5 to 12. None of it is on your phone yet.
 
 Waiting on you, from the engine work:
 - A reminder saved before the app began noting when its day or time was
@@ -90,8 +84,11 @@ docs/code-analysis.md).
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
-   Part one, the engine: every finding is fixed. It was checked on the Mac and not on your phone. The leads wait
-   until later.
+   Part one, the engine: what is left is trying it on your phone, in the
+   build above. The leads the analysis noted and did not check wait until
+   later. Seen in the last check, with nothing you see changing: a day of
+   your own on Holidays goes to the engine with its name, which nothing
+   there uses.
    Part two, the Options folders and the rest of the app's own files:
    findings 42 to 56, and 120, the holiday dates you type in: if they cannot
    be read, the app acts as if you never typed them. Part three, the dates,
@@ -105,8 +102,8 @@ docs/code-analysis.md).
      large letters "Got it" can be off the screen. Worked out, not seen
      on a phone.
    - Two quick taps on Save ask about a backup twice.
-   Your decision from part five: when a reminder is on the 31st and you
-   pick April 30, you mean the 30th. To bring up later: what a reminder's
+   Your decision from part five, not built yet: when a reminder is on the
+   31st and you pick April 30, you mean the 30th. To bring up later: what a reminder's
    details should say about when it comes, and the words on Backup and
    Settings.
    Still going wrong in the app, from part four:
@@ -117,13 +114,14 @@ docs/code-analysis.md).
      and forgets which clock the time was set with.
    - On the day the clocks go ahead, a time from 2:00 to 2:59 in the
      morning cannot be picked, and opening one shows it an hour later.
-   Your decision from part four: the ring in the empty corner beside a
-   page's title comes off. Waiting on you: which name a Birthday goes by
+   Your decision from part four, not built yet: the ring in the empty
+   corner beside a page's title comes off. Waiting on you: which name a Birthday goes by
    in the pop-ups, the one on its row with the date, or the name alone.
    To bring up on its own: whether un-checking, deleting, deleting a
    missed line and reordering should wait for payment after the free
    month, as they do now.
-   Your decisions from part three: the color tuner page comes out; the
+   Your decisions from part three, not built yet: the color tuner page
+   comes out; the
    glow behind the Home tiles, switched off now, is gone for good, and its
    code is cleaned out; and the small headings and gray hint lines on
    Light are made darker.
@@ -203,10 +201,6 @@ Things waiting on something — mostly on a build.
    and mark something Done or Skip and see its line on that page's log.
    And since alerts now come off the phone before new ones go on: change
    a reminder's time and see that it sounds once, at its new time.
-   Tried by you, and right: a Birthday set for today with a reminder an
-   hour before. The early alert offered only OK, and its row only Done.
-   At its own time, a Birthday had Done, OK and the delays on the alert,
-   and Snooze beside Done on the row.
 2. ALERTS STAY OFF THE EDIT PAGE. On your phone in build 141.
    With New or Edit open, a reminder that comes due should make its sound
    and not drop down. Swipe down from the top of the screen and it should
@@ -437,6 +431,11 @@ docs/handoff-history.md.
     place the app keeps it. Out-of-date writing in the documents put right,
     and your check of the work found five shortcuts of the sitting's own,
     all fixed. Nothing you see changes besides Pending 12. Tests 962 of 962.
+    Moved here from Pending, tried by you on build 141 and right: a
+    Birthday set for today with a reminder an hour before. The early alert
+    offered only OK, and its row only Done. At its own time, the alert had
+    Done, OK and the delays, and the row had Snooze beside Done.
+    The pending list was read whole and brought to where things stand.
 308. 235-new (2026-12-17) — The five small things left in the engine are
     fixed on the Mac: the unused "today's date" word is gone; a Monthly,
     Quarterly or Yearly with no date has no time, as a Weekly with no day;
