@@ -36,11 +36,27 @@ const FILE_PROBLEMS: Record<BackupProblem, { title: string; message: string }> =
         title: 'Not a current backup',
         message: 'That file was made by a different version of Daily Reminders. Nothing was changed.',
     },
-    unknownReminders: {
-        title: 'Not a current backup',
-        message: 'That file contains reminders this version of Daily Reminders does not recognize. Nothing was changed.',
+    unreadableReminders: {
+        title: 'Reminders could not be read',
+        message: 'The reminders in that file could not be read. Nothing was changed.',
     },
 };
+
+/**
+ * The words added to Replace's and Merge's question when the file holds
+ * reminders this version does not know, naming each one; nothing when there
+ * are none. They are said before the tap, since Replace cannot be undone.
+ */
+function leftOutWords(names: (string | null)[]): string {
+    if (names.length === 0) return '';
+    const named = names.filter((one): one is string => one !== null);
+    const unnamed = names.length - named.length;
+    const listed = unnamed === 0 ? named
+        : [...named, unnamed === 1 ? 'one with no name' : `${unnamed} with no name`];
+    const count = names.length === 1 ? '1 reminder' : `${names.length} reminders`;
+    const them = names.length === 1 ? 'it' : 'them';
+    return `\n\n${count} in this backup will be left out, because this version of Daily Reminders does not know ${them}: ${listed.join(', ')}.`;
+}
 
 export default function BackupScreen() {
     const router = useRouter();
@@ -112,7 +128,8 @@ export default function BackupScreen() {
         if (!backup) return;
         Alert.alert(
             'Replace reminders?',
-            'This will replace the reminders currently in the app with the contents of this backup. The name, the app look, the home arrangement, and the reminder times come from the backup when the file has them. The notes about missed reminders and whether reminders ran will come off. This cannot be undone.',
+            'This will replace the reminders currently in the app with the contents of this backup. The name, the app look, the home arrangement, and the reminder times come from the backup when the file has them. The notes about missed reminders and whether reminders ran will come off. This cannot be undone.'
+                + leftOutWords(backup.leftOutNames),
             [
                 { text: 'Cancel', style: 'cancel' },
                 {
@@ -130,7 +147,8 @@ export default function BackupScreen() {
         if (!backup) return;
         Alert.alert(
             'Merge reminders?',
-            'This will keep the reminders already in the app, and add from the backup only those that are not already here. Settings on this phone stay. The notes about missed reminders stay. This cannot be undone.',
+            'This will keep the reminders already in the app, and add from the backup only those that are not already here. Settings on this phone stay. The notes about missed reminders stay. This cannot be undone.'
+                + leftOutWords(backup.leftOutNames),
             [
                 { text: 'Cancel', style: 'cancel' },
                 {

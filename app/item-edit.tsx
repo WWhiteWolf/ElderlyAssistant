@@ -20,7 +20,7 @@ import ScreenOptionsSheet from '../components/ScreenOptionsSheet';
 import { Theme, useTheme } from '../constants/Themes';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
-import { DAY_NAMES, dayThatExists } from '../constants/dates';
+import { DAY_NAMES, dayThatExists, savedDayOf } from '../constants/dates';
 import {
     applyReminderChange,
     quarterlyStepDaysOf,
@@ -271,12 +271,13 @@ export default function ItemEditScreen() {
         } else if (
             found.kind === 'monthly' || found.kind === 'quarterly' || found.kind === 'yearly' || found.kind === 'appointments' || found.kind === 'birthdays'
         ) {
-            if (typeof found.year === 'number' && typeof found.month === 'number' && typeof found.day === 'number') {
+            const saved = savedDayOf(found);
+            if (saved !== null) {
                 const year =
                     keepsBirthYearOf(found.kind)
-                        ? (birthYearOf(found, new Date().getFullYear()) ?? found.year)
-                        : found.year;
-                setPendingDate(civilDate(year, found.month, found.day, PICKER_HOUR, 0));
+                        ? (birthYearOf(found, new Date().getFullYear()) ?? saved.year)
+                        : saved.year;
+                setPendingDate(civilDate(year, saved.month, saved.day, PICKER_HOUR, 0));
             }
         }
         if (found.kind === 'appointments' || found.kind === 'birthdays') {

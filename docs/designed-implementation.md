@@ -1121,12 +1121,15 @@ for it and saves it. Replace writes it back when the file has it. Merge
 leaves the arrangement on the phone. A backup made before this does not
 contain it, and it still loads. The writing size is not in the backup.
 It is the phone's text size, read when Memory becomes active. Before confirmation, Replace and Merge
-validate the whole saved list against the current kind table and strip
-live Options fields that the kind's row does not allow. When that row
+check the saved list one reminder at a time against the current kind table
+and strip live Options fields that the kind's row does not allow. When that row
 keeps a birthdate, they
 write the year of birth and derive the next fire date from it, so an
-older backup still keeps the birthdate. One unknown kind rejects the whole file
-and changes nothing. After Replace or Merge, OK lands on Home.
+older backup still keeps the birthdate. A reminder the app does not know is
+left out and the rest are kept: the question before Replace or Merge says how
+many are left out and names each one, and one with no name is counted. A file
+whose list cannot be read is turned away and changes nothing. After Replace
+or Merge, OK lands on Home.
 
 **A restored list starts from the day Replace was tapped.** A backup does
 not carry the day the list was last rolled, and Replace writes that day as
@@ -1248,11 +1251,8 @@ offered, by its kind or by the option's own condition, and keeps the rest
 in a shape that can be read: a saved value of the wrong shape is dropped
 rather than guessed at. Restore keeps a saved reminder the same way, and
 the engine reads each option by the same rule. Calendar shading is not an
-option; its saved field stays as inert history. Fields nothing writes any
-more are dropped on Save and on Restore, by the translator's
-`dropRetiredFields`: Float, Then or Next Day, the same-week move
-(#119-new), and the old "does it still need doing?". Then and Next Day
-are the missing-day banner, not an option.
+option; its saved field stays as inert history. Then and Next Day are
+the missing-day banner, not an option.
 
 ### How an option is built
 

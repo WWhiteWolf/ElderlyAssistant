@@ -13,6 +13,7 @@
 // Once nothing is left to turn, it changes nothing, so it runs on every
 // opening and does its work once. Nothing here touches storage or the phone.
 
+import { NO_TIME_HOUR, NO_TIME_MINUTE, civilDayOf, savedDayOf } from '../constants/dates.ts';
 import type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types.ts';
 
 /** A saved item as it may still be stored: One Time is no longer a kind. */
@@ -28,12 +29,6 @@ function isTimeOfReminder(one: LeadReminder): boolean {
 
 function hasTime(item: StoredReminderItem): boolean {
     return typeof item.hour === 'number' && typeof item.minute === 'number';
-}
-
-function hasDate(item: StoredReminderItem): boolean {
-    return typeof item.year === 'number'
-        && typeof item.month === 'number'
-        && typeof item.day === 'number';
 }
 
 /** True when this saved item still has to become an Appointment, or needs its noon. */
@@ -55,16 +50,16 @@ export function asAppointment(item: StoredReminderItem, now: number): ReminderIt
     // A filled-in time or date never spoke, so it is written as saved now:
     // there is no alert there to snooze.
     if (!hasTime(item)) {
-        next.hour = 12;
-        next.minute = 0;
+        next.hour = NO_TIME_HOUR;
+        next.minute = NO_TIME_MINUTE;
         next.timeSetToNoon = true;
         next.timeSetAt = now;
     }
-    if (item.kind === 'oneTime' && !hasDate(item)) {
-        const today = new Date(now);
-        next.year = today.getFullYear();
-        next.month = today.getMonth();
-        next.day = today.getDate();
+    if (item.kind === 'oneTime' && savedDayOf(item) === null) {
+        const { year, month, day } = civilDayOf(now);
+        next.year = year;
+        next.month = month;
+        next.day = day;
         next.dateSetToToday = true;
         next.timeSetAt = now;
     }
@@ -78,11 +73,10 @@ export function oneTimesAsAppointments(items: StoredReminderItem[], now: number)
 
 /**
  * The same turn on a backup file's list, before Restore checks it, so a
- * backup's One Times are turned rather than refused. Anything that is not a
+ * backup's One Times are turned rather than left out. Anything that is not a
  * saved item is passed on as it was, for Restore's check to judge.
  */
-export function oneTimesAsAppointmentsIn(value: unknown, now: number): unknown {
-    if (!Array.isArray(value)) return value;
+export function oneTimesAsAppointmentsIn(value: unknown[], now: number): unknown[] {
     return value.map((one) => {
         if (!one || typeof one !== 'object') return one;
         const kind = (one as { kind?: unknown }).kind;

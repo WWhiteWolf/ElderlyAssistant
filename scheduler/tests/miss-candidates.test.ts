@@ -433,11 +433,13 @@ export function runMissCandidateTests(): void {
     });
 
     test('A Daily done the day before is still missed on a day it was not done', () => {
-        // Nothing wipes the ticks (#156-new): the Done time says which day it covers.
+        // Nothing wipes the ticks (#156-new): the time Done marked says which day it covers.
         const tuesday = new Date(2026, 8, 1, 9, 0, 0, 0).getTime();
-        const doneTuesday = item({ kind: 'daily', completed: true, doneAt: tuesday });
+        const doneTuesday = item({ kind: 'daily', completed: true, doneAt: tuesday, doneFor: new Date(2026, 8, 1, 8).getTime() });
         assertSame(missablesDueOnDays([doneTuesday], [WEDNESDAY]).length, 1, 'expected Wednesday missed');
-        const doneWednesday = item({ kind: 'daily', completed: true, doneAt: WEDNESDAY.getTime() });
+        const doneWednesday = item({
+            kind: 'daily', completed: true, doneAt: WEDNESDAY.getTime(), doneFor: new Date(2026, 8, 2, 8).getTime(),
+        });
         assertSame(missablesDueOnDays([doneWednesday], [WEDNESDAY]).length, 0, 'expected Wednesday not missed');
     });
 
@@ -445,7 +447,10 @@ export function runMissCandidateTests(): void {
     test('After a stretch away, a day that was done is not missed, and each missed day is kept', () => {
         const monday = new Date(2026, 7, 31, 12, 0, 0, 0);
         const days = unprocessedDays(dayKeyOf(monday), THURSDAY);
-        const doneMonday = item({ kind: 'daily', completed: true, doneAt: new Date(2026, 7, 31, 9).getTime() });
+        const doneMonday = item({
+            kind: 'daily', completed: true,
+            doneAt: new Date(2026, 7, 31, 9).getTime(), doneFor: new Date(2026, 7, 31, 8).getTime(),
+        });
         const missed = missablesDueOnDays([doneMonday], days);
         assertSame(
             missed.map((one) => one.missedDays.map((day) => new Date(day).getDate())),
@@ -459,7 +464,10 @@ export function runMissCandidateTests(): void {
         const days = unprocessedDays(dayKeyOf(monday), THURSDAY);
         const undone = item({ kind: 'weekly', day: monday.getDay() });
         assertSame(missablesDueOnDays([undone], days).length, 1, 'expected Monday missed when not done');
-        const done = { ...undone, completed: true, doneAt: new Date(2026, 7, 31, 9).getTime() };
+        const done = {
+            ...undone, completed: true,
+            doneAt: new Date(2026, 7, 31, 9).getTime(), doneFor: new Date(2026, 7, 31, 8).getTime(),
+        };
         assertSame(missablesDueOnDays([done], days).length, 0, 'expected no miss once done on Monday');
     });
 

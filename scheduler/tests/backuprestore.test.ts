@@ -69,14 +69,28 @@ export async function runBackupRestoreTests(): Promise<void> {
                 readBackup('null', NOW),
                 readBackup('{"type":"something-else","data":{}}', NOW),
                 readBackup(JSON.stringify({ ...ours, version: ours.version + 1 }), NOW),
-                readBackup(JSON.stringify({ ...ours, data: { [LIST]: '[{"id":"a","kind":"martian"}]' } }), NOW),
                 readBackup(JSON.stringify({ ...ours, data: { [LIST]: '[{"id":' } }), NOW),
                 readBackup(JSON.stringify({ ...ours, data: { [NAME('userName')]: 'Pat' } }), NOW),
             ],
-            ['unreadable', 'notOurs', 'notOurs', 'otherVersion', 'unknownReminders', 'unknownReminders', 'unknownReminders'],
+            ['unreadable', 'notOurs', 'notOurs', 'otherVersion', 'unreadableReminders', 'unreadableReminders'],
             'each refused file is told apart, one with no list among them',
         );
         assertSame(backupOf({ [LIST]: null }).reminderItems, [], 'a list never saved comes back as an empty one');
+    });
+
+    test('A reminder the app does not know is left out and named, and the rest are kept', () => {
+        const ours = JSON.parse(backupFileText({ [LIST]: '[]' }, new Date(NOW)));
+        const list = [
+            { id: 'a', kind: 'martian', label: ' Mars trip ' },
+            { id: 'd1', kind: 'daily', label: 'Pill', hour: 8, minute: 0 },
+            { id: 'b', kind: 'martian' },
+        ];
+        const backup = readBackup(JSON.stringify({ ...ours, data: { [LIST]: JSON.stringify(list) } }), NOW);
+        assert(typeof backup !== 'string', 'the file is taken');
+        if (typeof backup === 'string') return;
+        assertSame(backup.reminderItems.map((one) => one.id), ['d1'], 'the Daily is kept');
+        assertSame(backup.leftOutNames, ['Mars trip', null], 'each left out by its name, one with none');
+        assertSame(backupOf({}).leftOutNames, [], 'a backup of known reminders leaves nothing out');
     });
 
     await asyncTest('Replace puts everything in, then sets the alerts once, from the new times', async () => {

@@ -27,7 +27,7 @@
 // tree is asked about. Which year a Birthday falls in next is the calendar
 // code's work, walked from the saved year.
 
-import { NO_TIME_HOUR, NO_TIME_MINUTE, dayThatExists, fullDateText, timeOn, twelveHourTime } from '../../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, dayThatExists, fullDateText, savedDayOf, timeOn, twelveHourTime } from '../../constants/dates.ts';
 import type {
     DateWriteCode,
     DoneActionCode,
@@ -229,6 +229,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
             : undefined;
     const quarterlyStep = rules.quarterlyStepOf?.(saved);
     const quarterlyDays = quarterlyStep !== undefined ? quarterlyStepDaysOf(quarterlyStep) : undefined;
+    const savedDay = savedDayOf(saved);
     // Only real stamps are carried; anything else on an older or hand-made
     // save is passed over.
     const missedDays = Array.isArray(saved.missedDays)
@@ -287,10 +288,8 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
         ...(typeof saved.timeSetAt === 'number'
             ? { timeSetAtStamp: saved.timeSetAt }
             : {}),
-        ...(typeof saved.year === 'number'
-            && typeof saved.month === 'number'
-            && typeof saved.day === 'number'
-            ? { savedDate: { yearNumber: saved.year, monthNumber: saved.month, dayNumber: saved.day } }
+        ...(savedDay !== null
+            ? { savedDate: { yearNumber: savedDay.year, monthNumber: savedDay.month, dayNumber: savedDay.day } }
             : {}),
         // Carried through exactly as saved, a stamp already in the past
         // included. Whether a stamp has been spent is a judgment, and
@@ -363,9 +362,8 @@ const atTheMomentItself: LeadTime[] = [
 
 /** A dated item's due fields. The day of the month stays the saved day. */
 function datedDueOf(item: ReminderItem, hour: number | undefined, minute: number | undefined): DueFields {
-    if (typeof item.year !== 'number'
-        || typeof item.month !== 'number'
-        || typeof item.day !== 'number') {
+    const saved = savedDayOf(item);
+    if (saved === null) {
         if (hour !== undefined && minute !== undefined) {
             return { hasDueTimeBit: true, dueHour: hour, dueMinute: minute };
         }
@@ -373,14 +371,14 @@ function datedDueOf(item: ReminderItem, hour: number | undefined, minute: number
     }
     const dueHour = hour ?? NO_TIME_HOUR;
     const dueMinute = minute ?? NO_TIME_MINUTE;
-    const { year, month } = item;
-    const day = dayThatExists(year, month, item.day);
+    const { year, month } = saved;
+    const day = dayThatExists(year, month, saved.day);
     return {
         hasDueTimeBit: true,
         dueMoment: timeOn({ year, month, day }, dueHour, dueMinute),
         dueHour,
         dueMinute,
-        dueMonthDay: item.day,
+        dueMonthDay: saved.day,
     };
 }
 
@@ -597,35 +595,19 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         keepsLeadChipsBit: true,
         bannerButtonsCode: 'okonly',
         dueOf: (item) => {
-            if (typeof item.year === 'number'
-                && typeof item.month === 'number'
-                && typeof item.day === 'number') {
-                return {
-                    hasDueTimeBit: true,
-                    dueMoment: timeOn(
-                        { year: item.year, month: item.month, day: item.day },
-                        item.hour ?? NO_TIME_HOUR,
-                        item.minute ?? NO_TIME_MINUTE,
-                    ),
-                };
-            }
-            return { hasDueTimeBit: false };
+            const on = savedDayOf(item);
+            if (on === null) return { hasDueTimeBit: false };
+            return {
+                hasDueTimeBit: true,
+                dueMoment: timeOn(on, item.hour ?? NO_TIME_HOUR, item.minute ?? NO_TIME_MINUTE),
+            };
         },
         leadTimesOf: speaksAtTheMomentAndChips,
         bannerTitleTextOf: reminderHeading,
         bannerBodyTextOf: (item) => {
-            if (typeof item.year !== 'number'
-                || typeof item.month !== 'number'
-                || typeof item.day !== 'number') {
-                return '';
-            }
-            return dueSentence(
-                item.year,
-                item.month,
-                item.day,
-                item.hour ?? NO_TIME_HOUR,
-                item.minute ?? NO_TIME_MINUTE,
-            );
+            const on = savedDayOf(item);
+            if (on === null) return '';
+            return dueSentence(on.year, on.month, on.day, item.hour ?? NO_TIME_HOUR, item.minute ?? NO_TIME_MINUTE);
         },
     },
 
@@ -710,26 +692,38 @@ export function sanitizeCurrentReminderItem(
     }
     const saved = value as ReminderItem;
     const rules = rulesByKind[candidate.kind];
-    let out = dropRetiredFields(keepOfferedOptions(saved, optionsOfferedFor(saved)));
+    let out = keepOfferedOptions(saved, optionsOfferedFor(saved));
     if (rules.keepsBirthYearBit) {
         out = withDerivedBirthdaySetting(out, nowMs, translateReminderItem);
     }
     return out;
 }
 
-/** Validate and sanitize a whole current saved list, or reject it whole. */
+/** A saved list checked one reminder at a time. */
+export interface CheckedReminderList {
+    /** Each reminder the app knows, sanitized from its kind's row. */
+    kept: ReminderItem[];
+    /** Each entry that is not a reminder the app knows, as it was saved. */
+    leftOut: unknown[];
+}
+
+/**
+ * Check a whole saved list one reminder at a time: each the app knows is kept
+ * and sanitized, and each it does not is left out, so one unknown entry does
+ * not cost the rest.
+ */
 export function sanitizeCurrentReminderItems(
-    value: unknown,
+    value: unknown[],
     nowMs: number = Date.now(),
-): ReminderItem[] | null {
-    if (!Array.isArray(value)) return null;
-    const out: ReminderItem[] = [];
+): CheckedReminderList {
+    const kept: ReminderItem[] = [];
+    const leftOut: unknown[] = [];
     for (const one of value) {
         const sanitized = sanitizeCurrentReminderItem(one, nowMs);
-        if (!sanitized) return null;
-        out.push(sanitized);
+        if (sanitized) kept.push(sanitized);
+        else leftOut.push(one);
     }
-    return out;
+    return { kept, leftOut };
 }
 
 /** Turn one saved item into the shape the engine reads. */
@@ -828,32 +822,6 @@ export function itemNameOf(item: ReminderItem): string {
 /** The date line on New and Edit, or Due Date when the table leaves it off. */
 export function dateLabelTextOf(kind: ReminderItem['kind']): string {
     return rulesByKind[kind].dateLabelText ?? 'Due Date';
-}
-
-/**
- * Drop the saved fields nothing writes any more, so an older save reads as a
- * new one would.
- *
- * - The yes or no of the old "If missed, does it still need doing?". It is
- *   not carried over, and the reminder reads as unanswered (Patrick,
- *   #160-new).
- * - Float, which is not a row: the last existing day is always the engine's
- *   rule.
- * - Then or Next Day on a shifted banner, which is a tap, not a field.
- * - The same-week move, dropped at #119-new.
- */
-export function dropRetiredFields(item: ReminderItem): ReminderItem {
-    const out: ReminderItem & {
-        stillNeedsDoing?: unknown;
-        floatDay?: unknown;
-        shiftedChoice?: unknown;
-        afterSetDay?: unknown;
-    } = { ...item };
-    delete out.stillNeedsDoing;
-    delete out.floatDay;
-    delete out.shiftedChoice;
-    delete out.afterSetDay;
-    return out;
 }
 
 /** True when this kind writes a Quarterly step. */

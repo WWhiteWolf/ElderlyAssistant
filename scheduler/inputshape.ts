@@ -480,15 +480,15 @@ export interface ShapedItemFields {
     /**
      * When Done was pressed, or nothing. Every kind saves it (#156-new).
      *
-     * The tick's length is worked from it: a Daily's tick covers the day it
-     * was pressed, and on a Weekly, which speaking time the mark applies to
-     * is worked from this moment. It is not a second saved time.
+     * It says when the tap was made, not which time it was for: that is
+     * `doneForStamp`. A flexible Weekly counts its next one from it.
      */
     doneAtStamp?: number;
     /**
      * The time Done marked, or nothing (piece 5b). A row's Done marks the
-     * time the row shows, and an alert's Done its own time. Absent on an
-     * older save; the tree then works it out from `doneAtStamp`.
+     * time the row shows, and an alert's Done its own time. Which time a Done
+     * was for is read from this alone. A reminder with no day, such as Bucket
+     * List, has no time to mark.
      */
     doneForStamp?: number;
     /**

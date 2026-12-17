@@ -69,9 +69,10 @@ export function runDoneMarkTests(): void {
         assert(!doneOnDate(item, new Date(dec(7))), 'December 7 was nearer, and is not marked');
     });
 
-    test('A Weekly Done saved before this still reads as it did', () => {
+    test('A Weekly tick with no marked time covers no day', () => {
         const item = weekly({ completed: true, doneAt: dec(8, 9) });
-        assert(doneOnDate(item, new Date(dec(7))), 'the nearest, as before');
+        assert(!doneOnDate(item, new Date(dec(7))), 'December 7 is not worked out from when Done was tapped');
+        assert(!doneOnDate(item, new Date(dec(14))), 'nor is December 14');
     });
 
     test('A Daily alert from last night still marks last night after midnight', () => {

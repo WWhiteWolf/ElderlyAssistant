@@ -103,7 +103,11 @@ Each part is done the same way, so the parts can be trusted alike.
     sentence becomes "Due: Dec 5, 2026 at 2:00 PM" in the 12-hour time.
 - **Do not worry about past saves.** Data saved by an earlier build is
   not carried over, and no code reads it in its old form. It takes the
-  place of the carry-over agreed under finding 3.
+  place of the carry-over agreed under finding 3. The one exception is the
+  One Time turn, on opening and on Restore (Patrick).
+- **Restore leaves out a reminder it does not know, and keeps the rest**
+  (Claude's recommendation, Patrick agreed), in place of turning down the
+  whole backup. Built on the Mac.
 - **Every time the app writes on screen is the 12-hour time, the log
   lines included**, with no leading zero: "9:15 AM". The 24-hour form
   was first chosen for the log to save space, and there is room now, so
@@ -211,18 +215,18 @@ stand-in for the phone.
 
 Every file in `scheduler/` but the tests, with `constants/dates.ts` and the
 files in `modules/` that the engine stands on, was read again against the
-findings marked Fixed and against the rulings. These three are what is
-left. The proof and the better way are at each finding.
+findings marked Fixed and against the rulings. This one is what is left.
+The proof and the better way are at the finding.
 
 - **The app does the wrong thing:** 128, an Appointment a holiday moves.
-- **Against a ruling:** 124, code still reads old saves.
-- **Marked Fixed, with something left:** 11, noon written by hand in the One Time
-  turn, which goes out with 124.
 
-**Fixed from this list, on the Mac:** 18, 23, 29 and 40, and 11 but for its noon.
-Nothing Patrick sees changes, but an early reminder some days before no longer
-comes an hour off on the night the clocks change; no Edit page choice makes one
-today.
+**Fixed from this list, on the Mac:** 11, 18, 23, 29, 40 and 124. Nothing
+Patrick sees changes, but an early reminder some days before no longer comes an
+hour off on the night the clocks change; no Edit page choice makes one today.
+The One Time turn stays, by Patrick's decision, and is the one exception to
+"do not worry about past saves".
+
+**Next:** a last check over the whole engine, in a fresh sitting.
 
 **What holds:** 3 to 10, 12 to 17, 19 to 22, 24, 25, 27's code half, and 39, by
 reading the code and searching the app, with the test set passing. They were not
@@ -553,9 +557,12 @@ which no real tap or alert can meet. As it was found:
   Undo, and two of the files are not yet read.
 
 **11. Dates and times are worked out or worded by hand in many places.
-Fixed, but for one thing.**
-- **Left:** `modules/one-time-to-appointment.ts` (lines 58 and 59) writes noon by
-  hand. It goes out with finding 124.
+Fixed.**
+- **Fixed, with finding 124:** the One Time turn reads noon and the day it came
+  in from `constants/dates.ts`. Whether a reminder has a full saved date is
+  `savedDayOf` there, read by the turn, Done, the row's date line, the
+  translator, the day check in `scheduler/shown-on-date.ts` and the Edit page,
+  where it was written by hand nine times.
 - **Fixed:** Scheduled Reminders' "Friday, August 21" is `fullWeekdayDateText`
   in `constants/dates.ts`, and its weekday alone is `fullDayNameOf`. A moment's
   "2:05 PM" is `twelveHourTimeOf`, read by Scheduled Reminders, the "Coming up"
@@ -818,7 +825,25 @@ option. As it was found: `withWait`,
 code also builds a new zone formatter on every call,
 `scheduler/leadmoments.ts` lines 578 and 614.
 
-**124. Code still reads saves made by older builds, against Patrick's ruling.**
+**124. Code still reads saves made by older builds, against Patrick's ruling.
+Fixed, but for the One Time turn, which stays by Patrick's decision.**
+- **Fixed:** which time a Done was for is read from the time it marked alone,
+  in `scheduler/tree.ts` and `modules/taps.ts`; a tick with none covers no day.
+  `dropRetiredFields` is gone from Save and Restore, and its passage from
+  `docs/designed-implementation.md`. A dated reminder with no saved date has a
+  tick that covers no day. `nextBirthdayYear` already gives the plain answer,
+  now, when there is no marked time, and is unchanged.
+- **Only the comments changed:** `belongsToThisSchedule` reads no saved
+  `timeSetAt` as one schedule, the rule early reminders share. Whether that is
+  enough is Patrick's to say.
+- **Kept, by Patrick's decision:** the One Time turn, on opening and on
+  Restore, with its warning lines and marks and the Appointments row's noon.
+  Restore leaves out a reminder it does not know and keeps the rest
+  (Claude's recommendation, Patrick agreed), built on the Mac.
+- **The saved shape chosen:** `doneFor` stays the time Done marked, and
+  nothing is saved there where there is no time, so one name keeps one fact.
+  The recommendation below, the tap time saved there, was not followed for
+  that reason.
 - The ruling: no code reads data saved by an earlier build in its old form.
 - Where, first: what is done when a Done has no saved time that it marked.
   `weeklyDoneFire`, `tickCoversDay` and `doneDayOf` in `scheduler/tree.ts` (lines
@@ -849,9 +874,6 @@ code also builds a new zone formatter on every call,
   and the passage **One Time came out of Daily** in
   `docs/designed-implementation.md`. The Appointments row's fallback to noon for a
   missing time is then for old saves only, since an Appointment must have a time.
-- Patrick's to answer before it is built: with the turn gone, Restore turns down
-  a whole backup that holds a One Time, as "a reminder this version does not
-  know". Pending 5 tells him the backups he already has still work.
 - Better way: they come out, with their comments, and a Done on a reminder with no
   time keeps the one plain answer it needs. Birthdays from older builds are
   finding 43 and wait on Patrick. The saved shape, Claude's to choose and

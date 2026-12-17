@@ -20,16 +20,14 @@ import { pushBackChoicesOf } from './banneractions.ts';
 import type { PushBackWordCode, ShapedItem } from './inputshape.ts';
 import { dailyListSnoozeChoices } from '../modules/daily-snooze.ts';
 import type { ReminderItem, SavedSnooze } from '../modules/reminder-types.ts';
-import { isSameDate, noonOfDay, sameCalendarDay, type CivilDay } from '../constants/dates.ts';
+import { isSameDate, noonOfDay, sameCalendarDay, savedDayOf, type CivilDay } from '../constants/dates.ts';
 
 export type { TapPlace } from './tree.ts';
 
 /** True when the item's saved year, month and day are that calendar day. */
 export function isDateOf(item: ReminderItem, when: Date): boolean {
-    if (typeof item.year !== 'number' || typeof item.month !== 'number' || typeof item.day !== 'number') {
-        return false;
-    }
-    return isSameDate(item.year, item.month, item.day, when);
+    const saved = savedDayOf(item);
+    return saved !== null && isSameDate(saved.year, saved.month, saved.day, when);
 }
 
 /**

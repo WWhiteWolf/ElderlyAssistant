@@ -689,7 +689,7 @@ that has already been rolled, it does nothing.
 A miss is written for each day since the last roll on which an item
 fell and was not done, other than Bucket List, and only when the item
 has a time. Each day is seen from the morning after: the tree's
-calledMissed answers it, and the saved Done time says whether Done
+calledMissed answers it, and the time Done marked says whether Done
 covered it, after a stretch away as on an ordinary morning. A skipped
 reminder is not called missed, and the notice says nothing about it
 (Patrick, #147-new). Neither is a time that had already gone by when the day

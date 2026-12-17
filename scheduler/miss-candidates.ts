@@ -45,7 +45,7 @@ export function unprocessedDays(savedDay: string, today: Date, maxDays = 366): D
 /**
  * The items called missed on one of those days, each with the days it was
  * missed, oldest first. The tree's calledMissed answers it, and nothing else
- * does: each day is seen from the morning after, and the saved Done time says
+ * does: each day is seen from the morning after, and the time Done marked says
  * whether Done covered it, after a stretch away as on an ordinary morning
  * (Patrick, #155-new; piece 5a). A skip is not a miss (Patrick, #147-new),
  * and the notice says nothing about it. No time means no miss.

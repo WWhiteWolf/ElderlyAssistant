@@ -17,6 +17,8 @@ function waitedTo(item: ReminderItem, destination: number, wordCode: PushBackWor
 }
 
 const NOW = new Date(2026, 7, 25, 6, 0, 0, 0).getTime();
+/** The Daily's time today, the one a Done tapped at NOW marks. */
+const TODAY_AT_EIGHT = new Date(2026, 7, 25, 8, 0, 0, 0).getTime();
 const MINUTE = 60 * 1000;
 
 function reminderItem(
@@ -176,7 +178,7 @@ export function runRemindersForTests(): void {
     });
 
     test('An item ticked off gets no reminder for today', () => {
-        const armed = dailyOccurrences(daily({ completed: true, doneAt: NOW }));
+        const armed = dailyOccurrences(daily({ completed: true, doneAt: NOW, doneFor: TODAY_AT_EIGHT }));
         assert(
             armed.every((r) => readable((r.trigger as { at: number }).at) !== '2026-8-25 8:00'),
             'an item already done must not call out again today',
@@ -184,7 +186,7 @@ export function runRemindersForTests(): void {
     });
 
     test('An item ticked off arms tomorrow, and only tomorrow', () => {
-        const armed = dailyOccurrences(daily({ completed: true, doneAt: NOW }));
+        const armed = dailyOccurrences(daily({ completed: true, doneAt: NOW, doneFor: TODAY_AT_EIGHT }));
         assertSame(
             armed.map((r) => readable((r.trigger as { at: number }).at)),
             ['2026-8-26 8:00'],
@@ -193,9 +195,10 @@ export function runRemindersForTests(): void {
     });
 
     test('A tick left from yesterday does not quiet today', () => {
-        // Nothing wipes the ticks (#156-new): the Done time says which day it covers.
+        // Nothing wipes the ticks (#156-new): the time Done marked says which day it covers.
         const yesterday = new Date(2026, 7, 24, 9, 0, 0, 0).getTime();
-        const armed = dailyOccurrences(daily({ completed: true, doneAt: yesterday }));
+        const yesterdayAtEight = new Date(2026, 7, 24, 8, 0, 0, 0).getTime();
+        const armed = dailyOccurrences(daily({ completed: true, doneAt: yesterday, doneFor: yesterdayAtEight }));
         assertSame(
             readable((armed[0].trigger as { at: number }).at),
             '2026-8-25 8:00',
@@ -348,7 +351,9 @@ export function runRemindersForTests(): void {
     test('A completed Weekly item is not armed for this week', () => {
         // Tuesday morning, before Tuesday evening. This evening is the one
         // marked. The phone holds the Tuesday after.
-        const wanted = weekWanted(weekly({ completed: true, doneAt: NOW }));
+        const wanted = weekWanted(weekly({
+            completed: true, doneAt: NOW, doneFor: new Date(2026, 7, 25, 18, 0, 0, 0).getTime(),
+        }));
         const base = wanted.filter((r) => r.source === 'weekly');
         assertSame(base.length, 1, 'the following fire is put on the phone');
         assertSame(
@@ -360,7 +365,9 @@ export function runRemindersForTests(): void {
 
     test('A completed Weekly item later in the week is not armed for that day either', () => {
         // Thursday is 4. The tick is Tuesday morning, before Thursday speaks.
-        const wanted = weekWanted(weekly({ day: 4, completed: true, doneAt: NOW }));
+        const wanted = weekWanted(weekly({
+            day: 4, completed: true, doneAt: NOW, doneFor: new Date(2026, 7, 27, 18, 0, 0, 0).getTime(),
+        }));
         const base = wanted.filter((r) => r.source === 'weekly');
         assertSame(base.length, 1, 'the following Thursday is put on the phone');
         assertSame(

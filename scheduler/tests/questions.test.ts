@@ -16,8 +16,6 @@ import {
     translateReminderItem,
 } from '../translators/translate.ts';
 
-/** A leftover yes or no of the old question, which is not carried over. */
-type OldAnswer = { stillNeedsDoing?: unknown };
 import { assert, assertSame, test } from './runner.ts';
 
 /** A moment in September 2026. The 1st is a Tuesday and the 3rd a Thursday. */
@@ -185,15 +183,13 @@ export function runQuestionTests(): void {
             monthly({ flexible: true, whenMissed: 'holdUntilNext' }),
             weekly({ id: 'w2', flexibleFrom: at(8) }),
             weekly({ id: 'w3', flexible: true, flexibleFrom: at(8), holidayMove: 'after' }),
-            { ...monthly({ id: 'm2' }), stillNeedsDoing: true } as ReminderItem,
             { id: 'd2', label: 'Stretch', kind: 'daily', whenMissed: 'drop' },
         ]);
-        assert(restored !== null, 'the list loads');
-        const [daily, odd, rent, fixed, flexible, oldYes, noTime] = restored!;
+        assertSame(restored.leftOut, [], 'the list loads whole');
+        const [daily, odd, rent, fixed, flexible, noTime] = restored.kept;
         assertSame(daily.whenMissed, 'holdUntilDeleted', 'Daily keeps its answer');
         assertSame([odd.flexible, odd.whenMissed], [undefined, undefined], 'not real answers');
         assertSame([rent.flexible, rent.whenMissed], [undefined, 'holdUntilNext'], 'Monthly keeps only its own questions');
-        assertSame([(oldYes as OldAnswer).stillNeedsDoing, oldYes.whenMissed], [undefined, undefined], 'an old yes is dropped, not carried');
         assertSame(noTime.whenMissed, undefined, 'a Daily with no time keeps no answer');
         assertSame(fixed.flexibleFrom, undefined, 'a fixed Weekly keeps no Done to count from');
         assertSame(flexible.flexibleFrom, at(8), 'a flexible one does');
@@ -212,12 +208,6 @@ export function runQuestionTests(): void {
         assertSame([daily.whenMissed, daily.flexible], ['holdUntilNext', undefined], 'Daily asks only if it is missed');
         const noTime = assembleFormItem(weeklyParts({ editKind: 'daily', pendingTime: null, ...answered('drop') }));
         assertSame(noTime.whenMissed, undefined, 'a Daily with no time is not asked');
-    });
-
-    test('Save drops an old yes or no', () => {
-        const existing = { ...monthly(), stillNeedsDoing: true } as ReminderItem;
-        const saved = assembleFormItem(weeklyParts({ existing, ...answered('drop') }));
-        assertSame((saved as OldAnswer).stillNeedsDoing, undefined, 'the old answer is gone');
     });
 
     test('Changing fixed to flexible starts the schedule again', () => {

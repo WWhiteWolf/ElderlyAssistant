@@ -16,8 +16,8 @@ function daily(changes: Partial<ReminderItem> = {}): ReminderItem {
     return { id: '1', label: 'Breakfast', kind: 'daily', hour: 8, minute: 0, ...changes };
 }
 
-/** Done as the app saves it: the tick and the Done time. */
-const DONE_WEDNESDAY = { completed: true, doneAt: at(16, 9) };
+/** Done as the app saves it: the tick, the Done time, and the time it marked. */
+const DONE_WEDNESDAY = { completed: true, doneAt: at(16, 9), doneFor: at(16) };
 
 /** A Monthly due Wednesday the 16th, done that morning: moved to October, the old date kept. */
 function monthlyDone(kind: 'monthly' | 'birthdays' = 'monthly'): ReminderItem {
@@ -87,7 +87,7 @@ export function runDailyResetTests(): void {
     test('A Weekly done two days late counts from its due day', () => {
         const done: ReminderItem = {
             id: 'w', label: 'Bins', kind: 'weekly', day: 3, hour: 8, minute: 0,
-            completed: true, doneAt: at(18, 9),
+            completed: true, doneAt: at(18, 9), doneFor: at(16),
         };
         assert(tickShowsNow(done, at(19, 20)), 'expected the tick on Saturday');
         assert(!tickShowsNow(done, at(20, 7)), 'expected no tick on Sunday, three days past Wednesday');
@@ -174,7 +174,7 @@ export function runDailyResetTests(): void {
     });
 
     test('A missed day taken back by a late Done is cleared from the record', () => {
-        const late = daily({ whenMissed: 'holdUntilDeleted', missedDays: [at(15, 12)], completed: true, doneAt: at(15, 23) });
+        const late = daily({ whenMissed: 'holdUntilDeleted', missedDays: [at(15, 12)], completed: true, doneAt: at(15, 23), doneFor: at(15) });
         assertSame(missedDaysShowing(late, at(16, 0, 30)), [], 'Done covers that day');
     });
 }

@@ -1,5 +1,5 @@
 import { PAGE_LABELS } from '../constants/page-names';
-import { DAY_NAMES, fullDateText, sameCalendarDay, twelveHourTime, twelveHourTimeOf, weekdayDateText } from '../constants/dates';
+import { DAY_NAMES, fullDateText, sameCalendarDay, savedDayOf, twelveHourTime, twelveHourTimeOf, weekdayDateText } from '../constants/dates';
 import {
     runDailyReset,
     runScheduler,
@@ -411,13 +411,12 @@ export function formatItemWhen(item: ReminderItem): string {
         const after = shaped.repeatAfterDayCount;
         return time ? `${day} after ${after} · ${time}` : `${day} after ${after}`;
     }
+    const saved = savedDayOf(item);
     if (
         (item.kind === 'monthly' || item.kind === 'quarterly' || item.kind === 'yearly' || item.kind === 'appointments' || item.kind === 'birthdays')
-        && typeof item.month === 'number'
-        && typeof item.day === 'number'
-        && typeof item.year === 'number'
+        && saved !== null
     ) {
-        const { year, month, day } = rowDateOf(shaped, Date.now()) ?? { year: item.year, month: item.month, day: item.day };
+        const { year, month, day } = rowDateOf(shaped, Date.now()) ?? saved;
         const date = fullDateText(year, month, day);
         return time ? `${date} · ${time}` : date;
     }

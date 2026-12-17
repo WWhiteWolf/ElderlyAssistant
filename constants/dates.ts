@@ -90,6 +90,18 @@ export function civilDayOf(stamp: number): CivilDay {
 }
 
 /**
+ * The calendar day a reminder has saved, or nothing when any of its year,
+ * month and day is not there. Every place that asks whether a reminder has a
+ * full date reads this one.
+ */
+export function savedDayOf(item: { year?: number; month?: number; day?: number }): CivilDay | null {
+    const { year, month, day } = item;
+    return typeof year === 'number' && typeof month === 'number' && typeof day === 'number'
+        ? { year, month, day }
+        : null;
+}
+
+/**
  * The moment this time of day comes on this calendar day, on the phone's own
  * clock. A time the spring clock change skips comes out an hour on, as the
  * phone gives it; the day after is at its own time again.

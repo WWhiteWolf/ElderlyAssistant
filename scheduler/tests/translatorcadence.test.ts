@@ -458,15 +458,11 @@ export function runTranslatorCadenceTests(): void {
         );
     });
 
-    test('A restore list with an unknown kind is rejected whole', () => {
-        assertSame(
-            sanitizeCurrentReminderItems([
-                item({ kind: 'daily' }),
-                { id: 'bad', label: 'Unknown', kind: 'nope' },
-            ]),
-            null,
-            'an unknown saved kind makes the current backup invalid',
-        );
+    test('A restore list keeps the reminders it knows and leaves out the rest', () => {
+        const unknown = { id: 'bad', label: 'Unknown', kind: 'nope' };
+        const restored = sanitizeCurrentReminderItems([item({ kind: 'daily' }), unknown, 'not a reminder']);
+        assertSame(restored.kept.map((one) => one.kind), ['daily'], 'the Daily is kept');
+        assertSame(restored.leftOut, [unknown, 'not a reminder'], 'the unknown kind and the stray entry are left out, as saved');
     });
 
     test('A restore sanitizes Options from the current kind row', () => {
@@ -482,8 +478,8 @@ export function runTranslatorCadenceTests(): void {
                 ordinalWeekday: 4,
             }),
         ]);
-        assert(restored !== null, 'a known kind is a current backup item');
-        const saved = restored?.[0];
+        assertSame(restored.leftOut, [], 'a known kind is a current backup item');
+        const saved = restored.kept[0];
         assertSame(
             [
                 saved?.holidayMove,
@@ -514,7 +510,7 @@ export function runTranslatorCadenceTests(): void {
                 afterDayCount: 6,
             }),
         ]);
-        const saved = restored?.[0];
+        const saved = restored.kept[0];
         assertSame(
             [
                 saved?.holidayMove,
@@ -540,7 +536,7 @@ export function runTranslatorCadenceTests(): void {
                 minute: 0,
             }),
         ], NOW);
-        const saved = restored?.[0];
+        const saved = restored.kept[0];
         assertSame(
             [saved?.birthYear, saved?.year, saved?.month, saved?.day],
             [1948, 2026, 5, 10],
@@ -558,7 +554,7 @@ export function runTranslatorCadenceTests(): void {
             }),
         ], NOW);
         assertSame(
-            restored?.[0]?.birthYear,
+            restored.kept[0]?.birthYear,
             undefined,
             'only the year-of-birth bit writes that field',
         );
@@ -1082,8 +1078,8 @@ export function runTranslatorCadenceTests(): void {
             }),
             item({ id: 'i2', kind: 'weekly', day: 3, hour: 9, minute: 0, holidayMove: 'before', holidayState: 'TX', holidayIds: ['christmas'] }),
         ]);
-        assert(restored !== null, 'a current backup');
-        const [quarterly, weekly] = restored ?? [];
+        assertSame(restored.leftOut, [], 'a current backup');
+        const [quarterly, weekly] = restored.kept;
         assertSame(
             [quarterly?.holidayState, quarterly?.holidayIds, quarterly?.customHolidays?.map((one) => one.name)],
             ['TX', ['christmas'], ['One', 'Two', 'Three']],

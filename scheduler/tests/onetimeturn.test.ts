@@ -97,9 +97,9 @@ export function runOneTimeTurnTests(): void {
             { id: 'd1', kind: 'daily', label: 'Pill', hour: 8, minute: 0 },
         ]));
         const restored = sanitizeCurrentReminderItems(oneTimesAsAppointmentsIn(backup, NOW), NOW);
-        assert(restored !== null, 'the backup is taken, not refused');
-        assertSame(restored!.map((one) => one.kind), ['appointments', 'appointments', 'daily'], 'turned, not dropped');
-        assertSame(appointmentWarningLines(restored![1]), [NOON_WARNING_TEXT], 'the warning survives Restore');
+        assertSame(restored.leftOut, [], 'nothing is left out');
+        assertSame(restored.kept.map((one) => one.kind), ['appointments', 'appointments', 'daily'], 'turned, not dropped');
+        assertSame(appointmentWarningLines(restored.kept[1]), [NOON_WARNING_TEXT], 'the warning survives Restore');
     });
 
     test('Opening and saving an Appointment takes its warnings off', () => {

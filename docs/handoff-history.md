@@ -17,6 +17,21 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 233-new (2026-12-17): finding 124 and the rest of 11 built on the Mac; the One Time turn stays by Patrick's decision; "has a full date" written once; Restore leaves out what it does not know
+
+- **Commit.** Asked; Patrick said the last sitting's work was committed.
+- **The model.** Opus 5.5 on high. Named heavy reading before each piece; the fixes light to moderate.
+- **The goal.** Patrick's opener named it "Memory 100+ FINDINGS/Engine piece 3". No edit without his explicit Go. Read back to him as finding 124 with 11's noon, then a last check over the whole engine.
+- **Restore and a One Time, decided.** With the turn gone, Restore would turn down a whole backup holding a One Time. He asked the pros and cons of keeping the turn, then why the one old item could not simply be left out. Claude laid that out and called it the better way; he agreed: Restore keeps each reminder it knows, leaves out the rest, and names them. Asked what becomes of a One Time already saved on a phone updating from build 128, which still has One Time, he said it goes to Appointments. Claude pointed out that Restore already used the same turn; he said a backup's One Times become Appointments too, the same as the phone. The One Time turn stays, on opening and on Restore, as the one exception to "do not worry about past saves".
+- **Piece 1, finding 124 and the rest of 11.** Which time a Done was for is read from `doneFor` alone in `scheduler/tree.ts` and `modules/taps.ts`; a tick with none covers no day. `dropRetiredFields` is gone from Save, Restore and the design. The One Time turn reads noon and the day from `constants/dates.ts`. The analysis's recommended saved shape, the tap time in `doneFor` where there is no time, was not followed, so one name keeps one fact. `nextBirthdayYear` already gave the plain answer. `belongsToThisSchedule` with no `timeSetAt` reads as one schedule, the rule early reminders share; only the comments changed, and that is left for Patrick. Test fixtures now save `doneFor` as the app does.
+- **His check of the work, on his three-part rule.** Asked whether it took the easier way, or put a thing in more than one place. Claude found four: "has a full date" written by hand where two touched files had it; a no-date line left in the tick check and not mentioned; the `timeSetAt` question settled without him; and the "12 noon" words repeating the noon fact.
+- **Piece 2, the first two of those.** `savedDayOf` in `constants/dates.ts`, read in nine places, more than the five first counted. A dated reminder with no saved date has a tick that covers no day. The other two are his.
+- **Piece 3, Restore leaves out what it does not know.** `sanitizeCurrentReminderItems` keeps each reminder the app knows and hands back the rest; the question before Replace or Merge names each one left out, one with no name counted. Claude put the names before the tap, since Replace cannot be undone; whether he wants them after is his. A file whose list cannot be read is turned away as "Reminders could not be read". The design's Backup passage says so. Every reminder unknown means Replace leaves the phone with none, said first.
+- **Seen, not placed:** a Birthday's month-and-day check by hand in four places; the dated kinds named by hand on the row's date line and the Edit page; Save's today's date by hand; Holidays still reading reminders saved before its redesign. In the handoff under "Seen in passing".
+- **Counts.** The findings' counts were moved by two, for 124 and 11, from those the handoff carried; they were not recounted.
+- **Next.** The last check over the whole engine, in a fresh sitting, then one phone build that carries the whole engine.
+- **Checks.** TypeScript clean; the code checker clean on the lines changed, its older reports on the Edit and Backup pages already in finding 115; 952 of 952. Nothing from this sitting is on the phone.
+
 ## 231-new (2026-12-16): the engine's list down to three; findings 18, 23, 29 and 40 fixed, and 11 but for its noon, built on the Mac
 
 - **Commit.** Asked; Patrick said the last sitting's work was committed.

@@ -534,7 +534,7 @@ export function dayFactsOf(shaped: ShapedItem, day: Date, now: number): DayFacts
     // buttons on Daily.
     const weeklyCovered = weeklyDone && (coversDay(weeklyDoneFire(shaped), stamp)
         || (ticked && shaped.doneOnDailyBit && sameCalendarDay(shaped.doneAtStamp!, stamp)));
-    const tickCovers = ticked && tickCoversDay(shaped, weeklyDone, dayStart, now);
+    const tickCovers = ticked && tickCoversDay(shaped, weeklyDone, dayStart);
     const doneCoversThisDay = tickCovers || weeklyCovered;
     const doneTappedToday = doneCoversThisDay && ticked
         && shaped.doneAtStamp !== undefined && sameCalendarDay(shaped.doneAtStamp, now);
@@ -591,26 +591,24 @@ function tickCoversDay(
     shaped: ShapedItem,
     weeklyDone: boolean,
     dayStart: number,
-    now: number,
 ): boolean {
     const doneAction = shaped.doneActionCode;
     if (doneAction === 'endItem') return true;
     if (doneAction === 'thisCycle') {
-        // A Weekly's Done time says which fire it covers.
+        // The time a Weekly's Done marked says which fire it covers.
         if (weeklyDone) return false;
         if (shaped.repeatUnitCode !== 'day') return true;
         // A Daily's Done covers the day it marked: the alert's own day, or
         // the day it was pressed on its row (piece 5b).
-        const marked = shaped.doneForStamp ?? shaped.doneAtStamp;
+        const marked = shaped.doneForStamp;
         return marked !== undefined && sameCalendarDay(marked, dayStart);
     }
     // Done moved the date on. The days from the one it marked to the new
-    // date's own are covered. With no saved date to move, the tick covers the
-    // days up to today.
-    if (shaped.doneForStamp !== undefined && dayStart < startOfDay(shaped.doneForStamp)) return false;
+    // date's own are covered.
+    const marked = shaped.doneForStamp;
     const saved = savedDateFire(shaped);
-    if (saved === null) return dayStart <= startOfDay(now);
-    return dayStart < startOfDay(saved);
+    if (marked === undefined || saved === null) return false;
+    return dayStart >= startOfDay(marked) && dayStart < startOfDay(saved);
 }
 
 /** The word for one translated item on one calendar day, seen at `now`. */
@@ -628,16 +626,13 @@ export function answerOn(shaped: ShapedItem, day: number, now: number): TreeAnsw
  *
  * Its length counts from this day, the day it was due, not the day Done was
  * pressed (Patrick, #156-new): the day of the time Done marked, on every kind
- * that comes round again. With no time to mark, it is the day Done was
- * pressed. Appointments and Bucket List are finished until deleted, so any
- * day will do.
+ * that comes round again. Appointments and Bucket List are finished until
+ * deleted, so any day will do.
  */
 function doneDayOf(shaped: ShapedItem, now: number): number | null {
     if (!shaped.isDoneBit) return null;
-    const doneAt = shaped.doneAtStamp;
-    if (shaped.doneActionCode === 'endItem') return doneAt ?? now;
-    if (doneAt === undefined) return null;
-    return shaped.repeatUnitCode === 'week' ? weeklyDoneFire(shaped) : shaped.doneForStamp ?? doneAt;
+    if (shaped.doneActionCode === 'endItem') return shaped.doneAtStamp ?? now;
+    return shaped.repeatUnitCode === 'week' ? weeklyDoneFire(shaped) : shaped.doneForStamp ?? null;
 }
 
 /**
@@ -930,15 +925,12 @@ function isFlexibleWeekly(shaped: ShapedItem): boolean {
  * Done itself, and that Done covers its own day's time (Patrick, 2026-12-05).
  * A Done from before the schedule was set is not the one it counts from, so
  * it covers the time it marked, on the old schedule, as a fixed one's does.
- * A Done saved before piece 5b has no marked time and is read from when it
- * was tapped, as before.
  */
 function weeklyDoneFire(shaped: ShapedItem): number | null {
     const doneAt = shaped.doneAtStamp;
     if (doneAt === undefined) return null;
     const countedFrom = isFlexibleWeekly(shaped) && shaped.countsFromDoneStamp === doneAt;
-    if (!countedFrom && shaped.doneForStamp !== undefined) return shaped.doneForStamp;
-    return weeklyDoneCovers(shaped, doneAt);
+    return countedFrom ? weeklyDoneCovers(shaped, doneAt) : shaped.doneForStamp ?? null;
 }
 
 /** The time a waiting or spoken snooze belongs to, or nothing. A snooze from

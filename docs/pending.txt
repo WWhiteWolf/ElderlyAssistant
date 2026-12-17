@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -33,11 +33,29 @@ was checked.
 
 Then finish the engine, the order you agreed before. You were told it was finished, and it was not.
 Everything in it marked fixed has now been checked against the code
-itself. Three things are left, and they are listed in What's Next 6. The
+itself. One thing is left, and it is in What's Next 6. The
 Done that was ignored and the Monthly that went silent are fixed on the
 Mac (Pending 8), and so are un-check, answering an older alert, and a new
-reminder called missed (Pending 9). Agreed with you: the rest of the engine's list comes next,
-with a last check, and then one phone build that carries all of it.
+reminder called missed (Pending 9). The rest of the engine's list is fixed
+on the Mac too. Agreed with you: next is a last check over the whole engine,
+in a fresh sitting, and then one phone build that carries all of it.
+
+Your decision: a One Time saved by the App Store version still becomes an
+Appointment, on your phone and from a backup. It is the one exception to
+not worrying about past saves. And a backup that holds a reminder this
+version does not know is no longer turned away whole: the rest come in, and
+the ones left out are named (Pending 5).
+
+Waiting on you, from that work:
+- A reminder saved before the app began noting when its day or time was
+  set is treated as if it always had that day and time. Only a note in the
+  code changed. Whether that is enough is yours to say.
+- The line "Time set to 12 noon — change if needed" says noon in its own
+  words, apart from the one place the app keeps noon. Yours to say whether
+  to leave it.
+- The reminders a backup leaves out are named in the question before you
+  tap Replace or Merge, since Replace cannot be undone. If you would rather
+  hear it afterwards, that is a small change.
 
 Waiting on you, and meant for that build: when you un-check something a
 day or two later, what you want to see. Today, a Weekly done on Monday and
@@ -93,26 +111,20 @@ needs a new build (Pending 10).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 128 of them, 52 finished, 1 withdrawn, 11 about the
-   tests and left out, and 64 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 128 of them, 54 finished, 1 withdrawn, 11 about the
+   tests and left out, and 62 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
    Part one, the engine, is not finished. It was checked on the Mac and
-   not on your phone. Three things are left in it.
-   One goes wrong in the app:
+   not on your phone. One thing is left in it, and it goes wrong in the app:
    - An Appointment a holiday moves shows on Daily on the holiday, not on
      the day it was moved to, and that is the day it is called missed
      (finding 128). It waits for later, and for your word.
-   One goes against what you ruled:
-   - The app still reads Dones saved by older builds (finding 124).
-   One was marked fixed and has something left:
-   - Noon is still written by hand where an old One Time becomes an
-     Appointment (finding 11). It goes with finding 124.
    Fixed on the Mac, and nothing you see changes: four names only the
    tests used, a length of time nothing used, wrong comments in the
-   code, and dates and date sums worked out by hand (findings 18, 29, 23,
-   40 and the rest of 11). One small gain: an early reminder set some days
+   code, dates and date sums worked out by hand, and Dones saved by older
+   builds no longer read (findings 18, 29, 23, 40, 11 and 124). One small gain: an early reminder set some days
    before no longer comes an hour off on the night the clocks change. No
    choice on the Edit page makes one today.
    The leads wait until later. Part two, the Options
@@ -292,7 +304,9 @@ Things waiting on something — mostly on a build.
    still has the old Restore: after a Replace the days since the backup may
    be called missed, and the "Morning of" alerts are right only once you
    leave the app and come back.
-   Backups you already have still work. Worth trying:
+   Backups you already have still work. If a backup holds a reminder this
+   version does not know, the rest come in, and the question before you tap
+   Replace or Merge names each one left out. Worth trying:
    - Export a backup. Change your morning time in Settings, then Replace
      from that backup. Your old morning time should be back, and Scheduled
      Reminders should show the "Morning of" alerts at it straight away.
@@ -470,6 +484,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+306. 233-new (2026-12-17) — You decided a One Time from the App Store
+    version still becomes an Appointment, on your phone and from a backup.
+    Built on the Mac, and nothing you see changes: the engine no longer reads
+    Dones saved by older builds, and "has a full date" is written once
+    instead of nine times. A backup holding a reminder this version does not
+    know is no longer turned away: the rest come in, and the ones left out
+    are named before you tap. One thing is left in the engine. Tests 952 of
+    952.
 305. 231-new (2026-12-16) — You decided the engine's last findings come
     before the app's own log. Built on the Mac, and nothing you see
     changes: four names only the tests used, a length nothing used, wrong

@@ -64,16 +64,16 @@ export interface ReminderItem
     intervalDays?: number;
     reminders?: LeadReminder[];
     // The Done tick, and when Done was pressed. Every kind saves both. The
-    // tree says from the time how long the tick shows; once it no longer
-    // shows, the tick and every note below that went with it are cleared
-    // (#156-new).
+    // tree says from the time Done marked how long the tick shows; once it no
+    // longer shows, the tick and every note below that went with it are
+    // cleared (#156-new).
     completed?: boolean;
     doneAt?: number;
-    // The time Done marked, on every kind. Done marks
+    // The time Done marked, on every kind with a day. Done marks
     // the one it was tapped on: a row the time it shows, an alert its own
-    // time (Patrick, #151-new). The tree reads this, not a guess from when
-    // Done was tapped. Cleared with the tick. Absent on an older save, and
-    // then the tree works it out from doneAt as before.
+    // time (Patrick, #151-new). Which time a Done was for is read from this
+    // alone, never from when Done was tapped. Cleared with the tick. Bucket
+    // List has no day, so no time to mark.
     doneFor?: number;
     // A reminder from another page that was on Daily when Done was tapped.
     // It stays there the rest of that day with the word Done (#148-new).
@@ -88,8 +88,10 @@ export interface ReminderItem
     priorSnooze?: SavedSnooze;
     // When this day and time were saved. A moment before it never spoke, so
     // there is no alert there to snooze and nothing was missed, and a snooze
-    // tapped before it belonged to the old time, so the tree counts it as over. Absent on an
-    // older save.
+    // tapped before it belonged to the old time, so the tree counts it as over.
+    // Save writes it on every new reminder and whenever the day or time
+    // changes. With none saved, there is only the one schedule, by the
+    // engine's one rule, `belongsToThisSchedule`.
     timeSetAt?: number;
     // A One Time turned into an Appointment, or an Appointment saved with no
     // time, had its time set to 12 noon or its date set to the day it came
@@ -123,10 +125,7 @@ export interface ReminderItem
     okedEarlyAt?: number;
     okedEarlyFor?: number;
     // Every option's fields are described in its own folder and taken in
-    // above. Fields nothing writes any more are not described here: Float,
-    // Then or Next Day on a shifted banner, the same-week move, and the old
-    // "does it still need doing?". An older save that has one has it dropped
-    // by the translator's `dropRetiredFields`.
+    // above.
     shadeCalendar?: boolean;
     notes?: string;
 }

@@ -7,7 +7,7 @@
 // alert, changes nothing. Each tap translates its reminder once and hands that to
 // every question it asks. Nothing here touches storage or the phone.
 
-import { sameCalendarDay } from '../constants/dates.ts';
+import { sameCalendarDay, savedDayOf } from '../constants/dates.ts';
 import {
     shapedOnDailyToday,
     tapTakenOn,
@@ -116,7 +116,7 @@ function doneTakesThisTime(one: ReminderItem, shaped: ShapedItem, fire: number |
     if (fire === null || shaped.doneActionCode === 'endItem') return true;
     if (!fireIsLive(shaped, fire, now)) return false;
     if (shaped.doneActionCode === 'advanceDate') return true;
-    const saved = one.completed ? one.doneFor ?? one.doneAt : undefined;
+    const saved = one.completed ? one.doneFor : undefined;
     return saved === undefined || saved <= fire || sameCalendarDay(saved, fire);
 }
 
@@ -140,11 +140,9 @@ function withDateMovedPast(one: ReminderItem, shaped: ShapedItem, fire: number |
 function markedDone(one: ReminderItem, shaped: ShapedItem, fire: number | null, now: number): ReminderItem {
     const rest: ReminderItem = withoutTick<ReminderItem>(withoutWait(one));
     const moved = withDateMovedPast(rest, shaped, fire);
-    const prior = moved !== rest
-        && typeof one.year === 'number'
-        && typeof one.month === 'number'
-        && typeof one.day === 'number'
-        ? { priorYear: one.year, priorMonth: one.month, priorDay: one.day }
+    const was = savedDayOf(one);
+    const prior = moved !== rest && was !== null
+        ? { priorYear: was.year, priorMonth: was.month, priorDay: was.day }
         : {};
     const waited = waitOf(one);
     const tick: DoneTick = {

@@ -5,7 +5,6 @@
 
 import {
     dateWriteCodeOf,
-    dropRetiredFields,
     hasQuarterlyStepOf,
     keepsLeadChipsOf,
     keepsBirthYearOf,
@@ -196,7 +195,6 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     next = writeOptionValues(next, parts.optionValues);
     if (!sameSchedule(parts.existing, next)) next.timeSetAt = now;
     next = keepOfferedOptions(next, optionsOfferedFor(next));
-    next = dropRetiredFields(next);
 
     const trimmedNote = parts.note.trim();
     if (trimmedNote) next.notes = trimmedNote;

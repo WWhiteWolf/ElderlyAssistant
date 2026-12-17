@@ -17,8 +17,8 @@ export function runPresentedTests(): void {
         );
         assertSame(
             doneItemIdsOf([
-                pill('done', { completed: true, doneAt: START_OF_TODAY + 9 * 3_600_000 }),
-                pill('yesterday', { completed: true, doneAt: START_OF_TODAY - 3_600_000 }),
+                pill('done', { completed: true, doneAt: START_OF_TODAY + 9 * 3_600_000, doneFor: START_OF_TODAY + 8 * 3_600_000 }),
+                pill('yesterday', { completed: true, doneAt: START_OF_TODAY - 3_600_000, doneFor: START_OF_TODAY - 16 * 3_600_000 }),
                 pill('open'),
             ], now),
             ['done'],

@@ -8,7 +8,7 @@
 
 import { dayKeyOf } from '../constants/dates.ts';
 import { SAVED, ownWayByName, savedNamesWhereBackup } from '../constants/saved-names.ts';
-import { sanitizeCurrentReminderItems } from '../scheduler/translators/translate.ts';
+import { sanitizeCurrentReminderItems, type CheckedReminderList } from '../scheduler/translators/translate.ts';
 import { dataInBackupFile, type BackupData, type BackupFileProblem } from './backup-file.ts';
 import { settingsFromBackup, type Restore } from './backup-settings.ts';
 import { homeArrangementFromBackup, homeOrderText } from './home-badges.ts';
@@ -21,16 +21,23 @@ import type { TakeTurn } from './turns.ts';
 /** A backup that has been read and checked, ready to Replace or Merge. */
 export interface CheckedBackup {
     data: BackupData;
+    /** The reminders Replace and Merge put in: each one the app knows. */
     reminderItems: ReminderItem[];
+    /**
+     * The name of each reminder in the file that the app does not know, which
+     * is left out; null for one with no name. The page names them before
+     * Replace or Merge is tapped.
+     */
+    leftOutNames: (string | null)[];
 }
 
-/** Why a file cannot be restored. The last is a reminder this version does not know. */
-export type BackupProblem = BackupFileProblem | 'unknownReminders';
+/** Why a file cannot be restored. The last is a reminder list that cannot be read. */
+export type BackupProblem = BackupFileProblem | 'unreadableReminders';
 
-function remindersIn(raw: unknown, now: number): ReminderItem[] | null {
+function remindersIn(raw: unknown, now: number): CheckedReminderList | null {
     // Export writes null for a list that was never saved. A file with no list
     // at all is not one of ours to put in place of the phone's.
-    if (raw === null) return [];
+    if (raw === null) return { kept: [], leftOut: [] };
     if (typeof raw !== 'string') return null;
     try {
         // A backup's One Times become Appointments before the check.
@@ -40,12 +47,23 @@ function remindersIn(raw: unknown, now: number): ReminderItem[] | null {
     }
 }
 
-/** Read a backup file and check the whole of it, or say why it cannot be used. */
+/** The name a left-out entry was saved with, or nothing when it has none. */
+function leftOutNameOf(entry: unknown): string | null {
+    if (!entry || typeof entry !== 'object') return null;
+    const label = (entry as { label?: unknown }).label;
+    return typeof label === 'string' && label.trim() !== '' ? label.trim() : null;
+}
+
+/**
+ * Read a backup file and check it, or say why it cannot be used. A reminder
+ * the app does not know is left out, and the rest are kept.
+ */
 export function readBackup(text: string, now: number): CheckedBackup | BackupProblem {
     const data = dataInBackupFile(text);
     if (typeof data === 'string') return data;
-    const reminderItems = remindersIn(data[SAVED.reminderList.name], now);
-    return reminderItems === null ? 'unknownReminders' : { data, reminderItems };
+    const list = remindersIn(data[SAVED.reminderList.name], now);
+    if (list === null) return 'unreadableReminders';
+    return { data, reminderItems: list.kept, leftOutNames: list.leftOut.map(leftOutNameOf) };
 }
 
 /**
