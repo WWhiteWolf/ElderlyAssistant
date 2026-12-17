@@ -885,7 +885,7 @@ Fixed, but for the One Time turn, which stays by Patrick's decision.**
   missing time is then for old saves only, since an Appointment must have a time.
 - Better way: they come out, with their comments, and a Done on a reminder with no
   time keeps the one plain answer it needs. Birthdays from older builds are
-  finding 43 and wait on Patrick. The saved shape, Claude's to choose and
+  finding 43. The saved shape, Claude's to choose and
   recommended: Done saves `doneFor` every time, the moment it was tapped where
   there is no time to mark, so every reader reads `doneFor` alone and none falls
   back to `doneAt`.
@@ -1704,7 +1704,8 @@ question.
   of a non-leap year.
 
 **43. Birthdays from older saves are still carried, and the design says to,
-against the standing ruling.** The ruling: "Do not worry about past
+against the standing ruling. Finished: the rescue stays, by Patrick's
+decision, and the One Time turn's noon is from the dates file.** The ruling: "Do not worry about past
 saves. Data saved by an earlier build of the app is not carried over, and
 no code reads it in its old form." The handoff names two places that still
 read old saves; there are more.
@@ -1720,12 +1721,12 @@ read old saves; there are more.
   **birthdays**: "A Birthday saved before the year of birth was split off
   … gets it written once: on opening … and on Restore." Under **Backup**:
   "so an older backup still keeps the birthdate."
-- Patrick's to say: whether the ruling holds here too, in which case the
-  design's two passages and the rescuing in each place above come out, or
-  whether older backups of Birthdays are the exception.
-- The One Time turn, one of the two the handoff names, also writes 12 noon
-  by hand (`modules/one-time-to-appointment.ts` lines 58 and 59), where
-  `NO_TIME_HOUR` and `NO_TIME_MINUTE` already say it.
+- Decided (Patrick): the rescue stays, an exception to the ruling, under
+  **Do not worry about past saves** in `docs/handoff.md`. The design's two
+  passages and the code above stand as they are.
+- The One Time turn writes a missing time as `NO_TIME_HOUR` and
+  `NO_TIME_MINUTE` from `constants/dates.ts` (`asAppointment` in
+  `modules/one-time-to-appointment.ts`). No noon is typed by hand on its road.
 
 **55. Four options take themselves off a reminder by hand.**
 - Where: Same Day Nth Week (`same-day-nth-week/meaning.ts` lines 84, 85, 94

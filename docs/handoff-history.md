@@ -17,6 +17,19 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 239-new (2026-12-17): finding 43 finished, the rescue of Birthdays saved by version 1.0 kept by Patrick's decision; finding 45 read and left for the next sitting
+
+- **Commit.** Patrick said 238-new was committed.
+- **The model.** Opus 5.5 on high.
+- **The goal.** Patrick's opener named it "Memory Part 2: 43". The sitting first opened on 238-new's goal, finding 42, already done, and he redirected it. No edit without his explicit Go.
+- **Finding 43, decided.** The rescue of Birthdays whose year of birth is still in their saved year (`birthYearOf`, `needsBirthYearSplit` and `withDerivedBirthdaySetting` in `modules/birth-year.ts`; `splitOldBirthYears` in `scheduler/scheduler.ts`; Restore through `sanitizeCurrentReminderItem` in `translate.ts`; Done and the Edit page) was read in full. Found, by the history: version 1.0, build 72, was under App Store review by #82-new, before the year of birth had its own place at #102-new, so a Birthday made on 1.0 is in the old shape; build 128 does not split it, since the split at opening came at 197-new. Patrick: "Keep the rescue, same as One Time." Written as the second exception under **Do not worry about past saves** in `docs/handoff.md`. Also seen: Restore's same step brings a current Birthday's next date forward from an old backup, which is not rescue.
+- **Finding 43, finished.** Its note that the One Time turn typed 12 noon by hand was out of date: `asAppointment` in `modules/one-time-to-appointment.ts` already writes `NO_TIME_HOUR` and `NO_TIME_MINUTE`. No code changed. Claude had described the piece to Patrick from the finding's words before reading the code.
+- **Patrick's check of the work** against "do not use an easier way over the better or best way … do not put the same thing in more than one place", asked at the end: found the noon piece described unchecked; the reason for the exception restated in finding 43 beside the ruling; the noon warning words' open question copied a third time into finding 43; finding 124's line repeating the decision; and the two noons judged by Claude without bringing it to him. The copies were trimmed so finding 43 points to the ruling. The two noons, a day's midday mark (`noonOn`) and noon for a reminder with no time (`NO_TIME_HOUR`), are already under "Checked and kept" in part three as two facts kept apart; that was the analysis's call. Offered, not taken up: a name of its own for the midday mark in `constants/dates.ts`.
+- **Finding 45, read, not fixed.** Left for the next sitting by Patrick, as a medium code piece. What was found is under part two in `docs/handoff.md`.
+- **Counts.** 133 findings: 65 finished, 1 withdrawn, 11 about the tests, 56 open. Part two's open: 45, 48, 49, 52, 53, 55 and 56.
+- **Next.** What he finds on build 142; finding 45.
+- **Checks.** No code changed this sitting; the tests were not run. The docs checker reports the handoff under 400 lines and every sitting in the history.
+
 ## 238-new (2026-12-17): findings 42 and 120 fixed on the Mac, so part two has no fault left; damaged typed holiday dates kept the log's way, by Patrick's decision; approved words live in the code only
 
 - **Commit.** Patrick said 237-new was committed.

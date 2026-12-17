@@ -43,12 +43,6 @@ Also waiting, not placed in the order: the Options document compared with
 the two design documents, to find anything said in both that could drift
 apart and steer the code wrong.
 
-Waiting on you: the app still rescues Birthdays saved by older builds,
-on opening and from older backups, and the design document still says
-to. Your ruling is not to worry about past saves. Whether the ruling
-holds for Birthdays too is yours to say (finding 43 in
-docs/code-analysis.md).
-
 1. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on
    your phone. Then 58. Starting April 2027, Apple
    takes only uploads built with the iOS 27 tools. This has to be
@@ -79,8 +73,8 @@ docs/code-analysis.md).
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 133 of them, 64 finished, 1 withdrawn, 11 about the
-   tests and left out, and 57 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 133 of them, 65 finished, 1 withdrawn, 11 about the
+   tests and left out, and 56 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
@@ -91,7 +85,10 @@ docs/code-analysis.md).
    there uses.
    Part two, the Options folders and the rest of the app's own files:
    findings 42 to 56, and 120. This is the work now, one finding at a time,
-   your way. Finished: 42, 44, 46, 47, 50, 51, 54 and 120.
+   your way. Finished: 42, 43, 44, 46, 47, 50, 51, 54 and 120.
+   Your decision on 43: the app keeps rescuing Birthdays saved by version
+   1.0, the same as One Time, since 1.0 was on the App Store before the
+   year of birth had its own place.
    Found while fixing 50, waiting: the Options Guide lines, the "If it is
    missed" explanation and Flexible's "More about" name the kinds of reminder
    by hand, where the app already knows them; "up to three days of your own"
@@ -459,6 +456,11 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+312. 239-new (2026-12-17) — Finding 43 is finished: the app keeps rescuing
+    Birthdays saved by version 1.0, the same as One Time, by your decision;
+    the noon it seemed to type by hand was already from the one place. No
+    code changed. Finding 45 is read and left for the next sitting.
 
 311. 238-new (2026-12-17) — Finding 42 is fixed on the Mac: a day of your
     own on February 29 comes on February 28 in a year without one, and the

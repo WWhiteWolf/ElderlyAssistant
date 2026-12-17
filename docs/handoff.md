@@ -62,10 +62,14 @@ These are the rulings needed every session. The rest are in
 - **Do not worry about past saves.** Data saved by an earlier build of
   the app is not carried over, and no code reads it in its old form. Nor
   about alerts already on a phone: only Patrick's phone has these builds.
-  Do not raise it again. **The one exception is the One Time turn** (his
-  decision): a One Time saved on a phone, or in a backup, still becomes an
-  Appointment, on opening and on Restore. Build 128, on the App Store, still
-  has One Time.
+  Do not raise it again. **The two exceptions are the One Time turn and
+  Birthdays saved by version 1.0** (his decisions). A One Time saved on a
+  phone, or in a backup, still becomes an Appointment, on opening and on
+  Restore. Build 128, on the App Store, still has One Time. A Birthday saved
+  by version 1.0, its year of birth still in its saved year, still has it
+  split off, on opening and on Restore. Version 1.0 was on the App Store
+  before the year of birth had its own place, and build 128 does not split
+  it.
 - **The app code is to meet what he asked of it, "unless there's absolutely no
   way around it"** (Patrick). Every finding of the code analysis is to be done,
   not only the faults. One that cannot be goes to him with the reason.
@@ -164,8 +168,8 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 133 findings: 64 finished, 1 withdrawn, 11 about the tests and
-left out, and 57 open. Each finished one says so at its heading, and one with
+Every part is read. There are 133 findings: 65 finished, 1 withdrawn, 11 about the tests and
+left out, and 56 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -173,9 +177,19 @@ something left says what.
   "Found and not checked" wait until later. Seen in the check and not placed: a day
   of the person's own goes to the engine with its name, and nothing there reads it.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
-  to 56, and 120: the work now, one finding at a time (Patrick). Finished: 42, 44,
-  46, 47, 50, 51, 54 and 120; no fault is left in it. Open: 43, waiting on his
-  ruling; and 45, 48, 49, 52, 53, 55 and 56.
+  to 56, and 120: the work now, one finding at a time (Patrick). Finished: 42, 43,
+  44, 46, 47, 50, 51, 54 and 120; no fault is left in it. Open: 45, 48, 49, 52,
+  53, 55 and 56.
+  - Finding 45 is read and is next, a medium code piece of about ten files.
+    Whether a reminder has a time decides that If it is missed is offered.
+    `optionsOfferedFor` in `translate.ts` asks the kind's `dueOf`; in
+    `modules/chosen-options.ts` the Options sheet names Daily instead (Noted 10
+    in `docs/pending.txt`), the saved reminder's quick list checks the hour,
+    and `optionValuesOfSaved` keeps the kind's whole list. Then "holds a clock
+    time" is written by hand in about fifteen places, where `hourMinuteOf` in
+    `constants/dates.ts` already reads it. By reading, every road gives the same
+    answer today; not run. The places listed in the finding have line numbers
+    as first read, so each is searched again.
   - Found while fixing 50, not placed: the Options Guide lines, If it is missed's
     short-while paragraph and Flexible's More about each name kinds by hand, where
     Holidays' sentence is now made from the kinds handed in; "up to three days of
@@ -243,10 +257,6 @@ is brought in line; the other design documents are not yet searched.
 documents.** The page comes off the app, so the design documents and the code
 analysis are to be checked for what they say about it, and brought in line.
 Not read for it yet.
-
-**Waiting on Patrick: Birthdays saved by older builds.** The app still
-rescues them, at opening and on Restore, and the design says to. Whether
-"do not worry about past saves" covers them too is his to say (finding 43).
 
 **A flexible Weekly's Edit page, decided and not built** (What's Next 2): the page
 shows the day it now comes on, asked of Flexible's file, and Save starts the
