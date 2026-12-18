@@ -13,7 +13,7 @@
 import type { ReminderItem } from '../../reminder-types.ts';
 import { civilDayOf, weekdayOf } from '../../../constants/dates.ts';
 import { belongsToThisSchedule, type ShapedItem } from '../../../scheduler/inputshape.ts';
-import type { OptionMeaning, OptionWords } from '../option-shape.ts';
+import { clearFields, type OptionMeaning, type OptionWords } from '../option-shape.ts';
 
 /** The fields Flexible owns on a saved reminder. `ReminderItem` takes them from here. */
 export type FlexibleSavedFields = {
@@ -62,10 +62,13 @@ const WORDS: OptionWords = {
     guide: 'Weekly.',
 };
 
+/** The option's fields, written once: its declared fields and its clearings read this. */
+const SAVED_FIELDS = ['flexible', 'flexibleFrom'] as const satisfies readonly (keyof FlexibleSavedFields)[];
+
 export const flexibleOption: OptionMeaning<'flexible', FlexibleValue> = {
     id: 'flexible',
     words: WORDS,
-    savedFields: ['flexible', 'flexibleFrom'],
+    savedFields: SAVED_FIELDS,
 
     empty() {
         return false;
@@ -78,10 +81,8 @@ export const flexibleOption: OptionMeaning<'flexible', FlexibleValue> = {
     // The kept Done is the reminder's own record, not the form's, so writing
     // the switch leaves it; keeping valid decides whether it stays.
     write(item, value) {
-        const out = { ...item };
-        if (value) out.flexible = true;
-        else delete out.flexible;
-        return out;
+        if (!value) return clearFields(item, ['flexible']);
+        return { ...item, flexible: true };
     },
 
     // Anything but on is left off. A kept Done stays only on a flexible
@@ -89,13 +90,11 @@ export const flexibleOption: OptionMeaning<'flexible', FlexibleValue> = {
     // the schedule again sets the moment before the options are kept, so the
     // old Done goes there.
     keepValid(item) {
-        const out = { ...item };
-        const on = isFlexible(out);
-        if (on) out.flexible = true;
-        else delete out.flexible;
+        if (!isFlexible(item)) return clearFields(item, SAVED_FIELDS);
+        const out = { ...item, flexible: true as const };
         const kept = out.flexibleFrom;
-        if (!on || typeof kept !== 'number' || !belongsToThisSchedule(kept, out.timeSetAt)) {
-            delete out.flexibleFrom;
+        if (typeof kept !== 'number' || !belongsToThisSchedule(kept, out.timeSetAt)) {
+            return clearFields(out, ['flexibleFrom']);
         }
         return out;
     },

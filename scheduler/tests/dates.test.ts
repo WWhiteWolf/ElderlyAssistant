@@ -13,6 +13,7 @@ import {
     fullDayNameOf,
     fullWeekdayDateText,
     halfOfDay,
+    hoursLater,
     isRealDay,
     isSameDate,
     minutesLater,
@@ -284,6 +285,15 @@ export function runDatesTests(): void {
         assertSame(minutesLater(from, -15), new Date(2026, 11, 10, 9, 0).getTime(), 'expected a quarter of an hour back');
         const beforeChange = new Date(2026, 2, 8, 1, 30).getTime();
         const after = new Date(minutesLater(beforeChange, 60));
+        assertSame([after.getHours(), after.getMinutes()], [3, 30], 'expected 3:30, an hour of elapsed time across the skipped hour');
+    });
+
+    test('So many hours later is elapsed time, counted through the minutes', () => {
+        const from = new Date(2026, 11, 10, 9, 15).getTime();
+        assertSame(hoursLater(from, 2), new Date(2026, 11, 10, 11, 15).getTime(), 'expected two hours on');
+        assertSame(hoursLater(from, -1), new Date(2026, 11, 10, 8, 15).getTime(), 'expected an hour back');
+        const beforeChange = new Date(2026, 2, 8, 1, 30).getTime();
+        const after = new Date(hoursLater(beforeChange, 1));
         assertSame([after.getHours(), after.getMinutes()], [3, 30], 'expected 3:30, an hour of elapsed time across the skipped hour');
     });
 

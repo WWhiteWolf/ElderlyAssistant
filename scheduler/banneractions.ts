@@ -1,4 +1,6 @@
-// The one plain catalog for every notification banner action.
+// The one plain catalog for every notification banner action, and the one
+// home for every push-back choice: the banner sets' own, and the row's
+// page-only short snoozes at the end of this file.
 //
 // Expo registration, response handling, and the list's Snooze choices all
 // read this file. React Native and Expo stay outside it, so Node can prove the
@@ -232,12 +234,16 @@ export interface SavedBannerClock {
     minute?: number | null;
 }
 
-/** One page choice taken from the same action definition as its banner. */
-export interface BannerPushBackChoice {
-    actionCode: BannerActionCode;
-    buttonTitle: string;
-    pushBackWordCode: PushBackWordCode;
-    stampAt: (now: number) => number;
+/**
+ * One choice in the Snooze pop-up: a Snooze or Delay with its name. The
+ * banner sets' choices and the row's short snoozes come in this one shape.
+ * The reminder's own facts are bound in when a choice is made, so the save
+ * hands only the moment it was tapped.
+ */
+export interface PushBackChoice {
+    label: string;
+    wordCode: PushBackWordCode;
+    stampAt: (from: number) => number;
 }
 
 /**
@@ -262,15 +268,44 @@ export function pushBackStampOf(
     return timeOn(civilDayAhead(civilDayOf(now), 1), hour, minute);
 }
 
-/** The page-facing push-back choices for one banner set. */
+/** The page-facing push-back choices for one banner set, from the same action definitions as its banner. */
 export function pushBackChoicesOf(
     categoryCode: BannerButtonsCode,
     item: SavedBannerClock,
-): BannerPushBackChoice[] {
+): PushBackChoice[] {
     return pushBackActionsOf(categoryCode).map((action) => ({
-        actionCode: action.actionCode,
-        buttonTitle: action.buttonTitle,
-        pushBackWordCode: action.pushBackWordCode,
+        label: action.buttonTitle,
+        wordCode: action.pushBackWordCode,
         stampAt: (now) => pushBackStampOf(action.pushBackCalculationCode, now, item),
     }));
+}
+
+// ---------------------------------------------------------------------------
+// The row's own short snoozes
+// ---------------------------------------------------------------------------
+// Daily and Birthdays ask for 1, 5 and 10 minutes first on the row's Snooze
+// pop-up; the kinds' table says which. They are page choices only: the banner
+// button sets keep 15, 30 and 60, so these carry no action code.
+
+export const DAILY_SHORT_SNOOZE_MINUTES = [1, 5, 10] as const;
+
+export function dailyShortSnoozeLabel(minutes: number): string {
+    return pushBackTitleOf('snooze', `${minutes} min`);
+}
+
+export function dailySnoozeStamp(startsAt: number, minutes: number): number {
+    return minutesLater(startsAt, minutes);
+}
+
+export function dailyShortSnoozeChoices(): PushBackChoice[] {
+    return DAILY_SHORT_SNOOZE_MINUTES.map((minutes) => ({
+        label: dailyShortSnoozeLabel(minutes),
+        wordCode: 'snooze' as const,
+        stampAt: (startsAt: number) => dailySnoozeStamp(startsAt, minutes),
+    }));
+}
+
+/** Daily and Birthdays ask for 1, 5, and 10, then the choices they already had. */
+export function dailyListSnoozeChoices(rest: PushBackChoice[]): PushBackChoice[] {
+    return [...dailyShortSnoozeChoices(), ...rest];
 }

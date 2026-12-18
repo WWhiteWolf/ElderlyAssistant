@@ -162,13 +162,13 @@ export function runBannerActionTests(): void {
             const actions = pushBackActionsOf(categoryCode);
             assertSame(
                 choices.map((choice) => [
-                    choice.actionCode,
-                    choice.buttonTitle,
+                    choice.label,
+                    choice.wordCode,
                     choice.stampAt(NOW),
                 ]),
                 actions.map((action) => [
-                    action.actionCode,
                     action.buttonTitle,
+                    action.pushBackWordCode,
                     pushBackStampOf(action.pushBackCalculationCode, NOW, CLOCK),
                 ]),
                 `${categoryCode} reads one set of titles and calculations`,

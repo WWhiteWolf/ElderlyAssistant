@@ -524,7 +524,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         doneActionCode: 'advanceDate',
         dateWriteCode: 'pickedDate',
         timeWriteCode: 'alwaysPendingDate',
-        allowedOptionIds: ['holidays', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
+        allowedOptionIds: ['holidays', 'sameDayNthWeek', 'dayOfFirstFullWeek', 'whenMissed'],
         keepsLeadChipsBit: false,
         waitsUntilNearDays: 30,
         bannerTitleTextOf: () => 'Monthly',

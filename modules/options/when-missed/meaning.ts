@@ -10,7 +10,7 @@
 // same length the engine reads, so the words say what the reminder does.
 
 import type { HowLongCode, ShapedItem, WhenMissedCode } from '../../../scheduler/inputshape.ts';
-import type { OptionMeaning, OptionWords } from '../option-shape.ts';
+import { clearFields, type OptionMeaning, type OptionWords } from '../option-shape.ts';
 
 /** The field If it is missed owns on a saved reminder. `ReminderItem` takes it from here. */
 export type WhenMissedSavedFields = {
@@ -90,10 +90,13 @@ const WORDS: OptionWords = {
     guide: 'Daily (once it has a time), Weekly, Monthly, Quarterly, Yearly, and Birthdays.',
 };
 
+/** The option's field, written once: its declared fields and its clearings read this. */
+const SAVED_FIELDS = ['whenMissed'] as const satisfies readonly (keyof WhenMissedSavedFields)[];
+
 export const whenMissedOption: OptionMeaning<'whenMissed', WhenMissedValue> = {
     id: 'whenMissed',
     words: WORDS,
-    savedFields: ['whenMissed'],
+    savedFields: SAVED_FIELDS,
 
     empty() {
         return undefined;
@@ -104,17 +107,12 @@ export const whenMissedOption: OptionMeaning<'whenMissed', WhenMissedValue> = {
     },
 
     write(item, value) {
-        const out = { ...item };
-        if (value !== undefined) out.whenMissed = value;
-        else delete out.whenMissed;
-        return out;
+        if (value === undefined) return clearFields(item, SAVED_FIELDS);
+        return { ...item, whenMissed: value };
     },
 
     keepValid(item) {
-        if (isAnswer(item.whenMissed)) return item;
-        const out = { ...item };
-        delete out.whenMissed;
-        return out;
+        return isAnswer(item.whenMissed) ? item : clearFields(item, SAVED_FIELDS);
     },
 
     // Drop it is what a reminder is when nothing is chosen, so it shows nothing.

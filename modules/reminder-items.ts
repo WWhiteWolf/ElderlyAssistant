@@ -32,6 +32,7 @@ import {
 } from './reminder-list-storage';
 import { mergeWith, replaceWith, type CheckedBackup } from './backup-restore';
 import { changeNotSaved, logLineNotSaved, savedOrSaid, tapOn } from './not-saved';
+import { movedWithin } from './list-move';
 import { phoneStorage } from './phone-storage';
 import { typedDateStore } from './options/holidays/holiday-dates';
 
@@ -305,50 +306,35 @@ export function sortDailyVisible(items: ReminderItem[]): ReminderItem[] {
         .sort((a, b) => tableOrderOf(a.kind) - tableOrderOf(b.kind));
 }
 
-export function placeKind(
+/** The saved list with the reordered showing rows set back into their slots, in saved order. */
+function placeShown(
     items: ReminderItem[],
-    kind: ReminderKind,
+    shows: (item: ReminderItem) => boolean,
     nextVisible: ReminderItem[],
 ): ReminderItem[] {
     let i = 0;
-    return items.map((item) => (item.kind === kind ? nextVisible[i++] : item));
+    return items.map((item) => (shows(item) ? nextVisible[i++] : item));
 }
 
+/** A drag on a kind's own page: its rows are that kind's, in saved order. */
 export function dragKindTo(
     items: ReminderItem[],
     kind: ReminderKind,
     fromId: string,
     toIndex: number,
 ): ReminderItem[] {
-    const vis = items.filter((one) => one.kind === kind);
-    const from = vis.findIndex((one) => one.id === fromId);
-    if (from < 0 || toIndex < 0 || toIndex >= vis.length || from === toIndex) return items;
-    const next = [...vis];
-    const [moved] = next.splice(from, 1);
-    next.splice(toIndex, 0, moved);
-    return placeKind(items, kind, next);
+    const next = movedWithin(items.filter((one) => one.kind === kind), fromId, toIndex);
+    return next === null ? items : placeShown(items, (one) => one.kind === kind, next);
 }
 
-export function placeVisible(
-    items: ReminderItem[],
-    nextVisible: ReminderItem[],
-): ReminderItem[] {
-    let i = 0;
-    return items.map((item) => (shownOnDaily(item) ? nextVisible[i++] : item));
-}
-
+/** A drag on Daily: its rows are what shows there today, in Daily's order. */
 export function dragVisibleTo(
     items: ReminderItem[],
     fromId: string,
     toIndex: number,
 ): ReminderItem[] {
-    const vis = sortDailyVisible(items);
-    const from = vis.findIndex((one) => one.id === fromId);
-    if (from < 0 || toIndex < 0 || toIndex >= vis.length || from === toIndex) return items;
-    const next = [...vis];
-    const [moved] = next.splice(from, 1);
-    next.splice(toIndex, 0, moved);
-    return placeVisible(items, next);
+    const next = movedWithin(sortDailyVisible(items), fromId, toIndex);
+    return next === null ? items : placeShown(items, shownOnDaily, next);
 }
 
 /** The short line under a row's name: Skipped, or the time it is snoozed till. */

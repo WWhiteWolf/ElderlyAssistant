@@ -107,7 +107,7 @@ Holidays page (finding 42). Typed holiday dates that cannot be read are not know
 never empty, and damaged ones are kept the log's way (finding 120), under **Typed dates
 that cannot be read** in `docs/options.md`. A flexible Weekly's row names the day it
 now comes on (finding 48, Patrick's ruling, under **The row label** in
-`docs/designed-implementation.md`). Also finding 45, with nothing he sees changing;
+`docs/designed-implementation.md`). Also findings 45, 49, 52, 53, 55 and 56, with nothing he sees changing;
 what was done for each is at its heading in `docs/code-analysis.md`.
 
 - **What build 142 carries that build 141 did not.** What to try is Pending 5
@@ -171,8 +171,8 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 134 findings: 67 finished, 1 withdrawn, 11 about the tests and
-left out, and 55 open. Each finished one says so at its heading, and one with
+Every part is read. There are 134 findings: 72 finished, 1 withdrawn, 11 about the tests and
+left out, and 50 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -181,8 +181,8 @@ something left says what.
   of the person's own goes to the engine with its name, and nothing there reads it.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
   to 56, 120 and 134: the work now, one finding at a time (Patrick). Finished: 42,
-  43, 44, 45, 46, 47, 48, 50, 51, 54 and 120; no fault is left in it. Open: 49, 52,
-  53, 55, 56 and 134. Which is next is not yet said. Finding 134, added at his word,
+  43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56 and 120; no fault is left
+  in it. Open: 134 alone. Finding 134, added at his word,
   is the reminders file passing on what lives elsewhere.
   - A finding's own account of the code is checked before it is built on: finding
     45 said the engine already asked `optionsOfferedFor`, and it did not.
@@ -271,7 +271,10 @@ schedule again only when a different day is picked (Patrick). Today it shows the
 weekday first set, and Save writes the weekday shown. The Edit page and Flexible's
 file have not been read for it.
 
-**Seen in passing, not placed.** A Birthday's "has a month and day" is written
+**Seen in passing, not placed.** The phone reports an alert's moment in
+seconds, and the app turns it into milliseconds the same way in two places:
+`deliveredAt` in `scheduler/scheduler.ts` and `alertFiredAt` in
+`app/_layout.tsx` (seen checking finding 49). A Birthday's "has a month and day" is written
 by hand in four places. The row's date line and the Edit page name the dated
 kinds by hand rather than asking the kinds' table. Holidays still reads reminders saved before its redesign, against "do not
 worry about past saves". Then and Next Day stay on a Monthly,

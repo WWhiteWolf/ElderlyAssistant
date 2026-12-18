@@ -19,7 +19,7 @@
 import type { ReminderItem } from '../reminder-types.ts';
 import type { ShapedItem } from '../../scheduler/inputshape.ts';
 import { namesInWords } from '../../constants/words.ts';
-import type { AnyOptionMeaning, KindFacts, OfferingKind, OptionMeaning, OptionRowWords, SaveStop } from './option-shape.ts';
+import { clearFields, type AnyOptionMeaning, type KindFacts, type OfferingKind, type OptionMeaning, type OptionRowWords, type SaveStop } from './option-shape.ts';
 import { holidaysOption } from './holidays/meaning.ts';
 import { flexibleOption } from './flexible/meaning.ts';
 import { whenMissedOption } from './when-missed/meaning.ts';
@@ -203,11 +203,9 @@ export function optionListOf<L extends OptionList>(list: L) {
         return out;
     }
 
-    /** Take an option's fields off a reminder. Written once, for every option. */
+    /** Take an option's fields off a reminder: the one clearing, in the shape file. */
     function clearOption(item: ReminderItem, one: AnyOptionMeaning): ReminderItem {
-        const out: Partial<ReminderItem> = { ...item };
-        for (const field of one.savedFields) delete out[field];
-        return out as ReminderItem;
+        return clearFields(item, one.savedFields);
     }
 
     /**

@@ -21,6 +21,7 @@ import {
     dayThatExists,
     daysInMonth,
     daysLater,
+    hoursLater,
     minutesLater,
     isSameDate,
     monthAhead,
@@ -393,8 +394,8 @@ function daysMatching(item: SetSchedule, { year, month }: CivilDay, weekday: Rep
 function momentFromLead(lead: LeadTime, base: number, clockTimes: ClockTimes): number {
     if (lead.leadFormCode === 'offset') {
         if (lead.leadUnitCode === 'days') return daysLater(base, -lead.leadAmount);
-        const minutesBefore = lead.leadUnitCode === 'hours' ? lead.leadAmount * 60 : lead.leadAmount;
-        return minutesLater(base, -minutesBefore);
+        if (lead.leadUnitCode === 'hours') return hoursLater(base, -lead.leadAmount);
+        return minutesLater(base, -lead.leadAmount);
     }
     return clockMoment(lead, base, clockTimes[lead.leadNamedTimeCode]);
 }

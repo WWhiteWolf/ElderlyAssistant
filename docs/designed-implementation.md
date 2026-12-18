@@ -137,7 +137,8 @@ The shared page does Daily's extras. They are:
 
 - **The visible list** is `sortDailyVisible` / `shownOnDaily`, not
   `kind === 'daily'` only. Visitors appear. Reorder uses
-  `dragVisibleTo` / `placeVisible`, not `dragKindTo`.
+  `dragVisibleTo`, not `dragKindTo`; the move itself is written once, for
+  every list, in `modules/list-move.ts`.
 - **The log key** is `daily_log`. The list does not show the log.
   Log in the header opens Daily’s log only.
 - **+ Add** opens `item-edit` with kind `daily` and `returnTo` daily
@@ -235,8 +236,8 @@ translator and banner boundaries are:
 - **The date line on New and Edit** — left off, it is Due Date.
   Birthdays write Birthdate. The form reads the table.
 - **Which options a kind may carry** — holidays, flexible,
-  whenMissed, secondThursday, and wednesdayAfter: the names on the option
-  list, `modules/options/all-options.ts`. Every kind's row on the
+  whenMissed, sameDayNthWeek, and dayOfFirstFullWeek: the names on the
+  option list, `modules/options/all-options.ts`. Every kind's row on the
   translator's table carries its one list, `allowedOptionIds`. The form
   and the saved-item translator read that row; no option keeps a kind
   switch of its own. Which kind has which is under Options, at the end.
@@ -714,7 +715,8 @@ The popup's words remain **remind me again**.
 choices, and Daily's 1, 5, and 10 on the first row. The shared list does
 not carry that machinery. It opens the selector and applies the one
 choice returned. The 1, 5, and 10, their delay, and their words live
-together in `modules/daily-snooze.ts`.
+beside the banner's own push-backs in `scheduler/banneractions.ts`; they
+are page choices only, so the banner button sets keep 15, 30, and 60.
 `alertInFront` in `scheduler/shown-on-date.ts` is the one answer to
 whether there is an alert to snooze. The row's button, the list and the
 alert's delay all use it, and `withWait` saves the Snooze for both. The

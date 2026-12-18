@@ -3,6 +3,7 @@
 
 import { PAGE_LABELS } from '../constants/page-names.ts';
 import { SAVED } from '../constants/saved-names.ts';
+import { movedWithin } from './list-move.ts';
 import { savedOrSaid } from './not-saved.ts';
 import type { ReadingStorage, SavingStorage } from './phone-storage.ts';
 
@@ -82,12 +83,8 @@ export function homeArrangementFromBackup(raw: string | null | undefined): HomeB
     return applySavedHomeOrder(parsed);
 }
 
+/** A too-far drop lands on the last place: Home's own policy, before the one move. */
 export function moveHomeBadge(list: HomeBadge[], id: string, toIndex: number): HomeBadge[] {
-    const from = list.findIndex((one) => one.id === id);
-    if (from < 0) return list;
-    const next = list.slice();
-    const [item] = next.splice(from, 1);
-    const to = Math.max(0, Math.min(next.length, toIndex));
-    next.splice(to, 0, item);
-    return next;
+    const to = Math.max(0, Math.min(list.length - 1, toIndex));
+    return movedWithin(list, id, to) ?? list;
 }

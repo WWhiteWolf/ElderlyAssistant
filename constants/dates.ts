@@ -46,10 +46,20 @@ export const FREE_MONTH_DAYS = 31;
 /**
  * This many minutes after this moment, as elapsed time: a clock change in
  * between does not stretch or shorten it. A negative count goes back. Every
- * snooze and early reminder counted in minutes or hours reads this.
+ * snooze and early reminder counted in minutes reads this, and hours read
+ * hoursLater, which counts through it.
  */
 export function minutesLater(stamp: number, minutes: number): number {
     return stamp + minutes * 60_000;
+}
+
+/**
+ * This many hours after this moment, as elapsed time, counted through
+ * minutesLater. A negative count goes back. An early reminder counted in
+ * hours reads this.
+ */
+export function hoursLater(stamp: number, hours: number): number {
+    return minutesLater(stamp, hours * 60);
 }
 
 /**

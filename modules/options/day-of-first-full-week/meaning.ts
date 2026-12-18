@@ -8,7 +8,7 @@
 import { DAY_NAMES, isWeekday } from '../../../constants/dates.ts';
 import type { ReminderItem } from '../../reminder-types.ts';
 import type { ShapedItem } from '../../../scheduler/inputshape.ts';
-import type { OptionMeaning, OptionWords } from '../option-shape.ts';
+import { clearFields, type OptionMeaning, type OptionWords } from '../option-shape.ts';
 
 /** The fields Day of First Full Week owns on a saved reminder. `ReminderItem` takes them from here. */
 export type DayOfFirstFullWeekSavedFields = {
@@ -69,13 +69,16 @@ const WORDS: OptionWords = {
     guide: 'Monthly.',
 };
 
-export const dayOfFirstFullWeekOption: OptionMeaning<'wednesdayAfter', DayOfFirstFullWeekValue> = {
-    id: 'wednesdayAfter',
+/** The option's fields, written once: its declared fields and its clearings read this. */
+const SAVED_FIELDS = ['afterWeekday', 'afterDayCount'] as const satisfies readonly (keyof DayOfFirstFullWeekSavedFields)[];
+
+export const dayOfFirstFullWeekOption: OptionMeaning<'dayOfFirstFullWeek', DayOfFirstFullWeekValue> = {
+    id: 'dayOfFirstFullWeek',
     words: WORDS,
-    savedFields: ['afterWeekday', 'afterDayCount'],
+    savedFields: SAVED_FIELDS,
     completion: {
         isComplete,
-        shutsOut: ['secondThursday'],
+        shutsOut: ['sameDayNthWeek'],
         picksTheDay: { dayText },
     },
     read,
@@ -86,28 +89,18 @@ export const dayOfFirstFullWeekOption: OptionMeaning<'wednesdayAfter', DayOfFirs
 
     // The day it comes after is written only with a weekday.
     write(item, value) {
-        const out = { ...item };
-        if (isComplete(value)) {
-            out.afterWeekday = value.afterWeekday;
-            out.afterDayCount = value.afterDayCount;
-        } else {
-            delete out.afterWeekday;
-            delete out.afterDayCount;
-        }
-        return out;
+        if (!isComplete(value)) return clearFields(item, SAVED_FIELDS);
+        return { ...item, afterWeekday: value.afterWeekday, afterDayCount: value.afterDayCount };
     },
 
     // Without a real weekday, both go. With one, a day after the buttons
     // cannot reach goes, and the 6th applies.
     keepValid(item) {
-        const out = { ...item };
-        if (!isComplete(read(item))) {
-            delete out.afterWeekday;
-            delete out.afterDayCount;
-        } else if (out.afterDayCount !== undefined && !isAfterDay(out.afterDayCount)) {
-            delete out.afterDayCount;
+        if (!isComplete(read(item))) return clearFields(item, SAVED_FIELDS);
+        if (item.afterDayCount !== undefined && !isAfterDay(item.afterDayCount)) {
+            return clearFields(item, ['afterDayCount']);
         }
-        return out;
+        return item;
     },
 
     summary(value) {

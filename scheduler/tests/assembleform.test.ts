@@ -122,7 +122,7 @@ export function runAssembleFormTests(): void {
         const saved = kinds.map((editKind) => assembleFormItem(parts({
             editKind,
             pendingDate: new Date(2026, 5, 10, 9, 30, 0, 0),
-            optionValues: { ...emptyOptionValues(), secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 } },
+            optionValues: { ...emptyOptionValues(), sameDayNthWeek: { weekdayOrdinal: 2, ordinalWeekday: 4 } },
         })));
         assertSame(
             saved.map((next) => [
@@ -146,7 +146,7 @@ export function runAssembleFormTests(): void {
         const saved = kinds.map((editKind) => assembleFormItem(parts({
             editKind,
             pendingDate: new Date(2026, 5, 10, 9, 30, 0, 0),
-            optionValues: { ...emptyOptionValues(), wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 } },
+            optionValues: { ...emptyOptionValues(), dayOfFirstFullWeek: { afterWeekday: 3, afterDayCount: 6 } },
         })));
         assertSame(
             saved.map((next) => [
@@ -170,8 +170,8 @@ export function runAssembleFormTests(): void {
             editKind: 'monthly',
             optionValues: {
                 ...emptyOptionValues(),
-                secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
-                wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
+                sameDayNthWeek: { weekdayOrdinal: 2, ordinalWeekday: 4 },
+                dayOfFirstFullWeek: { afterWeekday: 3, afterDayCount: 6 },
             },
         }));
         assertSame(
@@ -224,8 +224,8 @@ export function runAssembleFormTests(): void {
             optionValues: {
                 ...emptyOptionValues(),
                 holidays: { holidayMove: 'after' },
-                secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
-                wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
+                sameDayNthWeek: { weekdayOrdinal: 2, ordinalWeekday: 4 },
+                dayOfFirstFullWeek: { afterWeekday: 3, afterDayCount: 6 },
             },
         }));
         assertSame(
@@ -286,8 +286,8 @@ export function runAssembleFormTests(): void {
             optionValues: {
                 ...emptyOptionValues(),
                 holidays: { holidayMove: 'after' },
-                secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
-                wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
+                sameDayNthWeek: { weekdayOrdinal: 2, ordinalWeekday: 4 },
+                dayOfFirstFullWeek: { afterWeekday: 3, afterDayCount: 6 },
             },
         }));
         assertSame(
@@ -382,8 +382,8 @@ export function runAssembleFormTests(): void {
                 ...emptyOptionValues(),
                 holidays: { holidayMove: 'before' },
                 whenMissed: 'holdUntilDeleted',
-                secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
-                wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
+                sameDayNthWeek: { weekdayOrdinal: 2, ordinalWeekday: 4 },
+                dayOfFirstFullWeek: { afterWeekday: 3, afterDayCount: 6 },
             },
         }));
         assertSame(
@@ -414,8 +414,8 @@ export function runAssembleFormTests(): void {
                 ...emptyOptionValues(),
                 holidays: { holidayMove: 'before' },
                 whenMissed: 'holdUntilDeleted',
-                secondThursday: { weekdayOrdinal: 2, ordinalWeekday: 4 },
-                wednesdayAfter: { afterWeekday: 3, afterDayCount: 6 },
+                sameDayNthWeek: { weekdayOrdinal: 2, ordinalWeekday: 4 },
+                dayOfFirstFullWeek: { afterWeekday: 3, afterDayCount: 6 },
             },
         }));
         assertSame(

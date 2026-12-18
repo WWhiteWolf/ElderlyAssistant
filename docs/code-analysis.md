@@ -1728,7 +1728,19 @@ read old saves; there are more.
   `NO_TIME_MINUTE` from `constants/dates.ts` (`asAppointment` in
   `modules/one-time-to-appointment.ts`). No noon is typed by hand on its road.
 
-**55. Four options take themselves off a reminder by hand.**
+**55. Four options take themselves off a reminder by hand. Fixed, on the
+Mac.** The one clearing is `clearFields` in `option-shape.ts`, the shape file
+every option builds on, so an option reaches it without asking the list; the
+list's `clearOption` calls it instead of keeping a private copy. Each of the
+four options now writes its field names once, in one `SAVED_FIELDS` list the
+compiler checks against the option's own declared fields, read by its
+`savedFields` and handed to the clearing by its write and keep valid. A step
+that drops a single field on purpose — Flexible's kept Done, and the other
+pair option's out-of-reach day — hands the clearing just that field, with its
+comment kept. The two carve-outs stand: Holidays manages its four fields one
+at a time by design, and Flexible's write leaves the kept Done. Checked by a
+search of the whole app: no saved option field is deleted by hand anywhere.
+Nothing he sees changes. As it was found:
 - Where: Same Day Nth Week (`same-day-nth-week/meaning.ts` lines 84, 85, 94
   and 95), Day of First Full Week (`day-of-first-full-week/meaning.ts` lines
   89, 90, 100 and 101) and If it is missed (`when-missed/meaning.ts` lines
@@ -1854,7 +1866,19 @@ not told by its year of birth. As it was found:
   option that picked the day; the visitors' order and the from-line come
   from the table's facts and the page names.
 
-**49. "So many minutes later" is worked out outside the dates file.**
+**49. "So many minutes later" is worked out outside the dates file. Fixed,
+on the Mac.** Most of it had already been done by the engine piece for
+findings 11 and 40, whose own closing check found the same hand counts: the
+banner's 15, 30 and 60, the row's 1, 5 and 10, and the lead times' minutes
+and days all read `minutesLater` and `daysLater` in `constants/dates.ts`,
+checked in the code and by a search of the whole app, not on the record's
+word. What remained was the hours: the lead times turned hours into minutes
+themselves. "So many hours later" is now `hoursLater` in the dates file,
+counted through `minutesLater` so the sum stays written once, and the lead
+times read it, with its test beside the dates' others. Nothing he sees
+changes. Finding 52's question, whether the row's 1, 5 and 10 belong beside
+the banner's push-backs, is not settled by this and stays open. As it was
+found:
 - Where: the banner's Snooze 15, 30 and 60, `scheduler/banneractions.ts`
   lines 254 to 256; the row's 1, 5 and 10, `dailySnoozeStamp` in
   `modules/daily-snooze.ts`, lines 10 to 12. The lead times' minutes, hours
@@ -1907,7 +1931,19 @@ under the rounded choice buttons written again on the Edit page.
   `scheduler/translators/translate.ts`. Holidays puts the sentence in its own
   paragraph on days of one's own.
 
-**56. Dragging a row is written twice.**
+**56. Dragging a row is written twice. Fixed, on the Mac.** The move is
+written once: `movedWithin` in `modules/list-move.ts` (Patrick approved the
+file), handed the rows that are showing, the row's name and the dropped
+place, answering nothing when the move lands nowhere. A kind's page, Daily
+and Home all use it. The two scatter-backs became one, `placeShown` in
+`modules/reminder-items.ts`, handed "is this row showing here" — a kind's
+page asks the kind, Daily asks `shownOnDaily`. Home keeps its own policy,
+a too-far drop landing on the last place, as one line before the move.
+Three tests cover the move and Home's edges. Brought to Patrick:
+`modules/list-place.ts`, found after the file was made, holds dragging's
+other shared piece, where a held row lands under the finger. His ruling:
+the two files stay apart, one job each — one says where the finger is,
+the other does the move. Nothing he sees changes. As it was found:
 - Where: `modules/reminder-items.ts`. `dragKindTo` with `placeKind`, lines
   374 to 396, moves a row on a kind's own page; `dragVisibleTo` with
   `placeVisible`, lines 398 to 418, moves one on Daily.
@@ -2017,22 +2053,47 @@ Mac, with a stand-in for the phone's storage:
   the log's writes go through one queue. Whether a damaged log is started
   again empty or left alone is decided when it is built.
 
-**52. The engine reads the row's 1, 5 and 10 from `modules/`.**
-`scheduler/shown-on-date.ts`, line 21, imports `dailyListSnoozeChoices`
-from `modules/daily-snooze.ts`. The design places the 1, 5 and 10 there,
-so the engine depends on a file outside it for a choice it offers.
-Whether they belong beside the banner's own push-backs in
-`scheduler/banneractions.ts` goes with finding 49.
+**52. The engine reads the row's 1, 5 and 10 from `modules/`. Fixed, on
+the Mac.** The 1, 5 and 10 now live beside the banner's own push-backs in
+`scheduler/banneractions.ts`, which already owned every push-back's words,
+choices and sums, and `modules/daily-snooze.ts` is retired. The engine was
+that file's only reader — no page or pop-up touched it, checked by a search
+of the whole app — and the file reached back into the engine for the words
+on its buttons, so the move also ends traffic crossing the boundary in both
+directions. They are page choices only: the banner button sets keep 15, 30
+and 60, so they carry no action code. The design's line placing them, under
+**Daily Snooze selector**, moved with them. Found by the criteria check
+after the move and fixed: the two kinds of choice were two shapes for the
+same idea, and the one reader of the banner's renamed its fields into the
+row's and threw away an action code nothing reads. They are now one shape,
+`PushBackChoice`, made by the banner sets and the short snoozes alike, and
+the renaming is gone. Nothing he sees changes. As it
+was found:
+- Where: `scheduler/shown-on-date.ts`, line 21, imports
+  `dailyListSnoozeChoices` from `modules/daily-snooze.ts`. The design places
+  the 1, 5 and 10 there, so the engine depends on a file outside it for a
+  choice it offers. Whether they belong beside the banner's own push-backs
+  in `scheduler/banneractions.ts` was this finding's question; finding 49,
+  which moved the sums to the dates file, did not settle it.
 
 ### Names and comments
 
-**53. Two options' names in the code are not Patrick's.** Same Day Nth
-Week is `secondThursday` and Day of First Full Week is `wednesdayAfter`
+**53. Two options' names in the code are not Patrick's. Fixed, on the
+Mac.** The names are now `sameDayNthWeek` and `dayOfFirstFullWeek`, his
+words as the option folders already spell them, in the two meaning files,
+the page list, the kinds' table, the design's line under **Which options a
+kind may carry**, and the tests. The name is not saved on a reminder —
+each option writes its own plain fields, the week and the weekday — so no
+saved data or backup carries the old words, checked in the option files
+and the saved-names list before the rename. The type check takes the names
+as a type, so nothing still using an old one could compile. Nothing he
+sees changes. As it was found: Same Day Nth
+Week was `secondThursday` and Day of First Full Week was `wednesdayAfter`
 (`same-day-nth-week/meaning.ts` lines 62 and 63,
 `day-of-first-full-week/meaning.ts` lines 67 and 68,
 `all-option-pages.ts` lines 23 and 24, and the kinds' table,
-`translate.ts` line 536). The design names them the same way, under
-**Which options a kind may carry**. Their folders already use his words. The
+`translate.ts` line 536). The design named them the same way, under
+**Which options a kind may carry**. Their folders already used his words. The
 rule: the word Patrick uses for a thing and its name in the code are the
 same word.
 

@@ -65,39 +65,39 @@ function pairEngine(item: ReminderItem): unknown[] {
 
 export function runMonthlyPairOptionTests(): void {
     test('The pair\'s words are the ones the sheet showed', () => {
-        const [nth, first] = optionCasesFor(['secondThursday', 'wednesdayAfter'], offeringKindsOf);
+        const [nth, first] = optionCasesFor(['sameDayNthWeek', 'dayOfFirstFullWeek'], offeringKindsOf);
         assertSame(
             [nth.id, nth.icon, nth.name, nth.body],
-            ['secondThursday', '📆', 'Same Day Nth Week', 'The same day of one particular week of each month. You pick the weekday and which week: 1st, 2nd, 3rd, 4th, or Last.'],
+            ['sameDayNthWeek', '📆', 'Same Day Nth Week', 'The same day of one particular week of each month. You pick the weekday and which week: 1st, 2nd, 3rd, 4th, or Last.'],
             'Same Day Nth Week',
         );
         assertSame(
             [first.id, first.icon, first.name, first.body],
-            ['wednesdayAfter', '📅', 'Day of First Full Week', 'A particular day in the first full week of each month. You pick the weekday and the day.'],
+            ['dayOfFirstFullWeek', '📅', 'Day of First Full Week', 'A particular day in the first full week of each month. You pick the weekday and the day.'],
             'Day of First Full Week',
         );
     });
 
     test('The pair read: the saved numbers, with the day after reading as the 6th when it is not a number', () => {
         const values = optionValuesFromItem(monthly({ ...THURSDAY, afterWeekday: 3, afterDayCount: 'x' as unknown as number }));
-        assertSame(values.secondThursday, { weekdayOrdinal: 2, ordinalWeekday: 4 }, 'the week and the weekday');
-        assertSame(values.wednesdayAfter, { afterWeekday: 3, afterDayCount: 6 }, 'the weekday, after the 6th');
-        assertSame(optionValuesFromItem(monthly()).wednesdayAfter.afterDayCount, 6, 'nothing saved is the 6th');
+        assertSame(values.sameDayNthWeek, { weekdayOrdinal: 2, ordinalWeekday: 4 }, 'the week and the weekday');
+        assertSame(values.dayOfFirstFullWeek, { afterWeekday: 3, afterDayCount: 6 }, 'the weekday, after the 6th');
+        assertSame(optionValuesFromItem(monthly()).dayOfFirstFullWeek.afterDayCount, 6, 'nothing saved is the 6th');
     });
 
     test('The pair write: only a complete one is written, and the day after only with its weekday', () => {
         assertSame(
-            pairFields(saveMonthly({ ...emptyOptionValues(), secondThursday: { weekdayOrdinal: 2 } })),
+            pairFields(saveMonthly({ ...emptyOptionValues(), sameDayNthWeek: { weekdayOrdinal: 2 } })),
             [undefined, undefined, undefined, undefined],
             'a week with no weekday is left off',
         );
         assertSame(
-            pairFields(saveMonthly({ ...emptyOptionValues(), wednesdayAfter: { afterDayCount: 9 } })),
+            pairFields(saveMonthly({ ...emptyOptionValues(), dayOfFirstFullWeek: { afterDayCount: 9 } })),
             [undefined, undefined, undefined, undefined],
             'a day after with no weekday is left off',
         );
         assertSame(
-            pairFields(saveMonthly({ ...emptyOptionValues(), wednesdayAfter: { afterWeekday: 3, afterDayCount: 10 } })),
+            pairFields(saveMonthly({ ...emptyOptionValues(), dayOfFirstFullWeek: { afterWeekday: 3, afterDayCount: 10 } })),
             [undefined, undefined, 3, 10],
             'the Wednesday after the 10th',
         );
@@ -159,7 +159,7 @@ export function runMonthlyPairOptionTests(): void {
     test('A change to either of the pair starts the schedule again; the same one does not', () => {
         const existing = monthly(THURSDAY);
         const values = (thursday: object, wednesday: object = { afterDayCount: 6 }) =>
-            ({ ...emptyOptionValues(), secondThursday: thursday, wednesdayAfter: wednesday }) as OptionValues;
+            ({ ...emptyOptionValues(), sameDayNthWeek: thursday, dayOfFirstFullWeek: wednesday }) as OptionValues;
         assertSame(saveMonthly(values(THURSDAY), existing).timeSetAt, 1, 'the same second Thursday');
         assertSame(saveMonthly(values({ weekdayOrdinal: 3, ordinalWeekday: 4 }), existing).timeSetAt, 777, 'a third Thursday');
         assertSame(saveMonthly(values({}, WEDNESDAY), existing).timeSetAt, 777, 'Wednesday after instead');
@@ -182,7 +182,7 @@ export function runMonthlyPairOptionTests(): void {
         assertSame(unchanged(monthly({ ...THURSDAY, ...WEDNESDAY })), 1, 'both complete is neither, before and after');
         assertSame(
             saveMonthly(
-                { ...emptyOptionValues(), wednesdayAfter: { afterWeekday: 3, afterDayCount: 7 } },
+                { ...emptyOptionValues(), dayOfFirstFullWeek: { afterWeekday: 3, afterDayCount: 7 } },
                 monthly({ afterWeekday: 3 }),
             ).timeSetAt,
             777,
@@ -216,35 +216,35 @@ export function runMonthlyPairOptionTests(): void {
 
     test('The pair\'s rule on the sheet: each side, completed in turn, turns the other off', () => {
         let values = emptyOptionValues();
-        values = withOptionChange(values, 'secondThursday', THURSDAY);
-        values = withOptionChange(values, 'wednesdayAfter', { afterDayCount: 8 });
+        values = withOptionChange(values, 'sameDayNthWeek', THURSDAY);
+        values = withOptionChange(values, 'dayOfFirstFullWeek', { afterDayCount: 8 });
         assertSame(
-            [values.secondThursday, values.wednesdayAfter],
+            [values.sameDayNthWeek, values.dayOfFirstFullWeek],
             [THURSDAY, { afterDayCount: 8 }],
             'a Wednesday after with no weekday yet leaves the second Thursday on',
         );
-        values = withOptionChange(values, 'wednesdayAfter', { afterWeekday: 3, afterDayCount: 8 });
+        values = withOptionChange(values, 'dayOfFirstFullWeek', { afterWeekday: 3, afterDayCount: 8 });
         assertSame(
-            [values.secondThursday, values.wednesdayAfter],
+            [values.sameDayNthWeek, values.dayOfFirstFullWeek],
             [{}, { afterWeekday: 3, afterDayCount: 8 }],
             'completing the Wednesday after turns the second Thursday off',
         );
-        values = withOptionChange(values, 'secondThursday', { weekdayOrdinal: 1 });
+        values = withOptionChange(values, 'sameDayNthWeek', { weekdayOrdinal: 1 });
         assertSame(
-            values.wednesdayAfter,
+            values.dayOfFirstFullWeek,
             { afterWeekday: 3, afterDayCount: 8 },
             'half a second Thursday leaves the Wednesday after on',
         );
-        values = withOptionChange(values, 'secondThursday', { weekdayOrdinal: 1, ordinalWeekday: 2 });
+        values = withOptionChange(values, 'sameDayNthWeek', { weekdayOrdinal: 1, ordinalWeekday: 2 });
         assertSame(
-            [values.secondThursday, values.wednesdayAfter],
+            [values.sameDayNthWeek, values.dayOfFirstFullWeek],
             [{ weekdayOrdinal: 1, ordinalWeekday: 2 }, { afterDayCount: 6 }],
             'completing the second Thursday turns the Wednesday after off, back to the 6th',
         );
     });
 
     test('Both complete writes neither: on Save, on Restore, to the engine, and on the quick list', () => {
-        const both = { ...emptyOptionValues(), secondThursday: THURSDAY, wednesdayAfter: WEDNESDAY };
+        const both = { ...emptyOptionValues(), sameDayNthWeek: THURSDAY, dayOfFirstFullWeek: WEDNESDAY };
         assertSame(pairFields(saveMonthly(both)), [undefined, undefined, undefined, undefined], 'Save');
         assertSame(
             pairFields(sanitizeCurrentReminderItem(monthly({ ...THURSDAY, ...WEDNESDAY }), 0)),
@@ -264,12 +264,12 @@ export function runMonthlyPairOptionTests(): void {
     test('The date picker asks only the time once either is complete, and a new date clears both', () => {
         const held = { ...emptyOptionValues(), whenMissed: 'holdUntilDeleted' as const };
         assertSame(dayPickedByOption(held), false, 'nothing picks the day');
-        assertSame(dayPickedByOption({ ...held, secondThursday: { weekdayOrdinal: 2 } }), false, 'half a second Thursday');
-        assertSame(dayPickedByOption({ ...held, secondThursday: THURSDAY }), true, 'a second Thursday');
-        assertSame(dayPickedByOption({ ...held, wednesdayAfter: WEDNESDAY }), true, 'a Wednesday after');
-        const moved = clearDayPickers({ ...held, secondThursday: { weekdayOrdinal: 2 }, wednesdayAfter: { afterDayCount: 9 } });
+        assertSame(dayPickedByOption({ ...held, sameDayNthWeek: { weekdayOrdinal: 2 } }), false, 'half a second Thursday');
+        assertSame(dayPickedByOption({ ...held, sameDayNthWeek: THURSDAY }), true, 'a second Thursday');
+        assertSame(dayPickedByOption({ ...held, dayOfFirstFullWeek: WEDNESDAY }), true, 'a Wednesday after');
+        const moved = clearDayPickers({ ...held, sameDayNthWeek: { weekdayOrdinal: 2 }, dayOfFirstFullWeek: { afterDayCount: 9 } });
         assertSame(
-            [moved.secondThursday, moved.wednesdayAfter, moved.whenMissed],
+            [moved.sameDayNthWeek, moved.dayOfFirstFullWeek, moved.whenMissed],
             [{}, { afterDayCount: 6 }, 'holdUntilDeleted'],
             'the pair goes back to nothing chosen, and other options stay',
         );

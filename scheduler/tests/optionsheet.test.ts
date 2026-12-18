@@ -418,7 +418,7 @@ export function runOptionSheetTests(): void {
             }
         }
         assertSame(
-            optionCasesFor(['secondThursday', 'wednesdayAfter'], offeringKindsOf).map((row) => row.more.split('. ').pop()),
+            optionCasesFor(['sameDayNthWeek', 'dayOfFirstFullWeek'], offeringKindsOf).map((row) => row.more.split('. ').pop()),
             ['It cannot be used together with Day of First Full Week.', 'It cannot be used together with Same Day Nth Week.'],
             'the Monthly pair, each naming the other in its last sentence',
         );

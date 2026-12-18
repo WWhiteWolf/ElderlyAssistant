@@ -8,7 +8,7 @@
 import { DAY_NAMES, isWeekday } from '../../../constants/dates.ts';
 import type { ReminderItem } from '../../reminder-types.ts';
 import type { ShapedItem } from '../../../scheduler/inputshape.ts';
-import type { OptionMeaning, OptionWords } from '../option-shape.ts';
+import { clearFields, type OptionMeaning, type OptionWords } from '../option-shape.ts';
 
 /** The fields Same Day Nth Week owns on a saved reminder. `ReminderItem` takes them from here. */
 export type SameDayNthWeekSavedFields = {
@@ -64,13 +64,16 @@ const WORDS: OptionWords = {
     guide: 'Monthly.',
 };
 
-export const sameDayNthWeekOption: OptionMeaning<'secondThursday', SameDayNthWeekValue> = {
-    id: 'secondThursday',
+/** The option's fields, written once: its declared fields and its clearings read this. */
+const SAVED_FIELDS = ['weekdayOrdinal', 'ordinalWeekday'] as const satisfies readonly (keyof SameDayNthWeekSavedFields)[];
+
+export const sameDayNthWeekOption: OptionMeaning<'sameDayNthWeek', SameDayNthWeekValue> = {
+    id: 'sameDayNthWeek',
     words: WORDS,
-    savedFields: ['weekdayOrdinal', 'ordinalWeekday'],
+    savedFields: SAVED_FIELDS,
     completion: {
         isComplete,
-        shutsOut: ['wednesdayAfter'],
+        shutsOut: ['dayOfFirstFullWeek'],
         picksTheDay: { dayText },
     },
     read,
@@ -81,24 +84,13 @@ export const sameDayNthWeekOption: OptionMeaning<'secondThursday', SameDayNthWee
 
     // Only a complete pair is written; a half-picked one is left off.
     write(item, value) {
-        const out = { ...item };
-        if (isComplete(value)) {
-            out.weekdayOrdinal = value.weekdayOrdinal;
-            out.ordinalWeekday = value.ordinalWeekday;
-        } else {
-            delete out.weekdayOrdinal;
-            delete out.ordinalWeekday;
-        }
-        return out;
+        if (!isComplete(value)) return clearFields(item, SAVED_FIELDS);
+        return { ...item, weekdayOrdinal: value.weekdayOrdinal, ordinalWeekday: value.ordinalWeekday };
     },
 
     // A half pair, or a number the page cannot pick, drops both.
     keepValid(item) {
-        if (isComplete(read(item))) return item;
-        const out = { ...item };
-        delete out.weekdayOrdinal;
-        delete out.ordinalWeekday;
-        return out;
+        return isComplete(read(item)) ? item : clearFields(item, SAVED_FIELDS);
     },
 
     summary(value) {

@@ -3,18 +3,18 @@ import {
     dailyListSnoozeChoices,
     dailyShortSnoozeLabel,
     dailySnoozeStamp,
-} from '../../modules/daily-snooze.ts';
+} from '../banneractions.ts';
 import { assertSame, test } from './runner.ts';
 
 const NOW = new Date(2026, 9, 5, 17, 20, 0, 0).getTime();
 
 export function runDailySnoozeTests(): void {
     test('Daily asks for 1, 5, and 10, then the choices it already had', () => {
-        const asked = dailyListSnoozeChoices([
-            { label: 'Snooze 15 min' },
-            { label: 'Snooze 30 min' },
-            { label: 'Snooze 60 min' },
-        ]);
+        const asked = dailyListSnoozeChoices([15, 30, 60].map((minutes) => ({
+            label: `Snooze ${minutes} min`,
+            wordCode: 'snooze' as const,
+            stampAt: (startsAt: number) => dailySnoozeStamp(startsAt, minutes),
+        })));
         assertSame(
             [
                 DAILY_SHORT_SNOOZE_MINUTES[0],

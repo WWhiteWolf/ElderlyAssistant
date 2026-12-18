@@ -82,7 +82,8 @@ export interface OptionMeaning<Id extends string, Value> {
     words: OptionWords;
     /**
      * The fields it owns on a saved reminder. Clearing an option is taking
-     * these off, so the clearing is written once for every option.
+     * these off, with `clearFields` below, so the clearing is written once
+     * for every option.
      */
     savedFields: readonly (keyof ReminderItem)[];
     /** Its value when nothing is chosen, as a new reminder starts. */
@@ -166,6 +167,18 @@ export interface OptionMeaning<Id extends string, Value> {
      * from. Left off, it keeps nothing.
      */
     keptWhenTickCleared?(before: ReminderItem, cleared: ReminderItem): ReminderItem;
+}
+
+/**
+ * The reminder with these saved fields taken off. Taking an option off a
+ * reminder is written once, here, from its saved fields: the list clears a
+ * whole option with it, and an option's own write and keep valid hand it
+ * their file's one list of fields, or the one field a step drops on purpose.
+ */
+export function clearFields(item: ReminderItem, fields: readonly (keyof ReminderItem)[]): ReminderItem {
+    const out: Partial<ReminderItem> = { ...item };
+    for (const field of fields) delete out[field];
+    return out as ReminderItem;
 }
 
 /** What an option says when it stops Save. */

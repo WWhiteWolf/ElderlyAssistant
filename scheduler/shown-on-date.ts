@@ -15,9 +15,8 @@
 import type { ClockTimes } from './leadmoments.ts';
 import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, dayFireOf, fireDealtWith, fireDone, fireIsLive, reminderFactsOf, rowFireOf, snoozeStandingOf, tickShowsAt, type Snooze, type TapPlace } from './tree.ts';
 import { asksShortSnoozeMinutesOf, livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
-import { pushBackChoicesOf } from './banneractions.ts';
+import { dailyListSnoozeChoices, pushBackChoicesOf, type PushBackChoice } from './banneractions.ts';
 import type { PushBackWordCode, ShapedItem } from './inputshape.ts';
-import { dailyListSnoozeChoices } from '../modules/daily-snooze.ts';
 import type { ReminderItem, SavedSnooze } from '../modules/reminder-types.ts';
 import { civilDayOf, noonOfDay, sameCalendarDay, type CivilDay } from '../constants/dates.ts';
 
@@ -91,10 +90,8 @@ export interface PushBack {
     stampAt: (from: number, item: ReminderItem) => number;
 }
 
-/** One choice in the Snooze pop-up: a Snooze or Delay with its name. */
-export interface PushBackChoice extends PushBack {
-    label: string;
-}
+/** One choice in the Snooze pop-up. Every choice is a push-back the save takes. */
+export type { PushBackChoice } from './banneractions.ts';
 
 /**
  * The choices the Snooze pop-up offers at `now`, each one a choice the save
@@ -106,13 +103,9 @@ export function pushBackChoicesNow(item: ReminderItem, now: number): PushBackCho
     const shaped = translateReminderItem(item);
     const alert = shapedAlertInFront(shaped, now, 'list');
     if (alert === null || shaped.bannerButtonsCode === undefined) return [];
-    const own: PushBackChoice[] = pushBackChoicesOf(shaped.bannerButtonsCode, item).map((choice) => ({
-        label: choice.buttonTitle,
-        wordCode: choice.pushBackWordCode,
-        stampAt: choice.stampAt,
-    }));
+    const own = pushBackChoicesOf(shaped.bannerButtonsCode, item);
     const offered = asksShortSnoozeMinutesOf(item.kind) ? dailyListSnoozeChoices(own) : own;
-    return offered.filter((choice) => pushTakes(alert, choice.wordCode, choice.stampAt(now, item), now));
+    return offered.filter((choice) => pushTakes(alert, choice.wordCode, choice.stampAt(now), now));
 }
 
 /**

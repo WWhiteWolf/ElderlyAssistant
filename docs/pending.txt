@@ -73,8 +73,8 @@ apart and steer the code wrong.
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 134 of them, 67 finished, 1 withdrawn, 11 about the
-   tests and left out, and 55 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 134 of them, 72 finished, 1 withdrawn, 11 about the
+   tests and left out, and 50 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
@@ -85,7 +85,23 @@ apart and steer the code wrong.
    there uses.
    Part two, the Options folders and the rest of the app's own files:
    findings 42 to 56, 120 and 134. This is the work now, one finding at a time,
-   your way. Finished: 42, 43, 44, 45, 46, 47, 48, 50, 51, 54 and 120.
+   your way. Finished: 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54,
+   55, 56 and 120. Only 134 is left open in part two. Finding 49, snoozes and early reminders counted "so many minutes
+   later" in three files: most had already been moved to the one dates file
+   during the engine work, and the last piece, hours, now lives there too.
+   Finding 52, the row's short snoozes — 1, 5 and 10 minutes — lived in a
+   file of their own that only the engine read; they now live beside the
+   banner's 15, 30 and 60, so every push-back choice has one home. Finding
+   53, two options were named in the code by example weekdays; they now go
+   by your names, Same Day Nth Week and Day of First Full Week, and no
+   saved reminder or backup carried the old names. Finding 55, taking an
+   option off a reminder is now truly written once: four options wiped
+   their own saved fields by hand in their save and tidy-up steps, and
+   they now hand their one list of fields to the one wiping, which the
+   app checks against each option's declared fields. Finding 56, dragging
+   a thing to a new place was written three times — a row on its own page,
+   a row on Daily, and a badge on Home; the move is now written once and
+   all three use it. Nothing you see from any of these.
    Added at your word: 134, the reminders file handing on things that live
    elsewhere, so the pages reach the same things two ways. Nothing you see.
    Your decision on 43: the app keeps rescuing Birthdays saved by version
@@ -100,8 +116,8 @@ apart and steer the code wrong.
    shared pieces the pages are built from: findings 71 to 94, and 119. Part
    five, the pages themselves: findings 95 to 118. What is fixed of parts two
    to five is on your phone in build 142 (Pending 2 to 7), or waits for the
-   next build (Pending 13 to 16, and finding 45, which changes nothing you
-   see). The rest are not built.
+   next build (Pending 13 to 16, and findings 45, 49, 52, 53, 55 and 56,
+   which change nothing you see). The rest are not built.
    Still going wrong in the app, from part five:
    - The first pop-up a new person sees cannot be scrolled, so with very
      large letters "Got it" can be off the screen. Worked out, not seen
@@ -469,6 +485,17 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+314. 241-new (2026-12-17) — Findings 49, 52, 53, 55 and 56 fixed on the
+    Mac; part two now has only 134 open. One home each for the time sums,
+    the Snooze pop-up's choices, the taking of an option off a reminder,
+    and the drag move; the two Monthly options now go by your names in the
+    code. Nothing you see changes.
+
+313. 240-new (2026-12-17) — Findings 45 and 48 fixed on the Mac; the
+    row's lines in one file; a flexible Weekly's row names the day it now
+    comes on, your ruling (Pending 16); finding 134 written at your word.
+    (This line was owed at 240-new's close and added at 241-new's.)
 
 312. 239-new (2026-12-17) — Finding 43 is finished: the app keeps rescuing
     Birthdays saved by version 1.0, the same as One Time, by your decision;

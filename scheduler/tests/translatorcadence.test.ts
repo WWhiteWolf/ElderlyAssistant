@@ -415,16 +415,16 @@ export function runTranslatorCadenceTests(): void {
     });
 
     test('Completing one of the Monthly pair turns the other off', () => {
-        const start = withOptionChange(emptyOptionValues(), 'wednesdayAfter', { afterWeekday: 3, afterDayCount: 6 });
-        const cleared = withOptionChange(start, 'secondThursday', { weekdayOrdinal: 2, ordinalWeekday: 4 });
+        const start = withOptionChange(emptyOptionValues(), 'dayOfFirstFullWeek', { afterWeekday: 3, afterDayCount: 6 });
+        const cleared = withOptionChange(start, 'sameDayNthWeek', { weekdayOrdinal: 2, ordinalWeekday: 4 });
         assertSame(
-            [cleared.wednesdayAfter.afterWeekday, cleared.secondThursday.weekdayOrdinal, cleared.secondThursday.ordinalWeekday],
+            [cleared.dayOfFirstFullWeek.afterWeekday, cleared.sameDayNthWeek.weekdayOrdinal, cleared.sameDayNthWeek.ordinalWeekday],
             [undefined, 2, 4],
             'choosing a second Thursday clears a Wednesday after the 6th',
         );
         const withDate = clearDayPickers(cleared);
         assertSame(
-            [withDate.secondThursday.weekdayOrdinal, withDate.secondThursday.ordinalWeekday],
+            [withDate.sameDayNthWeek.weekdayOrdinal, withDate.sameDayNthWeek.ordinalWeekday],
             [undefined, undefined],
             'choosing a dated day clears the second Thursday',
         );
@@ -433,16 +433,16 @@ export function runTranslatorCadenceTests(): void {
     test('A partial second Thursday is kept until the pattern completes', () => {
         let values = emptyOptionValues();
 
-        values = withOptionChange(values, 'secondThursday', { ...values.secondThursday, weekdayOrdinal: 2 });
+        values = withOptionChange(values, 'sameDayNthWeek', { ...values.sameDayNthWeek, weekdayOrdinal: 2 });
         assertSame(
-            [values.secondThursday.weekdayOrdinal, values.secondThursday.ordinalWeekday],
+            [values.sameDayNthWeek.weekdayOrdinal, values.sameDayNthWeek.ordinalWeekday],
             [2, undefined],
             'the first chip alone stays lit while the pattern is still open',
         );
 
-        values = withOptionChange(values, 'secondThursday', { ...values.secondThursday, ordinalWeekday: 4 });
+        values = withOptionChange(values, 'sameDayNthWeek', { ...values.sameDayNthWeek, ordinalWeekday: 4 });
         assertSame(
-            [values.secondThursday.weekdayOrdinal, values.secondThursday.ordinalWeekday],
+            [values.sameDayNthWeek.weekdayOrdinal, values.sameDayNthWeek.ordinalWeekday],
             [2, 4],
             'the second chip completes the pattern',
         );
@@ -613,7 +613,7 @@ export function runTranslatorCadenceTests(): void {
     test('Monthly Options has no extra tap', () => {
         assertSame(
             optionCaseIdsFor('monthly'),
-            ['holidays', 'secondThursday', 'wednesdayAfter', 'whenMissed'],
+            ['holidays', 'sameDayNthWeek', 'dayOfFirstFullWeek', 'whenMissed'],
             'Then and Next Day are the missing-day banner, not an Options case',
         );
     });
@@ -788,10 +788,10 @@ export function runTranslatorCadenceTests(): void {
 
     test('Only Monthly offers the weekday pair', () => {
         const pairOf = (kind: ReminderItem['kind']) => optionCaseIdsFor(kind)
-            .filter((id) => id === 'secondThursday' || id === 'wednesdayAfter');
+            .filter((id) => id === 'sameDayNthWeek' || id === 'dayOfFirstFullWeek');
         assertSame(
             [pairOf('monthly'), pairOf('quarterly'), pairOf('yearly'), pairOf('daily')],
-            [['secondThursday', 'wednesdayAfter'], [], [], []],
+            [['sameDayNthWeek', 'dayOfFirstFullWeek'], [], [], []],
             'a second Thursday and a Wednesday after the 6th are Monthly only',
         );
     });

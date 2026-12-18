@@ -20,8 +20,8 @@ const ALL_OPTION_PAGES: { [Id in OptionId]: ComponentType<OptionPageProps<Option
     holidays: HolidaysPage,
     flexible: FlexiblePage,
     whenMissed: WhenMissedPage,
-    secondThursday: SameDayNthWeekPage,
-    wednesdayAfter: DayOfFirstFullWeekPage,
+    sameDayNthWeek: SameDayNthWeekPage,
+    dayOfFirstFullWeek: DayOfFirstFullWeekPage,
 };
 
 /**
