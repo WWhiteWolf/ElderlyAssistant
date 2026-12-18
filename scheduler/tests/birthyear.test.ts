@@ -1,7 +1,7 @@
 // Lines that need a year of birth.
 
-import { dayListLine, firstNameOf, monthCellLine, birthdayRowName, birthdayReminderLine, needsBirthYearSplit, nextBirthdayYear, withDerivedBirthdaySetting } from '../../modules/birth-year.ts';
-import { translateReminderItem } from '../translators/translate.ts';
+import { firstNameOf, birthdayRowName, birthdayReminderLine, needsBirthYearSplit, nextBirthdayYear, withDerivedBirthdaySetting } from '../../modules/birth-year.ts';
+import { dayListNameOf, monthCellNameOf, translateReminderItem } from '../translators/translate.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { advanceDatedItem } from './helpers.ts';
 import { assertSame, test } from './runner.ts';
@@ -12,9 +12,9 @@ export function runBirthYearTests(): void {
         assertSame(firstNameOf('Pat'), 'Pat', 'one word stays');
     });
 
-    test('A month cell with a birth year says B-day and the first name', () => {
+    test('A Birthday\'s month cell says B-day and the first name', () => {
         assertSame(
-            monthCellLine({
+            monthCellNameOf({
                 id: 'b1',
                 kind: 'birthdays',
                 label: 'Pat Smith',
@@ -25,9 +25,9 @@ export function runBirthYearTests(): void {
         );
     });
 
-    test('The day list with a birth year says Birthday and the first name, no age', () => {
+    test('A Birthday on the day list says Birthday and the first name, no age', () => {
         assertSame(
-            dayListLine({
+            dayListNameOf({
                 id: 'b1',
                 kind: 'birthdays',
                 label: 'Pat Smith',
@@ -38,10 +38,16 @@ export function runBirthYearTests(): void {
         );
     });
 
-    test('Without a birth year the lines stay the saved name', () => {
+    test('Every other kind keeps the saved name on the calendar and Daily', () => {
         const item = { id: 'a1', kind: 'appointments' as const, label: 'Dentist' };
-        assertSame(monthCellLine(item), 'Dentist', 'month');
-        assertSame(dayListLine(item), 'Dentist', 'day');
+        assertSame(monthCellNameOf(item), 'Dentist', 'month');
+        assertSame(dayListNameOf(item), 'Dentist', 'day');
+    });
+
+    test('A Birthday is told by its kind, not by its year of birth', () => {
+        const item = { id: 'b2', kind: 'birthdays' as const, label: 'Pat Smith' };
+        assertSame(monthCellNameOf(item), 'B-day Pat', 'month');
+        assertSame(dayListNameOf(item), 'Birthday Pat', 'day');
     });
 
     test('The Birthdays row name is the person and the birthdate', () => {

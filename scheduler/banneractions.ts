@@ -4,7 +4,7 @@
 // read this file. React Native and Expo stay outside it, so Node can prove the
 // action sets and their calendar arithmetic without a phone.
 
-import { MONTH_DELAY_DAYS, NO_TIME_HOUR, NO_TIME_MINUTE, civilDayAhead, civilDayOf, daysLater, minutesLater, timeOn } from '../constants/dates.ts';
+import { MONTH_DELAY_DAYS, civilDayAhead, civilDayOf, daysLater, minutesLater, timeOfDayOrNoonOf, timeOn } from '../constants/dates.ts';
 import type { PushBackWordCode } from './inputshape.ts';
 
 /** Every action identifier Expo may register and return. */
@@ -258,11 +258,8 @@ export function pushBackStampOf(
     if (code === 'after1CalendarDay') return daysLater(now, 1);
     if (code === 'after7CalendarDays') return daysLater(now, 7);
     if (code === 'after30CalendarDays') return daysLater(now, MONTH_DELAY_DAYS);
-    return timeOn(
-        civilDayAhead(civilDayOf(now), 1),
-        typeof item.hour === 'number' ? item.hour : NO_TIME_HOUR,
-        typeof item.minute === 'number' ? item.minute : NO_TIME_MINUTE,
-    );
+    const { hour, minute } = timeOfDayOrNoonOf(item);
+    return timeOn(civilDayAhead(civilDayOf(now), 1), hour, minute);
 }
 
 /** The page-facing push-back choices for one banner set. */

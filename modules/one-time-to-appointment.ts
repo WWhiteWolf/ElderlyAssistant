@@ -13,7 +13,7 @@
 // Once nothing is left to turn, it changes nothing, so it runs on every
 // opening and does its work once. Nothing here touches storage or the phone.
 
-import { NO_TIME_HOUR, NO_TIME_MINUTE, civilDayOf, savedDayOf } from '../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, civilDayOf, savedDayOf, timeOfDayOf } from '../constants/dates.ts';
 import type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types.ts';
 
 /** A saved item as it may still be stored: One Time is no longer a kind. */
@@ -27,14 +27,10 @@ function isTimeOfReminder(one: LeadReminder): boolean {
     return (one.kind ?? 'offset') === 'offset' && one.amount === 0;
 }
 
-function hasTime(item: StoredReminderItem): boolean {
-    return typeof item.hour === 'number' && typeof item.minute === 'number';
-}
-
 /** True when this saved item still has to become an Appointment, or needs its noon. */
 export function needsAppointmentTurn(item: StoredReminderItem): boolean {
     if (item.kind === 'oneTime') return true;
-    return item.kind === 'appointments' && !hasTime(item);
+    return item.kind === 'appointments' && timeOfDayOf(item) === null;
 }
 
 /**
@@ -49,7 +45,7 @@ export function asAppointment(item: StoredReminderItem, now: number): ReminderIt
     }
     // A filled-in time or date never spoke, so it is written as saved now:
     // there is no alert there to snooze.
-    if (!hasTime(item)) {
+    if (timeOfDayOf(item) === null) {
         next.hour = NO_TIME_HOUR;
         next.minute = NO_TIME_MINUTE;
         next.timeSetToNoon = true;

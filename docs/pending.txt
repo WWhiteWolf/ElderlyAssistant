@@ -73,8 +73,8 @@ apart and steer the code wrong.
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 133 of them, 65 finished, 1 withdrawn, 11 about the
-   tests and left out, and 56 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 134 of them, 67 finished, 1 withdrawn, 11 about the
+   tests and left out, and 55 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
@@ -84,8 +84,10 @@ apart and steer the code wrong.
    your own on Holidays goes to the engine with its name, which nothing
    there uses.
    Part two, the Options folders and the rest of the app's own files:
-   findings 42 to 56, and 120. This is the work now, one finding at a time,
-   your way. Finished: 42, 43, 44, 46, 47, 50, 51, 54 and 120.
+   findings 42 to 56, 120 and 134. This is the work now, one finding at a time,
+   your way. Finished: 42, 43, 44, 45, 46, 47, 48, 50, 51, 54 and 120.
+   Added at your word: 134, the reminders file handing on things that live
+   elsewhere, so the pages reach the same things two ways. Nothing you see.
    Your decision on 43: the app keeps rescuing Birthdays saved by version
    1.0, the same as One Time, since 1.0 was on the App Store before the
    year of birth had its own place.
@@ -98,7 +100,8 @@ apart and steer the code wrong.
    shared pieces the pages are built from: findings 71 to 94, and 119. Part
    five, the pages themselves: findings 95 to 118. What is fixed of parts two
    to five is on your phone in build 142 (Pending 2 to 7), or waits for the
-   next build (Pending 13 to 15). The rest are not built.
+   next build (Pending 13 to 16, and finding 45, which changes nothing you
+   see). The rest are not built.
    Still going wrong in the app, from part five:
    - The first pop-up a new person sees cannot be scrolled, so with very
      large letters "Got it" can be off the screen. Worked out, not seen
@@ -402,6 +405,18 @@ Things waiting on something — mostly on a build.
      the first sentence, once.
    Nothing to try on the phone: neither can be made to happen on purpose.
    The tests on the Mac cover both (finding 120).
+16. A FLEXIBLE WEEKLY'S ROW SHOWS THE DAY IT NOW COMES ON. Built on the
+   Mac; it needs a new build. Your ruling: on the Weekly page, the line
+   under a flexible Weekly's name showed the weekday it was first set to.
+   It now shows the day it comes on, counted from the last Done. Nothing
+   else on the rows changes: the words under each name, the order on Daily,
+   and "from Weekly" beside a visitor are now worked out from the app's own
+   lists instead of being typed out kind by kind (finding 48). The Edit
+   page still shows the first weekday; that is What's Next 2.
+   Worth trying:
+   - Turn on Flexible on a Weekly set for one day, and mark it Done on a
+     different day. The line under its name should name the day you
+     marked it done.
 
 
 NOTED, NOT STARTED
@@ -418,9 +433,7 @@ NOTED, NOT STARTED
 8. A backup offer after a delete.
 9. The two time boxes on add and edit, one for AM and PM and one for
    24-hour time, are easy to mix up.
-10. Which kinds can be without a time is decided in one place by naming
-    Daily, not by the kinds' table. Nothing you see changes.
-11. The features document (docs/Memory features.docx) is behind the app.
+10. The features document (docs/Memory features.docx) is behind the app.
     It says the backup carries the logs, describes One Time as its own
     page, calls the someday page Extended rather than Bucket List, and
     lists Time zone under Options; there may be more. Your decision:

@@ -11,20 +11,14 @@ import { PAGE_LABELS } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
 import { RemindersUnread, useSavedReminders } from '../components/SavedReminders';
-import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, hourMinuteOf, twelveHourTime } from '../constants/dates';
+import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, timeOfDayOf, timeOfDayOrder } from '../constants/dates';
+import { dayListNameWithTime } from '../modules/row-lines';
+import { monthCellNameOf } from '../scheduler/translators/translate';
 import {
     leftOffCalendarOf,
     shadedDaysForItem,
     type ReminderItem,
 } from '../modules/reminder-items';
-import { dayListLine, monthCellLine } from '../modules/birth-year';
-
-function dayRowLabel(item: ReminderItem): string {
-    const name = dayListLine(item);
-    const { hour, minute } = hourMinuteOf(item);
-    if (hour == null || minute == null) return name;
-    return `${twelveHourTime(hour, minute)} ${name}`;
-}
 
 function asNum(value: string | string[] | undefined): number | undefined {
     const raw = Array.isArray(value) ? value[0] : value;
@@ -35,14 +29,12 @@ function asNum(value: string | string[] | undefined): number | undefined {
 
 function sortByTimeThenLabel(items: ReminderItem[]): ReminderItem[] {
     return items.slice().sort((a, b) => {
-        const aHas = typeof a.hour === 'number' && typeof a.minute === 'number';
-        const bHas = typeof b.hour === 'number' && typeof b.minute === 'number';
-        if (aHas && bHas) {
-            if (a.hour !== b.hour) return (a.hour as number) - (b.hour as number);
-            if (a.minute !== b.minute) return (a.minute as number) - (b.minute as number);
-            return a.label.localeCompare(b.label);
+        const aTime = timeOfDayOf(a);
+        const bTime = timeOfDayOf(b);
+        if (aTime !== null && bTime !== null) {
+            return timeOfDayOrder(aTime, bTime) || a.label.localeCompare(b.label);
         }
-        if (aHas !== bHas) return aHas ? -1 : 1;
+        if (aTime !== null || bTime !== null) return aTime !== null ? -1 : 1;
         return a.label.localeCompare(b.label);
     });
 }
@@ -231,7 +223,7 @@ export default function CalendarScreen() {
                                             numberOfLines={1}
                                             ellipsizeMode="tail"
                                         >
-                                            {monthCellLine(item)}
+                                            {monthCellNameOf(item)}
                                         </Text>
                                     ))}
                                 </ScrollView>
@@ -251,7 +243,7 @@ export default function CalendarScreen() {
                     style={styles.dayRow}
                     onPress={() => selectedDay && openItem(item, selectedDay)}
                 >
-                    <Text style={styles.dayRowLabel}>{dayRowLabel(item)}</Text>
+                    <Text style={styles.dayRowLabel}>{dayListNameWithTime(item)}</Text>
                 </TouchableOpacity>
             ))}
         </ScrollView>

@@ -5,14 +5,13 @@
 // It sits apart from the option list and the option files because it asks
 // the kinds' table, and they must not.
 
-import type { ReminderItem, ReminderKind } from './reminder-types';
-import { allowedOptionIdsOf, kindFactsOf, kindsOffering } from '../scheduler/translators/translate.ts';
+import type { ReminderItem } from './reminder-types';
+import { kindFactsOf, kindsOffering, optionsOfferedFor } from '../scheduler/translators/translate.ts';
 import { pageLabelFor } from '../constants/page-names.ts';
 import type { OfferingKind } from './options/option-shape.ts';
 import {
     chosenOptionLines,
     keepOfferedOptions,
-    offeredOf,
     optionCasesFor,
     optionValuesFromItem,
     type OptionCase,
@@ -29,18 +28,13 @@ export type SheetCasesOfReminder = {
 };
 
 /**
- * The options the sheet shows for a reminder of this kind: the kind's list,
- * less any whose own condition the form does not meet. `hasTime` is whether
- * the form has a time set. Of the kinds that ask If it is missed, only a
- * Daily can be without one (#160-new); every other comes due at a time.
+ * The options the sheet shows for one reminder: those it is offered, as
+ * `optionsOfferedFor` says, the one road Save, Restore, the daily roll and
+ * the engine ask. Edit hands in the reminder as Save would write it from the
+ * form, so the sheet offers what Save keeps.
  */
-export function sheetCasesOfReminder(parts: {
-    kind: ReminderKind;
-    hasTime: boolean;
-}): SheetCasesOfReminder {
-    const offeredIds = offeredOf(allowedOptionIdsOf(parts.kind), {
-        hasTime: parts.kind !== 'daily' || parts.hasTime,
-    });
+export function sheetCasesOfReminder(item: ReminderItem): SheetCasesOfReminder {
+    const offeredIds = optionsOfferedFor(item);
     return { offeredIds, cases: optionCasesFor(offeredIds, offeringKindsOf) };
 }
 
@@ -50,28 +44,26 @@ export function offeringKindsOf(id: OptionId): OfferingKind[] {
 }
 
 /**
- * The quick list of options chosen on one reminder, as Edit shows it while
- * the form is open. Only an option the reminder is offered can show.
+ * The quick list of options chosen on one reminder. Only an option the
+ * reminder is offered can show. Edit hands in the reminder as Save would
+ * write it from the form, with the form's values; the details hand in the
+ * saved reminder.
  */
-export function chosenOptionLinesFor(parts: {
-    kind: ReminderKind;
-    hasTime: boolean;
-    values: OptionValues;
-}): string[] {
-    const { cases } = sheetCasesOfReminder(parts);
+export function chosenOptionLinesFor(item: ReminderItem, values: OptionValues): string[] {
+    const { cases } = sheetCasesOfReminder(item);
     // With nothing offered there is nothing to list, and no kind facts to ask.
     if (cases.length === 0) return [];
-    return chosenOptionLines({ values: parts.values, cases, kindFacts: kindFactsOf(parts.kind) });
+    return chosenOptionLines({ values, cases, kindFacts: kindFactsOf(item.kind) });
 }
 
 /**
  * The option values of a saved reminder, as Edit opens it: the reminder
- * itself kept to what its kind offers, in a shape that can be read, then
- * each option's value read from it. Edit and the quick list both read a
- * saved reminder here, so the two cannot read it differently.
+ * itself kept to what it is offered, in a shape that can be read, then each
+ * option's value read from it. Edit and the quick list both read a saved
+ * reminder here, so the two cannot read it differently.
  */
 export function optionValuesOfSaved(item: ReminderItem): OptionValues {
-    return optionValuesFromItem(keepOfferedOptions(item, allowedOptionIdsOf(item.kind)));
+    return optionValuesFromItem(keepOfferedOptions(item, optionsOfferedFor(item)));
 }
 
 /**
@@ -79,9 +71,5 @@ export function optionValuesOfSaved(item: ReminderItem): OptionValues {
  * show. It reads the reminder as Edit does when it opens it.
  */
 export function chosenOptionLinesOfItem(item: ReminderItem): string[] {
-    return chosenOptionLinesFor({
-        kind: item.kind,
-        hasTime: typeof item.hour === 'number',
-        values: optionValuesOfSaved(item),
-    });
+    return chosenOptionLinesFor(item, optionValuesOfSaved(item));
 }

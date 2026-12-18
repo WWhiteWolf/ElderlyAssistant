@@ -47,6 +47,11 @@ function isComplete(value: DayOfFirstFullWeekValue): value is Required<DayOfFirs
     return isWeekday(value.afterWeekday);
 }
 
+/** The day it picks, in words: "Wed after 6"; nothing without a weekday. */
+function dayText(value: DayOfFirstFullWeekValue): string | undefined {
+    return isComplete(value) ? `${DAY_NAMES[value.afterWeekday]} after ${value.afterDayCount}` : undefined;
+}
+
 // A day after left off is the 6th, so a saved one the buttons cannot reach
 // is dropped and reads as the 6th.
 function read(item: ReminderItem): DayOfFirstFullWeekValue {
@@ -71,7 +76,7 @@ export const dayOfFirstFullWeekOption: OptionMeaning<'wednesdayAfter', DayOfFirs
     completion: {
         isComplete,
         shutsOut: ['secondThursday'],
-        picksTheDay: true,
+        picksTheDay: { dayText },
     },
     read,
 
@@ -106,9 +111,8 @@ export const dayOfFirstFullWeekOption: OptionMeaning<'wednesdayAfter', DayOfFirs
     },
 
     summary(value) {
-        return isComplete(value)
-            ? `${WORDS.name}: ${DAY_NAMES[value.afterWeekday]} after ${value.afterDayCount}`
-            : undefined;
+        const day = dayText(value);
+        return day === undefined ? undefined : `${WORDS.name}: ${day}`;
     },
 
     // Handed kept values, so one without a weekday has already gone to

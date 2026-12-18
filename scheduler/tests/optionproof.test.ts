@@ -166,7 +166,11 @@ function pretendDayOption<Id extends 'pretendDayA' | 'pretendDayB'>(
                 return isPickedDay(value);
             },
             shutsOut: [other],
-            picksTheDay: true,
+            picksTheDay: {
+                dayText(value) {
+                    return isPickedDay(value) ? `the ${value}` : undefined;
+                },
+            },
         },
         toEngine(saved, shaped) {
             if (isPickedDay(savedOf(saved, id))) handedToEngine.push(id);

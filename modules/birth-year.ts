@@ -84,21 +84,14 @@ export function withDerivedBirthdaySetting(item: ReminderItem, nowMs: number, tr
     return { ...item, birthYear: born, year };
 }
 
-/** Month cell: B-day and the first name. */
-export function monthCellLine(item: ReminderItem): string {
-    if (typeof item.birthYear !== 'number') return item.label;
+/** A calendar month square: B-day and the first name. */
+export function birthdayCellLine(item: ReminderItem): string {
     return `B-day ${firstNameOf(item.label)}`;
 }
 
-/** Day list and Daily: Birthday and the first name. Without a year of birth,
- *  the saved name, as for any other reminder. */
-export function dayListLine(item: ReminderItem): string {
-    if (typeof item.birthYear !== 'number') return item.label;
-    return birthdayReminderLine(item);
-}
-
-/** The reminder: Birthday and the first name. A Birthdays reminder is a
- *  birthday whether or not its year of birth is known. */
+/** The reminder, Daily and the calendar's day list: Birthday and the first
+ *  name. A Birthdays reminder is a birthday whether or not its year of birth
+ *  is known. */
 export function birthdayReminderLine(item: ReminderItem): string {
     return `Birthday ${firstNameOf(item.label)}`;
 }

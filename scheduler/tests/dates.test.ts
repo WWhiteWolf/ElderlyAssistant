@@ -19,6 +19,8 @@ import {
     monthAhead,
     monthDayText,
     nearestDayOnWeekday,
+    NO_TIME_HOUR,
+    NO_TIME_MINUTE,
     noonOfDay,
     noonOfDayKey,
     noonOn,
@@ -30,7 +32,10 @@ import {
     twelveHourOf,
     twelveHourTime,
     twelveHourTimeOf,
-    hourMinuteOf,
+    timeOfDayOf,
+    timeOfDayOrder,
+    timeOfDayOrNoonOf,
+    timeOfDayText,
     twentyFourHourTime,
     weekdayDateText,
     weekdayOf,
@@ -68,9 +73,28 @@ export function runDatesTests(): void {
     });
 
     test('A saved time of day counts only with both its hour and its minute', () => {
-        assertSame(hourMinuteOf({ hour: 0, minute: 0 }), { hour: 0, minute: 0 }, 'midnight is a time');
-        assertSame(hourMinuteOf({ hour: 9 }), {}, 'an hour alone is not');
-        assertSame(hourMinuteOf({ hour: null, minute: null }), {}, 'no time is nothing');
+        assertSame(timeOfDayOf({ hour: 0, minute: 0 }), { hour: 0, minute: 0 }, 'midnight is a time');
+        assertSame(timeOfDayOf({ hour: 9 }), null, 'an hour alone is not');
+        assertSame(timeOfDayOf({ minute: 30 }), null, 'a minute alone is not');
+        assertSame(timeOfDayOf({ hour: null, minute: null }), null, 'no time is none');
+    });
+
+    test('A saved time of day, or noon when there is none', () => {
+        assertSame(timeOfDayOrNoonOf({ hour: 7, minute: 45 }), { hour: 7, minute: 45 }, 'its own time');
+        assertSame(timeOfDayOrNoonOf({}), { hour: NO_TIME_HOUR, minute: NO_TIME_MINUTE }, 'none is noon');
+        assertSame(timeOfDayOrNoonOf({ hour: 9 }), { hour: NO_TIME_HOUR, minute: NO_TIME_MINUTE }, 'an hour alone is noon, as no time');
+    });
+
+    test('A saved time of day is written the 12-hour way, or not at all', () => {
+        assertSame(timeOfDayText({ hour: 14, minute: 5 }), '2:05 PM', 'an afternoon time');
+        assertSame(timeOfDayText({ hour: 14 }), '', 'an hour alone is no time');
+        assertSame(timeOfDayText({}), '', 'no time is nothing');
+    });
+
+    test('Two times of day are put in order by the hour, then the minute', () => {
+        assertSame(Math.sign(timeOfDayOrder({ hour: 8, minute: 59 }, { hour: 9, minute: 0 })), -1, 'the earlier hour first');
+        assertSame(Math.sign(timeOfDayOrder({ hour: 9, minute: 30 }, { hour: 9, minute: 5 })), 1, 'the same hour, by the minute');
+        assertSame(timeOfDayOrder({ hour: 0, minute: 0 }, { hour: 0, minute: 0 }), 0, 'the same time');
     });
 
     test('Noon on a day is twelve o\'clock on that day', () => {

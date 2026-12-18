@@ -128,9 +128,14 @@ export interface OptionMeaning<Id extends string, Value> {
         /**
          * Picks the day: when complete, it chooses the day the reminder
          * comes, so Edit's date picker asks only the time, and a new date
-         * clears it. Left off, it does not.
+         * clears it. It says which day in words, as "2nd Thu", for the line
+         * under the reminder's name and for its own summary. Left off, it
+         * does not pick the day.
          */
-        picksTheDay?: boolean;
+        picksTheDay?: {
+            /** The day it picks, in words; nothing while it is not complete. */
+            dayText(value: Value): string | undefined;
+        };
     };
     /**
      * Changes the schedule: true when a Save from the value `before` to the

@@ -15,21 +15,18 @@ import { HeaderButton, PageFrame } from './PageFrame';
 import { MissedLineRow, ReminderItemRow } from './ReminderItemRow';
 import { RemindersUnread, useReadWhenSeen, useSavedReminders } from './SavedReminders';
 import SnoozeSelector from './SnoozeSelector';
-import { twelveHourTime } from '../constants/dates';
 import { PAGE_LABELS, pageLabelFor } from '../constants/page-names';
 import { Theme, useTheme } from '../constants/Themes';
-import { dayListLine } from '../modules/birth-year';
 import { appointmentWarningLines } from '../modules/one-time-to-appointment';
 import { placeInList, rowUnderPlace } from '../modules/list-place';
 import { ownPageOf } from '../modules/own-page';
+import { dailyRowLabel, formatItemWhen } from '../modules/row-lines';
 import { phoneStorage } from '../modules/phone-storage';
 import { DEFAULT_CLOCK_TIMES, readClockTimes } from '../scheduler/clocktimes';
 import type { ClockTimes } from '../scheduler/leadmoments';
 import {
     dragKindTo,
     dragVisibleTo,
-    formatItemWhen,
-    FROM_PAGE,
     hasNoDayOf,
     applyReminderChange,
     canSkipNow,
@@ -129,20 +126,6 @@ function MeasuredRow({
 /** The line under a row's name that says when it is. Daily's rows carry the time in the label instead. */
 function whenLineOf(page: ReminderKind, item: ReminderItem): string {
     return page === 'daily' ? '' : formatItemWhen(item);
-}
-
-function dailyRowLabel(item: ReminderItem): string {
-    const time =
-        typeof item.hour === 'number' && typeof item.minute === 'number'
-            ? `${twelveHourTime(item.hour, item.minute)} `
-            : '';
-    if (typeof item.birthYear === 'number') {
-        return `${time}${dayListLine(item)}`;
-    }
-    // A visitor says which page it is from; the table says which are visitors (piece 7).
-    const tag = isVisitor(item) ? FROM_PAGE[item.kind] : undefined;
-    const from = tag !== undefined ? ` ${tag}` : '';
-    return `${time}${item.label}${from}`;
 }
 
 export default function CadenceListPage({

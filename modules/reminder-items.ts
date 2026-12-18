@@ -1,5 +1,4 @@
-import { PAGE_LABELS } from '../constants/page-names';
-import { DAY_NAMES, fullDateText, sameCalendarDay, savedDayOf, twelveHourTime, twelveHourTimeOf, weekdayDateText } from '../constants/dates';
+import { sameCalendarDay, timeOfDayOf, twelveHourTimeOf, weekdayDateText } from '../constants/dates';
 import {
     bringListUpToDate,
     runDailyReset,
@@ -11,13 +10,14 @@ import {
     translateReminderItem,
     doneActionCodeOf,
     itemNameOf,
+    tableOrderOf,
     keepsBirthYearOf,
     hasNoDayOf,
     leftOffCalendarOf,
     livesOnDailyOf,
 } from '../scheduler/translators/translate';
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowDateOf, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, withoutMissedDays, type PushBack, type PushBackChoice, type TapPlace } from '../scheduler/shown-on-date';
+import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, withoutMissedDays, type PushBack, type PushBackChoice, type TapPlace } from '../scheduler/shown-on-date';
 import { comingUpWordsOf, missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
 import type { ClockTimes } from '../scheduler/leadmoments';
 import type { ReminderItem, ReminderKind } from './reminder-types';
@@ -44,16 +44,6 @@ export {
     QUARTERLY_STEP_CHIPS,
 } from '../scheduler/inputshape';
 export type { QuarterlyStepCode } from '../scheduler/inputshape';
-
-/** The tag on a visitor's Daily label. A kind with none is never tagged. */
-export const FROM_PAGE: Partial<Record<ReminderKind, string>> = {
-    weekly: `from ${PAGE_LABELS.weekly}`,
-    monthly: `from ${PAGE_LABELS.monthly}`,
-    quarterly: `from ${PAGE_LABELS.quarterly}`,
-    yearly: `from ${PAGE_LABELS.yearly}`,
-    appointments: `from ${PAGE_LABELS.appointments}`,
-    birthdays: `from ${PAGE_LABELS.birthdays}`,
-};
 
 /** True when this reminder's alert has come and is there to snooze. */
 export function canSnoozeNow(item: ReminderItem): boolean {
@@ -294,8 +284,7 @@ export function comingUpLineNow(item: ReminderItem, clockTimes: ClockTimes): str
     const now = Date.now();
     const due = comingUpOf(item, now, clockTimes);
     if (due === null) return null;
-    const hasTime = typeof item.hour === 'number' && typeof item.minute === 'number';
-    return comingUpWordsOf(due, hasTime, now);
+    return comingUpWordsOf(due, timeOfDayOf(item) !== null, now);
 }
 
 /** Done covers today: the word Done on a visitor on Daily (#156-new). */
@@ -308,22 +297,12 @@ export function shadedDaysForItem(item: ReminderItem, year: number, month: numbe
     return shadedDaysInMonth(translateReminderItem(item), year, month);
 }
 
-const DAILY_KIND_RANK: Record<ReminderKind, number> = {
-    daily: 0,
-    weekly: 2,
-    monthly: 3,
-    quarterly: 4,
-    yearly: 5,
-    appointments: 6,
-    birthdays: 7,
-    bucketlist: 8,
-};
-
+/** Daily's list: what shows there today, by the kinds' table's order, each kind in its saved order. */
 export function sortDailyVisible(items: ReminderItem[]): ReminderItem[] {
     return items
         .filter(shownOnDaily)
         .slice()
-        .sort((a, b) => DAILY_KIND_RANK[a.kind] - DAILY_KIND_RANK[b.kind]);
+        .sort((a, b) => tableOrderOf(a.kind) - tableOrderOf(b.kind));
 }
 
 export function placeKind(
@@ -370,53 +349,6 @@ export function dragVisibleTo(
     const [moved] = next.splice(from, 1);
     next.splice(toIndex, 0, moved);
     return placeVisible(items, next);
-}
-
-/** The line under a row's name that says when it is. With an earlier one left undone, the date is the one its Done marks. */
-export function formatItemWhen(item: ReminderItem): string {
-    const time =
-        typeof item.hour === 'number' && typeof item.minute === 'number'
-            ? twelveHourTime(item.hour, item.minute)
-            : '';
-    if (item.kind === 'weekly' && typeof item.day === 'number') {
-        return time ? `${DAY_NAMES[item.day]} ${time}` : DAY_NAMES[item.day];
-    }
-    const shaped = translateReminderItem(item);
-    const weekday = shaped.repeatWeekdayList?.[0];
-    if (
-        (item.kind === 'monthly' || item.kind === 'quarterly' || item.kind === 'yearly')
-        && weekday
-        && typeof weekday.weekdayOrdinalCount === 'number'
-    ) {
-        const ordinal =
-            weekday.weekdayOrdinalCount === -1 ? 'Last'
-            : weekday.weekdayOrdinalCount === 1 ? '1st'
-            : weekday.weekdayOrdinalCount === 2 ? '2nd'
-            : weekday.weekdayOrdinalCount === 3 ? '3rd'
-            : weekday.weekdayOrdinalCount === 4 ? '4th'
-            : String(weekday.weekdayOrdinalCount);
-        const day = DAY_NAMES[weekday.weekdayNumber] ?? '';
-        return time ? `${ordinal} ${day} · ${time}` : `${ordinal} ${day}`;
-    }
-    if (
-        (item.kind === 'monthly' || item.kind === 'quarterly' || item.kind === 'yearly')
-        && weekday
-        && typeof shaped.repeatAfterDayCount === 'number'
-    ) {
-        const day = DAY_NAMES[weekday.weekdayNumber] ?? '';
-        const after = shaped.repeatAfterDayCount;
-        return time ? `${day} after ${after} · ${time}` : `${day} after ${after}`;
-    }
-    const saved = savedDayOf(item);
-    if (
-        (item.kind === 'monthly' || item.kind === 'quarterly' || item.kind === 'yearly' || item.kind === 'appointments' || item.kind === 'birthdays')
-        && saved !== null
-    ) {
-        const { year, month, day } = rowDateOf(shaped, Date.now()) ?? saved;
-        const date = fullDateText(year, month, day);
-        return time ? `${date} · ${time}` : date;
-    }
-    return time;
 }
 
 /** The short line under a row's name: Skipped, or the time it is snoozed till. */

@@ -1763,8 +1763,21 @@ weekday and `pickedDate`, in the code and in the design's list.
   the anchor.
 
 **45. Whether a reminder has a time, when deciding which options it is
-offered, is worked out more than one way.** This widens Noted 12 in the
-pending list.
+offered, is worked out more than one way. Fixed, on the Mac.** Edit makes
+the reminder from the form as Save would write it, and the Options sheet, the
+quick list on Edit and the AM or PM check at Save ask that; the sheet, the
+quick list and the values Edit opens with ask `optionsOfferedFor`, so Daily is
+no longer named. The engine did not ask it, as was said below: it worked
+out the same list again in `listedOptionsToEngine`; it is now handed the
+list from `optionsOfferedFor`, as the daily roll is. Whether something saved holds a time of day is
+`timeOfDayOf` in `constants/dates.ts`, which took the place of
+`hourMinuteOf`, with `timeOfDayOrNoonOf` beside it for noon when it holds
+none, `timeOfDayText` for writing it the 12-hour way or not at all, and
+`timeOfDayOrder` for putting two in order; every place listed below
+asks there, and so do the noon fill-ins in `scheduler/banneractions.ts` and
+the Appointments row, and the log's own lines. The time-of-day type moved
+there from `scheduler/leadmoments.ts`. Nothing he sees changes. As it was
+found: this widens Noted 12 in the pending list.
 - The one road: `optionsOfferedFor` in
   `scheduler/translators/translate.ts`, lines 912 to 918, which asks the
   kind's own rule; Save, Restore, the daily roll and the engine use it.
@@ -1808,7 +1821,20 @@ spelling in another. Fixed, with the rest of finding 51.** The words are
 - Better way: one function writes the log for a tap, handed the word and
   which logs it goes on.
 
-**48. The row's when-line and Daily's visitor lines name kinds by hand.**
+**48. The row's when-line and Daily's visitor lines name kinds by hand. Fixed,
+on the Mac.** The row's lines have their own file, `modules/row-lines.ts`, so
+the tests reach them (Patrick chose the file): `formatItemWhen`,
+`dayListNameWithTime` for the time in front of the name on Daily and the
+calendar's day list, and `dailyRowLabel`, Daily's whole label with a
+visitor's from-line. The when-line takes a picked day from
+the option that picks it, `picksTheDay.dayText` in each option's file, which
+its summary also reads; a Weekly's weekday from the engine, so a flexible
+Weekly's row names the day it now comes on (Patrick); and a date where the
+kind saves a picked date. Daily's order is the kinds' table's
+(`tableOrderOf`); the from-line is made from the page names, and the table's
+`noFromLineOnDailyBit` marks Birthdays as carrying none. A Birthday's name on
+Daily and the calendar is the table's (`dayListNameOf`, `monthCellNameOf`),
+not told by its year of birth. As it was found:
 - Where: `formatItemWhen` in `modules/reminder-items.ts`, lines 420 to
   464, decides by `kind === 'weekly'`, by Monthly, Quarterly or Yearly, and
   by those with Appointments and Birthdays. `DAILY_KIND_RANK`, lines 356 to
@@ -1908,6 +1934,50 @@ dates that cannot be read** in `docs/options.md`. As it was found:
   Found by reading, not run.
 - Better way: a failed read is unknown, not empty, as for the reminders and the
   logs, and nothing is saved over dates that could not be read.
+
+**134. The reminders file passes on what lives elsewhere, so pages reach the
+same things by two doors.** Found in the check of finding 48's work, at
+Patrick's word; read on 2026-12-17.
+- Where: `modules/reminder-items.ts`, lines 38 to 46, passes on six of the
+  kinds' table's readings from `scheduler/translators/translate.ts`
+  (`doneActionCodeOf`, `hasNoDayOf`, `itemNameOf`, `keepsBirthYearOf`,
+  `leftOffCalendarOf`, `livesOnDailyOf`); `withoutMissedDays` from
+  `scheduler/shown-on-date.ts`; the Quarterly step's `quarterlyStepDaysOf`,
+  `QUARTERLY_STEP_CHIPS` and `QuarterlyStepCode` from
+  `scheduler/inputshape.ts`; `MissedLine` from `scheduler/missed-lines.ts`;
+  `SavedReminderListRead` from `modules/reminder-list-storage.ts`; and
+  `LeadReminder`, `ReminderItem` and `ReminderKind` from
+  `modules/reminder-types.ts`.
+- It also gives the engine's push-back choice a second name:
+  `SnoozeChoice`, line 53, is `PushBackChoice` from
+  `scheduler/shown-on-date.ts`, and `components/SnoozeSelector.tsx` and
+  `components/CadenceListPage.tsx` take it by that name.
+- Who takes what through it, and where the same thing is also reached
+  straight: `components/CadenceListPage.tsx` takes `hasNoDayOf`,
+  `itemNameOf`, `livesOnDailyOf`, `withoutMissedDays`, `MissedLine`,
+  `ReminderItem` and `ReminderKind` — of those, `livesOnDailyOf` is reached
+  straight by `modules/row-lines.ts` and `scheduler/shown-on-date.ts`, and
+  `withoutMissedDays` by `modules/taps.ts`. `app/calendar.tsx` takes
+  `leftOffCalendarOf` and `ReminderItem`, and itself reaches the table
+  straight for `monthCellNameOf`, so one page goes both ways.
+  `app/item-edit.tsx` takes `quarterlyStepDaysOf`, `QUARTERLY_STEP_CHIPS`,
+  `QuarterlyStepCode`, `LeadReminder`, `ReminderItem` and `ReminderKind`,
+  and `quarterlyStepDaysOf` and `QuarterlyStepCode` are reached straight by
+  `modules/assemble-form-item.ts` and the kinds' table. Only types:
+  `app/log.tsx` (`ReminderKind`), `components/SavedReminders.tsx`
+  (`ReminderItem`, `SavedReminderListRead`),
+  `components/ReminderItemRow.tsx` and
+  `modules/options/holidays/holiday-dates-screen.tsx` (`ReminderItem`).
+  Searched across the whole app, every import read.
+- The types are reached two ways as well: `ReminderItem` straight from
+  `modules/reminder-types.ts` by 26 files and through here by 6,
+  `ReminderKind` by 12 and 3, `LeadReminder` by 2 and 1.
+- `doneActionCodeOf` and `keepsBirthYearOf` are passed on and taken by no
+  one; every file that uses them takes them from the table.
+- Nothing in the design or the rulings asks for the passing on; checked.
+- Better way, decided (Patrick): each file asks each thing straight from
+  where it lives, by its one name, and the passing on comes out of
+  `modules/reminder-items.ts`.
 
 ### Tangled
 

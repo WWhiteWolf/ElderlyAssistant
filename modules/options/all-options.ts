@@ -177,13 +177,13 @@ export function optionListOf<L extends OptionList>(list: L) {
      * picker asks only the time.
      */
     function dayPickedByOption(values: Values): boolean {
-        return list.some((one) => one.completion?.picksTheDay === true
+        return list.some((one) => one.completion?.picksTheDay !== undefined
             && completeIn(one, listedValueOf(values, one.id)));
     }
 
     /** A new date on Edit: every option that picks the day goes back to nothing chosen. */
     function clearDayPickers(values: Values): Values {
-        return valuesFrom((one) => (one.completion?.picksTheDay === true ? one.empty() : listedValueOf(values, one.id)));
+        return valuesFrom((one) => (one.completion?.picksTheDay !== undefined ? one.empty() : listedValueOf(values, one.id)));
     }
 
     /** The store as a new reminder starts: nothing chosen. */
@@ -282,12 +282,27 @@ export function optionListOf<L extends OptionList>(list: L) {
     }
 
     /**
-     * Hand each listed option the kind offers this reminder to the engine.
-     * Whether it comes due at a time is the engine's own reading of it.
+     * The day an option acting on a saved reminder picks, in words, as the
+     * line under its name writes it, or nothing when none picks it.
+     * `offered` is what the reminder is offered, handed in. Two that shut
+     * each other out act as neither, so neither names a day.
      */
-    function listedOptionsToEngine(saved: ReminderItem, shaped: ShapedItem, kindList: readonly Id[]): ShapedItem {
+    function pickedDayTextOf(saved: ReminderItem, offered: readonly Id[]): string | undefined {
+        for (const one of actingOptions(saved, offered)) {
+            const text = one.completion?.picksTheDay?.dayText(one.read(saved));
+            if (text !== undefined) return text;
+        }
+        return undefined;
+    }
+
+    /**
+     * Hand each listed option acting on this reminder to the engine.
+     * `offered` is what the reminder is offered, handed in, as the daily
+     * roll's is.
+     */
+    function listedOptionsToEngine(saved: ReminderItem, shaped: ShapedItem, offered: readonly Id[]): ShapedItem {
         let out = shaped;
-        for (const one of actingOptions(saved, offeredOf(kindList, { hasTime: shaped.hasDueTimeBit }))) {
+        for (const one of actingOptions(saved, offered)) {
             out = one.toEngine(saved, out);
         }
         return out;
@@ -367,6 +382,7 @@ export function optionListOf<L extends OptionList>(list: L) {
         saveStopOf,
         listedOptionsToEngine,
         keptWhenTickCleared,
+        pickedDayTextOf,
         optionCasesFor,
         chosenOptionLines,
         guideText,
@@ -390,6 +406,7 @@ export const {
     saveStopOf,
     listedOptionsToEngine,
     keptWhenTickCleared,
+    pickedDayTextOf,
     optionCasesFor,
     chosenOptionLines,
 } = APP_OPTIONS;

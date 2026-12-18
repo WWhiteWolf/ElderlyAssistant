@@ -3,7 +3,8 @@
 // from one day to another, the weekday a day falls on, the nth weekday of a
 // month), how the app writes a date ("Dec 5, 2026", "Mon Dec 9", "Friday,
 // August 21") and a time, the 12-hour way ("2:05 PM") and
-// the 24-hour way ("09:05"), and the one fixed form the app saves a day in for
+// the 24-hour way ("09:05"), whether something saved holds a time of day, and
+// the one fixed form the app saves a day in for
 // itself (2026-12-10). Each is kept here once, and the app, the engine and
 // Holidays all read them from here. This file asks nothing of any other, so
 // any file can use it without making a loop, and Node tests can read it.
@@ -321,12 +322,38 @@ export function fullWeekdayDateText(stamp: number): string {
     return `${fullDayNameOf(stamp)}, ${FULL_MONTH_NAMES[on.month]} ${on.day}`;
 }
 
-/** A saved time of day, only when it has both its hour and its minute; otherwise nothing. */
-export function hourMinuteOf(saved: { hour?: number | null; minute?: number | null }): { hour?: number; minute?: number } {
+/** A time of day: the hour, 0 through 23, and the minute. */
+export interface TimeOfDay {
+    hour: number;
+    minute: number;
+}
+
+/**
+ * The time of day something saved holds, or none. It holds one only with
+ * both its hour and its minute. Every place that asks whether a reminder, or
+ * a log line, has a time asks here.
+ */
+export function timeOfDayOf(saved: { hour?: number | null; minute?: number | null }): TimeOfDay | null {
     if (typeof saved.hour === 'number' && typeof saved.minute === 'number') {
         return { hour: saved.hour, minute: saved.minute };
     }
-    return {};
+    return null;
+}
+
+/** The time of day something saved holds, the 12-hour way ("2:05 PM"), or nothing when it holds none. */
+export function timeOfDayText(saved: { hour?: number | null; minute?: number | null }): string {
+    const time = timeOfDayOf(saved);
+    return time === null ? '' : twelveHourTime(time.hour, time.minute);
+}
+
+/** Two times of day in order: below 0 when the first is earlier, 0 when they are the same. */
+export function timeOfDayOrder(a: TimeOfDay, b: TimeOfDay): number {
+    return a.hour - b.hour || a.minute - b.minute;
+}
+
+/** The time of day something saved holds, or noon when it holds none. */
+export function timeOfDayOrNoonOf(saved: { hour?: number | null; minute?: number | null }): TimeOfDay {
+    return timeOfDayOf(saved) ?? { hour: NO_TIME_HOUR, minute: NO_TIME_MINUTE };
 }
 
 /** The hour as the 12-hour clock shows it: 1 through 12, midnight and noon both 12. */

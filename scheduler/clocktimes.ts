@@ -6,11 +6,11 @@
 // and from what is saved behind it, newest first: "18:00@1797033600000 20:00".
 // "Coming up" needs the time an early reminder really sounded at.
 
-import { twentyFourHourTime } from '../constants/dates.ts';
+import { twentyFourHourTime, type TimeOfDay } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
 import { savedOrSaid } from '../modules/not-saved.ts';
 import type { ReadingStorage, SavingStorage } from '../modules/phone-storage.ts';
-import type { ClockTime, ClockTimes, TimeOfDay } from './leadmoments.ts';
+import type { ClockTime, ClockTimes } from './leadmoments.ts';
 
 export const DEFAULT_CLOCK_TIMES: ClockTimes = {
     morning: { hour: 8, minute: 0 },

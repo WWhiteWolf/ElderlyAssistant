@@ -2,7 +2,7 @@
 
 import { assembleFormItem, type AssembleFormParts } from '../../modules/assemble-form-item.ts';
 import { emptyOptionValues } from '../../modules/options/all-options.ts';
-import { NO_TIME_HOUR, NO_TIME_MINUTE } from '../../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, timeOfDayOf } from '../../constants/dates.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 function parts(changes: Partial<AssembleFormParts> & Pick<AssembleFormParts, 'editKind'>): AssembleFormParts {
@@ -43,6 +43,17 @@ export function runAssembleFormTests(): void {
             [2, undefined, undefined],
             'Weekly’s day is the weekday, not a calendar date',
         );
+    });
+
+    test('Save writes a time on every kind but a Daily with none picked, a Birthday with none set, and Bucket List', () => {
+        // Edit's AM or PM check asks this of the reminder Save would write.
+        const kinds = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'] as const;
+        const withNone = kinds.filter((editKind) =>
+            timeOfDayOf(assembleFormItem(parts({ editKind, pendingTime: null, timeSet: false }))) === null);
+        assertSame(withNone, ['daily', 'birthdays', 'bucketlist'], 'with no time picked or set');
+        const withOne = kinds.filter((editKind) =>
+            timeOfDayOf(assembleFormItem(parts({ editKind }))) !== null);
+        assertSame(withOne, ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'], 'with a time picked and set');
     });
 
     test('Weekly with no time picked is saved at the time of a reminder with no time', () => {

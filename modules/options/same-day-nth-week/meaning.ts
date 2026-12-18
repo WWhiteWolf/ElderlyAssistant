@@ -47,6 +47,11 @@ function weekWord(ordinal: number): string {
     return WEEK_CHOICES.find((one) => one.value === ordinal)?.label ?? String(ordinal);
 }
 
+/** The day it picks, in words: "2nd Thu"; nothing for a half pair. */
+function dayText(value: SameDayNthWeekValue): string | undefined {
+    return isComplete(value) ? `${weekWord(value.weekdayOrdinal)} ${DAY_NAMES[value.ordinalWeekday]}` : undefined;
+}
+
 function read(item: ReminderItem): SameDayNthWeekValue {
     return { weekdayOrdinal: item.weekdayOrdinal, ordinalWeekday: item.ordinalWeekday };
 }
@@ -66,7 +71,7 @@ export const sameDayNthWeekOption: OptionMeaning<'secondThursday', SameDayNthWee
     completion: {
         isComplete,
         shutsOut: ['wednesdayAfter'],
-        picksTheDay: true,
+        picksTheDay: { dayText },
     },
     read,
 
@@ -97,9 +102,8 @@ export const sameDayNthWeekOption: OptionMeaning<'secondThursday', SameDayNthWee
     },
 
     summary(value) {
-        return isComplete(value)
-            ? `${WORDS.name}: ${weekWord(value.weekdayOrdinal)} ${DAY_NAMES[value.ordinalWeekday]}`
-            : undefined;
+        const day = dayText(value);
+        return day === undefined ? undefined : `${WORDS.name}: ${day}`;
     },
 
     // Handed kept values, so a half pair has already gone to nothing.

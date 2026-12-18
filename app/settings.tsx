@@ -15,13 +15,13 @@ import {
 } from 'react-native';
 import DateTimeControl from '../components/DateTimeControl';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
-import { twelveHourTime } from '../constants/dates';
+import { twelveHourTime, type TimeOfDay } from '../constants/dates';
 import { Theme, useTheme, useThemeControls } from '../constants/Themes';
 import { phoneStorage } from '../modules/phone-storage';
 import { setAlerts } from '../modules/reminder-items';
 import { readUserName, writeUserName } from '../modules/user-name';
 import { DEFAULT_CLOCK_TIMES, readClockTimes, writeClockTime } from '../scheduler/clocktimes';
-import type { ClockTimes, TimeOfDay } from '../scheduler/leadmoments';
+import type { ClockTimes } from '../scheduler/leadmoments';
 
 const FEEDBACK_MAIL = 'jojoMurphy@tuta.com';
 

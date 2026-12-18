@@ -98,14 +98,17 @@ other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed. The app's own log waits until build 142 is tried
 (Claude's recommendation, Patrick agreed).
 
-**Waiting for the next build: Pending 13 to 15.** Links and outlined buttons on the
+**Waiting for the next build: Pending 13 to 16.** Links and outlined buttons on the
 option pages take the card heading color, `link` in `constants/Themes.ts`; the
 Holidays More about sentence on days of one's own is written by the app; and Holiday
 Date Needed puts a comma before "and" when it names three or more. A day of one's own
 on February 29 comes on February 28 in a year without one, for the move and on the
 Holidays page (finding 42). Typed holiday dates that cannot be read are not known,
 never empty, and damaged ones are kept the log's way (finding 120), under **Typed dates
-that cannot be read** in `docs/options.md`.
+that cannot be read** in `docs/options.md`. A flexible Weekly's row names the day it
+now comes on (finding 48, Patrick's ruling, under **The row label** in
+`docs/designed-implementation.md`). Also finding 45, with nothing he sees changing;
+what was done for each is at its heading in `docs/code-analysis.md`.
 
 - **What build 142 carries that build 141 did not.** What to try is Pending 5
   to 12 in `docs/pending.txt`.
@@ -168,8 +171,8 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 133 findings: 65 finished, 1 withdrawn, 11 about the tests and
-left out, and 56 open. Each finished one says so at its heading, and one with
+Every part is read. There are 134 findings: 67 finished, 1 withdrawn, 11 about the tests and
+left out, and 55 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -177,19 +180,23 @@ something left says what.
   "Found and not checked" wait until later. Seen in the check and not placed: a day
   of the person's own goes to the engine with its name, and nothing there reads it.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
-  to 56, and 120: the work now, one finding at a time (Patrick). Finished: 42, 43,
-  44, 46, 47, 50, 51, 54 and 120; no fault is left in it. Open: 45, 48, 49, 52,
-  53, 55 and 56.
-  - Finding 45 is read and is next, a medium code piece of about ten files.
-    Whether a reminder has a time decides that If it is missed is offered.
-    `optionsOfferedFor` in `translate.ts` asks the kind's `dueOf`; in
-    `modules/chosen-options.ts` the Options sheet names Daily instead (Noted 10
-    in `docs/pending.txt`), the saved reminder's quick list checks the hour,
-    and `optionValuesOfSaved` keeps the kind's whole list. Then "holds a clock
-    time" is written by hand in about fifteen places, where `hourMinuteOf` in
-    `constants/dates.ts` already reads it. By reading, every road gives the same
-    answer today; not run. The places listed in the finding have line numbers
-    as first read, so each is searched again.
+  to 56, 120 and 134: the work now, one finding at a time (Patrick). Finished: 42,
+  43, 44, 45, 46, 47, 48, 50, 51, 54 and 120; no fault is left in it. Open: 49, 52,
+  53, 55, 56 and 134. Which is next is not yet said. Finding 134, added at his word,
+  is the reminders file passing on what lives elsewhere.
+  - A finding's own account of the code is checked before it is built on: finding
+    45 said the engine already asked `optionsOfferedFor`, and it did not.
+  - A new code file is brought to Patrick before it is made; the index has no home
+    for code files. `modules/row-lines.ts` holds the lines a row shows that are made
+    from the reminder itself (Patrick chose it).
+  - Waiting on Patrick, from the checks of 45 and 48: a Weekly saved with a day
+    and no time shows a blank when-line, not its weekday (Save never writes one);
+    and the when-line shows a date where the kind's table says Save writes a
+    picked date, Claude's chosen fact.
+  - Found while fixing 48, not placed: the row's Skipped and Snoozed line,
+    `snoozeLineOf`, stays in `modules/reminder-items.ts`, apart from the row's other
+    lines; and the list page decides by the page's name that only Appointments show
+    warning lines.
   - Found while fixing 50, not placed: the Options Guide lines, If it is missed's
     short-while paragraph and Flexible's More about each name kinds by hand, where
     Holidays' sentence is now made from the kinds handed in; "up to three days of
@@ -222,7 +229,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 964 of 964.
+several. The test set runs 986 of 986.
 
 **Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
 extra high used most of his model allowance; do not suggest a higher

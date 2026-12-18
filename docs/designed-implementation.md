@@ -148,7 +148,10 @@ The shared page does Daily's extras. They are:
 - **The row label** is the time, the name, and the from-line. The other
   pages keep the when-line as the subtitle. On a Monthly, Quarterly, Yearly
   or Birthday left undone, its date is the undone one's until the next one's
-  due date, and then the next one's (Patrick).
+  due date, and then the next one's (Patrick). A Weekly's when-line names the
+  weekday it now comes on, so a flexible Weekly's follows the Done it counts
+  from (Patrick). A day an option picks is written in that option's own words,
+  as "2nd Thu".
 - **Done** on Daily is only for a daily reminder. A reminder from
   another page has no buttons on Daily.
 

@@ -20,7 +20,7 @@ import ScreenOptionsSheet from '../components/ScreenOptionsSheet';
 import { Theme, useTheme } from '../constants/Themes';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
-import { DAY_NAMES, dayThatExists, savedDayOf } from '../constants/dates';
+import { DAY_NAMES, dayThatExists, savedDayOf, timeOfDayOf } from '../constants/dates';
 import {
     applyReminderChange,
     quarterlyStepDaysOf,
@@ -91,20 +91,6 @@ function kindFrom(kind?: string, returnTo?: string): ReminderKind {
     if (kind && KINDS.includes(kind as ReminderKind)) return kind as ReminderKind;
     if (returnTo && KINDS.includes(returnTo as ReminderKind)) return returnTo as ReminderKind;
     return 'daily';
-}
-
-function formHasTimeSet(
-    editKind: ReminderKind,
-    pendingTime: Date | null,
-    timeSet: boolean,
-): boolean {
-    if (editKind === 'bucketlist') return false;
-    if (editKind === 'daily') return pendingTime !== null;
-    if (editKind === 'weekly') return true;
-    if (editKind === 'appointments') return true;
-    if (editKind === 'birthdays') return timeSet;
-    if (editKind === 'monthly' || editKind === 'quarterly' || editKind === 'yearly') return true;
-    return false;
 }
 
 function applyTimeVia(
@@ -250,8 +236,9 @@ export default function ItemEditScreen() {
         setQuarterlyStep(quarterlyStepOfItem(found));
         setOptionValues(optionValuesOfSaved(found));
         if (typeof found.day === 'number' && found.kind === 'weekly') setPendingDay(found.day);
-        if (typeof found.hour === 'number' && typeof found.minute === 'number') {
-            const t = new Date(new Date().setHours(found.hour, found.minute, 0, 0));
+        const savedTime = timeOfDayOf(found);
+        if (savedTime !== null) {
+            const t = new Date(new Date().setHours(savedTime.hour, savedTime.minute, 0, 0));
             setPendingTime(t);
             setTimeSet(true);
             if (found.kind !== 'weekly' && found.kind !== 'daily' && found.kind !== 'bucketlist') {
@@ -264,8 +251,8 @@ export default function ItemEditScreen() {
                     year,
                     typeof found.month === 'number' ? found.month : t.getMonth(),
                     typeof found.day === 'number' ? found.day : t.getDate(),
-                    found.hour,
-                    found.minute,
+                    savedTime.hour,
+                    savedTime.minute,
                 ));
             }
         } else if (
@@ -284,7 +271,7 @@ export default function ItemEditScreen() {
             setReminders(found.reminders ?? []);
         }
         if (found.kind === 'bucketlist' || found.kind === 'daily' || found.kind === 'weekly') {
-            setTimeSet(typeof found.hour === 'number');
+            setTimeSet(savedTime !== null);
         }
         setNote(found.notes ?? '');
     }, [editingId]);
@@ -326,15 +313,14 @@ export default function ItemEditScreen() {
         }]);
     };
 
-    const persist = async (leave: boolean) => {
-        if (await addingAndChangingWaits()) return;
-        const name = tempName.trim();
-        const id = editingId ?? writtenIdRef.current ?? Date.now().toString();
-        writtenIdRef.current = id;
-        const next = assembleFormItem({
+    // The reminder as Save writes it from the form as it stands. Save writes
+    // it; the Options sheet, the quick list and the AM or PM check ask it, so
+    // each answers for what Save keeps.
+    const formItem = (itemId: string, values: OptionValues, noteText: string): ReminderItem =>
+        assembleFormItem({
             existing,
-            id,
-            name,
+            id: itemId,
+            name: tempName.trim(),
             editKind,
             pendingDay,
             pendingTime,
@@ -342,9 +328,15 @@ export default function ItemEditScreen() {
             timeSet,
             reminders,
             quarterlyStep,
-            optionValues: optionValuesRef.current,
-            note: noteRef.current,
+            optionValues: values,
+            note: noteText,
         });
+
+    const persist = async (leave: boolean) => {
+        if (await addingAndChangingWaits()) return;
+        const id = editingId ?? writtenIdRef.current ?? Date.now().toString();
+        writtenIdRef.current = id;
+        const next = formItem(id, optionValuesRef.current, noteRef.current);
 
         const saved = await applyReminderChange((list) =>
             list.some((one) => one.id === id)
@@ -360,15 +352,16 @@ export default function ItemEditScreen() {
         }
     };
 
-    const checkAmPm = formHasTimeSet(editKind, pendingTime, timeSet) && !timeVia24h;
+    const formNow = formItem(editingId ?? writtenIdRef.current ?? '', optionValues, note);
+    // The AM or PM check is asked when Save writes a time.
+    const checkAmPm = timeOfDayOf(formNow) !== null && !timeVia24h;
     // The sheet holds the options this reminder is offered; Save asks none of
     // them, and an unanswered one reads as Fixed or Drop it (Options build
     // sheet, Step 4). "If it is missed" is asked only of a reminder with a
     // time (#160-new). The quick list comes from the same place as Scheduled
     // Reminders' details (Step 5).
-    const optionParts = { kind: editKind, hasTime: pendingTime !== null };
-    const { offeredIds, cases: sheetCases } = sheetCasesOfReminder(optionParts);
-    const chosenLines = chosenOptionLinesFor({ ...optionParts, values: optionValues });
+    const { offeredIds, cases: sheetCases } = sheetCasesOfReminder(formNow);
+    const chosenLines = chosenOptionLinesFor(formNow, optionValues);
 
     // The one pop-up at Save is the AM or PM check.
     const finishSave = () => {

@@ -27,7 +27,7 @@
 // tree is asked about. Which year a Birthday falls in next is the calendar
 // code's work, walked from the saved year.
 
-import { NO_TIME_HOUR, NO_TIME_MINUTE, dayThatExists, fullDateText, savedDayOf, timeOn, twelveHourTime } from '../../constants/dates.ts';
+import { dayThatExists, fullDateText, savedDayOf, timeOfDayOf, timeOfDayOrNoonOf, timeOn, twelveHourTime } from '../../constants/dates.ts';
 import type {
     DateWriteCode,
     DoneActionCode,
@@ -45,6 +45,7 @@ import type { BannerButtonsCode } from '../banneractions.ts';
 import { quarterlyStepCodeOf, quarterlyStepDaysOf } from '../inputshape.ts';
 import type { ReminderItem, ReminderKind } from '../../modules/reminder-types.ts';
 import {
+    birthdayCellLine,
     birthdayReminderLine,
     birthdayRowName,
     withDerivedBirthdaySetting,
@@ -146,6 +147,11 @@ interface ScreenRulesFields {
      */
     livesOnDailyBit?: boolean;
     /**
+     * As a visitor on Daily it carries no from-line. Left off, a visitor's
+     * from-line names its page. Birthdays only.
+     */
+    noFromLineOnDailyBit?: boolean;
+    /**
      * The Snooze pop-up from the row offers 1, 5 and 10 minutes first, then
      * the alert's own snoozes (piece 7). Daily and Birthdays.
      */
@@ -180,6 +186,10 @@ interface ScreenRulesFields {
 
     /** The name the banner and the rows show. Left off, the saved label. */
     nameOf?: (saved: ReminderItem) => string;
+    /** The name on Daily and on the calendar's day list. Left off, the saved label. */
+    dayListNameOf?: (saved: ReminderItem) => string;
+    /** The name in a square of the calendar's month. Left off, the saved label. */
+    monthCellNameOf?: (saved: ReminderItem) => string;
     dueOf: (saved: ReminderItem) => DueFields;
     leadTimesOf: (saved: ReminderItem) => LeadTime[];
     bannerTitleTextOf: (saved: ReminderItem) => string;
@@ -359,13 +369,14 @@ const atTheMomentItself: LeadTime[] = [
     { leadFormCode: 'offset', leadAmount: 0, leadUnitCode: 'minutes', leadIsEarlyBit: false },
 ];
 
-/** A dated item's due fields. The day of the month stays the saved day. With
- *  no saved date it has no time, as a Weekly with no day has none. */
-function datedDueOf(item: ReminderItem, hour: number | undefined, minute: number | undefined): DueFields {
+/** A dated item's due fields: those of a Monthly, Quarterly, Yearly or
+ *  Birthday, from its saved date and time. The day of the month stays the
+ *  saved day, and with no time it comes at noon. With no saved date it has no
+ *  time, as a Weekly with no day has none. */
+function datedDueOf(item: ReminderItem): DueFields {
     const saved = savedDayOf(item);
     if (saved === null) return { hasDueTimeBit: false };
-    const dueHour = hour ?? NO_TIME_HOUR;
-    const dueMinute = minute ?? NO_TIME_MINUTE;
+    const { hour: dueHour, minute: dueMinute } = timeOfDayOrNoonOf(item);
     const { year, month } = saved;
     const day = dayThatExists(year, month, saved.day);
     return {
@@ -441,13 +452,6 @@ function reminderHeading(item: ReminderItem): string {
     return `📋 Reminder: ${item.label}`;
 }
 
-/** The due fields of a Monthly, Quarterly or Yearly: its saved date and time. */
-function cadenceDueOf(item: ReminderItem): DueFields {
-    const hour = typeof item.hour === 'number' ? item.hour : undefined;
-    const minute = typeof item.minute === 'number' ? item.minute : undefined;
-    return datedDueOf(item, hour, minute);
-}
-
 /** The seed year for a Birthday saved with no year. A leap year. */
 const BIRTHDAY_SEED_YEAR = 2000;
 
@@ -473,10 +477,12 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         keepsLeadChipsBit: false,
         bannerTitleTextOf: () => 'Daily Routine',
         bannerButtonsCode: 'routineactions',
-        dueOf: (item) =>
-            typeof item.hour === 'number' && typeof item.minute === 'number'
-                ? { hasDueTimeBit: true, dueHour: item.hour, dueMinute: item.minute }
-                : { hasDueTimeBit: false },
+        dueOf: (item) => {
+            const time = timeOfDayOf(item);
+            return time === null
+                ? { hasDueTimeBit: false }
+                : { hasDueTimeBit: true, dueHour: time.hour, dueMinute: time.minute };
+        },
         leadTimesOf: speaksAtTheMoment,
         bannerBodyTextOf: timeForSentence,
     },
@@ -499,16 +505,12 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         // The weekday picked. Flexible hands the engine the weekday of the
         // Done it counts from in its place (Patrick, #157-new).
         weekdayNumberOf: (item) => (typeof item.day === 'number' ? item.day : undefined),
-        dueOf: (item) =>
-            typeof item.day === 'number'
-                && typeof item.hour === 'number'
-                && typeof item.minute === 'number'
-                ? {
-                    hasDueTimeBit: true,
-                    dueHour: item.hour,
-                    dueMinute: item.minute,
-                }
-                : { hasDueTimeBit: false },
+        dueOf: (item) => {
+            const time = timeOfDayOf(item);
+            return typeof item.day === 'number' && time !== null
+                ? { hasDueTimeBit: true, dueHour: time.hour, dueMinute: time.minute }
+                : { hasDueTimeBit: false };
+        },
         leadTimesOf: speaksAtTheMoment,
         bannerBodyTextOf: timeForSentence,
     },
@@ -528,7 +530,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         bannerTitleTextOf: () => 'Monthly',
         bannerButtonsCode: 'cadenceactions',
         shiftedBannerButtonsCode: 'shifteddayactions',
-        dueOf: cadenceDueOf,
+        dueOf: datedDueOf,
         leadTimesOf: speaksAtTheMoment,
         bannerBodyTextOf: timeForSentence,
     },
@@ -549,7 +551,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         bannerButtonsCode: 'cadenceactions',
         shiftedBannerButtonsCode: 'shifteddayactions',
         quarterlyStepOf: (item) => quarterlyStepCodeOf(item.intervalDays),
-        dueOf: cadenceDueOf,
+        dueOf: datedDueOf,
         leadTimesOf: speaksAtTheMoment,
         bannerBodyTextOf: timeForSentence,
     },
@@ -569,7 +571,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         bannerTitleTextOf: () => 'Yearly',
         bannerButtonsCode: 'cadenceactions',
         shiftedBannerButtonsCode: 'shifteddayactions',
-        dueOf: cadenceDueOf,
+        dueOf: datedDueOf,
         leadTimesOf: speaksAtTheMoment,
         bannerBodyTextOf: timeForSentence,
     },
@@ -592,17 +594,16 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         dueOf: (item) => {
             const on = savedDayOf(item);
             if (on === null) return { hasDueTimeBit: false };
-            return {
-                hasDueTimeBit: true,
-                dueMoment: timeOn(on, item.hour ?? NO_TIME_HOUR, item.minute ?? NO_TIME_MINUTE),
-            };
+            const { hour, minute } = timeOfDayOrNoonOf(item);
+            return { hasDueTimeBit: true, dueMoment: timeOn(on, hour, minute) };
         },
         leadTimesOf: speaksAtTheMomentAndChips,
         bannerTitleTextOf: reminderHeading,
         bannerBodyTextOf: (item) => {
             const on = savedDayOf(item);
             if (on === null) return '';
-            return dueSentence(on.year, on.month, on.day, item.hour ?? NO_TIME_HOUR, item.minute ?? NO_TIME_MINUTE);
+            const { hour, minute } = timeOfDayOrNoonOf(item);
+            return dueSentence(on.year, on.month, on.day, hour, minute);
         },
     },
 
@@ -626,10 +627,13 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         allowedOptionIds: ['whenMissed'],
         keepsLeadChipsBit: true,
         keepsBirthYearBit: true,
+        noFromLineOnDailyBit: true,
         dateLabelText: 'Birthdate',
         waitsUntilNearDays: 60,
         bannerButtonsCode: 'birthdayactions',
         nameOf: birthdayRowName,
+        dayListNameOf: birthdayReminderLine,
+        monthCellNameOf: birthdayCellLine,
         // The saved year is the seed, as saved; the calendar code walks on from
         // it to the next birthday after whatever moment it is asked about, so a
         // past day still finds its own. Done moves the saved year on. With no
@@ -639,7 +643,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
                 return { hasDueTimeBit: false };
             }
             const year = typeof item.year === 'number' ? item.year : BIRTHDAY_SEED_YEAR;
-            return datedDueOf({ ...item, year }, item.hour, item.minute);
+            return datedDueOf({ ...item, year });
         },
         leadTimesOf: speaksAtTheMomentAndChips,
         bannerTitleTextOf: reminderHeading,
@@ -727,23 +731,19 @@ export function sanitizeCurrentReminderItems(
 /** Turn one saved item into the shape the engine reads. */
 export function translateReminderItem(item: ReminderItem): ShapedItem {
     const rules = rulesByKind[item.kind];
-    return withSavedOptions(rules, item, translateOne(rules, item));
+    return withSavedOptions(item, translateOne(rules, item));
 }
 
 /**
  * Carry the Options fields the engine already knows how to read.
  *
- * The kind's row decides which options are allowed, one list whatever a
- * Quarterly steps by. Each option on the option list hands its own
+ * The options handed across are those the reminder is offered, as
+ * `optionsOfferedFor` says. Each option on the option list hands its own
  * part across through its file. Then or Next Day is the table's missing-day
  * button set, not a saved preference.
  */
-function withSavedOptions(
-    rules: ScreenRules,
-    saved: ReminderItem,
-    shaped: ShapedItem,
-): ShapedItem {
-    return listedOptionsToEngine(saved, shaped, rules.allowedOptionIds);
+function withSavedOptions(saved: ReminderItem, shaped: ShapedItem): ShapedItem {
+    return listedOptionsToEngine(saved, shaped, optionsOfferedFor(saved));
 }
 
 /**
@@ -815,6 +815,26 @@ export function leftOffCalendarOf(kind: ReminderItem['kind']): boolean {
 /** The visible name from the translator's table. */
 export function itemNameOf(item: ReminderItem): string {
     return nameOfItem(rulesByKind[item.kind], item);
+}
+
+/** The name on Daily and on the calendar's day list, from the table. */
+export function dayListNameOf(item: ReminderItem): string {
+    return rulesByKind[item.kind].dayListNameOf?.(item) ?? item.label;
+}
+
+/** The name in a square of the calendar's month, from the table. */
+export function monthCellNameOf(item: ReminderItem): string {
+    return rulesByKind[item.kind].monthCellNameOf?.(item) ?? item.label;
+}
+
+/** True when, as a visitor on Daily, the reminder carries no from-line. */
+export function noFromLineOnDailyOf(kind: ReminderItem['kind']): boolean {
+    return rulesByKind[kind].noFromLineOnDailyBit === true;
+}
+
+/** Where the kind's row stands in the table: Daily first, Bucket List last. */
+export function tableOrderOf(kind: ReminderItem['kind']): number {
+    return TABLE_KINDS.indexOf(kind);
 }
 
 /** The date line on New and Edit, or Due Date when the table leaves it off. */

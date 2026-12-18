@@ -4,7 +4,8 @@
 // (Options made plug-in, Step 5): that it is built from each option's own
 // line, and that each line names the kinds the kinds' table offers it on.
 
-import { chosenOptionLinesFor, chosenOptionLinesOfItem, offeringKindsOf, sheetCasesOfReminder } from '../../modules/chosen-options.ts';
+import { chosenOptionLinesFor, chosenOptionLinesOfItem, offeringKindsOf, optionValuesOfSaved, sheetCasesOfReminder } from '../../modules/chosen-options.ts';
+import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import {
     ALL_OPTIONS,
     chosenOptionLines,
@@ -15,7 +16,7 @@ import {
 } from '../../modules/options/all-options.ts';
 import { PAGE_LABELS } from '../../constants/page-names.ts';
 import { namesInWords } from '../../constants/words.ts';
-import { allowedOptionIdsOf, isCurrentSavedKind, kindFactsOf } from '../translators/translate.ts';
+import { allowedOptionIdsOf, isCurrentSavedKind, kindFactsOf, translateReminderItem } from '../translators/translate.ts';
 import { holidaysOption, tickedHolidayIds, withHolidayChange } from '../../modules/options/holidays/meaning.ts';
 import {
     shortWhileWordsOf,
@@ -30,9 +31,30 @@ import { assert, assertSame, test } from './runner.ts';
 
 const ALL_ANSWERS = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'] as const;
 
-/** The options the sheet shows for a reminder of this kind. */
+/**
+ * A reminder of this kind as Edit makes it from the form, the way Save writes
+ * it: with a time picked and set, or with none.
+ */
+function formItem(kind: ReminderKind, hasTime: boolean): ReminderItem {
+    return assembleFormItem({
+        existing: null,
+        id: 'form',
+        name: 'Walk',
+        editKind: kind,
+        pendingDay: 2,
+        pendingTime: hasTime ? new Date(2026, 5, 10, 8, 15, 0, 0) : null,
+        pendingDate: new Date(2026, 5, 10, 9, 30, 0, 0),
+        timeSet: hasTime,
+        reminders: [],
+        quarterlyStep: 'none',
+        optionValues: emptyOptionValues(),
+        note: '',
+    });
+}
+
+/** The options the sheet shows for a reminder of this kind, made from the form as Edit makes it. */
 function sheetIds(kind: ReminderKind, hasTime = true): string[] {
-    return sheetCasesOfReminder({ kind, hasTime }).cases.map((one) => one.id);
+    return sheetCasesOfReminder(formItem(kind, hasTime)).cases.map((one) => one.id);
 }
 
 /** The two answers as the sheet holds them, in the one value store. */
@@ -151,6 +173,40 @@ export function runOptionSheetTests(): void {
         assertSame(sheetIds('daily', false), [], 'a Daily with no time is not asked if it is missed');
     });
 
+    test('The sheet asks the kind whether a form with no time still comes at a time', () => {
+        // Save puts a Weekly with no time at noon, and a Monthly, Quarterly,
+        // Yearly or Birthday with none comes at noon on its day, so each is
+        // still asked If it is missed. Only a Daily goes without.
+        for (const kind of KINDS) {
+            const allowed = allowedOptionIdsOf(kind);
+            assertSame(sheetIds(kind, true), [...allowed], `${kind} with a time`);
+            assertSame(
+                sheetIds(kind, false),
+                kind === 'daily' ? allowed.filter((id) => id !== 'whenMissed') : [...allowed],
+                `${kind} with no time`,
+            );
+        }
+    });
+
+    test('The engine is handed only the options the reminder is offered', () => {
+        const plain = { id: 'd', kind: 'daily', label: 'Walk' } as ReminderItem;
+        const answered = { ...plain, whenMissed: 'holdUntilDeleted' } as ReminderItem;
+        assertSame(translateReminderItem(answered), translateReminderItem(plain), 'a Daily with no time is not asked, so its answer does nothing');
+        const timed = { ...plain, hour: 8, minute: 0 } as ReminderItem;
+        assert(
+            JSON.stringify(translateReminderItem({ ...timed, whenMissed: 'holdUntilDeleted' } as ReminderItem))
+                !== JSON.stringify(translateReminderItem(timed)),
+            'a Daily with a time is asked, so its answer goes across',
+        );
+    });
+
+    test('Edit opens a saved reminder with only the options it is offered', () => {
+        const noTime = { id: 'd', kind: 'daily', label: 'Walk', whenMissed: 'holdUntilDeleted' } as ReminderItem;
+        assertSame(optionValuesOfSaved(noTime).whenMissed, undefined, 'a Daily with no time holds no If it is missed');
+        const withTime = { ...noTime, hour: 8, minute: 0 } as ReminderItem;
+        assertSame(optionValuesOfSaved(withTime).whenMissed, 'holdUntilDeleted', 'a Daily with a time keeps it');
+    });
+
     test('If it is missed offers four answers, longest first, on Daily too (Patrick, 181-new)', () => {
         assertSame([...WHEN_MISSED_ANSWERS], [...ALL_ANSWERS], 'all four, longest first');
         assert(sheetIds('daily').includes('whenMissed'), 'Daily with a time is asked');
@@ -226,10 +282,7 @@ export function runOptionSheetTests(): void {
         const fromItem = chosenOptionLinesOfItem(weekly);
         assertSame(
             fromItem,
-            chosenOptionLinesFor({
-                kind: 'weekly', hasTime: true,
-                values: answered(true, 'holdAWhile'),
-            }),
+            chosenOptionLinesFor(formItem('weekly', true), answered(true, 'holdAWhile')),
             'the details and Edit agree',
         );
         assertSame(

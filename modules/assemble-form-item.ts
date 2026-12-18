@@ -12,7 +12,7 @@ import {
     timeWriteCodeOf,
     translateReminderItem,
 } from '../scheduler/translators/translate.ts';
-import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth, hourMinuteOf } from '../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth } from '../constants/dates.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
@@ -116,13 +116,8 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
         delete next.minute;
     } else if (timeCode === 'ifPendingTime') {
         if (parts.pendingTime) {
-            next = {
-                ...next,
-                ...hourMinuteOf({
-                    hour: parts.pendingTime.getHours(),
-                    minute: parts.pendingTime.getMinutes(),
-                }),
-            };
+            next.hour = parts.pendingTime.getHours();
+            next.minute = parts.pendingTime.getMinutes();
         } else {
             delete next.hour;
             delete next.minute;
@@ -136,13 +131,8 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
         next.hour = parts.pendingDate.getHours();
         next.minute = parts.pendingDate.getMinutes();
     } else if (parts.timeSet) {
-        next = {
-            ...next,
-            ...hourMinuteOf({
-                hour: parts.pendingDate.getHours(),
-                minute: parts.pendingDate.getMinutes(),
-            }),
-        };
+        next.hour = parts.pendingDate.getHours();
+        next.minute = parts.pendingDate.getMinutes();
     } else {
         delete next.hour;
         delete next.minute;

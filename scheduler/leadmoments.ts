@@ -31,13 +31,8 @@ import {
     timeOn,
     weekdaysInMonth,
     type CivilDay,
+    type TimeOfDay,
 } from '../constants/dates.ts';
-
-/** A time of day, as Settings holds it. */
-export interface TimeOfDay {
-    hour: number;
-    minute: number;
-}
 
 /** One of the Settings times, with what it was before it was last changed. */
 export interface ClockTime extends TimeOfDay {

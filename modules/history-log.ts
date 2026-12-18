@@ -18,7 +18,7 @@ import {
     type SavedListRead,
     type SavedListStore,
 } from './saved-list-store.ts';
-import { dayKeyOf, hourMinuteOf, noonOfDayKey, twelveHourTime } from '../constants/dates.ts';
+import { dayKeyOf, noonOfDayKey, timeOfDayOf, timeOfDayOrder, timeOfDayText, type TimeOfDay } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
 import { doneLogDays } from '../scheduler/done-log.ts';
 
@@ -111,11 +111,13 @@ function linesIn(raw: string): LogLine[] {
     return lines;
 }
 
+/** A line with no time is placed at the start of its day. */
+const START_OF_THE_DAY: TimeOfDay = { hour: 0, minute: 0 };
+
 /** Lines by their day, and on one day by their time. */
 function earlierFirst(a: Omit<ReminderLine, 'id'>, b: Omit<ReminderLine, 'id'>): number {
     return a.day.localeCompare(b.day)
-        || (a.hour ?? 0) - (b.hour ?? 0)
-        || (a.minute ?? 0) - (b.minute ?? 0);
+        || timeOfDayOrder(timeOfDayOf(a) ?? START_OF_THE_DAY, timeOfDayOf(b) ?? START_OF_THE_DAY);
 }
 
 /** The lines with new ones on top, the last one given highest, each with an id of its own. */
@@ -143,7 +145,7 @@ export function logLineText(line: LogLine): string {
         ? ['Earlier log entries could not be read.', line.note]
         : [
             shortDate(line.day),
-            line.hour !== undefined && line.minute !== undefined ? twelveHourTime(line.hour, line.minute) : '',
+            timeOfDayText(line),
             line.name,
             line.due === undefined ? '' : `Due ${shortDate(line.due)}`,
             LOG_WORDS[line.what],
@@ -217,7 +219,7 @@ export function createReminderLogs(storage: ReadingStorage & SavingStorage): Rem
                     what: 'missed' as const,
                     name: item.label,
                     day: dayKeyOf(new Date(day)),
-                    ...hourMinuteOf(item),
+                    ...timeOfDayOf(item),
                     note: '',
                 }));
                 byKind.set(item.kind, [...(byKind.get(item.kind) ?? []), ...lines]);
