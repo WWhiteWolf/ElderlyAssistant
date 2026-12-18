@@ -21,7 +21,7 @@ import { Theme, useTheme } from '../constants/Themes';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
 import { DAY_NAMES, dayThatExists, savedDayOf, timeOfDayOf } from '../constants/dates';
-import { applyReminderChange } from '../modules/reminder-items';
+import { saveReminderItem } from '../modules/reminder-items';
 import { quarterlyStepDaysOf, QUARTERLY_STEP_CHIPS, type QuarterlyStepCode } from '../scheduler/inputshape';
 import type { LeadReminder, ReminderItem, ReminderKind } from '../modules/reminder-types';
 import { assembleFormItem } from '../modules/assemble-form-item';
@@ -332,11 +332,7 @@ export default function ItemEditScreen() {
         writtenIdRef.current = id;
         const next = formItem(id, optionValuesRef.current, noteRef.current);
 
-        const saved = await applyReminderChange((list) =>
-            list.some((one) => one.id === id)
-                ? list.map((one) => (one.id === id ? next : one))
-                : [...list, next]
-        );
+        const saved = await saveReminderItem(next);
         // Not saved, and said: the form stays as it is.
         if (!saved) return;
         setExisting(next);

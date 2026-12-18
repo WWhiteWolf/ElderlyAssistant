@@ -34,6 +34,7 @@ import { dayKeyOf, startOfDay } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
 import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
 import { needsBirthYearSplit, withDerivedBirthdaySetting } from '../modules/birth-year.ts';
+import { appLog } from '../modules/app-log.ts';
 import { reminderLogs } from '../modules/history-log.ts';
 import {
     changeSavedReminderItems,
@@ -167,6 +168,16 @@ async function rollTheDayOver(): Promise<RunFault[]> {
             const item = rolled.find((candidate) => candidate.id === one.id);
             return item === undefined ? [] : [{ item, days: one.missedDays }];
         }));
+        for (const one of missed) {
+            const item = rolled.find((candidate) => candidate.id === one.id);
+            if (item === undefined) continue;
+            for (const day of one.missedDays) {
+                void appLog.itemLine({
+                    at: now.getTime(), id: item.id, kind: item.kind,
+                    name: item.label, what: 'missed', due: day, from: 'app',
+                });
+            }
+        }
     } catch {
         faults.push({ kind: 'reset' });
     }
@@ -403,6 +414,34 @@ export async function applyPlan(plan: Plan): Promise<ApplyResult> {
 }
 
 /**
+ * The log's lines for what a run set and took off, one per alert. A line
+ * says the run asked for it; a create that failed shows as that same
+ * run's `create` fault line.
+ */
+function logAlertsApplied(plan: Plan, queue: QueueEntry[], at: number): void {
+    const held = new Map(queue.map((entry) => [entry.identifier, entry]));
+    for (const identifier of [...plan.cancel, ...plan.replace.map((one) => one.identifier)]) {
+        const entry = held.get(identifier);
+        void appLog.appLine({
+            at,
+            what: 'alert-off',
+            ...(entry?.itemId === undefined ? {} : { id: entry.itemId }),
+            ...(entry?.label === undefined ? {} : { name: entry.label }),
+        });
+    }
+    for (const wanted of [...plan.replace.map((one) => one.reminder), ...plan.create]) {
+        void appLog.appLine({
+            at,
+            what: 'alert-set',
+            id: wanted.itemId,
+            name: wanted.label,
+            speaksAt: wanted.trigger.at,
+            ...(wanted.earlyReminderBit ? { early: true } : {}),
+        });
+    }
+}
+
+/**
  * Write down how a run went.
  *
  * This is the one place that can fail with nowhere to report it, so it stays
@@ -419,6 +458,9 @@ async function recordRun(record: RunRecord): Promise<void> {
             if (seen.has(signature)) continue;
             seen.add(signature);
             faults.push(fault);
+        }
+        for (const fault of faults) {
+            void appLog.appLine({ at: record.at, what: 'fault', which: faultSignature(fault) });
         }
 
         const raw = await phoneStorage.getItem(SAVED.health.name);
@@ -483,6 +525,7 @@ async function runOnce(): Promise<Plan | null> {
             gathered.doneItemIds,
         );
         const applied = await applyPlan(plan);
+        logAlertsApplied(plan, queue, now);
         if (applied.failedToCreate > 0) {
             faults.push({ kind: 'create', count: applied.failedToCreate });
         }

@@ -782,9 +782,10 @@ the stored Settings times keep the 24-hour form.
 
 ## The app's own log
 
-**Not built.** This is the plan. What the log is for, and who looks in it, is the
-ruling in `docs/rulings.md`, under **The app's design**. It has no page, and it is
-not one of the logs under **Log** above.
+**Built**, in `modules/app-log.ts`; the record of the build is
+`docs-ref/build-sheets/build-sheet-app-log.md`. What the log is for, and who looks
+in it, is the ruling in `docs/rulings.md`, under **The app's design**. It has no
+page, and it is not one of the logs under **Log** above.
 
 **What happened to a reminder** is kept 13 months, so a Yearly still has its last
 one. A line is written when a reminder is made, changed or deleted, when it is
@@ -808,23 +809,24 @@ alert came up, so no line can say so; what was seen and heard is asked of the pe
 **When the log cannot be read or written,** the app carries on as it does without
 it, and nothing the person does is held up.
 
-**Replace looks in it.** Once the backup's reminders are in place, a Done made since
-the backup is put back on its reminder. Replace leaves the phone's log as it is and
-does not bring in the one in the file, since the phone's is the one that knows what
-was done since.
+**Replace looks in it.** Once the backup's reminders are in place, the Dones and
+Un-checks made since the backup was made are replayed through the same taps as the
+originals, each with its own time; one that no longer fits its reminder is quietly
+left out, and nothing else is put back (Patrick). Replace leaves the phone's log as
+it is and does not bring in the one in the file, since the phone's is the one that
+knows what was done since.
 
-**How it reaches the Mac.** Export Backup carries it in the backup file. Patrick
-exports from Backup & Restore on his iPhone, sends the file to his Mac with AirDrop,
-and says it is in Downloads. It is also how steps Claude asks him to try are looked
-at afterward.
+**How it reaches the Mac.** Export Backup carries the whole log in the backup file,
+gathered under the one name `app_log`. Patrick exports from Backup & Restore on his
+iPhone, sends the file to his Mac with AirDrop, and says it is in Downloads. It is
+also how steps Claude asks him to try are looked at afterward. When the reminders
+cannot be read, Export still makes the file, carrying the log and the Settings, warns
+plainly that the reminders are not in it, and Restore refuses that file, so a rescue
+file can never wipe a phone's list (Patrick).
 
-**Still to be worked out, in its build sheet:**
-
-- Export makes no file when the reminder list cannot be read, which is when the log
-  may be wanted most.
-- Whether Replace puts back anything besides a Done, such as a Skip, and what it does
-  when the reminder was changed since the backup.
-- How it is saved, so that a tap never waits on a year of lines.
+**How it is saved.** What happened to the reminders lives one month to a pocket, so a
+tap rewrites at most one month of lines; what the app itself did lives in one pocket,
+trimmed as it is written; and pockets past thirteen months come off at each opening.
 
 ## New and Edit
 

@@ -167,23 +167,44 @@ apart and steer the code wrong.
 8. A LOG FOR THE APP ITSELF. Your decision: the app gets a log of its own,
    never shown to you and kept separate from your Log pages. It is a plain
    record of who did what and when, for the oddballs. Everyday things do not
-   go by it; each reminder carries its own facts for those. Talked through
-   and written into the design. Not built. The next step is its build
-   sheet, and none of it goes in until build 142 is tried.
+   go by it; each reminder carries its own facts for those. Built on the
+   Mac, from its sheet, docs-ref/build-sheets/build-sheet-app-log.md; it
+   rides the next build you make (Pending 18).
    - What happened to your reminders is kept 13 months: made, changed,
-     deleted, missed, Done, un-checked, OK, Skip, Snooze and Delay.
+     deleted, missed, Done, un-checked, OK, Skip, Snooze and Delay. Each
+     line says whether it came from an alert or a page — which is what
+     testing an alert answered with the app closed needs, your idea.
    - What the app itself did is kept two weeks: opened, alerts set and taken
      off, Settings times changed, and anything that failed.
-   - Two things look in it. Replace from a backup, so a Done you made since
-     the backup is not lost. And Claude, when something odd happens or you
-     try a set of steps: you tap Export Backup, send the file to your Mac,
-     and say it is in Downloads.
+   - Two things look in it. Replace from a backup: a Done or an un-check
+     you made since the backup was made is put back, and nothing else is
+     (your decision). And Claude, when something odd happens or you try a
+     set of steps: you tap Export Backup, send the file to your Mac, and
+     say it is in Downloads.
+   - Your decision: when your reminders cannot be read, Export still makes
+     the file, carrying the log and your settings, and says plainly that
+     the reminders are not in it. Restore refuses such a file, so it can
+     never wipe a phone's list.
    Not placed against your order for the code analysis, and yours to say:
    Expo 58; the medicines log (4); backups that carry the logs
    (5).
 9. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
    it does, nothing on it is corrected, and no finding about it is worked
    on. When it comes out is yours to say.
+10. TEST REMINDERS LOADED THROUGH RESTORE. Your idea, and it works with
+   what is already built. Claude writes a backup file holding purpose-built
+   reminders; you export your real backup, Replace from the test file, use
+   the phone, export the app's own record, and Claude reads what actually
+   happened; then you Replace back from your real backup. Test Dones
+   belong to test reminders your real list does not hold, so the put-back
+   leaves them out when your list comes back. Nothing to build; the test
+   files get written when the designed tests begin.
+11. THE APP'S OWN RECORD TAKES IN EVERY SAVE. Your decision, for when it
+   is useful: the other Settings saves (your name, the colors, the theme,
+   the pop-up style), the Home order, and failed saves. The failed saves
+   are the valuable ones — today a failed save shows a pop-up and leaves
+   no trace — and every one already passes through one door in the code,
+   so one hook catches them all. Not placed in the order.
 
 
 PENDING
@@ -448,6 +469,22 @@ Things waiting on something — mostly on a build.
    The one hand-on kept — recommended to you, and you agreed: the shape of a
    read of your saved list, since no page may reach the list's storage file
    straight. Nothing you see changes, and nothing to try on the phone.
+18. THE APP'S OWN LOG. Built on the Mac; it needs a new build. The app
+   starts keeping its own unseen record: what happened to each reminder,
+   kept 13 months, and what the app itself did, kept two weeks. Nothing
+   you see changes in everyday use. What it gives you:
+   - Export Backup now carries the record, so when something odd happens
+     you export, send the file to your Mac, and Claude reads what the app
+     actually did.
+   - If your reminders ever cannot be read, Export still makes a rescue
+     file — settings and the record, with a plain warning that the
+     reminders are not in it. Restore refuses that file, so it can never
+     wipe a phone's list.
+   - After Replace from a backup, a Done or un-check you made since the
+     backup was taken is put back, so the restore comes out right.
+   To try on the phone, once it is on one: mark something Done, export a
+   backup, Replace from an older backup and see the Done still there; and
+   answer an alert with the app closed, then export and send the file.
 
 
 NOTED, NOT STARTED

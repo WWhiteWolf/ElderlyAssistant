@@ -17,6 +17,7 @@ import DateTimeControl from '../../../components/DateTimeControl';
 import { Theme, useTheme } from '../../../constants/Themes';
 import { monthDayText, noonOn } from '../../../constants/dates';
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape';
+import { appLog } from '../../app-log';
 import { setAlerts } from '../../reminder-items';
 import { typedDateStore } from './holiday-dates';
 import {
@@ -117,6 +118,7 @@ function TypingBox({
     const afterChange = async () => {
         onClose();
         await setAlerts();
+        void appLog.appLine({ at: Date.now(), what: 'settings-change', which: 'holiday-date' });
     };
     const save = async () => {
         const saved = await typedDateStore.save({

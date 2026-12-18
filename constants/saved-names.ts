@@ -51,6 +51,13 @@ export const SAVED = {
     birthdaysLog: { name: 'birthdays_log', backup: 'none' },
     bucketListLog: { name: 'bucket_list_log', backup: 'none' },
 
+    // The app's own log, never shown; its ruling is in docs/rulings.md. On
+    // the phone it is pockets built on this one name, in modules/app-log.ts:
+    // one month of what happened to the reminders each, and what the app
+    // itself did. A backup carries the whole log gathered under this name,
+    // and Replace leaves the phone's own as it is.
+    appLog: { name: 'app_log', backup: 'own' },
+
     // The record of the last several runs; what has already been said today;
     // and the reminders that never arrived, kept until the person is told.
     health: { name: 'reminder_health', backup: 'cleared' },

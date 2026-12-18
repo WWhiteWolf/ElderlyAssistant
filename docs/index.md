@@ -94,6 +94,7 @@ In: one piece of work each, carrying its own answers. Out: the record of what wa
 - **`build-sheet-options.md`** — the Options redesign, holidays included: the decisions, where the code stands, its steps in order, and its open questions. Out: a session building it starts here.
 - **`build-sheet-options-plugin.md`** — Options made plug-in, each option going in or coming out whole: the aim, the proposed shape, where the code stands, its steps in order, and its open questions. Out: a session building it starts here.
 - **`build-sheet-one-home-design-docs.md`** — one home for each passage the engine's design and the app's design both carry: every edit word for word, what was checked against the code, what it does not cover, the steps, the script that applies the edits, and the comparison script. Out: a session doing it starts here and reads nothing else.
+- **`build-sheet-app-log.md`** — the app's own log: the decisions, the line shapes, how it is saved, every change word for word, the put-back, and the tests to prove. Out: the session building the log starts here and reads nothing else.
 
 ## Elsewhere
 

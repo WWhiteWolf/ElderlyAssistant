@@ -8,6 +8,8 @@ import type { ReadingStorage, SavingStorage } from '../modules/phone-storage.ts'
 
 /** The work that belongs to one opening of Memory. */
 export interface OpeningWork {
+    /** Writes the opening on the app's own log and sweeps its old pockets. */
+    logOpened: () => Promise<void>;
     /**
      * Reads the typed holiday dates again while the app could not read them,
      * so the alerts set next are set with them once they can be.
@@ -23,6 +25,7 @@ export interface OpeningWork {
 
 /** Finish all work belonging to one launch or foreground return. */
 export async function completeOpening(work: OpeningWork): Promise<void> {
+    await work.logOpened();
     await work.readHolidayDates();
     await work.runScheduler();
     await work.showHealthNotice();

@@ -10,6 +10,7 @@ import { typedDateStore } from '../modules/options/holidays/holiday-dates';
 import { showNewYearNotice } from '../modules/options/holidays/new-year-notice';
 import { alertShowingNow, pagesOpenAre } from '../modules/alert-showing';
 import { NOT_SAVED_TITLE, TRY_AGAIN, notSavedIsSaidBy, tapOn } from '../modules/not-saved';
+import { appLog } from '../modules/app-log';
 import { pageOfAlert } from '../modules/own-page';
 import { phoneStorage } from '../modules/phone-storage';
 import {
@@ -138,6 +139,7 @@ function RootHousing() {
     // The opening's work, the same at every opening but for the health notice
     // on the first launch.
     const openingWork = (health: () => Promise<void>) => ({
+      logOpened: () => appLog.opened(Date.now()),
       readHolidayDates: typedDateStore.readWhileUnread,
       runScheduler,
       showHealthNotice: health,
@@ -256,7 +258,17 @@ function RootHousing() {
       // last day and changes nothing.
       if (actionDefinition.effectCode === 'acknowledge') {
         const okItemId = data?.itemId as string | undefined;
-        if (okItemId) await recordEarlyOk(okItemId, alertFiredAt(response), dueAt, data?.earlyReminderBit === true, what);
+        if (okItemId) {
+          void appLog.itemLine({
+            at: Date.now(),
+            id: okItemId,
+            name: typeof data?.label === 'string' ? data.label : '',
+            what: 'ok',
+            ...(dueAt === null ? {} : { due: dueAt }),
+            from: 'alert',
+          });
+          await recordEarlyOk(okItemId, alertFiredAt(response), dueAt, data?.earlyReminderBit === true, what);
+        }
         return;
       }
       if (actionDefinition.effectCode === 'keepShiftedDay') return;

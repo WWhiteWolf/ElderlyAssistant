@@ -28,6 +28,8 @@ import {
     dragKindTo,
     dragVisibleTo,
     applyReminderChange,
+    deleteMissedTimes,
+    deleteReminder,
     canSkipNow,
     canSnoozeNow,
     comingUpLineNow,
@@ -46,7 +48,6 @@ import {
     tickShowsOnRow,
 } from '../modules/reminder-items';
 import { hasNoDayOf, itemNameOf, livesOnDailyOf } from '../scheduler/translators/translate';
-import { withoutMissedDays } from '../scheduler/shown-on-date';
 import type { PushBackChoice } from '../scheduler/banneractions';
 import type { MissedLine } from '../scheduler/missed-lines';
 import type { ReminderItem, ReminderKind } from '../modules/reminder-types';
@@ -399,7 +400,9 @@ export default function CadenceListPage({
             {
                 text: 'Delete',
                 style: 'destructive',
-                onPress: () => writeItems((list) => list.filter((one) => one.id !== id)),
+                onPress: () => {
+                    void deleteReminder(id);
+                },
             },
         ]);
     };
@@ -423,9 +426,9 @@ export default function CadenceListPage({
                     {
                         text: 'Delete',
                         style: 'destructive',
-                        onPress: () => writeItems((list) => list.map((one) =>
-                            one.id === id ? withoutMissedDays(one, line.days) : one
-                        )),
+                        onPress: () => {
+                            void deleteMissedTimes(id, line.days);
+                        },
                     },
                 ],
             );

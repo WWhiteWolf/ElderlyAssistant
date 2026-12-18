@@ -21,6 +21,8 @@ import type { TakeTurn } from './turns.ts';
 /** A backup that has been read and checked, ready to Replace or Merge. */
 export interface CheckedBackup {
     data: BackupData;
+    /** The moment the file was made, or nothing when that cannot be read. */
+    madeAt: number | null;
     /** The reminders Replace and Merge put in: each one the app knows. */
     reminderItems: ReminderItem[];
     /**
@@ -59,11 +61,16 @@ function leftOutNameOf(entry: unknown): string | null {
  * the app does not know is left out, and the rest are kept.
  */
 export function readBackup(text: string, now: number): CheckedBackup | BackupProblem {
-    const data = dataInBackupFile(text);
-    if (typeof data === 'string') return data;
-    const list = remindersIn(data[SAVED.reminderList.name], now);
+    const contents = dataInBackupFile(text);
+    if (typeof contents === 'string') return contents;
+    const list = remindersIn(contents.data[SAVED.reminderList.name], now);
     if (list === null) return 'unreadableReminders';
-    return { data, reminderItems: list.kept, leftOutNames: list.leftOut.map(leftOutNameOf) };
+    return {
+        data: contents.data,
+        madeAt: contents.madeAt,
+        reminderItems: list.kept,
+        leftOutNames: list.leftOut.map(leftOutNameOf),
+    };
 }
 
 /**
@@ -78,6 +85,9 @@ export function restoreOf(backup: CheckedBackup, now: number): Restore {
     const ownWay = ownWayByName<string | undefined>({
         reminderList: textOfList(backup.reminderItems),
         homeOrder: arrangement ? homeOrderText(arrangement) : undefined,
+        // Replace leaves the phone's log as it is: the phone's is the one
+        // that knows what was done since the backup was made.
+        appLog: undefined,
     });
     for (const [name, value] of Object.entries(ownWay)) {
         // What the file has no answer for is left as it is on the phone.

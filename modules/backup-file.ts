@@ -26,9 +26,16 @@ export function backupFileText(data: BackupData, now: Date): string {
     return JSON.stringify(backup, null, 2);
 }
 
+/** What a backup file holds once read: its data, and when it was made. */
+export interface BackupFileContents {
+    data: BackupData;
+    /** The moment the file was made, or nothing when that cannot be read. */
+    madeAt: number | null;
+}
+
 /** What the file carries, or why it cannot be used. */
-export function dataInBackupFile(text: string): BackupData | BackupFileProblem {
-    let parsed: { type?: unknown; version?: unknown; data?: unknown } | null;
+export function dataInBackupFile(text: string): BackupFileContents | BackupFileProblem {
+    let parsed: { type?: unknown; version?: unknown; exportedAt?: unknown; data?: unknown } | null;
     try {
         parsed = JSON.parse(text);
     } catch {
@@ -36,5 +43,9 @@ export function dataInBackupFile(text: string): BackupData | BackupFileProblem {
     }
     if (parsed?.type !== BACKUP_TYPE || !parsed.data || typeof parsed.data !== 'object') return 'notOurs';
     if (parsed.version !== BACKUP_VERSION) return 'otherVersion';
-    return parsed.data as BackupData;
+    const made = typeof parsed.exportedAt === 'string' ? Date.parse(parsed.exportedAt) : NaN;
+    return {
+        data: parsed.data as BackupData,
+        madeAt: Number.isNaN(made) ? null : made,
+    };
 }

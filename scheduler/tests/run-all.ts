@@ -42,6 +42,7 @@ import { runDailySnoozeTests } from './dailysnooze.test.ts';
 import { runOpeningTests } from './opening.test.ts';
 import { runSavedListStorageTests } from './savedliststorage.test.ts';
 import { runReminderLogTests } from './reminderlogs.test.ts';
+import { runAppLogTests } from './applog.test.ts';
 import { runNotSavedTests } from './notsaved.test.ts';
 import { runClockTimeTests } from './clocktimes.test.ts';
 import { runBackupSettingsTests } from './backupsettings.test.ts';
@@ -149,6 +150,9 @@ runWaitTests();
 
     console.log('\nThe logs');
     await runReminderLogTests();
+
+    console.log("\nThe app's own log");
+    await runAppLogTests();
 
     console.log('\nA save that fails');
     await runNotSavedTests();

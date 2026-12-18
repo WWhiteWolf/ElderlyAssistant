@@ -8,10 +8,11 @@ import { warnIfFull } from '../scheduler/warn';
 import { BANNER_ACTION_DEFINITIONS, type PushBackChoice } from '../scheduler/banneractions';
 import { translateReminderItem, tableOrderOf } from '../scheduler/translators/translate';
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, type PushBack, type TapPlace } from '../scheduler/shown-on-date';
+import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, withoutMissedDays, type PushBack, type TapPlace } from '../scheduler/shown-on-date';
 import { comingUpWordsOf, missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
 import type { ClockTimes } from '../scheduler/leadmoments';
 import type { ReminderItem, ReminderKind } from './reminder-types';
+import { actFromOf, appLog, withTapsReplayed } from './app-log';
 import { reminderLogs, type TapWord } from './history-log';
 import { doneTapped, pushBackTapped, skipTapped, unchecked, type Tapped } from './taps';
 import {
@@ -120,7 +121,34 @@ export function replaceFromBackup(backup: CheckedBackup): Promise<boolean> {
             await typedDateStore.read();
         },
         setAlerts,
+    }).then(async (allIn) => {
+        await appLog.appLine({ at: Date.now(), what: 'replace' });
+        await putBackTapsSince(backup.madeAt);
+        return allIn;
     });
+}
+
+/**
+ * Replace's put-back: the Dones and Un-checks made since the backup was
+ * made, replayed through the same taps as the originals — the replay
+ * itself is `withTapsReplayed` in `modules/app-log.ts`, where the Mac
+ * tests prove it. The whole put-back is quietly left out when the log
+ * cannot be read: the restore itself has already come out whole. It
+ * writes no lines of its own — the phone's log already holds the
+ * originals, and the page logs were never replaced. Replaying the same
+ * stretch twice lands on the same result, so a Replace done again after
+ * a partial one is safe.
+ */
+async function putBackTapsSince(madeAt: number | null): Promise<void> {
+    if (madeAt === null) return;
+    try {
+        const lines = await appLog.itemLinesSince(madeAt);
+        if (!lines.some((line) => line.what === 'done' || line.what === 'uncheck')) return;
+        await changeReminders((items) => withTapsReplayed(items, lines));
+        await setAlerts();
+    } catch {
+        // Quiet: nothing the person does is held up on the log.
+    }
 }
 
 /**
@@ -128,8 +156,20 @@ export function replaceFromBackup(backup: CheckedBackup): Promise<boolean> {
  * The Backup page says what happened, so a failure is not said here.
  */
 export async function mergeFromBackup(backup: CheckedBackup): ReturnType<typeof mergeWith> {
-    const outcome = await mergeWith(backup, changeReminders);
-    if (outcome === 'merged') await setAlerts();
+    let added: ReminderItem[] = [];
+    const outcome = await mergeWith(backup, (patch) => changeReminders((items) => {
+        const have = new Set(items.map((one) => one.id));
+        const next = patch(items);
+        added = next.filter((one) => !have.has(one.id));
+        return next;
+    }));
+    if (outcome === 'merged') {
+        await setAlerts();
+        await appLog.appLine({ at: Date.now(), what: 'merge', count: added.length });
+        await Promise.all(added.map((one) => appLog.itemLine({
+            at: Date.now(), id: one.id, kind: one.kind, name: one.label, what: 'made', from: 'page',
+        })));
+    }
     return outcome;
 }
 
@@ -160,7 +200,20 @@ export async function snoozeReminder(
             changed = waited;
             return waited;
         });
-    }, what);
+    }, what, async () => {
+        const waited: ReminderItem | null = changed;
+        if (waited === null) return;
+        await appLog.itemLine({
+            at: Date.now(),
+            id,
+            kind: waited.kind,
+            name: waited.label,
+            what: push.wordCode,
+            ...(due === null ? {} : { due }),
+            from: actFromOf(tap),
+            ...(waited.snoozedUntil === undefined ? {} : { until: waited.snoozedUntil }),
+        });
+    });
     return saved ? changed : null;
 }
 
@@ -177,6 +230,7 @@ async function saveTap(
     tapOf: (item: ReminderItem, tappedAt: number) => Tapped | null,
     word: TapWord,
     what: string | undefined,
+    tap: TapPlace,
 ): Promise<void> {
     const tappedAt = Date.now();
     let taken: { before: ReminderItem; fire: number | null }[] = [];
@@ -188,10 +242,21 @@ async function saveTap(
             taken.push({ before: one, fire: tapped.fire });
             return tapped.item;
         });
-    }, what, () => Promise.all(taken.map(({ before, fire }) => savedOrSaid(
-        () => reminderLogs.logTap(before, fire, word, tappedAt),
-        logLineNotSaved(tapOn(BANNER_ACTION_DEFINITIONS[BUTTON_OF[word]].buttonTitle, before.label)),
-    ))));
+    }, what, () => Promise.all(taken.map(({ before, fire }) => Promise.all([
+        savedOrSaid(
+            () => reminderLogs.logTap(before, fire, word, tappedAt),
+            logLineNotSaved(tapOn(BANNER_ACTION_DEFINITIONS[BUTTON_OF[word]].buttonTitle, before.label)),
+        ),
+        appLog.itemLine({
+            at: tappedAt,
+            id: before.id,
+            kind: before.kind,
+            name: before.label,
+            what: word === 'skipped' ? 'skip' : 'done',
+            ...(fire === null ? {} : { due: fire }),
+            from: actFromOf(tap),
+        }),
+    ]))));
 }
 
 /**
@@ -200,12 +265,76 @@ async function saveTap(
  * not taken, is in `modules/taps.ts`.
  */
 export function markReminderDone(id: string, due: number | null, tap: TapPlace, what?: string): Promise<void> {
-    return saveTap(id, (one, tappedAt) => doneTapped(one, due, tappedAt, tap), 'done', what);
+    return saveTap(id, (one, tappedAt) => doneTapped(one, due, tappedAt, tap), 'done', what, tap);
 }
 
 /** The one door for Un-check: the ticked row's. What it does is in `modules/taps.ts`. */
 export async function markReminderNotDone(id: string): Promise<void> {
-    await applyReminderChange((list) => list.map((one) => (one.id === id ? unchecked(one) : one)));
+    let before: ReminderItem | null = null;
+    await applyReminderChange((list) => list.map((one) => {
+        if (one.id !== id) return one;
+        before = one;
+        return unchecked(one);
+    }), undefined, async () => {
+        const was: ReminderItem | null = before;
+        if (was === null) return;
+        await appLog.itemLine({
+            at: Date.now(), id, kind: was.kind, name: was.label, what: 'uncheck', from: 'page',
+        });
+    });
+}
+
+/**
+ * The one door for Save: the Edit form comes here with the reminder as it
+ * stands, new or existing alike. The answer is whether it was saved.
+ */
+export async function saveReminderItem(next: ReminderItem): Promise<boolean> {
+    let existed = false;
+    return applyReminderChange((list) => {
+        existed = list.some((one) => one.id === next.id);
+        return existed
+            ? list.map((one) => (one.id === next.id ? next : one))
+            : [...list, next];
+    }, undefined, () => appLog.itemLine({
+        at: Date.now(),
+        id: next.id,
+        kind: next.kind,
+        name: next.label,
+        what: existed ? 'changed' : 'made',
+        from: 'page',
+    }));
+}
+
+/** The one door for deleting a reminder: the row's swipe comes here. */
+export async function deleteReminder(id: string): Promise<void> {
+    let gone: ReminderItem | null = null;
+    await applyReminderChange((list) => {
+        gone = list.find((one) => one.id === id) ?? null;
+        return list.filter((one) => one.id !== id);
+    }, undefined, async () => {
+        const taken: ReminderItem | null = gone;
+        if (taken === null) return;
+        await appLog.itemLine({
+            at: Date.now(), id, kind: taken.kind, name: taken.label, what: 'deleted', from: 'page',
+        });
+    });
+}
+
+/** The one door for deleting missed times: the missed line's swipe comes here. */
+export async function deleteMissedTimes(id: string, days: number[]): Promise<void> {
+    let from: ReminderItem | null = null;
+    await applyReminderChange((list) => list.map((one) => {
+        if (one.id !== id) return one;
+        from = one;
+        return withoutMissedDays(one, days);
+    }), undefined, async () => {
+        const taken: ReminderItem | null = from;
+        if (taken === null) return;
+        await Promise.all(days.map((day) => appLog.itemLine({
+            at: Date.now(), id, kind: taken.kind, name: taken.label,
+            what: 'miss-deleted', due: day, from: 'page',
+        })));
+    });
 }
 
 /**
@@ -213,7 +342,7 @@ export async function markReminderNotDone(id: string): Promise<void> {
  * each with the time it is for.
  */
 export function skipReminder(id: string, due: number | null, tap: TapPlace, what?: string): Promise<void> {
-    return saveTap(id, (one, tappedAt) => skipTapped(one, due, tappedAt, tap), 'skipped', what);
+    return saveTap(id, (one, tappedAt) => skipTapped(one, due, tappedAt, tap), 'skipped', what, tap);
 }
 
 /**

@@ -33,8 +33,9 @@ go with that step.
 
 **Build 142 is on his phone,** made from the 236-new commit. It carries the
 whole engine and everything built up to Pending 12; what waits for the next
-build is under **What is open in front of it**. He has not yet said what he
-found on it. What it brought, what waits, and what to try on purpose are
+build is under **What is open in front of it**. He uses it daily and nothing
+new has looked wrong; the designed tests of specific features are not yet
+done. What it brought, what waits, and what to try on purpose are
 listed for him under Pending in `docs/pending.txt`.
 
 ## Standing rulings
@@ -90,15 +91,15 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Build 142, which carries the whole engine, is on his phone.** What he finds on
-it is not yet said. The fresh check of the engine's last fixes, findings 129 to
+**Build 142, which carries the whole engine, is on his phone.** He uses it daily
+and nothing new has looked wrong; the designed tests of specific features are
+not yet done. The fresh check of the engine's last fixes, findings 129 to
 133, found they hold, by reading, by searching the whole app and by running. Still
 not covered by any check: the phone, the pages, Done ahead of time, holiday moves
 other than New Year's and Christmas, early reminders on Birthdays, and an alert
-answered with the app closed. The app's own log waits until build 142 is tried
-(Claude's recommendation, Patrick agreed).
+answered with the app closed.
 
-**Waiting for the next build: Pending 13 to 17.** Links and outlined buttons on the
+**Waiting for the next build: Pending 13 to 18.** Links and outlined buttons on the
 option pages take the card heading color, `link` in `constants/Themes.ts`; the
 Holidays More about sentence on days of one's own is written by the app; and Holiday
 Date Needed puts a comma before "and" when it names three or more. A day of one's own
@@ -110,7 +111,8 @@ now comes on (finding 48, Patrick's ruling, under **The row label** in
 `docs/designed-implementation.md`). The reminders file hands on nothing but
 the pages' read shape, kept with its reason beside it; every other thing is
 asked at its one home (finding 134). Also findings 45, 49, 52, 53, 55 and 56, with nothing he sees changing;
-what was done for each is at its heading in `docs/code-analysis.md`.
+what was done for each is at its heading in `docs/code-analysis.md`. And the
+app's own log (Pending 18), under its own heading below.
 
 - **What build 142 carries that build 141 did not.** What to try is Pending 5
   to 12 in `docs/pending.txt`.
@@ -163,11 +165,14 @@ thing to try where it shows on his phone; and what was not checked is said first
 **Not placed against that order, and his to say:** Expo 58; the medicines log;
 backups that carry the logs.
 
-**The app's own log is ready for its build sheet.** None of it is built until the phone
-build above is on his phone and tried (Claude's recommendation, Patrick agreed). What it
-is for is in `docs/rulings.md`, and its plan, with what is still to be worked out, is in
-`docs/designed-implementation.md` under **The app's own log**. The build sheet is a
-piece with no code.
+**The app's own log is built on the Mac and rides the next build** (Pending 18). It was
+built from its sheet, `docs-ref/build-sheets/build-sheet-app-log.md`; what it is for is
+in `docs/rulings.md`, and its design is in `docs/designed-implementation.md` under
+**The app's own log**. Not reachable by the Mac tests, so the phone tries them:
+Export's rescue file and its warning, and the lines written from real alerts. Noted
+at the build, in `docs/pending.txt`: test reminders loaded through Restore and read
+back from the log (What's Next 10), and the log eventually recording every save,
+failed saves included (What's Next 11).
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was built
@@ -233,13 +238,13 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 986 of 986.
+several. The test set runs 1003 of 1003.
 
-**Patrick wants this work done on Opus 5.5 on high.** A Fable 5.2 trial on
-extra high used most of his model allowance; do not suggest a higher
-setting on trust. The judgment given him, not his ruling: the pieces are
-routine on high. Name the load and the setting before each piece, unasked.
-Say so as soon as a sitting has grown too long, before the next piece is started.
+**The model is Patrick's choice at each opening.** He has an upgraded plan with
+bandwidth to spare, and the earlier instruction to keep this work on Opus 5.5
+on high was just for its time (Patrick). Name the load and the setting before
+each piece, unasked. Say so as soon as a sitting has grown too long, before
+the next piece is started.
 
 **His idea, not yet weighed: the year's dates worked out once** (What's
 Next 7). Everything whose dates change with the year, such as the holiday

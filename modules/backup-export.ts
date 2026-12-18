@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Alert, Platform } from 'react-native';
+import { appLog } from './app-log';
 import { phoneStorage } from './phone-storage';
 import { backupFileText, type BackupData } from './backup-file';
 import { readBackupSettings } from './backup-settings';
@@ -79,17 +80,30 @@ export async function exportBackup(): Promise<void> {
             readBackupSettings(phoneStorage),
             readHomeArrangement(phoneStorage),
         ]);
-        if (saved.failed) {
-            throw new Error('The saved reminder list could not be read.');
+        const now = Date.now();
+        await appLog.appLine({ at: now, what: 'export' });
+        // When the reminders cannot be read their entry is left out, so the
+        // file still carries the settings and the log for fault-finding, and
+        // Restore refuses to put it on a phone (Patrick).
+        const ownWay = ownWayByName<string | null | undefined>({
+            reminderList: saved.failed ? undefined : saved.raw,
+            homeOrder: homeOrderText(arrangement),
+            appLog: await appLog.gathered(now),
+        });
+        const data: BackupData = { ...settings };
+        for (const [name, value] of Object.entries(ownWay)) {
+            if (value !== undefined) data[name] = value;
         }
-        const data: BackupData = {
-            ...ownWayByName({
-                reminderList: saved.raw,
-                homeOrder: homeOrderText(arrangement),
-            }),
-            ...settings,
-        };
         await shareBackup(data);
+        if (saved.failed) {
+            Alert.alert(
+                'Backup made without your reminders',
+                'Your reminders on this phone could not be read, so they are not '
+                    + 'in this backup. The file still carries your settings and the '
+                    + "app's own record, so it can help find the fault — but Restore "
+                    + 'cannot use it.',
+            );
+        }
     } catch {
         Alert.alert(
             'Export failed',

@@ -85,8 +85,8 @@ export async function runBackupSettingsTests(): Promise<void> {
     test('What a backup does with each thing that is not a Setting', () => {
         assertSame(
             savedNamesWhereBackup('own'),
-            [NAME('reminderList'), NAME('homeOrder')],
-            'carried its own way: the list and the Home order',
+            [NAME('reminderList'), NAME('homeOrder'), NAME('appLog')],
+            'carried its own way: the list, the Home order and the app\'s own log',
         );
         assertSame(
             savedNamesWhereBackup('today'),

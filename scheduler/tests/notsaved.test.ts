@@ -92,10 +92,19 @@ const COMES_AGAIN = 'it simply comes again';
 const APP_TRIES_AGAIN = 'the app keeps this for itself, and tries again at the next opening';
 
 /** The functions whose save says nothing here when it fails, and why. */
+const APP_LOG_QUIET = 'the app carries on without its log, and nothing the person does is held up';
+
 const QUIET: Record<string, Record<string, string>> = {
     'modules/phone-storage.ts': { withPutBack: 'the storage itself' },
     'modules/backup-restore.ts': { replaceWith: 'the Backup page says what happened' },
-    'modules/reminder-items.ts': { mergeFromBackup: 'the Backup page says what happened' },
+    'modules/reminder-items.ts': {
+        mergeFromBackup: 'the Backup page says what happened',
+        putBackTapsSince: 'the restore itself has already come out whole',
+    },
+    'modules/app-log.ts': {
+        createAppLog: APP_LOG_QUIET,
+        opened: APP_LOG_QUIET,
+    },
     'modules/guide-seen.ts': { markGuideSeen: COMES_AGAIN },
     'modules/options/holidays/new-year-notice.ts': { presentNewYearNotice: COMES_AGAIN },
     'scheduler/notice.ts': { presentHealthNotice: COMES_AGAIN },

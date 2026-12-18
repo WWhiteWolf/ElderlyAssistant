@@ -88,7 +88,7 @@ instead.
   Two things look in it: Replace from a backup, for what was done since the
   backup was made, and Claude, when Patrick sends it to have a fault found
   (Claude's recommendation, Patrick agreed). What it holds, for how long, and
-  how it reaches the Mac are Claude's to work out (Patrick). Not built. The plan
+  how it reaches the Mac are Claude's to work out (Patrick). Built; the design
   is in `docs/designed-implementation.md` under **The app's own log**.
 - **Landscape is an optional view.** The allowed turns are 0°, 90°
   counter-clockwise, and 270° counter-clockwise. 180° upside-down is

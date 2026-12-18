@@ -27,6 +27,7 @@ function deferred<T>(): Deferred<T> {
 async function nextTurn(): Promise<void> {
     await Promise.resolve();
     await Promise.resolve();
+    await Promise.resolve();
 }
 
 export async function runOpeningTests(): Promise<void> {
@@ -42,6 +43,7 @@ export async function runOpeningTests(): Promise<void> {
         // A prior launch has finished. Leaving the foreground makes its settled
         // promise ineligible for the next banner response.
         await cycle.begin({
+            logOpened: async () => {},
             readHolidayDates: async () => {},
             runScheduler: async () => {},
             showNewYearNotice: async () => {},
@@ -56,6 +58,7 @@ export async function runOpeningTests(): Promise<void> {
             order.push('destination');
         });
         const normalOpening = cycle.begin({
+            logOpened: async () => {},
             readHolidayDates: async () => {},
             runScheduler: async () => {
                 schedulerRuns++;
@@ -105,6 +108,7 @@ export async function runOpeningTests(): Promise<void> {
         const cycle = rootOpeningCycle();
 
         const opening = cycle.begin({
+            logOpened: async () => {},
             readHolidayDates: async () => {},
             runScheduler: async () => {},
             showNewYearNotice: async () => {},
@@ -126,6 +130,7 @@ export async function runOpeningTests(): Promise<void> {
         const order: string[] = [];
         const cycle = rootOpeningCycle();
         const opening = cycle.begin({
+            logOpened: async () => {},
             readHolidayDates: async () => {
                 order.push('typed dates');
             },
@@ -153,6 +158,7 @@ export async function runOpeningTests(): Promise<void> {
         const okay = deferred<void>();
         const cycle = rootOpeningCycle();
         const work = (showHealthNotice: () => Promise<void>) => ({
+            logOpened: async () => {},
             readHolidayDates: async () => {},
             runScheduler: async () => {},
             showNewYearNotice: async () => {},
@@ -187,6 +193,7 @@ export async function runOpeningTests(): Promise<void> {
         const order: string[] = [];
         const okay = deferred<void>();
         const opening = rootOpeningCycle().begin({
+            logOpened: async () => {},
             readHolidayDates: async () => {},
             runScheduler: async () => {
                 order.push('scheduling');
