@@ -50,7 +50,7 @@ async function readMisses(): Promise<Miss[]> {
  */
 async function presentHealthNotice(): Promise<void> {
     try {
-        const today = dayKeyOf(new Date());
+        const today = dayKeyOf(Date.now());
         const seen = await readSeen();
         const misses = await readMisses();
         const notice = noticeFor(await readLatestRun(), seen, today, misses);

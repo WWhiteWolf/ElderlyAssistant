@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Stack, useRootNavigationState, useRouter } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Alert, Platform } from 'react-native';
 import { ThemeProvider, useThemeControls } from '../constants/Themes';
@@ -62,6 +63,16 @@ Notifications.setNotificationHandler({
   handleNotification: async () => alertShowingNow(),
 });
 
+// The launch picture stays up until the saved look has been read, so the
+// first page drawn already has the person's own colors and a dark theme
+// never flashes light. It is let go in RootHousing, the moment the look is
+// on. The look is always read to an answer, saved or the app's own, so the
+// picture cannot stay up for good.
+void SplashScreen.preventAutoHideAsync().catch(() => {
+  // The picture is already held or already gone; either way the opening
+  // goes on.
+});
+
 function RootHousing() {
   const router = useRouter();
   const rootNavigationState = useRootNavigationState();
@@ -82,6 +93,14 @@ function RootHousing() {
   }
   const openingCycle = openingCycleRef.current;
   const shouldHandleResponse = responseCheckerRef.current;
+
+  // The saved look is on; the launch picture can go.
+  useEffect(() => {
+    if (!preferencesReady) return;
+    void SplashScreen.hideAsync().catch(() => {
+      // Already gone; nothing to let go of.
+    });
+  }, [preferencesReady]);
 
   // How the app says that something the person did was not saved. An alert's
   // button can work with the app closed, so it waits until the app is in front

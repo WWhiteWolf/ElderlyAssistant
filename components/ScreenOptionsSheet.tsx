@@ -3,7 +3,9 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { Cover } from './Cover';
 import OptionCaseBody from './OptionCaseBody';
 import { HeaderButton, PageFrame } from './PageFrame';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { PAGE_LABELS } from '../constants/page-names';
+import { Theme } from '../constants/theme-colors';
 import { OPTIONS_GUIDE_TEXT, type OptionCase, type OptionValues } from '../modules/options/all-options';
 import type { ReminderKind } from '../modules/reminder-types';
 
@@ -64,7 +66,7 @@ export default function ScreenOptionsSheet({
                                 <HeaderButton onPress={goBack}>
                                     <Text style={styles.headerBtnText}>Back</Text>
                                 </HeaderButton>
-                                <Text style={styles.title}>{explanation?.title ?? (openCase ? openCase.name : 'Options')}</Text>
+                                <Text style={styles.title}>{explanation?.title ?? (openCase ? openCase.name : PAGE_LABELS.options)}</Text>
                                 <HeaderButton onPress={onDone}>
                                     <Text style={styles.headerBtnText}>Done</Text>
                                 </HeaderButton>

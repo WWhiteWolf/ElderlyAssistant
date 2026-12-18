@@ -14,7 +14,8 @@ import { useLandscapeHeaderSide, type LandscapeHeaderSide } from '../components/
 import { Cover } from '../components/Cover';
 import { HeaderButton, PageFrame, rotateToFillStyle, uprightInLandscape, useLandscape } from '../components/PageFrame';
 import { PAGE_LABELS } from '../constants/page-names';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { Theme } from '../constants/theme-colors';
 import { FIRST_OPEN_PARAGRAPHS } from '../constants/user-guide';
 import {
     HOME_BADGES,
@@ -539,20 +540,10 @@ const makeStyles = (t: Theme, picture: { circle: number; icon: number }) =>
             alignItems: 'center',
             justifyContent: 'center',
             marginBottom: 8,
-            shadowColor: t.tileHalo,
-            shadowOffset: { width: 0, height: 0 },
-            shadowOpacity: t.tileHaloOpacity,
-            shadowRadius: t.tileHaloRadius,
         },
         tileIcon: {
             fontSize: picture.icon,
-            ...(t.iconShadow
-                ? {
-                      textShadowColor: 'rgba(0,0,0,0.5)',
-                      textShadowOffset: { width: 0, height: 1 },
-                      textShadowRadius: 3,
-                  }
-                : null),
+            ...(t.iconShadow ?? {}),
         },
         tileLabel: {
             fontSize: t.tileLabelSize,
@@ -563,7 +554,7 @@ const makeStyles = (t: Theme, picture: { circle: number; icon: number }) =>
         },
         modalOverlay: {
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: t.popupShade,
             justifyContent: 'center',
             alignItems: 'center',
             padding: 20,

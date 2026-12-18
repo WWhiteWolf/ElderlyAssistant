@@ -131,7 +131,7 @@ async function turnOneTimesIntoAppointments(): Promise<void> {
 
 async function rollTheDayOver(): Promise<RunFault[]> {
     const now = new Date();
-    const today = dayKeyOf(now);
+    const today = dayKeyOf(now.getTime());
     const faults: RunFault[] = [];
 
     try {

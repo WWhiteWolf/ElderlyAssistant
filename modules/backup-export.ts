@@ -8,12 +8,13 @@ import { readBackupSettings } from './backup-settings';
 import { homeOrderText, readHomeArrangement } from './home-badges';
 import { readSavedReminderItems } from './reminder-list-storage';
 import { dayKeyOf, twentyFourHourTime } from '../constants/dates';
+import { APP_NAME } from '../constants/page-names';
 import { ownWayByName } from '../constants/saved-names';
 
 /** The file's name, such as Daily-Reminders-Backup-2026-12-10-0905.json. */
 function backupFileName(now: Date): string {
     const time = twentyFourHourTime(now.getHours(), now.getMinutes()).replace(':', '');
-    return `Daily-Reminders-Backup-${dayKeyOf(now)}-${time}.json`;
+    return `Daily-Reminders-Backup-${dayKeyOf(now.getTime())}-${time}.json`;
 }
 
 function pickerWasCancelled(error: unknown): boolean {
@@ -62,7 +63,7 @@ async function shareBackup(data: BackupData): Promise<void> {
         await Sharing.shareAsync(file.uri, {
             mimeType: 'application/json',
             UTI: 'public.json',
-            dialogTitle: 'Save your Daily Reminders backup',
+            dialogTitle: `Save your ${APP_NAME} backup`,
         });
     } catch {
         Alert.alert(

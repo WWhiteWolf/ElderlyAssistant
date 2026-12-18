@@ -3,7 +3,8 @@
 // (Patrick, 179-new).
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Theme, useTheme } from '../../../constants/Themes';
+import { useTheme } from '../../../constants/Themes';
+import { Theme } from '../../../constants/theme-colors';
 import type { WhenMissedCode } from '../../../scheduler/inputshape';
 import type { OptionPageProps } from '../option-shape';
 import { WHEN_MISSED_ANSWERS, whenMissedWordsOf, type WhenMissedValue } from './meaning';

@@ -1,15 +1,22 @@
-// The names a person sees on each page.
+// The names a person sees: the app's own name, and the name of each page.
 //
 // Routes and saved kinds are the same word: `appointments` and `bucketlist`.
-// These labels are the words a person sees. Live screens read from here so a
-// visible rename is one change. Started at #54-new; wired through headers,
-// Home, + Add, and Daily's from-line at #56-new. The notification road reads
-// the same labels. Saved kinds and routes took those words at #65-new.
+// These labels are the words a person sees. Every live screen, sentence and
+// alert title reads from here, so a visible rename is one change.
 
 import type { ReminderKind } from '../modules/reminder-types';
 
+/**
+ * The app's name, as the person sees it: on Home's title, in the sentences
+ * that name the app, and on the foot of Settings. The store name and the
+ * purchase name are these same words (Patrick). The backup file's own `app`
+ * line reads it too; nothing checks that line, so files made under an older
+ * name still restore.
+ */
+export const APP_NAME = 'Daily Reminders';
+
 export const PAGE_LABELS = {
-    home: 'Daily Reminders',
+    home: APP_NAME,
     daily: 'Daily',
     where: 'Helper',
     weekly: 'Weekly',

@@ -9,7 +9,8 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
-import { Theme, useTheme } from '../../../constants/Themes';
+import { useTheme } from '../../../constants/Themes';
+import { Theme } from '../../../constants/theme-colors';
 import { noonOn } from '../../../constants/dates';
 import HolidayDateRow, { TypedDatesUnread, useEnteredHolidayDates } from './holiday-date-row';
 import { HOLIDAY_PLACES, placeNameOf } from './holiday-places';

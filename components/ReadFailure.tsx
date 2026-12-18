@@ -3,7 +3,9 @@
 
 import { useRouter, type Href } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { APP_NAME } from '../constants/page-names';
+import { Theme } from '../constants/theme-colors';
 
 export function ReadFailure({
     title,
@@ -23,7 +25,7 @@ export function ReadFailure({
         <View style={styles.readFailure}>
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.text}>
-                {leftAlone} Close Daily Reminders and reopen it.
+                {leftAlone} Close {APP_NAME} and reopen it.
                 If this warning is still here, tap Feedback.
             </Text>
             {wayBack === undefined ? null : <Text style={styles.text}>{wayBack}</Text>}

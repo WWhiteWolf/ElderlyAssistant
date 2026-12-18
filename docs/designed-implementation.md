@@ -188,9 +188,10 @@ translator and banner boundaries are:
 - **What a banner action does** — acknowledge, Done, Skip, push back,
   keep the shifted day, or move the shifted occurrence to the next
   day.
-- **How a push-back target is calculated** — 15, 30, or 60 elapsed
-  minutes; 1, 7 or 30 calendar days; or the next
-  calendar day at the item's saved hour and minute.
+- **How a push-back target is calculated** — so many elapsed minutes; so
+  many calendar days; or the next calendar day at the item's saved hour
+  and minute. The counts, Delay 1 Month's among them, are under
+  **Banner housing**.
 - **How a kind is pushed back** — snooze on Daily, Weekly and
   Birthdays; delay on Monthly, Quarterly and Yearly. What each does is
   under **Banner housing**. The
@@ -336,7 +337,9 @@ Keep these. A build does not replace them.
 - The engine, and the translator's table of kinds.
 
 Layout, colors, and wording come from the page chrome and the theme
-that already stand (`components/PageFrame.tsx`, `constants/Themes.ts`).
+that already stand (`components/PageFrame.tsx`, and the theme: its colors
+and the Letters and Page sums in `constants/theme-colors.ts`, the saving
+and live switching in `constants/Themes.ts`).
 A sitting reads those. They are not questions for Patrick.
 
 ## How you leave a page
@@ -999,12 +1002,11 @@ order is remembered the next time Home opens.
 
 A tap still opens the page when you are not editing.
 
-The first time Home opens, a popup shows the User's Guide. Got it puts
+The first time Home opens, a popup shows a short welcome. Got it puts
 it away and it stays away. Deleting the app and installing it again
-brings it back. The words are
-the four paragraphs from the Settings page, then a fifth: You should
-start with the User's Guide. Tap the gear at the top of Home to open
-Settings, then tap User's Guide at the bottom of that page.
+brings it back. Its words are the popup's own, `FIRST_OPEN_PARAGRAPHS`
+in `constants/user-guide.ts`: four short paragraphs, then a suggestion
+to open the User's Guide from Settings.
 
 Appointments is the check-mark. Birthdays is a cake. Bucket List is a
 smiling face. They do not share a picture. Yearly keeps the telescope.

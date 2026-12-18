@@ -2143,7 +2143,9 @@ fact from `constants/`; those two folders are still to be read whole.
 ### Not as the design says
 
 **57. The design says twice how far Delay 1 Month moves a reminder, and the
-two differ.**
+two differ. Fixed.** The days are said once, under **Banner housing**, and
+the code-word entry points there without a number of its own. As it was
+found:
 - Where: `docs/designed-implementation.md`. Under **Code words**, the
   push-back targets are "15, 30, or 60 elapsed minutes; 1 or 7 calendar
   days; 1 calendar month". Under **Banner housing**: "Delay 1 Month moves
@@ -2182,7 +2184,11 @@ the second write and the design's sentence are out. As it was found:
 
 ### The easier way, where the person sees it
 
-**60. The version at the foot of Settings is typed by hand.**
+**60. The version at the foot of Settings is typed by hand. Fixed, with
+finding 64.** The line reads the app's name from `APP_NAME` and the version
+from the app itself through `expo-constants` — the project's own, or the
+binary's; with neither, the name stands alone rather than a made-up number.
+As it was found:
 - Where: `app/settings.tsx` line 341, "Daily Reminders v1.0". The project's
   version is 1.2.0, in `app.json`.
 - Better way: the line reads the version from the app itself, through
@@ -2190,7 +2196,11 @@ the second write and the design's sentence are out. As it was found:
   home (finding 64).
 
 **61. At launch the app can draw in Light before it has read the saved
-colors.**
+colors. Fixed.** The launch picture is held in `app/_layout.tsx` until
+`preferencesReady` says the saved look is on, then let go, so the first page
+seen already has the person's own colors. The look is always read to an
+answer, so the picture cannot stay up for good. Not reachable by a Mac
+test; the phone tries it. As it was found:
 - Where: `ThemeProvider` in `constants/Themes.ts`, lines 353 to 388, whose
   own comment says "a dark-theme user may see a brief light flash on
   launch".
@@ -2217,7 +2227,10 @@ it. What was found:
 - Better way: one function reads the whole look and hands back all of it or
   none, and launch and restore both use it.
 
-**63. How far Letters and Page go is written in two files.**
+**63. How far Letters and Page go is written in two files. Fixed, with
+finding 69.** The limit is `LOOK_STEPS_EACH_WAY` in
+`constants/theme-colors.ts`, named once beside the steps; the clamp and the
+Settings buttons both read it. As it was found:
 - Where: `clampLookShift` in `constants/Themes.ts` line 226, three steps
   each way; and the plus and minus buttons in `app/settings.tsx` lines 59,
   61, 67 and 69, with the 3 typed each time.
@@ -2225,7 +2238,17 @@ it. What was found:
   read it.
 
 **64. Page names, and the app's own name, are typed by hand where
-`constants/page-names.ts` already says them.**
+`constants/page-names.ts` already says them. Fixed.** The app's name is
+`APP_NAME` there, which Home's title and every sentence that names the app
+read; the typed page names — headers, Settings' rows, Helper's choices, the
+Options sheet's fallback, the opening notice's last line, and the Monthly,
+Quarterly and Yearly alert titles — read `PAGE_LABELS`. The backup file's
+own `app` line reads `APP_NAME` too; nothing checks that line, so files made
+under an older name still restore. Left as they are on purpose: Helper's
+"Appointment" (the one thing, not the page), the User's Guide sentences, the
+Daily and Weekly alert titles ("Daily Routine", "Weekly Chore" — their own
+words, not page names), and "enable notifications in settings", which is the
+phone's Settings. As it was found:
 - What: the file says live screens read from it "so a visible rename is one
   change". Its entries for Settings, Scheduled Reminders, Backup & Restore
   and Options are read by nothing.
@@ -2248,7 +2271,12 @@ it. What was found:
   and each place above reads its name from the file.
 
 **65. The gray behind a pop-up is typed in nine files, and the shadow on
-the pictures in two.**
+the pictures in two. Fixed.** Both are the theme's now, in
+`constants/theme-colors.ts`: the shade behind a pop-up is `popupShade`, read
+by all nine, and the pictures' drop shadow is the whole of `iconShadow` —
+the shadow itself on dark, none on light — spread on by the two pages, so
+its numbers are written once. No hand-typed translucent color is left in
+any page. As it was found:
 - Where: the gray in `app/settings.tsx` line 573, `app/home.tsx` 565,
   `app/where.tsx` 100, `app/reminders.tsx` 353, `app/item-edit.tsx` 793,
   `components/ReminderLogPage.tsx` 254, `components/SnoozeSelector.tsx`
@@ -2259,7 +2287,12 @@ the pictures in two.**
 - Better way: both are colors of the theme, read from there. Whether the
   nine pop-ups should also share one frame is finding 82.
 
-**66. The dates file takes a moment two ways.**
+**66. The dates file takes a moment two ways. Fixed.** The four pieces —
+`dayKeyOf`, `isSameDate`, `dateText` and `weekdayDateText` — take a moment
+as a number, like every other piece of the file, and every caller stopped
+wrapping; the file asks the phone's calendar itself, in one place. Left as
+they are, not the dates file: the engine's own pieces that pass date objects
+between themselves, `unprocessedDays` and `controlWordOn`. As it was found:
 - Where: `constants/dates.ts`. `dayKeyOf`, `isSameDate`, `dateText` and
   `weekdayDateText` take the phone's date object; the other pieces that
   take a moment take it as a number.
@@ -2283,7 +2316,10 @@ the pictures in two.**
 
 ### Left over
 
-**68. Old colors, and a glow that is switched off.**
+**68. Old colors, and a glow that is switched off. Fixed.** Patrick decided
+the tuner page and the glow go for good: `theme-tuner.html` and
+`constants/Themes-fallback.ts` are deleted, and the glow's three theme
+entries and Home's shadow lines are out. As it was found:
 - `constants/Themes-fallback.ts`, 77 lines, is read by nothing. Its page
   color on Light and its lettering on Dark are from before today's Middle,
   and it lacks 13 of the entries the theme now has.
@@ -2301,7 +2337,15 @@ the pictures in two.**
 
 ### Tangled
 
-**69. The colors file does four jobs.**
+**69. The colors file does four jobs. Fixed.** The two themes' colors and
+the Letters and Page sums are now `constants/theme-colors.ts`, plain with no
+React Native, and every page reads the `Theme` shape from there; the saving,
+reading and live switching stay in `constants/Themes.ts`, which reads it.
+The Mac tests reach the colors and the sums in
+`scheduler/tests/theme-colors.test.ts`: the two themes hold the same things,
+every color is a real color, every step of Letters and Page shows on both
+themes and touches only its own colors, and the link follows the card
+heading. As it was found:
 - Where: `constants/Themes.ts`, 474 lines: the colors of the two themes;
   the sums that make them lighter and darker; saving and reading the
   person's choices; and handing the colors to the pages.
@@ -2315,7 +2359,19 @@ the pictures in two.**
 
 ### Names and comments
 
-**70. Comments that say the wrong thing, and one name.**
+**70. Comments that say the wrong thing, and one name.** The three
+`constants/Themes.ts` comments went with the split of finding 69: the stale
+header and the record of past work are gone, and the typography note now
+says the themes differ only in the weight of Home's title. The
+`constants/page-names.ts` comment went with finding 64's fix: the record of
+past work is out, and it says every live screen, sentence and alert title
+reads from the file. The guide-words file's first line now names the
+Guide's own page, and the design's **Home** passage points at
+`FIRST_OPEN_PARAGRAPHS` instead of quoting it. The name `progressTrack`
+is now `logRowBorder`, the line under a log entry. What is left: the two
+`constants/dates.ts` comments, which overclaim until their two strays —
+the Edit page's own same-day check, and the Appointment row's missing-day
+date — are fixed where "Seen in passing" lists them. As it was found:
 - `constants/Themes.ts` lines 6 to 17: the Settings choice of Light or Dark
   is still to be built, and the entries cover the Home page.
 - `constants/Themes.ts` line 68: "the two themes deliberately differ" in
@@ -2339,9 +2395,15 @@ the pictures in two.**
 
 ### Patrick's to say, not a shortcut
 
-**Some lettering on Light is faint against the page.** The small headings
+**Some lettering on Light is faint against the page. Decided and fixed.**
+Patrick decided it is made darker. The small headings, `pill`, keep their
+teal at a darker depth, and the hint line's gray, `mutedText`, is darkened
+the same way, both to small print's 4.5 to 1 against the page at Middle,
+worked out in the same LAB sums the app's own steps use; a test holds the
+4.5 to 1 condition rather than the exact colors. Not yet judged on the
+phone. As it was found: the small headings
 on Settings and Scheduled Reminders, and the gray hint line at the top of
-each reminder list, are at less than 2 to 1 against the page at Middle. The
+each reminder list, were at less than 2 to 1 against the page at Middle. The
 usual advice for small print is at least 4.5 to 1. Worked out from the
 colors, not judged on the phone.
 

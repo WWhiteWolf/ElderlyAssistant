@@ -17,7 +17,9 @@ import DateTimeControl from '../components/DateTimeControl';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
 import { RemindersUnread, useSavedRemindersOnce } from '../components/SavedReminders';
 import ScreenOptionsSheet from '../components/ScreenOptionsSheet';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { APP_NAME } from '../constants/page-names';
+import { Theme } from '../constants/theme-colors';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
 import { DAY_NAMES, dayThatExists, savedDayOf, timeOfDayOf } from '../constants/dates';
@@ -205,8 +207,8 @@ export default function ItemEditScreen() {
 
     const askToBackUp = () => {
         Alert.alert(
-            'Back Up Daily Reminders?',
-            'Your new item is saved. Would you like to back up Daily Reminders now?',
+            `Back Up ${APP_NAME}?`,
+            `Your new item is saved. Would you like to back up ${APP_NAME} now?`,
             [
                 { text: 'Not Now', style: 'cancel', onPress: afterSave },
                 {
@@ -742,7 +744,7 @@ const makeStyles = (t: Theme) =>
         chipAsleep: { opacity: 0.4 },
         modalOverlay: {
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: t.popupShade,
             justifyContent: 'center',
             alignItems: 'center',
             padding: 20,

@@ -142,25 +142,25 @@ export function runDatesTests(): void {
     });
 
     test('A saved date is the day it names, at any hour, and no other day', () => {
-        assertSame(isSameDate(2026, 11, 10, new Date(2026, 11, 10, 0, 0)), true, 'expected the day at midnight');
-        assertSame(isSameDate(2026, 11, 10, new Date(2026, 11, 10, 23, 59)), true, 'expected the day late in the evening');
-        assertSame(isSameDate(2026, 11, 10, new Date(2026, 11, 11, 0, 0)), false, 'expected not the next day');
-        assertSame(isSameDate(2026, 11, 10, new Date(2025, 11, 10, 12, 0)), false, 'expected not the same day a year before');
-        assertSame(isSameDate(2026, 11, 10, new Date(2026, 10, 10, 12, 0)), false, 'expected not the same day a month before');
+        assertSame(isSameDate(2026, 11, 10, new Date(2026, 11, 10, 0, 0).getTime()), true, 'expected the day at midnight');
+        assertSame(isSameDate(2026, 11, 10, new Date(2026, 11, 10, 23, 59).getTime()), true, 'expected the day late in the evening');
+        assertSame(isSameDate(2026, 11, 10, new Date(2026, 11, 11, 0, 0).getTime()), false, 'expected not the next day');
+        assertSame(isSameDate(2026, 11, 10, new Date(2025, 11, 10, 12, 0).getTime()), false, 'expected not the same day a year before');
+        assertSame(isSameDate(2026, 11, 10, new Date(2026, 10, 10, 12, 0).getTime()), false, 'expected not the same day a month before');
     });
 
     // The one fixed form the app saves a day in for itself.
 
     test('A saved day is written in the one fixed form, the day the moment falls on', () => {
-        assertSame(dayKeyOf(new Date(2026, 11, 10, 9, 0)), '2026-12-10', 'expected December 10');
-        assertSame(dayKeyOf(new Date(2027, 0, 5, 23, 30)), '2027-01-05', 'late evening is still that day');
-        assertSame(dayKeyOf(new Date(2027, 0, 5, 0, 0)), '2027-01-05', 'midnight starts that day');
+        assertSame(dayKeyOf(new Date(2026, 11, 10, 9, 0).getTime()), '2026-12-10', 'expected December 10');
+        assertSame(dayKeyOf(new Date(2027, 0, 5, 23, 30).getTime()), '2027-01-05', 'late evening is still that day');
+        assertSame(dayKeyOf(new Date(2027, 0, 5, 0, 0).getTime()), '2027-01-05', 'midnight starts that day');
     });
 
     test('A saved day reads back as noon on the day it names', () => {
         assertSame(noonOfDayKey('2026-12-10'), noonOn(2026, 11, 10), 'expected December 10 at noon');
         assertSame(noonOfDayKey('2028-02-29'), noonOn(2028, 1, 29), 'expected a leap day in a leap year');
-        assertSame(noonOfDayKey(dayKeyOf(new Date(2026, 2, 8, 3, 0))), noonOn(2026, 2, 8), 'expected the clock-change day');
+        assertSame(noonOfDayKey(dayKeyOf(new Date(2026, 2, 8, 3, 0).getTime())), noonOn(2026, 2, 8), 'expected the clock-change day');
     });
 
     test('A saved day that is not the fixed form reads back as nothing', () => {
@@ -206,10 +206,10 @@ export function runDatesTests(): void {
     });
 
     test('A date this year leaves the year off, and one in another year keeps it', () => {
-        const now = new Date(2026, 11, 10, 9, 0);
-        assertSame(dateText(new Date(2026, 10, 30, 12), now), 'Nov 30', 'expected no year this year');
-        assertSame(dateText(new Date(2027, 0, 2, 12), now), 'Jan 2, 2027', 'expected the year next year');
-        assertSame(dateText(new Date(2025, 11, 31, 12), now), 'Dec 31, 2025', 'expected the year last year');
+        const now = new Date(2026, 11, 10, 9, 0).getTime();
+        assertSame(dateText(new Date(2026, 10, 30, 12).getTime(), now), 'Nov 30', 'expected no year this year');
+        assertSame(dateText(new Date(2027, 0, 2, 12).getTime(), now), 'Jan 2, 2027', 'expected the year next year');
+        assertSame(dateText(new Date(2025, 11, 31, 12).getTime(), now), 'Dec 31, 2025', 'expected the year last year');
     });
 
     test('A moment\'s time reads the way the app writes it, midnight and noon as twelve', () => {
@@ -226,9 +226,9 @@ export function runDatesTests(): void {
     });
 
     test('A day reads with its weekday, and with its year when not this year\'s', () => {
-        const now = new Date(2026, 11, 10, 9, 0);
-        assertSame(weekdayDateText(new Date(2026, 11, 7, 12), now), 'Mon Dec 7', 'expected Monday December 7');
-        assertSame(weekdayDateText(new Date(2027, 0, 4, 12), now), 'Mon Jan 4, 2027', 'expected the year next year');
+        const now = new Date(2026, 11, 10, 9, 0).getTime();
+        assertSame(weekdayDateText(new Date(2026, 11, 7, 12).getTime(), now), 'Mon Dec 7', 'expected Monday December 7');
+        assertSame(weekdayDateText(new Date(2027, 0, 4, 12).getTime(), now), 'Mon Jan 4, 2027', 'expected the year next year');
     });
 
     // ---- the calendar sums ----

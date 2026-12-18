@@ -16,8 +16,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Cover } from './Cover';
 import { HeaderButton, PageFrame } from './PageFrame';
 import { ReadFailure } from './ReadFailure';
-import { PAGE_LABELS } from '../constants/page-names';
-import { Theme, useTheme } from '../constants/Themes';
+import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
+import { useTheme } from '../constants/Themes';
+import { Theme } from '../constants/theme-colors';
 import { logLineText, reminderLogs, type LogLine } from '../modules/history-log';
 import type { SavedListRead } from '../modules/saved-list-store';
 import type { ReminderKind } from '../modules/reminder-types';
@@ -123,7 +124,7 @@ export default function ReminderLogPage({
                     {saved === null ? null : saved.failed ? (
                         <View style={styles.readFailure}>
                             <ReadFailure
-                                title="Daily Reminders could not read this log."
+                                title={`${APP_NAME} could not read this log.`}
                                 leftAlone="Its entries were left alone."
                             />
                         </View>
@@ -229,7 +230,7 @@ const makeStyles = (t: Theme) =>
         },
         logLine: {
             borderBottomWidth: 0.5,
-            borderBottomColor: t.progressTrack,
+            borderBottomColor: t.logRowBorder,
             paddingVertical: 12,
             paddingHorizontal: 12,
             backgroundColor: t.card,
@@ -248,7 +249,7 @@ const makeStyles = (t: Theme) =>
         },
         modalOverlay: {
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: t.popupShade,
             justifyContent: 'center',
             alignItems: 'center',
             padding: 20,

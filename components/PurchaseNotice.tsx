@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../constants/Themes';
+import { APP_NAME } from '../constants/page-names';
 import {
     buyFullApp,
     closePurchaseNotice,
@@ -11,7 +12,7 @@ import {
 } from '../modules/apple-purchase';
 import { Cover } from './Cover';
 
-const NOTICE = 'Your free one month trial is over. This is when you pay. Pay $9.99 once, here in Daily Reminders, to keep adding and changing. Your lists stay on this phone. Reminders you already set keep going. You can back up what you already have. If you install Daily Reminders again, or put it on another iPhone, you can restore those lists after the purchase is on that phone.';
+const NOTICE = `Your free one month trial is over. This is when you pay. Pay $9.99 once, here in ${APP_NAME}, to keep adding and changing. Your lists stay on this phone. Reminders you already set keep going. You can back up what you already have. If you install ${APP_NAME} again, or put it on another iPhone, you can restore those lists after the purchase is on that phone.`;
 
 /** The notice the buyer sees when adding or changing has to wait. */
 export function PurchaseNotice() {
@@ -44,7 +45,7 @@ export function PurchaseNotice() {
 
     return (
         <Cover visible>
-            <View style={styles.overlay}>
+            <View style={[styles.overlay, { backgroundColor: theme.popupShade }]}>
                 <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
                     <Text style={[styles.body, { color: theme.bodyText }]}>{NOTICE}</Text>
                     <TouchableOpacity
@@ -80,7 +81,6 @@ export function PurchaseNotice() {
 const styles = StyleSheet.create({
     overlay: {
         flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.4)',
         justifyContent: 'center',
         alignItems: 'center',
         padding: 20,

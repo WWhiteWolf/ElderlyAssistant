@@ -11,6 +11,7 @@
 // The scheduler writes the record; the housing reads it and speaks.
 
 import { dayKeyOf, noonOfDayKey, startOfDayAhead, weekdayDateText } from '../constants/dates.ts';
+import { PAGE_LABELS } from '../constants/page-names.ts';
 
 /**
  * How many runs are kept.
@@ -102,7 +103,7 @@ export const NOTICE_TITLE = 'Some reminders did not reach you';
 export const NOTICE_ATTENTION_TITLE = 'Some reminders need attention';
 
 export const NOTICE_FOOTER =
-    'Settings › Scheduled Reminders shows what your phone is holding.';
+    `${PAGE_LABELS.settings} › ${PAGE_LABELS.reminders} shows what your phone is holding.`;
 
 type FaultKind = RunFault['kind'];
 type FaultOf<K extends FaultKind> = Extract<RunFault, { kind: K }>;
@@ -213,8 +214,8 @@ function missedDayWords(forDay: string, today: string): string | null {
     const day = noonOfDayKey(forDay);
     const now = noonOfDayKey(today);
     if (day === null || now === null) return null;
-    if (forDay === dayKeyOf(new Date(startOfDayAhead(now, -1)))) return 'yesterday';
-    return weekdayDateText(new Date(day), new Date(now));
+    if (forDay === dayKeyOf(startOfDayAhead(now, -1))) return 'yesterday';
+    return weekdayDateText(day, now);
 }
 
 /** One item the tree called missed, with the days it was missed. */
@@ -240,7 +241,7 @@ export function missesForRollover(items: MissableItem[]): Miss[] {
     for (const item of items) {
         if (item.missedDays.length === 0) continue;
         const latest = Math.max(...item.missedDays);
-        misses.push({ itemId: item.id, label: item.label, forDay: dayKeyOf(new Date(latest)) });
+        misses.push({ itemId: item.id, label: item.label, forDay: dayKeyOf(latest) });
     }
     return misses;
 }

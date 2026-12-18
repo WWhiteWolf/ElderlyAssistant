@@ -94,7 +94,7 @@ export function restoreOf(backup: CheckedBackup, now: number): Restore {
         if (value !== undefined) restore[name] = value;
     }
     Object.assign(restore, settingsFromBackup(backup.data));
-    for (const name of savedNamesWhereBackup('today')) restore[name] = dayKeyOf(new Date(now));
+    for (const name of savedNamesWhereBackup('today')) restore[name] = dayKeyOf(now);
     for (const name of savedNamesWhereBackup('cleared')) restore[name] = null;
     return restore;
 }

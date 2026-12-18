@@ -118,11 +118,11 @@ export async function runBackupRestoreTests(): Promise<void> {
     });
 
     await asyncTest('An older backup starts from the day of the restore, with no day before it called missed', async () => {
-        const old = dayKeyOf(new Date(2026, 10, 3));
+        const old = dayKeyOf(new Date(2026, 10, 3).getTime());
         const { store, app } = phoneWith({});
         await replaceOn(app, backupOf({ [NAME('lastRolledDay')]: old }));
         const started = store[NAME('lastRolledDay')] ?? '';
-        assertSame(started, dayKeyOf(new Date(NOW)), 'the backup\'s own day is not taken');
+        assertSame(started, dayKeyOf(NOW), 'the backup\'s own day is not taken');
         const missedOn = (from: string, day: Date) =>
             missablesDueOnDays([pills], unprocessedDays(from, day)).flatMap((one) => one.missedDays).length;
         const tomorrow = new Date(2026, 11, 14, 9, 0);

@@ -7,7 +7,9 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { PAGE_LABELS } from '../constants/page-names';
+import { Theme } from '../constants/theme-colors';
 
 type Stage = 'repeat' | 'every' | 'kind';
 
@@ -48,11 +50,11 @@ export default function WhereScreen() {
     } else if (stage === 'every') {
         title = 'How often does this come round?';
         choices = [
-            { label: 'Daily', onPress: () => openForm('daily') },
-            { label: 'Weekly', onPress: () => openForm('weekly') },
-            { label: 'Monthly', onPress: () => openForm('monthly') },
-            { label: 'Quarterly', onPress: () => openForm('quarterly') },
-            { label: 'Yearly', onPress: () => openForm('yearly') },
+            { label: PAGE_LABELS.daily, onPress: () => openForm('daily') },
+            { label: PAGE_LABELS.weekly, onPress: () => openForm('weekly') },
+            { label: PAGE_LABELS.monthly, onPress: () => openForm('monthly') },
+            { label: PAGE_LABELS.quarterly, onPress: () => openForm('quarterly') },
+            { label: PAGE_LABELS.yearly, onPress: () => openForm('yearly') },
             { label: 'For a birthday reminder', onPress: () => openForm('birthdays') },
         ];
     } else {
@@ -60,7 +62,7 @@ export default function WhereScreen() {
             "If it has a date and time, like a doctor's visit, that is Appointment. If it is something you want to do someday, with no date, that is Bucket List.";
         choices = [
             { label: 'Appointment', onPress: () => openForm('appointments') },
-            { label: 'Bucket List', onPress: () => openForm('bucketlist') },
+            { label: PAGE_LABELS.bucketlist, onPress: () => openForm('bucketlist') },
         ];
     }
 
@@ -97,7 +99,7 @@ const makeStyles = (t: Theme) =>
     StyleSheet.create({
         overlay: {
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: t.popupShade,
             justifyContent: 'center',
             alignItems: 'center',
             padding: 20,

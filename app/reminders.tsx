@@ -23,7 +23,9 @@ import { Cover } from '../components/Cover';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
 import { ReadFailure } from '../components/ReadFailure';
 import { useReadWhenSeen, useSavedReminders } from '../components/SavedReminders';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
+import { Theme } from '../constants/theme-colors';
 import { chosenOptionLinesOfItem } from '../modules/chosen-options';
 import { CEILING } from '../scheduler/reconcile';
 import {
@@ -106,7 +108,7 @@ export default function RemindersScreen() {
                         <HeaderButton onPress={() => router.back()}>
                             <Text style={styles.headerBtnText}>Back</Text>
                         </HeaderButton>
-                        <Text style={styles.title}>Scheduled Reminders</Text>
+                        <Text style={styles.title}>{PAGE_LABELS.reminders}</Text>
                         <View style={styles.headerSpacer} />
                     </View>
                 }
@@ -132,7 +134,7 @@ export default function RemindersScreen() {
                 {holding === 'unread' ? (
                     <View style={styles.unread}>
                         <ReadFailure
-                            title="Daily Reminders could not read which reminders your phone has set."
+                            title={`${APP_NAME} could not read which reminders your phone has set.`}
                             leftAlone="The reminders on your phone were left alone."
                         />
                     </View>
@@ -353,7 +355,7 @@ const makeStyles = (t: Theme) =>
 
         modalOverlay: {
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: t.popupShade,
             justifyContent: 'center',
             alignItems: 'center',
             padding: 20,

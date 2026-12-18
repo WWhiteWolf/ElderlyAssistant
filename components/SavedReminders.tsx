@@ -2,6 +2,7 @@
 // read. A list that could not be read is unknown, not empty, so each of these
 // says which it was.
 
+import { APP_NAME } from '../constants/page-names';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { AppState } from 'react-native';
@@ -83,7 +84,7 @@ export function useSavedRemindersOnce(
 export function RemindersUnread() {
     return (
         <ReadFailure
-            title="Daily Reminders could not read your saved reminders."
+            title={`${APP_NAME} could not read your saved reminders.`}
             leftAlone="Your reminders already on this phone were left alone."
             wayBack={REPLACE_IS_THE_WAY_BACK}
         />

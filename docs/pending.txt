@@ -73,8 +73,8 @@ apart and steer the code wrong.
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 134 of them, 73 finished, 1 withdrawn, 11 about the
-   tests and left out, and 49 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 134 of them, 82 finished, 1 withdrawn, 11 about the
+   tests and left out, and 40 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
@@ -123,8 +123,8 @@ apart and steer the code wrong.
    shared pieces the pages are built from: findings 71 to 94, and 119. Part
    five, the pages themselves: findings 95 to 118. What is fixed of parts two
    to five is on your phone in build 142 (Pending 2 to 7), or waits for the
-   next build (Pending 13 to 17, and findings 45, 49, 52, 53, 55, 56 and
-   134, which change nothing you see). The rest are not built.
+   next build (Pending 13 to 17 and 19, and findings 45, 49, 52, 53, 55, 56
+   and 134, which change nothing you see). The rest are not built.
    Still going wrong in the app, from part five:
    - The first pop-up a new person sees cannot be scrolled, so with very
      large letters "Got it" can be off the screen. Worked out, not seen
@@ -148,11 +148,50 @@ apart and steer the code wrong.
    To bring up on its own: whether un-checking, deleting, deleting a
    missed line and reordering should wait for payment after the free
    month, as they do now.
-   Your decisions from part three, not built yet: the color tuner page
-   comes out; the
-   glow behind the Home tiles, switched off now, is gone for good, and its
-   code is cleaned out; and the small headings and gray hint lines on
-   Light are made darker.
+   Part three is the work now, in the order you approved: the removals
+   first, then the colors file split so the Mac tests can reach the colors,
+   then the darker lettering, the launch flash, the pop-up gray, the names,
+   and the dates file. Piece one, the removals, is done on the Mac and
+   rides the next build: the color tuner page and an old colors file
+   nothing read are deleted, and the glow's code is cleaned out. Nothing
+   you see changes — the glow was already off, and the tuner was a file on
+   the Mac, never in the app. Piece two is also done on the Mac: the
+   themes' colors and the lighten-and-darken sums behind Letters and Page
+   now live in their own plain file, theme-colors.ts — your name choice —
+   so the Mac tests finally reach them; nine new tests prove every step
+   shows on both themes, and the three-step limit is named once and read
+   everywhere it is used. Nothing you see changes. Piece three, your
+   decision, is done on the Mac and you will see it on the next build: on
+   Light, the small headings on Settings and Scheduled Reminders and the
+   gray hint line at the top of each reminder list are darker — the
+   headings the same teal at a darker depth, the hint line a darker gray —
+   at the strength the usual advice asks for small print. A test now holds
+   that strength in place. How it looks is yours to judge on the phone.
+   Piece four is done on the Mac too: the launch picture now stays up
+   until your saved colors are read, so with Dark chosen the app can no
+   longer flash light for a moment when it opens. The Mac tests cannot
+   reach the phone's launch, so this one is tried on the phone: with Dark
+   on, close the app fully and open it again. Piece five is done on the
+   Mac: the gray shade behind every pop-up, and the soft shadow under the
+   little pictures on Home and Backup, were each written out by hand in
+   several files; both are now colors of the theme, written once. Nothing
+   you see changes. Piece six is done on the Mac: the app's name and the
+   page names were typed out by hand in over a dozen places; every one now
+   reads the one names file, so a rename is one change. One thing you will
+   see: the foot of Settings said "v1.0" by hand; it now reads the real
+   version from the app, so on the next build it says the version that
+   build carries. Piece seven is done on the Mac: the dates file took a
+   moment two ways, and now takes it one way everywhere, with every caller
+   brought in line. Nothing you see changes. Piece eight, the last, is
+   done: the design document said the month delay in two places and now
+   says it once; the wrong comments found in the constants files are put
+   right; and one theme color carried a name from an old job and now says
+   what it is. With that, part three is finished: every finding is fixed
+   or has its place — the test finding waits with the other test items,
+   the Guide's two copies wait for the Guide rewrite, and two comments in
+   the dates file come right with two small strays already listed for the
+   later parts. Part four, the shared pieces the pages are built from, is
+   next in your order.
 7. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose
    dates change with the year, such as the holiday dates and the moon
    dates you type in, is worked out once, in one place, at the start
@@ -485,6 +524,20 @@ Things waiting on something — mostly on a build.
    To try on the phone, once it is on one: mark something Done, export a
    backup, Replace from an older backup and see the Done still there; and
    answer an alert with the app closed, then export and send the file.
+19. PART THREE OF THE CODE ANALYSIS. Built on the Mac; it needs a new
+   build. Three things to see:
+   - On Light, the small headings on Settings and Scheduled Reminders and
+     the gray hint lettering are darker. How it looks is yours to judge.
+   - The foot of Settings says the version that build carries, in place
+     of the typed "v1.0".
+   - With Dark on, close the app fully and open it again. It should go
+     straight from the launch picture to your dark pages, with no light
+     flash.
+   The rest of part three changes nothing you see: the tuner page, the
+   old colors file and the glow's code are gone; the colors and their
+   sums live in their own tested file; the pop-up shade, the picture
+   shadow, the app's name and the page names each have one home; and the
+   dates file takes a moment one way.
 
 
 NOTED, NOT STARTED

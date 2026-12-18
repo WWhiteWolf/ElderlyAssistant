@@ -203,5 +203,5 @@ function keyPartOf(shaped: ShapedItem, lead: LeadTime, at: number): string {
  * down and put it back once.
  */
 function dayStamp(at: number): string {
-    return dayKeyOf(new Date(at)).replaceAll('-', '');
+    return dayKeyOf(at).replaceAll('-', '');
 }

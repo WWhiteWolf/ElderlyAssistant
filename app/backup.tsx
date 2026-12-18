@@ -11,7 +11,9 @@ import {
     View,
 } from 'react-native';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
-import { Theme, useTheme, useThemeControls } from '../constants/Themes';
+import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
+import { useTheme, useThemeControls } from '../constants/Themes';
+import { Theme } from '../constants/theme-colors';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
 import {
@@ -30,11 +32,11 @@ const FILE_PROBLEMS: Record<BackupProblem, { title: string; message: string }> =
     },
     notOurs: {
         title: 'Not a backup from this app',
-        message: 'That file is not a backup made by Daily Reminders. Nothing was changed.',
+        message: `That file is not a backup made by ${APP_NAME}. Nothing was changed.`,
     },
     otherVersion: {
         title: 'Not a current backup',
-        message: 'That file was made by a different version of Daily Reminders. Nothing was changed.',
+        message: `That file was made by a different version of ${APP_NAME}. Nothing was changed.`,
     },
     unreadableReminders: {
         title: 'Reminders could not be read',
@@ -55,7 +57,7 @@ function leftOutWords(names: (string | null)[]): string {
         : [...named, unnamed === 1 ? 'one with no name' : `${unnamed} with no name`];
     const count = names.length === 1 ? '1 reminder' : `${names.length} reminders`;
     const them = names.length === 1 ? 'it' : 'them';
-    return `\n\n${count} in this backup will be left out, because this version of Daily Reminders does not know ${them}: ${listed.join(', ')}.`;
+    return `\n\n${count} in this backup will be left out, because this version of ${APP_NAME} does not know ${them}: ${listed.join(', ')}.`;
 }
 
 export default function BackupScreen() {
@@ -168,7 +170,7 @@ export default function BackupScreen() {
                         <HeaderButton onPress={() => router.back()}>
                             <Text style={styles.headerBtnText}>Back</Text>
                         </HeaderButton>
-                        <Text style={styles.title}>Backup & Restore</Text>
+                        <Text style={styles.title}>{PAGE_LABELS.backup}</Text>
                         <View style={styles.headerSpacer} />
                     </View>
                 }
@@ -258,13 +260,7 @@ const makeStyles = (t: Theme) =>
         bigBtnIcon: {
             fontSize: 34,
             marginBottom: 8,
-            ...(t.iconShadow
-                ? {
-                      textShadowColor: 'rgba(0,0,0,0.5)',
-                      textShadowOffset: { width: 0, height: 1 },
-                      textShadowRadius: 3,
-                  }
-                : null),
+            ...(t.iconShadow ?? {}),
         },
         bigBtnText: { fontSize: 22, fontWeight: '600', color: t.cardTitle },
         bigBtnSub: { fontSize: 15, color: t.mutedText, marginTop: 4 },

@@ -198,12 +198,12 @@ export function nthWeekdayInMonth(year: number, month: number, weekdayNumber: nu
 
 /**
  * A day as the app saves it for itself: 2026-12-10, the day on the phone's
- * own calendar that `when` falls on. It is always this one fixed form, never
- * the phone's own way of writing a date, so a change of the phone's region
- * setting changes nothing, and it reads back with `noonOfDayKey`.
+ * own calendar that this moment falls on. It is always this one fixed form,
+ * never the phone's own way of writing a date, so a change of the phone's
+ * region setting changes nothing, and it reads back with `noonOfDayKey`.
  */
-export function dayKeyOf(when: Date): string {
-    const on = civilDayOf(when.getTime());
+export function dayKeyOf(stamp: number): string {
+    const on = civilDayOf(stamp);
     const month = String(on.month + 1).padStart(2, '0');
     const day = String(on.day).padStart(2, '0');
     return `${on.year}-${month}-${day}`;
@@ -244,9 +244,9 @@ export function sameCivilDay(a: CivilDay, b: CivilDay): boolean {
     return a.year === b.year && a.month === b.month && a.day === b.day;
 }
 
-/** True when this year, month and day are the calendar day `when` falls on. Months count from 0. */
-export function isSameDate(year: number, month: number, day: number, when: Date): boolean {
-    return sameCivilDay({ year, month, day }, civilDayOf(when.getTime()));
+/** True when this year, month and day are the calendar day this moment falls on. Months count from 0. */
+export function isSameDate(year: number, month: number, day: number, stamp: number): boolean {
+    return sameCivilDay({ year, month, day }, civilDayOf(stamp));
 }
 
 /** True when two moments fall on the same calendar day. */
@@ -309,16 +309,16 @@ export function fullDateText(year: number, month: number, day: number): string {
 }
 
 /** "Dec 9" for a day in this year, and "Dec 9, 2027" for a day in another. */
-export function dateText(when: Date, now: Date): string {
-    const on = civilDayOf(when.getTime());
-    return on.year === civilDayOf(now.getTime()).year
+export function dateText(stamp: number, now: number): string {
+    const on = civilDayOf(stamp);
+    return on.year === civilDayOf(now).year
         ? monthDayText(on.month, on.day)
         : fullDateText(on.year, on.month, on.day);
 }
 
 /** "Mon Dec 9", with the year when it is not this year's: "Mon Dec 9, 2027". */
-export function weekdayDateText(when: Date, now: Date): string {
-    return `${DAY_NAMES[weekdayOf(civilDayOf(when.getTime()))]} ${dateText(when, now)}`;
+export function weekdayDateText(stamp: number, now: number): string {
+    return `${DAY_NAMES[weekdayOf(civilDayOf(stamp))]} ${dateText(stamp, now)}`;
 }
 
 /** "Friday": the full name of the weekday this moment falls on. */

@@ -13,7 +13,8 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Theme, useTheme } from '../../../constants/Themes';
+import { useTheme } from '../../../constants/Themes';
+import { Theme } from '../../../constants/theme-colors';
 import { RemindersUnread, useSavedRemindersOnce } from '../../../components/SavedReminders';
 import type { ReminderItem } from '../../reminder-types';
 import HolidayDateRow, { TypedDatesUnread, useEnteredHolidayDates } from './holiday-date-row';
@@ -78,7 +79,7 @@ const makeStyles = (t: Theme) =>
     StyleSheet.create({
         overlay: {
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: t.popupShade,
             justifyContent: 'center',
             alignItems: 'center',
             padding: 20,

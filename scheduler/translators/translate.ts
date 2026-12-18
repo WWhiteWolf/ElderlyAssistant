@@ -28,6 +28,7 @@
 // code's work, walked from the saved year.
 
 import { dayThatExists, fullDateText, savedDayOf, timeOfDayOf, timeOfDayOrNoonOf, timeOn, twelveHourTime } from '../../constants/dates.ts';
+import { PAGE_LABELS } from '../../constants/page-names.ts';
 import type {
     DateWriteCode,
     DoneActionCode,
@@ -527,7 +528,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         allowedOptionIds: ['holidays', 'sameDayNthWeek', 'dayOfFirstFullWeek', 'whenMissed'],
         keepsLeadChipsBit: false,
         waitsUntilNearDays: 30,
-        bannerTitleTextOf: () => 'Monthly',
+        bannerTitleTextOf: () => PAGE_LABELS.monthly,
         bannerButtonsCode: 'cadenceactions',
         shiftedBannerButtonsCode: 'shifteddayactions',
         dueOf: datedDueOf,
@@ -547,7 +548,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         allowedOptionIds: ['holidays', 'whenMissed'],
         keepsLeadChipsBit: false,
         waitsUntilNearDays: 60,
-        bannerTitleTextOf: () => 'Quarterly',
+        bannerTitleTextOf: () => PAGE_LABELS.quarterly,
         bannerButtonsCode: 'cadenceactions',
         shiftedBannerButtonsCode: 'shifteddayactions',
         quarterlyStepOf: (item) => quarterlyStepCodeOf(item.intervalDays),
@@ -568,7 +569,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         allowedOptionIds: ['holidays', 'whenMissed'],
         keepsLeadChipsBit: false,
         waitsUntilNearDays: 60,
-        bannerTitleTextOf: () => 'Yearly',
+        bannerTitleTextOf: () => PAGE_LABELS.yearly,
         bannerButtonsCode: 'cadenceactions',
         shiftedBannerButtonsCode: 'shifteddayactions',
         dueOf: datedDueOf,

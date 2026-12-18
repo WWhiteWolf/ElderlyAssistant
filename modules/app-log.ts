@@ -76,7 +76,7 @@ const APP_LINES_KEPT_MS = 14 * 24 * 60 * 60 * 1000;
 
 /** The month a moment is in, such as 2026-12. */
 function monthKeyOf(at: number): string {
-    return dayKeyOf(new Date(at)).slice(0, 7);
+    return dayKeyOf(at).slice(0, 7);
 }
 
 /** The month key `back` months before `now`. Mid-month noon dodges month-length edges. */

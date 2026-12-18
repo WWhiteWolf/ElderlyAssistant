@@ -14,6 +14,7 @@ import { runReconcileTests } from './reconcile.test.ts';
 import { runDailyResetTests } from './dailyreset.test.ts';
 import { runQueueViewTests } from './queueview.test.ts';
 import { runDatesTests } from './dates.test.ts';
+import { runThemeColorsTests } from './theme-colors.test.ts';
 import { runHealthTests } from './health.test.ts';
 import { runMissCandidateTests } from './miss-candidates.test.ts';
 import { runArmDepthTests } from './armdepth.test.ts';
@@ -76,6 +77,9 @@ async function runAll(): Promise<void> {
 
     console.log('\nDates and times');
     runDatesTests();
+
+    console.log("\nThe themes' colors and the Letters and Page sums");
+    runThemeColorsTests();
 
     console.log('\nQueue view');
     runQueueViewTests();

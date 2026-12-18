@@ -99,8 +99,8 @@ not covered by any check: the phone, the pages, Done ahead of time, holiday move
 other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed.
 
-**Waiting for the next build: Pending 13 to 18.** Links and outlined buttons on the
-option pages take the card heading color, `link` in `constants/Themes.ts`; the
+**Waiting for the next build: Pending 13 to 19.** Links and outlined buttons on the
+option pages take the card heading color, `link` in `constants/theme-colors.ts`; the
 Holidays More about sentence on days of one's own is written by the app; and Holiday
 Date Needed puts a comma before "and" when it names three or more. A day of one's own
 on February 29 comes on February 28 in a year without one, for the move and on the
@@ -178,8 +178,8 @@ failed saves included (What's Next 11).
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 134 findings: 73 finished, 1 withdrawn, 11 about the tests and
-left out, and 49 open. Each finished one says so at its heading, and one with
+Every part is read. There are 134 findings: 82 finished, 1 withdrawn, 11 about the tests and
+left out, and 40 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -192,7 +192,7 @@ something left says what.
   each file asks each thing at its one home. The one hand-on kept is the
   pages' read shape, `SavedReminderListRead`, its reason beside it in the
   code (Claude's recommendation, Patrick agreed): the guard test keeps every
-  page from naming the list's storage file. Part three is next in his order.
+  page from naming the list's storage file. Part four is next in his order.
   - A finding's own account of the code is checked before it is built on: finding
     45 said the engine already asked `optionsOfferedFor`, and it did not.
   - A new code file is brought to Patrick before it is made; the index has no home
@@ -215,9 +215,29 @@ something left says what.
     holiday dates outside their queue (`replaceWith` in `modules/backup-restore.ts`).
     It reads them again straight after, so nothing goes wrong, but it is not the
     proper road.
-- **Part three, `constants/`,** findings 57 to 70. Decided (Patrick): the color
-  tuner page comes out; the glow behind the Home tiles is gone for good and its code
-  is cleaned out (finding 68); the faint lettering on Light is made darker.
+- **Part three, `constants/`,** findings 57 to 70: finished, built on the
+  Mac in eight pieces in the order Patrick approved, riding the next build.
+  What he sees change: the faint small headings and gray hint lettering on
+  Light are darker, to small print's 4.5 to 1 at Middle (his decision, a
+  test holding the condition, the look his to judge on the phone); the
+  foot of Settings says the real version through `expo-constants` instead
+  of a typed "v1.0" (60); and with Dark on, the launch picture now stays up
+  until the saved look is read, so the app cannot flash light at launch
+  (61) — not reachable by a Mac test, the phone tries it. Under the hood:
+  the tuner page, the fallback colors file and the glow's code are gone
+  (68); the themes' colors and the Letters-and-Page sums are
+  `constants/theme-colors.ts` (Patrick's name choice), plain, tested on the
+  Mac, with the three-step limit named once (69, 63); the pop-up shade and
+  the pictures' drop shadow are the theme's own (65); the app's name is
+  `APP_NAME` in `constants/page-names.ts` and every typed copy of it and of
+  the page names reads that file (64); the dates file takes a moment one
+  way, as a number (66); and the design says Delay 1 Month's days once,
+  with the wrong comments put right and `progressTrack` renamed
+  `logRowBorder` (57, 70). Still open from 70: the two `constants/dates.ts`
+  comments, which come right with two strays listed under "Seen in
+  passing". Fixed earlier: 58 (with 71) and 62 (with 99); 59 is a test
+  matter, left out; 67, the User's Guide kept twice, waits for the Guide
+  rewrite.
 - **Part four, `components/`,** findings 71 to 94, and 119. Eight are
   faults, 71 to 77 and 119. Decided (Patrick): the ring in the empty corner beside a
   page's title comes off. Still his: which name a Birthday goes by in the pop-ups,

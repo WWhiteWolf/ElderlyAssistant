@@ -2,6 +2,8 @@
 //
 // Plain, so the Mac tests load it.
 
+import { APP_NAME } from '../constants/page-names.ts';
+
 // Bump this only when the backup shape changes, so Restore can reject a file
 // whose shape this version does not understand.
 export const BACKUP_VERSION = 3;
@@ -17,7 +19,10 @@ export type BackupFileProblem = 'unreadable' | 'notOurs' | 'otherVersion';
 /** The text of a backup file made at `now`. */
 export function backupFileText(data: BackupData, now: Date): string {
     const backup = {
-        app: 'Daily Reminders',
+        // Who wrote the file, for a person looking at it; the read
+        // checks `type`, not this line, so files made under an older
+        // name still restore.
+        app: APP_NAME,
         type: BACKUP_TYPE,
         version: BACKUP_VERSION,
         exportedAt: now.toISOString(),

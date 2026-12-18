@@ -1,6 +1,7 @@
-// The User's Guide words. The Settings page reads USER_GUIDE_BLOCKS.
-// The first-load popup on Home reads FIRST_OPEN_PARAGRAPHS: the four
-// short paragraphs, then a suggestion to open the Guide.
+// The User's Guide words. The Guide's own page, app/user-guide.tsx, reads
+// USER_GUIDE_BLOCKS. The first-open popup on Home reads
+// FIRST_OPEN_PARAGRAPHS: the four short paragraphs, then a suggestion to
+// open the Guide; they are the popup's alone.
 
 export const USER_GUIDE_PARAGRAPHS = [
     "Welcome. Keep the things you want to remember here, and the app will remind you when it's time.",

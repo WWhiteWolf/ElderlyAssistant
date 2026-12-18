@@ -8,7 +8,8 @@ import {
     View,
 } from 'react-native';
 import { PAGE_LABELS } from '../constants/page-names';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { Theme } from '../constants/theme-colors';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
 import { RemindersUnread, useSavedReminders } from '../components/SavedReminders';
 import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, timeOfDayOf, timeOfDayOrder } from '../constants/dates';

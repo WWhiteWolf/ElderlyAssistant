@@ -4,7 +4,8 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { Theme } from '../constants/theme-colors';
 import type { PushBackChoice } from '../scheduler/banneractions';
 import { Cover } from './Cover';
 
@@ -98,7 +99,7 @@ const makeStyles = (t: Theme) =>
     StyleSheet.create({
         modalOverlay: {
             alignItems: 'center',
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: t.popupShade,
             flex: 1,
             justifyContent: 'center',
             padding: 20,

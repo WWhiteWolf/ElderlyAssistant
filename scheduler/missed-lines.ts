@@ -26,16 +26,15 @@ export interface MissedLine {
  * the ones `missedDaysShowing` gives, oldest first.
  */
 export function missedLinesOf(days: number[], now: number): MissedLine[] {
-    const today = new Date(now);
     const sorted = days.slice().sort((a, b) => a - b);
     const own = sorted.slice(-MISSED_LINES_OF_THEIR_OWN).reverse();
     const folded = sorted.slice(0, Math.max(0, sorted.length - MISSED_LINES_OF_THEIR_OWN));
-    const lines: MissedLine[] = own.map((day) => ({ days: [day], words: `Missed ${weekdayDateText(new Date(day), today)}` }));
+    const lines: MissedLine[] = own.map((day) => ({ days: [day], words: `Missed ${weekdayDateText(day, now)}` }));
     if (folded.length === 1) {
-        lines.push({ days: folded, words: `Missed 1 more day, ${dateText(new Date(folded[0]), today)}` });
+        lines.push({ days: folded, words: `Missed 1 more day, ${dateText(folded[0], now)}` });
     } else if (folded.length > 1) {
-        const first = dateText(new Date(folded[0]), today);
-        const last = dateText(new Date(folded[folded.length - 1]), today);
+        const first = dateText(folded[0], now);
+        const last = dateText(folded[folded.length - 1], now);
         lines.push({ days: folded, words: `Missed ${folded.length} more days, ${first} to ${last}` });
     }
     return lines;
@@ -49,6 +48,6 @@ export function missedLinesOf(days: number[], now: number): MissedLine[] {
  * 170-new).
  */
 export function comingUpWordsOf(due: number, hasTime: boolean, now: number): string {
-    const day = weekdayDateText(new Date(due), new Date(now));
+    const day = weekdayDateText(due, now);
     return hasTime ? `Coming up ${day}, ${twelveHourTimeOf(due)}` : `Coming up ${day}`;
 }

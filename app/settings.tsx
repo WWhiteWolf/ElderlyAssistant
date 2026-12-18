@@ -1,4 +1,5 @@
 import { Cover } from '../components/Cover';
+import Constants from 'expo-constants';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -16,7 +17,9 @@ import {
 import DateTimeControl from '../components/DateTimeControl';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
 import { twelveHourTime, type TimeOfDay } from '../constants/dates';
-import { Theme, useTheme, useThemeControls } from '../constants/Themes';
+import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
+import { useTheme, useThemeControls } from '../constants/Themes';
+import { LOOK_STEPS_EACH_WAY, Theme } from '../constants/theme-colors';
 import { phoneStorage } from '../modules/phone-storage';
 import { appLog } from '../modules/app-log';
 import { setAlerts } from '../modules/reminder-items';
@@ -25,6 +28,11 @@ import { DEFAULT_CLOCK_TIMES, readClockTimes, writeClockTime } from '../schedule
 import type { ClockTimes } from '../scheduler/leadmoments';
 
 const FEEDBACK_MAIL = 'jojoMurphy@tuta.com';
+
+// The version the app itself carries, asked of expo-constants: the project's
+// own, or the binary's. Shown at the foot of the page; empty shows the name
+// alone rather than a made-up number.
+const appVersion = Constants.expoConfig?.version ?? Constants.nativeApplicationVersion ?? '';
 
 type WorkedAnswer = 'Yes' | 'Mostly' | 'No' | '';
 
@@ -57,17 +65,17 @@ function LookStepper({
             <Text style={[styles.settingLabel, styles.choiceLabel]}>{label}</Text>
             <View style={styles.lookStepRow}>
                 <TouchableOpacity
-                    style={[styles.ratingStep, value <= -3 && styles.lookStepDim]}
+                    style={[styles.ratingStep, value <= -LOOK_STEPS_EACH_WAY && styles.lookStepDim]}
                     onPress={() => onChange(value - 1)}
-                    disabled={value <= -3}
+                    disabled={value <= -LOOK_STEPS_EACH_WAY}
                 >
                     <Text style={styles.ratingStepText}>−</Text>
                 </TouchableOpacity>
                 <Text style={styles.lookStepValue}>{lookShiftLabel(value)}</Text>
                 <TouchableOpacity
-                    style={[styles.ratingStep, value >= 3 && styles.lookStepDim]}
+                    style={[styles.ratingStep, value >= LOOK_STEPS_EACH_WAY && styles.lookStepDim]}
                     onPress={() => onChange(value + 1)}
-                    disabled={value >= 3}
+                    disabled={value >= LOOK_STEPS_EACH_WAY}
                 >
                     <Text style={styles.ratingStepText}>+</Text>
                 </TouchableOpacity>
@@ -170,7 +178,7 @@ export default function SettingsScreen() {
 
     const sendFeedback = async () => {
         const body =
-            `Daily Reminders Feedback\n\n` +
+            `${APP_NAME} Feedback\n\n` +
             `1. Did the app work correctly?\n${worked || '(not answered)'}\n\n` +
             `2. Do you find anything confusing or hard to use?\n${confusing.trim() || '(none)'}\n\n` +
             `3. Are there any features you would like it to have?\n${wanted.trim() || '(none)'}\n\n` +
@@ -178,7 +186,7 @@ export default function SettingsScreen() {
             `5. Rating: ${rating}%`;
         const url =
             `mailto:${FEEDBACK_MAIL}` +
-            `?subject=${encodeURIComponent('Daily Reminders Feedback')}` +
+            `?subject=${encodeURIComponent(`${APP_NAME} Feedback`)}` +
             `&body=${encodeURIComponent(body)}`;
         try {
             await Linking.openURL(url);
@@ -197,7 +205,7 @@ export default function SettingsScreen() {
                         <HeaderButton onPress={() => { if (router.canDismiss()) router.dismissAll(); router.replace('/home'); }}>
                             <Text style={styles.headerBtnText}>Home</Text>
                         </HeaderButton>
-                        <Text style={styles.title}>Settings</Text>
+                        <Text style={styles.title}>{PAGE_LABELS.settings}</Text>
                         <HeaderButton />
                     </View>
                 }
@@ -302,7 +310,7 @@ export default function SettingsScreen() {
                             Patrick's ruling at #5-new. */}
                         <TouchableOpacity style={[styles.settingRow, styles.settingRowBorder]} onPress={() => router.push('/reminders')}>
                             <View style={{ flex: 1 }}>
-                                <Text style={styles.settingLabel}>Scheduled Reminders</Text>
+                                <Text style={styles.settingLabel}>{PAGE_LABELS.reminders}</Text>
                                 <Text style={styles.settingHint}>See what the app is set to remind you about</Text>
                             </View>
                             <Text style={styles.settingArrow}>›</Text>
@@ -313,7 +321,7 @@ export default function SettingsScreen() {
                     <View style={styles.settingCard}>
                         <TouchableOpacity style={styles.settingRow} onPress={() => router.push('/backup')}>
                             <View style={{ flex: 1 }}>
-                                <Text style={styles.settingLabel}>Backup & Restore</Text>
+                                <Text style={styles.settingLabel}>{PAGE_LABELS.backup}</Text>
                                 <Text style={styles.settingHint}>Save or restore all your data</Text>
                             </View>
                             <Text style={styles.settingArrow}>›</Text>
@@ -323,7 +331,7 @@ export default function SettingsScreen() {
                     <View style={[styles.settingCard, styles.tileAfter]}>
                         <TouchableOpacity style={styles.settingRow} onPress={() => router.push('/user-guide')}>
                             <View style={{ flex: 1 }}>
-                                <Text style={styles.settingLabel}>User's Guide</Text>
+                                <Text style={styles.settingLabel}>{PAGE_LABELS.userGuide}</Text>
                                 <Text style={styles.settingHint}>How to use this app</Text>
                             </View>
                             <Text style={styles.settingArrow}>›</Text>
@@ -340,7 +348,7 @@ export default function SettingsScreen() {
                         </TouchableOpacity>
                     </View>
 
-                    <Text style={styles.versionText}>Daily Reminders v1.0</Text>
+                    <Text style={styles.versionText}>{APP_NAME}{appVersion ? ` v${appVersion}` : ''}</Text>
 
                 </ScrollView>
             </PageFrame>
@@ -572,7 +580,7 @@ const makeStyles = (t: Theme) =>
 
         modalOverlay: {
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
+            backgroundColor: t.popupShade,
             justifyContent: 'center',
             alignItems: 'center',
             padding: 20,

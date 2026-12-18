@@ -3,7 +3,8 @@
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { WeekdayChipRow } from '../../../components/OptionPageParts';
-import { Theme, useTheme } from '../../../constants/Themes';
+import { useTheme } from '../../../constants/Themes';
+import { Theme } from '../../../constants/theme-colors';
 import type { OptionPageProps } from '../option-shape';
 import { AFTER_DAY_LIMITS, type DayOfFirstFullWeekValue } from './meaning';
 

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Cover } from './Cover';
 import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { Theme } from '../constants/theme-colors';
 import { MONTH_NAMES, dayThatExists, daysInMonth, halfOfDay, twelveHourOf, twentyFourHourTime } from '../constants/dates';
 
 // Shared date/time control (#58). One control for every page's date and

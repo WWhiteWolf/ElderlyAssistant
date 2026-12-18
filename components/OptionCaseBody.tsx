@@ -1,5 +1,6 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { Theme } from '../constants/theme-colors';
 import { listedValueOf, withOptionChange, type OptionCase, type OptionValues } from '../modules/options/all-options';
 import { OPTION_PAGE_BY_ID } from '../modules/options/all-option-pages';
 import type { ReminderKind } from '../modules/reminder-types';

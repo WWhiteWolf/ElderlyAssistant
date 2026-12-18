@@ -134,7 +134,7 @@ export function shadedDaysInMonth(item: ShapedItem, year: number, month: number)
         if (found === null) {
             continue;
         }
-        if (isSameDate(year, month, day, new Date(found.moment))) {
+        if (isSameDate(year, month, day, found.moment)) {
             days.push(day);
         }
     }

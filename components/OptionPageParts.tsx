@@ -4,7 +4,8 @@
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { DAY_NAMES } from '../constants/dates';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { Theme } from '../constants/theme-colors';
 
 /** One button for the side a person opts into; tapped again, it is off. */
 export function OneButton({

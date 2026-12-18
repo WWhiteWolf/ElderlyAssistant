@@ -197,10 +197,10 @@ export function createReminderLogs(storage: ReadingStorage & SavingStorage): Rem
             await logs[before.kind].change((lines) => withLinesAdded(lines, [{
                 what,
                 name: before.label,
-                day: dayKeyOf(new Date(days.on)),
+                day: dayKeyOf(days.on),
                 hour: tapped.getHours(),
                 minute: tapped.getMinutes(),
-                ...(days.due === null ? {} : { due: dayKeyOf(new Date(days.due)) }),
+                ...(days.due === null ? {} : { due: dayKeyOf(days.due) }),
                 note: '',
             }]));
         },
@@ -218,7 +218,7 @@ export function createReminderLogs(storage: ReadingStorage & SavingStorage): Rem
                 const lines = days.map((day) => ({
                     what: 'missed' as const,
                     name: item.label,
-                    day: dayKeyOf(new Date(day)),
+                    day: dayKeyOf(day),
                     ...timeOfDayOf(item),
                     note: '',
                 }));

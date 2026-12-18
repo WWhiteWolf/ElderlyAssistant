@@ -14,7 +14,8 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
-import { Theme, useTheme } from '../../../constants/Themes';
+import { useTheme } from '../../../constants/Themes';
+import { Theme } from '../../../constants/theme-colors';
 import { monthDayText, noonOn } from '../../../constants/dates';
 import type { EnteredHolidayDate } from '../../../scheduler/inputshape';
 import { appLog } from '../../app-log';

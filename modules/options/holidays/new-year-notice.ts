@@ -10,7 +10,7 @@ import { Alert } from 'react-native';
 import { phoneStorage } from '../../phone-storage';
 import { datesOf, lostDatesMarkOf, typedDateStore } from './holiday-dates';
 import { newYearNoticeStep } from './new-year';
-import { dayKeyOf } from '../../../constants/dates';
+import { civilDayOf, dayKeyOf } from '../../../constants/dates';
 import { SAVED } from '../../../constants/saved-names';
 import { sharePresentation } from '../../../scheduler/opening';
 import { readReminderItems } from '../../reminder-items';
@@ -33,11 +33,11 @@ async function presentNewYearNotice(): Promise<void> {
         const typed = await typedDateStore.read();
         if (typed.failed) return;
 
-        const now = new Date();
+        const now = Date.now();
         const todayKey = dayKeyOf(now);
         const step = newYearNoticeStep({
             items: saved.items,
-            year: now.getFullYear(),
+            year: civilDayOf(now).year,
             enteredList: datesOf(typed.items),
             lostMark: lostDatesMarkOf(typed.items),
             todayKey,

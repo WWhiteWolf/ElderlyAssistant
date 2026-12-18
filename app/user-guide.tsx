@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import { HeaderButton, PageFrame } from '../components/PageFrame';
 import { PAGE_LABELS } from '../constants/page-names';
-import { Theme, useTheme } from '../constants/Themes';
+import { useTheme } from '../constants/Themes';
+import { Theme } from '../constants/theme-colors';
 import { USER_GUIDE_BLOCKS } from '../constants/user-guide';
 
 /** Draw **this** as heavier type. The working Guide and the in-app copy use the same marks. */

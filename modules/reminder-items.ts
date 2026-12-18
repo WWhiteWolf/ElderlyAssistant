@@ -458,5 +458,5 @@ export function snoozeLineOf(item: ReminderItem): string | null {
     if (!snoozedLineShows(item, now) || item.snoozedUntil == null) return null;
     const time = twelveHourTimeOf(item.snoozedUntil);
     if (sameCalendarDay(item.snoozedUntil, now)) return `Snoozed till: ${time}`;
-    return `Snoozed to ${weekdayDateText(new Date(item.snoozedUntil), new Date(now))} at ${time}`;
+    return `Snoozed to ${weekdayDateText(item.snoozedUntil, now)} at ${time}`;
 }
