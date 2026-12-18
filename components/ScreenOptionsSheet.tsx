@@ -16,9 +16,7 @@ export default function ScreenOptionsSheet({
     onValuesChange,
     kind,
     startId,
-    warning,
     onClose,
-    onDone,
 }: {
     visible: boolean;
     cases: OptionCase[];
@@ -27,9 +25,8 @@ export default function ScreenOptionsSheet({
     /** The kind of the reminder being edited. */
     kind: ReminderKind;
     startId?: string | null;
-    warning?: string;
+    /** Closes the sheet: Done, and Back from the top level. */
     onClose: () => void;
-    onDone: () => void;
 }) {
     const theme = useTheme();
     const styles = makeStyles(theme);
@@ -67,7 +64,7 @@ export default function ScreenOptionsSheet({
                                     <Text style={styles.headerBtnText}>Back</Text>
                                 </HeaderButton>
                                 <Text style={styles.title}>{explanation?.title ?? (openCase ? openCase.name : PAGE_LABELS.options)}</Text>
-                                <HeaderButton onPress={onDone}>
+                                <HeaderButton onPress={onClose}>
                                     <Text style={styles.headerBtnText}>Done</Text>
                                 </HeaderButton>
                             </View>
@@ -94,11 +91,6 @@ export default function ScreenOptionsSheet({
                             <TouchableOpacity style={styles.guideBtn} onPress={() => setExplaining('guide')}>
                                 <Text style={styles.guideBtnText}>Guide</Text>
                             </TouchableOpacity>
-                            {warning ? (
-                                <View style={styles.settingCard}>
-                                    <Text style={styles.warningText}>{warning}</Text>
-                                </View>
-                            ) : null}
                             {cases.length > 0 ? (
                                 <View style={styles.settingCard}>
                                     {cases.map((one, i) => (
@@ -175,7 +167,6 @@ const makeStyles = (t: Theme) =>
         tileIcon: { fontSize: 16 },
         settingLabel: { flex: 1, fontSize: 16, color: t.cardTitle, fontWeight: '500' },
         settingArrow: { fontSize: 22, color: t.settingArrow },
-        warningText: { fontSize: 16, color: t.bodyText, lineHeight: 22, padding: 16 },
         explainText: { fontSize: 17, color: t.bodyText, lineHeight: 24, padding: 16 },
         guideBtn: {
             alignSelf: 'flex-end',

@@ -49,7 +49,7 @@ function saveNew(kind: ReminderKind, hasTime: boolean, whenMissed: WhenMissedCod
         name: 'Thing',
         editKind: kind,
         pendingDay: 3,
-        pendingTime: hasTime ? new Date(2026, 8, 1, 8, 0, 0, 0) : null,
+        pendingTime: hasTime ? { hour: 8, minute: 0 } : null,
         pendingDate: new Date(2026, 8, 10, 9, 0, 0, 0),
         timeSet: hasTime,
         reminders: [],

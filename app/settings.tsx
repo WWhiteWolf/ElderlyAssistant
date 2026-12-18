@@ -36,11 +36,6 @@ const appVersion = Constants.expoConfig?.version ?? Constants.nativeApplicationV
 
 type WorkedAnswer = 'Yes' | 'Mostly' | 'No' | '';
 
-/** A Settings time as a moment today, for the time picker. */
-function todayAt(time: TimeOfDay): Date {
-    return new Date(new Date().setHours(time.hour, time.minute, 0, 0));
-}
-
 function lookShiftLabel(n: number): string {
     if (n === 0) return 'Middle';
     if (n === -1) return 'A bit lighter';
@@ -96,10 +91,7 @@ export default function SettingsScreen() {
     const [clockTimes, setClockTimes] = useState<ClockTimes>(DEFAULT_CLOCK_TIMES);
     const [showTimeModal, setShowTimeModal] = useState(false);
     const [editingWhich, setEditingWhich] = useState<keyof ClockTimes>('morning');
-    const [pendingTime, setPendingTime] = useState<Date | null>(null);
-    // True while the shared control's typed time box holds a real time;
-    // Save is blocked with a warning while false (#61).
-    const [pendingTimeValid, setPendingTimeValid] = useState(true);
+    const [pendingTime, setPendingTime] = useState<TimeOfDay | null>(null);
     const [showFeedback, setShowFeedback] = useState(false);
     const [worked, setWorked] = useState<WorkedAnswer>('');
     const [confusing, setConfusing] = useState('');
@@ -136,19 +128,13 @@ export default function SettingsScreen() {
         twelveHourTime(clockTimes[which].hour, clockTimes[which].minute);
 
     const openTimeEditor = (which: keyof ClockTimes) => {
-        setPendingTime(todayAt(clockTimes[which]));
-        setPendingTimeValid(true);
+        setPendingTime(clockTimes[which]);
         setEditingWhich(which);
         setShowTimeModal(true);
     };
 
     const saveTime = async () => {
-        if (!pendingTimeValid) {
-            Alert.alert('Check Time', 'The typed time is not a real one. Fix the box outlined in red, then save.');
-            return;
-        }
-        const t = pendingTime ?? todayAt(clockTimes[editingWhich]);
-        const time: TimeOfDay = { hour: t.getHours(), minute: t.getMinutes() };
+        const time = pendingTime ?? clockTimes[editingWhich];
         if (!(await writeClockTime(phoneStorage, editingWhich, time, Date.now()))) return;
         setClockTimes((before) => ({ ...before, [editingWhich]: time }));
         await setAlerts();
@@ -361,14 +347,12 @@ export default function SettingsScreen() {
                                     {editingWhich === 'morning' ? 'Morning Reminder Time' : editingWhich === 'midday' ? 'Midday Reminder Time' : 'Evening Reminder Time'}
                                 </Text>
 
-                                {/* Shared date/time control, time-only (#61) — spinners +
-                                    type-in box, auto-padding, red-border bad-value hint. */}
+                                {/* Shared date/time control, time-only (#61). */}
                                 <DateTimeControl
                                     mode="time"
-                                    value={pendingTime ?? todayAt(clockTimes[editingWhich])}
-                                    onChange={setPendingTime}
+                                    time={pendingTime ?? clockTimes[editingWhich]}
+                                    onTimeChange={setPendingTime}
                                     timeLabel="Time"
-                                    onValidityChange={setPendingTimeValid}
                                 />
 
                                 <View style={styles.modalBtns}>

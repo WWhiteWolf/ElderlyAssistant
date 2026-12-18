@@ -12,7 +12,7 @@ import {
     timeWriteCodeOf,
     translateReminderItem,
 } from '../scheduler/translators/translate.ts';
-import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth } from '../constants/dates.ts';
+import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth, type TimeOfDay } from '../constants/dates.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
 import { nextBirthdayYear } from './birth-year.ts';
@@ -73,7 +73,9 @@ export type AssembleFormParts = {
     name: string;
     editKind: ReminderKind;
     pendingDay: number;
-    pendingTime: Date | null;
+    /** The form's time of day, apart from any day, as the picker holds it. */
+    pendingTime: TimeOfDay | null;
+    /** The form's picked day. Its clock time means nothing; the time above is the time. */
     pendingDate: Date;
     timeSet: boolean;
     reminders: LeadReminder[];
@@ -116,23 +118,20 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
         delete next.minute;
     } else if (timeCode === 'ifPendingTime') {
         if (parts.pendingTime) {
-            next.hour = parts.pendingTime.getHours();
-            next.minute = parts.pendingTime.getMinutes();
+            next.hour = parts.pendingTime.hour;
+            next.minute = parts.pendingTime.minute;
         } else {
             delete next.hour;
             delete next.minute;
         }
-    } else if (timeCode === 'alwaysPendingTime') {
+    } else if (timeCode === 'alwaysPendingTime' || timeCode === 'alwaysPendingDate') {
         // With no time picked, it is at the time of a reminder with no time.
         const t = parts.pendingTime;
-        next.hour = t === null ? NO_TIME_HOUR : t.getHours();
-        next.minute = t === null ? NO_TIME_MINUTE : t.getMinutes();
-    } else if (timeCode === 'alwaysPendingDate') {
-        next.hour = parts.pendingDate.getHours();
-        next.minute = parts.pendingDate.getMinutes();
-    } else if (parts.timeSet) {
-        next.hour = parts.pendingDate.getHours();
-        next.minute = parts.pendingDate.getMinutes();
+        next.hour = t === null ? NO_TIME_HOUR : t.hour;
+        next.minute = t === null ? NO_TIME_MINUTE : t.minute;
+    } else if (parts.timeSet && parts.pendingTime !== null) {
+        next.hour = parts.pendingTime.hour;
+        next.minute = parts.pendingTime.minute;
     } else {
         delete next.hour;
         delete next.minute;

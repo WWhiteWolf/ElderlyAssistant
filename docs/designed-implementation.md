@@ -468,17 +468,34 @@ list, or when a second file uses the storage library.
 
 When a time or a date does not have to be picked, tapping a field to
 set one still leaves a way back to none. That way back is No time on
-the date-and-time control. The 12-hour and 24-hour spinners are popups.
-Cancel puts the spinner away and restores the time from when it opened.
-Done keeps the time and puts it away. You stay on the form. Daily Set
-time opens the 12-hour popup. Quiet popup on Save when the time was last
-set with the 12-hour spinner; no popup when it was last set with the
-24-hour box or the digit spinner. When the time box is tapped, the
-keypad goes away and the spinner sits at the bottom of the screen, so
-the form stays in view (Patrick, #150-new; built 170-new). The form
-behind is not darkened, and takes no taps while the spinner is open:
-Cancel or Done puts it away. Settings' times share the control, and the
-spinner sits at the bottom there too.
+the date-and-time control. A time is set with the spinners only: the
+12-hour time opens the 12-hour wheels, and the 24-hour box opens the
+digit spinner; a time cannot be typed. The two sets of wheels are one
+pop-up, handed the wheels to show, and it works on its own draft: only
+Done hands the time to the form. Cancel puts the wheels away with
+nothing changed — the form keeps the time from when they opened, and
+wheels opened from no time leave it none. You stay on the form. Daily
+Set time opens the 12-hour pop-up. Quiet popup on Save when the time
+was last set with the 12-hour wheels; no popup when it was last set
+with the digit spinner. When the time box is tapped, the keypad goes
+away and the wheels sit at the bottom of the screen, so the form stays
+in view (Patrick, #150-new; built 170-new). The form behind is not
+darkened, and takes no taps while they are open: Cancel or Done puts
+them away. Settings' times share the control, and the wheels sit at
+the bottom there too.
+
+The control holds the time as an hour and a minute, apart from any day,
+as the saved reminder holds it, so a time of day that one calendar day
+skips — 2:30 in the morning on the day the clocks go ahead — can always
+be picked, and opening a reminder saved at such a time never shifts it.
+
+The typed date box takes MM/DD/YY, zeros added when the box loses
+focus, and only a real calendar day; a box holding anything else goes
+red, and the page blocks Save until it is fixed. On a kind that keeps a
+year of birth, the box shows and asks for the year in all four digits
+and does not take two, since 45 could be 1945 or 2045 and nothing is
+guessed. A birthdate still to come is not saved: Save says so and
+stops; its words are in `app/item-edit.tsx`.
 
 ## What Done does
 
@@ -780,7 +797,7 @@ log line (`modules/history-log.ts`), and `doneLogDays` in
 `scheduler/done-log.ts` decides both days.
 
 **The time on a log line is the 12-hour time**, "9:15 AM", the
-same as every other time the app writes, with no leading zero. The typed 24-hour box and
+same as every other time the app writes, with no leading zero. The control's 24-hour box and
 the stored Settings times keep the 24-hour form.
 
 ## The app's own log

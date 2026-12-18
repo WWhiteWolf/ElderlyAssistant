@@ -386,7 +386,7 @@ export function runTapTests(): void {
             const values = optionValuesFromItem(skipped);
             const changed = assembleFormItem({
                 existing: skipped, id: 'r', name: 'Rent', editKind: 'monthly',
-                pendingDay: 0, pendingTime: null, pendingDate: new Date(feb(8, 9)), timeSet: true,
+                pendingDay: 0, pendingTime: { hour: 9, minute: 0 }, pendingDate: new Date(feb(8, 9)), timeSet: true,
                 reminders: [], quarterlyStep: 'none', note: '', nowMs: feb(7, 11),
                 optionValues: { ...values, holidays: withHolidayChange(values.holidays, { dayAfter: true }) },
             });

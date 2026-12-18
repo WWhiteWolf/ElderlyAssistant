@@ -53,7 +53,7 @@ export function ReminderItemRow({
     /** The Done tick shows. The tree says so, and the page keeps this current. */
     ticked: boolean;
     onTap: () => void;
-    onDragStart: (id: string, y: number) => void;
+    onDragStart: (id: string) => void;
     onDragMove: (y: number) => void;
     onDragEnd: () => void;
     onSnooze: () => void;
@@ -76,7 +76,7 @@ export function ReminderItemRow({
     onDragEndRef.current = onDragEnd;
 
     const tapJS = useCallback(() => { onTapRef.current(); }, []);
-    const startJS = useCallback((id: string, y: number) => { onDragStartRef.current(id, y); }, []);
+    const startJS = useCallback((id: string) => { onDragStartRef.current(id); }, []);
     const moveJS = useCallback((y: number) => { onDragMoveRef.current(y); }, []);
     const endJS = useCallback(() => { onDragEndRef.current(); }, []);
 
@@ -90,10 +90,10 @@ export function ReminderItemRow({
     const gesture = useMemo(() => {
         const drag = Gesture.Pan()
             .activateAfterLongPress(400)
-            .onStart((e) => {
+            .onStart(() => {
                 lifted.value = 1;
                 translateY.value = 0;
-                runOnJS(startJS)(item.id, e.absoluteY);
+                runOnJS(startJS)(item.id);
             })
             .onUpdate((e) => {
                 translateY.value = e.translationY;

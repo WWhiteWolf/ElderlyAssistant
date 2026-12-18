@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -73,8 +73,8 @@ apart and steer the code wrong.
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 134 of them, 82 finished, 1 withdrawn, 11 about the
-   tests and left out, and 40 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 134 of them, 89 finished, 1 withdrawn, 11 about the
+   tests and left out, and 33 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
@@ -191,7 +191,33 @@ apart and steer the code wrong.
    the Guide's two copies wait for the Guide rewrite, and two comments in
    the dates file come right with two small strays already listed for the
    later parts. Part four, the shared pieces the pages are built from, is
-   next in your order.
+   the work now, in the order you approved: the leftovers first, then the
+   date-and-time control, the one page header and pop-up frame, Holidays'
+   typed date, the list page, the purchase, and the small copies and the
+   swipe last. Piece one, the leftovers, is done on the Mac and rides the
+   next build: the code left over from typing a time, and from To-Do's
+   optional date, is out of the date-and-time control; two warnings that
+   could never come up are gone from Settings and Edit; the Options
+   sheet and the list page lost parts nothing used. One small thing you
+   could see: when a date you typed is not a real one, Save's message now
+   says "The typed date is not a real one" — it no longer speaks of a
+   time, since a time cannot be typed any more.
+   Piece two, the date-and-time boxes, is done on the Mac and rides the
+   next build. What you will see change:
+   - A birth year must be typed in all four digits, 1945, and the box
+     shows it whole, so 45 can never be saved as 2045. A birthdate that
+     has not happened yet is not saved; Save says so.
+   - Cancel on the time wheels now puts everything back: a Daily that had
+     no time is left with none, and the AM-or-PM check is not forgotten.
+   - On the day the clocks go ahead, a time from 2:00 to 2:59 in the
+     morning can be picked, and a reminder saved at such a time opens
+     showing its own time, not an hour later.
+   Under the hood, with nothing you see: the app holds a picked time as
+   an hour and a minute, apart from any day; the two time pop-ups are one
+   pop-up; and the picker's arrows are no longer rebuilt at every tap.
+   You approved the words the Birthday date box uses to ask for the four
+   digits, and the words when a birthdate has not happened yet, as
+   drafted. Nothing from this piece waits on you.
 7. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose
    dates change with the year, such as the holiday dates and the moon
    dates you type in, is worked out once, in one place, at the start

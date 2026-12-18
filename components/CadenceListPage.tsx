@@ -150,26 +150,18 @@ export default function CadenceListPage({
     // with no time; read again each time the page comes into view.
     const [clockTimes, setClockTimes] = useState<ClockTimes>(DEFAULT_CLOCK_TIMES);
 
-    const itemsRef = useRef(items);
-    itemsRef.current = items;
     const visible = visibleFor(kind, items);
     const snoozeTarget = snoozeFor ? items.find((one) => one.id === snoozeFor.id) : undefined;
     const snoozeChoices = snoozeTarget ? snoozeChoicesOf(snoozeTarget) : [];
     const snoozeCanSkip = snoozeFor && snoozeTarget ? canSkipNow(snoozeTarget, snoozeFor.due) : false;
     const visibleRef = useRef(visible);
     visibleRef.current = visible;
-    const rowHeights = useRef<Record<string, number>>({});
     const rowSlots = useRef<Record<string, { y: number; h: number }>>({});
     const listFrame = useRef<View>(null);
     const listTop = useRef(0);
     const scrolled = useRef(0);
     const sectionY = useRef(0);
-    const dragMeta = useRef<{
-        id: string;
-        startY: number;
-        startIndex: number;
-        snapshot: ReminderItem[];
-    } | null>(null);
+    const dragMeta = useRef<{ id: string } | null>(null);
     const dragToIndex = useRef(0);
     const draggingIdRef = useRef<string | null>(null);
     const dragCells = useRef<{ y: number; h: number }[] | null>(null);
@@ -248,14 +240,6 @@ export default function CadenceListPage({
         }, [items, kind, clockTimes]),
     );
 
-    // The page hears of each change itself, so nothing here draws the list again.
-    const writeItems = (patch: (list: ReminderItem[]) => ReminderItem[]) => {
-        void addingAndChangingWaits().then((waits) => {
-            if (waits) return;
-            void applyReminderChange(patch);
-        });
-    };
-
     // Done on a row marks the time the row shows; on a live missed line, that
     // missed time, not the next.
     const markDone = (id: string, due: number | null) => {
@@ -311,50 +295,40 @@ export default function CadenceListPage({
         void skipReminder(id, due, 'list');
     };
 
-    const beginDrag = useCallback((id: string, y: number) => {
+    const beginDrag = useCallback((id: string) => {
         const vis = visibleRef.current;
         const startIndex = vis.findIndex((one) => one.id === id);
         if (startIndex < 0) return;
-        dragMeta.current = {
-            id,
-            startY: y,
-            startIndex,
-            snapshot: itemsRef.current,
-        };
+        dragMeta.current = { id };
         dragToIndex.current = startIndex;
         draggingIdRef.current = id;
         const top = sectionY.current;
-        dragCells.current = vis.map((one) => {
+        // Every visible row has reported its place before it can be held, so
+        // a missing one means the layout is not settled: no drag begins.
+        const cells = vis.map((one) => {
             const slot = rowSlots.current[one.id];
             if (!slot) return null;
             return { y: top + slot.y, h: slot.h };
         }).filter((slot): slot is { y: number; h: number } => slot != null);
-        if (dragCells.current.length !== vis.length) dragCells.current = null;
+        if (cells.length !== vis.length) {
+            dragMeta.current = null;
+            draggingIdRef.current = null;
+            return;
+        }
+        dragCells.current = cells;
         setDraggingId(id);
         setDragFromIndex(startIndex);
         setDragHoverIndex(startIndex);
     }, []);
 
     const moveDrag = useCallback((y: number) => {
-        const meta = dragMeta.current;
-        if (!meta) return;
+        if (!dragMeta.current) return;
         const cells = dragCells.current;
-        let nextIndex: number;
-        if (cells) {
-            nextIndex = rowUnderPlace(placeInList(y, listTop.current, scrolled.current), cells);
-        } else {
-            const vis = visibleFor(kind, meta.snapshot);
-            if (vis.length === 0) return;
-            const avg =
-                vis.reduce((sum, one) => sum + (rowHeights.current[one.id] ?? 40), 0) / vis.length;
-            nextIndex = Math.max(
-                0,
-                Math.min(vis.length - 1, meta.startIndex + Math.round((y - meta.startY) / avg)),
-            );
-        }
+        if (!cells) return;
+        const nextIndex = rowUnderPlace(placeInList(y, listTop.current, scrolled.current), cells);
         dragToIndex.current = nextIndex;
         setDragHoverIndex((current) => current === nextIndex ? current : nextIndex);
-    }, [kind]);
+    }, []);
 
     const endDrag = useCallback(() => {
         const meta = dragMeta.current;
@@ -562,7 +536,6 @@ export default function CadenceListPage({
                                     id={item.id}
                                     onSlot={(id, y, h) => {
                                         rowSlots.current[id] = { y, h };
-                                        rowHeights.current[id] = h;
                                     }}
                                 >
                                     <ReminderItemRow
@@ -578,7 +551,7 @@ export default function CadenceListPage({
                                                     index,
                                                     dragFromIndex,
                                                     dragHoverIndex,
-                                                    rowHeights.current[draggingId] ?? 40,
+                                                    rowSlots.current[draggingId]?.h ?? 40,
                                                 )
                                                 : 0
                                         }

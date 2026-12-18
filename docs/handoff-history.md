@@ -17,6 +17,80 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 245-new (2026-12-18): part four begun — its order set, the leftovers and the date-and-time control built
+
+**Commit.** Patrick said the previous sitting's work was committed.
+
+**The goal.** Part four of the code analysis, the shared pieces in
+`components/`, starting with piece 1.
+
+**Decided.**
+- The order of part four's open findings (Patrick): the leftovers (86,
+  87) first, then the date-and-time control (72, 76, 77, 83, 91), the
+  one page header and pop-up frame (81, 82, 90), Holidays' typed date
+  (73), the list page (78, 89, 93), the purchase (79, 92), and the small
+  copies and the swipe (85, 88) last. The stale comments (94) go with
+  the file each describes. Still his, not blocking: the Birthday name in
+  the pop-ups (84), and what waits for payment after the free month.
+- The Birthday date box's words are approved as drafted (Patrick): the
+  placeholder "MM/DD/YYYY", the hint "Type the date (MM/DD/YYYY) — all
+  four digits of the year", and the stop "Check Birthdate / This
+  birthdate has not happened yet. Please check the date and the year."
+
+**Built.** On the Mac, not on a phone. TypeScript silent; 1021 of 1021
+tests pass, eight of them new.
+
+- Piece one, the leftovers (86, 87). The typed-time code came out of the
+  date-and-time control, with the two warnings that could never come up,
+  on Settings and on Edit, and the design document now says a time is
+  set with the spinners only; the guide's typed-time passages are noted
+  in `guide-changes.md` for the rewrite. To-Do's optional date came out
+  of the control, with the exported forms no file took. The Options
+  sheet lost its unused warning and its doubled close prop. The list
+  page lost the older average-height way of finding a row under the
+  finger (a drag now simply does not begin before the rows have reported
+  their places), the doubled row heights, an unused write helper, and
+  unused drag-start fields found beside them. Edit's bad-date message
+  now reads "Check Date / The typed date is not a real one. Fix the box
+  outlined in red, then save.", and its validity flag is named
+  `typedDateValid`. The control's date-only mode was nearly removed as
+  unused; the TypeScript check caught the Holidays pages using it, and
+  it stays, named in the control's header comment.
+- Piece two, the date-and-time control (72, 76, 77, 83, 91). The control
+  holds the time as an hour and a minute, apart from any day, end to
+  end: its time half speaks `TimeOfDay`, the Edit page's and Settings'
+  pending time are `TimeOfDay`, the dated kinds' time rides the pending
+  time rather than the picked date, and the save form reads it so — the
+  root of the clock-change fault (77), so a reminder saved between 2 and
+  3 in the morning opens and saves as itself. The two time pop-ups are
+  one pop-up handed its wheels, with one opening road (83); it works on
+  its own draft, and only Done hands the time to the form, with which
+  wheels set it, so Cancel restores everything, the clock it was set
+  with included, and Daily's Set time no longer writes noon first —
+  Cancel from no time leaves none (76). On a kind that keeps a year of
+  birth, the box shows and asks the year in four digits, a two-digit
+  year is refused rather than guessed, and a birthdate still to come
+  stops Save (72). The wheel-stepping sums, the typed-date reading and
+  the written date and padded time forms live in `constants/dates.ts`
+  under the one-home ruling, tested in `dates.test.ts` — the 11-and-12
+  AM/PM crossing, the digit wheels' limits, the two-digit-year refusal.
+  The arrow pair is its own piece at module scope, so a tap no longer
+  makes every arrow anew (91). The control's stale header rules were
+  rewritten, 94's share of that file. Test fixtures hand the pending
+  time as hour-and-minute.
+
+**Left open.**
+- The half-second in which the wheels will not open again after Cancel
+  or Done has no recorded reason (94). It is kept, marked so at the
+  guard; only the phone could prove it safe to remove.
+- For the phone, when these ride a build: the four-digit box, the
+  future-birthdate stop, Cancel on the wheels, and the clock-change
+  times — none reachable by the Mac tests. Listed for Patrick in
+  `docs/pending.txt`.
+
+**Next.** Piece 3: the one page header and the one pop-up frame (81, 82,
+90), with the ring beside the titles coming off.
+
 ## 244-new (2026-12-17): part three of the code analysis finished, in eight pieces on the Mac
 
 - **Commit.** Patrick said 243-new was committed. At the close he said he will commit part three.

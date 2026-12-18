@@ -42,7 +42,7 @@ function formItem(kind: ReminderKind, hasTime: boolean): ReminderItem {
         name: 'Walk',
         editKind: kind,
         pendingDay: 2,
-        pendingTime: hasTime ? new Date(2026, 5, 10, 8, 15, 0, 0) : null,
+        pendingTime: hasTime ? { hour: 8, minute: 15 } : null,
         pendingDate: new Date(2026, 5, 10, 9, 30, 0, 0),
         timeSet: hasTime,
         reminders: [],

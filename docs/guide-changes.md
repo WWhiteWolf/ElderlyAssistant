@@ -108,6 +108,16 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
 - Each is changed there once Patrick has read it; the User's Guide then
   gives Options its brief description only.
 
+## A time is not typed any more
+
+- The time boxes on New, Edit and Settings open spinners; only a date can
+  be typed. The guide's Save section still speaks of typing a time: "If a
+  date or time you typed is not a real one..." is true of the date alone
+  (the app's words are now "The typed date is not a real one"), and "If
+  you last set the time with the 24-hour box or the digit spinner" is one
+  thing now — the 24-hour box opens the digit spinner. In
+  `docs/user-guide.md` and in the in-app copy, `constants/user-guide.ts`.
+
 ## A new time takes a waiting snooze away
 
 - A new day or time saved while a snooze is waiting takes the snooze

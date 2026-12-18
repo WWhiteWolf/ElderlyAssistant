@@ -42,7 +42,7 @@ function saveWeekly(flexible: boolean, existing: ReminderItem | null): ReminderI
         name: 'Laundry',
         editKind: 'weekly',
         pendingDay: 3,
-        pendingTime: new Date(2026, 8, 1, 8, 0, 0, 0),
+        pendingTime: { hour: 8, minute: 0 },
         pendingDate: new Date(2026, 8, 10, 9, 0, 0, 0),
         timeSet: true,
         reminders: [],

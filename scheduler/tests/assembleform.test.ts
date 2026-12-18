@@ -12,7 +12,7 @@ function parts(changes: Partial<AssembleFormParts> & Pick<AssembleFormParts, 'ed
         id: 'i1',
         name: 'Take the tablets',
         pendingDay: 2,
-        pendingTime: new Date(2026, 5, 10, 8, 15, 0, 0),
+        pendingTime: { hour: 8, minute: 15 },
         pendingDate,
         timeSet: true,
         reminders: [{ id: 'r1', amount: 30, unit: 'minutes', kind: 'offset' }],
@@ -27,7 +27,7 @@ export function runAssembleFormTests(): void {
     test('Daily with a time keeps hour and minute and has no date and no reminders', () => {
         const next = assembleFormItem(parts({
             editKind: 'daily',
-            pendingTime: new Date(2026, 5, 10, 8, 15, 0, 0),
+            pendingTime: { hour: 8, minute: 15 },
         }));
         assertSame(
             [next.hour, next.minute, next.year, next.month, next.day, next.reminders],
@@ -257,6 +257,7 @@ export function runAssembleFormTests(): void {
     test('Appointments always write a time', () => {
         const next = assembleFormItem(parts({
             editKind: 'appointments',
+            pendingTime: null,
             pendingDate: new Date(2026, 5, 10, 12, 0, 0, 0),
             timeSet: false,
         }));

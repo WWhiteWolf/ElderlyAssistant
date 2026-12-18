@@ -116,11 +116,11 @@ export function runSnoozeOverTests(): void {
     test('A new day or time saved while a snooze waits takes the snooze away', () => {
         const tapped = at(16, 8, 5);
         const saved = at(16, 8, 10);
-        const ten = new Date(at(16, 10));
+        const ten = { hour: 10, minute: 0 };
         const cases: [ReminderItem, Partial<AssembleFormParts> & Pick<AssembleFormParts, 'editKind'>][] = [
             [daily(), { editKind: 'daily', pendingTime: ten }],
             [weekly(), { editKind: 'weekly', pendingDay: 3, pendingTime: ten }],
-            [dated('monthly'), { editKind: 'monthly', pendingDate: ten }],
+            [dated('monthly'), { editKind: 'monthly', pendingTime: ten, pendingDate: new Date(at(16, 10)) }],
         ];
         for (const [item, change] of cases) {
             const next = save(withWait(item, at(16, 9, 5), 'snooze', tapped, 'list'), change, saved);
@@ -144,7 +144,7 @@ export function runSnoozeOverTests(): void {
 
     test('A Save that leaves the day and time as they were keeps the snooze', () => {
         const snoozed = withWait(daily(), at(16, 9, 5), 'snooze', at(16, 8, 5), 'list');
-        const next = save(snoozed, { editKind: 'daily', pendingTime: new Date(at(16)), name: 'Morning pill' }, at(16, 8, 10));
+        const next = save(snoozed, { editKind: 'daily', pendingTime: { hour: 8, minute: 0 }, name: 'Morning pill' }, at(16, 8, 10));
         assertSame(next.snoozedUntil, at(16, 9, 5), 'the snooze is still saved');
         assert(snoozedLineShows(next, at(16, 8, 10)), 'and still waits');
         assert(alerts(next, at(16, 8, 10)).includes(at(16, 9, 5)), 'and still sounds');

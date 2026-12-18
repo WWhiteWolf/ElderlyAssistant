@@ -22,7 +22,7 @@ import { APP_NAME } from '../constants/page-names';
 import { Theme } from '../constants/theme-colors';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
-import { DAY_NAMES, dayThatExists, savedDayOf, timeOfDayOf } from '../constants/dates';
+import { DAY_NAMES, civilDayOf, dayThatExists, noonOn, savedDayOf, timeOfDayOf, type TimeOfDay } from '../constants/dates';
 import { saveReminderItem } from '../modules/reminder-items';
 import { quarterlyStepDaysOf, QUARTERLY_STEP_CHIPS, type QuarterlyStepCode } from '../scheduler/inputshape';
 import type { LeadReminder, ReminderItem, ReminderKind } from '../modules/reminder-types';
@@ -59,6 +59,7 @@ function civilDate(year: number, month: number, day: number, hour: number, minut
 
 /** Where the time picker opens when no time has been saved: 12 noon. */
 const PICKER_HOUR = 12;
+const PICKER_TIME: TimeOfDay = { hour: PICKER_HOUR, minute: 0 };
 
 function noonToday(): Date {
     return new Date(new Date().setHours(PICKER_HOUR, 0, 0, 0));
@@ -87,14 +88,6 @@ function kindFrom(kind?: string, returnTo?: string): ReminderKind {
     if (kind && KINDS.includes(kind as ReminderKind)) return kind as ReminderKind;
     if (returnTo && KINDS.includes(returnTo as ReminderKind)) return returnTo as ReminderKind;
     return 'daily';
-}
-
-function applyTimeVia(
-    timeVia: '12h' | '24h' | undefined,
-    setTimeVia24h: (via24: boolean) => void,
-) {
-    if (timeVia === '24h') setTimeVia24h(true);
-    else if (timeVia === '12h') setTimeVia24h(false);
 }
 
 function pathFor(
@@ -161,14 +154,13 @@ export default function ItemEditScreen() {
     const [pendingDay, setPendingDay] = useState(() => new Date().getDay());
     // A new reminder of a kind that always has a time opens with it set. The
     // table says which those are.
-    const [pendingTime, setPendingTime] = useState<Date | null>(() =>
-        isNew && timeWriteCodeOf(startKind) === 'alwaysPendingTime' ? noonToday() : null);
-    const [pendingTimeValid, setPendingTimeValid] = useState(true);
+    const [pendingTime, setPendingTime] = useState<TimeOfDay | null>(() =>
+        isNew && timeWriteCodeOf(startKind) === 'alwaysPendingTime' ? PICKER_TIME : null);
     const [pendingDate, setPendingDate] = useState<Date>(noonToday);
     const [timeSet, setTimeSet] = useState(isNew && timeWriteCodeOf(startKind) === 'alwaysPendingDate');
     const [timeVia24h, setTimeVia24h] = useState(false);
     const [openDaily12h, setOpenDaily12h] = useState(false);
-    const [dateTimeValid, setDateTimeValid] = useState(true);
+    const [typedDateValid, setTypedDateValid] = useState(true);
     const [reminders, setReminders] = useState<LeadReminder[]>([]);
     const [existing, setExisting] = useState<ReminderItem | null>(null);
     const writtenIdRef = useRef<string | null>(editingId);
@@ -234,21 +226,21 @@ export default function ItemEditScreen() {
         if (typeof found.day === 'number' && found.kind === 'weekly') setPendingDay(found.day);
         const savedTime = timeOfDayOf(found);
         if (savedTime !== null) {
-            const t = new Date(new Date().setHours(savedTime.hour, savedTime.minute, 0, 0));
-            setPendingTime(t);
+            setPendingTime(savedTime);
             setTimeSet(true);
             if (found.kind !== 'weekly' && found.kind !== 'daily' && found.kind !== 'bucketlist') {
+                const today = new Date();
                 const year =
                     keepsBirthYearOf(found.kind)
-                        ? (birthYearOf(found, t.getFullYear())
-                            ?? (typeof found.year === 'number' ? found.year : t.getFullYear()))
-                        : typeof found.year === 'number' ? found.year : t.getFullYear();
+                        ? (birthYearOf(found, today.getFullYear())
+                            ?? (typeof found.year === 'number' ? found.year : today.getFullYear()))
+                        : typeof found.year === 'number' ? found.year : today.getFullYear();
                 setPendingDate(civilDate(
                     year,
-                    typeof found.month === 'number' ? found.month : t.getMonth(),
-                    typeof found.day === 'number' ? found.day : t.getDate(),
-                    savedTime.hour,
-                    savedTime.minute,
+                    typeof found.month === 'number' ? found.month : today.getMonth(),
+                    typeof found.day === 'number' ? found.day : today.getDate(),
+                    PICKER_HOUR,
+                    0,
                 ));
             }
         } else if (
@@ -372,15 +364,19 @@ export default function ItemEditScreen() {
             Alert.alert('Missing Name', 'Please enter a name.');
             return;
         }
-        const timeKinds: ReminderKind[] = ['daily', 'weekly'];
-        if (timeKinds.includes(editKind) && !pendingTimeValid) {
-            Alert.alert('Check Date & Time', 'The typed date or time is not a real one. Fix the box outlined in red, then save.');
+        const dateKinds: ReminderKind[] = ['monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'];
+        if (dateKinds.includes(editKind) && !typedDateValid) {
+            Alert.alert('Check Date', 'The typed date is not a real one. Fix the box outlined in red, then save.');
             return;
         }
-        const dateKinds: ReminderKind[] = ['monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'];
-        if (dateKinds.includes(editKind) && !dateTimeValid) {
-            Alert.alert('Check Date & Time', 'The typed date or time is not a real one. Fix the box outlined in red, then save.');
-            return;
+        // A birthdate still to come is not saved (finding 72).
+        if (keepsBirthYearOf(editKind)) {
+            const today = civilDayOf(Date.now());
+            if (noonOn(pendingDate.getFullYear(), pendingDate.getMonth(), pendingDate.getDate())
+                > noonOn(today.year, today.month, today.day)) {
+                Alert.alert('Check Birthdate', 'This birthdate has not happened yet. Please check the date and the year.');
+                return;
+            }
         }
         // An option can stop Save until it is put right; its button opens
         // that option's page.
@@ -488,12 +484,11 @@ export default function ItemEditScreen() {
                     </View>
                 )}
 
-                {editKind === 'daily' && pendingTime === null && (
+                {editKind === 'daily' && pendingTime === null && !openDaily12h && (
                     <View style={styles.dailyTimeSection}>
                     <TouchableOpacity
                         style={styles.recurBtn}
                         onPress={() => {
-                            setPendingTime(noonToday());
                             setTimeVia24h(false);
                             setOpenDaily12h(true);
                         }}
@@ -506,29 +501,27 @@ export default function ItemEditScreen() {
                 {editKind === 'weekly' && (
                     <DateTimeControl
                         mode="time"
-                        value={pendingTime || noonToday()}
-                        onChange={(d, _half, timeVia) => {
-                            setPendingTime(d);
-                            applyTimeVia(timeVia, setTimeVia24h);
+                        time={pendingTime ?? PICKER_TIME}
+                        onTimeChange={(t, via) => {
+                            setPendingTime(t);
+                            setTimeVia24h(via === '24h');
                         }}
                         timeLabel="Time"
-                        onValidityChange={setPendingTimeValid}
                     />
                 )}
 
-                {editKind === 'daily' && pendingTime !== null && (
+                {editKind === 'daily' && (pendingTime !== null || openDaily12h) && (
                     <View style={styles.dailyTimeSection}>
                     <DateTimeControl
                         mode="time"
-                        value={pendingTime}
-                        onChange={(d, _half, timeVia) => {
-                            setPendingTime(d);
-                            applyTimeVia(timeVia, setTimeVia24h);
+                        time={pendingTime ?? PICKER_TIME}
+                        onTimeChange={(t, via) => {
+                            setPendingTime(t);
+                            setTimeVia24h(via === '24h');
                         }}
                         timeLabel="Time"
-                        onValidityChange={setPendingTimeValid}
                         optionalTime
-                        timeSet
+                        timeSet={pendingTime !== null}
                         startWith12h={openDaily12h}
                         onClearTime={() => {
                             setPendingTime(null);
@@ -543,20 +536,24 @@ export default function ItemEditScreen() {
                     <DateTimeControl
                         mode={dayPickedByOption(optionValues) ? 'time' : 'datetime'}
                         value={pendingDate}
-                        onChange={(d, half, timeVia) => {
+                        onChange={(d) => {
                             const dateMoved =
                                 d.getFullYear() !== pendingDate.getFullYear()
                                 || d.getMonth() !== pendingDate.getMonth()
                                 || d.getDate() !== pendingDate.getDate();
                             setPendingDate(d);
-                            applyTimeVia(timeVia, setTimeVia24h);
                             if (dateMoved) {
                                 setOptionValues(clearDayPickers(optionValues));
                             }
                         }}
+                        time={pendingTime ?? PICKER_TIME}
+                        onTimeChange={(t, via) => {
+                            setPendingTime(t);
+                            setTimeVia24h(via === '24h');
+                        }}
                         dateLabel="First Due Date"
                         timeLabel="Time"
-                        onValidityChange={setDateTimeValid}
+                        onValidityChange={setTypedDateValid}
                     />
                 )}
 
@@ -583,14 +580,17 @@ export default function ItemEditScreen() {
                         <DateTimeControl
                             mode="datetime"
                             value={pendingDate}
-                            onChange={(d, half, timeVia) => {
-                                setPendingDate(d);
-                                applyTimeVia(timeVia, setTimeVia24h);
-                                if (half === 'time') setTimeSet(true);
+                            onChange={setPendingDate}
+                            time={pendingTime ?? PICKER_TIME}
+                            onTimeChange={(t, via) => {
+                                setPendingTime(t);
+                                setTimeVia24h(via === '24h');
+                                setTimeSet(true);
                             }}
-                            onValidityChange={setDateTimeValid}
+                            onValidityChange={setTypedDateValid}
                             dateLabel={dateLabelTextOf(editKind)}
                             timeLabel="Time"
+                            yearOfBirth={keepsBirthYearOf(editKind)}
                             optionalTime={editKind !== 'appointments'}
                             timeSet={editKind === 'appointments' ? true : timeSet}
                             onClearTime={() => {
@@ -660,7 +660,6 @@ export default function ItemEditScreen() {
                 onValuesChange={setOptionValues}
                 startId={optionsStartId}
                 onClose={() => setShowOptions(false)}
-                onDone={() => setShowOptions(false)}
             />
             <Cover visible={showSaveCheck}>
                 <View style={styles.modalOverlay}>

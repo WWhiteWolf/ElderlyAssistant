@@ -178,8 +178,8 @@ failed saves included (What's Next 11).
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 134 findings: 82 finished, 1 withdrawn, 11 about the tests and
-left out, and 40 open. Each finished one says so at its heading, and one with
+Every part is read. There are 134 findings: 89 finished, 1 withdrawn, 11 about the tests and
+left out, and 33 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -238,10 +238,23 @@ something left says what.
   passing". Fixed earlier: 58 (with 71) and 62 (with 99); 59 is a test
   matter, left out; 67, the User's Guide kept twice, waits for the Guide
   rewrite.
-- **Part four, `components/`,** findings 71 to 94, and 119. Eight are
-  faults, 71 to 77 and 119. Decided (Patrick): the ring in the empty corner beside a
-  page's title comes off. Still his: which name a Birthday goes by in the pop-ups,
-  and finding 84. Payment after the free month is brought up on its own.
+- **Part four, `components/`,** findings 71 to 94, and 119: the work now,
+  in the order Patrick approved — the leftovers (86, 87) first, then the
+  date-and-time control (72, 76, 77, 83, 91), the one page header and
+  pop-up frame (81, 82, 90), Holidays' typed date (73), the list page
+  (78, 89, 93), the purchase (79, 92), and the small copies and the swipe
+  (85, 88) last, with the stale comments (94) going with the file each
+  describes. Pieces one and two, the leftovers and the control, are built
+  on the Mac and ride the next build: dead code out, the time held as an
+  hour and a minute apart from any day (so the clock-change hour can be
+  picked and opens unshifted), one time pop-up working on a draft (so
+  Cancel puts everything back and a Daily opened from no time stays at
+  none), and the four-digit birth year, a birthdate still to come stopping
+  Save with Patrick's approved words. Piece three, the header and pop-up
+  frame, is next; decided for it (Patrick): the ring in the empty corner
+  beside a page's title comes off. Still his: which name a Birthday goes
+  by in the pop-ups, and finding 84. Payment after the free month is
+  brought up on its own.
 - **Part five, `app/`,** findings 95 to 118. Nine are faults, 95 to 103.
   Decided (Patrick): a reminder on the 31st with April 30 picked means the 30th.
   Brought up later: what a reminder's details say about when it comes, and the
@@ -258,7 +271,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 1003 of 1003.
+several. The test set runs 1021 of 1021.
 
 **The model is Patrick's choice at each opening.** He has an upgraded plan with
 bandwidth to spare, and the earlier instruction to keep this work on Opus 5.5

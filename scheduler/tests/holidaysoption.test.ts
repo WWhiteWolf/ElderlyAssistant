@@ -98,7 +98,7 @@ function savedWithChange(existing: ReminderItem, change: HolidayChange | null): 
         name: existing.label,
         editKind: existing.kind,
         pendingDay: 0,
-        pendingTime: null,
+        pendingTime: { hour: existing.hour!, minute: existing.minute! },
         pendingDate: new Date(existing.year!, existing.month!, existing.day!, existing.hour!, existing.minute!),
         timeSet: true,
         reminders: [],

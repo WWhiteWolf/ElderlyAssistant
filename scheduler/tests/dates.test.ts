@@ -20,6 +20,16 @@ import {
     monthAhead,
     monthDayText,
     nearestDayOnWeekday,
+    paddedTwelveHourTime,
+    hourStepped,
+    minuteStepped,
+    halfOfDayToggled,
+    hourTensStepped,
+    hourOnesStepped,
+    minuteTensStepped,
+    minuteOnesStepped,
+    typedDateOf,
+    typedDateText,
     NO_TIME_HOUR,
     NO_TIME_MINUTE,
     noonOfDay,
@@ -306,6 +316,61 @@ export function runDatesTests(): void {
     test('Two moments are the same day only when the phone shows the same date', () => {
         assertSame(sameCalendarDay(new Date(2026, 11, 10, 0, 0).getTime(), new Date(2026, 11, 10, 23, 59).getTime()), true, 'expected one day');
         assertSame(sameCalendarDay(new Date(2026, 11, 10, 23, 59).getTime(), new Date(2026, 11, 11, 0, 0).getTime()), false, 'expected two days');
+    });
+
+    test('The picker writes the padded 12-hour time', () => {
+        assertSame(paddedTwelveHourTime(14, 5), '02:05 PM', 'expected the hour padded');
+        assertSame(paddedTwelveHourTime(0, 0), '12:00 AM', 'expected midnight as 12 AM');
+        assertSame(paddedTwelveHourTime(12, 30), '12:30 PM', 'expected noon as 12 PM');
+    });
+
+    test('The hour arrow crosses noon and midnight, swapping AM and PM where it must', () => {
+        assertSame(hourStepped(12, -1), 11, 'expected 12:00 PM down to be 11:00 AM, not 11:00 PM');
+        assertSame(hourStepped(11, 1), 12, 'expected 11 AM up to be noon');
+        assertSame(hourStepped(23, 1), 0, 'expected 11 PM up to be midnight');
+        assertSame(hourStepped(0, -1), 23, 'expected midnight down to be 11 PM');
+    });
+
+    test('The minute arrow wraps within the hour', () => {
+        assertSame(minuteStepped(59, 1), 0, 'expected 59 up to wrap to 0');
+        assertSame(minuteStepped(0, -1), 59, 'expected 0 down to wrap to 59');
+    });
+
+    test('The AM/PM arrow is the same clock time in the other half of the day', () => {
+        assertSame(halfOfDayToggled(9), 21, 'expected 9 AM to 9 PM');
+        assertSame(halfOfDayToggled(21), 9, 'expected 9 PM to 9 AM');
+        assertSame(halfOfDayToggled(12), 0, 'expected noon to midnight');
+    });
+
+    test('The digit wheels keep the hour a real 24-hour time', () => {
+        assertSame(hourTensStepped(9, 1), 19, 'expected the tens up from 09 to 19');
+        assertSame(hourTensStepped(19, 1), 23, 'expected 19 up to clamp the ones: 23, not 29');
+        assertSame(hourTensStepped(23, 1), 3, 'expected 23 up to wrap to 03');
+        assertSame(hourTensStepped(3, -1), 23, 'expected 03 down to wrap to 23');
+        assertSame(hourOnesStepped(23, 1), 20, 'expected the ones at 23 to wrap within 0 to 3');
+        assertSame(hourOnesStepped(20, -1), 23, 'expected the ones at 20 down to be 23');
+        assertSame(hourOnesStepped(19, 1), 10, 'expected the ones at 19 to wrap to 10');
+        assertSame(minuteTensStepped(55, 1), 5, 'expected the tens at 55 to wrap to 05');
+        assertSame(minuteOnesStepped(59, 1), 50, 'expected the ones at 59 to wrap to 50');
+    });
+
+    test('A typed date is read as the box reads it, and only a real day counts', () => {
+        assertSame(typedDateOf('7/4/26', false), { year: 2026, month: 6, day: 4 }, 'expected single digits taken');
+        assertSame(typedDateOf('07/04/1945', false), { year: 1945, month: 6, day: 4 }, 'expected a four-digit year taken');
+        assertSame(typedDateOf('07/04/45', false), { year: 2045, month: 6, day: 4 }, 'expected a two-digit year to mean 2000 and up');
+        assertSame(typedDateOf('02/30/26', false), null, 'expected no February 30');
+        assertSame(typedDateOf('13/01/26', false), null, 'expected no month 13');
+        assertSame(typedDateOf('pills', false), null, 'expected words to be no date');
+    });
+
+    test('On a kind that keeps a year of birth, a two-digit year is not guessed at', () => {
+        assertSame(typedDateOf('07/04/45', true), null, 'expected 45 refused: 1945 or 2045 is not guessed');
+        assertSame(typedDateOf('07/04/1945', true), { year: 1945, month: 6, day: 4 }, 'expected the full year taken');
+    });
+
+    test('The date box writes two-digit years, and whole years for a year of birth', () => {
+        assertSame(typedDateText(2026, 6, 4, false), '07/04/26', 'expected the short year');
+        assertSame(typedDateText(1945, 6, 4, true), '07/04/1945', 'expected the year of birth whole');
     });
 
     test('The nearest day on a weekday counts the day itself, forward or back, and none for no weekday', () => {

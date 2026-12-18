@@ -47,7 +47,7 @@ function saveMonthly(values: OptionValues, existing: ReminderItem | null = null)
         name: 'Pills',
         editKind: 'monthly',
         pendingDay: 2,
-        pendingTime: new Date(2026, 5, 10, 8, 30, 0, 0),
+        pendingTime: { hour: 8, minute: 30 },
         pendingDate: new Date(2026, 5, 10, 8, 30, 0, 0),
         timeSet: true,
         reminders: [],

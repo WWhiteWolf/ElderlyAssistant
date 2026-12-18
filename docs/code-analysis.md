@@ -2495,7 +2495,13 @@ and `rowFireOf` in `scheduler/tree.ts` now keeps to it. Found while finding
 - Checked by running: a Monday 5:00 PM Weekly skipped on December 14, then
   Done on its row at 5:10, was marked done for December 21.
 
-**72. A birth year typed with two digits is saved as 20-something.**
+**72. A birth year typed with two digits is saved as 20-something. Fixed,
+on the Mac.** On a kind that keeps a year of birth, which the kinds' table
+says, the box shows and asks for the year in four digits ("07/04/1945"),
+a two-digit year is refused rather than guessed, and a birthdate still to
+come stops Save. The words are Patrick's, approved as drafted; the typed
+date is read by `typedDateOf` in `constants/dates.ts`, with its tests.
+As it was found:
 - Where: `parseDateText` in `components/DateTimeControl.tsx`, line 69, and the
   date box's own form, `formatDateMMDDYY`, lines 52 and 53.
 - What: every two-digit year becomes 2000 and something. The box asks for
@@ -2563,7 +2569,11 @@ no reading of its own when the app comes back. As it was found:
   the one queue finding 51 asks for. The page only shows what it is handed,
   and reads again when the app comes back.
 
-**76. Cancel on the time pop-up does not put everything back.**
+**76. Cancel on the time pop-up does not put everything back. Fixed, on
+the Mac, with 83.** The pop-up keeps its own draft, and only Done hands a
+time to the form, with which wheels set it, so Cancel has nothing to undo:
+a Daily opened from no time stays at none, and the AM-or-PM mark is kept.
+Daily's Set time no longer writes noon before opening. As it was found:
 - Where: `components/DateTimeControl.tsx`, `finishSpinner`, lines 279 to 289,
   and the opening by itself, lines 299 to 305; `app/item-edit.tsx` lines 540 to
   546 and 566 to 585.
@@ -2583,7 +2593,12 @@ no reading of its own when the app comes back. As it was found:
   time first.
 
 **77. On the day of the spring clock change, a time from 2:00 to 2:59 in the
-morning cannot be picked, and opening one changes it.**
+morning cannot be picked, and opening one changes it. Fixed, on the Mac.**
+The time is held as an hour and a minute, apart from any day, end to end:
+the control's time half, the Edit page's and Settings' pending time, and
+the save form all speak `TimeOfDay`, and the dated kinds' time rides the
+pending time rather than the picked date. The wheel sums live in
+`constants/dates.ts`, with their tests. As it was found:
 - Where: `components/DateTimeControl.tsx`, lines 219 to 235 and 338, with
   `app/item-edit.tsx` line 262.
 - What: the picker holds a time of day as a moment on a real day, and on that
@@ -2685,7 +2700,10 @@ question finding 65 left.
   behind is darkened, and whether it sits in the middle or at the bottom, are
   two things it is told, so the time picker needs no frame of its own.
 
-**83. The time picker's two pop-ups are the same pop-up twice.**
+**83. The time picker's two pop-ups are the same pop-up twice. Fixed, on
+the Mac, with 76.** One pop-up, handed which wheels to show, and one way
+of opening it. Moving it onto the app's one pop-up frame waits for
+finding 82. As it was found:
 - Where: `components/DateTimeControl.tsx` lines 449 to 472 and 473 to 518. The
   steps that open one are written three times, lines 263 to 269, 271 to 277 and
   299 to 305.
@@ -2700,7 +2718,10 @@ question finding 65 left.
 - Better way: one name for a reminder in every pop-up. Which of the two is
   Patrick's to say.
 
-**85. Small copies.**
+**85. Small copies.** Two are done with the control's rework: the typed
+date is read, and the date and the padded time are written, by
+`constants/dates.ts` (`typedDateOf`, `typedDateText`,
+`paddedTwelveHourTime`). The rest are open. As it was found:
 - The date picker's own check that a typed day exists: see finding 3.
 - A date as 07/04/45 and a time as 02:05 PM are written in the control, lines
   52 to 59. The ruling is that how the app writes a date or a time is in
@@ -2739,7 +2760,10 @@ question finding 65 left.
 ### Left over
 
 **86. The typed 24-hour box is gone, and the code, the design and two
-warnings still speak of it.**
+warnings still speak of it. Fixed, on the Mac.** It all came out, the two
+warnings with it; the design says a time is set with the spinners only,
+and the guide's typed-time passages are noted in `docs/guide-changes.md`
+for the rewrite. As it was found:
 - Where: `components/DateTimeControl.tsx`: `onTimeTyped` and `onTimeBlur`,
   lines 326 to 341 and 356 to 364, which nothing calls, and with them
   `parseTimeText`, `timeFocused` and the time box's red edge.
@@ -2752,7 +2776,12 @@ warnings still speak of it.**
   `docs/user-guide.md` line 284 and a comment in `constants/dates.ts`, line 300.
 - Better way: it all comes out, and the design says what the box does now.
 
-**87. Parts nothing uses.**
+**87. Parts nothing uses. Fixed, on the Mac.** Each came out, and three
+more found beside them in the same files: an unused write helper on the
+list page, unused fields saved when a drag starts, and the Edit page's
+validity flag named as if it covered the time, renamed `typedDateValid`.
+The control's date-only mode looked unused too; the TypeScript check
+caught the Holidays pages using it, and it stays. As it was found:
 - In `components/DateTimeControl.tsx`: the optional date, `optionalDate`,
   `dateSet` and `onClearDate`, left from To-Do. No page hands them over.
   `formatDateMMDDYY` and `formatTime24` are offered to other files, and none
@@ -2796,7 +2825,9 @@ reminder, every two seconds.**
 - Better way: a pop-up keeps its place from when it opens to when it closes,
   and one that is not showing registers nothing.
 
-**91. The picker's arrows are made again at every tap.**
+**91. The picker's arrows are made again at every tap. Fixed, on the
+Mac.** The arrow pair is its own piece at module scope, with its own
+styles. As it was found:
 - Where: `Stepper`, made inside `DateTimeControl`, `components/DateTimeControl.tsx`
   line 368. The code checker reports it at all ten places it is used.
 - What: each change makes a new kind of piece, so every arrow on the form is
@@ -2840,7 +2871,12 @@ row and the pop-up cover.**
 
 ### Names and comments
 
-**94. Comments that record past work, or say the wrong thing.**
+**94. Comments that record past work, or say the wrong thing.** The
+control's share is done with its rework: its header states the rules that
+hold now, and the stale notes went with the code they described. The half
+second in which the wheels will not open again is kept, marked at the
+guard as having no recorded reason; only the phone could prove it safe to
+remove. The Bridge comment is open. As it was found:
 - `components/DateTimeControl.tsx` lines 8 to 44 are a history of the control by
   session, with rules that no longer hold: the typed time box, To-Do, and pages
   the app no longer has. So are the notes beside its settings, lines 87 to 115,

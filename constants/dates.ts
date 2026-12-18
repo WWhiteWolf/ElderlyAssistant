@@ -395,10 +395,89 @@ export function twelveHourTimeOf(stamp: number): string {
 
 /**
  * A time on the 24-hour clock, the hour and minute each two digits: "09:05",
- * "14:30". The picker's typed 24-hour box and the three Settings times, when
+ * "14:30". The picker's 24-hour box and the three Settings times, when
  * they are saved, are written this way. A time the person reads is
  * `twelveHourTime`.
  */
 export function twentyFourHourTime(hour: number, minute: number): string {
     return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+/** A time as the picker's 12-hour wheels write it, the hour padded: "02:05 PM". */
+export function paddedTwelveHourTime(hour: number, minute: number): string {
+    return `${String(twelveHourOf(hour)).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${halfOfDay(hour)}`;
+}
+
+/**
+ * The picker's hour arrow: one hour up or down, on the 24-hour clock, where
+ * the true hour lives. Reading AM or PM first and spinning only the 1-to-12
+ * digit went wrong exactly between 11 and 12, the moment AM and PM must
+ * swap, so stepping down from 12:00 PM gave 11:00 PM. The display turns the
+ * answer into 12-hour time on its own. Adding 23 is stepping back one
+ * without going negative.
+ */
+export function hourStepped(hour: number, dir: 1 | -1): number {
+    return (hour + (dir === 1 ? 1 : 23)) % 24;
+}
+
+/** The picker's minute arrow: one minute up or down, wrapping within the hour. */
+export function minuteStepped(minute: number, dir: 1 | -1): number {
+    return (minute + dir + 60) % 60;
+}
+
+/** The picker's AM/PM arrow: the same clock time in the other half of the day. */
+export function halfOfDayToggled(hour: number): number {
+    return (hour + 12) % 24;
+}
+
+/**
+ * The digit spinner's four wheels, two digits of the hour and two of the
+ * minute. Each steps its own digit and keeps the whole a real 24-hour time:
+ * the hour's tens wheel runs 0 to 2, and at 2 the ones wheel runs 0 to 3,
+ * clamped when the tens arrive at 2 with a larger ones digit showing.
+ */
+export function hourTensStepped(hour: number, dir: 1 | -1): number {
+    const ones = hour % 10;
+    const tens = (Math.floor(hour / 10) + dir + 3) % 3;
+    return tens * 10 + (tens === 2 && ones > 3 ? 3 : ones);
+}
+
+export function hourOnesStepped(hour: number, dir: 1 | -1): number {
+    const tens = Math.floor(hour / 10);
+    const most = tens === 2 ? 3 : 9;
+    return tens * 10 + ((hour % 10) + dir + most + 1) % (most + 1);
+}
+
+export function minuteTensStepped(minute: number, dir: 1 | -1): number {
+    return ((Math.floor(minute / 10) + dir + 6) % 6) * 10 + (minute % 10);
+}
+
+export function minuteOnesStepped(minute: number, dir: 1 | -1): number {
+    return Math.floor(minute / 10) * 10 + ((minute % 10) + dir + 10) % 10;
+}
+
+/**
+ * A typed date, MM/DD/YY or MM/DD/YYYY, as the date box reads it: single
+ * digits are taken ("7/4/26"), a two-digit year means 2000 and up, and only
+ * a real calendar day is a date. With fullYear, the year must be typed in
+ * four digits: on a kind that keeps a year of birth, 45 could be 1945 or
+ * 2045, and nothing is guessed. Months count from 0 in the answer.
+ */
+export function typedDateOf(text: string, fullYear: boolean): CivilDay | null {
+    const m = text.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+    if (!m) return null;
+    if (fullYear && m[3].length === 2) return null;
+    const month = parseInt(m[1], 10) - 1;
+    const day = parseInt(m[2], 10);
+    const year = m[3].length === 2 ? parseInt(m[3], 10) + 2000 : parseInt(m[3], 10);
+    return isRealDay(year, month, day) ? { year, month, day } : null;
+}
+
+/**
+ * A date as the date box writes it: "07/04/26", or with fullYear
+ * "07/04/1945", as a year of birth is shown whole. Months count from 0.
+ */
+export function typedDateText(year: number, month: number, day: number, fullYear: boolean): string {
+    const shownYear = fullYear ? String(year) : String(year % 100).padStart(2, '0');
+    return `${String(month + 1).padStart(2, '0')}/${String(day).padStart(2, '0')}/${shownYear}`;
 }
