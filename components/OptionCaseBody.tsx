@@ -1,4 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SettingCard } from './OptionPageParts';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import { listedValueOf, withOptionChange, type OptionCase, type OptionValues } from '../modules/options/all-options';
@@ -29,7 +30,7 @@ export default function OptionCaseBody({
     const ListedPage = OPTION_PAGE_BY_ID[openCase.id];
 
     return (
-        <View style={styles.settingCard}>
+        <SettingCard>
             <View style={styles.caseBody}>
                 <Text style={styles.hint}>{openCase.body}</Text>
                 <TouchableOpacity onPress={onMore}>
@@ -43,20 +44,12 @@ export default function OptionCaseBody({
                     />
                 )}
             </View>
-        </View>
+        </SettingCard>
     );
 }
 
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
-        settingCard: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            marginHorizontal: 12,
-            marginTop: 12,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-        },
         caseBody: { padding: 16, gap: 12 },
         hint: { fontSize: 16, color: t.bodyText, lineHeight: 22 },
         moreLink: { fontSize: 15, color: t.link, fontWeight: '600', textDecorationLine: 'underline' },

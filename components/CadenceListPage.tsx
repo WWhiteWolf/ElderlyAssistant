@@ -2,16 +2,14 @@ import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
     Alert,
-    Platform,
     ScrollView,
     StyleSheet,
     Text,
     View,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
-import { HeaderButton, HomeButton, PageFrame, PageHeader } from './PageFrame';
+import { HeaderButton, HomeButton, PageFrame, PageHeader, useBottomEdgeRoom } from './PageFrame';
 import { useNewest } from './newest';
 import { MissedLineRow, ReminderItemRow } from './ReminderItemRow';
 import { RemindersUnread, useReadWhenSeen, useSavedReminders } from './SavedReminders';
@@ -46,6 +44,13 @@ import { hasNoDayOf, itemNameOf } from '../scheduler/translators/translate';
 import type { PushBackChoice } from '../scheduler/banneractions';
 import type { MissedLine } from '../scheduler/missed-lines';
 import type { ReminderItem, ReminderKind } from '../modules/reminder-types';
+
+/**
+ * The old answer stays when the new one says the same, so the page does
+ * not draw again for nothing.
+ */
+const keptWhenSame = <T,>(before: T, next: T): T =>
+    JSON.stringify(before) === JSON.stringify(next) ? before : next;
 
 /**
  * What each row shows, by reminder, all worked out at one moment by the
@@ -145,7 +150,7 @@ export default function CadenceListPage({
     const router = useRouter();
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const insets = useSafeAreaInsets();
+    const bottomEdgeRoom = useBottomEdgeRoom();
     const saved = useSavedReminders();
     const items = useMemo(() => (saved === null || saved.failed ? [] : saved.items), [saved]);
     const way = useMemo(() => pageWayOf(kind), [kind]);
@@ -181,9 +186,7 @@ export default function CadenceListPage({
 
     useReadWhenSeen(useCallback(async () => {
         const times = await readClockTimes(phoneStorage);
-        setClockTimes((before) =>
-            JSON.stringify(before) === JSON.stringify(times) ? before : times
-        );
+        setClockTimes((before) => keptWhenSame(before, times));
     }, []));
 
     // What every row and line shows can change while the page is open: an
@@ -207,9 +210,7 @@ export default function CadenceListPage({
                 for (const one of ownersBesides) {
                     next[one.id] = { ...shownById[one.id], when: '' };
                 }
-                setLook((before) =>
-                    JSON.stringify(before) === JSON.stringify(next) ? before : next
-                );
+                setLook((before) => keptWhenSame(before, next));
             };
             takeLook();
             const timer = setInterval(takeLook, 2000);
@@ -480,7 +481,7 @@ export default function CadenceListPage({
                 }}
             >
             <ScrollView
-                style={[styles.scroll, Platform.OS === 'android' ? null : { marginBottom: insets.bottom }]}
+                style={[styles.scroll, bottomEdgeRoom]}
                 contentContainerStyle={{ paddingBottom: 56 }}
                 scrollEnabled={!draggingId}
                 scrollEventThrottle={16}

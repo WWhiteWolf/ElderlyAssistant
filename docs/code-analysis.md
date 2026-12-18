@@ -2640,7 +2640,12 @@ row, where only an Appointment has any. The design sentence now says once.
 
 ### The easier way, where the person sees it
 
-**79. The price on the notice is typed by hand.**
+**79. The price on the notice is typed by hand. Fixed, on the Mac:** the
+price comes from Apple with the purchase, ready to show in each country's
+own money; the last price given is saved beside the paid fact, the
+sentence and the button both show it, and it reads $9.99 — written once,
+`STARTING_PRICE` in `modules/purchase-standing.ts` — until Apple has ever
+given one (Patrick's decisions). As it was found:
 - Where: `components/PurchaseNotice.tsx` lines 14 and 56, "$9.99" in the notice
   and on the button.
 - What: Apple charges each country in its own money, and the purchase is open
@@ -2732,11 +2737,19 @@ finding 82. As it was found:
   693.
 - Better way: one name for a reminder in every pop-up. Which of the two is
   Patrick's to say.
+- Decided (Patrick): the saved name alone, "Mary Jones", since the
+  reminder's own line carries the rest. Not built.
 
-**85. Small copies.** Two are done with the control's rework: the typed
-date is read, and the date and the padded time are written, by
-`constants/dates.ts` (`typedDateOf`, `typedDateText`,
-`paddedTwelveHourTime`). The rest are open. As it was found:
+**85. Small copies. Fixed, on the Mac.** Two were done with the control's
+rework: the typed date is read, and the date and the padded time are
+written, by `constants/dates.ts` (`typedDateOf`, `typedDateText`,
+`paddedTwelveHourTime`). The rest went with the cleanup piece: the one
+swipe (`components/SwipeDelete.tsx`, with finding 88), the shared
+lettering (`components/lettering.tsx`), the chip and the option card
+(`components/OptionPageParts.tsx`), the header bands on
+`rotateToFillStyle`, the bottom-edge room (`useBottomEdgeRoom`), the row
+buttons, the keep-the-old-answer line, and the pop-up's Skip from the
+button catalog. As it was found:
 - The date picker's own check that a typed day exists: see finding 3.
 - A date as 07/04/45 and a time as 02:05 PM are written in the control, lines
   52 to 59. The ruling is that how the app writes a date or a time is in
@@ -2809,7 +2822,10 @@ caught the Holidays pages using it, and it stays. As it was found:
   already has. The design describes only the row's place.
 - Better way: each comes out.
 
-**88. The swipe comes from a piece its maker has retired.**
+**88. The swipe comes from a piece its maker has retired. Fixed, on the
+Mac:** the one swipe row of finding 85 is `components/SwipeDelete.tsx`,
+built on `ReanimatedSwipeable`; tried on the Mac only, so the phone tries
+the swipes. As it was found:
 - Where: `Swipeable`, `components/ReminderItemRow.tsx` line 15 and
   `components/ReminderLogPage.tsx` line 15.
 - What: the installed version marks it as replaced by `ReanimatedSwipeable`,
@@ -2855,7 +2871,10 @@ styles. As it was found:
   taken away and replaced while the finger is still on one.
 - Better way: it is its own piece, outside the control.
 
-**92. Asking Apple about the purchase is the notice's job.**
+**92. Asking Apple about the purchase is the notice's job. Fixed, on the
+Mac:** the one opening sequence asks — `askApplePurchase`, fired first
+and not waited on — at launch and at every return, and the notice only
+shows. As it was found:
 - Where: `components/PurchaseNotice.tsx` lines 25 to 31.
 - What: the pop-up is what asks Apple at launch and at each return to the app,
   with its own watch on the app coming forward. Take the pop-up out and the app
@@ -2897,12 +2916,14 @@ while drawing, so the tool may still pass it over, as accepted below.
 
 ### Names and comments
 
-**94. Comments that record past work, or say the wrong thing.** The
-control's share is done with its rework: its header states the rules that
-hold now, and the stale notes went with the code they described. The half
-second in which the wheels will not open again is kept, marked at the
-guard as having no recorded reason; only the phone could prove it safe to
-remove. The Bridge comment is open. As it was found:
+**94. Comments that record past work, or say the wrong thing. Fixed, on
+the Mac.** The control's share was done with its rework: its header states
+the rules that hold now, and the stale notes went with the code they
+described. The Bridge comment went with the cleanup piece: it now says the
+strip sits between a page's header and its content unless the page
+declines it, as the calendar does. The half second in which the wheels
+will not open again is kept, marked at the guard as having no recorded
+reason; only the phone could prove it safe to remove. As it was found:
 - `components/DateTimeControl.tsx` lines 8 to 44 are a history of the control by
   session, with rules that no longer hold: the typed time box, To-Do, and pages
   the app no longer has. So are the notes beside its settings, lines 87 to 115,

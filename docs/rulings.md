@@ -15,6 +15,13 @@ instead.
   new one kept.**
 - **The reminders should follow established practice** rather than a
   private arrangement that happens to work.
+- **Older reminders restored from a backup are to be usable.** A reminder
+  with no saved "time set" mark can come in through Restore, so that path
+  is not covered by "do not worry about past saves". With no mark there is
+  one schedule and everything the reminder carries counts, so it continues
+  as saved; the first Save that changes its schedule writes the mark. The
+  rule is `belongsToThisSchedule` in `scheduler/inputshape.ts`, pinned by
+  a test in `scheduler/tests/donemarks.test.ts`.
 - **A rule that has to be remembered at every place that might need it
   is the wrong shape.** Build it into the machinery instead.
 - **Engine facts belong in the one description of each kind.** What the

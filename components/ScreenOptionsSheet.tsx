@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Cover } from './Cover';
 import OptionCaseBody from './OptionCaseBody';
+import { SettingCard } from './OptionPageParts';
 import { HeaderButton, PageFrame, PageHeader } from './PageFrame';
 import { useTheme } from '../constants/Themes';
 import { PAGE_LABELS } from '../constants/page-names';
@@ -68,9 +69,9 @@ export default function ScreenOptionsSheet({
                     >
                     {explanation ? (
                         <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-                            <View style={styles.settingCard}>
+                            <SettingCard>
                                 <Text style={styles.explainText}>{explanation.text}</Text>
-                            </View>
+                            </SettingCard>
                         </ScrollView>
                     ) : openCase ? (
                         <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
@@ -88,7 +89,7 @@ export default function ScreenOptionsSheet({
                                 <Text style={styles.guideBtnText}>Guide</Text>
                             </TouchableOpacity>
                             {cases.length > 0 ? (
-                                <View style={styles.settingCard}>
+                                <SettingCard>
                                     {cases.map((one, i) => (
                                         <TouchableOpacity
                                             key={one.id}
@@ -102,7 +103,7 @@ export default function ScreenOptionsSheet({
                                             <Text style={styles.settingArrow}>›</Text>
                                         </TouchableOpacity>
                                     ))}
-                                </View>
+                                </SettingCard>
                             ) : null}
                         </ScrollView>
                     )}
@@ -116,14 +117,6 @@ const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
         scroll: { flex: 1 },
-        settingCard: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            marginHorizontal: 12,
-            marginTop: 12,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-        },
         settingRow: {
             flexDirection: 'row',
             alignItems: 'center',

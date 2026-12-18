@@ -10,6 +10,7 @@ import { PurchaseNotice } from '../components/PurchaseNotice';
 import { typedDateStore } from '../modules/options/holidays/holiday-dates';
 import { showNewYearNotice } from '../modules/options/holidays/new-year-notice';
 import { alertShowingNow, pagesOpenAre } from '../modules/alert-showing';
+import { refreshApplePurchase } from '../modules/apple-purchase';
 import { NOT_SAVED_TITLE, TRY_AGAIN, notSavedIsSaidBy, tapOn } from '../modules/not-saved';
 import { appLog } from '../modules/app-log';
 import { pageOfAlert } from '../modules/own-page';
@@ -158,6 +159,7 @@ function RootHousing() {
     // The opening's work, the same at every opening but for the health notice
     // on the first launch.
     const openingWork = (health: () => Promise<void>) => ({
+      askApplePurchase: () => { void refreshApplePurchase(); },
       logOpened: () => appLog.opened(Date.now()),
       readHolidayDates: typedDateStore.readWhileUnread,
       runScheduler,

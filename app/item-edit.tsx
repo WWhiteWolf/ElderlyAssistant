@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import { Cover } from '../components/Cover';
 import DateTimeControl from '../components/DateTimeControl';
+import { InputLabel } from '../components/lettering';
+import { Chip } from '../components/OptionPageParts';
 import { HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { Popup } from '../components/Popup';
 import { RemindersUnread, useSavedRemindersOnce } from '../components/SavedReminders';
@@ -456,7 +458,7 @@ export default function ItemEditScreen() {
                     </TouchableOpacity>
                 </View>
             <ScrollView style={styles.formScroll} contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
-                <Text style={styles.inputLabel}>Name</Text>
+                <InputLabel roomAbove>Name</InputLabel>
                 <TextInput
                     style={[styles.input, editKind === 'daily' && styles.dailyNameInput]}
                     value={tempName}
@@ -469,28 +471,20 @@ export default function ItemEditScreen() {
                 {editKind === 'weekly' && (
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
                         {DAY_NAMES.map((d, i) => (
-                            <TouchableOpacity
-                                key={d}
-                                style={[styles.recurBtn, pendingDay === i && styles.recurBtnActive]}
-                                onPress={() => setPendingDay(i)}
-                            >
-                                <Text style={[styles.recurBtnText, pendingDay === i && styles.recurBtnTextActive]}>{d}</Text>
-                            </TouchableOpacity>
+                            <Chip key={d} label={d} on={pendingDay === i} onPress={() => setPendingDay(i)} />
                         ))}
                     </View>
                 )}
 
                 {editKind === 'daily' && pendingTime === null && !openDaily12h && (
                     <View style={styles.dailyTimeSection}>
-                    <TouchableOpacity
-                        style={styles.recurBtn}
+                    <Chip
+                        label="Set time"
                         onPress={() => {
                             setTimeVia24h(false);
                             setOpenDaily12h(true);
                         }}
-                    >
-                        <Text style={styles.recurBtnText}>Set time</Text>
-                    </TouchableOpacity>
+                    />
                     </View>
                 )}
 
@@ -556,17 +550,14 @@ export default function ItemEditScreen() {
                 {editKind === 'quarterly' && (
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
                         {QUARTERLY_STEP_CHIPS.map((step) => (
-                            <TouchableOpacity
+                            <Chip
                                 key={step}
-                                style={[styles.recurBtn, quarterlyStep === step && styles.recurBtnActive]}
+                                label={`${quarterlyStepDaysOf(step)} days`}
+                                on={quarterlyStep === step}
                                 onPress={() => {
                                     setQuarterlyStep(quarterlyStep === step ? 'none' : step);
                                 }}
-                            >
-                                <Text style={[styles.recurBtnText, quarterlyStep === step && styles.recurBtnTextActive]}>
-                                    {quarterlyStepDaysOf(step)} days
-                                </Text>
-                            </TouchableOpacity>
+                            />
                         ))}
                     </View>
                 )}
@@ -595,26 +586,22 @@ export default function ItemEditScreen() {
                                 setReminders((list) => list.filter((one) => one.kind === 'clock'));
                             }}
                         />
-                        <Text style={styles.inputLabel}>Reminders before</Text>
+                        <InputLabel roomAbove>Reminders before</InputLabel>
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-                            {presets.map((p) => {
-                                const asleep = offsetChipsAsleep && p.kind === 'offset';
-                                return (
-                                <TouchableOpacity
+                            {presets.map((p) => (
+                                <Chip
                                     key={p.label}
-                                    disabled={asleep}
-                                    style={[styles.recurBtn, isPresetSelected(p) && styles.recurBtnActive, asleep && styles.chipAsleep]}
+                                    label={p.label}
+                                    on={isPresetSelected(p)}
+                                    asleep={offsetChipsAsleep && p.kind === 'offset'}
                                     onPress={() => togglePreset(p)}
-                                >
-                                    <Text style={[styles.recurBtnText, isPresetSelected(p) && styles.recurBtnTextActive]}>{p.label}</Text>
-                                </TouchableOpacity>
-                                );
-                            })}
+                                />
+                            ))}
                         </View>
                     </>
                 )}
 
-                <Text style={[styles.inputLabel, editKind === 'daily' && styles.dailyNoteLabel]}>Note:</Text>
+                <InputLabel roomAbove style={editKind === 'daily' && styles.dailyNoteLabel}>Note:</InputLabel>
                 <TextInput
                     style={styles.input}
                     value={note}
@@ -626,7 +613,7 @@ export default function ItemEditScreen() {
 
                 {editingId && chosenLines.length > 0 && (
                     <>
-                        <Text style={styles.inputLabel}>Options</Text>
+                        <InputLabel roomAbove>Options</InputLabel>
                         <View style={[styles.optionCard, styles.optionRow]}>
                             <View style={styles.optionLines}>
                                 {chosenLines.map((line) => (
@@ -686,7 +673,6 @@ const makeStyles = (t: Theme) =>
         formScroll: { flex: 1 },
         form: { paddingHorizontal: 16, paddingBottom: 40 },
         gone: { color: t.bodyText, fontSize: 16, marginTop: 28, textAlign: 'center' },
-        inputLabel: { fontSize: 14, color: t.mutedText, marginBottom: 4, marginTop: 8 },
         input: {
             borderWidth: 0.5,
             borderColor: t.cardBorder,
@@ -700,18 +686,6 @@ const makeStyles = (t: Theme) =>
         dailyNameInput: { marginBottom: 12 },
         dailyTimeSection: { paddingVertical: 36, marginVertical: 8 },
         dailyNoteLabel: { marginTop: 28 },
-        recurBtn: {
-            paddingVertical: 6,
-            paddingHorizontal: 12,
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: t.cardBorder,
-            backgroundColor: t.chip,
-        },
-        recurBtnActive: { backgroundColor: t.buttonPrimary, borderColor: t.buttonPrimary },
-        recurBtnText: { fontSize: 13, color: t.cardTitle },
-        recurBtnTextActive: { color: t.buttonPrimaryText },
-        chipAsleep: { opacity: 0.4 },
         checkText: { fontSize: 15, color: t.bodyText, marginBottom: 8 },
         modalBtns: {
             flexDirection: 'row',

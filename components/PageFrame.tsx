@@ -18,6 +18,17 @@ export function useLandscape(): boolean {
     return width > height;
 }
 
+/**
+ * The room a scrolling list leaves for the phone's bottom edge. The frame
+ * itself pads Android's; on the iPhone the list keeps its last row above
+ * the home bar with this.
+ */
+export function useBottomEdgeRoom(): ViewStyle | null {
+    const insets = useSafeAreaInsets();
+    if (Platform.OS === 'android') return null;
+    return { marginBottom: insets.bottom };
+}
+
 export function uprightInLandscape(
     landscape: boolean,
     headerSide: LandscapeHeaderSide | null = 'left',
@@ -174,26 +185,23 @@ export function PageFrame({
         </SafeAreaView>
     );
 
+    // The band: the chrome laid out at the screen's length, then turned to
+    // fill the band by the one function for it.
+    const turnedChrome = (
+        <View style={{ width: band, flex: 1, overflow: 'hidden' }}>
+            <View style={rotateToFillStyle(band, shortSide, headerSide)}>
+                {chrome}
+            </View>
+        </View>
+    );
+
     if (headerSide === 'right') {
         return (
             <View style={styles.frameLandscape}>
                 <StatusBar style={statusBarStyle} />
                 {pageBody}
                 <SafeAreaView style={{ backgroundColor: headerColor }} edges={['right']}>
-                    <View style={{ width: band, flex: 1, overflow: 'hidden' }}>
-                        <View
-                            style={{
-                                width: shortSide,
-                                transform: [
-                                    { translateX: (band - shortSide) / 2 },
-                                    { translateY: (shortSide - band) / 2 },
-                                    { rotate: '90deg' },
-                                ],
-                            }}
-                        >
-                            {chrome}
-                        </View>
-                    </View>
+                    {turnedChrome}
                 </SafeAreaView>
             </View>
         );
@@ -203,20 +211,7 @@ export function PageFrame({
         <View style={styles.frameLandscape}>
             <StatusBar style={statusBarStyle} />
             <SafeAreaView style={{ backgroundColor: headerColor }} edges={['left']}>
-                <View style={{ width: band, flex: 1, overflow: 'hidden' }}>
-                    <View
-                        style={{
-                            width: shortSide,
-                            transform: [
-                                { translateX: (band - shortSide) / 2 },
-                                { translateY: (shortSide - band) / 2 },
-                                { rotate: '-90deg' },
-                            ],
-                        }}
-                    >
-                        {chrome}
-                    </View>
-                </View>
+                {turnedChrome}
             </SafeAreaView>
             {pageBody}
         </View>

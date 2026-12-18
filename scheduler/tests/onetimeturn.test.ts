@@ -50,6 +50,13 @@ export function runOneTimeTurnTests(): void {
         assertSame([turned.hour, turned.minute], [12, 0], 'set to 12 noon');
         assertSame(appointmentWarningLines(turned), [NOON_WARNING_TEXT], 'its row says so');
         assertSame(turned.timeSetAt, NOW, 'a noon it never had has no alert to snooze');
+        // The sentence names the hour in its own words (Patrick: leave the
+        // words, tie them to the fact). If the one no-time hour ever changes,
+        // this line goes red and points at the sentence.
+        assert(
+            NOON_WARNING_TEXT.includes('12 noon') && turned.hour === 12,
+            'the warning\'s "12 noon" and the filled-in hour are the same fact',
+        );
     });
 
     test('A One Time with no date gets the day it came in and the date warning', () => {

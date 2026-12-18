@@ -6,8 +6,9 @@ import {
 } from 'react-native';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
-import type { PushBackChoice } from '../scheduler/banneractions';
+import { BANNER_ACTION_DEFINITIONS, type PushBackChoice } from '../scheduler/banneractions';
 import { Cover } from './Cover';
+import { InputLabel } from './lettering';
 import { Popup, PopupButton } from './Popup';
 
 // The most buttons on one line; a longer group goes on to the next line.
@@ -63,9 +64,9 @@ export default function SnoozeSelector({
     return (
         <Cover visible={visible}>
             <Popup title="Snooze Reminder" quiet="Cancel" onQuiet={onCancel}>
-                <Text style={styles.inputLabel}>
+                <InputLabel>
                     {itemLabel} — remind me again in:
-                </Text>
+                </InputLabel>
 
                 <View style={styles.choiceGroups}>
                     {groups.map((group) => (
@@ -79,7 +80,13 @@ export default function SnoozeSelector({
                     ))}
                 </View>
 
-                {onSkip ? <PopupButton look="quiet" label="Skip" onPress={onSkip} /> : null}
+                {onSkip ? (
+                    <PopupButton
+                        look="quiet"
+                        label={BANNER_ACTION_DEFINITIONS.skip.buttonTitle}
+                        onPress={onSkip}
+                    />
+                ) : null}
             </Popup>
         </Cover>
     );
@@ -87,11 +94,6 @@ export default function SnoozeSelector({
 
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
-        inputLabel: {
-            color: t.mutedText,
-            fontSize: 14,
-            marginBottom: 4,
-        },
         choiceGroups: {
             gap: 16,
             marginVertical: 12,

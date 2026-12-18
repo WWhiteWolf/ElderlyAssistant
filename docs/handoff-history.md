@@ -17,6 +17,73 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 247-new (2026-12-18): part four finished — the purchase and the shared-piece cleanup — and a day of decisions
+
+**Commit.** Patrick said the previous sitting's work was committed.
+
+**The goal.** Part four's last two pieces, then his open decisions.
+
+**Built, piece six — the purchase (findings 79 and 92).** The price on
+the payment notice comes from Apple, ready to show in each country's own
+money, in the sentence and on the button. The last price Apple gave is
+saved on the phone beside the paid fact and the download day (his
+decision), and the notice says $9.99 until Apple has ever given one (his
+decision). The price rule and the one typed $9.99 are `priceShown` and
+`STARTING_PRICE` in `modules/purchase-standing.ts`, Mac-tested. The
+asking moved into the one opening sequence — `askApplePurchase` in
+`scheduler/opening.ts`, fired first and not waited on — and the notice
+only shows. In the United States nothing he sees changes.
+
+**Built, piece seven — the shared pieces (findings 85 and 88, and 94's
+Bridge comment).** Two new files, both approved before they were made:
+`components/SwipeDelete.tsx`, the one swipe with Delete behind it for
+the reminder row, the missed line and the Log page, built on
+ReanimatedSwipeable in place of the retired Swipeable; and
+`components/lettering.tsx`, the small gray label (`InputLabel`) and the
+empty-list words (`EmptyListWords`). The rounded choice button (`Chip`)
+and the option card (`SettingCard`) live in
+`components/OptionPageParts.tsx`, drawn by the Edit page, the
+date-and-time control and the Options sheet. The two landscape header
+bands turn through `rotateToFillStyle`; the bottom-edge room is
+`useBottomEdgeRoom` in `components/PageFrame.tsx`; the row's Done and
+Snooze buttons and the keep-the-old-answer line are each written once;
+the Snooze pop-up's Skip reads the button catalog; the Bridge comment
+now says the calendar has no bridge on purpose. Nothing he sees changes;
+the swipes are worth trying on the phone, noted in pending.
+
+**Decided, in the decisions round.**
+- Every pop-up calls a reminder by its saved name alone, "Mary Jones",
+  since the reminder's own line carries the rest (settles finding 84).
+  Not built.
+- The three typed-date places work one way ("Consistency wins"): a day
+  of one's own becomes a draft with its own Save, as the Edit page and
+  Save date already are, and one message serves everywhere, his approved
+  words: "The typed date is not a real one. Fix the box outlined in red,
+  then save." The own-day report line goes with the behavior that needed
+  it. Not built; a piece of its own.
+- Older reminders restored from a backup are to be usable (now in
+  `docs/rulings.md`). Checked by reading `belongsToThisSchedule`: with no
+  "time set" mark everything a reminder carries counts, so a restored one
+  continues as saved; the treatment stands, pinned by a new test in
+  `scheduler/tests/donemarks.test.ts`.
+- The warning "Time set to 12 noon — change if needed" keeps its words; a
+  test in `scheduler/tests/onetimeturn.test.ts` ties its "12 noon" to the
+  hour the One Time turn fills in.
+- Restore keeps naming the left-out reminders before the tap.
+- Expo 58, the medicines log and log-carrying backups stay unplaced;
+  answered when the time comes.
+- The card look written out in Settings, Scheduled Reminders and the Log
+  page is folded onto the one `SettingCard`, later, as its own piece.
+
+**His end-of-day check.** One thing found and fixed: the gap under a
+reminder row was written in two files after the swipe move; the row file
+owns it as `ROW_GAP` and hands it to `SwipeDelete` as `gapBelow`.
+
+**The state at the close.** The test set runs 1034 of 1034; `tsc` is
+silent; the code checker names none of the touched shared pieces.
+Pending 20 and 21 describe what rides the next build. Part five, the
+pages in `app/`, is the next sitting, starting with its read.
+
 ## 246-new (2026-12-18): part four's middle built — the one header and pop-up frame, Holidays' typed date, and the list page
 
 **Commit.** Patrick said the previous sitting's work was committed.

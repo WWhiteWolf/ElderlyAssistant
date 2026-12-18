@@ -1,9 +1,9 @@
 // The one list row for Daily and for Weekly through Bucket List.
 //
 // Daily composes its name (time, visiting page) on the shared list page. The
-// other pages still pass the when-line as the subtitle. Buttons, swipe, and
-// hold-to-reorder live here so a later change cannot land on one list and miss
-// the other.
+// other pages still pass the when-line as the subtitle. Buttons and
+// hold-to-reorder live here, and the swipe in SwipeDelete, so a later change
+// cannot land on one list and miss the other.
 //
 // A reminder's missed lines (piece 5a) are handed in as `below` and drawn under
 // its row, inside the same moving block: a dragged reminder takes them with it,
@@ -12,12 +12,37 @@
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Swipeable from 'react-native-gesture-handler/Swipeable';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useNewest } from './newest';
+import { SwipeDelete } from './SwipeDelete';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import type { ReminderItem } from '../modules/reminder-types';
+
+/** The gap a row keeps beneath itself; its Delete button lines up with it. */
+const ROW_GAP = 4;
+
+/** The row's Snooze button, the same on a row and on a live missed line. */
+function SnoozeButton({ onPress }: { onPress: () => void }) {
+    const styles = makeStyles(useTheme());
+    return (
+        <TouchableOpacity style={styles.snoozeRowBtn} onPress={onPress}>
+            <Text style={styles.snoozeRowBtnText}>Snooze</Text>
+        </TouchableOpacity>
+    );
+}
+
+/** The row's Done button. Only a row shows the tick; a missed line never does. */
+function DoneButton({ ticked = false, onPress }: { ticked?: boolean; onPress: () => void }) {
+    const styles = makeStyles(useTheme());
+    return (
+        <TouchableOpacity style={[styles.doneBtn, ticked && styles.doneBtnOn]} onPress={onPress}>
+            <Text style={[styles.doneBtnText, ticked && styles.doneBtnTextOn]}>
+                {ticked ? '✓' : 'Done?'}
+            </Text>
+        </TouchableOpacity>
+    );
+}
 
 export function ReminderItemRow({
     item,
@@ -129,36 +154,15 @@ export function ReminderItemRow({
                     ))}
                 </View>
             </GestureDetector>
-            {withButtons && canSnooze ? (
-            <TouchableOpacity style={styles.snoozeRowBtn} onPress={onSnooze}>
-                <Text style={styles.snoozeRowBtnText}>Snooze</Text>
-            </TouchableOpacity>
-            ) : null}
-            {withButtons ? (
-            <TouchableOpacity
-                style={[styles.doneBtn, ticked && styles.doneBtnOn]}
-                onPress={onDone}
-            >
-                <Text style={[styles.doneBtnText, ticked && styles.doneBtnTextOn]}>
-                    {ticked ? '✓' : 'Done?'}
-                </Text>
-            </TouchableOpacity>
-            ) : null}
+            {withButtons && canSnooze ? <SnoozeButton onPress={onSnooze} /> : null}
+            {withButtons ? <DoneButton ticked={ticked} onPress={onDone} /> : null}
         </View>
     );
 
     return (
         <Animated.View style={liftedStyle}>
             {withButtons ? (
-                <Swipeable
-                    renderRightActions={() => (
-                        <TouchableOpacity style={styles.swipeDelete} onPress={onDelete}>
-                            <Text style={styles.swipeDeleteText}>Delete</Text>
-                        </TouchableOpacity>
-                    )}
-                >
-                    {row}
-                </Swipeable>
+                <SwipeDelete rounded gapBelow={ROW_GAP} onDelete={onDelete}>{row}</SwipeDelete>
             ) : row}
             {below}
         </Animated.View>
@@ -200,30 +204,12 @@ export function MissedLineRow({
                 <Text style={styles.itemLabel}>{label}</Text>
                 <Text style={styles.missedNote}>{words}</Text>
             </TouchableOpacity>
-            {onSnooze ? (
-                <TouchableOpacity style={styles.snoozeRowBtn} onPress={onSnooze}>
-                    <Text style={styles.snoozeRowBtnText}>Snooze</Text>
-                </TouchableOpacity>
-            ) : null}
-            {onDone ? (
-                <TouchableOpacity style={styles.doneBtn} onPress={onDone}>
-                    <Text style={styles.doneBtnText}>Done?</Text>
-                </TouchableOpacity>
-            ) : null}
+            {onSnooze ? <SnoozeButton onPress={onSnooze} /> : null}
+            {onDone ? <DoneButton onPress={onDone} /> : null}
         </View>
     );
     if (!onDelete) return line;
-    return (
-        <Swipeable
-            renderRightActions={() => (
-                <TouchableOpacity style={styles.swipeDelete} onPress={onDelete}>
-                    <Text style={styles.swipeDeleteText}>Delete</Text>
-                </TouchableOpacity>
-            )}
-        >
-            {line}
-        </Swipeable>
-    );
+    return <SwipeDelete rounded gapBelow={ROW_GAP} onDelete={onDelete}>{line}</SwipeDelete>;
 }
 
 const makeStyles = (t: Theme) =>
@@ -232,7 +218,7 @@ const makeStyles = (t: Theme) =>
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 4,
+            marginBottom: ROW_GAP,
             borderWidth: 2,
             borderColor: 'transparent',
             paddingVertical: 2,
@@ -267,17 +253,4 @@ const makeStyles = (t: Theme) =>
         doneBtnOn: { backgroundColor: t.buttonDone },
         doneBtnText: { color: t.buttonPrimaryText, fontWeight: '600', fontSize: 13 },
         doneBtnTextOn: { color: t.buttonDoneText },
-        swipeDelete: {
-            backgroundColor: t.buttonDelete,
-            justifyContent: 'center',
-            alignItems: 'center',
-            width: 80,
-            borderRadius: 10,
-            marginBottom: 4,
-        },
-        swipeDeleteText: {
-            color: t.buttonDeleteText,
-            fontWeight: '600',
-            fontSize: 15,
-        },
     });

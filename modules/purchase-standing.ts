@@ -18,7 +18,17 @@ export const PRACTICE_DOWNLOAD_MS = new Date(2013, 7, 1, 0, 0, 0).getTime();
 export type AppleStanding = {
     originalPurchaseMs: number | null;
     purchased: boolean;
+    /** The price as Apple last gave it, ready to show in that country's own money. */
+    displayPrice: string | null;
 };
+
+/** Shown until Apple has ever given a price (Patrick). */
+export const STARTING_PRICE = '$9.99';
+
+/** The price the notice shows: the last price Apple gave, else $9.99 (Patrick). */
+export function priceShown(standing: AppleStanding | null): string {
+    return standing?.displayPrice ?? STARTING_PRICE;
+}
 
 /** The same clock time, 31 days later: the free month (Patrick). */
 export function trialEndsAt(originalPurchaseMs: number): Date {

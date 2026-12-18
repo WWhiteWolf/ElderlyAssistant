@@ -20,6 +20,7 @@ import {
     View,
 } from 'react-native';
 import { Cover } from '../components/Cover';
+import { EmptyListWords } from '../components/lettering';
 import { HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { Popup } from '../components/Popup';
 import { ReadFailure } from '../components/ReadFailure';
@@ -145,9 +146,9 @@ export default function RemindersScreen() {
                 )}
 
                 {shown?.groups.length === 0 && (
-                    <Text style={styles.empty}>
+                    <EmptyListWords>
                         Your phone is not holding any reminders from this app right now.
-                    </Text>
+                    </EmptyListWords>
                 )}
 
                 {shown?.groups.map((group) => (
@@ -277,15 +278,6 @@ const makeStyles = (t: Theme) =>
             lineHeight: 21,
         },
         unread: { paddingHorizontal: 18, paddingTop: 16 },
-        empty: {
-            fontSize: 16,
-            color: t.mutedText,
-            textAlign: 'center',
-            paddingHorizontal: 24,
-            paddingTop: 28,
-            lineHeight: 22,
-        },
-
         // Apple's grouped-list shape: a heading giving the rows beneath it their
         // context, then the rows on one card.
         sectionHeader: {

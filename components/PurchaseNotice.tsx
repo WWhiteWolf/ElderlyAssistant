@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, AppState, StyleSheet, Text } from 'react-native';
+import { Alert, StyleSheet, Text } from 'react-native';
 import { useTheme } from '../constants/Themes';
 import { APP_NAME } from '../constants/page-names';
 import { Popup, PopupButton } from './Popup';
@@ -8,14 +8,16 @@ import {
     buyFullApp,
     closePurchaseNotice,
     isPurchaseNoticeOpen,
-    refreshApplePurchase,
+    priceShownNow,
     watchPurchase,
 } from '../modules/apple-purchase';
 import { Cover } from './Cover';
 
-const NOTICE = `Your free one month trial is over. This is when you pay. Pay $9.99 once, here in ${APP_NAME}, to keep adding and changing. Your lists stay on this phone. Reminders you already set keep going. You can back up what you already have. If you install ${APP_NAME} again, or put it on another iPhone, you can restore those lists after the purchase is on that phone.`;
+/** The notice's words, around the price as Apple last gave it. */
+const noticeWords = (price: string) =>
+    `Your free one month trial is over. This is when you pay. Pay ${price} once, here in ${APP_NAME}, to keep adding and changing. Your lists stay on this phone. Reminders you already set keep going. You can back up what you already have. If you install ${APP_NAME} again, or put it on another iPhone, you can restore those lists after the purchase is on that phone.`;
 
-/** The notice the buyer sees when adding or changing has to wait. */
+/** The notice the buyer sees when adding or changing has to wait. It only shows; the opening sequence is what asks Apple. */
 export function PurchaseNotice() {
     const theme = useTheme();
     const router = useRouter();
@@ -23,14 +25,6 @@ export function PurchaseNotice() {
     const [paying, setPaying] = useState(false);
 
     useEffect(() => watchPurchase(() => redraw((n) => n + 1)), []);
-
-    useEffect(() => {
-        void refreshApplePurchase();
-        const sub = AppState.addEventListener('change', (state) => {
-            if (state === 'active') void refreshApplePurchase();
-        });
-        return () => sub.remove();
-    }, []);
 
     const pay = async () => {
         if (paying) return;
@@ -44,12 +38,14 @@ export function PurchaseNotice() {
 
     if (!isPurchaseNoticeOpen()) return null;
 
+    const price = priceShownNow();
+
     return (
         <Cover visible>
             <Popup>
-                <Text style={[styles.body, { color: theme.bodyText }]}>{NOTICE}</Text>
+                <Text style={[styles.body, { color: theme.bodyText }]}>{noticeWords(price)}</Text>
                 <PopupButton
-                    label={paying ? 'Please wait' : 'Pay $9.99'}
+                    label={paying ? 'Please wait' : `Pay ${price}`}
                     onPress={() => { void pay(); }}
                     disabled={paying}
                     style={styles.pay}

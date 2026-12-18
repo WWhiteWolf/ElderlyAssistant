@@ -3,6 +3,7 @@ import { phoneStorage } from './phone-storage';
 import {
     FULL_PRODUCT_ID,
     addingAndChangingWaitsNow,
+    priceShown,
     type AppleStanding,
 } from './purchase-standing';
 import { SAVED } from '../constants/saved-names';
@@ -47,7 +48,9 @@ async function readStanding(): Promise<AppleStanding | null> {
         if (typeof parsed.purchased !== 'boolean') return null;
         const originalPurchaseMs =
             typeof parsed.originalPurchaseMs === 'number' ? parsed.originalPurchaseMs : null;
-        return { originalPurchaseMs, purchased: parsed.purchased };
+        const displayPrice =
+            typeof parsed.displayPrice === 'string' ? parsed.displayPrice : null;
+        return { originalPurchaseMs, purchased: parsed.purchased, displayPrice };
     } catch {
         return null;
     }
@@ -113,15 +116,34 @@ export async function refreshApplePurchase(): Promise<AppleStanding | null> {
         heardPurchase = false;
     }
 
-    if (!heardDate && !heardPurchase) return standing;
+    let heardPrice = false;
+    let displayPrice: string | null = null;
+    try {
+        const products = await store.fetchProducts({ skus: [FULL_PRODUCT_ID], type: 'in-app' });
+        const product = (products ?? []).find((one) => one.id === FULL_PRODUCT_ID);
+        if (product && typeof product.displayPrice === 'string') {
+            heardPrice = true;
+            displayPrice = product.displayPrice;
+        }
+    } catch {
+        heardPrice = false;
+    }
+
+    if (!heardDate && !heardPurchase && !heardPrice) return standing;
     const next: AppleStanding = {
         originalPurchaseMs: heardDate
             ? originalPurchaseMs
             : (standing?.originalPurchaseMs ?? null),
         purchased: heardPurchase ? purchased : (standing?.purchased ?? false),
+        displayPrice: heardPrice ? displayPrice : (standing?.displayPrice ?? null),
     };
     await writeStanding(next);
     return next;
+}
+
+/** The price the notice shows, by the rule in `purchase-standing.ts`. */
+export function priceShownNow(): string {
+    return priceShown(standing);
 }
 
 async function standingNow(): Promise<AppleStanding | null> {
@@ -146,7 +168,7 @@ export async function addingAndChangingWaits(): Promise<boolean> {
 
 export type BuyResult = 'purchased' | 'cancelled' | 'failed';
 
-/** The $9.99 button. Talks to Apple and nowhere else. */
+/** The Pay button. Talks to Apple and nowhere else. */
 export async function buyFullApp(): Promise<BuyResult> {
     if (Platform.OS !== 'ios') return 'failed';
     const store = await iosStore();

@@ -106,7 +106,7 @@ not covered by any check: the phone, the pages, Done ahead of time, holiday move
 other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed.
 
-**Waiting for the next build: Pending 13 to 19.** Links and outlined buttons on the
+**Waiting for the next build: Pending 13 to 21.** Links and outlined buttons on the
 option pages take the card heading color, `link` in `constants/theme-colors.ts`; the
 Holidays More about sentence on days of one's own is written by the app; and Holiday
 Date Needed puts a comma before "and" when it names three or more. A day of one's own
@@ -119,7 +119,10 @@ now comes on (finding 48, Patrick's ruling, under **The row label** in
 the pages' read shape, kept with its reason beside it; every other thing is
 asked at its one home (finding 134). Also findings 45, 49, 52, 53, 55 and 56, with nothing he sees changing;
 what was done for each is at its heading in `docs/code-analysis.md`. And the
-app's own log (Pending 18), under its own heading below.
+app's own log (Pending 18), under its own heading below. And part four's
+last two pieces (Pending 20 and 21): the payment notice's price from
+Apple, and the shared-piece cleanup, whose swipes ride a replacement part
+and are worth trying on the phone.
 
 - **What build 142 carries that build 141 did not.** What to try is Pending 5
   to 12 in `docs/pending.txt`.
@@ -152,12 +155,10 @@ app's own log (Pending 18), under its own heading below.
   `docs/handoff-history.md`. Not traced: the fixes already on build 141, and the
   open findings. His leave to read git ended with the tracing; a later sitting
   that needs it asks again (Patrick).
-- **Waiting on Patrick, from 124:** a reminder with no saved "time set" mark is
-  read as having one schedule, and only its comment changed; whether that is
-  enough is his to say. And the warning "Time set to 12 noon" repeats the noon
-  fact in words he sees.
-- **Waiting on Patrick, from Restore:** the names left out are said before the
-  tap, since Replace cannot be undone; whether he wants them after instead.
+- **Settled at 247-new:** restored older reminders are usable as they are
+  (the ruling is in `docs/rulings.md`); the "Time set to 12 noon" warning
+  keeps its words, tied to the fact by a test; and Restore keeps naming
+  the left-out reminders before the tap.
 - **Un-check after its day, decided and not built:** it does not move on to the next
   one as undone; it is listed as missed and treated as any miss (Patrick). Today a
   Weekly done on Monday and un-checked on Wednesday shows no missed line and is never
@@ -169,8 +170,8 @@ app's own log (Pending 18), under its own heading below.
 checked and what was found, with a test where one can be written; he gets one
 thing to try where it shows on his phone; and what was not checked is said first.
 
-**Not placed against that order, and his to say:** Expo 58; the medicines log;
-backups that carry the logs.
+**Not placed, at his word:** Expo 58; the medicines log; backups that
+carry the logs. They are ordered when the time comes; do not press them.
 
 **The app's own log is built on the Mac and rides the next build** (Pending 18). It was
 built from its sheet, `docs-ref/build-sheets/build-sheet-app-log.md`; what it is for is
@@ -185,8 +186,8 @@ failed saves included (What's Next 11).
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 134 findings: 96 finished, 1 withdrawn, 11 about the tests and
-left out, and 26 open. Each finished one says so at its heading, and one with
+Every part is read. There are 134 findings: 101 finished, 1 withdrawn, 11 about the tests and
+left out, and 21 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -245,34 +246,27 @@ something left says what.
   passing". Fixed earlier: 58 (with 71) and 62 (with 99); 59 is a test
   matter, left out; 67, the User's Guide kept twice, waits for the Guide
   rewrite.
-- **Part four, `components/`,** findings 71 to 94, and 119: the work now,
-  in the order Patrick approved — the leftovers (86, 87) first, then the
-  date-and-time control (72, 76, 77, 83, 91), the one page header and
-  pop-up frame (81, 82, 90), Holidays' typed date (73), the list page
-  (78, 89, 93), the purchase (79, 92), and the small copies and the swipe
-  (85, 88) last, with the stale comments (94) going with the file each
-  describes. Pieces one to five are built on the Mac and ride the next
-  build: dead code out; the time held as an hour and a minute apart from
-  any day (so the clock-change hour can be picked and opens unshifted),
-  one time pop-up working on a draft, and the four-digit birth year with
-  Patrick's approved words; the one page header (`PageHeader` and `goHome`
-  in `components/PageFrame.tsx`) and the one pop-up frame
-  (`components/Popup.tsx`) drawn by every page, pop-up and the time
-  wheels, the corner ring off (his decision) and Backup's OK going Home
-  cleanly; Holidays' Save date answering with his approved words until
-  the typed date is a real one he has set; and the list page asking the
-  engine once per look through `rowsShownNow` — every row's answers from
-  one translation, every row about the same one moment — with one
-  description per page worked out of its kind, and the rows, Home's tiles
-  and the pages handing their freshest state through
-  `components/newest.ts`, so React's drawing speed-up now takes the row,
-  the tile and the cover. Piece six, the purchase (79, 92), is next, in
-  its own sitting. Still his: which name a Birthday goes by in the
-  pop-ups, and finding 84; whether the three approved messages sharing
-  the sentence "The typed date is not a real one" (Edit's Save, Save
-  date, the own-day line) merge into one; and how Home's title sitting a
-  touch lower looks on the phone — put back if he dislikes it. Payment
-  after the free month is brought up on its own.
+- **Part four, `components/`,** findings 71 to 94, and 119: finished, all
+  seven pieces built on the Mac in the order Patrick approved, riding the
+  next build. The last two: the purchase (79, 92) — the notice's price
+  from Apple, saved on the phone, $9.99 until Apple has given one, the
+  asking in the one opening sequence — and the shared pieces (85, 88,
+  94's Bridge comment) — the one swipe with Delete behind it
+  (`components/SwipeDelete.tsx`, on ReanimatedSwipeable), the shared
+  lettering (`components/lettering.tsx`), the chip and the option card in
+  `components/OptionPageParts.tsx`, the header bands on
+  `rotateToFillStyle`, and the bottom-edge room, the row buttons, the
+  keep-the-old-answer line and the pop-up's Skip each written once. What
+  the earlier pieces brought is in `docs/handoff-history.md` under
+  246-new and before. Decided and not built, each a piece of its own:
+  every pop-up calls a reminder by its saved name alone (settles 84); the
+  three typed-date places work one way — a day of one's own becomes a
+  draft with its own Save, and one approved message serves everywhere:
+  "The typed date is not a real one. Fix the box outlined in red, then
+  save."; and the card look typed out in Settings, Scheduled Reminders
+  and the Log page folds onto the one `SettingCard`, later. Still his:
+  how Home's title sitting a touch lower looks on the phone — put back
+  if he dislikes it.
 - **Part five, `app/`,** findings 95 to 118. Nine are faults, 95 to 103.
   Decided (Patrick): a reminder on the 31st with April 30 picked means the 30th.
   Brought up later: what a reminder's details say about when it comes, and the

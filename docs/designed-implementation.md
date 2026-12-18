@@ -68,14 +68,15 @@ to pay during the month.
 
 When the month ends and they have not paid, reminders already set keep
 firing. Adding and changing waits until they pay. The list stays on
-the phone. The switch is paying $9.99 once, here in Daily Reminders, on this
-phone. They meet it when they try to add or change. The notice says:
-
-Your free one month trial is over. This is when you pay. Pay $9.99 once, here
-in Daily Reminders, to keep adding and changing. Your lists stay on this phone.
-Reminders you already set keep going. You can back up what you already
-have. If you install Daily Reminders again, or put it on another iPhone, you
-can restore those lists after the purchase is on that phone.
+the phone. The switch is paying once, here in Daily Reminders, on this
+phone. They meet it when they try to add or change. The notice's words
+live in `components/PurchaseNotice.tsx`. Its sentence and its button name
+the price Apple last gave, which Apple hands over ready to show in each
+country's own money and which is saved on the phone beside the paid fact,
+and $9.99 until Apple has ever given one; the rule is `priceShown` in
+`modules/purchase-standing.ts`. The one opening sequence asks Apple at
+launch and at every return, without waiting on the answer, and the notice
+only shows.
 
 Backup stays available from that notice. The Back up button opens
 Backup. Replace and Merge wait until the purchase is on that phone.

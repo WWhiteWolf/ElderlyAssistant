@@ -1,13 +1,13 @@
 import { View } from 'react-native';
 import { useTheme } from '../constants/Themes';
 
-// The header "bridge" — the strip between every page's header and its
-// content. Four-band design (#62, Patrick's, iterated in the Simulator):
-// page-color (3px), bridge-color (4px), page-color (3px), bridge-color
-// (4px) — the light bands read wider than they are, so the colored bands
-// are a touch taller. Colors ride the existing theme keys; no new ones.
-// Built as ONE shared component in the #63 rollout so any future bridge
-// change is a single edit here, not fourteen.
+// The header "bridge" — the strip between a page's header and its content,
+// drawn by PageFrame unless the page declines it, as the calendar does.
+// Four bands (Patrick's design, iterated in the Simulator): page-color
+// (3px), bridge-color (4px), page-color (3px), bridge-color (4px) — the
+// light bands read wider than they are, so the colored bands are a touch
+// taller. Colors ride the existing theme keys; no new ones. One shared
+// component, so a bridge change is one edit here.
 export default function Bridge() {
     const theme = useTheme();
     return (

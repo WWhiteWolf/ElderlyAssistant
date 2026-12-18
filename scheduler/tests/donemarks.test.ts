@@ -15,6 +15,7 @@ import {
     withSkip,
 } from '../shown-on-date.ts';
 import { doneLogDays } from '../done-log.ts';
+import { belongsToThisSchedule } from '../inputshape.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { fireIsLive, tapTakenOn } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
@@ -113,6 +114,24 @@ export function runDoneMarkTests(): void {
         // Picked Monday, last done Wednesday December 2: it now comes on Wednesdays.
         const item = weekly({ flexible: true, flexibleFrom: dec(2, 10) });
         assertSame(alertFireOfItem(item, dec(9, 17)), dec(9, 17), 'Wednesday December 9 at 5 PM');
+    });
+
+    // A reminder restored from an older backup may carry no "time set" mark.
+    // Patrick's ruling: such reminders are usable — everything they carry
+    // still counts (finding 124's leftover, settled 247-new).
+    test('A reminder with no "time set" mark keeps everything it carries', () => {
+        assert(
+            belongsToThisSchedule(dec(1, 0, 0, 0), undefined),
+            'with no mark there is one schedule, and every stamp belongs to it',
+        );
+        const restored = weekly({
+            timeSetAt: undefined,
+            completed: true,
+            doneAt: dec(14, 17, 30),
+            doneFor: dec(14, 17),
+        });
+        assert(doneOnDate(restored, new Date(dec(14))), 'its carried Done still counts');
+        assert(tickShowsNow(restored, dec(14, 18)), 'and its tick still shows');
     });
 }
 

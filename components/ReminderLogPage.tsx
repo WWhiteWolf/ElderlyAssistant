@@ -2,7 +2,6 @@ import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
     Alert,
-    Platform,
     ScrollView,
     StyleSheet,
     Text,
@@ -11,12 +10,12 @@ import {
     View,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import Swipeable from 'react-native-gesture-handler/Swipeable';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Cover } from './Cover';
-import { HeaderButton, PageFrame, PageHeader } from './PageFrame';
+import { EmptyListWords, InputLabel } from './lettering';
+import { HeaderButton, PageFrame, PageHeader, useBottomEdgeRoom } from './PageFrame';
 import { Popup } from './Popup';
 import { ReadFailure } from './ReadFailure';
+import { SwipeDelete } from './SwipeDelete';
 import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
@@ -34,7 +33,7 @@ export default function ReminderLogPage({
     returnTo: string;
 }) {
     const router = useRouter();
-    const insets = useSafeAreaInsets();
+    const bottomEdgeRoom = useBottomEdgeRoom();
     const theme = useTheme();
     const styles = makeStyles(theme);
     const [saved, setSaved] = useState<SavedListRead<LogLine> | null>(null);
@@ -111,7 +110,7 @@ export default function ReminderLogPage({
                 }
             >
                 <ScrollView
-                    style={[styles.scroll, Platform.OS === 'android' ? null : { marginBottom: insets.bottom }]}
+                    style={[styles.scroll, bottomEdgeRoom]}
                     contentContainerStyle={{ paddingBottom: 40 }}
                 >
                     {saved === null ? null : saved.failed ? (
@@ -122,21 +121,11 @@ export default function ReminderLogPage({
                             />
                         </View>
                     ) : lines.length === 0 ? (
-                        <Text style={styles.empty}>No log entries yet.</Text>
+                        <EmptyListWords>No log entries yet.</EmptyListWords>
                     ) : (
                         <View style={styles.card}>
                             {lines.map((line) => (
-                                <Swipeable
-                                    key={line.id}
-                                    renderRightActions={() => (
-                                        <TouchableOpacity
-                                            style={styles.swipeDelete}
-                                            onPress={() => confirmDeleteEntry(line.id)}
-                                        >
-                                            <Text style={styles.swipeDeleteText}>Delete</Text>
-                                        </TouchableOpacity>
-                                    )}
-                                >
+                                <SwipeDelete key={line.id} onDelete={() => confirmDeleteEntry(line.id)}>
                                     <TouchableOpacity
                                         style={styles.logLine}
                                         onPress={() => {
@@ -146,7 +135,7 @@ export default function ReminderLogPage({
                                     >
                                         <Text style={styles.logLineText}>{logLineText(line)}</Text>
                                     </TouchableOpacity>
-                                </Swipeable>
+                                </SwipeDelete>
                             ))}
                         </View>
                     )}
@@ -160,7 +149,7 @@ export default function ReminderLogPage({
                     solid="Save"
                     onSolid={() => void saveNote()}
                 >
-                    <Text style={styles.inputLabel}>Notes (optional)</Text>
+                    <InputLabel>Notes (optional)</InputLabel>
                     <TextInput
                         style={styles.input}
                         value={editNote}
@@ -178,14 +167,6 @@ const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
         scroll: { flex: 1 },
-        empty: {
-            fontSize: 16,
-            color: t.mutedText,
-            textAlign: 'center',
-            paddingHorizontal: 24,
-            paddingTop: 28,
-            lineHeight: 22,
-        },
         readFailure: { paddingHorizontal: 24, paddingTop: 20 },
         card: {
             backgroundColor: t.card,
@@ -204,18 +185,6 @@ const makeStyles = (t: Theme) =>
             backgroundColor: t.card,
         },
         logLineText: { fontSize: 15, color: t.bodyText, lineHeight: 20 },
-        swipeDelete: {
-            backgroundColor: t.buttonDelete,
-            justifyContent: 'center',
-            alignItems: 'center',
-            width: 80,
-        },
-        swipeDeleteText: {
-            color: t.buttonDeleteText,
-            fontWeight: '600',
-            fontSize: 15,
-        },
-        inputLabel: { fontSize: 14, color: t.mutedText, marginBottom: 4 },
         input: {
             borderWidth: 0.5,
             borderColor: t.cardBorder,

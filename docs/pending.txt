@@ -21,16 +21,15 @@ WHAT'S NEXT
 Build 142, made from the 236 commit, is on your phone. It carries the whole
 engine and everything in Pending 5 to 12. What you find on it is not yet said.
 
-Waiting on you, from the engine work:
-- A reminder saved before the app began noting when its day or time was
-  set is treated as if it always had that day and time. Only a note in the
-  code changed. Whether that is enough is yours to say.
-- The line "Time set to 12 noon — change if needed" says noon in its own
-  words, apart from the one place the app keeps noon. Yours to say whether
-  to leave it.
-- The reminders a backup leaves out are named in the question before you
-  tap Replace or Merge, since Replace cannot be undone. If you would rather
-  hear it afterwards, that is a small change.
+Your decisions, not built yet, each a small piece of its own:
+- Every pop-up calls a reminder by its saved name alone, "Mary Jones",
+  since the reminder's own line carries the rest.
+- The three places that warn about a typed date work one way: a day of
+  your own gets its own Save, like the Edit page and Save date, and one
+  message serves everywhere: "The typed date is not a real one. Fix the
+  box outlined in red, then save."
+- The card look written out on Settings, Scheduled Reminders and the Log
+  page folds onto the one card, later.
 
 Your decision, not built yet: when you un-check something after its day,
 it does not move on as if nothing happened. It is listed as missed and
@@ -604,6 +603,22 @@ Things waiting on something — mostly on a build.
    sums live in their own tested file; the pop-up shade, the picture
    shadow, the app's name and the page names each have one home; and the
    dates file takes a moment one way.
+20. THE PAYMENT NOTICE'S PRICE COMES FROM APPLE. Built on the Mac; it
+   needs a new build. The pop-up that asks for payment shows the price
+   Apple last gave, in each country's own money, in its sentence and on
+   its button. The last price is remembered on the phone, and it says
+   $9.99 until Apple has ever given one. The asking about the purchase
+   now runs with the app's opening, at launch and at every return,
+   instead of belonging to the pop-up. In the United States you still
+   see $9.99; nothing else you see changes.
+21. THE LAST SHARED-PIECE CLEANUP OF PART FOUR. Built on the Mac; it
+   needs a new build. The swipe that uncovers Delete is one piece, built
+   on the replacement for a part its maker retired; the rounded choice
+   buttons, the option card, the small gray labels and the empty-list
+   words are each written once; and the Snooze pop-up's Skip takes its
+   word from the button catalog. Nothing you see changes. Worth trying:
+   swipe a reminder row, a missed line and a log line to Delete, since
+   the swipe now rides the new part.
 
 
 NOTED, NOT STARTED

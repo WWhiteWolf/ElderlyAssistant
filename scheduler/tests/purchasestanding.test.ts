@@ -1,10 +1,12 @@
 import {
     PICTURE_BUILD,
     PRACTICE_DOWNLOAD_MS,
+    STARTING_PRICE,
     addingAndChangingWaitsNow,
+    priceShown,
     trialEndsAt,
 } from '../../modules/purchase-standing.ts';
-import { assert, test } from './runner.ts';
+import { assert, assertSame, test } from './runner.ts';
 
 export function runPurchaseStandingTests(): void {
     test('A trial that starts on 14 March ends on 14 April', () => {
@@ -33,7 +35,7 @@ export function runPurchaseStandingTests(): void {
         const start = new Date(2026, 2, 14, 15, 0, 0).getTime();
         const during = new Date(2026, 2, 20, 12, 0, 0);
         assert(
-            addingAndChangingWaitsNow(true, { originalPurchaseMs: start, purchased: false }, during) === false,
+            addingAndChangingWaitsNow(true, { originalPurchaseMs: start, purchased: false, displayPrice: null }, during) === false,
             'A day inside the month does not wait',
         );
     });
@@ -42,7 +44,7 @@ export function runPurchaseStandingTests(): void {
         const start = new Date(2026, 2, 14, 15, 0, 0).getTime();
         const after = trialEndsAt(start);
         assert(
-            addingAndChangingWaitsNow(true, { originalPurchaseMs: start, purchased: false }, after) === true,
+            addingAndChangingWaitsNow(true, { originalPurchaseMs: start, purchased: false, displayPrice: null }, after) === true,
             'The trial end is when adding and changing wait',
         );
     });
@@ -51,7 +53,7 @@ export function runPurchaseStandingTests(): void {
         const start = new Date(2020, 0, 1, 0, 0, 0).getTime();
         const now = new Date(2026, 5, 1, 0, 0, 0);
         assert(
-            addingAndChangingWaitsNow(true, { originalPurchaseMs: start, purchased: true }, now) === false,
+            addingAndChangingWaitsNow(true, { originalPurchaseMs: start, purchased: true, displayPrice: null }, now) === false,
             'Paid means adding and changing work',
         );
     });
@@ -68,12 +70,34 @@ export function runPurchaseStandingTests(): void {
             'No day on the iPhone stays open',
         );
         assert(
-            addingAndChangingWaitsNow(true, { originalPurchaseMs: null, purchased: false }, now) === false,
+            addingAndChangingWaitsNow(true, { originalPurchaseMs: null, purchased: false, displayPrice: null }, now) === false,
             'A saved standing with no day stays open',
         );
         assert(
             addingAndChangingWaitsNow(false, null, now) === false,
             'The Galaxy stays open',
+        );
+    });
+
+    test('The notice shows the last price Apple gave', () => {
+        assertSame(
+            priceShown({ originalPurchaseMs: null, purchased: false, displayPrice: '9,99 €' }),
+            '9,99 €',
+            'The saved price is the one shown, in that country\'s own money',
+        );
+    });
+
+    test('The notice shows $9.99 until Apple has ever given a price', () => {
+        assertSame(STARTING_PRICE, '$9.99', 'The starting price is $9.99');
+        assertSame(
+            priceShown({ originalPurchaseMs: null, purchased: false, displayPrice: null }),
+            STARTING_PRICE,
+            'A standing with no price shows the starting price',
+        );
+        assertSame(
+            priceShown(null),
+            STARTING_PRICE,
+            'No standing at all shows the starting price',
         );
     });
 }

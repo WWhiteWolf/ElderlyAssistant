@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Cover } from './Cover';
+import { InputLabel } from './lettering';
+import { Chip } from './OptionPageParts';
 import { Popup } from './Popup';
 import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../constants/Themes';
@@ -293,7 +295,7 @@ export default function DateTimeControl({
         <View>
             {mode !== 'time' && value !== undefined && (
                 <>
-                    <Text style={styles.inputLabel}>{dateLabel}</Text>
+                    <InputLabel roomAbove>{dateLabel}</InputLabel>
                     <View style={styles.stepperRow}>
                         <Stepper display={MONTH_NAMES[value.getMonth()]} caption="Month"
                             up={() => adjustMonth(1)} down={() => adjustMonth(-1)} displayStyle={styles.dateDisplay} />
@@ -322,7 +324,7 @@ export default function DateTimeControl({
 
             {mode !== 'date' && time !== undefined && (
                 <>
-                    <Text style={styles.inputLabel}>{timeLabel}</Text>
+                    <InputLabel roomAbove>{timeLabel}</InputLabel>
                     <TouchableOpacity
                         style={[styles.typeBox, timeAsleep && styles.rowAsleep]}
                         onPress={() => openSpinner('12h')}
@@ -345,9 +347,7 @@ export default function DateTimeControl({
                             : 'Tap the 12-hour time, or the box for the 24-hour clock'}
                     </Text>
                     {optionalTime && timeSet ? (
-                        <TouchableOpacity style={styles.noTimeBtn} onPress={clearOptionalTime}>
-                            <Text style={styles.noTimeBtnText}>No time</Text>
-                        </TouchableOpacity>
+                        <Chip label="No time" onPress={clearOptionalTime} style={styles.noTimePlace} />
                     ) : null}
                     <Cover visible={openWheels !== null}>
                         {/* The wheels sit at the bottom of the screen, and the page
@@ -439,7 +439,6 @@ const stepperStyles = (t: Theme) => StyleSheet.create({
 });
 
 const makeStyles = (t: Theme) => StyleSheet.create({
-    inputLabel: { fontSize: 14, color: t.mutedText, marginBottom: 4, marginTop: 8 },
     stepperRow: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 6 },
     timeRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 14, marginBottom: 6 },
     // #3-new: the boxes of the time half dulled while no time is set.
@@ -460,17 +459,8 @@ const makeStyles = (t: Theme) => StyleSheet.create({
     typeBoxPlaceholder: { color: t.mutedText },
     typeBoxBad: { borderColor: t.buttonDelete, borderWidth: 1.5 },
     hint: { fontSize: 11, color: t.mutedText, marginBottom: 8 },
-    noTimeBtn: {
-        alignSelf: 'flex-start',
-        paddingVertical: 6,
-        paddingHorizontal: 12,
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: t.cardBorder,
-        backgroundColor: t.chip,
-        marginBottom: 8,
-    },
-    noTimeBtnText: { fontSize: 13, color: t.cardTitle },
+    // Where the No time chip sits; its look is the shared chip's.
+    noTimePlace: { alignSelf: 'flex-start', marginBottom: 8 },
     digitRow: {
         flexDirection: 'row',
         justifyContent: 'center',

@@ -189,12 +189,13 @@ export async function runAppLogTests(): Promise<void> {
         const order: string[] = [];
         const step = (name: string) => async () => { order.push(name); };
         await completeOpening({
+            askApplePurchase: () => { order.push('purchase ask'); },
             logOpened: step('log'),
             readHolidayDates: step('dates'),
             runScheduler: step('run'),
             showHealthNotice: step('health'),
             showNewYearNotice: step('newYear'),
         });
-        assertSame(order, ['log', 'dates', 'run', 'health', 'newYear'], 'the log line first');
+        assertSame(order, ['purchase ask', 'log', 'dates', 'run', 'health', 'newYear'], 'the purchase ask fires, then the log line, before anything else');
     });
 }

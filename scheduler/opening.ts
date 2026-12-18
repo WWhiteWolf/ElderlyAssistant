@@ -8,6 +8,11 @@ import type { ReadingStorage, SavingStorage } from '../modules/phone-storage.ts'
 
 /** The work that belongs to one opening of Memory. */
 export interface OpeningWork {
+    /**
+     * Asks Apple about the purchase and its price, without waiting on the
+     * answer. The purchase notice only shows what the ask brought back.
+     */
+    askApplePurchase: () => void;
     /** Writes the opening on the app's own log and sweeps its old pockets. */
     logOpened: () => Promise<void>;
     /**
@@ -25,6 +30,7 @@ export interface OpeningWork {
 
 /** Finish all work belonging to one launch or foreground return. */
 export async function completeOpening(work: OpeningWork): Promise<void> {
+    work.askApplePurchase();
     await work.logOpened();
     await work.readHolidayDates();
     await work.runScheduler();
