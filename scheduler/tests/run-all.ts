@@ -67,6 +67,7 @@ import { runDoneMarkTests, runMissedLineButtonTests } from './donemarks.test.ts'
 import { runNewOneWinsTests } from './newonewins.test.ts';
 import { runSnoozeOverTests } from './snoozeover.test.ts';
 import { runComingUpTests } from './comingup.test.ts';
+import { runRowShownTests } from './rowshown.test.ts';
 
 async function runAll(): Promise<void> {
     console.log('\nReconcile');
@@ -219,6 +220,9 @@ runWaitTests();
 
     console.log('\nBirthday Snooze and the Coming up line (piece 6)');
     runComingUpTests();
+
+    console.log('\nOne answer per row (part four, piece 5)');
+    runRowShownTests();
 
     report();
 }

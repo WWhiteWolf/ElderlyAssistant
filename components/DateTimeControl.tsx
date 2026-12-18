@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Cover } from './Cover';
+import { Popup } from './Popup';
 import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import {
@@ -78,6 +78,10 @@ interface Props {
     // Fires whenever the typed date box goes valid/invalid. The page uses
     // the latest value to block Save with its warning alert.
     onValidityChange?: (ok: boolean) => void;
+    // Fires when the box's red outline comes and goes. The red waits for the
+    // typing to finish, so a page's warning words can follow it without
+    // flashing at every keystroke.
+    onDateBadChange?: (bad: boolean) => void;
     // #3-new: the time is optional on this page. time stays a real time of
     // day (the sleeping display dulls it at whatever the page passes — noon
     // by convention); timeSet says whether the item actually has a time;
@@ -126,6 +130,7 @@ export default function DateTimeControl({
     timeLabel = 'Due Time',
     yearOfBirth = false,
     onValidityChange,
+    onDateBadChange,
     optionalTime = false,
     timeSet = true,
     onClearTime,
@@ -133,7 +138,6 @@ export default function DateTimeControl({
 }: Props) {
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const insets = useSafeAreaInsets();
 
     // Asleep = the page says the time is optional and none is set right now.
     const timeAsleep = optionalTime && !timeSet;
@@ -173,6 +177,14 @@ export default function DateTimeControl({
             onValidityChange?.(dateOk);
         }
     }, [dateOk, onValidityChange]);
+
+    const lastReportedBad = useRef<boolean | null>(null);
+    useEffect(() => {
+        if (lastReportedBad.current !== dateBad) {
+            lastReportedBad.current = dateBad;
+            onDateBadChange?.(dateBad);
+        }
+    }, [dateBad, onDateBadChange]);
 
     // When the page hands in a new value (form opened, item edited, or a
     // spin just happened), repaint the date box unless it is being typed in.
@@ -338,9 +350,19 @@ export default function DateTimeControl({
                         </TouchableOpacity>
                     ) : null}
                     <Cover visible={openWheels !== null}>
-                        <View style={[styles.modalOverlay, { paddingBottom: 12 + insets.bottom }]}>
-                            <View style={styles.pickerModal}>
-                                <Text style={styles.modalTitle}>{timeLabel}</Text>
+                        {/* The wheels sit at the bottom of the screen, and the page
+                            above them is left in plain view, not darkened (#150-new).
+                            The page still takes no taps while they are open: Cancel
+                            or Done puts them away. */}
+                        <Popup
+                            title={timeLabel}
+                            darkened={false}
+                            atBottom
+                            quiet="Cancel"
+                            onQuiet={() => finishWheels(false)}
+                            solid="Done"
+                            onSolid={() => finishWheels(true)}
+                        >
                                 {draft !== null && openWheels === '12h' && (
                                     <View style={styles.timeRow}>
                                         <Stepper display={pad2(twelveHourOf(draft.hour))} caption="Hour"
@@ -391,16 +413,7 @@ export default function DateTimeControl({
                                         />
                                     </View>
                                 )}
-                                <View style={styles.modalBtns}>
-                                    <TouchableOpacity style={styles.cancelBtn} onPress={() => finishWheels(false)}>
-                                        <Text style={styles.cancelBtnText}>Cancel</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity style={styles.doneBtn} onPress={() => finishWheels(true)}>
-                                        <Text style={styles.doneBtnText}>Done</Text>
-                                    </TouchableOpacity>
-                                </View>
-                            </View>
-                        </View>
+                        </Popup>
                     </Cover>
                 </>
             )}
@@ -458,30 +471,6 @@ const makeStyles = (t: Theme) => StyleSheet.create({
         marginBottom: 8,
     },
     noTimeBtnText: { fontSize: 13, color: t.cardTitle },
-    // The wheels sit at the bottom of the screen, and the page above them is
-    // left in plain view, not darkened (#150-new). The page still takes no
-    // taps while they are open: Cancel or Done puts them away.
-    modalOverlay: {
-        flex: 1,
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-        paddingHorizontal: 12,
-    },
-    pickerModal: {
-        backgroundColor: t.card,
-        borderRadius: 12,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: t.cardBorder,
-        width: '100%',
-        // A shadow sets the wheels apart now the page behind is not darkened.
-        shadowColor: '#000',
-        shadowOpacity: 0.25,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: -2 },
-        elevation: 12,
-    },
-    modalTitle: { fontSize: 18, fontWeight: '600', color: t.cardTitle, marginBottom: 10 },
     digitRow: {
         flexDirection: 'row',
         justifyContent: 'center',
@@ -489,28 +478,4 @@ const makeStyles = (t: Theme) => StyleSheet.create({
         gap: 10,
         marginVertical: 8,
     },
-    modalBtns: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginTop: 8,
-    },
-    cancelBtn: {
-        backgroundColor: t.buttonNeutral,
-        borderWidth: 1,
-        borderColor: t.buttonNeutralBorder,
-        padding: 12,
-        borderRadius: 8,
-        flex: 1,
-        alignItems: 'center',
-        marginRight: 8,
-    },
-    cancelBtnText: { color: t.buttonNeutralText, fontWeight: '600' },
-    doneBtn: {
-        backgroundColor: t.buttonPrimary,
-        padding: 12,
-        borderRadius: 8,
-        flex: 1,
-        alignItems: 'center',
-    },
-    doneBtnText: { color: t.buttonPrimaryText, fontWeight: '600' },
 });

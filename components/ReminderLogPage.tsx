@@ -14,7 +14,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Cover } from './Cover';
-import { HeaderButton, PageFrame } from './PageFrame';
+import { HeaderButton, PageFrame, PageHeader } from './PageFrame';
+import { Popup } from './Popup';
 import { ReadFailure } from './ReadFailure';
 import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme } from '../constants/Themes';
@@ -102,19 +103,11 @@ export default function ReminderLogPage({
             <PageFrame
                 headerColor={theme.header}
                 header={
-                    <View style={styles.header}>
-                        <HeaderButton onPress={goBack}>
-                            <Text style={styles.headerBtnText}>Back</Text>
-                        </HeaderButton>
-                        <Text style={styles.title}>{PAGE_LABELS.log}</Text>
-                        {lines.length > 0 ? (
-                            <HeaderButton onPress={clearAll}>
-                                <Text style={styles.headerBtnText} numberOfLines={1} adjustsFontSizeToFit>Clear All</Text>
-                            </HeaderButton>
-                        ) : (
-                            <HeaderButton />
-                        )}
-                    </View>
+                    <PageHeader
+                        left={<HeaderButton label="Back" onPress={goBack} />}
+                        title={PAGE_LABELS.log}
+                        right={lines.length > 0 ? <HeaderButton label="Clear All" onPress={clearAll} /> : undefined}
+                    />
                 }
             >
                 <ScrollView
@@ -160,30 +153,22 @@ export default function ReminderLogPage({
                 </ScrollView>
             </PageFrame>
             <Cover visible={editLine != null}>
-                <View style={styles.modalOverlay}>
-                    <View style={styles.pickerModal}>
-                        <Text style={styles.modalTitle}>Edit Log Entry</Text>
-                        <Text style={styles.inputLabel}>Notes (optional)</Text>
-                        <TextInput
-                            style={styles.input}
-                            value={editNote}
-                            onChangeText={setEditNote}
-                            placeholder="Add a note about this entry..."
-                            placeholderTextColor={theme.mutedText}
-                        />
-                        <View style={styles.modalBtns}>
-                            <TouchableOpacity style={styles.cancelBtn} onPress={() => setEditLine(null)}>
-                                <Text style={styles.cancelBtnText}>Cancel</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={styles.confirmBtn}
-                                onPress={() => void saveNote()}
-                            >
-                                <Text style={styles.confirmBtnText}>Save</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
+                <Popup
+                    title="Edit Log Entry"
+                    quiet="Cancel"
+                    onQuiet={() => setEditLine(null)}
+                    solid="Save"
+                    onSolid={() => void saveNote()}
+                >
+                    <Text style={styles.inputLabel}>Notes (optional)</Text>
+                    <TextInput
+                        style={styles.input}
+                        value={editNote}
+                        onChangeText={setEditNote}
+                        placeholder="Add a note about this entry..."
+                        placeholderTextColor={theme.mutedText}
+                    />
+                </Popup>
             </Cover>
         </GestureHandlerRootView>
     );
@@ -192,23 +177,6 @@ export default function ReminderLogPage({
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
-        header: {
-            paddingTop: 20,
-            paddingHorizontal: 20,
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingBottom: 8,
-        },
-        title: {
-            fontSize: 24,
-            fontWeight: '500',
-            color: t.titleText,
-            fontStyle: 'italic',
-            fontFamily: 'Georgia',
-            flex: 1,
-            textAlign: 'center',
-        },
-        headerBtnText: { color: t.headerButton, fontSize: 13, fontWeight: '600' },
         scroll: { flex: 1 },
         empty: {
             fontSize: 16,
@@ -247,22 +215,6 @@ const makeStyles = (t: Theme) =>
             fontWeight: '600',
             fontSize: 15,
         },
-        modalOverlay: {
-            flex: 1,
-            backgroundColor: t.popupShade,
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 20,
-        },
-        pickerModal: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            padding: 16,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-            width: '100%',
-        },
-        modalTitle: { fontSize: 18, fontWeight: '600', color: t.cardTitle, marginBottom: 10 },
         inputLabel: { fontSize: 14, color: t.mutedText, marginBottom: 4 },
         input: {
             borderWidth: 0.5,
@@ -274,24 +226,4 @@ const makeStyles = (t: Theme) =>
             marginBottom: 10,
             color: t.bodyText,
         },
-        modalBtns: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-        cancelBtn: {
-            backgroundColor: t.buttonNeutral,
-            borderWidth: 1,
-            borderColor: t.buttonNeutralBorder,
-            padding: 12,
-            borderRadius: 8,
-            flex: 1,
-            alignItems: 'center',
-            marginRight: 8,
-        },
-        cancelBtnText: { color: t.buttonNeutralText, fontWeight: '600' },
-        confirmBtn: {
-            backgroundColor: t.buttonPrimary,
-            padding: 12,
-            borderRadius: 8,
-            flex: 1,
-            alignItems: 'center',
-        },
-        confirmBtnText: { color: t.buttonPrimaryText, fontWeight: '600' },
     });

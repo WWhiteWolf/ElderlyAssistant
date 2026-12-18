@@ -12,9 +12,10 @@
 
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../constants/Themes';
 import { Theme } from '../../../constants/theme-colors';
+import { Popup } from '../../../components/Popup';
 import { RemindersUnread, useSavedRemindersOnce } from '../../../components/SavedReminders';
 import type { ReminderItem } from '../../reminder-types';
 import HolidayDateRow, { TypedDatesUnread, useEnteredHolidayDates } from './holiday-date-row';
@@ -43,10 +44,13 @@ export default function HolidayDatesScreen() {
     const datesUnread = !typed.knownBit || holidays === null;
 
     return (
-        <View style={styles.overlay}>
-            <View style={styles.card}>
+        <Popup
+            title={`Holiday Dates for ${year}`}
+            heightLimit="90%"
+            quiet="Done"
+            onQuiet={() => router.back()}
+        >
                 <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
-                    <Text style={styles.title}>{`Holiday Dates for ${year}`}</Text>
                     {reading === 'unread' ? <RemindersUnread /> : datesUnread ? <TypedDatesUnread /> : (
                         <Text style={styles.hint}>
                             Tap the question marks to pick each date. A date is used by every reminder with that holiday ticked.
@@ -66,46 +70,15 @@ export default function HolidayDatesScreen() {
                             />
                         </View>
                     ))}
-                    <TouchableOpacity style={styles.doneBtn} onPress={() => router.back()}>
-                        <Text style={styles.doneBtnText}>Done</Text>
-                    </TouchableOpacity>
                 </ScrollView>
-            </View>
-        </View>
+        </Popup>
     );
 }
 
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
-        overlay: {
-            flex: 1,
-            backgroundColor: t.popupShade,
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 20,
-        },
-        card: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            padding: 16,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-            width: '100%',
-            maxHeight: '90%',
-        },
         scroll: { flexGrow: 0 },
-        title: { fontSize: 18, fontWeight: '600', color: t.cardTitle, marginBottom: 6 },
         hint: { fontSize: 15, color: t.bodyText, lineHeight: 21, marginBottom: 8 },
         rowBorder: { borderTopWidth: 0.5, borderTopColor: t.cardBorder },
         rowName: { flex: 1, fontSize: 16, color: t.cardTitle },
-        doneBtn: {
-            backgroundColor: t.buttonNeutral,
-            borderWidth: 1,
-            borderColor: t.buttonNeutralBorder,
-            padding: 12,
-            borderRadius: 8,
-            alignItems: 'center',
-            marginTop: 12,
-        },
-        doneBtnText: { color: t.buttonNeutralText, fontWeight: '600' },
     });

@@ -1,4 +1,3 @@
-import { sameCalendarDay, timeOfDayOf, twelveHourTimeOf, weekdayDateText } from '../constants/dates';
 import {
     bringListUpToDate,
     runDailyReset,
@@ -8,8 +7,7 @@ import { warnIfFull } from '../scheduler/warn';
 import { BANNER_ACTION_DEFINITIONS, type PushBackChoice } from '../scheduler/banneractions';
 import { translateReminderItem, tableOrderOf } from '../scheduler/translators/translate';
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, withoutMissedDays, type PushBack, type TapPlace } from '../scheduler/shown-on-date';
-import { comingUpWordsOf, missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
+import { onDailyToday, pushBackChoicesNow, rowShownAt, withEarlyOk, withoutMissedDays, type PushBack, type RowShown, type TapPlace } from '../scheduler/shown-on-date';
 import type { ClockTimes } from '../scheduler/leadmoments';
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { actFromOf, appLog, withTapsReplayed } from './app-log';
@@ -34,24 +32,25 @@ import { movedWithin } from './list-move';
 import { phoneStorage } from './phone-storage';
 import { typedDateStore } from './options/holidays/holiday-dates';
 
-/** True when this reminder's alert has come and is there to snooze. */
-export function canSnoozeNow(item: ReminderItem): boolean {
-    return alertInFront(item, Date.now(), 'list') !== null;
-}
-
 /** The Snooze pop-up's choices now: each one the save will take. */
 export function snoozeChoicesOf(item: ReminderItem): PushBackChoice[] {
     return pushBackChoicesNow(item, Date.now());
 }
 
-/** The time the row shows now: the one its Done marks. The row hands it to `markReminderDone`. */
-export function rowTimeNow(item: ReminderItem): number | null {
-    return rowFireOfItem(item, Date.now());
-}
+export type { RowShown } from '../scheduler/shown-on-date';
 
-/** The time the Snooze pop-up acts on, read as it is opened and handed to its doors. */
-export function snoozeTimeNow(item: ReminderItem): number | null {
-    return alertFireOfItem(item, Date.now());
+/**
+ * Everything each of these rows shows now, keyed by id: one translation per
+ * reminder, and every answer worked out at the same one moment, so each row
+ * agrees with itself and the rows agree with each other (piece 5). The page
+ * asks this once per look. The clock times are Settings' morning, midday and
+ * evening, which place an early reminder with no time.
+ */
+export function rowsShownNow(items: ReminderItem[], clockTimes: ClockTimes): Record<string, RowShown> {
+    const now = Date.now();
+    const shown: Record<string, RowShown> = {};
+    for (const one of items) shown[one.id] = rowShownAt(one, now, clockTimes);
+    return shown;
 }
 
 /**
@@ -367,44 +366,8 @@ export function canSkipNow(item: ReminderItem, due: number | null): boolean {
     return skipTapped(item, due, Date.now(), 'list') !== null;
 }
 
-/** The missed day whose line carries Done and Snooze now, or nothing (piece 5b). */
-export function liveMissedDayNow(item: ReminderItem): number | null {
-    return liveMissedDay(item, Date.now());
-}
-
 export function shownOnDaily(item: ReminderItem) {
     return onDailyToday(item, Date.now());
-}
-
-/** The row's ✓: the tree says whether the Done tick still shows (#156-new). */
-export function tickShowsOnRow(item: ReminderItem): boolean {
-    return tickShowsNow(item, Date.now());
-}
-
-/**
- * The missed lines this reminder shows now, newest first, the newest seven
- * misses and then one folded line (piece 5a). The tree says which days still show.
- */
-export function missedLinesNow(item: ReminderItem): MissedLine[] {
-    const now = Date.now();
-    return missedLinesOf(missedDaysShowing(item, now), now);
-}
-
-/**
- * The words of the "Coming up" line this reminder shows now, or nothing
- * (piece 6). The tree says whether it shows; the clock times are Settings'
- * morning, midday and evening, which place an early reminder with no time.
- */
-export function comingUpLineNow(item: ReminderItem, clockTimes: ClockTimes): string | null {
-    const now = Date.now();
-    const due = comingUpOf(item, now, clockTimes);
-    if (due === null) return null;
-    return comingUpWordsOf(due, timeOfDayOf(item) !== null, now);
-}
-
-/** Done covers today: the word Done on a visitor on Daily (#156-new). */
-export function doneToday(item: ReminderItem): boolean {
-    return doneOnDate(item, new Date());
 }
 
 /** The days this item falls on in the month, from the engine's own calendar. */
@@ -449,14 +412,4 @@ export function dragVisibleTo(
 ): ReminderItem[] {
     const next = movedWithin(sortDailyVisible(items), fromId, toIndex);
     return next === null ? items : placeShown(items, shownOnDaily, next);
-}
-
-/** The short line under a row's name: Skipped, or the time it is snoozed till. */
-export function snoozeLineOf(item: ReminderItem): string | null {
-    const now = Date.now();
-    if (skippedThisTimeOf(item, now)) return 'Skipped';
-    if (!snoozedLineShows(item, now) || item.snoozedUntil == null) return null;
-    const time = twelveHourTimeOf(item.snoozedUntil);
-    if (sameCalendarDay(item.snoozedUntil, now)) return `Snoozed till: ${time}`;
-    return `Snoozed to ${weekdayDateText(item.snoozedUntil, now)} at ${time}`;
 }

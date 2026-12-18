@@ -7,7 +7,7 @@
 // how the page draws the record, not a limit on it. Nothing here touches
 // storage or the phone.
 
-import { dateText, twelveHourTimeOf, weekdayDateText } from '../constants/dates.ts';
+import { dateText, sameCalendarDay, twelveHourTimeOf, weekdayDateText } from '../constants/dates.ts';
 
 /** How many missed days keep a line of their own before the rest fold. */
 export const MISSED_LINES_OF_THEIR_OWN = 7;
@@ -50,4 +50,16 @@ export function missedLinesOf(days: number[], now: number): MissedLine[] {
 export function comingUpWordsOf(due: number, hasTime: boolean, now: number): string {
     const day = weekdayDateText(due, now);
     return hasTime ? `Coming up ${day}, ${twelveHourTimeOf(due)}` : `Coming up ${day}`;
+}
+
+/**
+ * The words of the line under a row's name while a snooze is waiting:
+ * "Snoozed till: 2:00 PM" today, "Snoozed to Tue Dec 8 at 10:00 AM" another
+ * day (#155-new). Whether the line shows is the tree's answer; these are
+ * only its words.
+ */
+export function snoozedTillWordsOf(until: number, now: number): string {
+    const time = twelveHourTimeOf(until);
+    if (sameCalendarDay(until, now)) return `Snoozed till: ${time}`;
+    return `Snoozed to ${weekdayDateText(until, now)} at ${time}`;
 }

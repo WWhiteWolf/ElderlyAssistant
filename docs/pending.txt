@@ -142,8 +142,8 @@ apart and steer the code wrong.
      and forgets which clock the time was set with.
    - On the day the clocks go ahead, a time from 2:00 to 2:59 in the
      morning cannot be picked, and opening one shows it an hour later.
-   Your decision from part four, not built yet: the ring in the empty
-   corner beside a page's title comes off. Waiting on you: which name a Birthday goes by
+   Your decision from part four, the ring in the empty corner beside a
+   page's title coming off, is built — piece three below. Waiting on you: which name a Birthday goes by
    in the pop-ups, the one on its row with the date, or the name alone.
    To bring up on its own: whether un-checking, deleting, deleting a
    missed line and reordering should wait for payment after the free
@@ -218,6 +218,46 @@ apart and steer the code wrong.
    You approved the words the Birthday date box uses to ask for the four
    digits, and the words when a birthdate has not happened yet, as
    drafted. Nothing from this piece waits on you.
+   Piece three, the one page header and pop-up frame, is done on the Mac
+   and rides the next build. What you will see change, all small:
+   - The ring in the empty corner beside a page's title is gone — your
+     decision.
+   - The title and buttons on Settings, Scheduled Reminders and the
+     User's Guide sit a touch further in from the edges, matching every
+     other page, and Home's title sits where every page's title sits,
+     a touch lower than before.
+   - Pop-up titles are one size, at the card's left edge; the pop-up
+     buttons are one look, with slightly larger lettering on the
+     Cancel-and-Save pairs.
+   - After a Replace or Merge on Backup, OK now goes Home cleanly;
+     before, the old pages stayed open unseen under a second Home.
+   Under the hood, with nothing more you see: every page draws the one
+   header, every pop-up and the time wheels draw the one frame, and a
+   pop-up keeps its place from open to close instead of being rebuilt
+   whenever its page redraws. Waiting on you still, from this part:
+   which name a Birthday goes by in the pop-ups.
+   Piece four, Holidays' typed date, is done on the Mac and rides the
+   next build. A mistyped holiday date, or no date at all, can no longer
+   save January 1: Save date now answers with words — you approved them —
+   until the date is a real one you have set, and a day of your own shows
+   words under a red box while its typed date is not real, keeping the
+   date the arrows show. The Mac tests cannot reach these taps, so the
+   phone tries them: on a moon holiday with question marks, tap Save date
+   without setting anything, and again after typing 02/30; and type 02/30
+   on a day of your own.
+   Piece five, the list page, is done on the Mac and rides the next
+   build. Nothing you see changes. Under the hood: the engine now answers
+   everything a row shows in one go, at one moment, so a row always
+   agrees with itself; the shared list page works its whole way of
+   drawing out of one question, Daily or not; and the rows, the Home
+   screen tiles and the pages now hand their freshest state to a drag or
+   a tap in the way React approves of, so its drawing speed-up no longer
+   passes them over. Ten new Mac tests prove the one answer matches the
+   old ones; the whole suite is 1031. The Mac cannot try the touches, so
+   the phone tries: hold and slide a row to reorder, on Daily and on a
+   kind's own page; hold a Home tile, Edit Home Screen, and drag tiles
+   about, upright and sideways; and a row's Snooze and Done still coming
+   and going as their moments come.
 7. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose
    dates change with the year, such as the holiday dates and the moon
    dates you type in, is worked out once, in one place, at the start

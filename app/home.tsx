@@ -12,7 +12,9 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useLandscapeHeaderSide, type LandscapeHeaderSide } from '../components/AppOrientation';
 import { Cover } from '../components/Cover';
-import { HeaderButton, PageFrame, rotateToFillStyle, uprightInLandscape, useLandscape } from '../components/PageFrame';
+import { useNewest } from '../components/newest';
+import { HeaderButton, PageFrame, PageHeader, rotateToFillStyle, uprightInLandscape, useLandscape } from '../components/PageFrame';
+import { Popup, PopupButton } from '../components/Popup';
 import { PAGE_LABELS } from '../constants/page-names';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
@@ -68,22 +70,17 @@ function HomeBadgeTile({
     onSlot: (id: string, x: number, y: number, w: number, h: number) => void;
     onBindRebase: (rebase: ((sx: number, sy: number) => void) | null) => void;
 }) {
-    const onOpenRef = useRef(onOpen);
-    onOpenRef.current = onOpen;
-    const onHoldRef = useRef(onHold);
-    onHoldRef.current = onHold;
-    const onDragStartRef = useRef(onDragStart);
-    onDragStartRef.current = onDragStart;
-    const onDragMoveRef = useRef(onDragMove);
-    onDragMoveRef.current = onDragMove;
-    const onDragEndRef = useRef(onDragEnd);
-    onDragEndRef.current = onDragEnd;
+    const onOpenNewest = useNewest(onOpen);
+    const onHoldNewest = useNewest(onHold);
+    const onDragStartNewest = useNewest(onDragStart);
+    const onDragMoveNewest = useNewest(onDragMove);
+    const onDragEndNewest = useNewest(onDragEnd);
 
-    const tapJS = useCallback(() => { onOpenRef.current(); }, []);
-    const holdJS = useCallback(() => { onHoldRef.current(); }, []);
-    const startJS = useCallback((id: string, x: number, y: number) => { onDragStartRef.current(id, x, y); }, []);
-    const moveJS = useCallback((x: number, y: number) => { onDragMoveRef.current(x, y); }, []);
-    const endJS = useCallback(() => { onDragEndRef.current(); }, []);
+    const tapJS = useCallback(() => { onOpenNewest.current(); }, [onOpenNewest]);
+    const holdJS = useCallback(() => { onHoldNewest.current(); }, [onHoldNewest]);
+    const startJS = useCallback((id: string, x: number, y: number) => { onDragStartNewest.current(id, x, y); }, [onDragStartNewest]);
+    const moveJS = useCallback((x: number, y: number) => { onDragMoveNewest.current(x, y); }, [onDragMoveNewest]);
+    const endJS = useCallback(() => { onDragEndNewest.current(); }, [onDragEndNewest]);
 
     const translateX = useSharedValue(0);
     const translateY = useSharedValue(0);
@@ -94,71 +91,62 @@ function HomeBadgeTile({
     const fingerY = useSharedValue(0);
     const turn = landscape ? (headerSide === 'right' ? 2 : 1) : 0;
 
-    const placeAtFinger = (absX: number, absY: number) => {
-        const dx = absX - startAbsX.value;
-        const dy = absY - startAbsY.value;
+    // The one place the finger's place becomes the tile's slide, turned with
+    // the page. The drag calls it on the animation thread; a rebase, after
+    // the grid reorders under the finger, calls it from the page.
+    const placeAtFinger = useCallback((absX: number, absY: number) => {
+        'worklet';
+        const dx = absX - startAbsX.get();
+        const dy = absY - startAbsY.get();
         if (turn === 2) {
-            translateX.value = dy;
-            translateY.value = -dx;
+            translateX.set(dy);
+            translateY.set(-dx);
         } else if (turn === 1) {
-            translateX.value = -dy;
-            translateY.value = dx;
+            translateX.set(-dy);
+            translateY.set(dx);
         } else {
-            translateX.value = dx;
-            translateY.value = dy;
+            translateX.set(dx);
+            translateY.set(dy);
         }
-    };
+    }, [startAbsX, startAbsY, translateX, translateY, turn]);
 
     const tileRef = useRef<View>(null);
     const rebase = useCallback((sx: number, sy: number) => {
-        startAbsX.value += sx;
-        startAbsY.value += sy;
-        placeAtFinger(fingerX.value, fingerY.value);
-    }, [startAbsX, startAbsY, fingerX, fingerY, turn]);
-    const rebaseHolder = useRef(rebase);
-    rebaseHolder.current = rebase;
-    const onBindRebaseRef = useRef(onBindRebase);
-    onBindRebaseRef.current = onBindRebase;
+        startAbsX.set(startAbsX.get() + sx);
+        startAbsY.set(startAbsY.get() + sy);
+        placeAtFinger(fingerX.get(), fingerY.get());
+    }, [startAbsX, startAbsY, fingerX, fingerY, placeAtFinger]);
+    const rebaseNewest = useNewest(rebase);
+    const onBindRebaseNewest = useNewest(onBindRebase);
     const bindLatest = useCallback(() => {
-        onBindRebaseRef.current(rebaseHolder.current);
-    }, []);
+        onBindRebaseNewest.current(rebaseNewest.current);
+    }, [onBindRebaseNewest, rebaseNewest]);
 
     const gesture = useMemo(() => {
         if (editing) {
             return Gesture.Pan()
                 .minDistance(4)
                 .onStart((e) => {
-                    lifted.value = 1;
-                    translateX.value = 0;
-                    translateY.value = 0;
-                    startAbsX.value = e.absoluteX;
-                    startAbsY.value = e.absoluteY;
-                    fingerX.value = e.absoluteX;
-                    fingerY.value = e.absoluteY;
+                    lifted.set(1);
+                    translateX.set(0);
+                    translateY.set(0);
+                    startAbsX.set(e.absoluteX);
+                    startAbsY.set(e.absoluteY);
+                    fingerX.set(e.absoluteX);
+                    fingerY.set(e.absoluteY);
                     runOnJS(bindLatest)();
                     runOnJS(startJS)(badge.id, e.absoluteX, e.absoluteY);
                 })
                 .onUpdate((e) => {
-                    fingerX.value = e.absoluteX;
-                    fingerY.value = e.absoluteY;
-                    const dx = e.absoluteX - startAbsX.value;
-                    const dy = e.absoluteY - startAbsY.value;
-                    if (turn === 2) {
-                        translateX.value = dy;
-                        translateY.value = -dx;
-                    } else if (turn === 1) {
-                        translateX.value = -dy;
-                        translateY.value = dx;
-                    } else {
-                        translateX.value = dx;
-                        translateY.value = dy;
-                    }
+                    fingerX.set(e.absoluteX);
+                    fingerY.set(e.absoluteY);
+                    placeAtFinger(e.absoluteX, e.absoluteY);
                     runOnJS(moveJS)(e.absoluteX, e.absoluteY);
                 })
                 .onFinalize(() => {
-                    translateX.value = 0;
-                    translateY.value = 0;
-                    lifted.value = 0;
+                    translateX.set(0);
+                    translateY.set(0);
+                    lifted.set(0);
                     runOnJS(endJS)();
                 });
         }
@@ -169,18 +157,19 @@ function HomeBadgeTile({
             runOnJS(tapJS)();
         });
         return Gesture.Exclusive(hold, tap);
-    }, [editing, badge.id, startJS, moveJS, endJS, holdJS, tapJS, bindLatest, translateX, translateY, lifted, startAbsX, startAbsY, fingerX, fingerY, turn]);
+    }, [editing, badge.id, startJS, moveJS, endJS, holdJS, tapJS, bindLatest, placeAtFinger, translateX, translateY, lifted, startAbsX, startAbsY, fingerX, fingerY]);
 
     useEffect(() => {
         if (!dragging) return;
-        onBindRebaseRef.current(rebase);
-        return () => onBindRebaseRef.current(null);
-    }, [dragging, rebase]);
+        const bind = onBindRebaseNewest.current;
+        bind(rebase);
+        return () => bind(null);
+    }, [dragging, rebase, onBindRebaseNewest]);
 
     const liftedStyle = useAnimatedStyle(() => ({
-        transform: [{ translateX: translateX.value }, { translateY: translateY.value }],
-        zIndex: lifted.value ? 20 : 0,
-        elevation: lifted.value ? 8 : 0,
+        transform: [{ translateX: translateX.get() }, { translateY: translateY.get() }],
+        zIndex: lifted.get() ? 20 : 0,
+        elevation: lifted.get() ? 8 : 0,
     }));
 
     return (
@@ -237,8 +226,9 @@ export default function HomeScreen() {
 
     const styles = makeStyles(theme, picture);
 
-    const badgesRef = useRef(badges);
-    badgesRef.current = badges;
+    // The badges as drawn; a drag also writes it directly, so a quick second
+    // move reads the order it just made rather than the drawing before it.
+    const badgesRef = useNewest(badges);
     const slots = useRef<Record<string, { x: number; y: number; w: number; h: number }>>({});
     const dragMeta = useRef<{ id: string; before: HomeBadge[] } | null>(null);
     const dragToIndex = useRef(0);
@@ -276,7 +266,7 @@ export default function HomeScreen() {
         );
         if (dragCells.current.length !== list.length) dragCells.current = null;
         setDraggingId(id);
-    }, []);
+    }, [badgesRef]);
 
     const moveDrag = useCallback((absX: number, absY: number) => {
         const meta = dragMeta.current;
@@ -302,7 +292,7 @@ export default function HomeScreen() {
         const next = moveHomeBadge(badgesRef.current, meta.id, best);
         badgesRef.current = next;
         setBadges(next);
-    }, []);
+    }, [badgesRef]);
 
     const endDrag = useCallback(() => {
         const meta = dragMeta.current;
@@ -315,7 +305,7 @@ export default function HomeScreen() {
         dragMeta.current = null;
         dragCells.current = null;
         setDraggingId(null);
-    }, [saveOrder]);
+    }, [badgesRef, saveOrder]);
 
     const leaveEdit = useCallback(() => {
         setEditing(false);
@@ -337,17 +327,12 @@ export default function HomeScreen() {
                 headerColor={theme.header}
                 header={
                     <View style={styles.header}>
-                        {editing ? (
-                            <View style={styles.titleRow}>
-                                <HeaderButton onPress={leaveEdit}>
-                                    <Text style={styles.headerBtnText}>Done</Text>
-                                </HeaderButton>
-                                <Text style={[styles.title, styles.titleInRow]}>{PAGE_LABELS.home}</Text>
-                                <HeaderButton invisible />
-                            </View>
-                        ) : (
-                            <Text style={styles.title}>{PAGE_LABELS.home}</Text>
-                        )}
+                        {/* Home hands the one header its own title as the middle part;
+                            the greeting line below spans the full width. */}
+                        <PageHeader
+                            left={editing ? <HeaderButton label="Done" onPress={leaveEdit} /> : undefined}
+                            middle={<Text style={styles.title}>{PAGE_LABELS.home}</Text>}
+                        />
                         <View style={styles.subtitleRow}>
                             <View style={{ width: 70, alignItems: 'flex-start' }}>
                                 <Image
@@ -407,42 +392,22 @@ export default function HomeScreen() {
             </View>
             </PageFrame>
             <Cover visible={showWelcome}>
-                <View style={styles.modalOverlay}>
-                    <View style={styles.pickerModal}>
-                        <Text style={styles.modalTitle}>{PAGE_LABELS.userGuide}</Text>
-                        <View>
-                            {FIRST_OPEN_PARAGRAPHS.map((one) => (
-                                <Text key={one} style={styles.welcomeParagraph}>{one}</Text>
-                            ))}
-                        </View>
-                        <View style={styles.modalBtns}>
-                            <TouchableOpacity style={styles.gotItBtn} onPress={dismissWelcome}>
-                                <Text style={styles.choiceBtnText}>Got it</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
+                <Popup title={PAGE_LABELS.userGuide} solid="Got it" onSolid={dismissWelcome}>
+                    {FIRST_OPEN_PARAGRAPHS.map((one) => (
+                        <Text key={one} style={styles.welcomeParagraph}>{one}</Text>
+                    ))}
+                </Popup>
             </Cover>
             <Cover visible={holdBadge != null}>
-                <View style={styles.modalOverlay}>
-                    <View style={styles.pickerModal}>
-                        <Text style={styles.modalTitle}>{holdBadge?.label}</Text>
-                        <TouchableOpacity
-                            style={styles.choiceBtn}
-                            onPress={() => {
-                                setHoldBadge(null);
-                                setEditing(true);
-                            }}
-                        >
-                            <Text style={styles.choiceBtnText}>Edit Home Screen</Text>
-                        </TouchableOpacity>
-                        <View style={styles.modalBtns}>
-                            <TouchableOpacity style={styles.cancelBtn} onPress={() => setHoldBadge(null)}>
-                                <Text style={styles.cancelBtnText}>Cancel</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
+                <Popup title={holdBadge?.label} quiet="Cancel" onQuiet={() => setHoldBadge(null)}>
+                    <PopupButton
+                        label="Edit Home Screen"
+                        onPress={() => {
+                            setHoldBadge(null);
+                            setEditing(true);
+                        }}
+                    />
+                </Popup>
             </Cover>
         </GestureHandlerRootView>
     );
@@ -455,21 +420,12 @@ const makeStyles = (t: Theme, picture: { circle: number; icon: number }) =>
             backgroundColor: t.pageBackground,
         },
         header: {
-            backgroundColor: t.header,
             paddingBottom: 12,
-            paddingHorizontal: 16,
         },
-        titleRow: {
-            flexDirection: 'row',
-            alignItems: 'center',
-        },
-        titleInRow: {
-            flex: 1,
-        },
-        headerBtnText: { color: t.headerButton, fontSize: 13, fontWeight: '600' },
         subtitleRow: {
             flexDirection: 'row',
             alignItems: 'center',
+            paddingHorizontal: 16,
         },
         headerIcon: {
             width: 32,
@@ -482,6 +438,7 @@ const makeStyles = (t: Theme, picture: { circle: number; icon: number }) =>
             color: t.titleText,
             fontStyle: 'italic',
             fontFamily: 'Georgia',
+            flex: 1,
             textAlign: 'center',
         },
         subtitle: {
@@ -552,52 +509,10 @@ const makeStyles = (t: Theme, picture: { circle: number; icon: number }) =>
             color: t.tileLabel,
             textAlign: 'center',
         },
-        modalOverlay: {
-            flex: 1,
-            backgroundColor: t.popupShade,
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 20,
-        },
-        pickerModal: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            padding: 16,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-            width: '100%',
-        },
-        modalTitle: { fontSize: 18, fontWeight: '600', color: t.cardTitle, marginBottom: 10 },
         welcomeParagraph: {
             fontSize: 16,
             color: t.bodyText,
             lineHeight: 22,
             marginBottom: 12,
         },
-        gotItBtn: {
-            backgroundColor: t.buttonPrimary,
-            paddingVertical: 14,
-            borderRadius: 8,
-            alignItems: 'center',
-            flex: 1,
-        },
-        choiceBtn: {
-            backgroundColor: t.buttonPrimary,
-            paddingVertical: 14,
-            borderRadius: 8,
-            alignItems: 'center',
-            marginBottom: 8,
-        },
-        choiceBtnText: { color: t.buttonPrimaryText, fontWeight: '600', fontSize: 16 },
-        modalBtns: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-        cancelBtn: {
-            backgroundColor: t.buttonNeutral,
-            borderWidth: 1,
-            borderColor: t.buttonNeutralBorder,
-            padding: 12,
-            borderRadius: 8,
-            flex: 1,
-            alignItems: 'center',
-        },
-        cancelBtnText: { color: t.buttonNeutralText, fontWeight: '600' },
     });

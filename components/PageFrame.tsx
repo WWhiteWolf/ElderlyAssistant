@@ -1,10 +1,17 @@
+import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState, type ReactNode } from 'react';
-import { Platform, StyleSheet, TouchableOpacity, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../constants/Themes';
 import { useLandscapeHeaderSide, type LandscapeHeaderSide } from './AppOrientation';
 import Bridge from './Bridge';
+
+/** The one way of going Home: the stack is cleared, so no page stays open underneath. */
+export function goHome() {
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/home');
+}
 
 export function useLandscape(): boolean {
     const { width, height } = useWindowDimensions();
@@ -40,32 +47,68 @@ export function rotateToFillStyle(
     };
 }
 
-/** Round header control. In landscape it turns in place so the words sit the right way up. */
-export function HeaderButton({
-    onPress,
-    children,
-    invisible = false,
-}: {
-    onPress?: () => void;
-    children?: ReactNode;
-    invisible?: boolean;
-}) {
+/**
+ * Round header control. It draws its own lettering, and in landscape it
+ * turns in place so the words sit the right way up.
+ */
+export function HeaderButton({ label, onPress }: { label: string; onPress: () => void }) {
     const landscape = useLandscape();
     const headerSide = useLandscapeHeaderSide();
     const theme = useTheme();
-    const style = [
-        styles.headerBtn,
-        { borderColor: theme.headerButton },
-        uprightInLandscape(landscape, headerSide),
-        invisible ? { opacity: 0 } : null,
-    ];
-    if (!onPress) {
-        return <View style={style}>{children}</View>;
-    }
     return (
-        <TouchableOpacity onPress={onPress} style={style} activeOpacity={0.7}>
-            {children}
+        <TouchableOpacity
+            onPress={onPress}
+            style={[
+                styles.headerBtn,
+                { borderColor: theme.headerButton },
+                uprightInLandscape(landscape, headerSide),
+            ]}
+            activeOpacity={0.7}
+        >
+            <Text style={[styles.headerBtnText, { color: theme.headerButton }]} numberOfLines={1} adjustsFontSizeToFit>
+                {label}
+            </Text>
         </TouchableOpacity>
+    );
+}
+
+/** The one Home button. */
+export function HomeButton() {
+    return <HeaderButton label="Home" onPress={goHome} />;
+}
+
+/**
+ * The one page header: a left button, the title, and the right buttons.
+ * A missing corner is plain space of the button's size, so the middle
+ * stays centered (Patrick: the ring in the empty corner comes off).
+ * A page whose middle is not the plain title hands it over as `middle`.
+ */
+export function PageHeader({
+    left,
+    title,
+    middle,
+    right,
+}: {
+    left?: ReactNode;
+    title?: string;
+    middle?: ReactNode;
+    right?: ReactNode;
+}) {
+    const theme = useTheme();
+    return (
+        <View style={styles.header}>
+            {left ?? <View style={styles.headerCorner} />}
+            {middle ?? (
+                <Text
+                    style={[styles.headerTitle, { color: theme.titleText }]}
+                    numberOfLines={2}
+                    adjustsFontSizeToFit
+                >
+                    {title}
+                </Text>
+            )}
+            {right ?? <View style={styles.headerCorner} />}
+        </View>
     );
 }
 
@@ -191,5 +234,22 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    headerBtnText: { fontSize: 13, fontWeight: '600' },
+    headerCorner: { width: 54 },
+    header: {
+        paddingTop: 20,
+        paddingHorizontal: 20,
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingBottom: 8,
+    },
+    headerTitle: {
+        fontSize: 24,
+        fontWeight: '500',
+        fontStyle: 'italic',
+        fontFamily: 'Georgia',
+        flex: 1,
+        textAlign: 'center',
     },
 });

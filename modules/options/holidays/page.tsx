@@ -6,7 +6,7 @@
 // marks and is typed here, once for the whole app (Patrick, 176-new and
 // 178-new), in the date row the dates screen shares (`holiday-date-row.tsx`).
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { useTheme } from '../../../constants/Themes';
@@ -34,10 +34,14 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
     const thisYear = new Date().getFullYear();
     const [pickingPlace, setPickingPlace] = useState(false);
     const [typingId, setTypingId] = useState<string | null>(null);
+    // Which days of one's own hold typing that is not a real date, by place
+    // in the list. Such typing changes nothing, and the line under the box
+    // says so (finding 73).
+    const [ownDayBad, setOwnDayBad] = useState<ReadonlySet<number>>(new Set());
     const typed = useEnteredHolidayDates();
 
     const ticked = new Set(tickedHolidayIds(value));
-    const ownDays = value.customHolidays ?? [];
+    const ownDays = useMemo(() => value.customHolidays ?? [], [value.customHolidays]);
     const change = (part: HolidayChange) => onChange(withHolidayChange(value, part));
 
     const federal = HOLIDAYS.filter((one) => one.listCode === 'federal');
@@ -102,10 +106,33 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
         const days = [...ownDays];
         if (next === null) days.splice(index, 1);
         else days[index] = next;
+        // Removing a day shifts the places below it, so the typing marks
+        // start over rather than pointing at the wrong day.
+        if (next === null) setOwnDayBad(new Set());
         change({ customHolidays: days });
     };
 
+    const setOwnDayBadAt = (index: number, bad: boolean) => {
+        setOwnDayBad((prev) => {
+            if (prev.has(index) === bad) return prev;
+            const next = new Set(prev);
+            if (bad) next.add(index);
+            else next.delete(index);
+            return next;
+        });
+    };
+
     const addOwnDay = () => change({ customHolidays: [...ownDays, ownDayOn('', new Date(), comesOnce)] });
+
+    // Each own day's date for the control, held steady across redraws so the
+    // box is not repainted — a repaint would clear the red outline.
+    const ownDayDates = useMemo(
+        () => ownDays.map((one) => {
+            const shown = ownDayIn(one, thisYear);
+            return new Date(noonOn(shown.year, shown.month, shown.day));
+        }),
+        [ownDays, thisYear],
+    );
 
     return (
         <View>
@@ -163,7 +190,6 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                     {comesOnce ? 'Each one comes once, on its date.' : 'Each one comes every year on its date.'}
                 </Text>
                 {ownDays.map((one, index) => {
-                    const shown = ownDayIn(one, thisYear);
                     return (
                         <View key={index} style={[styles.card, styles.ownDay]}>
                             <TextInput
@@ -175,9 +201,15 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                             />
                             <DateTimeControl
                                 mode="date"
-                                value={new Date(noonOn(shown.year, shown.month, shown.day))}
+                                value={ownDayDates[index]}
                                 onChange={(d) => setOwnDay(index, ownDayOn(one.name, d, comesOnce))}
+                                onDateBadChange={(bad) => setOwnDayBadAt(index, bad)}
                             />
+                            {ownDayBad.has(index) && (
+                                <Text style={styles.hint}>
+                                    The typed date is not a real one, so your day keeps the date the arrows show.
+                                </Text>
+                            )}
                             <TouchableOpacity style={styles.plainBtn} onPress={() => setOwnDay(index, null)}>
                                 <Text style={styles.plainBtnText}>Remove this day</Text>
                             </TouchableOpacity>

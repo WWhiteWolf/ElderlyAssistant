@@ -1,24 +1,14 @@
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
-import { useTheme } from '../constants/Themes';
+import { ScrollView, StyleSheet } from 'react-native';
+import { Popup, PopupButton } from '../components/Popup';
 import { PAGE_LABELS } from '../constants/page-names';
-import { Theme } from '../constants/theme-colors';
 
 type Stage = 'repeat' | 'every' | 'kind';
 
 /** Helper — a transparent route so New can sit above it on the stack. */
 export default function WhereScreen() {
     const router = useRouter();
-    const theme = useTheme();
-    const styles = makeStyles(theme);
-
     const [stage, setStage] = useState<Stage>('repeat');
 
     const close = () => router.back();
@@ -67,92 +57,31 @@ export default function WhereScreen() {
     }
 
     return (
-        <View style={styles.overlay}>
-            <View style={styles.card}>
-                <ScrollView
-                    style={stage === 'kind' ? styles.scroll : undefined}
-                    contentContainerStyle={styles.scrollBody}
-                    keyboardShouldPersistTaps="handled"
-                >
-                    <Text style={styles.title}>{title}</Text>
-                    {choices.map((choice) => (
-                        <TouchableOpacity
-                            key={choice.label}
-                            style={styles.choiceBtn}
-                            onPress={choice.onPress}
-                        >
-                            <Text style={styles.choiceBtnText}>{choice.label}</Text>
-                        </TouchableOpacity>
-                    ))}
-                    <View style={styles.modalBtns}>
-                        <TouchableOpacity style={styles.cancelBtn} onPress={cancel}>
-                            <Text style={styles.cancelBtnText}>Cancel</Text>
-                        </TouchableOpacity>
-                    </View>
-                </ScrollView>
-            </View>
-        </View>
+        <Popup title={title} heightLimit="90%" quiet="Cancel" onQuiet={cancel}>
+            <ScrollView
+                style={stage === 'kind' ? styles.scroll : undefined}
+                contentContainerStyle={styles.scrollBody}
+                keyboardShouldPersistTaps="handled"
+            >
+                {choices.map((choice) => (
+                    <PopupButton
+                        key={choice.label}
+                        label={choice.label}
+                        onPress={choice.onPress}
+                        style={styles.choice}
+                    />
+                ))}
+            </ScrollView>
+        </Popup>
     );
 }
 
-const makeStyles = (t: Theme) =>
-    StyleSheet.create({
-        overlay: {
-            flex: 1,
-            backgroundColor: t.popupShade,
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 20,
-        },
-        card: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            padding: 16,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-            width: '100%',
-            maxHeight: '90%',
-        },
-        scroll: {
-            flexGrow: 0,
-        },
-        scrollBody: {
-            flexGrow: 1,
-        },
-        title: {
-            fontSize: 18,
-            fontWeight: '600',
-            color: t.cardTitle,
-            marginBottom: 10,
-        },
-        choiceBtn: {
-            backgroundColor: t.buttonPrimary,
-            paddingVertical: 14,
-            borderRadius: 8,
-            alignItems: 'center',
-            marginBottom: 8,
-        },
-        choiceBtnText: {
-            color: t.buttonPrimaryText,
-            fontWeight: '600',
-            fontSize: 16,
-        },
-        modalBtns: {
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            marginTop: 6,
-        },
-        cancelBtn: {
-            backgroundColor: t.buttonNeutral,
-            borderWidth: 1,
-            borderColor: t.buttonNeutralBorder,
-            padding: 12,
-            borderRadius: 8,
-            flex: 1,
-            alignItems: 'center',
-        },
-        cancelBtnText: {
-            color: t.buttonNeutralText,
-            fontWeight: '600',
-        },
-    });
+const styles = StyleSheet.create({
+    scroll: {
+        flexGrow: 0,
+    },
+    scrollBody: {
+        flexGrow: 1,
+    },
+    choice: { marginBottom: 8 },
+});

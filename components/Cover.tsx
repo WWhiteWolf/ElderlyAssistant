@@ -1,20 +1,26 @@
-import { createContext, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useId, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-type Register = (id: number, node: ReactNode | null) => void;
+type Register = (id: string, node: ReactNode | null) => void;
 
 const CoverDispatch = createContext<Register>(() => {});
 
-let nextId = 1;
-
 export function CoverRoot({ children }: { children: ReactNode }) {
-    const [slots, setSlots] = useState<{ id: number; node: ReactNode }[]>([]);
+    const [slots, setSlots] = useState<{ id: string; node: ReactNode }[]>([]);
     const register = useMemo<Register>(
         () => (id, node) => {
             setSlots((prev) => {
-                const rest = prev.filter((one) => one.id !== id);
-                if (node == null) return rest;
-                return [...rest, { id, node }];
+                const at = prev.findIndex((one) => one.id === id);
+                if (node == null) {
+                    return at < 0 ? prev : prev.filter((one) => one.id !== id);
+                }
+                // A pop-up keeps its place from when it opens to when it
+                // closes; a redraw only renews its contents. A newly opened
+                // one goes on top of those already showing.
+                if (at < 0) return [...prev, { id, node }];
+                const next = [...prev];
+                next[at] = { id, node };
+                return next;
             });
         },
         [],
@@ -36,7 +42,7 @@ export function CoverRoot({ children }: { children: ReactNode }) {
 /** Draws in the app window, so it turns with the page. Native Modal does not. */
 export function Cover({ visible, children }: { visible: boolean; children: ReactNode }) {
     const register = useContext(CoverDispatch);
-    const id = useMemo(() => nextId++, []);
+    const id = useId();
     useLayoutEffect(() => {
         register(id, visible ? children : null);
         return () => register(id, null);

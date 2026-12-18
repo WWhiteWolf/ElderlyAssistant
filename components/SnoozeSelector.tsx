@@ -8,6 +8,7 @@ import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import type { PushBackChoice } from '../scheduler/banneractions';
 import { Cover } from './Cover';
+import { Popup, PopupButton } from './Popup';
 
 // The most buttons on one line; a longer group goes on to the next line.
 const CHOICES_PER_LINE = 3;
@@ -61,63 +62,31 @@ export default function SnoozeSelector({
 
     return (
         <Cover visible={visible}>
-            <View style={styles.modalOverlay}>
-                <View style={styles.pickerModal}>
-                    <Text style={styles.modalTitle}>Snooze Reminder</Text>
-                    <Text style={styles.inputLabel}>
-                        {itemLabel} — remind me again in:
-                    </Text>
+            <Popup title="Snooze Reminder" quiet="Cancel" onQuiet={onCancel}>
+                <Text style={styles.inputLabel}>
+                    {itemLabel} — remind me again in:
+                </Text>
 
-                    <View style={styles.choiceGroups}>
-                        {groups.map((group) => (
-                            <View key={group[0].wordCode} style={styles.choiceRows}>
-                                {linesOf(group).map((line) => (
-                                    <View key={line[0].label} style={styles.choiceLine}>
-                                        {buttons(line)}
-                                    </View>
-                                ))}
-                            </View>
-                        ))}
-                    </View>
-
-                    {onSkip ? (
-                        <TouchableOpacity style={styles.skipButton} onPress={onSkip}>
-                            <Text style={styles.skipButtonText}>Skip</Text>
-                        </TouchableOpacity>
-                    ) : null}
-
-                    <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
-                        <Text style={styles.cancelButtonText}>Cancel</Text>
-                    </TouchableOpacity>
+                <View style={styles.choiceGroups}>
+                    {groups.map((group) => (
+                        <View key={group[0].wordCode} style={styles.choiceRows}>
+                            {linesOf(group).map((line) => (
+                                <View key={line[0].label} style={styles.choiceLine}>
+                                    {buttons(line)}
+                                </View>
+                            ))}
+                        </View>
+                    ))}
                 </View>
-            </View>
+
+                {onSkip ? <PopupButton look="quiet" label="Skip" onPress={onSkip} /> : null}
+            </Popup>
         </Cover>
     );
 }
 
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
-        modalOverlay: {
-            alignItems: 'center',
-            backgroundColor: t.popupShade,
-            flex: 1,
-            justifyContent: 'center',
-            padding: 20,
-        },
-        pickerModal: {
-            backgroundColor: t.card,
-            borderColor: t.cardBorder,
-            borderRadius: 12,
-            borderWidth: 0.5,
-            padding: 16,
-            width: '100%',
-        },
-        modalTitle: {
-            color: t.cardTitle,
-            fontSize: 18,
-            fontWeight: '600',
-            marginBottom: 10,
-        },
         inputLabel: {
             color: t.mutedText,
             fontSize: 14,
@@ -145,32 +114,6 @@ const makeStyles = (t: Theme) =>
         choiceText: {
             color: t.delayText,
             fontSize: 16,
-            fontWeight: '600',
-        },
-        skipButton: {
-            alignItems: 'center',
-            backgroundColor: t.buttonNeutral,
-            borderColor: t.buttonNeutralBorder,
-            borderRadius: 8,
-            borderWidth: 1,
-            marginBottom: 10,
-            padding: 12,
-        },
-        skipButtonText: {
-            color: t.buttonNeutralText,
-            fontSize: 16,
-            fontWeight: '600',
-        },
-        cancelButton: {
-            alignItems: 'center',
-            backgroundColor: t.buttonNeutral,
-            borderColor: t.buttonNeutralBorder,
-            borderRadius: 8,
-            borderWidth: 1,
-            padding: 12,
-        },
-        cancelButtonText: {
-            color: t.buttonNeutralText,
             fontWeight: '600',
         },
     });

@@ -9,11 +9,12 @@
 // its row, inside the same moving block: a dragged reminder takes them with it,
 // and they are never places of their own in the order.
 
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { useNewest } from './newest';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import type { ReminderItem } from '../modules/reminder-types';
@@ -66,42 +67,38 @@ export function ReminderItemRow({
     const theme = useTheme();
     const styles = makeStyles(theme);
 
-    const onTapRef = useRef(onTap);
-    onTapRef.current = onTap;
-    const onDragStartRef = useRef(onDragStart);
-    onDragStartRef.current = onDragStart;
-    const onDragMoveRef = useRef(onDragMove);
-    onDragMoveRef.current = onDragMove;
-    const onDragEndRef = useRef(onDragEnd);
-    onDragEndRef.current = onDragEnd;
+    const onTapNewest = useNewest(onTap);
+    const onDragStartNewest = useNewest(onDragStart);
+    const onDragMoveNewest = useNewest(onDragMove);
+    const onDragEndNewest = useNewest(onDragEnd);
 
-    const tapJS = useCallback(() => { onTapRef.current(); }, []);
-    const startJS = useCallback((id: string) => { onDragStartRef.current(id); }, []);
-    const moveJS = useCallback((y: number) => { onDragMoveRef.current(y); }, []);
-    const endJS = useCallback(() => { onDragEndRef.current(); }, []);
+    const tapJS = useCallback(() => { onTapNewest.current(); }, [onTapNewest]);
+    const startJS = useCallback((id: string) => { onDragStartNewest.current(id); }, [onDragStartNewest]);
+    const moveJS = useCallback((y: number) => { onDragMoveNewest.current(y); }, [onDragMoveNewest]);
+    const endJS = useCallback(() => { onDragEndNewest.current(); }, [onDragEndNewest]);
 
     const translateY = useSharedValue(0);
     const lifted = useSharedValue(0);
     const slotShiftY = useSharedValue(slotShift);
     useEffect(() => {
-        slotShiftY.value = slotShift;
+        slotShiftY.set(slotShift);
     }, [slotShift, slotShiftY]);
 
     const gesture = useMemo(() => {
         const drag = Gesture.Pan()
             .activateAfterLongPress(400)
             .onStart(() => {
-                lifted.value = 1;
-                translateY.value = 0;
+                lifted.set(1);
+                translateY.set(0);
                 runOnJS(startJS)(item.id);
             })
             .onUpdate((e) => {
-                translateY.value = e.translationY;
+                translateY.set(e.translationY);
                 runOnJS(moveJS)(e.absoluteY);
             })
             .onFinalize(() => {
-                translateY.value = 0;
-                lifted.value = 0;
+                translateY.set(0);
+                lifted.set(0);
                 runOnJS(endJS)();
             });
         const tap = Gesture.Tap().onEnd(() => {
@@ -111,9 +108,9 @@ export function ReminderItemRow({
     }, [item.id, startJS, moveJS, endJS, tapJS, translateY, lifted]);
 
     const liftedStyle = useAnimatedStyle(() => ({
-        transform: [{ translateY: translateY.value + slotShiftY.value }],
-        zIndex: lifted.value ? 20 : 0,
-        elevation: lifted.value ? 8 : 0,
+        transform: [{ translateY: translateY.get() + slotShiftY.get() }],
+        zIndex: lifted.get() ? 20 : 0,
+        elevation: lifted.get() ? 8 : 0,
     }));
 
     const row = (

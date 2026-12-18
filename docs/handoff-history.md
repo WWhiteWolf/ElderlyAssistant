@@ -17,6 +17,89 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 246-new (2026-12-18): part four's middle built — the one header and pop-up frame, Holidays' typed date, and the list page
+
+**Commit.** Patrick said the previous sitting's work was committed.
+
+**The goal.** Part four of the code analysis, from piece three, in his
+approved order.
+
+**Decided.**
+- Patrick's standing criterion, given with the first build go and now a
+  standing ruling in the handoff: no easier way over the better or best
+  way; any question goes to the options or to him; the same thing in more
+  than one place only when that is the best alternative. Every piece ends
+  with a closing check against it, reported.
+- The ring in the empty corner beside a page's title comes off; an empty
+  corner is plain space (Patrick, decided before piece three).
+- Holidays' typed-date words approved as drafted: "No Date Yet / This
+  holiday has no date yet. Turn the arrows or type its date, then tap
+  Save date."; "Check Date / The typed date is not a real one. Fix the
+  box outlined in red, then tap Save date."; and the own-day line "The
+  typed date is not a real one, so your day keeps the date the arrows
+  show." The rule — a typed date that is not a real one is never saved —
+  is written into `docs/options.md`.
+- The piece-five plan approved: one answer per row from the engine, one
+  description per page from its kind, and the new file
+  `components/newest.ts`, approved with the plan.
+- Piece six, the purchase, moves to the next session (his call at the
+  close, on Claude's recommendation — the sitting had been compressed
+  once).
+
+**Built.** On the Mac, not on a phone. TypeScript silent; 1031 of 1031
+tests pass, ten of them new; the code checker clean on the new and
+reworked files, with only the list page's two accepted notes and the
+reminders file's deliberate mid-file imports left.
+- Piece three (81, 82, 90): one page header — `PageHeader`,
+  `HeaderButton`, `HomeButton` and one `goHome` in
+  `components/PageFrame.tsx` — drawn by all ten pages, and one pop-up
+  frame, new file `components/Popup.tsx` (`Popup`, `PopupButton`), drawn
+  by the nine pop-ups and the time wheels. Looks reconciled to the
+  majority where copies had drifted: header padding 20 everywhere,
+  pop-up titles one size at the card's left edge, one Cancel look,
+  pop-up button lettering one size. Home's title now sits where every
+  page's sits, a touch lower. `components/Cover.tsx` keeps each pop-up
+  in its slot from open to close and numbers slots with React's own id.
+  Backup's OK after Replace and Merge goes Home through the one
+  function, closing the pages that used to stay open underneath.
+- Piece four (73): Save date hands nothing over until the typed date is
+  a real one the person has set — a question-marks holiday opens with no
+  date, and Save date answers with the approved words instead of saving
+  January 1; a day of one's own shows its warning under the red box and
+  keeps the date the arrows show. The control gained `onDateBadChange`,
+  so warnings follow the red outline, not the keystrokes. Not reachable
+  by a Mac test; the phone tries are in pending item 6.
+- Piece five (78, 89, 93): the engine's `rowShownAt` answers everything
+  a row shows from one translation; the pages' door `rowsShownNow` reads
+  the clock once per look, so every row is asked about the same one
+  moment; the nine little row questions came out of
+  `modules/reminder-items.ts`, and the Skipped and Snoozed words moved
+  to `scheduler/missed-lines.ts` beside the row's other line words,
+  settling the old "not placed" note. The list page works one
+  description out of its kind — rows, line-owners, labels, when-line,
+  drag — a visitor is a row whose kind is not the page's, asked one way,
+  and its four look stores are one. `components/newest.ts` holds the
+  newest of what a page hands in, written before the drawing is shown;
+  the row, Home's tiles, Home's own list holder and the list page use
+  it, and the sliding goes through the animation tool's own get and set,
+  so the drawing speed-up now takes the row, the tile and the cover. The
+  tile's finger-turning arithmetic, written twice, is one worklet both
+  callers use. New Mac tests in `scheduler/tests/rowshown.test.ts` prove
+  the one answer agrees with the single questions.
+- Patrick asked for the closing check as its own turn, and it found two
+  easier-way choices, fixed at his go: the clock read per row became one
+  read per look, and the newest-holder's write moved to before the
+  drawing is shown. Piece three's finding headings (81, 82, 90), found
+  never marked fixed, were marked with piece five's.
+
+**Open.**
+- Still his: the Birthday name in the pop-ups (84); whether the three
+  messages sharing "The typed date is not a real one" merge into one;
+  Home's title sitting lower, put back if he dislikes it.
+- Phone tries listed in pending item 6: the Holidays typed-date taps,
+  the reorder drags on Daily and a kind's page, Home tile drags upright
+  and sideways, and a row's buttons coming and going.
+
 ## 245-new (2026-12-18): part four begun — its order set, the leftovers and the date-and-time control built
 
 **Commit.** Patrick said the previous sitting's work was committed.

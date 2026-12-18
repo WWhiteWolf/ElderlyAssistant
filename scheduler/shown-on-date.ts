@@ -14,11 +14,12 @@
 
 import type { ClockTimes } from './leadmoments.ts';
 import { alertFireOf, alertWordOf, comingUpWordOf, controlWordOn, decide, dayFireOf, fireDealtWith, fireDone, fireIsLive, reminderFactsOf, rowFireOf, snoozeStandingOf, tickShowsAt, type Snooze, type TapPlace } from './tree.ts';
-import { asksShortSnoozeMinutesOf, livesOnDailyOf, translateReminderItem } from './translators/translate.ts';
+import { asksShortSnoozeMinutesOf, translateReminderItem } from './translators/translate.ts';
 import { dailyListSnoozeChoices, pushBackChoicesOf, type PushBackChoice } from './banneractions.ts';
+import { comingUpWordsOf, missedLinesOf, snoozedTillWordsOf, type MissedLine } from './missed-lines.ts';
 import type { PushBackWordCode, ShapedItem } from './inputshape.ts';
 import type { ReminderItem, SavedSnooze } from '../modules/reminder-types.ts';
-import { civilDayOf, noonOfDay, sameCalendarDay, type CivilDay } from '../constants/dates.ts';
+import { civilDayOf, noonOfDay, sameCalendarDay, timeOfDayOf, type CivilDay } from '../constants/dates.ts';
 
 export type { TapPlace } from './tree.ts';
 
@@ -382,8 +383,11 @@ export function tapTakenOn(
  * (#151-new), and neither does a reminder that does not repeat (#160-new).
  */
 export function liveMissedDay(item: ReminderItem, now: number): number | null {
-    if (livesOnDailyOf(item.kind)) return null;
-    const shaped = translateReminderItem(item);
+    return shapedLiveMissedDay(translateReminderItem(item), now);
+}
+
+function shapedLiveMissedDay(shaped: ShapedItem, now: number): number | null {
+    if (shaped.livesOnDailyBit === true) return null;
     if (shaped.repeatUnitCode === undefined) return null;
     const days = shapedMissedDaysShowing(shaped, now);
     for (let i = days.length - 1; i >= 0; i--) {
@@ -392,4 +396,59 @@ export function liveMissedDay(item: ReminderItem, now: number): number | null {
         if (fireIsLive(shaped, fire, now) && !fireDealtWith(shaped, fire, now)) return days[i];
     }
     return null;
+}
+
+/** What one list row shows, all worked out at one moment. The list page draws from this. */
+export interface RowShown {
+    /** The alert has come and is there to snooze: the row's Snooze button. */
+    canSnooze: boolean;
+    /** The line under the name: Skipped, or where a waiting snooze will speak. */
+    snoozeLine: string | null;
+    /** The Done tick shows (#156-new). */
+    ticked: boolean;
+    /** The time the row's Done marks, handed back by the tap (piece 5b). */
+    doneTime: number | null;
+    /** The time the Snooze pop-up acts on, read as it is opened. */
+    snoozeTime: number | null;
+    /** Done covers today: the word Done on a visitor on Daily (#156-new). */
+    doneToday: boolean;
+    /** The missed lines the row shows, newest first, the oldest folded (piece 5a). */
+    missedLines: MissedLine[];
+    /** The missed day whose line carries Done and Snooze, or nothing (piece 5b). */
+    liveMissedDay: number | null;
+    /** The words of the "Coming up" line, or nothing (piece 6). */
+    comingUpLine: string | null;
+}
+
+/**
+ * Everything a list row shows at `now`, from one translation and one moment,
+ * so the whole row agrees with itself. A tap hands back the time the row was
+ * showing, so a second tap before the next look changes nothing. The tree
+ * answers every question; the clock times are Settings' morning, midday and
+ * evening, which place an early reminder with no time.
+ */
+export function rowShownAt(item: ReminderItem, now: number, clockTimes: ClockTimes): RowShown {
+    const shaped = translateReminderItem(item);
+    const alert = alertWordOf(shaped, now, 'list');
+    const spoken = decide(alert.word);
+    const today = controlWordOn(shaped, new Date(now), now).day;
+    const coming = comingUpWordOf(shaped, now, clockTimes);
+    const comingDue = decide(coming.word).showsComingUpLine ? coming.due : null;
+    return {
+        canSnooze: spoken.hasSnoozeButton,
+        snoozeLine: today.skipCoversThisDay
+            ? 'Skipped'
+            : spoken.showsSnoozedLine && item.snoozedUntil != null
+                ? snoozedTillWordsOf(item.snoozedUntil, now)
+                : null,
+        ticked: tickShowsAt(shaped, now),
+        doneTime: rowFireOf(shaped, now),
+        snoozeTime: alertFireOf(shaped, now),
+        doneToday: today.doneCoversThisDay,
+        missedLines: missedLinesOf(shapedMissedDaysShowing(shaped, now), now),
+        liveMissedDay: shapedLiveMissedDay(shaped, now),
+        comingUpLine: comingDue === null
+            ? null
+            : comingUpWordsOf(comingDue, timeOfDayOf(item) !== null, now),
+    };
 }

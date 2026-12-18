@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Cover } from './Cover';
 import OptionCaseBody from './OptionCaseBody';
-import { HeaderButton, PageFrame } from './PageFrame';
+import { HeaderButton, PageFrame, PageHeader } from './PageFrame';
 import { useTheme } from '../constants/Themes';
 import { PAGE_LABELS } from '../constants/page-names';
 import { Theme } from '../constants/theme-colors';
@@ -59,15 +59,11 @@ export default function ScreenOptionsSheet({
                     <PageFrame
                         headerColor={theme.header}
                         header={
-                            <View style={styles.header}>
-                                <HeaderButton onPress={goBack}>
-                                    <Text style={styles.headerBtnText}>Back</Text>
-                                </HeaderButton>
-                                <Text style={styles.title}>{explanation?.title ?? (openCase ? openCase.name : PAGE_LABELS.options)}</Text>
-                                <HeaderButton onPress={onClose}>
-                                    <Text style={styles.headerBtnText}>Done</Text>
-                                </HeaderButton>
-                            </View>
+                            <PageHeader
+                                left={<HeaderButton label="Back" onPress={goBack} />}
+                                title={explanation?.title ?? (openCase ? openCase.name : PAGE_LABELS.options)}
+                                right={<HeaderButton label="Done" onPress={onClose} />}
+                            />
                         }
                     >
                     {explanation ? (
@@ -119,23 +115,6 @@ export default function ScreenOptionsSheet({
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
-        header: {
-            paddingTop: 20,
-            paddingHorizontal: 20,
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingBottom: 8,
-        },
-        title: {
-            fontSize: 24,
-            fontWeight: '500',
-            color: t.titleText,
-            fontStyle: 'italic',
-            fontFamily: 'Georgia',
-            flex: 1,
-            textAlign: 'center',
-        },
-        headerBtnText: { color: t.headerButton, fontSize: 13, fontWeight: '600' },
         scroll: { flex: 1 },
         settingCard: {
             backgroundColor: t.card,

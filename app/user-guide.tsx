@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
-import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { PAGE_LABELS } from '../constants/page-names';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
@@ -35,13 +35,10 @@ export default function UserGuideScreen() {
             <PageFrame
                 headerColor={theme.header}
                 header={
-                    <View style={styles.header}>
-                        <HeaderButton onPress={() => router.back()}>
-                            <Text style={styles.headerBtnText}>Back</Text>
-                        </HeaderButton>
-                        <Text style={styles.title}>{PAGE_LABELS.userGuide}</Text>
-                        <View style={styles.headerSpacer} />
-                    </View>
+                    <PageHeader
+                        left={<HeaderButton label="Back" onPress={() => router.back()} />}
+                        title={PAGE_LABELS.userGuide}
+                    />
                 }
             >
                 <ScrollView contentContainerStyle={styles.body}>
@@ -91,24 +88,6 @@ export default function UserGuideScreen() {
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
-        header: {
-            paddingTop: 20,
-            paddingHorizontal: 16,
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingBottom: 8,
-        },
-        headerSpacer: { width: 54 },
-        title: {
-            fontSize: 24,
-            fontWeight: '500',
-            color: t.titleText,
-            fontStyle: 'italic',
-            fontFamily: 'Georgia',
-            flex: 1,
-            textAlign: 'center',
-        },
-        headerBtnText: { color: t.headerButton, fontSize: 13, fontWeight: '600' },
         body: { padding: 20, paddingBottom: 40 },
         heading: {
             fontSize: 20,

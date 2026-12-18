@@ -108,6 +108,15 @@ Options decision.
   typed, on both: "Use the app's date" where the app has its own date for
   that year, and "Clear this date", which brings the question marks back,
   where it has none.
+- **A typed date that is not a real one is never saved** (Patrick,
+  finding 73). Save date hands nothing over until the date is a real one
+  the person has set: a holiday still showing question marks opens with no
+  date set, and tapping Save date before one is set, or with the box
+  outlined red, brings words instead of saving. On a day of one's own,
+  whose date saves as it changes, words under the box say the typing is
+  not a real one and the day keeps the date the arrows show. The words
+  live in `modules/options/holidays/holiday-date-row.tsx` and
+  `modules/options/holidays/page.tsx`.
 - **A ticked holiday needs its date before Save** (Patrick, 182-new). A
   reminder with a holiday ticked that shows question marks for this year
   cannot be saved. A warning names the holiday and says to pick its date

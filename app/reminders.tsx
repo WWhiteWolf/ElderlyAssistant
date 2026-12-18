@@ -20,7 +20,8 @@ import {
     View,
 } from 'react-native';
 import { Cover } from '../components/Cover';
-import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
+import { Popup } from '../components/Popup';
 import { ReadFailure } from '../components/ReadFailure';
 import { useReadWhenSeen, useSavedReminders } from '../components/SavedReminders';
 import { useTheme } from '../constants/Themes';
@@ -104,13 +105,10 @@ export default function RemindersScreen() {
             <PageFrame
                 headerColor={theme.header}
                 header={
-                    <View style={styles.header}>
-                        <HeaderButton onPress={() => router.back()}>
-                            <Text style={styles.headerBtnText}>Back</Text>
-                        </HeaderButton>
-                        <Text style={styles.title}>{PAGE_LABELS.reminders}</Text>
-                        <View style={styles.headerSpacer} />
-                    </View>
+                    <PageHeader
+                        left={<HeaderButton label="Back" onPress={() => router.back()} />}
+                        title={PAGE_LABELS.reminders}
+                    />
                 }
             >
 
@@ -187,11 +185,13 @@ export default function RemindersScreen() {
             </PageFrame>
 
             <Cover visible={chosen !== null}>
-                <View style={styles.modalOverlay}>
-                    <View style={styles.detailModal}>
+                <Popup
+                    title={chosen?.label}
+                    heightLimit="80%"
+                    solid="Close"
+                    onSolid={() => setChosen(null)}
+                >
                         <ScrollView>
-                            <Text style={styles.modalTitle}>{chosen?.label}</Text>
-
                             <Text style={styles.detailLabel}>Where it comes from</Text>
                             <Text style={styles.detailValue}>{chosen?.page}</Text>
 
@@ -238,12 +238,7 @@ export default function RemindersScreen() {
                                 </>
                             )}
                         </ScrollView>
-
-                        <TouchableOpacity style={styles.closeBtn} onPress={() => setChosen(null)}>
-                            <Text style={styles.closeBtnText}>Close</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                </Popup>
             </Cover>
         </View>
     );
@@ -253,24 +248,6 @@ export default function RemindersScreen() {
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
-        header: {
-            paddingTop: 20,
-            paddingHorizontal: 16,
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingBottom: 8,
-        },
-        headerSpacer: { width: 54 },
-        title: {
-            fontSize: 24,
-            fontWeight: '500',
-            color: t.titleText,
-            fontStyle: 'italic',
-            fontFamily: 'Georgia',
-            flex: 1,
-            textAlign: 'center',
-        },
-        headerBtnText: { color: t.headerButton, fontSize: 13, fontWeight: '600' },
 
         scroll: { flex: 1 },
 
@@ -353,29 +330,6 @@ const makeStyles = (t: Theme) =>
             textAlign: 'center',
         },
 
-        modalOverlay: {
-            flex: 1,
-            backgroundColor: t.popupShade,
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 20,
-        },
-        detailModal: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            padding: 16,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-            width: '100%',
-            maxHeight: '80%',
-        },
-        modalTitle: {
-            fontSize: 19,
-            fontWeight: '600',
-            color: t.cardTitle,
-            marginBottom: 12,
-            textAlign: 'center',
-        },
         detailLabel: {
             fontSize: 12,
             fontWeight: '600',
@@ -385,14 +339,4 @@ const makeStyles = (t: Theme) =>
             marginTop: 12,
         },
         detailValue: { fontSize: 15, color: t.bodyText, marginTop: 3, lineHeight: 21 },
-        closeBtn: {
-            backgroundColor: t.buttonPrimary,
-            borderWidth: 1.5,
-            borderColor: t.buttonPrimary,
-            padding: 12,
-            borderRadius: 8,
-            alignItems: 'center',
-            marginTop: 18,
-        },
-        closeBtnText: { color: t.buttonPrimaryText, fontWeight: '600', fontSize: 16 },
     });

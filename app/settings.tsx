@@ -4,9 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
     Alert,
-    KeyboardAvoidingView,
     Linking,
-    Platform,
     ScrollView,
     StyleSheet,
     Text,
@@ -15,7 +13,8 @@ import {
     View,
 } from 'react-native';
 import DateTimeControl from '../components/DateTimeControl';
-import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { HomeButton, PageFrame, PageHeader } from '../components/PageFrame';
+import { Popup } from '../components/Popup';
 import { twelveHourTime, type TimeOfDay } from '../constants/dates';
 import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme, useThemeControls } from '../constants/Themes';
@@ -186,15 +185,7 @@ export default function SettingsScreen() {
         <View style={styles.container}>
             <PageFrame
                 headerColor={theme.header}
-                header={
-                    <View style={styles.header}>
-                        <HeaderButton onPress={() => { if (router.canDismiss()) router.dismissAll(); router.replace('/home'); }}>
-                            <Text style={styles.headerBtnText}>Home</Text>
-                        </HeaderButton>
-                        <Text style={styles.title}>{PAGE_LABELS.settings}</Text>
-                        <HeaderButton />
-                    </View>
-                }
+                header={<PageHeader left={<HomeButton />} title={PAGE_LABELS.settings} />}
             >
 
                 <ScrollView style={styles.scroll} contentContainerStyle={{ paddingBottom: 12 }}>
@@ -340,39 +331,32 @@ export default function SettingsScreen() {
             </PageFrame>
 
                 <Cover visible={showTimeModal}>
-                    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-                        <View style={styles.modalOverlay}>
-                            <View style={styles.pickerModal}>
-                                <Text style={styles.modalTitle}>
-                                    {editingWhich === 'morning' ? 'Morning Reminder Time' : editingWhich === 'midday' ? 'Midday Reminder Time' : 'Evening Reminder Time'}
-                                </Text>
-
-                                {/* Shared date/time control, time-only (#61). */}
-                                <DateTimeControl
-                                    mode="time"
-                                    time={pendingTime ?? clockTimes[editingWhich]}
-                                    onTimeChange={setPendingTime}
-                                    timeLabel="Time"
-                                />
-
-                                <View style={styles.modalBtns}>
-                                    <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowTimeModal(false)}>
-                                        <Text style={styles.cancelBtnText}>Cancel</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity style={styles.confirmBtn} onPress={saveTime}>
-                                        <Text style={styles.confirmBtnText}>Save</Text>
-                                    </TouchableOpacity>
-                                </View>
-                            </View>
-                        </View>
-                    </KeyboardAvoidingView>
+                    <Popup
+                        title={editingWhich === 'morning' ? 'Morning Reminder Time' : editingWhich === 'midday' ? 'Midday Reminder Time' : 'Evening Reminder Time'}
+                        quiet="Cancel"
+                        onQuiet={() => setShowTimeModal(false)}
+                        solid="Save"
+                        onSolid={saveTime}
+                    >
+                        {/* Shared date/time control, time-only (#61). */}
+                        <DateTimeControl
+                            mode="time"
+                            time={pendingTime ?? clockTimes[editingWhich]}
+                            onTimeChange={setPendingTime}
+                            timeLabel="Time"
+                        />
+                    </Popup>
                 </Cover>
                 <Cover visible={showFeedback}>
-                    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-                        <View style={styles.modalOverlay}>
-                            <View style={styles.pickerModal}>
-                                <Text style={styles.modalTitle}>Feedback</Text>
-                                <ScrollView
+                    <Popup
+                        title="Feedback"
+                        avoidKeyboard
+                        quiet="Cancel"
+                        onQuiet={() => setShowFeedback(false)}
+                        solid="Send Feedback"
+                        onSolid={sendFeedback}
+                    >
+                        <ScrollView
                                     style={styles.feedbackScroll}
                                     keyboardShouldPersistTaps="handled"
                                 >
@@ -442,18 +426,8 @@ export default function SettingsScreen() {
                                     </View>
                                     <Text style={styles.feedbackThanks}>THANK YOU VERY MUCH</Text>
                                     <Text style={styles.feedbackAppreciate}>I appreciate your feedback</Text>
-                                </ScrollView>
-                                <View style={styles.modalBtns}>
-                                    <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowFeedback(false)}>
-                                        <Text style={styles.cancelBtnText}>Cancel</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity style={styles.confirmBtn} onPress={sendFeedback}>
-                                        <Text style={styles.confirmBtnText}>Send Feedback</Text>
-                                    </TouchableOpacity>
-                                </View>
-                            </View>
-                        </View>
-                    </KeyboardAvoidingView>
+                        </ScrollView>
+                    </Popup>
                 </Cover>
         </View>
     );
@@ -463,22 +437,6 @@ export default function SettingsScreen() {
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
-        header: {
-            paddingTop: 20,
-            paddingHorizontal: 16,
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingBottom: 8,
-        },
-        title: {
-            fontSize: 24,
-            fontWeight: '500',
-            color: t.titleText,
-            fontStyle: 'italic',
-            fontFamily: 'Georgia',
-            flex: 1,
-            textAlign: 'center',
-        },
         scroll: { flex: 1 },
         sectionHeader: {
             fontSize: 13,
@@ -560,48 +518,6 @@ const makeStyles = (t: Theme) =>
             marginTop: 10,
             fontStyle: 'italic',
         },
-        headerBtnText: { color: t.headerButton, fontSize: 13, fontWeight: '600' },
-
-        modalOverlay: {
-            flex: 1,
-            backgroundColor: t.popupShade,
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 20,
-        },
-        pickerModal: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            padding: 16,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-            width: '100%',
-        },
-        modalTitle: { fontSize: 18, fontWeight: '600', color: t.cardTitle, marginBottom: 10, textAlign: 'center' },
-        modalBtns: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-        // Cancel is the quiet button (outlined gold in dark); Save carries an
-        // invisible border of the same width so the two stay the same size (#47 rule).
-        cancelBtn: {
-            backgroundColor: t.buttonNeutral,
-            borderWidth: 1.5,
-            borderColor: t.buttonNeutralBorder,
-            padding: 10,
-            borderRadius: 8,
-            flex: 1,
-            alignItems: 'center',
-            marginRight: 8,
-        },
-        cancelBtnText: { color: t.buttonNeutralText, fontWeight: '600' },
-        confirmBtn: {
-            backgroundColor: t.buttonPrimary,
-            borderWidth: 1.5,
-            borderColor: t.buttonPrimary,
-            padding: 10,
-            borderRadius: 8,
-            flex: 1,
-            alignItems: 'center',
-        },
-        confirmBtnText: { color: t.buttonPrimaryText, fontWeight: '600' },
         feedbackScroll: { maxHeight: 520 },
         feedbackInvite: { fontSize: 14, fontStyle: 'italic', color: t.mutedText, marginBottom: 10, lineHeight: 20 },
         feedbackQuestion: { fontSize: 14, fontWeight: '600', color: t.cardTitle, marginBottom: 6, marginTop: 8 },

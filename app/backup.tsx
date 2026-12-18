@@ -10,7 +10,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { goHome, HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme, useThemeControls } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
@@ -72,7 +72,7 @@ export default function BackupScreen() {
 
     const sayDone = (title: string, message: string) => {
         Alert.alert(title, message, [
-            { text: 'OK', onPress: () => router.replace('/home') },
+            { text: 'OK', onPress: goHome },
         ]);
     };
 
@@ -166,13 +166,10 @@ export default function BackupScreen() {
             <PageFrame
                 headerColor={theme.header}
                 header={
-                    <View style={styles.header}>
-                        <HeaderButton onPress={() => router.back()}>
-                            <Text style={styles.headerBtnText}>Back</Text>
-                        </HeaderButton>
-                        <Text style={styles.title}>{PAGE_LABELS.backup}</Text>
-                        <View style={styles.headerSpacer} />
-                    </View>
+                    <PageHeader
+                        left={<HeaderButton label="Back" onPress={() => router.back()} />}
+                        title={PAGE_LABELS.backup}
+                    />
                 }
             >
 
@@ -217,23 +214,6 @@ export default function BackupScreen() {
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
-        header: {
-            backgroundColor: t.header,
-            paddingTop: 20,
-            paddingHorizontal: 20,
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingBottom: 8,
-        },
-        title: {
-            fontSize: 24,
-            fontWeight: '500',
-            color: t.titleText,
-            fontStyle: 'italic',
-            fontFamily: 'Georgia',
-            flex: 1,
-            textAlign: 'center',
-        },
         body: { padding: 20 },
         intro: {
             fontSize: 17,
@@ -264,6 +244,4 @@ const makeStyles = (t: Theme) =>
         },
         bigBtnText: { fontSize: 22, fontWeight: '600', color: t.cardTitle },
         bigBtnSub: { fontSize: 15, color: t.mutedText, marginTop: 4 },
-        headerBtnText: { color: t.headerButton, fontSize: 13, fontWeight: '600' },
-        headerSpacer: { width: 54 },
     });

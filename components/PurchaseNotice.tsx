@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, AppState, StyleSheet, Text } from 'react-native';
 import { useTheme } from '../constants/Themes';
 import { APP_NAME } from '../constants/page-names';
+import { Popup, PopupButton } from './Popup';
 import {
     buyFullApp,
     closePurchaseNotice,
@@ -45,75 +46,34 @@ export function PurchaseNotice() {
 
     return (
         <Cover visible>
-            <View style={[styles.overlay, { backgroundColor: theme.popupShade }]}>
-                <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
-                    <Text style={[styles.body, { color: theme.bodyText }]}>{NOTICE}</Text>
-                    <TouchableOpacity
-                        style={[styles.pay, { backgroundColor: theme.buttonPrimary }]}
-                        onPress={() => { void pay(); }}
-                        disabled={paying}
-                    >
-                        <Text style={[styles.payText, { color: theme.buttonPrimaryText }]}>
-                            {paying ? 'Please wait' : 'Pay $9.99'}
-                        </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                        style={[styles.other, { backgroundColor: theme.buttonNeutral, borderColor: theme.buttonNeutralBorder }]}
-                        onPress={() => {
-                            closePurchaseNotice();
-                            router.push('/backup');
-                        }}
-                    >
-                        <Text style={[styles.otherText, { color: theme.buttonNeutralText }]}>Back up</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                        style={[styles.other, { backgroundColor: theme.buttonNeutral, borderColor: theme.buttonNeutralBorder }]}
-                        onPress={closePurchaseNotice}
-                    >
-                        <Text style={[styles.otherText, { color: theme.buttonNeutralText }]}>Not now</Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
+            <Popup>
+                <Text style={[styles.body, { color: theme.bodyText }]}>{NOTICE}</Text>
+                <PopupButton
+                    label={paying ? 'Please wait' : 'Pay $9.99'}
+                    onPress={() => { void pay(); }}
+                    disabled={paying}
+                    style={styles.pay}
+                />
+                <PopupButton
+                    look="quiet"
+                    label="Back up"
+                    onPress={() => {
+                        closePurchaseNotice();
+                        router.push('/backup');
+                    }}
+                    style={styles.choice}
+                />
+                <PopupButton look="quiet" label="Not now" onPress={closePurchaseNotice} style={styles.choice} />
+            </Popup>
         </Cover>
     );
 }
 
 const styles = StyleSheet.create({
-    overlay: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 20,
-    },
-    card: {
-        borderRadius: 12,
-        borderWidth: 0.5,
-        padding: 16,
-        width: '100%',
-    },
     body: {
         fontSize: 16,
         lineHeight: 22,
     },
-    pay: {
-        marginTop: 16,
-        paddingVertical: 14,
-        borderRadius: 8,
-        alignItems: 'center',
-    },
-    payText: {
-        fontSize: 16,
-        fontWeight: '600',
-    },
-    other: {
-        marginTop: 8,
-        paddingVertical: 12,
-        borderRadius: 8,
-        borderWidth: 1,
-        alignItems: 'center',
-    },
-    otherText: {
-        fontSize: 16,
-        fontWeight: '600',
-    },
+    pay: { marginTop: 16 },
+    choice: { marginTop: 8 },
 });

@@ -74,6 +74,13 @@ These are the rulings needed every session. The rest are in
 - **The app code is to meet what he asked of it, "unless there's absolutely no
   way around it"** (Patrick). Every finding of the code analysis is to be done,
   not only the faults. One that cannot be goes to him with the reason.
+- **Every piece of building ends with its own closing check** (Patrick): the
+  piece's work is read again against his criterion — no easier way over the
+  better or best way; any question goes to the options or to him; the same
+  thing in more than one place only when that is the best alternative — and
+  the build report says what the check found, or that it found nothing. He
+  may ask for the check again; the answer is a real second look, not a
+  repeat of "nothing found".
 - **The fixes go part by part** (Patrick): the engine first, then Options, then
   each of the other parts and pages. A part is finished before the next is
   opened.
@@ -178,8 +185,8 @@ failed saves included (What's Next 11).
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 134 findings: 89 finished, 1 withdrawn, 11 about the tests and
-left out, and 33 open. Each finished one says so at its heading, and one with
+Every part is read. There are 134 findings: 96 finished, 1 withdrawn, 11 about the tests and
+left out, and 26 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -202,10 +209,10 @@ something left says what.
     and no time shows a blank when-line, not its weekday (Save never writes one);
     and the when-line shows a date where the kind's table says Save writes a
     picked date, Claude's chosen fact.
-  - Found while fixing 48, not placed: the row's Skipped and Snoozed line,
-    `snoozeLineOf`, stays in `modules/reminder-items.ts`, apart from the row's other
-    lines; and the list page decides by the page's name that only Appointments show
-    warning lines.
+  - Found while fixing 48, settled in part four's piece five: the row's Skipped
+    and Snoozed words now live with the row's other lines in
+    `scheduler/missed-lines.ts`, and the warning lines are asked of every row,
+    where only an Appointment has any to answer with.
   - Found while fixing 50, not placed: the Options Guide lines, If it is missed's
     short-while paragraph and Flexible's More about each name kinds by hand, where
     Holidays' sentence is now made from the kinds handed in; "up to three days of
@@ -244,17 +251,28 @@ something left says what.
   pop-up frame (81, 82, 90), Holidays' typed date (73), the list page
   (78, 89, 93), the purchase (79, 92), and the small copies and the swipe
   (85, 88) last, with the stale comments (94) going with the file each
-  describes. Pieces one and two, the leftovers and the control, are built
-  on the Mac and ride the next build: dead code out, the time held as an
-  hour and a minute apart from any day (so the clock-change hour can be
-  picked and opens unshifted), one time pop-up working on a draft (so
-  Cancel puts everything back and a Daily opened from no time stays at
-  none), and the four-digit birth year, a birthdate still to come stopping
-  Save with Patrick's approved words. Piece three, the header and pop-up
-  frame, is next; decided for it (Patrick): the ring in the empty corner
-  beside a page's title comes off. Still his: which name a Birthday goes
-  by in the pop-ups, and finding 84. Payment after the free month is
-  brought up on its own.
+  describes. Pieces one to five are built on the Mac and ride the next
+  build: dead code out; the time held as an hour and a minute apart from
+  any day (so the clock-change hour can be picked and opens unshifted),
+  one time pop-up working on a draft, and the four-digit birth year with
+  Patrick's approved words; the one page header (`PageHeader` and `goHome`
+  in `components/PageFrame.tsx`) and the one pop-up frame
+  (`components/Popup.tsx`) drawn by every page, pop-up and the time
+  wheels, the corner ring off (his decision) and Backup's OK going Home
+  cleanly; Holidays' Save date answering with his approved words until
+  the typed date is a real one he has set; and the list page asking the
+  engine once per look through `rowsShownNow` — every row's answers from
+  one translation, every row about the same one moment — with one
+  description per page worked out of its kind, and the rows, Home's tiles
+  and the pages handing their freshest state through
+  `components/newest.ts`, so React's drawing speed-up now takes the row,
+  the tile and the cover. Piece six, the purchase (79, 92), is next, in
+  its own sitting. Still his: which name a Birthday goes by in the
+  pop-ups, and finding 84; whether the three approved messages sharing
+  the sentence "The typed date is not a real one" (Edit's Save, Save
+  date, the own-day line) merge into one; and how Home's title sitting a
+  touch lower looks on the phone — put back if he dislikes it. Payment
+  after the free month is brought up on its own.
 - **Part five, `app/`,** findings 95 to 118. Nine are faults, 95 to 103.
   Decided (Patrick): a reminder on the 31st with April 30 picked means the 30th.
   Brought up later: what a reminder's details say about when it comes, and the
@@ -271,7 +289,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 1021 of 1021.
+several. The test set runs 1031 of 1031.
 
 **The model is Patrick's choice at each opening.** He has an upgraded plan with
 bandwidth to spare, and the earlier instruction to keep this work on Opus 5.5

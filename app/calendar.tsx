@@ -10,7 +10,7 @@ import {
 import { PAGE_LABELS } from '../constants/page-names';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
-import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { HeaderButton, HomeButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { RemindersUnread, useSavedReminders } from '../components/SavedReminders';
 import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, timeOfDayOf, timeOfDayOrder } from '../constants/dates';
 import { dayListNameWithTime } from '../modules/row-lines';
@@ -111,11 +111,6 @@ export default function CalendarScreen() {
         setViewMonth(next.getMonth());
     };
 
-    const goHome = () => {
-        if (router.canDismiss()) router.dismissAll();
-        router.replace('/home');
-    };
-
     const closeDayList = () => {
         setSelectedDay(null);
         // The generated router list does not know this screen yet.
@@ -146,22 +141,15 @@ export default function CalendarScreen() {
         ? fullDateText(selectedDay.year, selectedDay.month, selectedDay.date)
         : '';
 
-    const header = (
-        <View style={styles.header}>
-            {selectedDay ? (
-                <HeaderButton onPress={closeDayList}>
-                    <Text style={styles.headerBtnText}>Back</Text>
-                </HeaderButton>
-            ) : (
-                <HeaderButton onPress={goHome}>
-                    <Text style={styles.headerBtnText}>Home</Text>
-                </HeaderButton>
-            )}
-            {selectedDay ? (
-                <Text style={styles.title} numberOfLines={2} adjustsFontSizeToFit>
-                    {dayTitle}
-                </Text>
-            ) : (
+    const header = selectedDay ? (
+        <PageHeader
+            left={<HeaderButton label="Back" onPress={closeDayList} />}
+            title={dayTitle}
+        />
+    ) : (
+        <PageHeader
+            left={<HomeButton />}
+            middle={
                 <View style={styles.monthNav}>
                     <TouchableOpacity onPress={() => shiftMonth(-1)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                         <Text style={styles.arrow}>‹</Text>
@@ -173,15 +161,9 @@ export default function CalendarScreen() {
                         <Text style={styles.arrow}>›</Text>
                     </TouchableOpacity>
                 </View>
-            )}
-            {selectedDay ? (
-                <HeaderButton />
-            ) : (
-                <HeaderButton onPress={() => router.push('/where' as Href)}>
-                    <Text style={styles.headerBtnText}>{PAGE_LABELS.where}</Text>
-                </HeaderButton>
-            )}
-        </View>
+            }
+            right={<HeaderButton label={PAGE_LABELS.where} onPress={() => router.push('/where' as Href)} />}
+        />
     );
 
     // The month fills the screen under the header, so this page has no Bridge.
@@ -268,14 +250,6 @@ export default function CalendarScreen() {
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
-        header: {
-            paddingTop: 20,
-            paddingHorizontal: 20,
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingBottom: 8,
-        },
-        headerBtnText: { color: t.headerButton, fontSize: 13, fontWeight: '600' },
         monthNav: {
             flex: 1,
             flexDirection: 'row',
@@ -291,15 +265,6 @@ const makeStyles = (t: Theme) =>
             fontFamily: 'Georgia',
             textAlign: 'center',
             flexShrink: 1,
-        },
-        title: {
-            fontSize: 24,
-            fontWeight: '500',
-            color: t.titleText,
-            fontStyle: 'italic',
-            fontFamily: 'Georgia',
-            flex: 1,
-            textAlign: 'center',
         },
         arrow: {
             fontSize: 28,

@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import { Cover } from '../components/Cover';
 import DateTimeControl from '../components/DateTimeControl';
-import { HeaderButton, PageFrame } from '../components/PageFrame';
+import { HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
+import { Popup } from '../components/Popup';
 import { RemindersUnread, useSavedRemindersOnce } from '../components/SavedReminders';
 import ScreenOptionsSheet from '../components/ScreenOptionsSheet';
 import { useTheme } from '../constants/Themes';
@@ -401,21 +402,19 @@ export default function ItemEditScreen() {
         finishSave();
     };
 
-    const header = (headerRight: ReactNode) => (
-        <View style={styles.header}>
-            <HeaderButton onPress={goBack}>
-                <Text style={styles.headerBtnText}>Back</Text>
-            </HeaderButton>
-            <Text style={styles.title}>{isNew ? 'New' : 'Edit'}</Text>
-            {headerRight}
-        </View>
+    const header = (headerRight?: ReactNode) => (
+        <PageHeader
+            left={<HeaderButton label="Back" onPress={goBack} />}
+            title={isNew ? 'New' : 'Edit'}
+            right={headerRight}
+        />
     );
 
     // There is no form to fill in, or to save, without the reminder it is for.
     if (!isNew && existing === null) {
         return (
             <View style={styles.container}>
-                <PageFrame headerColor={theme.header} header={header(<HeaderButton />)}>
+                <PageFrame headerColor={theme.header} header={header()}>
                     <ScrollView style={styles.formScroll} contentContainerStyle={styles.form}>
                         {reading === 'unread' && <RemindersUnread />}
                         {reading === 'read' && (
@@ -439,16 +438,13 @@ export default function ItemEditScreen() {
                 headerColor={theme.header}
                 header={header(sheetCases.length > 0 ? (
                     <HeaderButton
+                        label="Options"
                         onPress={() => {
                             setOptionsStartId(null);
                             setShowOptions(true);
                         }}
-                    >
-                        <Text style={styles.headerBtnText} numberOfLines={1} adjustsFontSizeToFit>Options</Text>
-                    </HeaderButton>
-                ) : (
-                    <HeaderButton />
-                ))}
+                    />
+                ) : undefined)}
             >
             <View style={styles.formBody}>
                 <View style={styles.modalBtns}>
@@ -662,30 +658,22 @@ export default function ItemEditScreen() {
                 onClose={() => setShowOptions(false)}
             />
             <Cover visible={showSaveCheck}>
-                <View style={styles.modalOverlay}>
-                    <View style={styles.checkModal}>
-                        <Text style={styles.checkTitle}>Before Saving</Text>
-                        {checkAmPm && (
-                            <Text style={styles.checkText}>
-                                Make sure the morning or evening setting is the one you mean.
-                            </Text>
-                        )}
-                        <View style={styles.checkBtns}>
-                            <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowSaveCheck(false)}>
-                                <Text style={styles.cancelBtnText}>Go Back</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={styles.confirmBtn}
-                                onPress={() => {
-                                    setShowSaveCheck(false);
-                                    void persist(true);
-                                }}
-                            >
-                                <Text style={styles.confirmBtnText}>Save</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
+                <Popup
+                    title="Before Saving"
+                    quiet="Go Back"
+                    onQuiet={() => setShowSaveCheck(false)}
+                    solid="Save"
+                    onSolid={() => {
+                        setShowSaveCheck(false);
+                        void persist(true);
+                    }}
+                >
+                    {checkAmPm && (
+                        <Text style={styles.checkText}>
+                            Make sure the morning or evening setting is the one you mean.
+                        </Text>
+                    )}
+                </Popup>
             </Cover>
         </KeyboardAvoidingView>
     );
@@ -694,23 +682,6 @@ export default function ItemEditScreen() {
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
-        header: {
-            paddingTop: 20,
-            paddingHorizontal: 20,
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingBottom: 8,
-        },
-        title: {
-            fontSize: 24,
-            fontWeight: '500',
-            color: t.titleText,
-            fontStyle: 'italic',
-            fontFamily: 'Georgia',
-            flex: 1,
-            textAlign: 'center',
-        },
-        headerBtnText: { color: t.headerButton, fontSize: 13, fontWeight: '600' },
         formBody: { flex: 1 },
         formScroll: { flex: 1 },
         form: { paddingHorizontal: 16, paddingBottom: 40 },
@@ -741,24 +712,7 @@ const makeStyles = (t: Theme) =>
         recurBtnText: { fontSize: 13, color: t.cardTitle },
         recurBtnTextActive: { color: t.buttonPrimaryText },
         chipAsleep: { opacity: 0.4 },
-        modalOverlay: {
-            flex: 1,
-            backgroundColor: t.popupShade,
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 20,
-        },
-        checkModal: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            padding: 16,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-            width: '100%',
-        },
-        checkTitle: { fontSize: 18, fontWeight: '600', color: t.cardTitle, marginBottom: 10 },
         checkText: { fontSize: 15, color: t.bodyText, marginBottom: 8 },
-        checkBtns: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
         modalBtns: {
             flexDirection: 'row',
             justifyContent: 'space-between',

@@ -2519,7 +2519,15 @@ As it was found:
   Patrick's.
 
 **73. On Holidays, a typed date that is not a real one is passed over, and
-another date is saved.**
+another date is saved. Fixed, on the Mac.** Save date hands nothing over
+until the date is a real one the person has set: a holiday still showing
+question marks opens with no date set, and Save date answers with words —
+for no date yet, and for a red box — instead of saving. On a day of one's
+own, words under the box say the typing is not a real one and the day
+keeps the date the arrows show; the control reports the red outline's
+coming and going (`onDateBadChange`), so the words follow the red rather
+than flashing at each keystroke. Not reachable by a Mac test; the phone
+tries it. As it was found:
 - Where: `modules/options/holidays/holiday-date-row.tsx` lines 121 to 125, and
   `modules/options/holidays/page.tsx` lines 178 to 184.
 - What: the control says when what is typed is not a real date, and leaves it
@@ -2612,7 +2620,11 @@ pending time rather than the picked date. The wheel sums live in
 ### Not as the design says
 
 **78. The shared list page asks whether it is Daily in nine places, where the
-design says two.**
+design says two. Fixed, on the Mac:** the page asks once and works one
+description out of its kind — its rows, whose lines it draws, the row's
+name, its when-line, and where a drag lands. A visitor is a row whose kind
+is not the page's, asked one way, and the warning lines are asked of every
+row, where only an Appointment has any. The design sentence now says once.
 - Where: `components/CadenceListPage.tsx` lines 73 and 78, the two the design
   names; and 223, 413, 501, 648, 649, 656 and 662. Line 654 asks for
   Appointments by name.
@@ -2658,7 +2670,9 @@ is kept on purpose. As it was found:
   Done, and it and the clean-up take the tick off through that one list.
 
 **81. The page header is written out on ten pages, and the copies have
-drifted.**
+drifted. Fixed, on the Mac:** one header, `PageHeader` in
+`components/PageFrame.tsx`, with `HeaderButton`, `HomeButton` and one
+`goHome`, used by all ten pages; Backup's OK now goes Home cleanly.
 - Where: the header's shape, its Georgia title and its button lettering, in
   `components/CadenceListPage.tsx` lines 706 to 722,
   `components/ReminderLogPage.tsx` 198 to 214,
@@ -2682,8 +2696,9 @@ drifted.**
   header button draws its own lettering. Home hands over its own title, with
   the line under it, as the middle part.
 
-**82. The pop-up's frame is written out nine times.** This answers the
-question finding 65 left.
+**82. The pop-up's frame is written out nine times. Fixed, on the Mac:**
+one frame, `Popup` with `PopupButton` in `components/Popup.tsx`, used by
+the nine and by the time wheels. This answers the question finding 65 left.
 - Where: the nine files finding 65 lists. Cancel and the solid button beside it
   are written out again in most of them.
 - What: every block of looks in the app was compared by a script.
@@ -2805,7 +2820,11 @@ caught the Holidays pages using it, and it stays. As it was found:
 ### Tangled
 
 **89. The list page asks the engine up to nine separate questions about each
-reminder, every two seconds.**
+reminder, every two seconds. Fixed, on the Mac:** `rowShownAt` in
+`scheduler/shown-on-date.ts` answers everything a row shows from one
+translation at one moment, the Skipped and Snoozed words moved in beside
+the row's other lines, and the page keeps the one answer in one store. New
+Mac tests prove the one answer agrees with the single questions.
 - Where: `look` in `components/CadenceListPage.tsx`, lines 219 to 260.
 - What: each question translates the reminder again and reads the clock for
   itself, so one row's answers are not all of the same moment. It is not slow:
@@ -2815,7 +2834,9 @@ reminder, every two seconds.**
 - Better way: the engine hands back everything a row shows, worked out once,
   for one moment, from one translation, and the page keeps that one answer.
 
-**90. A pop-up is taken down and put up again each time its page draws.**
+**90. A pop-up is taken down and put up again each time its page draws.
+Fixed, on the Mac:** a pop-up now keeps its slot from open to close, one
+not showing registers nothing, and the cover numbers itself from React.
 - Where: `components/Cover.tsx` lines 12 to 21 and 37 to 45.
 - What: the frame around the app is redrawn whenever a page holding a pop-up
   draws, even one that is not showing. And of two showing together, the one
@@ -2844,7 +2865,12 @@ styles. As it was found:
   notice only shows.
 
 **93. The tool that speeds up drawing passes over the list page, the reminder
-row and the pop-up cover.**
+row and the pop-up cover. Fixed, on the Mac, but for the list page:** the
+small piece is `useNewest` in `components/newest.ts`, set after the
+drawing; the row, Home's badge and the pages' holders use it, and the
+sliding goes through the animation tool's own get and set. The cover went
+with finding 90. The list page still reads its row heights from a holder
+while drawing, so the tool may still pass it over, as accepted below.
 - Where: the main part of `components/CadenceListPage.tsx`, `ReminderItemRow`
   in `components/ReminderItemRow.tsx`, and `Cover` in `components/Cover.tsx`.
   The React compiler is turned on in `app.json`. It spares a piece from being

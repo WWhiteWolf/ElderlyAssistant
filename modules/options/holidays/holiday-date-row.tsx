@@ -11,8 +11,8 @@
 // cannot be opened, and the page above says why with `TypedDatesUnread`, the
 // one warning both pages show.
 
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { useTheme } from '../../../constants/Themes';
 import { Theme } from '../../../constants/theme-colors';
@@ -110,10 +110,17 @@ function TypingBox({
     onClose: () => void;
 }) {
     const styles = makeStyles(useTheme());
-    const [draft, setDraft] = useState<Date>(() => {
+    // The date the person has set: the one already entered, or what they turn
+    // or type here. A holiday still showing question marks starts with none,
+    // and Save date hands nothing over until there is one (finding 73).
+    const [draft, setDraft] = useState<Date | null>(() => {
         const on = holidayDateIn(holiday, year, entered);
-        return new Date(on === null ? noonOn(year, 0, 1) : noonOn(year, on.month, on.day));
+        return on === null ? null : new Date(noonOn(year, on.month, on.day));
     });
+    const [typedOk, setTypedOk] = useState(true);
+    // With no date set, the arrows show the year's first day as a place to
+    // turn from. Held steady across redraws, so the box is not repainted.
+    const shown = useMemo(() => draft ?? new Date(noonOn(year, 0, 1)), [draft, year]);
     const undoWords = undoTypedDateWords(holiday, year, entered);
 
     const afterChange = async () => {
@@ -122,6 +129,14 @@ function TypingBox({
         void appLog.appLine({ at: Date.now(), what: 'settings-change', which: 'holiday-date' });
     };
     const save = async () => {
+        if (!typedOk) {
+            Alert.alert('Check Date', 'The typed date is not a real one. Fix the box outlined in red, then tap Save date.');
+            return;
+        }
+        if (draft === null) {
+            Alert.alert('No Date Yet', 'This holiday has no date yet. Turn the arrows or type its date, then tap Save date.');
+            return;
+        }
         const saved = await typedDateStore.save({
             holidayIdText: holiday.holidayIdText,
             year,
@@ -139,8 +154,9 @@ function TypingBox({
             <Text style={styles.hint}>{`The date of ${holiday.nameText} in ${year}, for every reminder:`}</Text>
             <DateTimeControl
                 mode="date"
-                value={draft}
+                value={shown}
                 onChange={(d) => setDraft(new Date(noonOn(year, d.getMonth(), d.getDate())))}
+                onValidityChange={setTypedOk}
             />
             <View style={styles.buttonRow}>
                 {undoWords !== undefined && (

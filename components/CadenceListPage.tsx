@@ -11,7 +11,8 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
-import { HeaderButton, PageFrame } from './PageFrame';
+import { HeaderButton, HomeButton, PageFrame, PageHeader } from './PageFrame';
+import { useNewest } from './newest';
 import { MissedLineRow, ReminderItemRow } from './ReminderItemRow';
 import { RemindersUnread, useReadWhenSeen, useSavedReminders } from './SavedReminders';
 import SnoozeSelector from './SnoozeSelector';
@@ -32,66 +33,78 @@ import {
     deleteMissedTimes,
     deleteReminder,
     canSkipNow,
-    canSnoozeNow,
-    comingUpLineNow,
-    doneToday,
-    liveMissedDayNow,
     markReminderDone,
     markReminderNotDone,
-    missedLinesNow,
-    rowTimeNow,
+    rowsShownNow,
     snoozeChoicesOf,
-    snoozeLineOf,
     skipReminder,
     snoozeReminder,
-    snoozeTimeNow,
     sortDailyVisible,
-    tickShowsOnRow,
+    type RowShown,
 } from '../modules/reminder-items';
-import { hasNoDayOf, itemNameOf, livesOnDailyOf } from '../scheduler/translators/translate';
+import { hasNoDayOf, itemNameOf } from '../scheduler/translators/translate';
 import type { PushBackChoice } from '../scheduler/banneractions';
 import type { MissedLine } from '../scheduler/missed-lines';
 import type { ReminderItem, ReminderKind } from '../modules/reminder-types';
 
 /**
- * What each row shows, by reminder, all worked out at one moment: its Snooze
- * button and line, its tick, when it is, and the times its Done and its
- * Snooze are for.
- * A tap hands over the time the row was showing, so a second one before the
- * row is drawn again is for the same time, and changes nothing.
+ * What each row shows, by reminder, all worked out at one moment by the
+ * engine (piece 5), with the page's own when-line added. A tap hands over the
+ * time the row was showing, so a second one before the row is drawn again is
+ * for the same time, and changes nothing.
  */
-type RowLook = Record<string, {
-    canSnooze: boolean;
-    line: string | null;
-    ticked: boolean;
-    doneTime: number | null;
-    when: string;
-    snoozeTime: number | null;
-}>;
-type MissedLook = Record<string, MissedLine[]>;
-/** The missed day whose line carries Done and Snooze, by reminder (piece 5b). */
-type LiveMissedLook = Record<string, number>;
-/** The words of the "Coming up" line, by reminder (piece 6). */
-type ComingUpLook = Record<string, string>;
+type Look = Record<string, RowShown & { when: string }>;
 
 /**
- * The reminders whose missed lines this page draws: on Daily every reminder
- * with a day, visitors included; on another page that page's own (piece 5a).
- * The "Coming up" line shows where the missed lines do (piece 6).
+ * How this page draws its list, worked out from its kind once: which rows it
+ * shows, whose missed and "Coming up" lines it draws, what a row is called,
+ * the line that says when it is, and where a finished drag lands. Daily is
+ * the shared page; every other page shows its own kind.
  */
-function missedOwnersFor(kind: ReminderKind, items: ReminderItem[]): ReminderItem[] {
-    if (kind === 'daily') return items.filter((one) => !hasNoDayOf(one.kind));
-    return items.filter((one) => one.kind === kind);
+interface PageWay {
+    /** The rows the page shows, in its order. */
+    rows: (items: ReminderItem[]) => ReminderItem[];
+    /**
+     * The reminders whose missed and "Coming up" lines it draws: on Daily
+     * every reminder with a day, visitors included; elsewhere its own
+     * (pieces 5a and 6).
+     */
+    lineOwners: (items: ReminderItem[]) => ReminderItem[];
+    /** The row's name. Daily's carries the time and the visiting page in it. */
+    labelOf: (item: ReminderItem) => string;
+    /** The line under the name that says when it is. Daily's rows carry it in the label instead. */
+    whenLineOf: (item: ReminderItem) => string;
+    /** The saved list with a finished drag set back into it. */
+    dragTo: (items: ReminderItem[], fromId: string, toIndex: number) => ReminderItem[];
 }
 
-function visibleFor(kind: ReminderKind, items: ReminderItem[]): ReminderItem[] {
-    if (kind === 'daily') return sortDailyVisible(items);
-    return items.filter((one) => one.kind === kind);
+function pageWayOf(kind: ReminderKind): PageWay {
+    if (kind === 'daily') {
+        return {
+            rows: sortDailyVisible,
+            lineOwners: (items) => items.filter((one) => !hasNoDayOf(one.kind)),
+            labelOf: dailyRowLabel,
+            whenLineOf: () => '',
+            dragTo: dragVisibleTo,
+        };
+    }
+    const own = (items: ReminderItem[]) => items.filter((one) => one.kind === kind);
+    return {
+        rows: own,
+        lineOwners: own,
+        labelOf: itemNameOf,
+        whenLineOf: formatItemWhen,
+        dragTo: (items, fromId, toIndex) => dragKindTo(items, kind, fromId, toIndex),
+    };
 }
 
-/** A reminder from another page, shown on Daily without buttons. The table says (piece 7). */
-function isVisitor(item: ReminderItem): boolean {
-    return !livesOnDailyOf(item.kind);
+/**
+ * A row from another page: its kind is not the page's. Only Daily has any,
+ * and there a visitor's row has no buttons, and a tap opens its own page
+ * (piece 7, #162-new).
+ */
+function isVisitor(page: ReminderKind, item: ReminderItem): boolean {
+    return item.kind !== page;
 }
 
 function neighborShift(index: number, from: number, to: number, height: number): number {
@@ -122,11 +135,6 @@ function MeasuredRow({
     );
 }
 
-/** The line under a row's name that says when it is. Daily's rows carry the time in the label instead. */
-function whenLineOf(page: ReminderKind, item: ReminderItem): string {
-    return page === 'daily' ? '' : formatItemWhen(item);
-}
-
 export default function CadenceListPage({
     kind,
     returnTo,
@@ -140,6 +148,7 @@ export default function CadenceListPage({
     const insets = useSafeAreaInsets();
     const saved = useSavedReminders();
     const items = useMemo(() => (saved === null || saved.failed ? [] : saved.items), [saved]);
+    const way = useMemo(() => pageWayOf(kind), [kind]);
     const [highlightId, setHighlightId] = useState<string | null>(null);
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [dragFromIndex, setDragFromIndex] = useState<number | null>(null);
@@ -150,12 +159,11 @@ export default function CadenceListPage({
     // with no time; read again each time the page comes into view.
     const [clockTimes, setClockTimes] = useState<ClockTimes>(DEFAULT_CLOCK_TIMES);
 
-    const visible = visibleFor(kind, items);
+    const visible = way.rows(items);
     const snoozeTarget = snoozeFor ? items.find((one) => one.id === snoozeFor.id) : undefined;
     const snoozeChoices = snoozeTarget ? snoozeChoicesOf(snoozeTarget) : [];
     const snoozeCanSkip = snoozeFor && snoozeTarget ? canSkipNow(snoozeTarget, snoozeFor.due) : false;
-    const visibleRef = useRef(visible);
-    visibleRef.current = visible;
+    const visibleRef = useNewest(visible);
     const rowSlots = useRef<Record<string, { y: number; h: number }>>({});
     const listFrame = useRef<View>(null);
     const listTop = useRef(0);
@@ -178,66 +186,35 @@ export default function CadenceListPage({
         );
     }, []));
 
-    // The Snooze button comes when the alert does, and that can happen while
-    // this page is open; a tick's time can run out while it is open too. The
-    // rows are handed the answers, and the page draws again only when one of
-    // them changes.
-    const [rowLook, setRowLook] = useState<RowLook>({});
-    // The missed lines can change while the page is open too: the next one
-    // comes due, or a Done or Snooze lets them go.
-    const [missedLook, setMissedLook] = useState<MissedLook>({});
-    const [liveMissedLook, setLiveMissedLook] = useState<LiveMissedLook>({});
-    // The "Coming up" line comes when an early reminder goes off, and goes
-    // with its OK, the next one, or the day itself (piece 6).
-    const [comingUpLook, setComingUpLook] = useState<ComingUpLook>({});
+    // What every row and line shows can change while the page is open: an
+    // alert comes and brings its Snooze, a tick's time runs out, the next
+    // missed one comes due, an early reminder goes off (piece 6). One look
+    // asks the engine once per reminder, and the page draws again only when
+    // an answer changes.
+    const [look, setLook] = useState<Look>({});
     useFocusEffect(
         useCallback(() => {
-            const look = () => {
-                const next: RowLook = {};
-                for (const one of visibleFor(kind, items)) {
-                    // A visitor has no tick on Daily, so Done is a word on its row.
-                    const visitorDone = kind === 'daily' && isVisitor(one) && doneToday(one);
-                    next[one.id] = {
-                        canSnooze: canSnoozeNow(one),
-                        line: visitorDone ? 'Done' : snoozeLineOf(one),
-                        ticked: tickShowsOnRow(one),
-                        doneTime: rowTimeNow(one),
-                        when: whenLineOf(kind, one),
-                        snoozeTime: snoozeTimeNow(one),
-                    };
+            const takeLook = () => {
+                const rows = way.rows(items);
+                const rowIds = new Set(rows.map((one) => one.id));
+                // On Daily, a reminder with lines to draw and no row today.
+                const ownersBesides = way.lineOwners(items).filter((one) => !rowIds.has(one.id));
+                const shownById = rowsShownNow([...rows, ...ownersBesides], clockTimes);
+                const next: Look = {};
+                for (const one of rows) {
+                    next[one.id] = { ...shownById[one.id], when: way.whenLineOf(one) };
                 }
-                setRowLook((before) =>
+                for (const one of ownersBesides) {
+                    next[one.id] = { ...shownById[one.id], when: '' };
+                }
+                setLook((before) =>
                     JSON.stringify(before) === JSON.stringify(next) ? before : next
                 );
-                const missed: MissedLook = {};
-                const live: LiveMissedLook = {};
-                const comingUp: ComingUpLook = {};
-                for (const one of missedOwnersFor(kind, items)) {
-                    const coming = comingUpLineNow(one, clockTimes);
-                    if (coming !== null) comingUp[one.id] = coming;
-                    const lines = missedLinesNow(one);
-                    if (lines.length > 0) missed[one.id] = lines;
-                    // Only on its own page; on Daily a visitor's line has no
-                    // buttons, and a missed Daily's never does.
-                    if (lines.length > 0 && one.kind === kind) {
-                        const day = liveMissedDayNow(one);
-                        if (day !== null) live[one.id] = day;
-                    }
-                }
-                setMissedLook((before) =>
-                    JSON.stringify(before) === JSON.stringify(missed) ? before : missed
-                );
-                setLiveMissedLook((before) =>
-                    JSON.stringify(before) === JSON.stringify(live) ? before : live
-                );
-                setComingUpLook((before) =>
-                    JSON.stringify(before) === JSON.stringify(comingUp) ? before : comingUp
-                );
             };
-            look();
-            const timer = setInterval(look, 2000);
+            takeLook();
+            const timer = setInterval(takeLook, 2000);
             return () => clearInterval(timer);
-        }, [items, kind, clockTimes]),
+        }, [items, way, clockTimes]),
     );
 
     // Done on a row marks the time the row shows; on a live missed line, that
@@ -247,8 +224,8 @@ export default function CadenceListPage({
     };
 
     const openSnooze = (id: string) => {
-        const look = rowLook[id];
-        if (look) setSnoozeFor({ id, due: look.snoozeTime });
+        const shown = look[id];
+        if (shown) setSnoozeFor({ id, due: shown.snoozeTime });
     };
 
     const undoDone = (id: string) => {
@@ -278,7 +255,7 @@ export default function CadenceListPage({
         setSnoozeFor(null);
         void snoozeReminder(id, choice, due, 'list').then((snoozed) => {
             if (snoozed === null) return;
-            const line = snoozeLineOf(snoozed);
+            const line = rowsShownNow([snoozed], clockTimes)[snoozed.id].snoozeLine;
             Alert.alert(
                 'Snoozed',
                 line === null ? snoozed.label : `${snoozed.label}\n${line}`,
@@ -319,7 +296,7 @@ export default function CadenceListPage({
         setDraggingId(id);
         setDragFromIndex(startIndex);
         setDragHoverIndex(startIndex);
-    }, []);
+    }, [visibleRef]);
 
     const moveDrag = useCallback((y: number) => {
         if (!dragMeta.current) return;
@@ -338,11 +315,7 @@ export default function CadenceListPage({
             const place = dragToIndex.current;
             void addingAndChangingWaits().then((waits) => {
                 if (waits) return;
-                void applyReminderChange((list) =>
-                    kind === 'daily'
-                        ? dragVisibleTo(list, held.id, place)
-                        : dragKindTo(list, kind, held.id, place)
-                );
+                void applyReminderChange((list) => way.dragTo(list, held.id, place));
             });
         }
         dragMeta.current = null;
@@ -351,7 +324,7 @@ export default function CadenceListPage({
         setDraggingId(null);
         setDragFromIndex(null);
         setDragHoverIndex(null);
-    }, [kind]);
+    }, [way]);
 
     const deleteEntry = (id: string) => {
         void addingAndChangingWaits().then((waits) => {
@@ -366,7 +339,7 @@ export default function CadenceListPage({
     const confirmDelete = (id: string) => {
         const item = items.find((one) => one.id === id);
         const name = item ? itemNameOf(item) : '';
-        const hasMissedLines = (missedLook[id]?.length ?? 0) > 0;
+        const hasMissedLines = (look[id]?.missedLines.length ?? 0) > 0;
         const message = hasMissedLines
             ? `"${name}" will be gone, the whole reminder, not only its missed times.`
             : 'Remove this entry?';
@@ -423,14 +396,18 @@ export default function CadenceListPage({
     };
 
     const linesBelowFor = (item: ReminderItem): ReactNode => {
-        const lines = missedLook[item.id] ?? [];
-        const coming = comingUpLook[item.id];
-        if (lines.length === 0 && coming === undefined) return null;
-        const label = kind === 'daily' ? dailyRowLabel(item) : itemNameOf(item);
-        const ownPage = item.kind === kind;
+        const shown = look[item.id];
+        if (shown === undefined) return null;
+        const lines = shown.missedLines;
+        const coming = shown.comingUpLine;
+        if (lines.length === 0 && coming === null) return null;
+        const label = way.labelOf(item);
+        const ownPage = !isVisitor(kind, item);
         const goToOwnPage = ownPage ? undefined : () => openOwnPage(item);
-        const liveDay = liveMissedLook[item.id];
-        const comingLine = coming === undefined ? null : (
+        // Buttons only on its own page; on Daily a visitor's line has none,
+        // and a missed Daily's never does.
+        const liveDay = ownPage ? shown.liveMissedDay : null;
+        const comingLine = coming === null ? null : (
             <MissedLineRow
                 key={`${item.id}-coming-up`}
                 label={label}
@@ -440,9 +417,9 @@ export default function CadenceListPage({
         );
         return [comingLine, ...lines.map((line) => {
             // The live one is a line of its own, never the folded line.
-            const live = ownPage && liveDay !== undefined
+            const live = liveDay !== null
                 && line.days.length === 1 && line.days[0] === liveDay;
-            const snoozable = live && (rowLook[item.id]?.canSnooze ?? false);
+            const snoozable = live && shown.canSnooze;
             return (
                 <MissedLineRow
                     key={`${item.id}-missed-${line.days[0]}`}
@@ -461,43 +438,36 @@ export default function CadenceListPage({
     // row today still shows them, under the list and outside the order.
     const visibleIds = new Set(visible.map((one) => one.id));
     const missedWithoutRow = items.filter((one) => !visibleIds.has(one.id)
-        && ((missedLook[one.id]?.length ?? 0) > 0 || comingUpLook[one.id] !== undefined));
+        && ((look[one.id]?.missedLines.length ?? 0) > 0 || (look[one.id]?.comingUpLine ?? null) !== null));
 
     return (
         <GestureHandlerRootView style={styles.container}>
             <PageFrame
                 headerColor={theme.header}
                 header={
-                    <View style={styles.header}>
-                        <HeaderButton
-                            onPress={() => {
-                                if (router.canDismiss()) router.dismissAll();
-                                router.replace('/home');
-                            }}
-                        >
-                            <Text style={styles.headerBtnText}>Home</Text>
-                        </HeaderButton>
-                        <Text style={styles.title}>{pageLabelFor(kind)}</Text>
-                        <View style={styles.headerRight}>
-                            <HeaderButton
-                                onPress={() => {
-                                    router.push({ pathname: '/log', params: { kind, returnTo } } as Href);
-                                }}
-                            >
-                                <Text style={styles.headerBtnText}>{PAGE_LABELS.log}</Text>
-                            </HeaderButton>
-                            <HeaderButton
-                                onPress={() => {
-                                    void addingAndChangingWaits().then((waits) => {
-                                        if (waits) return;
-                                        router.push({ pathname: '/item-edit', params: { kind, returnTo } } as Href);
-                                    });
-                                }}
-                            >
-                                <Text style={styles.headerBtnText}>+ Add</Text>
-                            </HeaderButton>
-                        </View>
-                    </View>
+                    <PageHeader
+                        left={<HomeButton />}
+                        title={pageLabelFor(kind)}
+                        right={
+                            <View style={styles.headerRight}>
+                                <HeaderButton
+                                    label={PAGE_LABELS.log}
+                                    onPress={() => {
+                                        router.push({ pathname: '/log', params: { kind, returnTo } } as Href);
+                                    }}
+                                />
+                                <HeaderButton
+                                    label="+ Add"
+                                    onPress={() => {
+                                        void addingAndChangingWaits().then((waits) => {
+                                            if (waits) return;
+                                            router.push({ pathname: '/item-edit', params: { kind, returnTo } } as Href);
+                                        });
+                                    }}
+                                />
+                            </View>
+                        }
+                    />
                 }
             >
             <View
@@ -555,21 +525,24 @@ export default function CadenceListPage({
                                                 )
                                                 : 0
                                         }
-                                        label={kind === 'daily' ? dailyRowLabel(item) : itemNameOf(item)}
-                                        subtitle={rowLook[item.id]?.when ?? whenLineOf(kind, item)}
+                                        label={way.labelOf(item)}
+                                        subtitle={look[item.id]?.when ?? way.whenLineOf(item)}
                                         // While a missed line holds the live time, its
                                         // Snooze is on that line; the row waits (#163-new).
-                                        canSnooze={(rowLook[item.id]?.canSnooze ?? false) && liveMissedLook[item.id] === undefined}
-                                        snoozeLine={rowLook[item.id]?.line ?? null}
-                                        warningLines={kind === 'appointments' ? appointmentWarningLines(item) : []}
-                                        ticked={rowLook[item.id]?.ticked ?? false}
-                                        withButtons={kind !== 'daily' || !isVisitor(item)}
+                                        canSnooze={(look[item.id]?.canSnooze ?? false) && (look[item.id]?.liveMissedDay ?? null) === null}
+                                        // A visitor has no tick on Daily, so Done is a word on its row.
+                                        snoozeLine={isVisitor(kind, item) && (look[item.id]?.doneToday ?? false)
+                                            ? 'Done'
+                                            : look[item.id]?.snoozeLine ?? null}
+                                        warningLines={appointmentWarningLines(item)}
+                                        ticked={look[item.id]?.ticked ?? false}
+                                        withButtons={!isVisitor(kind, item)}
                                         onTap={() => {
                                             if (highlightId === item.id) {
                                                 setHighlightId(null);
                                                 return;
                                             }
-                                            if (kind === 'daily' && isVisitor(item)) {
+                                            if (isVisitor(kind, item)) {
                                                 openOwnPage(item);
                                                 return;
                                             }
@@ -583,10 +556,10 @@ export default function CadenceListPage({
                                         onDragEnd={endDrag}
                                         onSnooze={() => openSnooze(item.id)}
                                         onDone={() => {
-                                            const look = rowLook[item.id];
-                                            if (!look) return;
-                                            if (look.ticked) undoDone(item.id);
-                                            else markDone(item.id, look.doneTime);
+                                            const shown = look[item.id];
+                                            if (!shown) return;
+                                            if (shown.ticked) undoDone(item.id);
+                                            else markDone(item.id, shown.doneTime);
                                         }}
                                         onDelete={() => deleteEntry(item.id)}
                                         below={linesBelowFor(item)}
@@ -618,23 +591,6 @@ export default function CadenceListPage({
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
-        header: {
-            paddingTop: 20,
-            paddingHorizontal: 20,
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingBottom: 8,
-        },
-        title: {
-            fontSize: 24,
-            fontWeight: '500',
-            color: t.titleText,
-            fontStyle: 'italic',
-            fontFamily: 'Georgia',
-            flex: 1,
-            textAlign: 'center',
-        },
-        headerBtnText: { color: t.headerButton, fontSize: 13, fontWeight: '600' },
         headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
         scroll: { flex: 1 },
         section: {
