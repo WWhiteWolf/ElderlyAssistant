@@ -27,15 +27,12 @@ import type { ClockTimes } from '../scheduler/leadmoments';
 import {
     dragKindTo,
     dragVisibleTo,
-    hasNoDayOf,
     applyReminderChange,
     canSkipNow,
     canSnoozeNow,
     comingUpLineNow,
     doneToday,
-    itemNameOf,
     liveMissedDayNow,
-    livesOnDailyOf,
     markReminderDone,
     markReminderNotDone,
     missedLinesNow,
@@ -47,12 +44,12 @@ import {
     snoozeTimeNow,
     sortDailyVisible,
     tickShowsOnRow,
-    withoutMissedDays,
-    type MissedLine,
-    type ReminderItem,
-    type ReminderKind,
-    type SnoozeChoice,
 } from '../modules/reminder-items';
+import { hasNoDayOf, itemNameOf, livesOnDailyOf } from '../scheduler/translators/translate';
+import { withoutMissedDays } from '../scheduler/shown-on-date';
+import type { PushBackChoice } from '../scheduler/banneractions';
+import type { MissedLine } from '../scheduler/missed-lines';
+import type { ReminderItem, ReminderKind } from '../modules/reminder-types';
 
 /**
  * What each row shows, by reminder, all worked out at one moment: its Snooze
@@ -289,7 +286,7 @@ export default function CadenceListPage({
         ]);
     };
 
-    const chooseSnooze = (choice: SnoozeChoice) => {
+    const chooseSnooze = (choice: PushBackChoice) => {
         if (!snoozeFor) return;
         const { id, due } = snoozeFor;
         setSnoozeFor(null);

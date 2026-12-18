@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import ReminderLogPage from '../components/ReminderLogPage';
-import type { ReminderKind } from '../modules/reminder-items';
+import type { ReminderKind } from '../modules/reminder-types';
 
 const KINDS: ReminderKind[] = [
     'daily', 'weekly', 'monthly', 'quarterly', 'yearly',

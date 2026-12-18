@@ -17,6 +17,18 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 242-new (2026-12-17): finding 134 fixed on the Mac and part two finished; the reminders file hands on nothing but the pages' read shape, kept with its reason
+
+- **Commit.** Patrick said 241-new was committed.
+- **The model.** Fable 5, named in his opener.
+- **The goal.** Patrick's opener named it "Memory Part 2: 134". His standing ask, given with the Go: check the finished work against "do not use an easier way over the better or best way; if there is any question, bring it to me; do not put the same thing in more than one place".
+- **Finding 134, fixed.** The finding's account was checked against the code before building and held, every import read again. The pass-on exports and the second name `SnoozeChoice` came out of `modules/reminder-items.ts`; `snoozeChoicesOf` answers in `PushBackChoice`; and the eight taking files now ask each thing at its home — the kinds' table's readings from `scheduler/translators/translate.ts`, `withoutMissedDays` from `scheduler/shown-on-date.ts`, `MissedLine` from `scheduler/missed-lines.ts`, the Quarterly step from `scheduler/inputshape.ts`, `PushBackChoice` from `scheduler/banneractions.ts` where it is declared, and the types from `modules/reminder-types.ts`. Pending 17; nothing he sees changes.
+- **The one hand-on, brought to him.** The decided fix and the saved-list boundary collided on one name: the guard test "A page never saves by itself" forbids a page to name `modules/reminder-list-storage.ts`, where `SavedReminderListRead` lives, so taking it straight failed that guard (989 of 990, that one on purpose). Three ways were laid out — keep one hand-on with its reason beside it, teach the guard to allow a name-only mention, or spell the shape by its generic name — and he took the first, Claude's recommendation: the type stays exported from `modules/reminder-items.ts` for the pages, the reason in a comment beside it, and the guard keeps its full strength.
+- **The closing check.** One shortcut of Claude's own, found and fixed inside the piece: the first edits took `PushBackChoice` from `shown-on-date.ts`, a passer-on, and now take it from `banneractions.ts`. Named, not done, part one's ground: `shown-on-date.ts` still re-exports `PushBackChoice`; after this piece nothing outside the engine uses that door.
+- **Counts.** 134 findings: 73 finished, 1 withdrawn, 11 about the tests, 49 open. Part two: finished, no fault left in it.
+- **Checks.** 990 of 990 tests pass; `npx tsc` is silent; the docs checker reports the handoff under 400 lines and every sitting in the history, and the Word copy of the pending list was made at this close.
+- **Next.** What he finds on build 142; part three, findings 57 to 70, next in his order.
+
 ## 241-new (2026-12-17): findings 49, 52, 53, 55 and 56 fixed on the Mac; part two down to 134 alone; one home each for the time sums, the pop-up choices, the option clearing and the drag move
 
 - **Commit.** Patrick said 240-new was committed.

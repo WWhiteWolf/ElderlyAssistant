@@ -5,15 +5,15 @@ import {
     View,
 } from 'react-native';
 import { Theme, useTheme } from '../constants/Themes';
-import type { SnoozeChoice } from '../modules/reminder-items';
+import type { PushBackChoice } from '../scheduler/banneractions';
 import { Cover } from './Cover';
 
 // The most buttons on one line; a longer group goes on to the next line.
 const CHOICES_PER_LINE = 3;
 
 /** The choices in lines of at most three. */
-function linesOf(these: SnoozeChoice[]): SnoozeChoice[][] {
-    const lines: SnoozeChoice[][] = [];
+function linesOf(these: PushBackChoice[]): PushBackChoice[][] {
+    const lines: PushBackChoice[][] = [];
     for (let at = 0; at < these.length; at += CHOICES_PER_LINE) {
         lines.push(these.slice(at, at + CHOICES_PER_LINE));
     }
@@ -34,8 +34,8 @@ export default function SnoozeSelector({
 }: {
     visible: boolean;
     itemLabel: string;
-    choices: SnoozeChoice[];
-    onChoose: (choice: SnoozeChoice) => void;
+    choices: PushBackChoice[];
+    onChoose: (choice: PushBackChoice) => void;
     /** Skip sits here, wherever Snooze is, when there is a time to skip (Patrick, 166-new). */
     onSkip?: () => void;
     onCancel: () => void;
@@ -47,7 +47,7 @@ export default function SnoozeSelector({
         choices.filter((choice) => choice.wordCode === 'delay'),
     ].filter((group) => group.length > 0);
 
-    const buttons = (these: SnoozeChoice[]) =>
+    const buttons = (these: PushBackChoice[]) =>
         these.map((choice) => (
             <TouchableOpacity
                 key={choice.label}

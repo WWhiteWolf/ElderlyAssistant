@@ -15,7 +15,7 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Theme, useTheme } from '../../../constants/Themes';
 import { RemindersUnread, useSavedRemindersOnce } from '../../../components/SavedReminders';
-import type { ReminderItem } from '../../reminder-items';
+import type { ReminderItem } from '../../reminder-types';
 import HolidayDateRow, { TypedDatesUnread, useEnteredHolidayDates } from './holiday-date-row';
 import { enteredHolidayDates, type Holiday } from './holiday-lists';
 import { newYearNoticeHolidays } from './new-year';

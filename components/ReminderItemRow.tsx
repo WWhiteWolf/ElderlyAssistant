@@ -15,7 +15,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { Theme, useTheme } from '../constants/Themes';
-import type { ReminderItem } from '../modules/reminder-items';
+import type { ReminderItem } from '../modules/reminder-types';
 
 export function ReminderItemRow({
     item,

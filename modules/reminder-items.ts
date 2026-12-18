@@ -5,19 +5,10 @@ import {
     runScheduler,
 } from '../scheduler/scheduler';
 import { warnIfFull } from '../scheduler/warn';
-import { BANNER_ACTION_DEFINITIONS } from '../scheduler/banneractions';
-import {
-    translateReminderItem,
-    doneActionCodeOf,
-    itemNameOf,
-    tableOrderOf,
-    keepsBirthYearOf,
-    hasNoDayOf,
-    leftOffCalendarOf,
-    livesOnDailyOf,
-} from '../scheduler/translators/translate';
+import { BANNER_ACTION_DEFINITIONS, type PushBackChoice } from '../scheduler/banneractions';
+import { translateReminderItem, tableOrderOf } from '../scheduler/translators/translate';
 import { shadedDaysInMonth } from '../scheduler/leadmoments';
-import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, withoutMissedDays, type PushBack, type PushBackChoice, type TapPlace } from '../scheduler/shown-on-date';
+import { alertFireOfItem, alertInFront, comingUpOf, doneOnDate, liveMissedDay, missedDaysShowing, onDailyToday, pushBackChoicesNow, rowFireOfItem, skippedThisTimeOf, snoozedLineShows, tickShowsNow, withEarlyOk, type PushBack, type TapPlace } from '../scheduler/shown-on-date';
 import { comingUpWordsOf, missedLinesOf, type MissedLine } from '../scheduler/missed-lines';
 import type { ClockTimes } from '../scheduler/leadmoments';
 import type { ReminderItem, ReminderKind } from './reminder-types';
@@ -31,30 +22,24 @@ import {
     type SavedReminderListRead,
 } from './reminder-list-storage';
 import { mergeWith, replaceWith, type CheckedBackup } from './backup-restore';
+
+// The one hand-on, at Patrick's word: a page may not name
+// `modules/reminder-list-storage.ts` — the guard test "A page never saves by
+// itself" keeps every page behind the one save door — so the shape a read of
+// the saved list gives back is taken here, with the answer it names.
+export type { SavedReminderListRead };
 import { changeNotSaved, logLineNotSaved, savedOrSaid, tapOn } from './not-saved';
 import { movedWithin } from './list-move';
 import { phoneStorage } from './phone-storage';
 import { typedDateStore } from './options/holidays/holiday-dates';
-
-export { doneActionCodeOf, hasNoDayOf, itemNameOf, keepsBirthYearOf, leftOffCalendarOf, livesOnDailyOf };
-export { withoutMissedDays };
-export type { MissedLine, SavedReminderListRead };
-export type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types';
-export {
-    quarterlyStepDaysOf,
-    QUARTERLY_STEP_CHIPS,
-} from '../scheduler/inputshape';
-export type { QuarterlyStepCode } from '../scheduler/inputshape';
 
 /** True when this reminder's alert has come and is there to snooze. */
 export function canSnoozeNow(item: ReminderItem): boolean {
     return alertInFront(item, Date.now(), 'list') !== null;
 }
 
-export type SnoozeChoice = PushBackChoice;
-
 /** The Snooze pop-up's choices now: each one the save will take. */
-export function snoozeChoicesOf(item: ReminderItem): SnoozeChoice[] {
+export function snoozeChoicesOf(item: ReminderItem): PushBackChoice[] {
     return pushBackChoicesNow(item, Date.now());
 }
 

@@ -21,15 +21,9 @@ import { Theme, useTheme } from '../constants/Themes';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
 import { DAY_NAMES, dayThatExists, savedDayOf, timeOfDayOf } from '../constants/dates';
-import {
-    applyReminderChange,
-    quarterlyStepDaysOf,
-    QUARTERLY_STEP_CHIPS,
-    type LeadReminder,
-    type ReminderItem,
-    type ReminderKind,
-    type QuarterlyStepCode,
-} from '../modules/reminder-items';
+import { applyReminderChange } from '../modules/reminder-items';
+import { quarterlyStepDaysOf, QUARTERLY_STEP_CHIPS, type QuarterlyStepCode } from '../scheduler/inputshape';
+import type { LeadReminder, ReminderItem, ReminderKind } from '../modules/reminder-types';
 import { assembleFormItem } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import { ownPageOf, pageOfKind } from '../modules/own-page';

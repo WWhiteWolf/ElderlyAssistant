@@ -98,7 +98,7 @@ other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed. The app's own log waits until build 142 is tried
 (Claude's recommendation, Patrick agreed).
 
-**Waiting for the next build: Pending 13 to 16.** Links and outlined buttons on the
+**Waiting for the next build: Pending 13 to 17.** Links and outlined buttons on the
 option pages take the card heading color, `link` in `constants/Themes.ts`; the
 Holidays More about sentence on days of one's own is written by the app; and Holiday
 Date Needed puts a comma before "and" when it names three or more. A day of one's own
@@ -107,7 +107,9 @@ Holidays page (finding 42). Typed holiday dates that cannot be read are not know
 never empty, and damaged ones are kept the log's way (finding 120), under **Typed dates
 that cannot be read** in `docs/options.md`. A flexible Weekly's row names the day it
 now comes on (finding 48, Patrick's ruling, under **The row label** in
-`docs/designed-implementation.md`). Also findings 45, 49, 52, 53, 55 and 56, with nothing he sees changing;
+`docs/designed-implementation.md`). The reminders file hands on nothing but
+the pages' read shape, kept with its reason beside it; every other thing is
+asked at its one home (finding 134). Also findings 45, 49, 52, 53, 55 and 56, with nothing he sees changing;
 what was done for each is at its heading in `docs/code-analysis.md`.
 
 - **What build 142 carries that build 141 did not.** What to try is Pending 5
@@ -171,8 +173,8 @@ piece with no code.
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 134 findings: 72 finished, 1 withdrawn, 11 about the tests and
-left out, and 50 open. Each finished one says so at its heading, and one with
+Every part is read. There are 134 findings: 73 finished, 1 withdrawn, 11 about the tests and
+left out, and 49 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -180,10 +182,12 @@ something left says what.
   "Found and not checked" wait until later. Seen in the check and not placed: a day
   of the person's own goes to the engine with its name, and nothing there reads it.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
-  to 56, 120 and 134: the work now, one finding at a time (Patrick). Finished: 42,
-  43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56 and 120; no fault is left
-  in it. Open: 134 alone. Finding 134, added at his word,
-  is the reminders file passing on what lives elsewhere.
+  to 56, 120 and 134: finished, every finding fixed, and no fault is left in
+  it. The last, 134, took the passing on out of `modules/reminder-items.ts`:
+  each file asks each thing at its one home. The one hand-on kept is the
+  pages' read shape, `SavedReminderListRead`, its reason beside it in the
+  code (Claude's recommendation, Patrick agreed): the guard test keeps every
+  page from naming the list's storage file. Part three is next in his order.
   - A finding's own account of the code is checked before it is built on: finding
     45 said the engine already asked `optionsOfferedFor`, and it did not.
   - A new code file is brought to Patrick before it is made; the index has no home

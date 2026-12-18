@@ -73,8 +73,8 @@ apart and steer the code wrong.
    combining the two, not yet decided.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 134 of them, 72 finished, 1 withdrawn, 11 about the
-   tests and left out, and 50 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 134 of them, 73 finished, 1 withdrawn, 11 about the
+   tests and left out, and 49 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
@@ -86,7 +86,8 @@ apart and steer the code wrong.
    Part two, the Options folders and the rest of the app's own files:
    findings 42 to 56, 120 and 134. This is the work now, one finding at a time,
    your way. Finished: 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54,
-   55, 56 and 120. Only 134 is left open in part two. Finding 49, snoozes and early reminders counted "so many minutes
+   55, 56, 120 and 134 — every one. Part two is done; no fault is left in
+   it. Finding 49, snoozes and early reminders counted "so many minutes
    later" in three files: most had already been moved to the one dates file
    during the engine work, and the last piece, hours, now lives there too.
    Finding 52, the row's short snoozes — 1, 5 and 10 minutes — lived in a
@@ -102,8 +103,14 @@ apart and steer the code wrong.
    a thing to a new place was written three times — a row on its own page,
    a row on Daily, and a badge on Home; the move is now written once and
    all three use it. Nothing you see from any of these.
-   Added at your word: 134, the reminders file handing on things that live
-   elsewhere, so the pages reach the same things two ways. Nothing you see.
+   Added at your word, and now fixed: 134, the reminders file handing on
+   things that live elsewhere, so the pages reached the same things two
+   ways. Each page and file now asks each thing at its one home, by its one
+   name, and the handing on is out. The one hand-on kept — recommended to
+   you, and you agreed: the
+   shape of a read of your saved list, because no page is allowed to reach
+   the list's storage file straight — the reason is written beside it in the
+   code. Nothing you see.
    Your decision on 43: the app keeps rescuing Birthdays saved by version
    1.0, the same as One Time, since 1.0 was on the App Store before the
    year of birth had its own place.
@@ -116,8 +123,8 @@ apart and steer the code wrong.
    shared pieces the pages are built from: findings 71 to 94, and 119. Part
    five, the pages themselves: findings 95 to 118. What is fixed of parts two
    to five is on your phone in build 142 (Pending 2 to 7), or waits for the
-   next build (Pending 13 to 16, and findings 45, 49, 52, 53, 55 and 56,
-   which change nothing you see). The rest are not built.
+   next build (Pending 13 to 17, and findings 45, 49, 52, 53, 55, 56 and
+   134, which change nothing you see). The rest are not built.
    Still going wrong in the app, from part five:
    - The first pop-up a new person sees cannot be scrolled, so with very
      large letters "Got it" can be off the screen. Worked out, not seen
@@ -433,6 +440,14 @@ Things waiting on something — mostly on a build.
    - Turn on Flexible on a Weekly set for one day, and mark it Done on a
      different day. The line under its name should name the day you
      marked it done.
+17. THE REMINDERS FILE NO LONGER HANDS ON WHAT LIVES ELSEWHERE. Built on
+   the Mac; it needs a new build (finding 134). Pages reached the same
+   things two ways, some through the reminders file and some straight from
+   the home. Now each file asks each thing at its one home, by its one
+   name, and the engine's push-back choice no longer goes by a second name.
+   The one hand-on kept — recommended to you, and you agreed: the shape of a
+   read of your saved list, since no page may reach the list's storage file
+   straight. Nothing you see changes, and nothing to try on the phone.
 
 
 NOTED, NOT STARTED

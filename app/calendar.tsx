@@ -13,12 +13,9 @@ import { HeaderButton, PageFrame } from '../components/PageFrame';
 import { RemindersUnread, useSavedReminders } from '../components/SavedReminders';
 import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, timeOfDayOf, timeOfDayOrder } from '../constants/dates';
 import { dayListNameWithTime } from '../modules/row-lines';
-import { monthCellNameOf } from '../scheduler/translators/translate';
-import {
-    leftOffCalendarOf,
-    shadedDaysForItem,
-    type ReminderItem,
-} from '../modules/reminder-items';
+import { leftOffCalendarOf, monthCellNameOf } from '../scheduler/translators/translate';
+import { shadedDaysForItem } from '../modules/reminder-items';
+import type { ReminderItem } from '../modules/reminder-types';
 
 function asNum(value: string | string[] | undefined): number | undefined {
     const raw = Array.isArray(value) ? value[0] : value;

@@ -1972,8 +1972,8 @@ dates that cannot be read** in `docs/options.md`. As it was found:
   logs, and nothing is saved over dates that could not be read.
 
 **134. The reminders file passes on what lives elsewhere, so pages reach the
-same things by two doors.** Found in the check of finding 48's work, at
-Patrick's word; read on 2026-12-17.
+same things by two doors. Fixed, on the Mac.** Found in the check of finding
+48's work, at Patrick's word; read on 2026-12-17.
 - Where: `modules/reminder-items.ts`, lines 38 to 46, passes on six of the
   kinds' table's readings from `scheduler/translators/translate.ts`
   (`doneActionCodeOf`, `hasNoDayOf`, `itemNameOf`, `keepsBirthYearOf`,
@@ -2014,6 +2014,26 @@ Patrick's word; read on 2026-12-17.
 - Better way, decided (Patrick): each file asks each thing straight from
   where it lives, by its one name, and the passing on comes out of
   `modules/reminder-items.ts`.
+- What was done. The finding's account was checked first and holds, every
+  import read again. The pass-on exports and the second name `SnoozeChoice`
+  came out of `modules/reminder-items.ts`; `snoozeChoicesOf` answers in
+  `PushBackChoice`, and the eight taking files now ask each thing at its
+  home: the kinds' table's readings from
+  `scheduler/translators/translate.ts`, `withoutMissedDays` from
+  `scheduler/shown-on-date.ts`, `MissedLine` from
+  `scheduler/missed-lines.ts`, the Quarterly step from
+  `scheduler/inputshape.ts`, `PushBackChoice` from
+  `scheduler/banneractions.ts` where it is declared, and the types from
+  `modules/reminder-types.ts`. `npx tsc` silent; 990 of 990 tests pass.
+- The one hand-on kept (Claude's recommendation, Patrick agreed):
+  `SavedReminderListRead` stays exported
+  from `modules/reminder-items.ts` for the pages, with the reason beside it,
+  because the guard test "A page never saves by itself" forbids a page to
+  name `modules/reminder-list-storage.ts`, where the shape lives. Taking it
+  straight failed that guard; the fence stays at full strength.
+- Seen in the fix, not placed: `scheduler/shown-on-date.ts` passes on
+  `PushBackChoice` from `scheduler/banneractions.ts` the same way — the one
+  pass-on left in the engine, part one's ground, for its own go.
 
 ### Tangled
 

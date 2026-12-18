@@ -6,12 +6,8 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { REPLACE_IS_THE_WAY_BACK } from '../modules/not-saved';
-import {
-    onRemindersChange,
-    readReminderItems,
-    type ReminderItem,
-    type SavedReminderListRead,
-} from '../modules/reminder-items';
+import { onRemindersChange, readReminderItems, type SavedReminderListRead } from '../modules/reminder-items';
+import type { ReminderItem } from '../modules/reminder-types';
 import { ReadFailure } from './ReadFailure';
 
 /**
