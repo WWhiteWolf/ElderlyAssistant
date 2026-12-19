@@ -1,7 +1,7 @@
 import { Cover } from '../components/Cover';
 import Constants from 'expo-constants';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
     Alert,
     Linking,
@@ -20,6 +20,7 @@ import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme, useThemeControls } from '../constants/Themes';
 import { LOOK_STEPS_EACH_WAY, Theme } from '../constants/theme-colors';
 import { phoneStorage } from '../modules/phone-storage';
+import { asParam } from '../modules/page-params';
 import { appLog } from '../modules/app-log';
 import { setAlerts } from '../modules/reminder-items';
 import { readUserName, writeUserName } from '../modules/user-name';
@@ -35,12 +36,24 @@ const appVersion = Constants.expoConfig?.version ?? Constants.nativeApplicationV
 
 type WorkedAnswer = 'Yes' | 'Mostly' | 'No' | '';
 
+// The three Settings times. Each row's label and hint, and the time pop-up's
+// title, read this one list.
+const CLOCK_TIME_ROWS: { which: keyof ClockTimes; label: string; hint: string }[] = [
+    { which: 'morning', label: 'Morning Reminder Time', hint: 'Used by "Morning of" alerts' },
+    { which: 'midday', label: 'Midday Reminder Time', hint: 'Used by "Day Before" / "2 Days Before" alerts' },
+    { which: 'evening', label: 'Evening Reminder Time', hint: 'Used by "Night Before" / week / month alerts' },
+];
+
+// Every step has its own word, so the last tap is seen to land (Patrick,
+// finding 108). The end words belong to the last step either way.
 function lookShiftLabel(n: number): string {
-    if (n === 0) return 'Middle';
+    if (n <= -LOOK_STEPS_EACH_WAY) return 'Lightest';
+    if (n === -2) return 'Lighter';
     if (n === -1) return 'A bit lighter';
-    if (n <= -2) return 'Lighter';
+    if (n === 0) return 'Middle';
     if (n === 1) return 'A bit darker';
-    return 'Darker';
+    if (n === 2) return 'Darker';
+    return 'Darkest';
 }
 
 function LookStepper({
@@ -80,7 +93,7 @@ function LookStepper({
 
 export default function SettingsScreen() {
     const router = useRouter();
-    const { openFeedback: openFeedbackParam } = useLocalSearchParams<{ openFeedback?: string }>();
+    const { openFeedback: openFeedbackParam } = useLocalSearchParams<{ openFeedback?: string | string[] }>();
     const theme = useTheme();
     const styles = makeStyles(theme);
     const { themeName, setThemeName, popupStyle, setPopupStyle, letteringShift, setLetteringShift, pageShift, setPageShift } = useThemeControls();
@@ -102,15 +115,20 @@ export default function SettingsScreen() {
         loadSettings();
     }, []);
 
-    useEffect(() => {
-        if (openFeedbackParam !== '1') return;
+    // The one door into Feedback, opened fresh: from its Settings row, and by
+    // the pages that send someone here with the page's word for it.
+    const openFeedback = useCallback(() => {
         setWorked('');
         setConfusing('');
         setWanted('');
         setOther('');
         setRating(50);
         setShowFeedback(true);
-    }, [openFeedbackParam]);
+    }, []);
+
+    useEffect(() => {
+        if (asParam(openFeedbackParam) === '1') openFeedback();
+    }, [openFeedbackParam, openFeedback]);
 
     const loadSettings = async () => {
         try {
@@ -150,15 +168,6 @@ export default function SettingsScreen() {
         setUserName(newUserName.trim());
         setEditingName(false);
         Alert.alert('Saved', 'Your name has been updated.');
-    };
-
-    const openFeedback = () => {
-        setWorked('');
-        setConfusing('');
-        setWanted('');
-        setOther('');
-        setRating(50);
-        setShowFeedback(true);
     };
 
     const sendFeedback = async () => {
@@ -262,29 +271,19 @@ export default function SettingsScreen() {
 
                     <Text style={styles.sectionHeader}>Reminders</Text>
                     <View style={styles.settingCard}>
-                        <TouchableOpacity style={styles.settingRow} onPress={() => openTimeEditor('morning')}>
-                            <View style={{ flex: 1 }}>
-                                <Text style={styles.settingLabel}>Morning Reminder Time</Text>
-                                <Text style={styles.settingHint}>Used by "Morning of" appointment alerts</Text>
-                            </View>
-                            <Text style={styles.settingValue}>{shownTime('morning')}</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity style={[styles.settingRow, styles.settingRowBorder]} onPress={() => openTimeEditor('midday')}>
-                            <View style={{ flex: 1 }}>
-                                <Text style={styles.settingLabel}>Midday Reminder Time</Text>
-                                <Text style={styles.settingHint}>Used by "Day Before" / "2 Days Before" alerts</Text>
-                            </View>
-                            <Text style={styles.settingValue}>{shownTime('midday')}</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity style={[styles.settingRow, styles.settingRowBorder]} onPress={() => openTimeEditor('evening')}>
-                            <View style={{ flex: 1 }}>
-                                <Text style={styles.settingLabel}>Evening Reminder Time</Text>
-                                <Text style={styles.settingHint}>Used by "Night Before" / week / month alerts</Text>
-                            </View>
-                            <Text style={styles.settingValue}>{shownTime('evening')}</Text>
-                        </TouchableOpacity>
-                        {/* Step 8 of the scheduler plan (#12-new). It lives here on
-                            Patrick's ruling at #5-new. */}
+                        {CLOCK_TIME_ROWS.map((row, i) => (
+                            <TouchableOpacity
+                                key={row.which}
+                                style={[styles.settingRow, i > 0 && styles.settingRowBorder]}
+                                onPress={() => openTimeEditor(row.which)}
+                            >
+                                <View style={{ flex: 1 }}>
+                                    <Text style={styles.settingLabel}>{row.label}</Text>
+                                    <Text style={styles.settingHint}>{row.hint}</Text>
+                                </View>
+                                <Text style={styles.settingValue}>{shownTime(row.which)}</Text>
+                            </TouchableOpacity>
+                        ))}
                         <TouchableOpacity style={[styles.settingRow, styles.settingRowBorder]} onPress={() => router.push('/reminders')}>
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.settingLabel}>{PAGE_LABELS.reminders}</Text>
@@ -332,13 +331,12 @@ export default function SettingsScreen() {
 
                 <Cover visible={showTimeModal}>
                     <Popup
-                        title={editingWhich === 'morning' ? 'Morning Reminder Time' : editingWhich === 'midday' ? 'Midday Reminder Time' : 'Evening Reminder Time'}
+                        title={CLOCK_TIME_ROWS.find((row) => row.which === editingWhich)?.label}
                         quiet="Cancel"
                         onQuiet={() => setShowTimeModal(false)}
                         solid="Save"
                         onSolid={saveTime}
                     >
-                        {/* Shared date/time control, time-only (#61). */}
                         <DateTimeControl
                             mode="time"
                             time={pendingTime ?? clockTimes[editingWhich]}
@@ -356,84 +354,78 @@ export default function SettingsScreen() {
                         solid="Send Feedback"
                         onSolid={sendFeedback}
                     >
-                        <ScrollView
-                                    style={styles.feedbackScroll}
-                                    keyboardShouldPersistTaps="handled"
+                        <Text style={styles.feedbackInvite}>
+                            Do you have an idea, or did something not work right? I'd love to hear it.
+                        </Text>
+                        <Text style={styles.feedbackQuestion}>Did the app work correctly?</Text>
+                        <View style={styles.feedbackChoiceRow}>
+                            {(['Yes', 'Mostly', 'No'] as const).map((one) => (
+                                <TouchableOpacity
+                                    key={one}
+                                    style={[styles.choiceBtn, worked === one && styles.choiceBtnActive]}
+                                    onPress={() => setWorked(one)}
                                 >
-                                    <Text style={styles.feedbackInvite}>
-                                        Do you have an idea, or did something not work right? I'd love to hear it.
+                                    <Text style={[styles.choiceText, worked === one && styles.choiceTextActive]}>
+                                        {one}
                                     </Text>
-                                    <Text style={styles.feedbackQuestion}>Did the app work correctly?</Text>
-                                    <View style={styles.feedbackChoiceRow}>
-                                        {(['Yes', 'Mostly', 'No'] as const).map((one) => (
-                                            <TouchableOpacity
-                                                key={one}
-                                                style={[styles.choiceBtn, worked === one && styles.choiceBtnActive]}
-                                                onPress={() => setWorked(one)}
-                                            >
-                                                <Text style={[styles.choiceText, worked === one && styles.choiceTextActive]}>
-                                                    {one === 'Yes' ? 'Yes' : one === 'Mostly' ? 'Mostly' : 'No'}
-                                                </Text>
-                                            </TouchableOpacity>
-                                        ))}
-                                    </View>
-                                    <Text style={styles.feedbackQuestion}>Do you find anything confusing or hard to use?</Text>
-                                    <TextInput
-                                        style={styles.feedbackBox}
-                                        value={confusing}
-                                        onChangeText={setConfusing}
-                                        placeholder="Describe anything confusing…"
-                                        placeholderTextColor={theme.mutedText}
-                                        multiline
-                                    />
-                                    <Text style={styles.feedbackQuestion}>Are there any features you would like it to have?</Text>
-                                    <TextInput
-                                        style={styles.feedbackBox}
-                                        value={wanted}
-                                        onChangeText={setWanted}
-                                        placeholder="Your most wanted feature…"
-                                        placeholderTextColor={theme.mutedText}
-                                        multiline
-                                    />
-                                    <Text style={styles.feedbackQuestion}>Do you have any other comments or suggestions?</Text>
-                                    <TextInput
-                                        style={styles.feedbackBox}
-                                        value={other}
-                                        onChangeText={setOther}
-                                        placeholder="Anything else…"
-                                        placeholderTextColor={theme.mutedText}
-                                        multiline
-                                    />
-                                    <Text style={styles.feedbackQuestion}>How would you rate this app?</Text>
-                                    <View style={styles.ratingLabels}>
-                                        <Text style={styles.feedbackInvite}>I don't like it</Text>
-                                        <Text style={styles.feedbackInvite}>I really like it</Text>
-                                    </View>
-                                    <View style={styles.ratingRow}>
-                                        <TouchableOpacity
-                                            style={styles.ratingStep}
-                                            onPress={() => setRating((n) => Math.max(0, n - 5))}
-                                        >
-                                            <Text style={styles.ratingStepText}>◀</Text>
-                                        </TouchableOpacity>
-                                        <Text style={styles.ratingValue}>{rating}%</Text>
-                                        <TouchableOpacity
-                                            style={styles.ratingStep}
-                                            onPress={() => setRating((n) => Math.min(100, n + 5))}
-                                        >
-                                            <Text style={styles.ratingStepText}>▶</Text>
-                                        </TouchableOpacity>
-                                    </View>
-                                    <Text style={styles.feedbackThanks}>THANK YOU VERY MUCH</Text>
-                                    <Text style={styles.feedbackAppreciate}>I appreciate your feedback</Text>
-                        </ScrollView>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                        <Text style={styles.feedbackQuestion}>Do you find anything confusing or hard to use?</Text>
+                        <TextInput
+                            style={styles.feedbackBox}
+                            value={confusing}
+                            onChangeText={setConfusing}
+                            placeholder="Describe anything confusing…"
+                            placeholderTextColor={theme.mutedText}
+                            multiline
+                        />
+                        <Text style={styles.feedbackQuestion}>Are there any features you would like it to have?</Text>
+                        <TextInput
+                            style={styles.feedbackBox}
+                            value={wanted}
+                            onChangeText={setWanted}
+                            placeholder="Your most wanted feature…"
+                            placeholderTextColor={theme.mutedText}
+                            multiline
+                        />
+                        <Text style={styles.feedbackQuestion}>Do you have any other comments or suggestions?</Text>
+                        <TextInput
+                            style={styles.feedbackBox}
+                            value={other}
+                            onChangeText={setOther}
+                            placeholder="Anything else…"
+                            placeholderTextColor={theme.mutedText}
+                            multiline
+                        />
+                        <Text style={styles.feedbackQuestion}>How would you rate this app?</Text>
+                        <View style={styles.ratingLabels}>
+                            <Text style={styles.feedbackInvite}>I don't like it</Text>
+                            <Text style={styles.feedbackInvite}>I really like it</Text>
+                        </View>
+                        <View style={styles.ratingRow}>
+                            <TouchableOpacity
+                                style={styles.ratingStep}
+                                onPress={() => setRating((n) => Math.max(0, n - 5))}
+                            >
+                                <Text style={styles.ratingStepText}>◀</Text>
+                            </TouchableOpacity>
+                            <Text style={styles.ratingValue}>{rating}%</Text>
+                            <TouchableOpacity
+                                style={styles.ratingStep}
+                                onPress={() => setRating((n) => Math.min(100, n + 5))}
+                            >
+                                <Text style={styles.ratingStepText}>▶</Text>
+                            </TouchableOpacity>
+                        </View>
+                        <Text style={styles.feedbackThanks}>THANK YOU VERY MUCH</Text>
+                        <Text style={styles.feedbackAppreciate}>I appreciate your feedback</Text>
                     </Popup>
                 </Cover>
         </View>
     );
 }
 
-// makeStyles(theme) pattern from home.tsx (#45).
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
@@ -471,7 +463,7 @@ const makeStyles = (t: Theme) =>
         settingValue: { fontSize: 16, color: t.settingValue },
         settingArrow: { fontSize: 22, color: t.settingArrow },
         settingHint: { fontSize: 12, color: t.mutedText, marginTop: 2 },
-        // Appearance choice buttons (#48): solid = active, outlined = the
+        // Appearance choice buttons: solid = active, outlined = the
         // other option; active carries an invisible border for size match.
         // Label and buttons share one row to keep the page short.
         choiceRow: {
@@ -518,7 +510,6 @@ const makeStyles = (t: Theme) =>
             marginTop: 10,
             fontStyle: 'italic',
         },
-        feedbackScroll: { maxHeight: 520 },
         feedbackInvite: { fontSize: 14, fontStyle: 'italic', color: t.mutedText, marginBottom: 10, lineHeight: 20 },
         feedbackQuestion: { fontSize: 14, fontWeight: '600', color: t.cardTitle, marginBottom: 6, marginTop: 8 },
         feedbackChoiceRow: { flexDirection: 'row', gap: 8, marginBottom: 4 },

@@ -49,6 +49,13 @@ export function runHomeOrderTests(): void {
         assert(!list!.some((one) => one.id === 'not-a-page'), 'the unknown badge is gone');
     });
 
+    test('An arrangement saved under the Helper badge’s earlier name still lands it', () => {
+        const list = homeArrangementFromBackup('["where","daily"]');
+        assert(list != null, 'the value is an arrangement');
+        assertSame(list![0].id, 'helper', 'Helper keeps its saved place');
+        assertSame(list!.filter((one) => one.id === 'helper').length, 1, 'and is on Home once');
+    });
+
     test('A missing or broken backup value is not an arrangement', () => {
         assertSame(homeArrangementFromBackup(null), null, 'nothing saved is not an arrangement');
         assertSame(homeArrangementFromBackup(''), null, 'an empty value is not an arrangement');

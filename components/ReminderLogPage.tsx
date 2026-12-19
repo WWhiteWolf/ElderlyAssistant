@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
     Alert,
@@ -20,6 +20,7 @@ import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import { logLineText, reminderLogs, type LogLine } from '../modules/history-log';
+import { pageOfKind } from '../modules/own-page';
 import type { SavedListRead } from '../modules/saved-list-store';
 import type { ReminderKind } from '../modules/reminder-types';
 
@@ -27,10 +28,8 @@ import type { ReminderKind } from '../modules/reminder-types';
 // own file, to the log as it is then.
 export default function ReminderLogPage({
     kind,
-    returnTo,
 }: {
     kind: ReminderKind;
-    returnTo: string;
 }) {
     const router = useRouter();
     const bottomEdgeRoom = useBottomEdgeRoom();
@@ -66,7 +65,7 @@ export default function ReminderLogPage({
             router.back();
             return;
         }
-        router.replace(`/${returnTo}` as Href);
+        router.replace(pageOfKind(kind));
     };
 
     // A line goes for good, so it asks first, as a reminder row does

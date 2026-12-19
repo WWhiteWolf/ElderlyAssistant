@@ -367,7 +367,7 @@ A reminder showing on Daily from another page writes on Daily’s log, and also 
 
 ## Helper pop-ups
 
-In `app/where.tsx`. Same four steps. Words:
+In `app/helper.tsx`. Same four steps. Words:
 
 Does this item repeat?
 

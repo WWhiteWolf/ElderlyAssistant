@@ -39,6 +39,7 @@ import { runApplyTests } from './apply.test.ts';
 import { runRunGateTests } from './rungate.test.ts';
 import { runResetGateTests } from './resetgate.test.ts';
 import { runBannerActionTests } from './banneractions.test.ts';
+import { runBannerTapTests } from './bannertap.test.ts';
 import { runDailySnoozeTests } from './dailysnooze.test.ts';
 import { runOpeningTests } from './opening.test.ts';
 import { runSavedListStorageTests } from './savedliststorage.test.ts';
@@ -53,6 +54,7 @@ import { runListPlaceTests } from './listplace.test.ts';
 import { runListMoveTests } from './listmove.test.ts';
 import { runAlertShowingTests } from './alertshowing.test.ts';
 import { runOwnPageTests } from './ownpage.test.ts';
+import { runPageParamTests } from './pageparams.test.ts';
 import { runTapTests } from './taps.test.ts';
 import { runPresentedTests } from './presented.test.ts';
 import { runPurchaseStandingTests } from './purchasestanding.test.ts';
@@ -87,6 +89,9 @@ async function runAll(): Promise<void> {
 
     console.log('\nBanner actions');
     runBannerActionTests();
+
+    console.log('\nWhat a tapped banner does');
+    await runBannerTapTests();
 
     console.log('\nDaily minute Snooze');
     runDailySnoozeTests();
@@ -178,6 +183,7 @@ runWaitTests();
 
     console.log('\nA reminder’s own page');
     runOwnPageTests();
+    runPageParamTests();
     runTapTests();
 
     console.log('\nHome arrangement');

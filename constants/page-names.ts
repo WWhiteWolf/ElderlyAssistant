@@ -18,7 +18,7 @@ export const APP_NAME = 'Daily Reminders';
 export const PAGE_LABELS = {
     home: APP_NAME,
     daily: 'Daily',
-    where: 'Helper',
+    helper: 'Helper',
     weekly: 'Weekly',
     monthly: 'Monthly',
     quarterly: 'Quarterly',

@@ -64,7 +64,7 @@ function HomeBadgeTile({
     styles: ReturnType<typeof makeStyles>;
     onOpen: () => void;
     onHold: () => void;
-    onDragStart: (id: string, x: number, y: number) => void;
+    onDragStart: (id: string) => void;
     onDragMove: (x: number, y: number) => void;
     onDragEnd: () => void;
     onSlot: (id: string, x: number, y: number, w: number, h: number) => void;
@@ -78,7 +78,7 @@ function HomeBadgeTile({
 
     const tapJS = useCallback(() => { onOpenNewest.current(); }, [onOpenNewest]);
     const holdJS = useCallback(() => { onHoldNewest.current(); }, [onHoldNewest]);
-    const startJS = useCallback((id: string, x: number, y: number) => { onDragStartNewest.current(id, x, y); }, [onDragStartNewest]);
+    const startJS = useCallback((id: string) => { onDragStartNewest.current(id); }, [onDragStartNewest]);
     const moveJS = useCallback((x: number, y: number) => { onDragMoveNewest.current(x, y); }, [onDragMoveNewest]);
     const endJS = useCallback(() => { onDragEndNewest.current(); }, [onDragEndNewest]);
 
@@ -135,7 +135,7 @@ function HomeBadgeTile({
                     fingerX.set(e.absoluteX);
                     fingerY.set(e.absoluteY);
                     runOnJS(bindLatest)();
-                    runOnJS(startJS)(badge.id, e.absoluteX, e.absoluteY);
+                    runOnJS(startJS)(badge.id);
                 })
                 .onUpdate((e) => {
                     fingerX.set(e.absoluteX);
@@ -257,7 +257,7 @@ export default function HomeScreen() {
         router.push(`/${id}` as Href);
     };
 
-    const beginDrag = useCallback((id: string, _x: number, _y: number) => {
+    const beginDrag = useCallback((id: string) => {
         const list = badgesRef.current;
         dragMeta.current = { id, before: list };
         dragToIndex.current = list.findIndex((one) => one.id === id);

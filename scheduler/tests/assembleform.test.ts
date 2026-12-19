@@ -95,6 +95,52 @@ export function runAssembleFormTests(): void {
         );
     });
 
+    test('A short month\'s last day picked on purpose means that day', () => {
+        const next = assembleFormItem(parts({
+            editKind: 'monthly',
+            existing: {
+                id: 'i1',
+                kind: 'monthly',
+                label: 'The 31st',
+                year: 2026,
+                month: 2,
+                day: 31,
+                hour: 12,
+                minute: 0,
+            },
+            pendingDate: new Date(2026, 3, 30, 12, 0, 0, 0),
+            datePicked: true,
+        }));
+        assertSame(
+            [next.year, next.month, next.day],
+            [2026, 3, 30],
+            'April 30 picked means the 30th, not the hidden 31st',
+        );
+    });
+
+    test('A date left alone keeps the series day the picker could not show', () => {
+        const next = assembleFormItem(parts({
+            editKind: 'monthly',
+            existing: {
+                id: 'i1',
+                kind: 'monthly',
+                label: 'The 31st',
+                year: 2026,
+                month: 3,
+                day: 31,
+                hour: 12,
+                minute: 0,
+            },
+            pendingDate: new Date(2026, 3, 30, 12, 0, 0, 0),
+            datePicked: false,
+        }));
+        assertSame(
+            [next.year, next.month, next.day],
+            [2026, 3, 31],
+            'left alone, the 31st stays the series day behind the shown April 30',
+        );
+    });
+
     test('Monthly Save writes a day that was actually changed', () => {
         const next = assembleFormItem(parts({
             editKind: 'monthly',

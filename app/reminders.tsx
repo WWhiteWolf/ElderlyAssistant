@@ -1,5 +1,5 @@
 // Scheduled Reminders — the screen that shows what the phone is actually
-// holding (step 8 of the scheduler plan).
+// holding.
 //
 // Its whole point: a missing reminder is invisible until the moment it fails to
 // arrive, and by then it is too late to matter. Every other page in the app
@@ -34,7 +34,6 @@ import {
     describeTrigger,
     describeWhatIsNotShown,
     describeWhenNext,
-    formatMoment,
     groupByWhen,
     toPending,
 } from '../scheduler/queueview';
@@ -83,11 +82,10 @@ export default function RemindersScreen() {
             setHolding('unread');
             return;
         }
-        const now = Date.now();
         const rows = queue
-            .map((entry) => toPending(entry, now))
+            .map((entry) => toPending(entry))
             .filter((row): row is PendingReminder => row !== null);
-        setHolding({ groups: groupByWhen(rows, now), held: queue.length, hidden: queue.length - rows.length });
+        setHolding({ groups: groupByWhen(rows, Date.now()), held: queue.length, hidden: queue.length - rows.length });
     }, []));
 
     const shown = holding === 'unread' ? null : holding;
@@ -115,10 +113,8 @@ export default function RemindersScreen() {
 
             <ScrollView style={styles.scroll} contentContainerStyle={{ paddingBottom: 16 }}>
                 {/* The count sits directly under the header because the number is
-                    the thing being looked for. It used to be at the foot of the
-                    scroll, where it had to be hunted for (Patrick, #15-new). The
-                    ceiling stays quiet on the line beneath — it is reassurance
-                    rather than news. */}
+                    the thing being looked for. The ceiling stays quiet on the
+                    line beneath — it is reassurance rather than news. */}
                 {shown && (
                     <View style={styles.countBand}>
                         <Text style={styles.countBig}>
@@ -188,64 +184,41 @@ export default function RemindersScreen() {
             <Cover visible={chosen !== null}>
                 <Popup
                     title={chosen?.label}
-                    heightLimit="80%"
                     solid="Close"
                     onSolid={() => setChosen(null)}
                 >
-                        <ScrollView>
-                            <Text style={styles.detailLabel}>Where it comes from</Text>
-                            <Text style={styles.detailValue}>{chosen?.page}</Text>
+                    <Text style={styles.detailLabel}>Where it comes from</Text>
+                    <Text style={styles.detailValue}>{chosen?.page}</Text>
 
-                            <Text style={styles.detailLabel}>When it fires</Text>
-                            <Text style={styles.detailValue}>
-                                {describeTrigger(chosen?.trigger ?? null)}
-                                {chosen?.trigger
-                                    ? '\nIt does not repeat — once it fires, it is finished.'
-                                    : ''}
-                            </Text>
+                    <Text style={styles.detailLabel}>When it fires</Text>
+                    <Text style={styles.detailValue}>{describeTrigger(chosen?.trigger ?? null)}</Text>
 
-                            <Text style={styles.detailLabel}>Last due</Text>
-                            <Text style={styles.detailValue}>
-                                {chosen?.lastDue != null
-                                    ? formatMoment(chosen.lastDue)
-                                    : 'It has not come due yet.'}
-                            </Text>
+                    <Text style={styles.detailLabel}>What the banner will say</Text>
+                    <Text style={styles.detailValue}>
+                        {chosen?.title || '(no heading)'}
+                        {'\n'}
+                        {chosen?.body || '(no message)'}
+                    </Text>
 
-                            <Text style={styles.detailLabel}>Next due</Text>
-                            <Text style={styles.detailValue}>
-                                {chosen?.nextDue != null
-                                    ? formatMoment(chosen.nextDue)
-                                    : 'The app has no record of when this one fires.'}
-                            </Text>
+                    <Text style={styles.detailLabel}>Its buttons</Text>
+                    <Text style={styles.detailValue}>
+                        {chosenButtons.length > 0
+                            ? chosenButtons.join(', ')
+                            : 'None. Press and hold shows nothing to tap.'}
+                    </Text>
 
-                            <Text style={styles.detailLabel}>What the banner will say</Text>
-                            <Text style={styles.detailValue}>
-                                {chosen?.title || '(no heading)'}
-                                {'\n'}
-                                {chosen?.body || '(no message)'}
-                            </Text>
-
-                            <Text style={styles.detailLabel}>Its buttons</Text>
-                            <Text style={styles.detailValue}>
-                                {chosenButtons.length > 0
-                                    ? chosenButtons.join(', ')
-                                    : 'None. Press and hold shows nothing to tap.'}
-                            </Text>
-
-                            {chosenOptions.length > 0 && (
-                                <>
-                                    <Text style={styles.detailLabel}>Options</Text>
-                                    <Text style={styles.detailValue}>{chosenOptions.join('\n')}</Text>
-                                </>
-                            )}
-                        </ScrollView>
+                    {chosenOptions.length > 0 && (
+                        <>
+                            <Text style={styles.detailLabel}>Options</Text>
+                            <Text style={styles.detailValue}>{chosenOptions.join('\n')}</Text>
+                        </>
+                    )}
                 </Popup>
             </Cover>
         </View>
     );
 }
 
-// makeStyles(theme) pattern from home.tsx (#45).
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },
@@ -308,9 +281,9 @@ const makeStyles = (t: Theme) =>
         },
         rowBorder: { borderTopWidth: 0.5, borderTopColor: t.cardBorder },
         rowLabel: { fontSize: 17, color: t.cardTitle, fontWeight: '500' },
-        // mutedText, not delayText — a snoozed row once used the colour meant
-        // for text on a solid button and came out white on white (#11-new).
-        // This is the colour for secondary text on a row.
+        // mutedText, not delayText: delayText is meant for words on a solid
+        // button and reads white on white here. This is the colour for
+        // secondary text on a row.
         rowSub: { fontSize: 13, color: t.mutedText, marginTop: 3 },
         rowArrow: { fontSize: 22, color: t.settingArrow, paddingLeft: 8 },
 

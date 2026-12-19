@@ -3128,7 +3128,15 @@ it was found:
   a tap that could not be carried out says so as in finding 99. Edit does not
   open a form for a reminder it did not find.
 
-**101. The first pop-up a person sees cannot be scrolled.**
+**101. The first pop-up a person sees cannot be scrolled. Fixed, on the
+Mac.** The one pop-up frame, `components/Popup.tsx`, now caps its card at
+the screen and scrolls the words, with the title and its button pair kept
+in view, so no pop-up has to remember to. The per-page scrolls and height
+limits came out of Helper, Scheduled Reminders' details, Feedback and
+Holiday Dates. The purchase notice's own three buttons sit among its
+words, so at the biggest sizes they are reached by scrolling. Layout is
+not reachable by a Mac test; the phone tries it (Pending 22). As it was
+found:
 - Where: `app/home.tsx` lines 407 to 423.
 - What: the five paragraphs and "Got it" are in a plain box. The writing
   follows the phone's text size. At the normal size it fits. Two sizes up, it
@@ -3154,7 +3162,10 @@ found:
   written once, and the list pages, Calendar and Scheduled Reminders all use
   it. The Log does not need it (finding 75).
 
-**103. Two taps on Save ask about a backup twice.**
+**103. Two taps on Save ask about a backup twice. Fixed, on the Mac.**
+One guard at the one save door: while a save is under way, or has
+succeeded and the page is leaving, another tap does nothing. As it was
+found:
 - Where: `app/item-edit.tsx`, `persist`.
 - Checked by running: two quick taps on Save for a new Daily with no time saved
   one reminder, as it should, and put up "Back Up Daily Reminders?" twice.
@@ -3162,7 +3173,13 @@ found:
 
 ### Not as the design says
 
-**104. Save asks about AM or PM when the time was not touched.**
+**104. Save asks about AM or PM when the time was not touched. Fixed, on
+the Mac.** The form keeps how its time came to be on this visit — left as
+the page opened it, the 12-hour wheels, or the 24-hour box — and the
+check is asked only for the wheels, and on a new reminder saved still at
+its opening noon (Patrick's decision, in the better way below). The rule
+is written at **Picking a time or a date** in
+`docs/designed-implementation.md`. As it was found:
 - Where: `app/item-edit.tsx` lines 186 and 405.
 - What: the design says the pop-up comes "when the time was last set with the
   12-hour spinner", and not after the 24-hour one. The form starts every time
@@ -3174,7 +3191,17 @@ found:
   new reminder still at its noon asks, as Patrick decided for Appointments.
 
 **105. The form asks each kind by name, where the design says to ask the
-table.**
+table. Fixed, on the Mac.** The form opens, checks and draws from the
+table's own words: the day chips from the date code, one time control and
+one date-with-time control from the two codes, the step chips, the
+before-chips, the date line's label, the Name box's suggestion and Daily's
+roomy spacing each from the kind's row — the last three are new table
+fields. What he sees change: the date line on Monthly, Quarterly and
+Yearly says "Due Date", the table's word, instead of the typed "First Due
+Date". Kept, with its reason: a Daily with no time forgets it (Set time
+comes back) where a Birthday's cleared time stays dulled in its boxes, so
+the form holds those two absences as the two different facts the control
+shows. As it was found:
 - Where: `app/item-edit.tsx`, where the eight kinds' names are written about
   70 times: what each kind opens with (lines 260 to 329), whether a time is
   set (89 to 101), which check Save makes (432 to 441), and which controls are
@@ -3193,7 +3220,10 @@ table.**
   With findings 44, 76 and 77, which change the same control.
 
 **117. With notifications turned off, a launch does not tell of a missed
-reminder.**
+reminder. Fixed, on the Mac.** The separate "Permission Needed" pop-up is
+out, with the switch that held the one notice back on the first launch: every
+launch now shows the one notice, whose own first words say notifications are
+off, with the missed reminders under them. As it was found:
 - Where: `app/_layout.tsx` lines 113 to 118 and 148 to 154.
 - What: the design says "On launch and on every return to the front, a popup
   speaks if a reminder did not reach you". When the phone refuses
@@ -3208,7 +3238,12 @@ reminder.**
 ### The easier way, where the person sees it
 
 **106. Back from Edit builds the page again, and the place in the list is
-lost.**
+lost. Fixed, on the Mac.** Cancel, Back and Save go back to the page
+underneath, which was never taken down, so a list keeps its place and
+Calendar keeps its month and its open day; from Helper, Save still goes to
+the item's own page. The five facts, `pathFor` and `returnTo` on the Edit
+road are out. The rule is under **New and Edit** in
+`docs/designed-implementation.md`. As it was found:
 - Where: `goBack`, `afterSave` and `pathFor` in `app/item-edit.tsx`, lines 111
   to 140 and 206 to 228.
 - What: Edit opens on top of the list. Cancel, Back and Save all clear every
@@ -3222,7 +3257,12 @@ lost.**
   there as it was. Save does too, except from Helper, where it goes to the
   item's own page as designed. The five facts and `pathFor` then come out.
 
-**107. A reminder's details say "It has not come due yet", every time.**
+**107. A reminder's details say "It has not come due yet", every time.
+Fixed, on the Mac.** Patrick's word: the details say when it fires in one
+section, the moment alone — "Friday, August 21 at 4:15 PM". "Last due",
+"Next due", "Once, on" and the does-not-repeat sentence are out, and so is
+the last-due arithmetic nothing reads now. The design's Scheduled Reminders
+section says it. As it was found:
 - Where: `app/reminders.tsx` lines 194 to 214, and `lastDueTime` in
   `scheduler/queueview.ts`, lines 75 to 77.
 - What: every alert is now one moment, still ahead, so "Last due" can only give
@@ -3232,7 +3272,15 @@ lost.**
 - Better way: one line, when it fires. The design lists "last due, next due",
   so the words are Patrick's.
 
-**108. Words on the Backup and Settings pages that are not right.**
+**108. Words on the Backup and Settings pages that are not right. Fixed, on
+the Mac, each at Patrick's word.** The Backup intro says "To bring it back,
+tap Replace or Merge, then pick the file you saved with Export Backup."; the
+what-Replace-brings list is said once, in the Replace question, with the
+typed holiday dates added (his word: don't repeat the list); "Save or restore
+all your data" stands as it is, no in-between wording, because the logs join
+the backup soon (his word, noted at What's Next 5); the morning time's line
+says "Used by "Morning of" alerts"; and the Letters and Page steps end at
+Lightest and Darkest, so every tap is seen to land. As it was found:
 - `app/backup.tsx` line 214: "Choose, replace, or merge to pick a file." It
   means: choose Replace or Merge, then pick a file.
 - Line 135: a backup from a newer version of the app is told "That file is
@@ -3249,7 +3297,12 @@ lost.**
   "Darker", so the last tap changes the look and not the word.
 - Better way: each is put right; the words are Patrick's.
 
-**118. A Monthly on the 31st, moved to April 30, is saved as the 31st.**
+**118. A Monthly on the 31st, moved to April 30, is saved as the 31st.
+Fixed, on the Mac.** The form hands Save whether the date was set on this
+visit; a picked date means the day it shows, and one left alone keeps the
+series' own day (Patrick's decision, in the better way below). The rule is
+written under **New and Edit** in `docs/designed-implementation.md`, with
+two tests holding both halves. As it was found:
 - Where: `seriesDayOf` in `modules/assemble-form-item.ts`, lines 35 to 42, used
   by `app/item-edit.tsx`.
 - What: the form shows a short month's last day, April 30, for a reminder on
@@ -3265,11 +3318,14 @@ lost.**
 
 ### Done in more than one place
 
-**109. Which page a kind has is written out by hand in five places.** Partly
-done, with finding 100: `pageForKind` and the list in `pathFor` are gone, and a
-kind's page is said in `modules/own-page.ts`. Left: the list of the eight kinds
-in Edit and in `app/log.tsx`, the list of pages in `app/_layout.tsx`, and each
-page file saying its kind twice.
+**109. Which page a kind has is written out by hand in five places. Fixed, on
+the Mac.** A kind's page is said in `modules/own-page.ts` (finding 100); the
+kind a page is handed is read once, in `modules/page-params.ts`, by Edit and
+by the Log page; the startup file no longer lists the pages at all — one line
+of settings covers every page, and only the two see-through pages have
+settings of their own; and each page file says its kind once, since
+`returnTo` is gone and the Log page finds its way back from the kind. As it
+was found:
 - Where: `pageForKind` in `app/_layout.tsx` lines 41 to 51, and the list of
   pages there, 329 to 337; `pathFor` in `app/item-edit.tsx` lines 130 to 139;
   and the list of the eight kinds in `app/item-edit.tsx` line 76 and
@@ -3281,7 +3337,8 @@ page file saying its kind twice.
   "Survey findings not built" in the handoff.
 - Better way: the table already knows whether a word is a kind, and a kind's
   page is its name, said once. Home and the list page already open a page that
-  way (`app/home.tsx` line 264, `components/CadenceListPage.tsx` line 494). `returnTo` comes out with finding 106.
+  way (`app/home.tsx` line 264, `components/CadenceListPage.tsx` line 494). `returnTo` is out of the Edit road,
+  with finding 106; the Log road still carries it.
 
 **110. The alert's Delay has its own road, beside the list's. Fixed, with
 finding 71.** `snoozeReminder` takes both. As it was found:
@@ -3292,7 +3349,17 @@ finding 71.** `snoozeReminder` takes both. As it was found:
 - Better way: the one Snooze door takes both, handed where it was tapped. With
   finding 71, which changes what all three doors are handed.
 
-**111. Small copies.**
+**111. Small copies. Fixed, on the Mac, but for the last bullet below.** Each
+copy has its one home: the moved-date check and the calendar's month sums read
+`constants/dates.ts`; "the first one, when there are several" and the kind a
+page is handed live in `modules/page-params.ts`, with tests, and the two pages
+that read a param their own way read it there now too; Settings' three time
+rows and the time pop-up's title read one list, and Feedback is emptied by one
+door; the date warning became one check with finding 105; Home's two copies
+were already one place after part four; and the startup file's page list is
+out (finding 109). Still open, and Patrick's to say because what he sees
+changes either way: the last bullet, who asks whether adding waits. As it was
+found:
 - Noon for a new reminder was written nine times in `app/item-edit.tsx`, and
   Monthly and Appointments opened by the same four lines, written twice.
   **Fixed,** with finding 100: noon is written once there, and the kinds' table
@@ -3323,7 +3390,9 @@ finding 71.** `snoozeReminder` takes both. As it was found:
 
 ### Left over
 
-**112. Parts nothing needs.**
+**112. Parts nothing needs. Fixed, on the Mac.** Each came out; the
+startup file's unused name was already gone when the piece was built. As
+it was found:
 - In `app/item-edit.tsx`: `persist`'s `leave`, which is always yes; the copies
   of the note and the options kept beside the real ones, lines 200 to 203,
   and `setExisting` after a save, line 398, all from when the form saved as
@@ -3349,7 +3418,13 @@ own form, which Export and the page each had a part of, is
   Export, handed the storage, with tests of the order. The page asks, and
   says what happened.
 
-**114. The startup file does the alert buttons' work.**
+**114. The startup file does the alert buttons' work. Fixed, on the Mac.**
+What a tapped banner does is `scheduler/bannertap.ts`: whether the tap is one
+of ours and opens Memory, and each button's work through the doors the root
+hands in; a body tap answers with the page to open. The startup file only
+builds the tap's plain facts and passes it along. Ten tests are
+`scheduler/tests/bannertap.test.ts`. The buttons' registering stays in the
+startup file, phone work reading the one catalog. As it was found:
 - Where: `app/_layout.tsx` lines 190 to 298, with the buttons' registering at
   164 to 188.
 - What: the same file draws the app's pages, asks permission, runs the opening
@@ -3377,7 +3452,19 @@ own form, which Export and the page each had a part of, is
 
 ### Names and comments
 
-**116. Comments that record past work, or say the wrong thing, and a name.**
+**116. Comments that record past work, or say the wrong thing, and a name.
+Fixed, on the Mac.** Helper's page is `helper` inside the code and in its own
+file, `app/helper.tsx`, Patrick's word; an arrangement or backup saved under
+the old inside name is translated at the one reading in
+`modules/home-badges.ts`, with a test, so the Helper tile keeps its saved
+place. `viaHelper` already carries the word and stays. The session-record
+comments in Scheduled Reminders, Settings and Backup are out, with each
+present-day constraint kept in plain words; the calendar comment went with
+finding 106; the startup file's holiday-dates comment now claims only what is
+true — an alert button answered with the app closed can run before the dates
+are read, the open lead below. The 23 places that take a page's name on trust
+stay as the app's standing pattern; turning on typed routes would be its own
+question. As it was found:
 - `app/reminders.tsx` line 2, "step 8 of the scheduler plan", 124 to 127,
   176 to 178 and 337 to 339; `app/settings.tsx` lines 91, 299, 354, 468, 522
   and 588; `app/backup.tsx` line 245: what was done in some session, which

@@ -106,7 +106,7 @@ not covered by any check: the phone, the pages, Done ahead of time, holiday move
 other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed.
 
-**Waiting for the next build: Pending 13 to 21.** Links and outlined buttons on the
+**Waiting for the next build: Pending 13 to 22.** Links and outlined buttons on the
 option pages take the card heading color, `link` in `constants/theme-colors.ts`; the
 Holidays More about sentence on days of one's own is written by the app; and Holiday
 Date Needed puts a comma before "and" when it names three or more. A day of one's own
@@ -122,7 +122,8 @@ what was done for each is at its heading in `docs/code-analysis.md`. And the
 app's own log (Pending 18), under its own heading below. And part four's
 last two pieces (Pending 20 and 21): the payment notice's price from
 Apple, and the shared-piece cleanup, whose swipes ride a replacement part
-and are worth trying on the phone.
+and are worth trying on the phone. And part five's ten pieces
+(Pending 22), described at part five below.
 
 - **What build 142 carries that build 141 did not.** What to try is Pending 5
   to 12 in `docs/pending.txt`.
@@ -186,8 +187,8 @@ failed saves included (What's Next 11).
 What Patrick asked for is an analysis that tells him what code was built
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-Every part is read. There are 134 findings: 101 finished, 1 withdrawn, 11 about the tests and
-left out, and 21 open. Each finished one says so at its heading, and one with
+Every part is read. There are 134 findings: 114 finished, 1 withdrawn, 11 about the tests and
+left out, and 8 open. Each finished one says so at its heading, and one with
 something left says what.
 
 - **Part one, the engine and its tests.** Every finding is fixed on the Mac, and the
@@ -267,10 +268,33 @@ something left says what.
   and the Log page folds onto the one `SettingCard`, later. Still his:
   how Home's title sitting a touch lower looks on the phone — put back
   if he dislikes it.
-- **Part five, `app/`,** findings 95 to 118. Nine are faults, 95 to 103.
-  Decided (Patrick): a reminder on the 31st with April 30 picked means the 30th.
-  Brought up later: what a reminder's details say about when it comes, and the
-  words on Backup and Settings.
+- **Part five, `app/`,** findings 95 to 118: finished, all ten pieces
+  built on the Mac in the order Patrick approved, riding the next build;
+  what to try is Pending 22. What he sees change: every pop-up stays on
+  the screen and scrolls inside its card; Save takes one tap until it
+  finishes; AM or PM is asked only when the 12-hour wheels set the time
+  on this visit, or a new reminder is saved still at its opening noon; a
+  date picked on Edit means the day it shows (April 30 on a 31st Monthly
+  means the 30th, his decision), and one left alone keeps the series'
+  own day; the dated kinds' date line says "Due Date"; Cancel, Back and
+  Save go back to the page underneath, still as the person left it, and
+  from Helper, Save still opens the item's own page; with notifications
+  off, every launch shows the one health notice, the bare "Permission
+  Needed" message gone; a reminder's details
+  say When it fires once, the moment alone; the Backup, morning-hint and
+  Letters-and-Page wordings he settled one at a time are in; and the
+  Helper page's inside name is Helper, an arrangement or backup saved
+  under the old word translated at the one reading. Under the hood: the
+  Edit form opens, checks and draws from the kinds' table; what a tapped
+  banner does is `scheduler/bannertap.ts`, ten Mac tests holding it, the
+  startup file only passing the tap along; the small copies each have
+  one home, `modules/page-params.ts` among them; and returnTo, pathFor
+  and the startup file's page list are gone. Still open from part five:
+  who asks whether adding waits for payment, his to say because what he
+  sees changes either way (the list page pre-checks; Calendar and Helper
+  leave it to Edit, so the form shows for a moment and goes), recorded
+  at finding 111; and finding 115, the drawing speed-up's reports,
+  mostly dissolved as the fixes landed, weighed on its own.
 
 Of parts two to five, what is fixed is on build 141 or in the phone build above;
 the rest are not built.
@@ -283,7 +307,7 @@ agreed).
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 1031 of 1031.
+several. The test set runs 1047 of 1047.
 
 **The model is Patrick's choice at each opening.** He has an upgraded plan with
 bandwidth to spare, and the earlier instruction to keep this work on Opus 5.5
@@ -327,7 +351,7 @@ file have not been read for it.
 
 **Seen in passing, not placed.** The phone reports an alert's moment in
 seconds, and the app turns it into milliseconds the same way in two places:
-`deliveredAt` in `scheduler/scheduler.ts` and `alertFiredAt` in
+`deliveredAt` in `scheduler/scheduler.ts` and the tap's `deliveredAt` in
 `app/_layout.tsx` (seen checking finding 49). A Birthday's "has a month and day" is written
 by hand in four places. The row's date line and the Edit page name the dated
 kinds by hand rather than asking the kinds' table. Holidays still reads reminders saved before its redesign, against "do not
@@ -343,9 +367,10 @@ nothing else.
 
 **Survey findings not built, for later.**
 - The reminder kinds: the kinds' table in `translate.ts` holds most of
-  each kind, but not the page for each kind (finding 109), or the log name
-  for each kind, in `modules/history-log.ts`. Small gain unless a new kind
-  comes.
+  each kind, but not the log name for each kind, in
+  `modules/history-log.ts`. The page for each kind is settled: a kind's
+  page is its name, said once in `modules/own-page.ts` (findings 100 and
+  109, fixed). Small gain unless a new kind comes.
 - The backup: every saved name is one entry of `SAVED` in
   `constants/saved-names.ts`, marked with what a backup does with it. The
   logs are marked not carried; carrying them, What's Next 5, changes their

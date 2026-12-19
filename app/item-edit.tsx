@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import {
     Alert,
@@ -25,17 +25,23 @@ import { APP_NAME } from '../constants/page-names';
 import { Theme } from '../constants/theme-colors';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
-import { DAY_NAMES, civilDayOf, dayThatExists, noonOn, savedDayOf, timeOfDayOf, type TimeOfDay } from '../constants/dates';
+import { DAY_NAMES, civilDayOf, dayThatExists, noonOn, sameCalendarDay, savedDayOf, timeOfDayOf, type TimeOfDay } from '../constants/dates';
 import { saveReminderItem } from '../modules/reminder-items';
 import { quarterlyStepDaysOf, QUARTERLY_STEP_CHIPS, type QuarterlyStepCode } from '../scheduler/inputshape';
 import type { LeadReminder, ReminderItem, ReminderKind } from '../modules/reminder-types';
 import { assembleFormItem } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import { ownPageOf, pageOfKind } from '../modules/own-page';
+import { asParam, kindParamOf } from '../modules/page-params';
 import {
     dateLabelTextOf,
+    dateWriteCodeOf,
+    hasQuarterlyStepOf,
     keepsBirthYearOf,
+    keepsLeadChipsOf,
+    namePlaceholderTextOf,
     quarterlyStepOfItem,
+    roomyEditFormOf,
     timeWriteCodeOf,
 } from '../scheduler/translators/translate';
 import { chosenOptionLinesFor, optionValuesOfSaved, sheetCasesOfReminder } from '../modules/chosen-options';
@@ -80,61 +86,19 @@ const BEFORE_PRESETS: ReminderPreset[] = [
     { label: 'Month', kind: 'clock', daysBefore: 30, timeOfDay: 'evening' },
 ];
 
-const KINDS: ReminderKind[] = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'];
-
-function asParam(value: string | string[] | undefined): string | undefined {
-    if (Array.isArray(value)) return value[0];
-    return value;
-}
-
-function kindFrom(kind?: string, returnTo?: string): ReminderKind {
-    if (kind && KINDS.includes(kind as ReminderKind)) return kind as ReminderKind;
-    if (returnTo && KINDS.includes(returnTo as ReminderKind)) return returnTo as ReminderKind;
-    return 'daily';
-}
-
-function pathFor(
-    returnTo: string | undefined,
-    calendar?: {
-        viewYear?: string;
-        viewMonth?: string;
-        dayYear?: string;
-        dayMonth?: string;
-        dayDate?: string;
-    },
-): Href {
-    if (returnTo === 'calendar') {
-        const params: Record<string, string> = {};
-        if (calendar?.viewYear != null && calendar.viewYear !== '') params.viewYear = calendar.viewYear;
-        if (calendar?.viewMonth != null && calendar.viewMonth !== '') params.viewMonth = calendar.viewMonth;
-        if (calendar?.dayYear != null && calendar.dayYear !== '') params.dayYear = calendar.dayYear;
-        if (calendar?.dayMonth != null && calendar.dayMonth !== '') params.dayMonth = calendar.dayMonth;
-        if (calendar?.dayDate != null && calendar.dayDate !== '') params.dayDate = calendar.dayDate;
-        return { pathname: '/calendar', params } as unknown as Href;
-    }
-    return pageOfKind(kindFrom(returnTo));
-}
-
 export default function ItemEditScreen() {
     const router = useRouter();
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const { id, kind, returnTo, viaHelper, viewYear, viewMonth, dayYear, dayMonth, dayDate } = useLocalSearchParams<{
+    const { id, kind, viaHelper } = useLocalSearchParams<{
         id?: string | string[];
         kind?: string | string[];
-        returnTo?: string | string[];
         viaHelper?: string | string[];
-        viewYear?: string | string[];
-        viewMonth?: string | string[];
-        dayYear?: string | string[];
-        dayMonth?: string | string[];
-        dayDate?: string | string[];
     }>();
     const editingId = asParam(id) || null;
     const isNew = editingId === null;
-    const page = asParam(returnTo) || 'daily';
     const fromHelper = asParam(viaHelper) === '1';
-    const startKind = kindFrom(asParam(kind), page);
+    const startKind = kindParamOf(kind);
 
     useFocusEffect(useCallback(() => {
         let alive = true;
@@ -143,13 +107,6 @@ export default function ItemEditScreen() {
         });
         return () => { alive = false; };
     }, [router]));
-    const calendarReturn = page === 'calendar' ? {
-        viewYear: asParam(viewYear),
-        viewMonth: asParam(viewMonth),
-        dayYear: asParam(dayYear),
-        dayMonth: asParam(dayMonth),
-        dayDate: asParam(dayDate),
-    } : undefined;
 
     const [editKind, setEditKind] = useState<ReminderKind>(startKind);
     const [quarterlyStep, setQuarterlyStep] = useState<QuarterlyStepCode>('none');
@@ -160,9 +117,14 @@ export default function ItemEditScreen() {
     const [pendingTime, setPendingTime] = useState<TimeOfDay | null>(() =>
         isNew && timeWriteCodeOf(startKind) === 'alwaysPendingTime' ? PICKER_TIME : null);
     const [pendingDate, setPendingDate] = useState<Date>(noonToday);
+    // True once the date is set on this visit: Save then writes the day the
+    // form shows, where a date left alone keeps the series' own day.
+    const [datePicked, setDatePicked] = useState(false);
     const [timeSet, setTimeSet] = useState(isNew && timeWriteCodeOf(startKind) === 'alwaysPendingDate');
-    const [timeVia24h, setTimeVia24h] = useState(false);
-    const [openDaily12h, setOpenDaily12h] = useState(false);
+    // How the form's time came to be what it is on this visit: left as the
+    // page opened it, or set with the 12-hour spinner or the 24-hour box.
+    const [timeSetBy, setTimeSetBy] = useState<'untouched' | '12h' | '24h'>('untouched');
+    const [openTimeWith12h, setOpenTimeWith12h] = useState(false);
     const [typedDateValid, setTypedDateValid] = useState(true);
     const [reminders, setReminders] = useState<LeadReminder[]>([]);
     const [existing, setExisting] = useState<ReminderItem | null>(null);
@@ -175,29 +137,36 @@ export default function ItemEditScreen() {
     const [optionValues, setOptionValues] = useState<OptionValues>(emptyOptionValues);
     const [note, setNote] = useState('');
     const [showSaveCheck, setShowSaveCheck] = useState(false);
-    const optionValuesRef = useRef(optionValues);
-    optionValuesRef.current = optionValues;
-    const noteRef = useRef(note);
-    noteRef.current = note;
-    const offsetChipsAsleep = timeWriteCodeOf(editKind) === 'ifTimeSet' && !timeSet;
 
-    const goBack = () => {
-        if (fromHelper) {
-            router.back();
-            return;
-        }
-        if (router.canDismiss()) router.dismissAll();
-        router.replace(pathFor(page, calendarReturn));
+    // The form opens, checks and draws from the same two words the table
+    // hands Save, for the date and for the time (finding 105).
+    const dateCode = dateWriteCodeOf(editKind);
+    const timeCode = timeWriteCodeOf(editKind);
+    const roomyForm = roomyEditFormOf(editKind);
+    const offsetChipsAsleep = timeCode === 'ifTimeSet' && !timeSet;
+
+    // The one road a picked time takes into the form, whichever control set it.
+    const timePicked = (t: TimeOfDay, via: '12h' | '24h') => {
+        setPendingTime(t);
+        setTimeSetBy(via);
+        setTimeSet(true);
     };
 
+    // The page underneath is still there as the person left it, and reads the
+    // saved list again when it comes back into view, so Cancel, Back and Save
+    // simply go back to it (finding 106).
+    const goBack = () => router.back();
+
     const afterSave = () => {
-        if (router.canDismiss()) router.dismissAll();
+        // From Helper the page underneath is the Helper pop-up, so Save goes
+        // to the item's own page instead, with its row outlined.
         if (fromHelper) {
+            if (router.canDismiss()) router.dismissAll();
             const id = writtenIdRef.current;
             router.replace(id ? ownPageOf(editKind, id) : pageOfKind(editKind));
             return;
         }
-        router.replace(pathFor(page, calendarReturn));
+        router.back();
     };
 
     const askToBackUp = () => {
@@ -226,31 +195,13 @@ export default function ItemEditScreen() {
         setTempName(found.label);
         setQuarterlyStep(quarterlyStepOfItem(found));
         setOptionValues(optionValuesOfSaved(found));
-        if (typeof found.day === 'number' && found.kind === 'weekly') setPendingDay(found.day);
-        const savedTime = timeOfDayOf(found);
-        if (savedTime !== null) {
-            setPendingTime(savedTime);
-            setTimeSet(true);
-            if (found.kind !== 'weekly' && found.kind !== 'daily' && found.kind !== 'bucketlist') {
-                const today = new Date();
-                const year =
-                    keepsBirthYearOf(found.kind)
-                        ? (birthYearOf(found, today.getFullYear())
-                            ?? (typeof found.year === 'number' ? found.year : today.getFullYear()))
-                        : typeof found.year === 'number' ? found.year : today.getFullYear();
-                setPendingDate(civilDate(
-                    year,
-                    typeof found.month === 'number' ? found.month : today.getMonth(),
-                    typeof found.day === 'number' ? found.day : today.getDate(),
-                    PICKER_HOUR,
-                    0,
-                ));
-            }
-        } else if (
-            found.kind === 'monthly' || found.kind === 'quarterly' || found.kind === 'yearly' || found.kind === 'appointments' || found.kind === 'birthdays'
-        ) {
+        if (dateWriteCodeOf(found.kind) === 'weekday' && typeof found.day === 'number') {
+            setPendingDay(found.day);
+        }
+        if (dateWriteCodeOf(found.kind) === 'pickedDate') {
             const saved = savedDayOf(found);
             if (saved !== null) {
+                // A kind that keeps a year of birth shows that year in the box.
                 const year =
                     keepsBirthYearOf(found.kind)
                         ? (birthYearOf(found, new Date().getFullYear()) ?? saved.year)
@@ -258,17 +209,15 @@ export default function ItemEditScreen() {
                 setPendingDate(civilDate(year, saved.month, saved.day, PICKER_HOUR, 0));
             }
         }
-        if (found.kind === 'appointments' || found.kind === 'birthdays') {
+        const savedTime = timeOfDayOf(found);
+        if (savedTime !== null) setPendingTime(savedTime);
+        setTimeSet(savedTime !== null);
+        if (keepsLeadChipsOf(found.kind)) {
             setReminders(found.reminders ?? []);
-        }
-        if (found.kind === 'bucketlist' || found.kind === 'daily' || found.kind === 'weekly') {
-            setTimeSet(savedTime !== null);
         }
         setNote(found.notes ?? '');
     }, [editingId]);
     const reading = useSavedRemindersOnce(isNew ? null : fillForm);
-
-    const presets = BEFORE_PRESETS;
 
     const isPresetSelected = (p: ReminderPreset): boolean => {
         if (p.kind === 'clock') {
@@ -307,7 +256,7 @@ export default function ItemEditScreen() {
     // The reminder as Save writes it from the form as it stands. Save writes
     // it; the Options sheet, the quick list and the AM or PM check ask it, so
     // each answers for what Save keeps.
-    const formItem = (itemId: string, values: OptionValues, noteText: string): ReminderItem =>
+    const formItem = (itemId: string): ReminderItem =>
         assembleFormItem({
             existing,
             id: itemId,
@@ -316,32 +265,45 @@ export default function ItemEditScreen() {
             pendingDay,
             pendingTime,
             pendingDate,
+            datePicked,
             timeSet,
             reminders,
             quarterlyStep,
-            optionValues: values,
-            note: noteText,
+            optionValues,
+            note,
         });
 
-    const persist = async (leave: boolean) => {
-        if (await addingAndChangingWaits()) return;
+    // Save takes one tap until it has finished: while one save is under way,
+    // or has succeeded and the page is leaving, another tap does nothing.
+    const savingRef = useRef(false);
+    const persist = async () => {
+        if (savingRef.current) return;
+        savingRef.current = true;
+        if (await addingAndChangingWaits()) {
+            savingRef.current = false;
+            return;
+        }
         const id = editingId ?? writtenIdRef.current ?? Date.now().toString();
         writtenIdRef.current = id;
-        const next = formItem(id, optionValuesRef.current, noteRef.current);
+        const next = formItem(id);
 
         const saved = await saveReminderItem(next);
         // Not saved, and said: the form stays as it is.
-        if (!saved) return;
-        setExisting(next);
-        if (leave) {
-            if (editingId) afterSave();
-            else askToBackUp();
+        if (!saved) {
+            savingRef.current = false;
+            return;
         }
+        if (editingId) afterSave();
+        else askToBackUp();
     };
 
-    const formNow = formItem(editingId ?? writtenIdRef.current ?? '', optionValues, note);
-    // The AM or PM check is asked when Save writes a time.
-    const checkAmPm = timeOfDayOf(formNow) !== null && !timeVia24h;
+    const formNow = formItem(editingId ?? writtenIdRef.current ?? '');
+    // The AM or PM check is asked when Save writes a time that the 12-hour
+    // spinner set on this visit, and on a new reminder still at its opening
+    // noon (Patrick's decision). A time typed on the 24-hour clock, or one
+    // saved on an earlier visit and left alone, is not asked about.
+    const checkAmPm = timeOfDayOf(formNow) !== null
+        && (timeSetBy === '12h' || (isNew && timeSetBy === 'untouched'));
     // The sheet holds the options this reminder is offered; Save asks none of
     // them, and an unanswered one reads as Fixed or Drop it (Options build
     // sheet, Step 4). "If it is missed" is asked only of a reminder with a
@@ -356,7 +318,7 @@ export default function ItemEditScreen() {
             setShowSaveCheck(true);
             return;
         }
-        void persist(true);
+        void persist();
     };
 
     const save = () => {
@@ -367,8 +329,7 @@ export default function ItemEditScreen() {
             Alert.alert('Missing Name', 'Please enter a name.');
             return;
         }
-        const dateKinds: ReminderKind[] = ['monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'];
-        if (dateKinds.includes(editKind) && !typedDateValid) {
+        if (dateCode === 'pickedDate' && !typedDateValid) {
             Alert.alert('Check Date', 'The typed date is not a real one. Fix the box outlined in red, then save.');
             return;
         }
@@ -428,12 +389,6 @@ export default function ItemEditScreen() {
         );
     }
 
-    const namePlaceholder =
-        editKind === 'daily' ? 'e.g. Breakfast, Morning Medication'
-        : editKind === 'weekly' ? 'e.g. Trash, Laundry'
-        : editKind === 'birthdays' ? 'e.g. someone’s name'
-        : 'What needs to be done?';
-
     return (
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
             <PageFrame
@@ -460,95 +415,88 @@ export default function ItemEditScreen() {
             <ScrollView style={styles.formScroll} contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
                 <InputLabel roomAbove>Name</InputLabel>
                 <TextInput
-                    style={[styles.input, editKind === 'daily' && styles.dailyNameInput]}
+                    style={[styles.input, roomyForm && styles.roomyNameInput]}
                     value={tempName}
                     onChangeText={setTempName}
-                    placeholder={namePlaceholder}
+                    placeholder={namePlaceholderTextOf(editKind)}
                     placeholderTextColor={theme.mutedText}
                     autoFocus={!editingId}
                 />
 
-                {editKind === 'weekly' && (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+                {dateCode === 'weekday' && (
+                    <View style={styles.chipRow}>
                         {DAY_NAMES.map((d, i) => (
                             <Chip key={d} label={d} on={pendingDay === i} onPress={() => setPendingDay(i)} />
                         ))}
                     </View>
                 )}
 
-                {editKind === 'daily' && pendingTime === null && !openDaily12h && (
-                    <View style={styles.dailyTimeSection}>
+                {/* The time on its own, for a kind whose date is not picked.
+                    The table says whether the time is always written, or may
+                    be left off and waits behind Set time. */}
+                {timeCode === 'ifPendingTime' && pendingTime === null && !openTimeWith12h && (
+                    <View style={roomyForm ? styles.roomyTimeSection : undefined}>
                     <Chip
                         label="Set time"
-                        onPress={() => {
-                            setTimeVia24h(false);
-                            setOpenDaily12h(true);
-                        }}
+                        onPress={() => setOpenTimeWith12h(true)}
                     />
                     </View>
                 )}
 
-                {editKind === 'weekly' && (
+                {(timeCode === 'alwaysPendingTime'
+                    || (timeCode === 'ifPendingTime' && (pendingTime !== null || openTimeWith12h))) && (
+                    <View style={roomyForm ? styles.roomyTimeSection : undefined}>
                     <DateTimeControl
                         mode="time"
                         time={pendingTime ?? PICKER_TIME}
-                        onTimeChange={(t, via) => {
-                            setPendingTime(t);
-                            setTimeVia24h(via === '24h');
-                        }}
+                        onTimeChange={timePicked}
                         timeLabel="Time"
-                    />
-                )}
-
-                {editKind === 'daily' && (pendingTime !== null || openDaily12h) && (
-                    <View style={styles.dailyTimeSection}>
-                    <DateTimeControl
-                        mode="time"
-                        time={pendingTime ?? PICKER_TIME}
-                        onTimeChange={(t, via) => {
-                            setPendingTime(t);
-                            setTimeVia24h(via === '24h');
-                        }}
-                        timeLabel="Time"
-                        optionalTime
-                        timeSet={pendingTime !== null}
-                        startWith12h={openDaily12h}
-                        onClearTime={() => {
+                        optionalTime={timeCode === 'ifPendingTime'}
+                        timeSet={timeCode === 'ifPendingTime' ? pendingTime !== null : true}
+                        startWith12h={openTimeWith12h}
+                        onClearTime={timeCode === 'ifPendingTime' ? () => {
                             setPendingTime(null);
-                            setTimeVia24h(false);
-                            setOpenDaily12h(false);
-                        }}
+                            setTimeSetBy('untouched');
+                            setOpenTimeWith12h(false);
+                        } : undefined}
                     />
                     </View>
                 )}
 
-                {(editKind === 'monthly' || editKind === 'quarterly' || editKind === 'yearly') && (
+                {/* The picked date with its time. An option that picks the day
+                    hides the date half; the table says the label, whether the
+                    year is a year of birth, and whether the time may be left
+                    off, with No time as the way back. */}
+                {dateCode === 'pickedDate' && (
                     <DateTimeControl
                         mode={dayPickedByOption(optionValues) ? 'time' : 'datetime'}
                         value={pendingDate}
                         onChange={(d) => {
-                            const dateMoved =
-                                d.getFullYear() !== pendingDate.getFullYear()
-                                || d.getMonth() !== pendingDate.getMonth()
-                                || d.getDate() !== pendingDate.getDate();
+                            const dateMoved = !sameCalendarDay(d.getTime(), pendingDate.getTime());
                             setPendingDate(d);
+                            setDatePicked(true);
                             if (dateMoved) {
                                 setOptionValues(clearDayPickers(optionValues));
                             }
                         }}
                         time={pendingTime ?? PICKER_TIME}
-                        onTimeChange={(t, via) => {
-                            setPendingTime(t);
-                            setTimeVia24h(via === '24h');
-                        }}
-                        dateLabel="First Due Date"
+                        onTimeChange={timePicked}
+                        dateLabel={dateLabelTextOf(editKind)}
                         timeLabel="Time"
+                        yearOfBirth={keepsBirthYearOf(editKind)}
                         onValidityChange={setTypedDateValid}
+                        optionalTime={timeCode === 'ifTimeSet'}
+                        timeSet={timeCode === 'ifTimeSet' ? timeSet : true}
+                        onClearTime={timeCode === 'ifTimeSet' ? () => {
+                            setTimeSet(false);
+                            setTimeSetBy('untouched');
+                            setReminders((list) => list.filter((one) => one.kind === 'clock'));
+                        } : undefined}
                     />
                 )}
 
-                {editKind === 'quarterly' && (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+                {hasQuarterlyStepOf(editKind) && (
+                    <View style={styles.chipRow}>
                         {QUARTERLY_STEP_CHIPS.map((step) => (
                             <Chip
                                 key={step}
@@ -562,33 +510,11 @@ export default function ItemEditScreen() {
                     </View>
                 )}
 
-                {(editKind === 'appointments' || editKind === 'birthdays') && (
+                {keepsLeadChipsOf(editKind) && (
                     <>
-                        <DateTimeControl
-                            mode="datetime"
-                            value={pendingDate}
-                            onChange={setPendingDate}
-                            time={pendingTime ?? PICKER_TIME}
-                            onTimeChange={(t, via) => {
-                                setPendingTime(t);
-                                setTimeVia24h(via === '24h');
-                                setTimeSet(true);
-                            }}
-                            onValidityChange={setTypedDateValid}
-                            dateLabel={dateLabelTextOf(editKind)}
-                            timeLabel="Time"
-                            yearOfBirth={keepsBirthYearOf(editKind)}
-                            optionalTime={editKind !== 'appointments'}
-                            timeSet={editKind === 'appointments' ? true : timeSet}
-                            onClearTime={() => {
-                                setTimeSet(false);
-                                setTimeVia24h(false);
-                                setReminders((list) => list.filter((one) => one.kind === 'clock'));
-                            }}
-                        />
                         <InputLabel roomAbove>Reminders before</InputLabel>
-                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-                            {presets.map((p) => (
+                        <View style={styles.chipRow}>
+                            {BEFORE_PRESETS.map((p) => (
                                 <Chip
                                     key={p.label}
                                     label={p.label}
@@ -601,7 +527,7 @@ export default function ItemEditScreen() {
                     </>
                 )}
 
-                <InputLabel roomAbove style={editKind === 'daily' && styles.dailyNoteLabel}>Note:</InputLabel>
+                <InputLabel roomAbove style={roomyForm && styles.roomyNoteLabel}>Note:</InputLabel>
                 <TextInput
                     style={styles.input}
                     value={note}
@@ -652,14 +578,12 @@ export default function ItemEditScreen() {
                     solid="Save"
                     onSolid={() => {
                         setShowSaveCheck(false);
-                        void persist(true);
+                        void persist();
                     }}
                 >
-                    {checkAmPm && (
-                        <Text style={styles.checkText}>
-                            Make sure the morning or evening setting is the one you mean.
-                        </Text>
-                    )}
+                    <Text style={styles.checkText}>
+                        Make sure the morning or evening setting is the one you mean.
+                    </Text>
                 </Popup>
             </Cover>
         </KeyboardAvoidingView>
@@ -683,9 +607,12 @@ const makeStyles = (t: Theme) =>
             color: t.bodyText,
             marginBottom: 4,
         },
-        dailyNameInput: { marginBottom: 12 },
-        dailyTimeSection: { paddingVertical: 36, marginVertical: 8 },
-        dailyNoteLabel: { marginTop: 28 },
+        // A kind whose table row asks for a roomy form, Daily's every-day
+        // New and Edit, gets extra room between Name, the time and Note.
+        roomyNameInput: { marginBottom: 12 },
+        roomyTimeSection: { paddingVertical: 36, marginVertical: 8 },
+        roomyNoteLabel: { marginTop: 28 },
+        chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
         checkText: { fontSize: 15, color: t.bodyText, marginBottom: 8 },
         modalBtns: {
             flexDirection: 'row',

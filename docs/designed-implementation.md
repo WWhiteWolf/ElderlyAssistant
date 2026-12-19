@@ -124,10 +124,10 @@ under **Daily on the shared list** below.
 Weekly through Bucket List already use the shared list as a thin
 route. `app/weekly.tsx` is the pattern:
 
-    return <CadenceListPage kind="weekly" returnTo="weekly" />;
+    return <CadenceListPage kind="weekly" />;
 
-`app/daily.tsx` is that same kind of route, with kind `daily` and
-returnTo `daily`. Daily's list, row, Done, and log live in
+`app/daily.tsx` is that same kind of route, with kind `daily`.
+Daily's list, row, Done, and log live in
 `components/CadenceListPage.tsx`. The Snooze popup lives in
 `components/SnoozeSelector.tsx`; the shared list supplies the item and
 accepts the chosen delay. None of those jobs stays as a second copy in
@@ -142,8 +142,8 @@ The shared page does Daily's extras. They are:
   every list, in `modules/list-move.ts`.
 - **The log key** is `daily_log`. The list does not show the log.
   Log in the header opens Daily’s log only.
-- **+ Add** opens `item-edit` with kind `daily` and `returnTo` daily
-  straight away, with no pop-up (Patrick, #161-new).
+- **+ Add** opens `item-edit` with kind `daily` straight away, with no
+  pop-up (Patrick, #161-new).
 - **Edit** on a daily reminder uses that
   item and comes back to Daily. A reminder from another page is not
   edited on Daily. A tap opens its own page. It is not saved as Daily.
@@ -478,7 +478,10 @@ nothing changed — the form keeps the time from when they opened, and
 wheels opened from no time leave it none. You stay on the form. Daily
 Set time opens the 12-hour pop-up. Quiet popup on Save when the time
 was last set with the 12-hour wheels; no popup when it was last set
-with the digit spinner. When the time box is tapped, the keypad goes
+with the digit spinner. That goes by this visit only: a saved time
+opened and left alone is not asked about, and a new reminder saved
+still at its opening noon is asked (Patrick, part five of the code
+analysis). When the time box is tapped, the keypad goes
 away and the wheels sit at the bottom of the screen, so the form stays
 in view (Patrick, #150-new; built 170-new). The form behind is not
 darkened, and takes no taps while they are open: Cancel or Done puts
@@ -864,6 +867,20 @@ be read it shows the warning (**Saved-list boundary**), and when the reminder
 is not there it says "This reminder is no longer on this phone." Either way
 there is no form and no Save.
 
+**A date set on this visit means the day the form shows** (Patrick, finding
+118 of the code analysis): April 30 picked for a reminder on the 31st is the
+30th. A date left alone keeps the series' own day when the picker could only
+show a short month's last day, so an untouched 31st stays the 31st. The form
+hands Save whether the date was set; the rule and its tests are in
+`modules/assemble-form-item.ts`.
+
+**Cancel, Back and Save go back to the page underneath, still as the
+person left it** (finding 106 of the code analysis): a long list keeps
+its place and Calendar keeps its month and its open day, because the
+page was never taken down; it reads the saved list again as it comes
+back into view. From Helper the page underneath is the Helper pop-up,
+so Save goes to the item's own page instead, with its row outlined.
+
 **An alert that comes due while New or Edit is open does not drop down
 over it** (Patrick). It goes to the phone's notification list with its
 buttons, and waits there until the person goes looking for it. Its sound
@@ -1041,7 +1058,7 @@ misses it told.
 ## Helper
 
 Helper is from Home and from Calendar. The visible name is Helper.
-The Home badge is the thinking face. The route is `app/where.tsx`. It is a
+The Home badge is the thinking face. The route is `app/helper.tsx`. It is a
 transparent screen so New can sit above it.
 
 Helper does not save an item. It asks which kind, then opens
@@ -1060,7 +1077,7 @@ No says: If it has a date and time, like a doctor's visit, that is
 Appointment. If it is something you want to do someday, with no date,
 that is Bucket List. The choices are Appointment and Bucket List.
 Cancel goes back one step. Those words are in `docs/user-guide.md`
-and in `app/where.tsx` (#104-new).
+and in `app/helper.tsx` (#104-new).
 
 ## Calendar
 
@@ -1201,9 +1218,11 @@ It shows what the phone is holding, not the saved list. The count sits
 under the header, with how much room the phone has on the line beneath.
 Rows are grouped Today, Tomorrow, This Week, Later, and Time not known.
 A heading with nothing under it is left out. A tap opens a details
-popup: where it comes from, when it fires, last due, next due, the
-banner words, and its buttons. The time is the same 12-hour clock as
-the other pages. Close puts the popup away. A line at the foot names
+popup: where it comes from, when it fires, the banner words, and its
+buttons. When it fires is the moment alone, "Friday, August 21 at
+4:15 PM" (Patrick, finding 107); the phone holds only each reminder's
+next moment, so there is nothing else to say about when. The time is
+the same 12-hour clock as the other pages. Close puts the popup away. A line at the foot names
 how many the phone is holding that this list does not show.
 
 When the phone does not answer, the page shows a warning in place of the count

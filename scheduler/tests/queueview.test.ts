@@ -10,7 +10,6 @@ import {
     formatMoment,
     groupByWhen,
     groupFor,
-    lastDueTime,
     toPending,
 } from '../queueview.ts';
 import type { PendingReminder } from '../queueview.ts';
@@ -47,62 +46,51 @@ function pending(changes: Partial<PendingReminder> = {}): PendingReminder {
         page: 'Daily',
         trigger: { kind: 'date', at: moment(22, 8) },
         nextDue: moment(22, 8),
-        lastDue: null,
         ...changes,
     };
 }
 
 export function runQueueViewTests(): void {
-    // ---- When it was last due -------------------------------------------
-
-    test('A one-off already gone by was last due at its own moment', () => {
-        assertSame(lastDueTime({ kind: 'date', at: moment(21, 9) }, NOW), moment(21, 9), 'expected nine');
-    });
-
-    test('A one-off still ahead has never been due', () => {
-        assertSame(lastDueTime({ kind: 'date', at: moment(21, 16) }, NOW), null, 'expected nothing');
-    });
-
     // ---- Turning a queue entry into a row --------------------------------
 
     test('A reminder from a page the screen knows becomes a row', () => {
-        const row = toPending(entry(), NOW);
+        const row = toPending(entry());
         assertSame(
-            { label: row?.label, page: row?.page, nextDue: row?.nextDue, lastDue: row?.lastDue },
-            { label: 'Morning pills', page: 'Daily', nextDue: moment(22, 8), lastDue: null },
+            { label: row?.label, page: row?.page, nextDue: row?.nextDue },
+            { label: 'Morning pills', page: 'Daily', nextDue: moment(22, 8) },
             'expected a Daily row',
         );
     });
 
     test('A reminder with no source is left off the list', () => {
-        assertSame(toPending(entry({ source: undefined }), NOW), null, 'expected nothing');
+        assertSame(toPending(entry({ source: undefined })), null, 'expected nothing');
     });
 
     test('A reminder from a source the screen cannot name is left off too', () => {
-        assertSame(toPending(entry({ source: 'somethingelse' }), NOW), null, 'expected nothing');
+        assertSame(toPending(entry({ source: 'somethingelse' })), null, 'expected nothing');
     });
 
     test('A Daily snooze is named separately from its base reminder', () => {
-        const row = toPending(entry({ source: 'dailysnooze' }), NOW);
+        const row = toPending(entry({ source: 'dailysnooze' }));
         assertSame(row?.page, 'Daily — snoozed', 'expected the snooze named');
     });
 
     test('A reminder with no name of its own still makes a readable row', () => {
-        const row = toPending(entry({ label: '  ' }), NOW);
+        const row = toPending(entry({ label: '  ' }));
         assertSame(row?.label, 'Unnamed reminder', 'expected the fallback');
     });
 
     test('A reminder whose firing time cannot be read keeps its name but has no times', () => {
-        const row = toPending(entry({ source: 'weeklysnooze', trigger: null }), NOW);
+        const row = toPending(entry({ source: 'weeklysnooze', trigger: null }));
         assertSame(
-            { page: row?.page, label: row?.label, nextDue: row?.nextDue, lastDue: row?.lastDue },
-            { page: 'Weekly — snoozed', label: 'Morning pills', nextDue: null, lastDue: null },
+            { page: row?.page, label: row?.label, nextDue: row?.nextDue },
+            { page: 'Weekly — snoozed', label: 'Morning pills', nextDue: null },
             'expected a named row with no times',
         );
     });
 
     test('The banner heading, sentence and buttons come across', () => {
-        const row = toPending(entry(), NOW);
+        const row = toPending(entry());
         assertSame(
             { title: row?.title, body: row?.body, categoryIdentifier: row?.categoryIdentifier },
             { title: 'Daily Routine', body: 'Time for Morning pills!', categoryIdentifier: 'routineactions' },
@@ -112,7 +100,7 @@ export function runQueueViewTests(): void {
 
     test('A weekly reminder is named Weekly', () => {
         assertSame(
-            toPending(entry({ source: 'weekly', title: 'Weekly Chore' }), NOW)?.page,
+            toPending(entry({ source: 'weekly', title: 'Weekly Chore' }))?.page,
             'Weekly',
             'expected Weekly',
         );
@@ -120,7 +108,7 @@ export function runQueueViewTests(): void {
 
     test('An Appointments reminder is named Appointments', () => {
         assertSame(
-            toPending(entry({ source: 'appointments', title: '📋 Reminder: Dentist' }), NOW)?.page,
+            toPending(entry({ source: 'appointments', title: '📋 Reminder: Dentist' }))?.page,
             'Appointments',
             'expected Appointments',
         );
@@ -128,7 +116,7 @@ export function runQueueViewTests(): void {
 
     test('A Birthdays reminder is named Birthdays', () => {
         assertSame(
-            toPending(entry({ source: 'birthdays', title: '📋 Reminder: Pat' }), NOW)?.page,
+            toPending(entry({ source: 'birthdays', title: '📋 Reminder: Pat' }))?.page,
             'Birthdays',
             'expected Birthdays',
         );
@@ -136,7 +124,7 @@ export function runQueueViewTests(): void {
 
     test('A Monthly reminder takes its page name from its source', () => {
         assertSame(
-            toPending(entry({ source: 'monthly', title: 'Different heading' }), NOW)?.page,
+            toPending(entry({ source: 'monthly', title: 'Different heading' }))?.page,
             'Monthly',
             'expected Monthly',
         );
@@ -144,7 +132,7 @@ export function runQueueViewTests(): void {
 
     test('A Quarterly reminder takes its page name from its source', () => {
         assertSame(
-            toPending(entry({ source: 'quarterly', title: 'Different heading' }), NOW)?.page,
+            toPending(entry({ source: 'quarterly', title: 'Different heading' }))?.page,
             'Quarterly',
             'expected Quarterly',
         );
@@ -152,7 +140,7 @@ export function runQueueViewTests(): void {
 
     test('A Yearly reminder takes its page name from its source', () => {
         assertSame(
-            toPending(entry({ source: 'yearly', title: 'Different heading' }), NOW)?.page,
+            toPending(entry({ source: 'yearly', title: 'Different heading' }))?.page,
             'Yearly',
             'expected Yearly',
         );
@@ -161,9 +149,9 @@ export function runQueueViewTests(): void {
     test('Each delayed cadence keeps its own page name', () => {
         assertSame(
             [
-                toPending(entry({ source: 'monthlydelay' }), NOW)?.page,
-                toPending(entry({ source: 'quarterlydelay' }), NOW)?.page,
-                toPending(entry({ source: 'yearlydelay' }), NOW)?.page,
+                toPending(entry({ source: 'monthlydelay' }))?.page,
+                toPending(entry({ source: 'quarterlydelay' }))?.page,
+                toPending(entry({ source: 'yearlydelay' }))?.page,
             ],
             ['Monthly — delayed', 'Quarterly — delayed', 'Yearly — delayed'],
             'expected each delayed cadence named directly',
@@ -270,11 +258,11 @@ export function runQueueViewTests(): void {
         assertSame(describeWhenNext(pending({ nextDue: null }), NOW), 'Time not known', 'expected the plain words');
     });
 
-    test('A one-off says it happens once', () => {
+    test('When it fires is the moment alone (Patrick, finding 107)', () => {
         assertSame(
             describeTrigger({ kind: 'date', at: moment(21, 16, 15) }),
-            'Once, on Friday, August 21 at 4:15 PM',
-            'expected the one-off sentence',
+            'Friday, August 21 at 4:15 PM',
+            'expected the moment alone',
         );
     });
 

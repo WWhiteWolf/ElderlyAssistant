@@ -17,6 +17,134 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 248-new (2026-12-18): part five finished — the pages in `app/`, ten pieces, findings 95 to 118
+
+**Commit.** Patrick said the previous sitting's work was committed.
+
+**The goal.** Part five of the code analysis, the pages in `app/`: the
+eleven findings with work left — 101, 103, 104, 105, 106, 107, 108, the
+remainders of 109, 111 and 112, and 114, 116, 117 and 118 — in a
+ten-piece order he approved, one go per piece, the wordings brought to
+him one at a time. He asked at the start that every decision be weighed
+against his rule — no easier way over the better way, any question to
+the options or to him, the same thing in one place — and audited it at
+the close.
+
+**Piece one — the parts nothing needs (112).** The unneeded parts came
+out of Edit, Settings and Home; the startup file's unused name was
+already gone.
+
+**Piece two — one-tap Save and the scrolling pop-up frame (103, 101).**
+Save takes one tap until it has finished, one guard at the one save door
+in Edit. The one pop-up frame caps its card at the screen and scrolls
+the words, title and button pair kept in view; the per-page scrolls and
+height limits came out of Helper, Scheduled Reminders' details, Feedback
+and Holiday Dates.
+
+**Piece three — the AM-or-PM question only when earned (104).** The form
+keeps how its time came to be on this visit — untouched, 12-hour wheels,
+or 24-hour box — and the check asks only for the wheels, and on a new
+reminder saved still at its opening noon (his decision). The rule is at
+Picking a time or a date in the designed implementation. The condition
+lives in the form, out of the Mac tests' reach; the form's rules became
+table-driven in piece five.
+
+**Piece four — a picked date means the day it shows (118).** The form
+hands Save whether the date was set on this visit: April 30 picked on a
+31st Monthly means the 30th (his decision); a date left alone keeps the
+series' own day. The rule is under New and Edit in the designed
+implementation; two tests hold both halves.
+
+**Piece five — the form asks the kinds' table (105).** The Edit form
+opens, checks and draws from the kinds' table: day chips by date code,
+one time control and one date-with-time control by the two codes, step
+chips and before-chips, with three new table fields (the Name box's
+suggestion and the roomy-form bit new, the date line's label already
+there). Zero kind names left in the form but the two fallbacks to Daily.
+He sees "Due Date" in place of "First Due Date" on Monthly, Quarterly
+and Yearly, the design's word. Kept with its reason: the control shows
+two different absences of a time differently.
+
+**Piece six — Back keeps your place (106, and returnTo's Edit part of
+109).** Cancel, Back and Save on Edit go back to the page underneath,
+still as the person left it — the list pages re-read on focus, so the
+saved change shows; a long list keeps its place and Calendar keeps its
+month and its open day, because the page was never taken down. From
+Helper, Save keeps its road to the item's own page. Gone: pathFor, the
+five calendar facts handed through Edit and back, Calendar's param
+reading, and returnTo on the Edit road. The rule is under New and Edit
+in the designed implementation.
+
+**Piece seven — the small copies, one home each (111 but for one bullet,
+and the rest of 109).** New `modules/page-params.ts` reads what a page
+is handed, with tests; Edit, the Log page, the list page's highlight and
+Settings' openFeedback read it. Edit's moved-date check and the
+calendar's month-start weekday and month step read the dates file.
+Settings' three time rows and the time pop-up's title read one list;
+Feedback is emptied by one door. returnTo is gone everywhere: the eight
+page files say their kind once, and the Log page finds its way back from
+the kind. The startup file's whole page list is out — one line of
+settings covers every page, only the two see-through pages keeping
+options of their own. The first version mapped the eight pages from a
+new table accessor; the piece's closing check replaced it with that
+better shape and removed the accessor. Open, his call, recorded at
+finding 111: who asks whether adding waits for payment — the list page
+pre-checks; Calendar and Helper leave it to Edit, so from there the form
+shows for a moment and goes.
+
+**Piece eight — the alert buttons' road, and the one notice (114,
+117).** What a tapped banner does is now `scheduler/bannertap.ts`: the
+tap's meaning, and every button's work through doors the startup file
+hands in, since the reminders file reaches the phone's own machinery and
+a plain file cannot import it; a body tap answers with the page to open.
+The startup file keeps only the Expo extraction, the openingReady gate,
+the dedupe, the buttons' registering and the page push. Ten tests hold
+what each button does. The "Permission Needed" Alert is out: permission
+is asked before the opening is released, so the first scheduler run
+writes the fault, and every launch with notifications off shows the one
+health notice, misses listed under it.
+
+**Piece nine — the wordings, one at a time (107, 108).** Each built at
+his word. A reminder's details on Scheduled Reminders say When it fires
+once, the moment alone — "Friday, August 21 at 4:15 PM"; "Last due",
+"Next due" and the does-not-repeat sentence are out, with the unread
+code behind them. The Backup intro says "To bring it back, tap Replace
+or Merge, then pick the file you saved with Export Backup", and what
+Replace brings is listed once, in the question, the typed holiday dates
+named there (his word: don't repeat the list). The morning hint says
+Used by "Morning of" alerts, since Birthdays use it too. The Letters and
+Page steps end at Lightest and Darkest, every step its own word.
+Decided, not changed: Settings' "Save or restore all your data" stands
+as it is — no in-between wording, because the logs join the backup soon
+(What's Next 5).
+
+**Piece ten — the Helper page's inside name (116).** `app/where.tsx` is
+`app/helper.tsx`; the route, the label and the badge id all say helper.
+The old saved badge word is translated at the one reading in
+`modules/home-badges.ts`, covering the phone's arrangement and backups,
+with a test holding it. viaHelper stays — it already carries the word.
+The session-record comments in the pages came out, their constraints
+kept in plain words, and the startup file's holiday-dates comment now
+claims only what is true. The as-Href casts stay as the standing
+pattern; typed routes would be their own question.
+
+**His closing audit** — does the work adhere to the rule? Answered in
+full: where the rule did the deciding (going back to the standing page
+over rebuild-and-patch; the startup-file shape replaced mid-piece; the
+doors handed in by necessity, the reason written down; the rename
+translated at the one reading), what came to him instead of being
+decided (who asks whether adding waits; every wording), and the two
+deliberate remaining duplications with their reasons (a test's copy of
+the see-through list, under his tests rule; the as-Href casts).
+
+**Where it ends.** Part five's ten pieces are done; the analysis stands
+at 134 findings: 114 finished, 1 withdrawn, 11 about the tests and left
+out, and 8 open. Left from part five: who asks whether adding waits (his
+word to come), and finding 115, the drawing speed-up's reports, mostly
+dissolved as the fixes landed, to be weighed on its own. What to try on
+the phone is Pending 22. TypeScript clean; the test set grew from 1031
+to 1047 of 1047.
+
 ## 247-new (2026-12-18): part four finished — the purchase and the shared-piece cleanup — and a day of decisions
 
 **Commit.** Patrick said the previous sitting's work was committed.

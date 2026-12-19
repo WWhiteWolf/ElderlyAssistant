@@ -1,13 +1,13 @@
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Popup, PopupButton } from '../components/Popup';
 import { PAGE_LABELS } from '../constants/page-names';
 
 type Stage = 'repeat' | 'every' | 'kind';
 
 /** Helper — a transparent route so New can sit above it on the stack. */
-export default function WhereScreen() {
+export default function HelperScreen() {
     const router = useRouter();
     const [stage, setStage] = useState<Stage>('repeat');
 
@@ -57,31 +57,19 @@ export default function WhereScreen() {
     }
 
     return (
-        <Popup title={title} heightLimit="90%" quiet="Cancel" onQuiet={cancel}>
-            <ScrollView
-                style={stage === 'kind' ? styles.scroll : undefined}
-                contentContainerStyle={styles.scrollBody}
-                keyboardShouldPersistTaps="handled"
-            >
-                {choices.map((choice) => (
-                    <PopupButton
-                        key={choice.label}
-                        label={choice.label}
-                        onPress={choice.onPress}
-                        style={styles.choice}
-                    />
-                ))}
-            </ScrollView>
+        <Popup title={title} quiet="Cancel" onQuiet={cancel}>
+            {choices.map((choice) => (
+                <PopupButton
+                    key={choice.label}
+                    label={choice.label}
+                    onPress={choice.onPress}
+                    style={styles.choice}
+                />
+            ))}
         </Popup>
     );
 }
 
 const styles = StyleSheet.create({
-    scroll: {
-        flexGrow: 0,
-    },
-    scrollBody: {
-        flexGrow: 1,
-    },
     choice: { marginBottom: 8 },
 });

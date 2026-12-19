@@ -23,8 +23,14 @@ export const HOME_BADGES: HomeBadge[] = [
     { id: 'weekly', label: PAGE_LABELS.weekly, icon: '🗓️' },
     { id: 'calendar', label: PAGE_LABELS.calendar, icon: '📅' },
     { id: 'daily', label: PAGE_LABELS.daily, icon: '☀️' },
-    { id: 'where', label: PAGE_LABELS.where, icon: '🤔' },
+    { id: 'helper', label: PAGE_LABELS.helper, icon: '🤔' },
 ];
+
+/**
+ * A badge's earlier name, still in arrangements and backups saved before the
+ * page took its own word: Helper was `where`. The one reading below lands it.
+ */
+const RENAMED_BADGES: Record<string, string> = { where: 'helper' };
 
 export function parseSavedHomeOrder(raw: string | null): string[] | null {
     if (raw == null || raw === '') return null;
@@ -44,7 +50,8 @@ export function applySavedHomeOrder(saved: string[] | null): HomeBadge[] {
     const seen = new Set<string>();
     const out: HomeBadge[] = [];
     if (saved) {
-        for (const id of saved) {
+        for (const savedId of saved) {
+            const id = RENAMED_BADGES[savedId] ?? savedId;
             const one = byId.get(id);
             if (!one || seen.has(id)) continue;
             out.push(one);

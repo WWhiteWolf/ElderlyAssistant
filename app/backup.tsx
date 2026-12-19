@@ -130,7 +130,7 @@ export default function BackupScreen() {
         if (!backup) return;
         Alert.alert(
             'Replace reminders?',
-            'This will replace the reminders currently in the app with the contents of this backup. The name, the app look, the home arrangement, and the reminder times come from the backup when the file has them. The notes about missed reminders and whether reminders ran will come off. This cannot be undone.'
+            'This will replace the reminders currently in the app with the contents of this backup. The name, the app look, the home arrangement, the reminder times, and the holiday dates you typed come from the backup when the file has them. The notes about missed reminders and whether reminders ran will come off. This cannot be undone.'
                 + leftOutWords(backup.leftOutNames),
             [
                 { text: 'Cancel', style: 'cancel' },
@@ -178,10 +178,11 @@ export default function BackupScreen() {
                     {Platform.OS === 'android'
                         ? 'Save your reminders into a folder you choose on the phone. '
                         : 'Save your reminders to a file you can keep in Files, iCloud, or Google Drive. '}
-                    Choose, replace, or merge to pick a file. Replace puts
-                    the backup's reminders in place of what is here, and writes the
-                    name, the app look, the home arrangement, and the reminder times
-                    when the file has them. Merge keeps what is here and adds from the backup only
+                    To bring it back, tap Replace or Merge, then pick the
+                    file you saved with Export Backup. Replace puts the
+                    backup's reminders in place of what is here, along with
+                    your settings when the file has them.
+                    Merge keeps what is here and adds from the backup only
                     what is not already here. Merge leaves Settings, and the
                     home arrangement, as they are on this phone.
                 </Text>
@@ -209,8 +210,6 @@ export default function BackupScreen() {
     );
 }
 
-// Styles are built from the active theme when the page draws — the
-// makeStyles(theme) pattern from home.tsx (#45).
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         container: { flex: 1, backgroundColor: t.pageBackground },

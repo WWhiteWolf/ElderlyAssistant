@@ -20,6 +20,7 @@ import { Theme } from '../constants/theme-colors';
 import { appointmentWarningLines } from '../modules/one-time-to-appointment';
 import { placeInList, rowUnderPlace } from '../modules/list-place';
 import { ownPageOf } from '../modules/own-page';
+import { asParam } from '../modules/page-params';
 import { dailyRowLabel, formatItemWhen } from '../modules/row-lines';
 import { phoneStorage } from '../modules/phone-storage';
 import { DEFAULT_CLOCK_TIMES, readClockTimes } from '../scheduler/clocktimes';
@@ -142,10 +143,8 @@ function MeasuredRow({
 
 export default function CadenceListPage({
     kind,
-    returnTo,
 }: {
     kind: ReminderKind;
-    returnTo: string;
 }) {
     const router = useRouter();
     const theme = useTheme();
@@ -179,9 +178,10 @@ export default function CadenceListPage({
     const draggingIdRef = useRef<string | null>(null);
     const dragCells = useRef<{ y: number; h: number }[] | null>(null);
 
-    const { highlight } = useLocalSearchParams<{ highlight?: string }>();
+    const { highlight } = useLocalSearchParams<{ highlight?: string | string[] }>();
     useEffect(() => {
-        if (typeof highlight === 'string' && highlight) setHighlightId(highlight);
+        const shown = asParam(highlight);
+        if (shown) setHighlightId(shown);
     }, [highlight]);
 
     useReadWhenSeen(useCallback(async () => {
@@ -454,7 +454,7 @@ export default function CadenceListPage({
                                 <HeaderButton
                                     label={PAGE_LABELS.log}
                                     onPress={() => {
-                                        router.push({ pathname: '/log', params: { kind, returnTo } } as Href);
+                                        router.push({ pathname: '/log', params: { kind } } as Href);
                                     }}
                                 />
                                 <HeaderButton
@@ -462,7 +462,7 @@ export default function CadenceListPage({
                                     onPress={() => {
                                         void addingAndChangingWaits().then((waits) => {
                                             if (waits) return;
-                                            router.push({ pathname: '/item-edit', params: { kind, returnTo } } as Href);
+                                            router.push({ pathname: '/item-edit', params: { kind } } as Href);
                                         });
                                     }}
                                 />
@@ -549,7 +549,7 @@ export default function CadenceListPage({
                                             }
                                             void addingAndChangingWaits().then((waits) => {
                                                 if (waits) return;
-                                                router.push({ pathname: '/item-edit', params: { id: item.id, kind: item.kind, returnTo } } as Href);
+                                                router.push({ pathname: '/item-edit', params: { id: item.id, kind: item.kind } } as Href);
                                             });
                                         }}
                                         onDragStart={beginDrag}

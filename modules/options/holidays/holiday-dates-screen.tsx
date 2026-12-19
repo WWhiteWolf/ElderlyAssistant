@@ -12,7 +12,7 @@
 
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../constants/Themes';
 import { Theme } from '../../../constants/theme-colors';
 import { Popup } from '../../../components/Popup';
@@ -46,38 +46,34 @@ export default function HolidayDatesScreen() {
     return (
         <Popup
             title={`Holiday Dates for ${year}`}
-            heightLimit="90%"
             quiet="Done"
             onQuiet={() => router.back()}
         >
-                <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
-                    {reading === 'unread' ? <RemindersUnread /> : datesUnread ? <TypedDatesUnread /> : (
-                        <Text style={styles.hint}>
-                            Tap the question marks to pick each date. A date is used by every reminder with that holiday ticked.
-                        </Text>
-                    )}
-                    {reading === 'read' && !datesUnread && holidays.length === 0 && (
-                        <Text style={styles.hint}>Every ticked holiday has its date.</Text>
-                    )}
-                    {!datesUnread && holidays.map((holiday, index) => (
-                        <View key={holiday.holidayIdText} style={index > 0 ? styles.rowBorder : undefined}>
-                            <HolidayDateRow
-                                holiday={holiday}
-                                year={year}
-                                leading={<Text style={styles.rowName}>{holiday.nameText}</Text>}
-                                typing={typingId === holiday.holidayIdText}
-                                onTypingChange={(open) => setTypingId(open ? holiday.holidayIdText : null)}
-                            />
-                        </View>
-                    ))}
-                </ScrollView>
+            {reading === 'unread' ? <RemindersUnread /> : datesUnread ? <TypedDatesUnread /> : (
+                <Text style={styles.hint}>
+                    Tap the question marks to pick each date. A date is used by every reminder with that holiday ticked.
+                </Text>
+            )}
+            {reading === 'read' && !datesUnread && holidays.length === 0 && (
+                <Text style={styles.hint}>Every ticked holiday has its date.</Text>
+            )}
+            {!datesUnread && holidays.map((holiday, index) => (
+                <View key={holiday.holidayIdText} style={index > 0 ? styles.rowBorder : undefined}>
+                    <HolidayDateRow
+                        holiday={holiday}
+                        year={year}
+                        leading={<Text style={styles.rowName}>{holiday.nameText}</Text>}
+                        typing={typingId === holiday.holidayIdText}
+                        onTypingChange={(open) => setTypingId(open ? holiday.holidayIdText : null)}
+                    />
+                </View>
+            ))}
         </Popup>
     );
 }
 
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
-        scroll: { flexGrow: 0 },
         hint: { fontSize: 15, color: t.bodyText, lineHeight: 21, marginBottom: 8 },
         rowBorder: { borderTopWidth: 0.5, borderTopColor: t.cardBorder },
         rowName: { flex: 1, fontSize: 16, color: t.cardTitle },

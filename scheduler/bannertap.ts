@@ -1,0 +1,157 @@
+// What a tapped banner does.
+//
+// The root housing only passes the tap along: it hands the tap's plain facts
+// here with the doors the work goes through, so Node can prove every step on
+// a Mac. Which button exists on which banner is `banneractions.ts`; this file
+// is what happens when one is tapped.
+
+import type { Href } from 'expo-router';
+import { appLog } from '../modules/app-log.ts';
+import { tapOn } from '../modules/not-saved.ts';
+import { pageOfAlert } from '../modules/own-page.ts';
+import {
+    bannerActionOf,
+    bannerButtonsCodeOf,
+    pushBackStampOf,
+    type BannerActionDefinition,
+} from './banneractions.ts';
+import { responseWaitsForOpening } from './opening.ts';
+import type { PushBack, TapPlace } from './shown-on-date.ts';
+import { readDueAt, readTrigger } from './types.ts';
+
+/** One tap on a banner, as the root housing hands it over. */
+export interface BannerTap {
+    /** True for a tap on the banner's own words rather than a button. */
+    bodyTapBit: boolean;
+    /** The tapped button's code, from the phone. */
+    actionCode: string;
+    /** The banner's button-set name, as the phone carries it. */
+    categoryName?: string;
+    /** What the banner carries. */
+    carried?: Record<string, unknown>;
+    /** The moment the phone delivered the banner. */
+    deliveredAt: number;
+}
+
+/** The doors a tapped button acts through, supplied by the root housing. */
+export interface BannerTapDoors {
+    /** OK on an early reminder is written down, so "Coming up" clears. */
+    recordEarlyOk: (
+        id: string,
+        firedAt: number,
+        due: number | null,
+        earlyReminderBit: boolean,
+        what?: string,
+    ) => Promise<void>;
+    markReminderDone: (id: string, due: number | null, tap: TapPlace, what?: string) => Promise<void>;
+    skipReminder: (id: string, due: number | null, tap: TapPlace, what?: string) => Promise<void>;
+    snoozeReminder: (
+        id: string,
+        push: PushBack,
+        due: number | null,
+        tap: TapPlace,
+        what?: string,
+    ) => Promise<unknown>;
+}
+
+/** The tapped button's definition, or nothing when it is not one of ours. */
+function tapActionOf(tap: BannerTap): BannerActionDefinition | undefined {
+    const categoryCode = bannerButtonsCodeOf(tap.categoryName);
+    return categoryCode ? bannerActionOf(categoryCode, tap.actionCode) : undefined;
+}
+
+/**
+ * Whether the tap is one the app registered, and whether it opens Memory and
+ * so must wait for the root to be ready. Nothing when it is not one of ours.
+ */
+export function bannerTapMeaningOf(tap: BannerTap): { opensMemoryBit: boolean } | null {
+    if (tap.bodyTapBit) return { opensMemoryBit: true };
+    const actionDefinition = tapActionOf(tap);
+    if (!actionDefinition) return null;
+    return {
+        opensMemoryBit: responseWaitsForOpening(false, actionDefinition.leavesAppClosedBit),
+    };
+}
+
+/**
+ * When the banner spoke: the moment the scheduler set it for, which it
+ * carries, or else the moment the phone delivered it.
+ */
+function firedAtOf(tap: BannerTap): number {
+    const fires = readTrigger(tap.carried?.fires);
+    return fires ? fires.at : tap.deliveredAt;
+}
+
+/**
+ * Do what the tapped banner asks, through the doors handed in. A tap on the
+ * banner's own words does no work here: it answers with the reminder's own
+ * page for the root to open once the opening sequence allows, or with nothing
+ * when the banner is not a reminder's. Every button answers with nothing.
+ */
+export async function bannerTapWork(tap: BannerTap, doors: BannerTapDoors): Promise<Href | null> {
+    if (tap.bodyTapBit) return pageOfAlert(tap.carried);
+
+    const actionDefinition = tapActionOf(tap);
+    if (!actionDefinition) return null;
+
+    const carried = tap.carried;
+
+    // How this tap is named if it cannot be saved.
+    const what = typeof carried?.label === 'string'
+        ? tapOn(actionDefinition.buttonTitle, carried.label)
+        : undefined;
+
+    // The time its banner was sent for, which the banner carries.
+    const dueAt = readDueAt(carried?.dueAt);
+
+    // OK acknowledges. On an early reminder it is also written down, so the
+    // "Coming up" line clears. Then accepts the shifted last day and changes
+    // nothing.
+    if (actionDefinition.effectCode === 'acknowledge') {
+        const okItemId = carried?.itemId as string | undefined;
+        if (okItemId) {
+            void appLog.itemLine({
+                at: Date.now(),
+                id: okItemId,
+                name: typeof carried?.label === 'string' ? carried.label : '',
+                what: 'ok',
+                ...(dueAt === null ? {} : { due: dueAt }),
+                from: 'alert',
+            });
+            await doors.recordEarlyOk(
+                okItemId,
+                firedAtOf(tap),
+                dueAt,
+                carried?.earlyReminderBit === true,
+                what,
+            );
+        }
+        return null;
+    }
+    if (actionDefinition.effectCode === 'keepShiftedDay') return null;
+
+    // Each button acts on that time. The door it goes through says whether it
+    // is still there to act on: an old banner, or a second tap, changes
+    // nothing.
+    const itemId = carried?.itemId as string | undefined;
+    if (!itemId || dueAt === null) return null;
+
+    if (actionDefinition.effectCode === 'done') {
+        await doors.markReminderDone(itemId, dueAt, 'alert', what);
+        return null;
+    }
+
+    if (actionDefinition.effectCode === 'skip') {
+        await doors.skipReminder(itemId, dueAt, 'alert', what);
+        return null;
+    }
+
+    const calculationCode = actionDefinition.pushBackCalculationCode;
+    const wordCode = actionDefinition.pushBackWordCode;
+    if (!calculationCode || !wordCode) return null;
+    await doors.snoozeReminder(itemId, {
+        wordCode,
+        stampAt: (from, item) => pushBackStampOf(calculationCode, from, item),
+    }, dueAt, 'alert', what);
+    return null;
+}

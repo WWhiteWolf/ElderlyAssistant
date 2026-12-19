@@ -125,6 +125,17 @@ interface ScreenRulesFields {
      * The date line on New and Edit. Left off, it is Due Date.
      */
     dateLabelText?: string;
+    /**
+     * What the empty Name box suggests on New and Edit. Left off, it is
+     * "What needs to be done?".
+     */
+    namePlaceholderText?: string;
+    /**
+     * New and Edit leave plenty of room between Name, the time and Note
+     * ("Daily's every-day New and Edit have plenty of room", the design's
+     * New and Edit section). Left off, the form is at its usual spacing.
+     */
+    roomyEditFormBit?: true;
     /** True when Save keeps the reminders-before chips. */
     keepsLeadChipsBit: boolean;
     /**
@@ -475,6 +486,8 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         dateWriteCode: 'none',
         timeWriteCode: 'ifPendingTime',
         allowedOptionIds: ['whenMissed'],
+        namePlaceholderText: 'e.g. Breakfast, Morning Medication',
+        roomyEditFormBit: true,
         keepsLeadChipsBit: false,
         bannerTitleTextOf: () => 'Daily Routine',
         bannerButtonsCode: 'routineactions',
@@ -500,6 +513,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         // Weekly has no Holidays; it has Fixed or flexible (Patrick, #157-new,
         // in place of the #119-new Thanksgiving move).
         allowedOptionIds: ['flexible', 'whenMissed'],
+        namePlaceholderText: 'e.g. Trash, Laundry',
         keepsLeadChipsBit: false,
         bannerTitleTextOf: () => 'Weekly Chore',
         bannerButtonsCode: 'weeklyactions',
@@ -630,6 +644,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         keepsBirthYearBit: true,
         noFromLineOnDailyBit: true,
         dateLabelText: 'Birthdate',
+        namePlaceholderText: 'e.g. someone’s name',
         waitsUntilNearDays: 60,
         bannerButtonsCode: 'birthdayactions',
         nameOf: birthdayRowName,
@@ -841,6 +856,16 @@ export function tableOrderOf(kind: ReminderItem['kind']): number {
 /** The date line on New and Edit, or Due Date when the table leaves it off. */
 export function dateLabelTextOf(kind: ReminderItem['kind']): string {
     return rulesByKind[kind].dateLabelText ?? 'Due Date';
+}
+
+/** The empty Name box's suggestion on New and Edit, from the table. */
+export function namePlaceholderTextOf(kind: ReminderItem['kind']): string {
+    return rulesByKind[kind].namePlaceholderText ?? 'What needs to be done?';
+}
+
+/** True when New and Edit leave extra room between the form's parts. */
+export function roomyEditFormOf(kind: ReminderItem['kind']): boolean {
+    return rulesByKind[kind].roomyEditFormBit === true;
 }
 
 /** True when this kind writes a Quarterly step. */

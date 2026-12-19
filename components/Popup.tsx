@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
@@ -44,12 +44,14 @@ export function PopupButton({
  * Undarkened, the card carries a shadow instead, to set it apart.
  * Most pop-ups sit inside a Cover; the see-through pages draw it as
  * their whole screen.
+ *
+ * The card never grows past the screen: its words scroll, and the title
+ * and the button pair stay in view, so no pop-up has to remember to.
  */
 export function Popup({
     title,
     darkened = true,
     atBottom = false,
-    heightLimit,
     avoidKeyboard = false,
     quiet,
     onQuiet,
@@ -60,8 +62,6 @@ export function Popup({
     title?: string;
     darkened?: boolean;
     atBottom?: boolean;
-    /** The most of the screen's height the card may take, such as '90%'. */
-    heightLimit?: `${number}%`;
     avoidKeyboard?: boolean;
     /** The quiet button of the pair, by its label. */
     quiet?: string;
@@ -83,9 +83,11 @@ export function Popup({
                 atBottom ? [styles.overlayAtBottom, { paddingBottom: 12 + insets.bottom }] : styles.overlayMiddle,
             ]}
         >
-            <View style={[styles.card, !darkened && styles.cardUndarkened, heightLimit !== undefined && { maxHeight: heightLimit }]}>
+            <View style={[styles.card, !darkened && styles.cardUndarkened]}>
                 {title !== undefined && <Text style={styles.title}>{title}</Text>}
-                {children}
+                <ScrollView style={styles.words} keyboardShouldPersistTaps="handled">
+                    {children}
+                </ScrollView>
                 {(quiet !== undefined || solid !== undefined) && (
                     <View style={styles.buttonRow}>
                         {quiet !== undefined && onQuiet !== undefined && (
@@ -132,6 +134,13 @@ const makeStyles = (t: Theme) =>
             borderWidth: 0.5,
             borderColor: t.cardBorder,
             width: '100%',
+            maxHeight: '90%',
+        },
+        // The words take their own height and give way to the title and the
+        // buttons when the card is at its limit, scrolling instead of growing.
+        words: {
+            flexGrow: 0,
+            flexShrink: 1,
         },
         // A shadow and a firmer edge set the card apart when the page
         // behind it is not darkened.

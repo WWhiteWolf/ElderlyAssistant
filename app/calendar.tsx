@@ -1,5 +1,5 @@
-import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useRouter, type Href } from 'expo-router';
+import { useMemo, useState } from 'react';
 import {
     ScrollView,
     StyleSheet,
@@ -12,18 +12,11 @@ import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import { HeaderButton, HomeButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { RemindersUnread, useSavedReminders } from '../components/SavedReminders';
-import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, timeOfDayOf, timeOfDayOrder } from '../constants/dates';
+import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, monthAhead, timeOfDayOf, timeOfDayOrder, weekdayOf } from '../constants/dates';
 import { dayListNameWithTime } from '../modules/row-lines';
 import { leftOffCalendarOf, monthCellNameOf } from '../scheduler/translators/translate';
 import { shadedDaysForItem } from '../modules/reminder-items';
 import type { ReminderItem } from '../modules/reminder-types';
-
-function asNum(value: string | string[] | undefined): number | undefined {
-    const raw = Array.isArray(value) ? value[0] : value;
-    if (raw == null || raw === '') return undefined;
-    const n = Number(raw);
-    return Number.isFinite(n) ? n : undefined;
-}
 
 function sortByTimeThenLabel(items: ReminderItem[]): ReminderItem[] {
     return items.slice().sort((a, b) => {
@@ -50,7 +43,7 @@ function eventsForMonth(items: ReminderItem[], year: number, month: number): Rem
 }
 
 function monthCells(year: number, month: number): (number | null)[][] {
-    const startPad = new Date(year, month, 1).getDay();
+    const startPad = weekdayOf({ year, month, day: 1 });
     const lastDay = daysInMonth(year, month);
     const cells: (number | null)[] = [
         ...Array.from({ length: startPad }, () => null),
@@ -66,36 +59,10 @@ export default function CalendarScreen() {
     const router = useRouter();
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const params = useLocalSearchParams<{
-        viewYear?: string | string[];
-        viewMonth?: string | string[];
-        dayYear?: string | string[];
-        dayMonth?: string | string[];
-        dayDate?: string | string[];
-    }>();
-
-    const paramViewYear = asNum(params.viewYear);
-    const paramViewMonth = asNum(params.viewMonth);
-    const paramDayYear = asNum(params.dayYear);
-    const paramDayMonth = asNum(params.dayMonth);
-    const paramDayDate = asNum(params.dayDate);
-
     const now = new Date();
-    const [viewYear, setViewYear] = useState(paramViewYear ?? now.getFullYear());
-    const [viewMonth, setViewMonth] = useState(paramViewMonth ?? now.getMonth());
-    const [selectedDay, setSelectedDay] = useState<{ year: number; month: number; date: number } | null>(
-        paramDayYear != null && paramDayMonth != null && paramDayDate != null
-            ? { year: paramDayYear, month: paramDayMonth, date: paramDayDate }
-            : null,
-    );
-
-    useEffect(() => {
-        if (paramViewYear != null) setViewYear(paramViewYear);
-        if (paramViewMonth != null) setViewMonth(paramViewMonth);
-        if (paramDayYear != null && paramDayMonth != null && paramDayDate != null) {
-            setSelectedDay({ year: paramDayYear, month: paramDayMonth, date: paramDayDate });
-        }
-    }, [paramViewYear, paramViewMonth, paramDayYear, paramDayMonth, paramDayDate]);
+    const [viewYear, setViewYear] = useState(now.getFullYear());
+    const [viewMonth, setViewMonth] = useState(now.getMonth());
+    const [selectedDay, setSelectedDay] = useState<{ year: number; month: number; date: number } | null>(null);
 
     const saved = useSavedReminders();
     const items = useMemo(() => (saved === null || saved.failed ? [] : saved.items), [saved]);
@@ -106,33 +73,19 @@ export default function CalendarScreen() {
         : [];
 
     const shiftMonth = (delta: number) => {
-        const next = new Date(viewYear, viewMonth + delta, 1);
-        setViewYear(next.getFullYear());
-        setViewMonth(next.getMonth());
+        const next = monthAhead(viewYear, viewMonth, delta);
+        setViewYear(next.year);
+        setViewMonth(next.month);
     };
 
-    const closeDayList = () => {
-        setSelectedDay(null);
-        // The generated router list does not know this screen yet.
-        router.replace({
-            pathname: '/calendar',
-            params: { viewYear: String(viewYear), viewMonth: String(viewMonth) },
-        } as unknown as Href);
-    };
+    const closeDayList = () => setSelectedDay(null);
 
-    const openItem = (item: ReminderItem, day: { year: number; month: number; date: number }) => {
+    // Edit goes back to this page as it stands, month and day still open, so
+    // it is handed only the reminder (finding 106).
+    const openItem = (item: ReminderItem) => {
         router.push({
             pathname: '/item-edit',
-            params: {
-                id: item.id,
-                kind: item.kind,
-                returnTo: 'calendar',
-                viewYear: String(viewYear),
-                viewMonth: String(viewMonth),
-                dayYear: String(day.year),
-                dayMonth: String(day.month),
-                dayDate: String(day.date),
-            },
+            params: { id: item.id, kind: item.kind },
         } as Href);
     };
 
@@ -162,7 +115,7 @@ export default function CalendarScreen() {
                     </TouchableOpacity>
                 </View>
             }
-            right={<HeaderButton label={PAGE_LABELS.where} onPress={() => router.push('/where' as Href)} />}
+            right={<HeaderButton label={PAGE_LABELS.helper} onPress={() => router.push('/helper' as Href)} />}
         />
     );
 
@@ -221,7 +174,7 @@ export default function CalendarScreen() {
                 <TouchableOpacity
                     key={item.id}
                     style={styles.dayRow}
-                    onPress={() => selectedDay && openItem(item, selectedDay)}
+                    onPress={() => openItem(item)}
                 >
                     <Text style={styles.dayRowLabel}>{dayListNameWithTime(item)}</Text>
                 </TouchableOpacity>

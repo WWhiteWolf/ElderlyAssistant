@@ -34,10 +34,19 @@ function seriesDayOf(pending: Date, existingDay: number | undefined): number {
     return pendingDay;
 }
 
-function writePendingDate(next: ReminderItem, pending: Date, existingDay: number | undefined): void {
+function writePendingDate(
+    next: ReminderItem,
+    pending: Date,
+    existingDay: number | undefined,
+    datePicked: boolean,
+): void {
     next.year = pending.getFullYear();
     next.month = pending.getMonth();
-    next.day = seriesDayOf(pending, existingDay);
+    // A date set on this visit means the day it shows: April 30 picked for a
+    // reminder on the 31st is the 30th (Patrick, finding 118). Left alone,
+    // the series' own day stands when the picker could only show a short
+    // month's last day.
+    next.day = datePicked ? pending.getDate() : seriesDayOf(pending, existingDay);
 }
 
 const SCHEDULE_FIELDS = [
@@ -77,6 +86,13 @@ export type AssembleFormParts = {
     pendingTime: TimeOfDay | null;
     /** The form's picked day. Its clock time means nothing; the time above is the time. */
     pendingDate: Date;
+    /**
+     * True when the date was set on this visit, by the spinners or by typing:
+     * the saved day is then the day the form shows. Left out or false, the
+     * date was left as the page opened it, and a series day the picker could
+     * not show, the 31st in a 30-day month, is kept.
+     */
+    datePicked?: boolean;
     timeSet: boolean;
     reminders: LeadReminder[];
     quarterlyStep: QuarterlyStepCode;
@@ -109,7 +125,7 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
         delete next.year;
         delete next.month;
     } else if (dateCode === 'pickedDate') {
-        writePendingDate(next, parts.pendingDate, parts.existing?.day);
+        writePendingDate(next, parts.pendingDate, parts.existing?.day, parts.datePicked === true);
     }
 
     const timeCode = timeWriteCodeOf(kind);

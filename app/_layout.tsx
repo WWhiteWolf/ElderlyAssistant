@@ -11,9 +11,8 @@ import { typedDateStore } from '../modules/options/holidays/holiday-dates';
 import { showNewYearNotice } from '../modules/options/holidays/new-year-notice';
 import { alertShowingNow, pagesOpenAre } from '../modules/alert-showing';
 import { refreshApplePurchase } from '../modules/apple-purchase';
-import { NOT_SAVED_TITLE, TRY_AGAIN, notSavedIsSaidBy, tapOn } from '../modules/not-saved';
+import { NOT_SAVED_TITLE, TRY_AGAIN, notSavedIsSaidBy } from '../modules/not-saved';
 import { appLog } from '../modules/app-log';
-import { pageOfAlert } from '../modules/own-page';
 import { phoneStorage } from '../modules/phone-storage';
 import {
     markReminderDone,
@@ -22,39 +21,21 @@ import {
     snoozeReminder,
 } from '../modules/reminder-items';
 import {
-  bannerActionOf,
   bannerActionsOf,
-  bannerButtonsCodeOf,
   bannerButtonsCodes,
-  pushBackStampOf,
   retiredButtonsCodesOf,
 } from '../scheduler/banneractions';
+import { bannerTapMeaningOf, bannerTapWork, type BannerTap } from '../scheduler/bannertap';
 import { showHealthNotice } from '../scheduler/notice';
 import {
   persistedResponseChecker,
-  responseWaitsForOpening,
   rootOpeningCycle,
 } from '../scheduler/opening';
 import { runScheduler } from '../scheduler/scheduler';
-import { readDueAt, readTrigger } from '../scheduler/types';
-
-/**
- * When the alert spoke: the moment the scheduler set it for, which it carries,
- * or else the moment the phone delivered it.
- */
-function alertFiredAt(response: Notifications.NotificationResponse): number {
-  const data = response.notification.request.content.data as Record<string, unknown> | undefined;
-  const fires = readTrigger(data?.fires);
-  if (fires) return fires.at;
-  return response.notification.date * 1000;
-}
-
-const LIST_PAGE = { headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false } as const;
 
 // Pages drawn over the page that opened them, which stays in view behind.
-const SEE_THROUGH_PAGES = ['holiday-dates', 'where'];
+const SEE_THROUGH_PAGES = ['holiday-dates', 'helper'];
 const SEE_THROUGH_PAGE = {
-  headerShown: false,
   presentation: 'transparentModal',
   contentStyle: { backgroundColor: 'transparent' },
   animation: 'fade',
@@ -82,7 +63,6 @@ function RootHousing() {
   const [openingReady, setOpeningReady] = useState(false);
   const response = Notifications.useLastNotificationResponse();
   const appStateRef = useRef(AppState.currentState);
-  const firstNoticeEnabledRef = useRef(true);
   const initialOpeningStartedRef = useRef(false);
   const openingCycleRef = useRef<ReturnType<typeof rootOpeningCycle> | null>(null);
   const responseCheckerRef = useRef<((key: string) => Promise<boolean>) | null>(null);
@@ -130,18 +110,20 @@ function RootHousing() {
     let cancelled = false;
 
     void (async () => {
-      // The holiday dates the person typed, read before the first scheduler
-      // run, so every reminder is armed with them. While they cannot be read,
-      // each opening reads them again (`scheduler/opening.ts`).
+      // The holiday dates the person typed, read before the opening begins,
+      // so every reminder the opening sets is armed with them. An alert button
+      // answered with the app closed does not wait for the opening, so it can
+      // run sooner. While the dates cannot be read, each opening reads them
+      // again (`scheduler/opening.ts`).
       await typedDateStore.read();
       if (cancelled) return;
 
-      const { status } = await Notifications.requestPermissionsAsync();
+      // Permission is asked for before the opening begins, so the first
+      // scheduler run already knows the answer. When it is denied, that run
+      // writes the fault, and the one notice speaks of it with any missed
+      // reminders under it (finding 117); no separate pop-up speaks here.
+      await Notifications.requestPermissionsAsync();
       if (cancelled) return;
-      if (status !== 'granted') {
-        Alert.alert('Permission Needed', 'Please enable notifications in settings.');
-      }
-      firstNoticeEnabledRef.current = status === 'granted';
       setOpeningReady(true);
     })();
 
@@ -156,16 +138,15 @@ function RootHousing() {
   useEffect(() => {
     if (!openingReady) return;
 
-    // The opening's work, the same at every opening but for the health notice
-    // on the first launch.
-    const openingWork = (health: () => Promise<void>) => ({
+    // The opening's work, the same at every opening.
+    const openingWork = {
       askApplePurchase: () => { void refreshApplePurchase(); },
       logOpened: () => appLog.opened(Date.now()),
       readHolidayDates: typedDateStore.readWhileUnread,
       runScheduler,
-      showHealthNotice: health,
+      showHealthNotice,
       showNewYearNotice,
-    });
+    };
 
     appStateRef.current = AppState.currentState;
     const sub = AppState.addEventListener('change', (next) => {
@@ -176,18 +157,14 @@ function RootHousing() {
         appStateRef.current.match(/inactive|background/)
         && next === 'active'
       ) {
-        void openingCycle.begin(openingWork(showHealthNotice));
+        void openingCycle.begin(openingWork);
       }
       appStateRef.current = next;
     });
 
     if (!initialOpeningStartedRef.current) {
       initialOpeningStartedRef.current = true;
-      void openingCycle.begin(
-        // The existing permission alert already speaks on a denied first launch.
-        openingWork(firstNoticeEnabledRef.current ? showHealthNotice : async () => {}),
-        AppState.currentState !== 'background',
-      );
+      void openingCycle.begin(openingWork, AppState.currentState !== 'background');
     }
 
     return () => {
@@ -226,97 +203,41 @@ function RootHousing() {
   useEffect(() => {
     if (!response) return;
 
-    const action = response.actionIdentifier;
-    const bodyTap = action === Notifications.DEFAULT_ACTION_IDENTIFIER;
-    const categoryCode = bodyTap
-      ? undefined
-      : bannerButtonsCodeOf(response.notification.request.content.categoryIdentifier);
-    const actionDefinition = categoryCode
-      ? bannerActionOf(categoryCode, action)
-      : undefined;
-    if (!bodyTap && !actionDefinition) return;
+    // The tap's plain facts. What a tap does lives in
+    // `scheduler/bannertap.ts`, where the Mac tests reach it; this file only
+    // passes the tap along.
+    const tap: BannerTap = {
+      bodyTapBit: response.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER,
+      actionCode: response.actionIdentifier,
+      categoryName: response.notification.request.content.categoryIdentifier ?? undefined,
+      carried: response.notification.request.content.data as Record<string, unknown> | undefined,
+      deliveredAt: response.notification.date * 1000,
+    };
+    const meaning = bannerTapMeaningOf(tap);
+    if (!meaning) return;
 
     // A body tap and every action that opens Memory wait until the root can
     // safely house them. OK and Skip keep their closed-app behavior.
-    const opensMemory = responseWaitsForOpening(
-      bodyTap,
-      actionDefinition?.leavesAppClosedBit,
-    );
-    if (opensMemory && !openingReady) return;
+    if (meaning.opensMemoryBit && !openingReady) return;
 
-    const notifId = response.notification.request.identifier;
     // Dedupe per (notification, action) so we don't re-handle on every re-render.
     // Expo can still hand back the last tap after the app has died, so the last
     // tap is also written down.
-    const handledKey = `${notifId}:${action}`;
+    const handledKey = `${response.notification.request.identifier}:${response.actionIdentifier}`;
 
     void (async () => {
       if (!(await shouldHandleResponse(handledKey))) return;
 
-      const data = response.notification.request.content.data;
+      const page = await bannerTapWork(tap, {
+        markReminderDone,
+        recordEarlyOk,
+        skipReminder,
+        snoozeReminder,
+      });
 
       // A plain body tap joins the root opening sequence. Its page is not
       // opened until rollover, scheduling and the notice have all finished.
-      if (bodyTap) {
-        const page = pageOfAlert(data);
-        if (page === null) return;
-        await openingCycle.releaseAfterCurrent(() => router.push(page));
-        return;
-      }
-
-      if (!categoryCode || !actionDefinition) return;
-
-      // How this tap is named if it cannot be saved.
-      const what = typeof data?.label === 'string'
-        ? tapOn(actionDefinition.buttonTitle, data.label)
-        : undefined;
-
-      // The time its alert was sent for, which the alert carries.
-      const dueAt = readDueAt(data?.dueAt);
-
-      // OK acknowledges. On an early reminder it is also written down,
-      // so the "Coming up" line clears (piece 6). Then accepts the shifted
-      // last day and changes nothing.
-      if (actionDefinition.effectCode === 'acknowledge') {
-        const okItemId = data?.itemId as string | undefined;
-        if (okItemId) {
-          void appLog.itemLine({
-            at: Date.now(),
-            id: okItemId,
-            name: typeof data?.label === 'string' ? data.label : '',
-            what: 'ok',
-            ...(dueAt === null ? {} : { due: dueAt }),
-            from: 'alert',
-          });
-          await recordEarlyOk(okItemId, alertFiredAt(response), dueAt, data?.earlyReminderBit === true, what);
-        }
-        return;
-      }
-      if (actionDefinition.effectCode === 'keepShiftedDay') return;
-
-      // Each button acts on that time. The door it goes through says whether
-      // it is still there to act on: an old alert, or a second tap, changes
-      // nothing.
-      const itemId = data?.itemId as string | undefined;
-      if (!itemId || dueAt === null) return;
-
-      if (actionDefinition.effectCode === 'done') {
-        await markReminderDone(itemId, dueAt, 'alert', what);
-        return;
-      }
-
-      if (actionDefinition.effectCode === 'skip') {
-        await skipReminder(itemId, dueAt, 'alert', what);
-        return;
-      }
-
-      const calculationCode = actionDefinition.pushBackCalculationCode;
-      const wordCode = actionDefinition.pushBackWordCode;
-      if (!calculationCode || !wordCode) return;
-      await snoozeReminder(itemId, {
-        wordCode,
-        stampAt: (from, item) => pushBackStampOf(calculationCode, from, item),
-      }, dueAt, 'alert', what);
+      if (page) await openingCycle.releaseAfterCurrent(() => router.push(page));
     })().catch(() => {
       // A response failure must not take down the root housing.
     });
@@ -325,32 +246,18 @@ function RootHousing() {
   return (
     <CoverRoot>
     <PurchaseNotice />
+    {/* Every page draws its own header and none slides away, said once for
+        all of them. Only the two pages drawn over their opener need settings
+        of their own; every other page is its file, with nothing to add. */}
     <Stack
-      screenOptions={{ orientation: Platform.OS === 'android' ? 'portrait_up' : 'default', gestureEnabled: false, fullScreenGestureEnabled: false }}
+      screenOptions={{ headerShown: false, orientation: Platform.OS === 'android' ? 'portrait_up' : 'default', gestureEnabled: false, fullScreenGestureEnabled: false }}
       screenListeners={{
         state: (change) => pagesOpenAre(change.data.state.routes.map((page) => page.name), SEE_THROUGH_PAGES),
       }}
     >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="home" options={{ headerShown: false }} />
-      <Stack.Screen name="settings" options={{ headerShown: false }} />
-      <Stack.Screen name="backup" options={{ headerShown: false }} />
-      <Stack.Screen name="user-guide" options={{ headerShown: false }} />
-      <Stack.Screen name="reminders" options={{ headerShown: false }} />
-      <Stack.Screen name="calendar" options={{ headerShown: false }} />
       {SEE_THROUGH_PAGES.map((name) => (
         <Stack.Screen key={name} name={name} options={SEE_THROUGH_PAGE} />
       ))}
-      <Stack.Screen name="daily" options={LIST_PAGE} />
-      <Stack.Screen name="item-edit" options={{ headerShown: false }} />
-      <Stack.Screen name="weekly" options={LIST_PAGE} />
-      <Stack.Screen name="monthly" options={LIST_PAGE} />
-      <Stack.Screen name="quarterly" options={LIST_PAGE} />
-      <Stack.Screen name="yearly" options={LIST_PAGE} />
-      <Stack.Screen name="appointments" options={LIST_PAGE} />
-      <Stack.Screen name="birthdays" options={LIST_PAGE} />
-      <Stack.Screen name="bucketlist" options={LIST_PAGE} />
-      <Stack.Screen name="log" options={{ headerShown: false }} />
     </Stack>
     </CoverRoot>
   );

@@ -69,11 +69,14 @@ apart and steer the code wrong.
    backup holds the reminder list and settings, not the logs, so deleting
    the app loses them for good. Open for when it is built: Replace would
    put the backup's logs in place of the phone's; Merge needs a rule for
-   combining the two, not yet decided.
+   combining the two, not yet decided. Your word, from part five's
+   wordings: the Settings line "Save or restore all your data" stands as
+   it is, with no in-between wording, because the logs join the backup
+   soon.
 6. THE CODE ANALYSIS. Every file has been read against your design,
    to find each place the easy way was taken. The findings are in
-   docs/code-analysis.md: 134 of them, 89 finished, 1 withdrawn, 11 about the
-   tests and left out, and 33 still open. Your word on it: the app code is to meet
+   docs/code-analysis.md: 134 of them, 114 finished, 1 withdrawn, 11 about the
+   tests and left out, and 8 still open. Your word on it: the app code is to meet
    what you asked of it, unless there is absolutely no way around it. So
    all of them are to be done. Your order: the engine first, then Options,
    then each of the other parts and pages, one finished before the next.
@@ -124,15 +127,14 @@ apart and steer the code wrong.
    to five is on your phone in build 142 (Pending 2 to 7), or waits for the
    next build (Pending 13 to 17 and 19, and findings 45, 49, 52, 53, 55, 56
    and 134, which change nothing you see). The rest are not built.
-   Still going wrong in the app, from part five:
-   - The first pop-up a new person sees cannot be scrolled, so with very
-     large letters "Got it" can be off the screen. Worked out, not seen
-     on a phone.
-   - Two quick taps on Save ask about a backup twice.
-   Your decision from part five, not built yet: when a reminder is on the
-   31st and you pick April 30, you mean the 30th. To bring up later: what a reminder's
-   details should say about when it comes, and the words on Backup and
-   Settings.
+   The two faults still going wrong from part five — the first pop-up a
+   new person sees could not be scrolled, and two quick taps on Save
+   asked about a backup twice — are fixed on the Mac (Pending 22).
+   Your decision from part five, when a reminder is on the 31st and you
+   pick April 30, you mean the 30th, is built on the Mac (Pending 22).
+   What a reminder's details say about when it comes, and the words on
+   Backup and Settings, were brought to you one at a time and are built
+   at your word (Pending 22).
    Still going wrong in the app, from part four:
    - A birth year typed as two digits, 45, is saved as 2045.
    - On Holidays, a typed date that is not a real one saves another
@@ -257,6 +259,23 @@ apart and steer the code wrong.
    kind's own page; hold a Home tile, Edit Home Screen, and drag tiles
    about, upright and sideways; and a row's Snooze and Done still coming
    and going as their moments come.
+   Pieces six and seven, the purchase and the swipe, finished part four;
+   they are Pending 20 and 21. Part five, the pages themselves, is the
+   work now, in the order you approved. Done on the Mac (Pending 22):
+   the unneeded parts, the one-tap Save and the scrolling pop-up frame,
+   AM or PM asked only when the 12-hour spinner was used, a picked last
+   day of a short month meaning that day, the form asking the kinds'
+   table, Back keeping your place, and the small copies, each with one
+   home — all but one of those, who asks whether adding waits, which
+   changes what you see either way and waits for your word — and the
+   alert buttons' work moved where the tests reach it, with the launch
+   notice speaking when notifications are off, the wordings that are
+   yours, brought to you one at a time and built at your word, and the
+   Helper page's inside name, which is now Helper in the code and in its
+   file, your word. With that, part five's ten pieces are done. Left
+   from part five: who asks whether adding waits, which waits for your
+   word, and one finding about a drawing speed-up that mostly dissolved
+   as the other fixes landed and gets weighed on its own.
 7. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose
    dates change with the year, such as the holiday dates and the moon
    dates you type in, is worked out once, in one place, at the start
@@ -619,6 +638,116 @@ Things waiting on something — mostly on a build.
    word from the button catalog. Nothing you see changes. Worth trying:
    swipe a reminder row, a missed line and a log line to Delete, since
    the swipe now rides the new part.
+22. PART FIVE'S FIRST PIECES: ONE-TAP SAVE, POP-UPS THAT SCROLL, AND
+   THE AM-OR-PM QUESTION ONLY WHEN IT IS EARNED.
+   Built on the Mac; they need a new build. Save on New and Edit takes
+   one tap until it has finished, so two quick taps no longer ask about
+   a backup twice. Every pop-up now stays on the screen: the card
+   stops short of the screen's edge and its words scroll, with the title
+   and its bottom buttons kept in view. Before, the first welcome pop-up
+   and the payment notice could run off the screen at the biggest text
+   sizes, with nothing to tap. And Save asks about AM or PM only when
+   the 12-hour wheels set the time on this visit, or a new reminder is
+   saved still at its opening noon — opening a reminder just to add a
+   note no longer asks, and a time set with the 24-hour box is not
+   asked about. Also out, with nothing you see changing:
+   the parts of the pages nothing used. Worth trying, since the
+   scrolling now lives in the one pop-up frame every pop-up uses:
+   - Set the phone's text size to its biggest and look at the tall
+     pop-ups: Helper from Calendar, a reminder's details on Scheduled
+     Reminders, Feedback on Settings, and Holiday Dates. Each should
+     fit the screen and scroll inside the card.
+   - Tap Save twice, quickly, on a new reminder. The backup question
+     should come once.
+   - Set a time on the Edit page with the spinner, since the time wheels
+     sit in that same frame.
+   - Open a reminder that has a time, add a note, and Save: no AM-or-PM
+     question. Set its time with the 12-hour wheels and Save: the
+     question comes. Set it with the 24-hour box: it does not. Save a
+     new Appointment without touching its noon: it does.
+   And your decision on a short month's last day is built: a date you
+   set on the Edit page means the day it shows, so April 30 picked for
+   a Monthly on the 31st means the 30th from then on; opened and left
+   alone, it stays the 31st behind the shown April 30. Worth trying:
+   - Make a Monthly for January 31. Open it, change only its note, and
+     Save: Calendar should still show it on the 31st of long months.
+     Open it again, set the date to April 30, and Save: it should now
+     come on the 30th of every month.
+   And the Edit form now draws itself from the same table Save writes
+   from, instead of naming the eight kinds by hand in seventy places.
+   One thing you will see: the date line on Monthly, Quarterly and
+   Yearly says "Due Date", the design's word, instead of "First Due
+   Date" — after a Done it was not the first one anyway. Worth trying,
+   since the form's drawing changed for every kind: open + Add on each
+   page and see its own controls — Weekly's day chips, Daily's Set
+   time, Quarterly's day chips, the date and time on the dated kinds,
+   and the Reminders before chips on Appointments and Birthdays — and
+   save one of each kind.
+   And Back now keeps your place: Cancel, Back and Save on New and
+   Edit go back to the page you came from, still as you left it,
+   instead of building it again at its top. From Helper, Save still
+   opens the item's own page with the new reminder outlined. Worth
+   trying:
+   - On a long list, scroll down, open a reminder, and Cancel: you
+     should be where you were. Open one again, change it, and Save:
+     the same place, with the change showing.
+   - On Calendar, turn to another month, open a day, open a reminder,
+     and Save: the day's list should still be open, on that month.
+   - From Helper, make a new reminder and Save: its own page should
+     open with it outlined.
+   And the small copies each have one home: the three reminder-time
+   rows on Settings and the time pop-up's title come from one list,
+   the Feedback form is emptied by one door, the calendar's month
+   arithmetic reads the dates file, and the startup file no longer
+   lists the pages one by one — one line of settings covers them all.
+   Nothing you see is meant to change. Worth trying, since the pages'
+   shared settings moved:
+   - Open each page from Home: each should look as it does now, and
+     sliding a page away from its left edge should still do nothing.
+   - Helper and Holiday Dates should still show the page behind them.
+   - On Settings, the three reminder-time rows should read as they do
+     now, and each should open its pop-up with its own name as the
+     title.
+   - On Calendar, step from December into January: the year should
+     turn.
+   - Open a page's Log and tap Back: you should be back on that page.
+   And the alert buttons' work now lives where the Mac tests reach it —
+   ten tests hold what each button does — with the startup file only
+   passing the tap along. Worth trying, since the road moved:
+   - Answer an alert with Done, with Skip, and with a Snooze, each on
+     its own reminder: each should do what it does now.
+   - Tap an alert's own words: its page should open with the reminder
+     outlined.
+   - Tap OK on an early reminder: the red "Coming up" line should go.
+   And with notifications turned off, opening the app now shows the one
+   notice instead of the bare "Permission Needed" message: its first
+   words say the phone is not letting the app show reminders and where
+   to turn that back on, and any missed reminders are listed under
+   them. Worth trying: turn notifications off for this app in the
+   phone's Settings, close the app fully, and open it. The one notice
+   should say that, once, and OK should take it away.
+   And a reminder's details on Scheduled Reminders now say when it
+   fires in one section, the moment alone — "Friday, August 21 at
+   4:15 PM" — your word. "Last due", "Next due", "Once, on" and "It
+   does not repeat" are gone: the phone holds only each reminder's next
+   moment, so those could only mislead. Worth trying: tap a reminder
+   there and see the one line.
+   And the wordings you settled one at a time are in:
+   - The Backup page says "To bring it back, tap Replace or Merge, then
+     pick the file you saved with Export Backup." What Replace brings is
+     listed once, in the question before you tap it, and the holiday
+     dates you typed are named there now.
+   - The morning time on Settings says Used by "Morning of" alerts,
+     since Birthdays use it too.
+   - The Letters and Page steps run A bit lighter, Lighter, Lightest —
+     and A bit darker, Darker, Darkest — so the third tap is seen to
+     land. Worth trying: tap one to its end and see each word change.
+   And the Helper page's inside name is Helper now, matching the word
+   on its tile — before, the code called it by another word. An
+   arrangement or backup saved under the old inside name still lands
+   the Helper tile where you put it; a test holds that. Worth trying:
+   open Helper from Home and from Calendar, and see your Home
+   arrangement unchanged, Helper's tile where you left it.
 
 
 NOTED, NOT STARTED

@@ -59,21 +59,8 @@ export interface PendingReminder {
     body?: string;
     // Which set of buttons it carries when pressed and held.
     categoryIdentifier?: string;
-    // The next moment it comes due, and the last one it came due at. Null when
-    // the trigger is unknown, and lastDue is null for a one-off still ahead.
+    // The next moment it comes due. Null when the trigger is unknown.
     nextDue: number | null;
-    lastDue: number | null;
-}
-
-/**
- * When a reminder was last due to fire: its moment, once that has gone by.
- *
- * This is arithmetic and not a record. It says when the phone should have
- * spoken. The app cannot know whether the phone actually delivered anything —
- * iOS keeps no history an app can read (#12-new).
- */
-export function lastDueTime(trigger: WantedTrigger, now: number): number | null {
-    return trigger.at <= now ? trigger.at : null;
 }
 
 /**
@@ -82,7 +69,7 @@ export function lastDueTime(trigger: WantedTrigger, now: number): number | null 
  * Returns null when the source is one the screen cannot name, which is how
  * those stay off the list.
  */
-export function toPending(entry: QueueEntry, now: number): PendingReminder | null {
+export function toPending(entry: QueueEntry): PendingReminder | null {
     if (!entry.source) return null;
     const page = pageNameOfSource(entry.source);
     if (!page) return null;
@@ -97,7 +84,6 @@ export function toPending(entry: QueueEntry, now: number): PendingReminder | nul
         body: entry.body,
         categoryIdentifier: entry.categoryIdentifier,
         nextDue: entry.trigger ? entry.trigger.at : null,
-        lastDue: entry.trigger ? lastDueTime(entry.trigger, now) : null,
     };
 }
 
@@ -171,10 +157,10 @@ export function describeWhenNext(reminder: PendingReminder, now: number): string
     return formatMoment(reminder.nextDue);
 }
 
-/** When it fires, in a sentence — "Once, on Friday, August 21 at 4:15 PM". */
+/** When it fires — "Friday, August 21 at 4:15 PM" (Patrick, finding 107). */
 export function describeTrigger(trigger: WantedTrigger | null): string {
     if (!trigger) return 'The app has no record of when this one fires.';
-    return `Once, on ${formatMoment(trigger.at)}`;
+    return formatMoment(trigger.at);
 }
 
 /**
