@@ -17,6 +17,104 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 249-new (2026-12-20): build 144 on his phone; one word one meaning for "build"; the documents brought current for all five parts and trimmed to what is not done
+
+**Commit.** Patrick said the previous sitting's work was committed.
+
+**The goal.** His opener named part six of the code analysis. Read back to
+him, the hand-off showed five parts and all five finished, so there was no
+part six to open. He chose the build carrying Pending 13 to 22 instead, and
+the sitting became that build and the documents' catch-up behind it. No code
+was changed.
+
+**The checks before the build.** `npx tsc` printed nothing, and the test set
+ran 1047 of 1047 on the committed code — the same count the hand-off carried,
+so nothing had drifted.
+
+**Build 144.** Patrick made it and reported it on his phone. It carries the
+whole engine and all five parts, so nothing written on the Mac is waiting for
+a build.
+
+**One word, one meaning (his decision).** "Build" had been doing two jobs in
+the replies — the EAS build he makes and pays for, and Claude's own work on
+the code — and he could not follow which was meant. His ruling: a build is
+only the numbered thing EAS makes, that goes on the phone or to the App Store,
+and he starts it; what Claude does with the code is a piece, and a piece is
+written, never built; and what Claude writes in words rather than in code is a
+draft, and it is drafted. It went into rule 19 of `Projects/CLAUDE.md`, as
+that rule's first bullet, at his word, after the project's own index showed it
+had no home here and said to ask rather than invent one. **The words are for
+what comes next; no history is edited to match them** (his decision). Brought
+in line: rule 19's own "After a build step" and "A build report", this
+hand-off's closing-check ruling, and the master hand-off's note on it. The
+finished-work lines reading "built on the Mac" stay as written.
+
+**The pending list brought current, then trimmed at his word.** It went from
+2,291 lines to 2,056. Done lines 315 to 321 were written first, for sittings
+242-new to 248-new, which had none — nothing was cut before its sitting had
+its line. Pending items 13 to 22 now read "On your phone in build 144" and
+were cut to the shape items 2 to 12 already had: heading, which build, what he
+will see, and the steps to try; item 22 alone went from 110 lines to 45. The
+Pending header no longer says the items wait on a build. What's Next 6, the
+code analysis, went from about two hundred lines of sitting-by-sitting
+narrative to about sixty. What's Next lost item 8, the app's own log, which is
+on his phone, and items 9 to 11 became 8 to 10, with the hand-off's two
+references corrected. The spent "Decisions to make when you're ready" section
+was taken out, asked first — its one item was finding 61, fixed and on the
+phone.
+
+**The eight open findings named.** The record carried a count of eight but
+named only five. Counting every heading of `code-analysis.md` by its own
+marker — a finished finding says "Fixed, on the Mac.", a part-finished one
+says "Fixed … but for …" — gives 109 fixed outright, plus 1 dropped, 2 gone
+with the Time zone option, 95 settled, 3 built and 43 finished, which is the
+114 the record claims; 1 withdrawn, 121; 11 about the tests, 20, 30 to 38 and
+59; and 8 open: **26, 67, 70, 84, 93, 111, 115 and 124**. Of those, 111 and 84
+wait on Patrick, 67 and 70 wait on other work, 26, 93 and 115 are no fault
+seen in use, and 124 is open only in the count, its remainder standing by his
+decision. They are written out in plain words in What's Next 6.
+
+**The hand-off brought current and pruned, at his word, in three goes.** It
+stood at 400 lines, its own cap, and ends at 291. First, build 144 and all
+five parts: out went the "waiting for the next build" block, the list of what
+build 142 carried that 141 did not, and the per-finding accounts inside the
+five part summaries; in went the eight open findings sorted by what each waits
+on. Then, after he said it still held a boat load of history, three finished
+blocks: the three decisions settled at 247-new, the account of where his
+concern about the fixing was answered, and the app's own log's sheet, design
+and purpose. Last, five rulings moved to `docs/rulings.md` — the closed-app
+notice's thread name and the two exceptions to "do not worry about past saves"
+under the reminders and the engine, installing each Expo step fresh under
+publishing, and Birthdays' age and the Replace protection under scrapped. Each
+was written there before it was cut. Its standing rulings are seven, from
+twelve, and all seven apply whatever a sitting is working on. The master
+hand-off's entry for this project was brought current with it.
+
+**Two rulings were nearly cut as spent, and he caught it.** "The fixes go part
+by part" and "a finding is searched across the whole app before it is called
+checked" had been proposed for removal on the ground that all five parts are
+done. He asked what a finished ruling means. They say how work is done, not
+which work, and eight findings are open across four parts, so both still
+govern. They stay. The lesson: a ruling is not over because one job it
+governed is.
+
+**`docs/publishing.md` is gone, and its pointers are corrected.** This
+project's `CLAUDE.md` named it twice and `docs/index.md` once as the home of
+his EAS build-and-submit steps, and the file is nowhere in the project. He
+asked plainly why Claude was concerned with build steps — he had just made 144
+without the file. The answer was that nothing of his had gone astray; three
+pointers led nowhere. His commands survive, with his own answers to their
+prompts, in `docs/connect-submit.md`, so the pointers now lead there and the
+quiet-file note went with the file.
+
+**Where it ends.** Build 144 is on his phone and nothing is waiting for a
+build; what is left of Pending 1 to 22 is the trying, which is his. The
+analysis is finished at 134 findings, 8 open, all named. The hand-off is 291
+lines, `rulings.md` 228, `pending.txt` 2,056, with `pending.docx` remade and
+proved word for word; `check-docs.py` passes all three conditions. Still open
+and not pressed: the designed tests on the phone, 111 and 84 waiting on his
+word, and the three "also waiting" document comparisons.
+
 ## 248-new (2026-12-18): part five finished — the pages in `app/`, ten pieces, findings 95 to 118
 
 **Commit.** Patrick said the previous sitting's work was committed.

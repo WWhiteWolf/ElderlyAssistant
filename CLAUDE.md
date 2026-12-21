@@ -131,11 +131,9 @@ Do not tag rules or notes with a name or a session number.
   Bare session numbers mean the old shared chain; this
   project's own chain is written "#1-new, #2-new, …". No old
   reference is ever edited.
-- **Patrick's EAS build-and-submit steps**, in his own words,
-  live at the end of `docs/publishing.md` under "Build steps".
+- **Patrick's EAS build-and-submit commands**, in his own words,
+  with his answers to their prompts, are in
+  `docs/connect-submit.md`. He makes the iPhone builds; the
+  commands are there to read, never to run from a sitting.
 - **TypeScript checks (npx tsc) are fine here.** Git never is —
   that rule lives in App-Docs.
-- **The quiet file** `docs/publishing.md` is from before the
-  transition (153 > 0). It stays in place, quiet until needed,
-  and belongs to no reading order. A change to it is noted in
-  `docs/handoff.md` for the next one session only, then dropped.

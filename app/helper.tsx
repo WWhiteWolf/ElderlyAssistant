@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Popup, PopupButton } from '../components/Popup';
 import { PAGE_LABELS } from '../constants/page-names';
+import { addingAndChangingWaits } from '../modules/apple-purchase';
 
 type Stage = 'repeat' | 'every' | 'kind';
 
@@ -19,13 +20,16 @@ export default function HelperScreen() {
     };
 
     const openForm = (kind: string) => {
-        router.push({
-            pathname: '/item-edit',
-            params: {
-                kind,
-                viaHelper: '1',
-            },
-        } as Href);
+        void addingAndChangingWaits().then((waits) => {
+            if (waits) return;
+            router.push({
+                pathname: '/item-edit',
+                params: {
+                    kind,
+                    viaHelper: '1',
+                },
+            } as Href);
+        });
     };
 
     let title = '';

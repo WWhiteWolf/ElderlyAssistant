@@ -65,6 +65,16 @@ instead.
   piling up was laid beside "Hold it until I delete it", he said: "leave
   it as is." Its help words, which say the line goes when the next one is
   due, are a separate matter and are not settled by this.
+- **Each closed-app notice has its own thread name.** This Expo does not yet
+  hand that name to the phone. Do not poke the notification library to make
+  it work early.
+- **The two exceptions to "do not worry about past saves" are the One Time
+  turn and Birthdays saved by version 1.0** (his decisions). A One Time saved
+  on a phone, or in a backup, still becomes an Appointment, on opening and on
+  Restore; build 128, on the App Store, still has One Time. A Birthday saved
+  by version 1.0, its year of birth still in its saved year, still has it
+  split off, on opening and on Restore. Version 1.0 was on the App Store
+  before the year of birth had its own place, and build 128 does not split it.
 
 ## The app's design
 
@@ -144,6 +154,10 @@ instead.
   purchase.** Apple's confirmation email lists them. They were already
   done. There is one developer account. The free agreement and the
   paid agreement are that same account.
+- **Each Expo step is installed fresh, with every npm check on.** Delete
+  `node_modules` and `package-lock.json`, then install. Installing over the
+  old set stopped on a false conflict that a clean install does not have. Do
+  not turn the checks off with `legacy-peer-deps` or `--force`.
 
 ## Android and Google Play
 
@@ -171,6 +185,14 @@ instead.
 - **The Timer, Memory Test, Vault and Shopping are gone from this app for
   good.** Nothing of them is kept, moved or carried over; Shopping is an
   app of its own.
+- **Birthdays do not show the person's age. The feature is dropped.** The app
+  does not work out an age; the person works it out from the birthdate. The
+  age is out of the code: the reminder, the Calendar day's list and a Birthday
+  on Daily say Birthday and the first name. Do not raise it again.
+- **Protection for a Replace cut off partway is not to be built.** It was
+  built and taken out: a restore is over before anyone could leave it, and
+  tapping Replace again puts a failed one right (Claude's recommendation,
+  Patrick agreed).
 - **Scrapped, decided not to happen (Patrick, #156-new):** whole-file
   backup encryption, the Watch List overhaul, and helping a user check
   why a reminder is not working — the run record on Scheduled

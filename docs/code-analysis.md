@@ -3349,7 +3349,7 @@ finding 71.** `snoozeReminder` takes both. As it was found:
 - Better way: the one Snooze door takes both, handed where it was tapped. With
   finding 71, which changes what all three doors are handed.
 
-**111. Small copies. Fixed, on the Mac, but for the last bullet below.** Each
+**111. Small copies. Fixed, on the Mac.** Each
 copy has its one home: the moved-date check and the calendar's month sums read
 `constants/dates.ts`; "the first one, when there are several" and the kind a
 page is handed live in `modules/page-params.ts`, with tests, and the two pages
@@ -3357,9 +3357,15 @@ that read a param their own way read it there now too; Settings' three time
 rows and the time pop-up's title read one list, and Feedback is emptied by one
 door; the date warning became one check with finding 105; Home's two copies
 were already one place after part four; and the startup file's page list is
-out (finding 109). Still open, and Patrick's to say because what he sees
-changes either way: the last bullet, who asks whether adding waits. As it was
-found:
+out (finding 109). The last bullet, who asks whether adding waits, was
+recorded as Patrick's to say; his answer was to ask what the app's own routine
+already is. It already has one: the control looks normal, and tapping it
+raises the payment notice in place of the thing happening, through the one
+door `addingAndChangingWaits`, which both checks and raises the notice.
+Backup's Replace and Merge use it, and so do the list page's seven places.
+Calendar and Helper were the only two routes into the form that skipped it,
+which is why the form showed for a moment there and went. Both now call the
+same door. As it was found:
 - Noon for a new reminder was written nine times in `app/item-edit.tsx`, and
   Monthly and Appointments opened by the same four lines, written twice.
   **Fixed,** with finding 100: noon is written once there, and the kinds' table
@@ -3386,7 +3392,13 @@ found:
   **Fixed,** with finding 18: `describeHowFull` is out.
 - Whether adding and changing waits is asked by the list page before it opens
   Edit, and by Edit itself. Calendar and Helper leave it to Edit, so from
-  there the form shows for a moment and goes.
+  there the form shows for a moment and goes. **Fixed,** on the Mac:
+  `openItem` in `app/calendar.tsx` and `openForm` in `app/helper.tsx` now go
+  through `addingAndChangingWaits` first, as the list page's own two routes
+  already did. Searched across the whole app: those four are every route into
+  the form, and all four now use the one door. Edit keeps its own check, since
+  it can be reached directly. Not reachable by the Mac tests, which do not
+  stand in for the router in a page file, so the phone tries it.
 
 ### Left over
 

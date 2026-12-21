@@ -15,6 +15,7 @@ import { RemindersUnread, useSavedReminders } from '../components/SavedReminders
 import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, monthAhead, timeOfDayOf, timeOfDayOrder, weekdayOf } from '../constants/dates';
 import { dayListNameWithTime } from '../modules/row-lines';
 import { leftOffCalendarOf, monthCellNameOf } from '../scheduler/translators/translate';
+import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { shadedDaysForItem } from '../modules/reminder-items';
 import type { ReminderItem } from '../modules/reminder-types';
 
@@ -83,10 +84,13 @@ export default function CalendarScreen() {
     // Edit goes back to this page as it stands, month and day still open, so
     // it is handed only the reminder (finding 106).
     const openItem = (item: ReminderItem) => {
-        router.push({
-            pathname: '/item-edit',
-            params: { id: item.id, kind: item.kind },
-        } as Href);
+        void addingAndChangingWaits().then((waits) => {
+            if (waits) return;
+            router.push({
+                pathname: '/item-edit',
+                params: { id: item.id, kind: item.kind },
+            } as Href);
+        });
     };
 
     const monthTitle = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
