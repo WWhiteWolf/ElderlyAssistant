@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     Image,
@@ -253,8 +253,8 @@ export default function HomeScreen() {
         }, [])
     );
 
-    const openBadge = (id: string) => {
-        router.push(`/${id}` as Href);
+    const openBadge = (id: HomeBadge['id']) => {
+        router.push(`/${id}`);
     };
 
     const beginDrag = useCallback((id: string) => {

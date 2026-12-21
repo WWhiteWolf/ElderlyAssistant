@@ -12,6 +12,14 @@ export function asParam(value: string | string[] | undefined): string | undefine
     return value;
 }
 
+/** The word a page is handed for yes. */
+export const YES_PARAM = '1';
+
+/** Whether a page was handed yes. */
+export function isYesParam(value: string | string[] | undefined): boolean {
+    return asParam(value) === YES_PARAM;
+}
+
 /** The reminder kind a page is handed, or Daily when it is not one. */
 export function kindParamOf(value: string | string[] | undefined): ReminderKind {
     const kind = asParam(value);

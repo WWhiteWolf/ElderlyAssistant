@@ -7,19 +7,19 @@ import type { Href } from 'expo-router';
 import { reminderSourceOf } from '../scheduler/translators/translate.ts';
 import type { ReminderKind } from './reminder-types.ts';
 
-/** A kind's page: the kind's own name. */
-function pageNameOf(kind: ReminderKind): string {
+/** A kind's page: the kind's own name. The page check holds that each kind has one. */
+function pageNameOf(kind: ReminderKind): `/${ReminderKind}` {
     return `/${kind}`;
 }
 
 /** The page of a kind. */
 export function pageOfKind(kind: ReminderKind): Href {
-    return pageNameOf(kind) as Href;
+    return pageNameOf(kind);
 }
 
 /** The page of the reminder's kind, with its row outlined. */
 export function ownPageOf(kind: ReminderKind, id: string): Href {
-    return { pathname: pageNameOf(kind), params: { highlight: id } } as Href;
+    return { pathname: pageNameOf(kind), params: { highlight: id } };
 }
 
 /**

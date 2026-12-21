@@ -45,6 +45,8 @@ interface Holding {
     groups: Group[];
     held: number;
     hidden: number;
+    /** The moment of the read: the headings and each row's when are worked out at it. */
+    at: number;
 }
 
 /** Said in a reminder's details of a part that could not be read. */
@@ -85,7 +87,8 @@ export default function RemindersScreen() {
         const rows = queue
             .map((entry) => toPending(entry))
             .filter((row): row is PendingReminder => row !== null);
-        setHolding({ groups: groupByWhen(rows, Date.now()), held: queue.length, hidden: queue.length - rows.length });
+        const at = Date.now();
+        setHolding({ groups: groupByWhen(rows, at), held: queue.length, hidden: queue.length - rows.length, at });
     }, []));
 
     const shown = holding === 'unread' ? null : holding;
@@ -97,7 +100,6 @@ export default function RemindersScreen() {
         : chosenItem ? chosenOptionLinesOfItem(chosenItem) : [];
     const chosenButtons = buttons === 'unread' ? [PART_UNREAD]
         : buttons[chosen?.categoryIdentifier ?? ''] ?? [];
-    const now = Date.now();
 
     return (
         <View style={styles.container}>
@@ -160,7 +162,7 @@ export default function RemindersScreen() {
                                     <View style={{ flex: 1 }}>
                                         <Text style={styles.rowLabel}>{reminder.label}</Text>
                                         <Text style={styles.rowSub}>
-                                            {reminder.page} — {describeWhenNext(reminder, now)}
+                                            {reminder.page} — {describeWhenNext(reminder, shown.at)}
                                         </Text>
                                     </View>
                                     <Text style={styles.rowArrow}>›</Text>

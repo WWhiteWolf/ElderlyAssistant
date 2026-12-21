@@ -32,7 +32,7 @@ import type { LeadReminder, ReminderItem, ReminderKind } from '../modules/remind
 import { assembleFormItem } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import { ownPageOf } from '../modules/own-page';
-import { asParam, kindParamOf } from '../modules/page-params';
+import { asParam, isYesParam, kindParamOf } from '../modules/page-params';
 import {
     dateLabelTextOf,
     dateWriteCodeOf,
@@ -102,7 +102,7 @@ export default function ItemEditScreen() {
     }>();
     const editingId = asParam(id) || null;
     const isNew = editingId === null;
-    const fromHelper = asParam(viaHelper) === '1';
+    const fromHelper = isYesParam(viaHelper);
     const startKind = kindParamOf(kind);
 
     useFocusEffect(useCallback(() => {
@@ -314,7 +314,7 @@ export default function ItemEditScreen() {
     // sheet, Step 4). "If it is missed" is asked only of a reminder with a
     // time (#160-new). The quick list comes from the same place as Scheduled
     // Reminders' details (Step 5).
-    const { offeredIds, cases: sheetCases } = sheetCasesOfReminder(formNow);
+    const { cases: sheetCases } = sheetCasesOfReminder(formNow);
     const chosenLines = chosenOptionLinesFor(formNow, optionValues);
 
     // The one pop-up at Save is the AM or PM check.
@@ -326,7 +326,10 @@ export default function ItemEditScreen() {
         void persist();
     };
 
+    // Save checks the form as it stands at the tap, at that one moment, as
+    // the save itself does.
     const save = () => {
+        const now = Date.now();
         // The keyboard goes away first, so it cannot sit over the pop-up with
         // its box hidden behind it (Patrick, 171-new).
         Keyboard.dismiss();
@@ -340,14 +343,15 @@ export default function ItemEditScreen() {
         }
         // A birthdate still to come is not saved (finding 72).
         if (keepsBirthYearOf(editKind)) {
-            if (calendarDaysBetween(Date.now(), pendingDate.getTime()) > 0) {
+            if (calendarDaysBetween(now, pendingDate.getTime()) > 0) {
                 Alert.alert('Check Birthdate', 'This birthdate has not happened yet. Please check the date and the year.');
                 return;
             }
         }
         // An option can stop Save until it is put right; its button opens
         // that option's page.
-        const stopping = saveStopOf(optionValues, offeredIds, { year: new Date().getFullYear() });
+        const { offeredIds } = sheetCasesOfReminder(formItem(itemId));
+        const stopping = saveStopOf(optionValues, offeredIds, { year: new Date(now).getFullYear() });
         if (stopping) {
             Alert.alert(
                 stopping.stop.title,

@@ -21,16 +21,16 @@ import {
     type SavedReminderListRead,
 } from './reminder-list-storage';
 import { mergeWith, replaceWith, type CheckedBackup } from './backup-restore';
+import { changeNotSaved, logLineNotSaved, savedOrSaid, tapOn } from './not-saved';
+import { movedWithin } from './list-move';
+import { phoneStorage } from './phone-storage';
+import { typedDateStore } from './options/holidays/holiday-dates';
 
 // The one hand-on, at Patrick's word: a page may not name
 // `modules/reminder-list-storage.ts` — the guard test "A page never saves by
 // itself" keeps every page behind the one save door — so the shape a read of
 // the saved list gives back is taken here, with the answer it names.
 export type { SavedReminderListRead };
-import { changeNotSaved, logLineNotSaved, savedOrSaid, tapOn } from './not-saved';
-import { movedWithin } from './list-move';
-import { phoneStorage } from './phone-storage';
-import { typedDateStore } from './options/holidays/holiday-dates';
 
 /** The Snooze pop-up's choices now: each one the save will take. */
 export function snoozeChoicesOf(item: ReminderItem): PushBackChoice[] {

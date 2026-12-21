@@ -218,6 +218,10 @@ instead.
   thrown away. A run is not kept.
 - **Commit names and the session number are not one series.** Do not
   try to line them up.
+- **A finding handed to other work is counted with the finished and is
+  carried on that work's list. It is not listed separately** (Patrick).
+  Finding 67 went to the Guide rewrite's list this way. One whose
+  remainder stands by his decision is finished too, not open in the count.
 - **This file and the design documents have separate jobs.** A ruling
   here is looked up when its subject comes up; the design documents are
   what the code is built from. A ruling that also appears in a design

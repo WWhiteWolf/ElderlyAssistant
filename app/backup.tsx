@@ -182,13 +182,13 @@ export default function BackupScreen() {
                     {Platform.OS === 'android'
                         ? 'Save your reminders into a folder you choose on the phone. '
                         : 'Save your reminders to a file you can keep in Files, iCloud, or Google Drive. '}
-                    To bring it back, tap Replace or Merge, then pick the
-                    file you saved with Export Backup. Replace puts the
-                    backup's reminders in place of what is here, along with
-                    your settings when the file has them.
-                    Merge keeps what is here and adds from the backup only
-                    what is not already here. Merge leaves Settings, and the
-                    home arrangement, as they are on this phone.
+                    {'To bring it back, tap Replace or Merge, then pick the '
+                        + 'file you saved with Export Backup. Replace puts the '
+                        + "backup's reminders in place of what is here, along with "
+                        + 'your settings when the file has them. '
+                        + 'Merge keeps what is here and adds from the backup only '
+                        + 'what is not already here. Merge leaves Settings, and the '
+                        + 'home arrangement, as they are on this phone.'}
                 </Text>
 
                 <TouchableOpacity style={styles.bigBtn} onPress={handleExport}>
@@ -200,7 +200,7 @@ export default function BackupScreen() {
                 <TouchableOpacity style={styles.bigBtn} onPress={handleReplace}>
                     <Text style={styles.bigBtnIcon}>⬇️</Text>
                     <Text style={styles.bigBtnText}>Replace from Backup</Text>
-                    <Text style={styles.bigBtnSub}>Put the backup's reminders in place of these</Text>
+                    <Text style={styles.bigBtnSub}>{"Put the backup's reminders in place of these"}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.bigBtn} onPress={handleMerge}>

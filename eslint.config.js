@@ -7,4 +7,11 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    // The config plugins run in Node while the app is being made, not in the app.
+    files: ['plugins/**/*.js'],
+    languageOptions: {
+      globals: { __dirname: 'readonly' },
+    },
+  },
 ]);

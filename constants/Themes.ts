@@ -110,26 +110,24 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     // Show the whole look as it is saved. When any of it cannot be read, what
     // is showing stays.
-    const reloadPreferences = useCallback(async () => {
-        try {
-            const look = await readSavedLook();
+    const reloadPreferences = useCallback(() => readSavedLook()
+        .then((look) => {
             setThemeNameState(look.themeName);
             setPopupStyleState(look.popupStyle);
             setLetteringByTheme(look.lettering);
             setPageByTheme(look.page);
             // Set before the health notice can run, so Alert styling is right.
             setPhonePiecesStyle(look.popupStyle, look.themeName);
-        } catch (problem) {
+        })
+        .catch((problem: unknown) => {
             console.error(problem);
-        }
-    }, []);
+        }), []);
 
     // Load the saved choices once at startup. Until they arrive the app
     // draws DEFAULT_THEME, under the launch picture: app/_layout.tsx holds
     // the picture up until preferencesReady, so a saved dark theme never
     // flashes light.
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- nothing is set until the look has been read
         void reloadPreferences().finally(() => setPreferencesReady(true));
     }, [reloadPreferences]);
 

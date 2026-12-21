@@ -68,6 +68,8 @@ will keep behaving as if it is really today.
 **New and Edit**
 
 - A new item’s date and weekday default to today
+- Save reads the clock once, at the tap: a birthdate still to come is
+  not saved, and the options are checked for this year
 - One Time for today on Daily uses today’s date
 
 **Snooze, delay, and Next Day from a banner**
@@ -89,7 +91,8 @@ will keep behaving as if it is really today.
 
 **Scheduled Reminders**
 
-- “When it comes due next” is judged from now
+- The headings and each row’s “when it comes due next” are judged from
+  the clock at the one moment the page reads the list
 
 ## Uses the clock, but is not “what day is it”
 

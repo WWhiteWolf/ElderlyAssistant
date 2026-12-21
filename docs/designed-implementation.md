@@ -351,6 +351,23 @@ from. The screen stack keeps that slide off.
 
 The iPhone sliding the whole app away is the phone, not this app.
 
+## How a page is sent somewhere
+
+A page sent somewhere opens fresh, and reads what it was sent as it opens:
+the reminder to open or to outline, the kind, and a yes such as "opened
+from Helper" or "open Feedback". Every page reads these through
+`modules/page-params.ts`, and the yes one page sends another is written
+once there, `YES_PARAM`, read by `isYesParam`.
+
+Every page name the app sends someone to is held by the TypeScript check
+against the list of pages Expo makes from the files in `app/`, and nothing
+sets that check aside. A kind's page is the kind's own name, said in
+`modules/own-page.ts`, and a Home badge's page is its id, from the one list
+in `modules/home-badges.ts`, so the check also holds that every kind and
+every badge has a page. Expo makes its list only when it is asked, and a
+test, `scheduler/tests/pagelist.test.ts`, fails when the list is behind the
+pages and says how to make it.
+
 ## List reorder
 
 On a reminder list you hold a row and slide it. The row follows your
@@ -1222,7 +1239,9 @@ not on this page.
 It shows what the phone is holding, not the saved list. The count sits
 under the header, with how much room the phone has on the line beneath.
 Rows are grouped Today, Tomorrow, This Week, Later, and Time not known.
-A heading with nothing under it is left out. A tap opens a details
+A heading with nothing under it is left out. The headings and each row's
+day are worked out at one moment, the moment the page reads what the phone
+holds, so a row always agrees with its heading. A tap opens a details
 popup: where it comes from, when it fires, the banner words, and its
 buttons. When it fires is the moment alone, "Friday, August 21 at
 4:15 PM" (Patrick, finding 107); the phone holds only each reminder's

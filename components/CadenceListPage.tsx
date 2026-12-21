@@ -1,5 +1,5 @@
-import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
     Alert,
     ScrollView,
@@ -166,7 +166,10 @@ export default function CadenceListPage({
     const saved = useSavedReminders();
     const items = useMemo(() => (saved === null || saved.failed ? [] : saved.items), [saved]);
     const way = useMemo(() => pageWayOf(kind), [kind]);
-    const [highlightId, setHighlightId] = useState<string | null>(null);
+    // The row named in the page's `highlight` is outlined until it is tapped.
+    // A page sent to show a reminder opens fresh, and reads it as it opens.
+    const { highlight } = useLocalSearchParams<{ highlight?: string | string[] }>();
+    const [highlightId, setHighlightId] = useState<string | null>(() => asParam(highlight) || null);
     const [drag, setDrag] = useState<DragShown | null>(null);
     // The Snooze pop-up's reminder, and the time it was opened for.
     const [snoozeFor, setSnoozeFor] = useState<{ id: string; due: number | null } | null>(null);
@@ -187,12 +190,6 @@ export default function CadenceListPage({
     const dragMeta = useRef<{ id: string } | null>(null);
     const dragToIndex = useRef(0);
     const dragCells = useRef<{ y: number; h: number }[] | null>(null);
-
-    const { highlight } = useLocalSearchParams<{ highlight?: string | string[] }>();
-    useEffect(() => {
-        const shown = asParam(highlight);
-        if (shown) setHighlightId(shown);
-    }, [highlight]);
 
     useReadWhenSeen(useCallback(async () => {
         const times = await readClockTimes(phoneStorage);
@@ -453,7 +450,7 @@ export default function CadenceListPage({
                                 <HeaderButton
                                     label={PAGE_LABELS.log}
                                     onPress={() => {
-                                        router.push({ pathname: '/log', params: { kind } } as Href);
+                                        router.push({ pathname: '/log', params: { kind } });
                                     }}
                                 />
                                 <HeaderButton
@@ -461,7 +458,7 @@ export default function CadenceListPage({
                                     onPress={() => {
                                         void addingAndChangingWaits().then((waits) => {
                                             if (waits) return;
-                                            router.push({ pathname: '/item-edit', params: { kind } } as Href);
+                                            router.push({ pathname: '/item-edit', params: { kind } });
                                         });
                                     }}
                                 />
@@ -540,7 +537,7 @@ export default function CadenceListPage({
                                             }
                                             void addingAndChangingWaits().then((waits) => {
                                                 if (waits) return;
-                                                router.push({ pathname: '/item-edit', params: { id: item.id, kind: item.kind } } as Href);
+                                                router.push({ pathname: '/item-edit', params: { id: item.id, kind: item.kind } });
                                             });
                                         }}
                                         onDragStart={beginDrag}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Cover } from './Cover';
 import OptionCaseBody from './OptionCaseBody';
@@ -10,16 +10,7 @@ import { Theme } from '../constants/theme-colors';
 import { OPTIONS_GUIDE_TEXT, type OptionCase, type OptionValues } from '../modules/options/all-options';
 import type { ReminderKind } from '../modules/reminder-types';
 
-export default function ScreenOptionsSheet({
-    visible,
-    cases,
-    values,
-    onValuesChange,
-    kind,
-    startId,
-    onClose,
-}: {
-    visible: boolean;
+interface SheetProps {
     cases: OptionCase[];
     values: OptionValues;
     onValuesChange: (next: OptionValues) => void;
@@ -28,20 +19,33 @@ export default function ScreenOptionsSheet({
     startId?: string | null;
     /** Closes the sheet: Done, and Back from the top level. */
     onClose: () => void;
-}) {
+}
+
+// The sheet's contents are made each time it opens, so every opening starts
+// fresh: on the case named in startId, or on the list, with no explanation.
+export default function ScreenOptionsSheet({ visible, ...sheet }: SheetProps & { visible: boolean }) {
+    return (
+        <Cover visible={visible}>
+            <SheetContents {...sheet} />
+        </Cover>
+    );
+}
+
+function SheetContents({
+    cases,
+    values,
+    onValuesChange,
+    kind,
+    startId,
+    onClose,
+}: SheetProps) {
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const [openId, setOpenId] = useState<string | null>(null);
+    const [openId, setOpenId] = useState<string | null>(startId ?? null);
     // An explanation shown over the list or a case: the sheet's own Guide,
     // or the open case's "More about" (Options build sheet, Step 3).
     const [explaining, setExplaining] = useState<'guide' | 'case' | null>(null);
     const openCase = cases.find((one) => one.id === openId) ?? null;
-
-    useEffect(() => {
-        setExplaining(null);
-        if (!visible) setOpenId(null);
-        else setOpenId(startId ?? null);
-    }, [visible, startId]);
 
     const explanation = explaining === 'guide'
         ? { title: 'Options Guide', text: OPTIONS_GUIDE_TEXT }
@@ -55,61 +59,59 @@ export default function ScreenOptionsSheet({
     };
 
     return (
-        <Cover visible={visible}>
-                <View style={styles.container}>
-                    <PageFrame
-                        headerColor={theme.header}
-                        header={
-                            <PageHeader
-                                left={<HeaderButton label="Back" onPress={goBack} />}
-                                title={explanation?.title ?? (openCase ? openCase.name : PAGE_LABELS.options)}
-                                right={<HeaderButton label="Done" onPress={onClose} />}
-                            />
-                        }
-                    >
-                    {explanation ? (
-                        <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-                            <SettingCard>
-                                <Text style={styles.explainText}>{explanation.text}</Text>
-                            </SettingCard>
-                        </ScrollView>
-                    ) : openCase ? (
-                        <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-                            <OptionCaseBody
-                                openCase={openCase}
-                                values={values}
-                                onValuesChange={onValuesChange}
-                                kind={kind}
-                                onMore={() => setExplaining('case')}
-                            />
-                        </ScrollView>
-                    ) : (
-                        <ScrollView style={styles.scroll} contentContainerStyle={{ paddingBottom: 40 }}>
-                            <TouchableOpacity style={styles.guideBtn} onPress={() => setExplaining('guide')}>
-                                <Text style={styles.guideBtnText}>Guide</Text>
-                            </TouchableOpacity>
-                            {cases.length > 0 ? (
-                                <SettingCard>
-                                    {cases.map((one, i) => (
-                                        <TouchableOpacity
-                                            key={one.id}
-                                            style={[styles.settingRow, i > 0 && styles.settingRowBorder]}
-                                            onPress={() => setOpenId(one.id)}
-                                        >
-                                            <View style={styles.iconCircle}>
-                                                <Text style={styles.tileIcon}>{one.icon}</Text>
-                                            </View>
-                                            <Text style={styles.settingLabel}>{one.name}</Text>
-                                            <Text style={styles.settingArrow}>›</Text>
-                                        </TouchableOpacity>
-                                    ))}
-                                </SettingCard>
-                            ) : null}
-                        </ScrollView>
-                    )}
-                    </PageFrame>
-                </View>
-        </Cover>
+        <View style={styles.container}>
+            <PageFrame
+                headerColor={theme.header}
+                header={
+                    <PageHeader
+                        left={<HeaderButton label="Back" onPress={goBack} />}
+                        title={explanation?.title ?? (openCase ? openCase.name : PAGE_LABELS.options)}
+                        right={<HeaderButton label="Done" onPress={onClose} />}
+                    />
+                }
+            >
+            {explanation ? (
+                <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+                    <SettingCard>
+                        <Text style={styles.explainText}>{explanation.text}</Text>
+                    </SettingCard>
+                </ScrollView>
+            ) : openCase ? (
+                <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+                    <OptionCaseBody
+                        openCase={openCase}
+                        values={values}
+                        onValuesChange={onValuesChange}
+                        kind={kind}
+                        onMore={() => setExplaining('case')}
+                    />
+                </ScrollView>
+            ) : (
+                <ScrollView style={styles.scroll} contentContainerStyle={{ paddingBottom: 40 }}>
+                    <TouchableOpacity style={styles.guideBtn} onPress={() => setExplaining('guide')}>
+                        <Text style={styles.guideBtnText}>Guide</Text>
+                    </TouchableOpacity>
+                    {cases.length > 0 ? (
+                        <SettingCard>
+                            {cases.map((one, i) => (
+                                <TouchableOpacity
+                                    key={one.id}
+                                    style={[styles.settingRow, i > 0 && styles.settingRowBorder]}
+                                    onPress={() => setOpenId(one.id)}
+                                >
+                                    <View style={styles.iconCircle}>
+                                        <Text style={styles.tileIcon}>{one.icon}</Text>
+                                    </View>
+                                    <Text style={styles.settingLabel}>{one.name}</Text>
+                                    <Text style={styles.settingArrow}>›</Text>
+                                </TouchableOpacity>
+                            ))}
+                        </SettingCard>
+                    ) : null}
+                </ScrollView>
+            )}
+            </PageFrame>
+        </View>
     );
 }
 

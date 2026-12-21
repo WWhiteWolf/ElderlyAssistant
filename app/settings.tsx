@@ -1,7 +1,7 @@
 import { Cover } from '../components/Cover';
 import Constants from 'expo-constants';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Alert,
     Linking,
@@ -20,7 +20,7 @@ import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme, useThemeControls } from '../constants/Themes';
 import { LOOK_STEPS_EACH_WAY, Theme } from '../constants/theme-colors';
 import { phoneStorage } from '../modules/phone-storage';
-import { asParam } from '../modules/page-params';
+import { isYesParam } from '../modules/page-params';
 import { appLog } from '../modules/app-log';
 import { setAlerts } from '../modules/reminder-items';
 import { readUserName, writeUserName } from '../modules/user-name';
@@ -91,9 +91,119 @@ function LookStepper({
     );
 }
 
+// The Feedback form, made fresh each time it opens, so its answers start
+// empty and the rating at 50.
+function FeedbackForm({ onClose }: { onClose: () => void }) {
+    const theme = useTheme();
+    const styles = makeStyles(theme);
+    const [worked, setWorked] = useState<WorkedAnswer>('');
+    const [confusing, setConfusing] = useState('');
+    const [wanted, setWanted] = useState('');
+    const [other, setOther] = useState('');
+    const [rating, setRating] = useState(50);
+
+    const sendFeedback = async () => {
+        const body =
+            `${APP_NAME} Feedback\n\n` +
+            `1. Did the app work correctly?\n${worked || '(not answered)'}\n\n` +
+            `2. Do you find anything confusing or hard to use?\n${confusing.trim() || '(none)'}\n\n` +
+            `3. Are there any features you would like it to have?\n${wanted.trim() || '(none)'}\n\n` +
+            `4. Do you have any other comments or suggestions?\n${other.trim() || '(none)'}\n\n` +
+            `5. Rating: ${rating}%`;
+        const url =
+            `mailto:${FEEDBACK_MAIL}` +
+            `?subject=${encodeURIComponent(`${APP_NAME} Feedback`)}` +
+            `&body=${encodeURIComponent(body)}`;
+        try {
+            await Linking.openURL(url);
+            onClose();
+        } catch {
+            Alert.alert('Mail did not open', 'Copy your notes and send them from Mail when you can.');
+        }
+    };
+
+    return (
+        <Popup
+            title="Feedback"
+            avoidKeyboard
+            quiet="Cancel"
+            onQuiet={onClose}
+            solid="Send Feedback"
+            onSolid={sendFeedback}
+        >
+            <Text style={styles.feedbackInvite}>
+                {"Do you have an idea, or did something not work right? I'd love to hear it."}
+            </Text>
+            <Text style={styles.feedbackQuestion}>Did the app work correctly?</Text>
+            <View style={styles.feedbackChoiceRow}>
+                {(['Yes', 'Mostly', 'No'] as const).map((one) => (
+                    <TouchableOpacity
+                        key={one}
+                        style={[styles.choiceBtn, worked === one && styles.choiceBtnActive]}
+                        onPress={() => setWorked(one)}
+                    >
+                        <Text style={[styles.choiceText, worked === one && styles.choiceTextActive]}>
+                            {one}
+                        </Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
+            <Text style={styles.feedbackQuestion}>Do you find anything confusing or hard to use?</Text>
+            <TextInput
+                style={styles.feedbackBox}
+                value={confusing}
+                onChangeText={setConfusing}
+                placeholder="Describe anything confusing…"
+                placeholderTextColor={theme.mutedText}
+                multiline
+            />
+            <Text style={styles.feedbackQuestion}>Are there any features you would like it to have?</Text>
+            <TextInput
+                style={styles.feedbackBox}
+                value={wanted}
+                onChangeText={setWanted}
+                placeholder="Your most wanted feature…"
+                placeholderTextColor={theme.mutedText}
+                multiline
+            />
+            <Text style={styles.feedbackQuestion}>Do you have any other comments or suggestions?</Text>
+            <TextInput
+                style={styles.feedbackBox}
+                value={other}
+                onChangeText={setOther}
+                placeholder="Anything else…"
+                placeholderTextColor={theme.mutedText}
+                multiline
+            />
+            <Text style={styles.feedbackQuestion}>How would you rate this app?</Text>
+            <View style={styles.ratingLabels}>
+                <Text style={styles.feedbackInvite}>{"I don't like it"}</Text>
+                <Text style={styles.feedbackInvite}>I really like it</Text>
+            </View>
+            <View style={styles.ratingRow}>
+                <TouchableOpacity
+                    style={styles.ratingStep}
+                    onPress={() => setRating((n) => Math.max(0, n - 5))}
+                >
+                    <Text style={styles.ratingStepText}>◀</Text>
+                </TouchableOpacity>
+                <Text style={styles.ratingValue}>{rating}%</Text>
+                <TouchableOpacity
+                    style={styles.ratingStep}
+                    onPress={() => setRating((n) => Math.min(100, n + 5))}
+                >
+                    <Text style={styles.ratingStepText}>▶</Text>
+                </TouchableOpacity>
+            </View>
+            <Text style={styles.feedbackThanks}>THANK YOU VERY MUCH</Text>
+            <Text style={styles.feedbackAppreciate}>I appreciate your feedback</Text>
+        </Popup>
+    );
+}
+
 export default function SettingsScreen() {
     const router = useRouter();
-    const { openFeedback: openFeedbackParam } = useLocalSearchParams<{ openFeedback?: string | string[] }>();
+    const { openFeedback } = useLocalSearchParams<{ openFeedback?: string | string[] }>();
     const theme = useTheme();
     const styles = makeStyles(theme);
     const { themeName, setThemeName, popupStyle, setPopupStyle, letteringShift, setLetteringShift, pageShift, setPageShift } = useThemeControls();
@@ -104,12 +214,9 @@ export default function SettingsScreen() {
     const [showTimeModal, setShowTimeModal] = useState(false);
     const [editingWhich, setEditingWhich] = useState<keyof ClockTimes>('morning');
     const [pendingTime, setPendingTime] = useState<TimeOfDay | null>(null);
-    const [showFeedback, setShowFeedback] = useState(false);
-    const [worked, setWorked] = useState<WorkedAnswer>('');
-    const [confusing, setConfusing] = useState('');
-    const [wanted, setWanted] = useState('');
-    const [other, setOther] = useState('');
-    const [rating, setRating] = useState(50);
+    // Feedback opens from its Settings row, and as the page opens when a
+    // could-not-read warning sends someone here with `openFeedback`.
+    const [showFeedback, setShowFeedback] = useState(() => isYesParam(openFeedback));
 
     // The name and the three times, read when the page opens.
     useEffect(() => {
@@ -124,21 +231,6 @@ export default function SettingsScreen() {
         };
         void load();
     }, []);
-
-    // The one door into Feedback, opened fresh: from its Settings row, and by
-    // the pages that send someone here with the page's word for it.
-    const openFeedback = useCallback(() => {
-        setWorked('');
-        setConfusing('');
-        setWanted('');
-        setOther('');
-        setRating(50);
-        setShowFeedback(true);
-    }, []);
-
-    useEffect(() => {
-        if (asParam(openFeedbackParam) === '1') openFeedback();
-    }, [openFeedbackParam, openFeedback]);
 
     // A Settings time, shown the way the app writes a time.
     const shownTime = (which: keyof ClockTimes) =>
@@ -168,26 +260,6 @@ export default function SettingsScreen() {
         setUserName(newUserName.trim());
         setEditingName(false);
         Alert.alert('Saved', 'Your name has been updated.');
-    };
-
-    const sendFeedback = async () => {
-        const body =
-            `${APP_NAME} Feedback\n\n` +
-            `1. Did the app work correctly?\n${worked || '(not answered)'}\n\n` +
-            `2. Do you find anything confusing or hard to use?\n${confusing.trim() || '(none)'}\n\n` +
-            `3. Are there any features you would like it to have?\n${wanted.trim() || '(none)'}\n\n` +
-            `4. Do you have any other comments or suggestions?\n${other.trim() || '(none)'}\n\n` +
-            `5. Rating: ${rating}%`;
-        const url =
-            `mailto:${FEEDBACK_MAIL}` +
-            `?subject=${encodeURIComponent(`${APP_NAME} Feedback`)}` +
-            `&body=${encodeURIComponent(body)}`;
-        try {
-            await Linking.openURL(url);
-            setShowFeedback(false);
-        } catch {
-            Alert.alert('Mail did not open', 'Copy your notes and send them from Mail when you can.');
-        }
     };
 
     return (
@@ -315,7 +387,7 @@ export default function SettingsScreen() {
                     </View>
 
                     <View style={[styles.settingCard, styles.tileAfter]}>
-                        <TouchableOpacity style={styles.settingRow} onPress={openFeedback}>
+                        <TouchableOpacity style={styles.settingRow} onPress={() => setShowFeedback(true)}>
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.settingLabel}>Feedback</Text>
                                 <Text style={styles.settingHint}>Suggest an improvement</Text>
@@ -346,81 +418,7 @@ export default function SettingsScreen() {
                     </Popup>
                 </Cover>
                 <Cover visible={showFeedback}>
-                    <Popup
-                        title="Feedback"
-                        avoidKeyboard
-                        quiet="Cancel"
-                        onQuiet={() => setShowFeedback(false)}
-                        solid="Send Feedback"
-                        onSolid={sendFeedback}
-                    >
-                        <Text style={styles.feedbackInvite}>
-                            Do you have an idea, or did something not work right? I'd love to hear it.
-                        </Text>
-                        <Text style={styles.feedbackQuestion}>Did the app work correctly?</Text>
-                        <View style={styles.feedbackChoiceRow}>
-                            {(['Yes', 'Mostly', 'No'] as const).map((one) => (
-                                <TouchableOpacity
-                                    key={one}
-                                    style={[styles.choiceBtn, worked === one && styles.choiceBtnActive]}
-                                    onPress={() => setWorked(one)}
-                                >
-                                    <Text style={[styles.choiceText, worked === one && styles.choiceTextActive]}>
-                                        {one}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </View>
-                        <Text style={styles.feedbackQuestion}>Do you find anything confusing or hard to use?</Text>
-                        <TextInput
-                            style={styles.feedbackBox}
-                            value={confusing}
-                            onChangeText={setConfusing}
-                            placeholder="Describe anything confusing…"
-                            placeholderTextColor={theme.mutedText}
-                            multiline
-                        />
-                        <Text style={styles.feedbackQuestion}>Are there any features you would like it to have?</Text>
-                        <TextInput
-                            style={styles.feedbackBox}
-                            value={wanted}
-                            onChangeText={setWanted}
-                            placeholder="Your most wanted feature…"
-                            placeholderTextColor={theme.mutedText}
-                            multiline
-                        />
-                        <Text style={styles.feedbackQuestion}>Do you have any other comments or suggestions?</Text>
-                        <TextInput
-                            style={styles.feedbackBox}
-                            value={other}
-                            onChangeText={setOther}
-                            placeholder="Anything else…"
-                            placeholderTextColor={theme.mutedText}
-                            multiline
-                        />
-                        <Text style={styles.feedbackQuestion}>How would you rate this app?</Text>
-                        <View style={styles.ratingLabels}>
-                            <Text style={styles.feedbackInvite}>I don't like it</Text>
-                            <Text style={styles.feedbackInvite}>I really like it</Text>
-                        </View>
-                        <View style={styles.ratingRow}>
-                            <TouchableOpacity
-                                style={styles.ratingStep}
-                                onPress={() => setRating((n) => Math.max(0, n - 5))}
-                            >
-                                <Text style={styles.ratingStepText}>◀</Text>
-                            </TouchableOpacity>
-                            <Text style={styles.ratingValue}>{rating}%</Text>
-                            <TouchableOpacity
-                                style={styles.ratingStep}
-                                onPress={() => setRating((n) => Math.min(100, n + 5))}
-                            >
-                                <Text style={styles.ratingStepText}>▶</Text>
-                            </TouchableOpacity>
-                        </View>
-                        <Text style={styles.feedbackThanks}>THANK YOU VERY MUCH</Text>
-                        <Text style={styles.feedbackAppreciate}>I appreciate your feedback</Text>
-                    </Popup>
+                    <FeedbackForm onClose={() => setShowFeedback(false)} />
                 </Cover>
         </View>
     );

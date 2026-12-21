@@ -1,11 +1,12 @@
 // The warning a page shows when what it keeps on the phone could not be read.
 // It is not the same as empty, so the page never shows it as an empty list.
 
-import { useRouter, type Href } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../constants/Themes';
 import { APP_NAME } from '../constants/page-names';
 import { Theme } from '../constants/theme-colors';
+import { YES_PARAM } from '../modules/page-params';
 
 export function ReadFailure({
     title,
@@ -34,8 +35,8 @@ export function ReadFailure({
                 onPress={() => {
                     router.push({
                         pathname: '/settings',
-                        params: { openFeedback: '1' },
-                    } as Href);
+                        params: { openFeedback: YES_PARAM },
+                    });
                 }}
             >
                 <Text style={styles.buttonText}>Feedback</Text>

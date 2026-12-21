@@ -1,4 +1,4 @@
-import { useRouter, type Href } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
     ScrollView,
@@ -89,7 +89,7 @@ export default function CalendarScreen() {
             router.push({
                 pathname: '/item-edit',
                 params: { id: item.id, kind: item.kind },
-            } as Href);
+            });
         });
     };
 
@@ -119,7 +119,7 @@ export default function CalendarScreen() {
                     </TouchableOpacity>
                 </View>
             }
-            right={<HeaderButton label={PAGE_LABELS.helper} onPress={() => router.push('/helper' as Href)} />}
+            right={<HeaderButton label={PAGE_LABELS.helper} onPress={() => router.push('/helper')} />}
         />
     );
 

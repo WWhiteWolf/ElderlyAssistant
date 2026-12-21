@@ -17,6 +17,151 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 252-new (2026-12-21): the checker's fourteen reports answered, findings 93 and 115 finished and the code analysis left with nothing open; finding 67 to the guide rewrite's list; three small tidyings — a page reads what it is sent as it opens, the yes word in one home, the page check looking at every page name
+
+**Commit.** Asked at the opening: the 251-new sitting's work was committed.
+
+**The goal.** His opener: `252-new Memory What's next.` Read back as choosing
+what comes next. He answered by pasting the status report's own line about
+findings 93 and 115, the checker's small reports. The sitting opened on Opus
+5.5; he switched to Fable 5.2 near the end, before the recheck of the page
+check.
+
+**The checker's fourteen reports, each tried first on a copy outside the
+project.** Run over the whole project, `npx eslint .` gave the ten errors and
+four warnings the hand-off named. What each became:
+- Four apostrophes, two on Backup and two in Settings' Feedback: the words
+  are written as text strings, as the app writes such words everywhere else.
+  The shown words were compared before and after and are the same.
+- The list page's outline is set from `highlight` as the page opens.
+- The Options sheet's contents are `SheetContents`, made each time the sheet
+  opens, so each opening starts fresh.
+- Settings' Feedback form is `FeedbackForm`, its own piece in
+  `app/settings.tsx`, made each time it opens. The page's `openFeedback`
+  door, which emptied the form, is gone.
+- The look's first read, `reloadPreferences` in `constants/Themes.ts`, shows
+  the look inside the read's own answer, so the checker sees that nothing is
+  set before the read. The hand switch is off.
+- Edit's Save reads the clock once, at the tap, for the birthdate check and
+  the options' year. The report itself was the checker taking Save for part
+  of the drawing, because Save handed the offered options, made while
+  drawing, to `saveStopOf`; found by taking Save apart a piece at a time on
+  the copy. Save now asks which options are offered at the tap.
+- Scheduled Reminders keeps the moment of its read with what it read, `at`
+  in `Holding`, and the headings and each row's day are worked out at it.
+  Before, a row under This Week could lose its day when the page had sat
+  open past midnight.
+- `eslint.config.js` names `__dirname` for the scripts in `plugins/`, and the
+  four imports in `modules/reminder-items.ts` sit with the others.
+
+The compiler takes 79 of 79 components and hooks, the two new pieces among
+them.
+
+**The trial method, as it turned out.** The scratch folder of links did not
+serve the checker or the guard tests: the checker does not look inside a
+linked folder, and the guard tests do not count a linked file as a file. A
+whole real copy with only `node_modules` linked served both. Written into
+"How the analysis is done" in `docs/code-analysis.md`.
+
+**Finding 67 went to the guide rewrite's list, and finding 124 was counted
+finished.** His words: "67 can be added to the guide rewrite list", then "We
+will take that up when we do the guide" and "do not want it listed
+separately". Claude first left it counted open and asked which he meant,
+then gave it a count line of its own; he answered "I insist you start
+thinking". It is counted with the finished and carried in
+`docs/guide-changes.md`. Then "do 124 now": counted finished the same way,
+the One Time turn standing by his decision. The ruling is under The record
+in `docs/rulings.md`.
+
+**A stale "his to say".** Asked what 124 was, Claude repeated the finding's
+own line that the reading of a reminder with no "time set" mark was his to
+say. He sent it to the history and the pending list. Both of the finding's
+questions had been answered at 247-new, and the ruling was already in
+`docs/rulings.md`. The finding now says so, and the hand-off carries the
+lesson beside "do not tell him a part is finished on the word of a
+document".
+
+**He asked four times whether the work kept his rule**, and said he will keep
+asking: no easier way over the better or best way; any question checked or
+brought to him; nothing in more than one place unless that is the best
+alternative. What each check found:
+- First, four places. Edit's Save asking the offered options a second time,
+  the look's read written unlike the app's other reads, and the checker's
+  setting naming one Node word by hand: each done to quiet the checker or to
+  avoid a package change, and none brought to him. He left all three as they
+  are. The fourth was a check for a page handed a new word while already
+  open, written on the list page and in Settings, for a case that cannot
+  happen. He had it explained, asked why "Open Feedback" was a choice at
+  all, and had it taken out of both.
+- Second, the yes one page sends another, the word "1", by hand in two
+  senders and two readers. One home at his go: `YES_PARAM` and `isYesParam`
+  in `modules/page-params.ts`, with a test.
+- Third, the yes word's comment listed who uses it, and Pending 27 did not
+  say the build carried the tidyings. Both put right. Also the name of each
+  thing a page is sent, written by its sender and again by its reader; left,
+  under "Seen in passing" in the analysis.
+- Fourth, Claude had said the page check "checks where you're sent" without
+  checking. It had been set aside in 11 places, with `as Href`.
+
+**The page check.** Told of it in the code's terms, he answered "What are you
+talking about"; told plainly, "fix it", then "check first to make sure you
+have it right". The check found that the list of pages the type check reads,
+`.expo/types/router.d.ts`, was from September 24, with Helper under its old
+name and Holiday Dates absent. Claude then asked him how the list should be
+kept, which was not his to decide; he changed the model and asked for the
+report to be rechecked. The recheck, on a copy: "not working at all" had been
+too strong, the check being right for 17 of the 19 pages; Expo makes the list
+without its live preview, by `npx expo customize tsconfig.json`, which
+changed nothing else; and a wrong page name lands on Expo's own
+unmatched-page screen, the app having none.
+
+Written at his go:
+- The list made again in the project.
+- Eight `as Href` out, plain.
+- A kind's page typed in `modules/own-page.ts`, and a Home badge's id typed
+  from the one list in `modules/home-badges.ts`, so the check also holds that
+  every kind and every badge has a page. The earlier name of Helper's badge
+  is held to a real badge the same way.
+- `scheduler/tests/pagelist.test.ts`, which fails when the list is behind the
+  files in `app/` and says how to make it. It carries its own short rule for
+  which files are pages, since Expo's list-maker sits four folders deep in
+  its packages.
+
+Proved on a copy: a wrong name is caught where it is written out, where a
+page is sent something, and on a Home badge; a kind with no page is caught;
+and the September list, and no list, each fail the test. One line of
+`scheduler/tests/homeorder.test.ts` reads the badge names as plain words,
+since the type check now knows them.
+
+**Decided (Patrick).**
+- Finding 67 goes on the guide rewrite's list and is not listed separately.
+  Finding 124 is counted finished.
+- The three places found in the first check stay as they are.
+- A page reads what it is sent only as it opens.
+- The yes word has one home.
+- The page check looks at every page name.
+
+**Slips in the documents, put right in the sitting.** The section added to
+`docs/guide-changes.md` named Helper's file as `app/where.tsx` and said the
+guide's copies match today, neither checked; it names `app/helper.tsx` and
+makes no such claim. Finding 111 still said Feedback "is emptied by one door"
+after the door went.
+
+**Seen and left, each written where the next sitting finds it.** The pop-up
+cover's order, under "Found and not checked" in the analysis; the names of
+what a page is sent, under "Seen in passing" there; the Backup page's words
+said again in the guide, in `docs/guide-changes.md`. In
+`docs/clock-places.md` only the two lines this sitting's work touched were
+brought current, and `docs/testing.md` still counts 838 tests.
+
+**Checks.** `npx eslint .` gives nothing, `tsc` is silent, the test set runs
+1050 of 1050 with two tests new, and the compiler takes 79 of 79. Nothing was
+tried on the phone.
+
+**The count.** 135 findings: 122 finished, 1 withdrawn, and 12 about the tests
+and left out; none open. Counted from each finding's own heading. Pending 27
+holds what to try after a build.
+
 ## 251-new (2026-12-21): the three "nothing you see goes wrong" items — finding 26 found wholly in the tests; the drawing speed-up made to take every page, findings 93 and 115 and a new 135; the checker's reports left for the next sitting
 
 **Commit.** Asked at the opening: the last sitting's work was committed.

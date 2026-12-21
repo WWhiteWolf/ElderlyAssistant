@@ -55,11 +55,15 @@ Each part is done the same way, so the parts can be trusted alike.
    component and hook. The code checker, `npx eslint`, does not show the
    compiler's own limits, so only this run finds a piece left for one.
    A better way is tried on a copy before it is laid out. The scratch
-   folder is given a link to each of the project's folders and files, the
+   folder is given a link to each of the project's folders and files,
+   `.expo` among them, which holds the page list the type check reads; the
    file under trial goes in as a real copy in place of its link, and a
    `tsconfig.json` like the project's with `preserveSymlinks` set; the
    project's own `tsc` and `eslint` are then run from that folder, and the
-   compiler is asked about the copy.
+   compiler is asked about the copy. The code checker does not look inside
+   a linked folder, and the guard tests do not count a linked file as a
+   file, so for either of those the copy is a whole real one, with only
+   `node_modules` linked.
 5. Nothing is fixed during the analysis. It stops after each part, before
    the checking thins.
 
@@ -850,16 +854,19 @@ code also builds a new zone formatter on every call,
 `scheduler/leadmoments.ts` lines 578 and 614.
 
 **124. Code still reads saves made by older builds, against Patrick's ruling.
-Fixed, but for the One Time turn, which stays by Patrick's decision.**
+Fixed. The One Time turn and the reading of a reminder with no "time set"
+mark stay, by Patrick's decisions.**
 - **Fixed:** which time a Done was for is read from the time it marked alone,
   in `scheduler/tree.ts` and `modules/taps.ts`; a tick with none covers no day.
   `dropRetiredFields` is gone from Save and Restore, and its passage from
   `docs/designed-implementation.md`. A dated reminder with no saved date has a
   tick that covers no day. `nextBirthdayYear` already gives the plain answer,
   now, when there is no marked time, and is unchanged.
-- **Only the comments changed:** `belongsToThisSchedule` reads no saved
-  `timeSetAt` as one schedule, the rule early reminders share. Whether that is
-  enough is Patrick's to say.
+- **Kept, by Patrick's decision, with only its comments changed:**
+  `belongsToThisSchedule` reads no saved `timeSetAt` as one schedule, the rule
+  early reminders share, so a reminder restored from an older backup goes on
+  as saved. The ruling is in `docs/rulings.md`, under "The reminders and the
+  engine".
 - **Kept, by Patrick's decision:** the One Time turn, on opening and on
   Restore, with its warning lines and marks and the Appointments row's noon.
   Restore leaves out a reminder it does not know and keeps the rest
@@ -2325,7 +2332,7 @@ between themselves, `unprocessedDays` and `controlWordOn`. As it was found:
 - Better way: every piece in the file takes a moment the one way, as a
   number.
 
-**67. The User's Guide is kept twice by hand.**
+**67. The User's Guide is kept twice by hand. Handed to the Guide rewrite.**
 - Where: `docs/user-guide.md` and `constants/user-guide.ts`. The Helper
   questions are also in `app/where.tsx`, with a copy at the end of the
   document.
@@ -2333,7 +2340,8 @@ between themselves, `unprocessedDays` and `controlWordOn`. As it was found:
   pieces. Nothing checks it, so one can be changed without the other.
 - Better way: the in-app words are the one source, and the document is made
   from them by a script that proves the two match, as `pending.docx` is
-  made from `pending.txt`. Best done with the Guide rewrite.
+  made from `pending.txt`. Best done with the Guide rewrite, and carried on
+  its list in `docs/guide-changes.md`, under "The guide kept in one place".
 
 **135. The look's provider tells the phone its style in two places, and the
 tool that speeds up drawing passes it over. Fixed, on the Mac.**
@@ -2937,19 +2945,19 @@ shows. As it was found:
   notice only shows.
 
 **93. The tool that speeds up drawing passes over the list page, the reminder
-row and the pop-up cover. Fixed, on the Mac, but for two of the checker's
-reports:** the small piece is `useNewest` in `components/newest.ts`, set
+row and the pop-up cover. Fixed, on the Mac:** the small piece is `useNewest` in `components/newest.ts`, set
 after the drawing; the row, Home's badge and the pages' holders use it, and
 the sliding goes through the animation tool's own get and set. The cover
 went with finding 90. On the list page a drag, as the page draws it, is one
 state, `DragShown`: the row held, where it started, the place it is over and
 its height, taken when the hold begins. The page reads no holder while
-drawing, and the compiler takes it. **What is left:** two effects that set
-state, each a page that draws and then at once changes itself. One is the
-list page's, which outlines the row named in the page's `highlight`. The
-other is the Options sheet's, `components/ScreenOptionsSheet.tsx` line 41,
-which starts the sheet again when it opens. Neither stops the compiler. As
-it was found:
+drawing, and the compiler takes it. The list page outlines the row named in
+its `highlight` from its first drawing, read as the page opens; a page sent
+to show a reminder opens fresh. The Options sheet's contents,
+`SheetContents` in `components/ScreenOptionsSheet.tsx`, are made each time
+the sheet opens, so each opening starts on the case named in `startId`, or
+on the list, with no explanation showing. The code checker gives nothing on
+either. As it was found:
 - Where: the main part of `components/CadenceListPage.tsx`, `ReminderItemRow`
   in `components/ReminderItemRow.tsx`, and `Cover` in `components/Cover.tsx`.
   The React compiler is turned on in `app.json`. It spares a piece from being
@@ -3411,11 +3419,11 @@ finding 71.** `snoozeReminder` takes both. As it was found:
 
 **111. Small copies. Fixed, on the Mac.** Each
 copy has its one home: the moved-date check and the calendar's month sums read
-`constants/dates.ts`; "the first one, when there are several" and the kind a
-page is handed live in `modules/page-params.ts`, with tests, and the two pages
-that read a param their own way read it there now too; Settings' three time
-rows and the time pop-up's title read one list, and Feedback is emptied by one
-door; the date warning became one check with finding 105; Home's two copies
+`constants/dates.ts`; "the first one, when there are several", the kind a
+page is handed and the yes a page is handed live in `modules/page-params.ts`,
+with tests, and every page that sends or reads them uses it; Settings' three
+time rows and the time pop-up's title read one list, and the Feedback form
+starts empty because it is made each time it opens (finding 115); the date warning became one check with finding 105; Home's two copies
 were already one place after part four; and the startup file's page list is
 out (finding 109). The last bullet, who asks whether adding waits, was
 recorded as Patrick's to say; his answer was to ask what the app's own routine
@@ -3507,20 +3515,29 @@ startup file, phone work reading the one catalog. As it was found:
   lost tap is fixed with finding 99; moving the work is not done.
 
 **115. The tool that speeds up drawing passes over six pages. Fixed, on the
-Mac, but for the checker's reports.** The compiler takes all six. Home, its
+Mac.** The compiler takes all six. Home, its
 tile and Scheduled Reminders came right with the findings named under
 Better way. The startup file makes its opening cycle and its tap checker
 once, at file level. Edit makes a new reminder's id once, when the page
 opens, and `newId` there is the one maker of an id, for the reminder and for
 its early reminders. Settings reads the name and the three times inside its
 own effect. Backup's `pickBackupFile` is at file level, outside the page.
-Run over every file that draws, 48 of them, the compiler takes all 77
-components and hooks. **What is left** is the checker's reports on `app/`,
-none of which stops the compiler: four apostrophes in plain words, two in
-`app/backup.tsx` and two in `app/settings.tsx`; Settings' effect that opens
-Feedback from the page's `openFeedback`; and two clock reads, Edit's
-birthdate check at Save, which runs in a tap, and Scheduled Reminders'
-`now`, read at each drawing. As it was found:
+Run over every file that draws, 48 of them, the compiler takes all 79
+components and hooks. The code checker gives nothing on `app/`:
+- The words with an apostrophe on Backup and in Settings' Feedback are
+  written as text strings, as the app writes such words everywhere else.
+- Settings' Feedback form is its own piece, `FeedbackForm` in
+  `app/settings.tsx`, made each time it opens, so its answers start empty
+  and the rating at 50. Settings shows it from the start when it is handed
+  `openFeedback`.
+- Edit's Save reads the clock once, at the tap, for the birthdate check and
+  the year the options are checked for, and asks which options are offered
+  of the form as it stands at the tap, as the save itself does. The page has
+  that answer from its drawing already; Save asks again so the checker does
+  not take Save for part of the drawing. Kept as it is (Patrick).
+- Scheduled Reminders reads the clock once, when it reads the list; the
+  headings and each row's when are worked out at that one moment.
+As it was found:
 - Checked by running it over all of `app/`, as finding 93 did for
   `components/`. It takes Calendar, Helper, the Guide, the Log and the short
   pages. It leaves the startup file, Home and its tile, Edit, Settings, Backup
@@ -3586,6 +3603,12 @@ These came up in the reading and were not checked when the looking
 stopped, so none of them counts as a finding yet. Each is checked, by
 searching or by running, before it moves up or is left out.
 
+- **Whether a pop-up keeps its place when its owner redraws.** `Cover` in
+  `components/Cover.tsx` takes its pop-up off the list and puts it back at
+  each redraw of its owner, which would land it on top of any other pop-up
+  showing, against the comment in `CoverRoot` that a pop-up keeps its place
+  from when it opens. Read, not run. It could matter only with two pop-ups
+  open at once.
 - **The test runner compares written-out text**
   (`scheduler/tests/runner.ts` lines 16 to 22). As that text is written,
   a value left off and an empty value read the same inside a list, and a
@@ -3703,17 +3726,26 @@ open.
   Reminders read again each time they come into view, through
   `useReadWhenSeen`, and Home reads at each focus. It is not a plain swap: a
   read on coming back would put the saved name over one being typed.
-- **One checker report is switched off by hand:**
-  `react-hooks/set-state-in-effect` on the first read of the look, in
-  `constants/Themes.ts`, with its reason beside it. It is the fourth effect
-  that sets state, with the three in findings 93 and 115.
+- **A checker report switched off by hand** on the first read of the look,
+  in `constants/Themes.ts`. Fixed with findings 93 and 115: the read shows
+  the look in its own answer, and nothing is switched off. It is written
+  with `then` and `catch`, where the app's other reads use `await`, so the
+  checker can see inside it. Kept as it is (Patrick).
 - **A drag keeps three working holders,** `dragMeta`, `dragToIndex` and
   `dragCells`, on the list page and on Home alike, set together when a hold
   begins. They work. One holder would say the same with fewer parts, and
   would be done on both pages together.
-- **The code checker, run over the whole project, gives two things outside
-  findings 93 and 115.** One error in `plugins/apply-phone-text-size.js`,
-  line 217: it does not know `__dirname`, since it reads that script as app
-  code. Four warnings in `modules/reminder-items.ts`, lines 30 to 33:
-  imports written below the line that hands on `SavedReminderListRead`.
-  Found by running `npx eslint .`; neither is a fault seen in use.
+- **The code checker, run over the whole project, gave two things outside
+  findings 93 and 115.** Fixed with them: `eslint.config.js` names
+  `__dirname` for the config plugins in `plugins/`, and the imports in
+  `modules/reminder-items.ts` sit together above the line that hands on
+  `SavedReminderListRead`. `npx eslint .` gives nothing over the whole
+  project. The one name is written by hand; Node's whole set would need the
+  `globals` package added to the project. Kept as it is (Patrick).
+- **The name of each thing a page is sent is written twice,** once where it
+  is sent and once where it is read: `highlight` in `modules/own-page.ts`
+  and on the list page; `viaHelper` in Helper and in Edit; `openFeedback`
+  in the could-not-read warning and in Settings; `id` and `kind` in the
+  list page, Calendar and Helper, read by Edit and the Log page. The page
+  check holds the page's name and not these: Expo's page list takes any
+  name on any page. Found by reading. Not placed.

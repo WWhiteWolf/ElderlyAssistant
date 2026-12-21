@@ -46,7 +46,8 @@ export function runHomeOrderTests(): void {
         const list = homeArrangementFromBackup('["not-a-page","daily"]');
         assert(list != null, 'the real badge is enough');
         assertSame(list![0].id, 'daily', 'daily leads');
-        assert(!list!.some((one) => one.id === 'not-a-page'), 'the unknown badge is gone');
+        const ids: string[] = list!.map((one) => one.id);
+        assert(!ids.includes('not-a-page'), 'the unknown badge is gone');
     });
 
     test('An arrangement saved under the Helper badge’s earlier name still lands it', () => {

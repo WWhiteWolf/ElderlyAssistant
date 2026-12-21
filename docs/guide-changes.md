@@ -230,6 +230,21 @@ the one on Skip.
   one really missed on them is not reported. The Backup passage does not say
   so.
 
+## The guide kept in one place (finding 67)
+
+- The guide's words are kept twice by hand: in `docs/user-guide.md` and in
+  `constants/user-guide.ts`. The Helper questions are also in
+  `app/helper.tsx`, with a copy at the end of the document. Nothing checks
+  that the copies match.
+- At the rewrite, the in-app words become the one source, and the document
+  is made from them by a script that proves the two match, as `pending.docx`
+  is made from `pending.txt`. The better way is at finding 67 in
+  `docs/code-analysis.md`.
+- The Backup page says what Replace and Merge do in its own words, and the
+  guide says it again. "Merge leaves Settings, and the home arrangement, as
+  they are on this phone." is in both, word for word. Seen, not weighed:
+  whether one is made from the other belongs to the rewrite.
+
 ## What the guide does not say yet
 
 - Nothing explains the bold red lines under a reminder: "Missed Mon Dec 7",

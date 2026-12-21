@@ -7,13 +7,15 @@ import { movedWithin } from './list-move.ts';
 import { savedOrSaid } from './not-saved.ts';
 import type { ReadingStorage, SavingStorage } from './phone-storage.ts';
 
-export type HomeBadge = {
-    id: string;
-    label: string;
-    icon: string;
-};
+/**
+ * The badges as written, each id kept as its own word. A badge's id is its
+ * page's name, so the page check holds that every badge has a page.
+ */
+function badgesOf<Id extends string>(list: { id: Id; label: string; icon: string }[]) {
+    return list;
+}
 
-export const HOME_BADGES: HomeBadge[] = [
+export const HOME_BADGES = badgesOf([
     { id: 'appointments', label: PAGE_LABELS.appointments, icon: '✅' },
     { id: 'birthdays', label: PAGE_LABELS.birthdays, icon: '🎂' },
     { id: 'bucketlist', label: PAGE_LABELS.bucketlist, icon: '😊' },
@@ -24,13 +26,15 @@ export const HOME_BADGES: HomeBadge[] = [
     { id: 'calendar', label: PAGE_LABELS.calendar, icon: '📅' },
     { id: 'daily', label: PAGE_LABELS.daily, icon: '☀️' },
     { id: 'helper', label: PAGE_LABELS.helper, icon: '🤔' },
-];
+]);
+
+export type HomeBadge = (typeof HOME_BADGES)[number];
 
 /**
  * A badge's earlier name, still in arrangements and backups saved before the
  * page took its own word: Helper was `where`. The one reading below lands it.
  */
-const RENAMED_BADGES: Record<string, string> = { where: 'helper' };
+const RENAMED_BADGES: Record<string, HomeBadge['id']> = { where: 'helper' };
 
 export function parseSavedHomeOrder(raw: string | null): string[] | null {
     if (raw == null || raw === '') return null;
@@ -46,7 +50,7 @@ export function parseSavedHomeOrder(raw: string | null): string[] | null {
 }
 
 export function applySavedHomeOrder(saved: string[] | null): HomeBadge[] {
-    const byId = new Map(HOME_BADGES.map((one) => [one.id, one]));
+    const byId = new Map<string, HomeBadge>(HOME_BADGES.map((one) => [one.id, one]));
     const seen = new Set<string>();
     const out: HomeBadge[] = [];
     if (saved) {

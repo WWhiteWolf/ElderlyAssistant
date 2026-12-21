@@ -62,21 +62,12 @@ Your decisions, given and not written yet, each a small piece of its own:
    all your data" stands as it is, because the logs join the backup soon.
    Yours to say when.
 6. WHAT IS LEFT OF THE CODE ANALYSIS. Every file has been read against your
-   design, and nearly all of it is fixed. The last pieces written wait for
-   the next build, Pending 26. What remains:
-   - The User's Guide is kept in two places by hand. It comes right with
-     the rewrite, number 3 above.
-   - Small things the code checker reports, where nothing you see goes
-     wrong. They are next, to be laid out for you by kind: apostrophes
-     typed straight into words on Backup and Settings; four places where a
-     page draws and then at once changes itself; two places that read the
-     clock; and two in files that are not pages.
+   design, and every finding is settled. The last pieces written wait for
+   the next build, Pending 26 and 27. What remains:
    - Two things seen in Settings, yours to say. When your name and the
      three times cannot be read, Settings says nothing and shows the app's
      own times. And Settings reads them once when it opens, where the list
      pages read again each time you come back to them.
-   - Code that reads saves made by older builds is out, but for the One
-     Time turn, which stays by your decision.
    - The leads the reading noted and did not follow, which wait until
      later.
    To bring up on its own: whether un-checking, deleting, deleting a missed
@@ -120,7 +111,7 @@ Your decisions, given and not written yet, each a small piece of its own:
 PENDING
 ------------------------------------------------------------------
 Items 1 to 22 are on your phone in build 144, and what is left of each is
-trying it. Items 23 to 26 are written on the Mac and wait for the next build. What
+trying it. Items 23 to 27 are written on the Mac and wait for the next build. What
 each one changed is in What is done, and the fuller story is in
 docs/handoff-history.md.
 
@@ -474,6 +465,27 @@ docs/handoff-history.md.
      the question.
    - Switch Light and Dark and change Popup Colors, then bring up any
      pop-up. It should look as it does now.
+27. THE CODE CHECKER'S SMALL REPORTS ARE ALL ANSWERED. Written on the Mac;
+   it needs a new build. The checker that reads the code now finds nothing
+   anywhere in it. Nothing you see should change, but for one rare case:
+   on Scheduled Reminders, the headings and each row's day are now worked
+   out at the same moment, so a row under This Week can no longer lose its
+   day when the page has been left open past midnight. Worth trying, since
+   the code behind them changed:
+   - Open Feedback on Settings, type something, and Cancel. Open it again:
+     it should be empty, with the rating at 50%.
+   - Open Options on a reminder, open one option, tap Done, and open
+     Options again: it should start on the list.
+   - From Helper, make a new reminder and Save: its own page should open
+     with it outlined. Tap the row: the outline should go.
+   - Close the app fully and open it on Dark: it should open dark, with
+     no flash of light.
+   - Read the Backup page and Feedback: the words with an apostrophe,
+     such as "backup's" and "I'd love to hear it", should read as before.
+   The same build carries three small tidyings where nothing you see
+   changes: a page reads what it is sent only as it opens; the "yes" one
+   page sends another is written in one place; and the Mac's check on
+   page names now looks at every place the app sends you to a page.
 
 
 NOTED, NOT STARTED
@@ -520,6 +532,13 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+325. 252-new (2026-12-21) — The code checker's small reports are all
+    answered, so findings 93 and 115 are finished (Pending 27), and the
+    code analysis has nothing open. The User's Guide kept in two places
+    goes on the guide rewrite's list. Three small tidyings went in with
+    it, the Mac's check on page names among them. Nothing you see changes
+    but one rare case on Scheduled Reminders. Tests 1050 of 1050.
 
 324. 251-new (2026-12-21) — The drawing speed-up now takes every page of
     the app. The shared list page, the opening of the app, Edit, Settings,

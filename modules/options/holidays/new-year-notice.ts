@@ -4,7 +4,7 @@
 // it speaks and what it says lives and is tested. This file only reads,
 // shows, and writes down.
 
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
 import { phoneStorage } from '../../phone-storage';
@@ -87,7 +87,7 @@ async function presentNewYearNotice(): Promise<void> {
         if (choice === 'enter') {
             // After the opening has finished, so the page is not opened in the
             // middle of it.
-            setTimeout(() => router.push('/holiday-dates' as Href), 0);
+            setTimeout(() => router.push('/holiday-dates'), 0);
         }
         await markAfter();
     } catch {

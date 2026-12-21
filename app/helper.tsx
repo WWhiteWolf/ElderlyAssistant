@@ -1,9 +1,10 @@
-import { useRouter, type Href } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Popup, PopupButton } from '../components/Popup';
 import { PAGE_LABELS } from '../constants/page-names';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
+import { YES_PARAM } from '../modules/page-params';
 
 type Stage = 'repeat' | 'every' | 'kind';
 
@@ -26,9 +27,9 @@ export default function HelperScreen() {
                 pathname: '/item-edit',
                 params: {
                     kind,
-                    viaHelper: '1',
+                    viaHelper: YES_PARAM,
                 },
-            } as Href);
+            });
         });
     };
 

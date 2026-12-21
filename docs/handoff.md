@@ -35,7 +35,7 @@ go with that step.
 the five parts of the code analysis. He uses it daily and nothing new has
 looked wrong; the designed tests of specific features are not yet done. What
 each part brought and what to try on purpose are under Pending in
-`docs/pending.txt`: items 1 to 22 are on the phone, and items 23 to 26 are
+`docs/pending.txt`: items 1 to 22 are on the phone, and items 23 to 27 are
 written on the Mac and wait for the next build.
 
 ## Standing rulings
@@ -96,39 +96,21 @@ not covered by any check: the phone, the pages, Done ahead of time, holiday move
 other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed.
 
-**Four items are written on the Mac and wait for a build**, each with what
+**Five items are written on the Mac and wait for a build**, each with what
 to try: Pending 23, the form no longer flashing when adding waits for
 payment; Pending 24, every pop-up naming a reminder by its saved name;
-Pending 25, Holidays' More about words; and Pending 26, the drawing speed-up
-taking every page, where nothing he sees should change. The same build
-carries the rest of the 250-new sitting's code, where nothing he sees
-changes. The account of each sitting is in `docs/handoff-history.md`.
+Pending 25, Holidays' More about words; Pending 26, the drawing speed-up
+taking every page, where nothing he sees should change; and Pending 27, the
+code checker's reports, where nothing he sees should change but one rare
+case on Scheduled Reminders. The same build
+carries the rest of the 250-new and 252-new sittings' code, where nothing he
+sees changes. The account of each sitting is in `docs/handoff-history.md`.
 
-**The checker's reports are next, and nothing about them is decided.** Run
-over the whole project, `npx eslint .`, the code checker gives ten errors
-and four warnings, and one more report is switched off by hand. The first
-nine errors are what is left of findings 93 and 115, named at each finding
-in `docs/code-analysis.md`; the rest are under "Seen in passing" there.
-- Four apostrophes in plain words, two in `app/backup.tsx` and two in
-  `app/settings.tsx`. How the app writes an apostrophe elsewhere is not yet
-  read.
-- Four effects that set state, each a page that draws and then at once
-  changes itself: the list page outlining the row named in `highlight`;
-  Settings opening Feedback from `openFeedback`; the Options sheet starting
-  again when it opens; and the first read of the look in
-  `constants/Themes.ts`, the one switched off by hand, its reason beside it.
-- Two clock reads: Edit's birthdate check at Save, which runs in a tap, and
-  Scheduled Reminders' `now`, read at each drawing.
-- One error in `plugins/apply-phone-text-size.js`, line 217: the checker
-  does not know `__dirname`, since it reads that script as app code.
-- Four warnings in `modules/reminder-items.ts`, lines 30 to 33: imports
-  written below the line that hands on `SavedReminderListRead`.
-
-Each place is read, a better way is tried on a copy outside the project, and
-they are laid out for Patrick by kind, one question at a time. How the two
-tools are run is under **How the analysis is done** in
-`docs/code-analysis.md`. None of them stops the drawing speed-up, which
-takes every component and hook in the app, and none is a fault seen in use.
+**Two leads wait in `docs/code-analysis.md`, neither placed.** Under "Found
+and not checked": the pop-up cover may put a pop-up on top of the others each
+time its owner redraws, read and not run. Under "Seen in passing": the name
+of each thing a page is sent is written once where it is sent and once where
+it is read.
 
 **Two matters seen in Settings wait for his word**, both under "Seen in
 passing" in `docs/code-analysis.md`: Settings says nothing when the name and
@@ -154,6 +136,9 @@ gap that hid 242-new to 249-new shows itself.
 
 - **Do not tell him a part is finished on the word of a document.** He had been
   told the engine was finished, and it was not.
+- **Do not tell him a thing is still his to say on the word of a document.**
+  Finding 124 said so of a question he had already answered. The Done list in
+  `docs/pending.txt`, the history and `docs/rulings.md` are checked first.
 - **Do not go looking for more rare "Coming up" cases.** "We're going backwards
   instead of forwards" (Patrick).
 - **His leave to read git ended with the tracing.** A later sitting that
@@ -184,22 +169,12 @@ What Patrick asked for is an analysis that tells him what code was written
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
 **All five parts are finished, and all of it is on his phone in build 144 but
-what Pending 23 to 26 carry, which waits for a build.** There are 135 findings:
-118 finished, 1 withdrawn, 12 about the tests and left out, and 4 open. Each
-finished one says so at its heading, and one with something left says what.
+what Pending 23 to 27 carry, which waits for a build.** There are 135 findings:
+122 finished, 1 withdrawn, and 12 about the tests and left out. None is
+open. Each finished one says so at its heading, and one with something kept
+says what.
 What each part brought is under Pending in `docs/pending.txt`, and each
 sitting's account is in `docs/handoff-history.md`.
-
-**The four open findings are 67, 93, 115 and 124.** They are written out
-in plain words in What's Next 6 of `docs/pending.txt`.
-
-- **Waiting on other work: 67.** The User's Guide kept twice waits for the
-  Guide rewrite.
-- **Left with the checker's reports only: 93 and 115.** The drawing speed-up
-  takes every page. What is left of each is named above and at its finding,
-  and is not yet laid out for Patrick.
-- **Open only in the count: 124.** Its remainder, the One Time turn, stays by
-  Patrick's decision.
 
 Finding 26 is counted with the tests: everything it names is in the tree's
 check, `scheduler/tests/tree.test.ts`, and the app never makes the word.
@@ -243,7 +218,7 @@ The five parts, and what each one left behind:
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 1048 of 1048.
+several. The test set runs 1050 of 1050.
 
 **The model is Patrick's choice at each opening.** He has an upgraded plan with
 bandwidth to spare, and the earlier instruction to keep this work on Opus 5.5
@@ -325,10 +300,20 @@ The other noted items, and the tester's join link, are on
 
 ## Facts worth carrying
 
-**The drawing speed-up takes every component and hook in the app,** 77 of
+**The drawing speed-up takes every component and hook in the app,** 79 of
 them, asked of the tool itself over every file that draws. The code checker
 does not show a piece the tool leaves for one of its own limits, so only
 that run says whether a changed page is still taken.
+
+**The code checker gives nothing over the whole project,** `npx eslint .`,
+and no report is switched off by hand.
+
+**The page check reads a list that Expo makes only when it is asked.** The
+TypeScript check holds every page name the app sends someone to against
+`.expo/types/router.d.ts`, which is not kept in git. A test,
+`scheduler/tests/pagelist.test.ts`, fails when that list is behind the files
+in `app/` and says how to make it. The design is under **How a page is sent
+somewhere** in `docs/designed-implementation.md`.
 
 **`elyfont-home/index.html` in THIS project is the SOURCE of the live
 elyfont.com home page.** If it is ever edited, the live copy must be

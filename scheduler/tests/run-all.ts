@@ -54,6 +54,7 @@ import { runListPlaceTests } from './listplace.test.ts';
 import { runListMoveTests } from './listmove.test.ts';
 import { runAlertShowingTests } from './alertshowing.test.ts';
 import { runOwnPageTests } from './ownpage.test.ts';
+import { runPageListTests } from './pagelist.test.ts';
 import { runPageParamTests } from './pageparams.test.ts';
 import { runTapTests } from './taps.test.ts';
 import { runPresentedTests } from './presented.test.ts';
@@ -183,6 +184,7 @@ runWaitTests();
 
     console.log('\nA reminder’s own page');
     runOwnPageTests();
+    runPageListTests();
     runPageParamTests();
     runTapTests();
 
