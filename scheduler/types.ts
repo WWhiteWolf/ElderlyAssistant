@@ -49,7 +49,7 @@ export interface WantedReminder {
     source: ReminderSourceCode;
     // Which item on that screen.
     itemId: string;
-    // The item's own name, as the banner shows it.
+    // The item's saved name: Scheduled Reminders and the app's log read it from the alert.
     label: string;
     // The banner's heading and its sentence.
     title: string;

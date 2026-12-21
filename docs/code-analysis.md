@@ -2359,19 +2359,26 @@ heading. As it was found:
 
 ### Names and comments
 
-**70. Comments that say the wrong thing, and one name.** The three
-`constants/Themes.ts` comments went with the split of finding 69: the stale
-header and the record of past work are gone, and the typography note now
-says the themes differ only in the weight of Home's title. The
+**70. Comments that say the wrong thing, and one name. Fixed, on the Mac.**
+The three `constants/Themes.ts` comments went with the split of finding 69:
+the stale header and the record of past work are gone, and the typography
+note now says the themes differ only in the weight of Home's title. The
 `constants/page-names.ts` comment went with finding 64's fix: the record of
 past work is out, and it says every live screen, sentence and alert title
-reads from the file. The guide-words file's first line now names the
-Guide's own page, and the design's **Home** passage points at
-`FIRST_OPEN_PARAGRAPHS` instead of quoting it. The name `progressTrack`
-is now `logRowBorder`, the line under a log entry. What is left: the two
-`constants/dates.ts` comments, which overclaim until their two strays —
-the Edit page's own same-day check, and the Appointment row's missing-day
-date — are fixed where "Seen in passing" lists them. As it was found:
+reads from the file. The guide-words file's first line now names the Guide's
+own page, and the design's **Home** passage points at `FIRST_OPEN_PARAGRAPHS`
+instead of quoting it. The name `progressTrack` is now `logRowBorder`, the
+line under a log entry. The two `constants/dates.ts` comments are true now.
+`sameCivilDay`'s holds: the whole app was searched and no same-day check is
+written by hand; the Edit page's hand-built "is the birthdate still to come"
+reads `calendarDaysBetween`. The claim on turning a day of the month into the
+day it comes on moved to a new form of the one helper, `dayThatExistsOn`,
+which gives the calendar day; the Appointment's due moment, `datedDueOf`,
+the cycle's set time in `leadmoments.ts`, a day of one's own in
+`holiday-lists.ts`, the picker's month and year spins, and the Edit page's
+`civilDate` all read it. `civilDate` now builds its moment with `timeOn`,
+which closes the "day at a set time put together by hand" stray as well. As
+it was found:
 - `constants/Themes.ts` lines 6 to 17: the Settings choice of Light or Dark
   is still to be built, and the entries cover the Home page.
 - `constants/Themes.ts` line 68: "the two themes deliberately differ" in
@@ -2730,7 +2737,16 @@ finding 82. As it was found:
 - Better way: one, handed the wheels to show, inside the pop-up of finding 82,
   and one way of opening it. With finding 76.
 
-**84. A Birthday goes by two names in the pop-ups.**
+**84. A Birthday goes by two names in the pop-ups. Fixed, on the Mac.** Every
+pop-up that names a reminder was searched out: eight. Delete and Delete missed
+time on the shared list page now read the saved name, as Un-check, Snoozed, the
+Snooze pop-up, the opening missed notice and Restore's left-out list already
+did. The eighth, the details pop-up on Scheduled Reminders, titled itself by
+the name written onto the phone's alert, which was the table's row name; at
+Patrick's word the alert now carries the saved name (`itemNameText` is
+`saved.label`), so that page's row and pop-up, and the app log's alert-set and
+alert-off lines, all say it. The table's `nameOf` serves the page rows alone,
+through `itemNameOf`. As it was found:
 - Where: `components/CadenceListPage.tsx`. Delete and a missed line's Delete ask
   by the row's name, lines 442 and 464, "Mary Jones · Jul 4, 1945". Un-check,
   the Snooze pop-up and "Snoozed" use the saved name alone, lines 291, 344 and
@@ -2738,7 +2754,7 @@ finding 82. As it was found:
 - Better way: one name for a reminder in every pop-up. Which of the two is
   Patrick's to say.
 - Decided (Patrick): the saved name alone, "Mary Jones", since the
-  reminder's own line carries the rest. Not built.
+  reminder's own line carries the rest.
 
 **85. Small copies. Fixed, on the Mac.** Two were done with the control's
 rework: the typed date is read, and the date and the padded time are

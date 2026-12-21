@@ -40,7 +40,7 @@ export function sheetCasesOfReminder(item: ReminderItem): SheetCasesOfReminder {
 
 /** The kinds that offer an option, as the kinds' table gives them, with the names a person sees. */
 export function offeringKindsOf(id: OptionId): OfferingKind[] {
-    return kindsOffering(id).map((kind) => ({ name: pageLabelFor(kind), comesOnce: kindFactsOf(kind).comesOnce }));
+    return kindsOffering(id).map((kind) => ({ name: pageLabelFor(kind), ...kindFactsOf(kind) }));
 }
 
 /**

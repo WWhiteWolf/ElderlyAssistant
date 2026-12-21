@@ -339,7 +339,7 @@ export default function CadenceListPage({
     // only (Patrick, #163-new).
     const confirmDelete = (id: string) => {
         const item = items.find((one) => one.id === id);
-        const name = item ? itemNameOf(item) : '';
+        const name = item ? item.label : '';
         const hasMissedLines = (look[id]?.missedLines.length ?? 0) > 0;
         const message = hasMissedLines
             ? `"${name}" will be gone, the whole reminder, not only its missed times.`
@@ -363,7 +363,7 @@ export default function CadenceListPage({
         void addingAndChangingWaits().then((waits) => {
             if (waits) return;
             const item = items.find((one) => one.id === id);
-            const name = item ? itemNameOf(item) : '';
+            const name = item ? item.label : '';
             const which = line.days.length === 1
                 ? 'Only this missed time is deleted.'
                 : `These ${line.days.length} missed times are deleted.`;

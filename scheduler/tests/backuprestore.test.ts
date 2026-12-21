@@ -50,7 +50,7 @@ async function replaceOn(app: KeyValueStorage, backup: CheckedBackup) {
         rollDay: async () => { steps.push('day'); },
         inListTurn: list.takeTurn,
         storage: app,
-        readHolidayDates: async () => { steps.push('holidays'); },
+        putHolidayDates: async (text) => { steps.push(`holidays ${text}`); },
         setAlerts: async () => {
             const times = await readClockTimes(app);
             const items = itemsRead(await list.read());
@@ -101,9 +101,20 @@ export async function runBackupRestoreTests(): Promise<void> {
             [NAME('misses')]: '[{}]',
             [NAME('dailyLog')]: 'the log',
         });
-        const { allIn, steps } = await replaceOn(app, backupOf({ [NAME('morningTime')]: '06:30' }));
+        const dates = '[{"holidayIdText":"diwali","year":2027,"month":9,"day":29}]';
+        const { allIn, steps } = await replaceOn(app, backupOf({ [NAME('morningTime')]: '06:30', [NAME('holidayDates')]: dates }));
         assertSame(allIn, true, 'it says it is done');
-        assertSame(steps, ['day', 'holidays', 'alerts 6:30 for pills walk'], 'in this order, the alerts once');
+        assertSame(steps, ['day', `holidays ${dates}`, 'alerts 6:30 for pills walk'], 'in this order, the dates by their own door, the alerts once');
+        assertSame(
+            (await replaceOn(app, backupOf({ [NAME('holidayDates')]: null }))).steps[1],
+            'holidays null',
+            'a file that carries no typed dates takes them off',
+        );
+        assertSame(
+            (await replaceOn(app, backupOf({}))).steps,
+            ['day', 'alerts 6:30 for pills walk'],
+            'a file from before the typed dates leaves the phone\'s as they are',
+        );
         assertSame(JSON.parse(store[LIST] ?? '').length, 2, 'the list is the backup\'s');
         assertSame(store[NAME('userName')], 'Pat', 'a Setting the file does not have stays');
         assertSame(store[NAME('dailyLog')], 'the log', 'the logs stay');
@@ -143,7 +154,7 @@ export async function runBackupRestoreTests(): Promise<void> {
         fails.add(NAME('morningTime'));
         const { allIn, steps } = await replaceOn(app, backup);
         assertSame(allIn, false, 'with no room for a time, it says so too');
-        assertSame(steps, ['day', 'holidays', 'alerts 8:0 for pills walk'], 'the alerts are set from what is there');
+        assertSame(steps, ['day', 'alerts 8:0 for pills walk'], 'the alerts are set from what is there');
 
         fails.clear();
         assertSame((await replaceOn(app, backup)).allIn, true, 'done again, it goes in');
@@ -160,7 +171,7 @@ export async function runBackupRestoreTests(): Promise<void> {
             rollDay: async () => {},
             inListTurn: list.takeTurn,
             storage: app,
-            readHolidayDates: async () => {},
+            putHolidayDates: async () => {},
             setAlerts: async () => {},
         });
         await new Promise((done) => setTimeout(done, 5));

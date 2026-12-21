@@ -32,12 +32,11 @@ all inside Expo's own packages; the report's fix is Expo 58's router, so they
 go with that step.
 
 **Build 144 is on his phone.** It carries the whole engine and every one of
-the five parts of the code analysis — nothing written on the Mac is waiting
-for a build. He uses it daily and nothing new has looked wrong; the designed
-tests of specific features are not yet done. What each part brought and what
-to try on purpose are listed for him under Pending in `docs/pending.txt`,
-where every item now reads "On your phone in build 144" and what is left of
-each is the trying.
+the five parts of the code analysis. He uses it daily and nothing new has
+looked wrong; the designed tests of specific features are not yet done. What
+each part brought and what to try on purpose are under Pending in
+`docs/pending.txt`: items 1 to 22 are on the phone, and items 23 to 25 are
+written on the Mac and wait for the next build.
 
 ## Standing rulings
 
@@ -78,6 +77,14 @@ These are the rulings needed every session. The rest are in
 - **The Bucket List page comes off the app for good** (his decision).
   Nothing on it is corrected, and no finding about it is worked on. When and
   how it comes out is not yet said.
+- **`docs/pending.txt` is his tracking list, not Claude's** (Patrick: "That
+  file is for me to keep track of, not for you"). The index line is the rule:
+  his plain-language list. What's Next holds only what is next, and Pending
+  only what he tries on the phone and what waits for a build. Finding
+  numbers, counts, file names and method have their own homes, and done
+  work goes to What is done. Every sitting has its Done line.
+- **His opener may name a What's Next item by its number**, as "Part 6" for
+  What's Next 6.
 
 ## What is open in front of it
 
@@ -89,13 +96,29 @@ not covered by any check: the phone, the pages, Done ahead of time, holiday move
 other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed.
 
-**One piece is written on the Mac and waits for a build: finding 111's last
-part** (Pending 23). Calendar and Helper now ask whether adding waits for
-payment before they open the form, as every other route already did, so the
-form no longer shows for a moment and goes. Everything else is on his phone:
-Pending 1 to 22 say what each piece brought and what to try for it, and what
-is left of those is the trying. The account of each sitting is in
-`docs/handoff-history.md`.
+**Three pieces are written on the Mac and wait for a build**, each with what
+to try: Pending 23, the form no longer flashing when adding waits for
+payment; Pending 24, every pop-up naming a reminder by its saved name; and
+Pending 25, Holidays' More about words. The same build carries the rest of
+the 250-new sitting's code, where nothing he sees changes. The account of
+each sitting is in `docs/handoff-history.md`.
+
+**The test backup file is written and proved, and two things about it are
+his to say** (What's Next 9). Nine reminders, reminders only, aimed at what no
+check covers. It is in a folder a restart clears:
+`/private/tmp/claude-501/s/970301616121/scratchpad/`, as `test-backup.json`,
+with `make-test-backup.ts`, which makes it, and `verify-test-backup.ts`, which
+proves it. His to say: where it should live, and whether the maker becomes a
+code file, which is his to approve. Its times are worked out when it runs, so
+it is made fresh shortly before he loads it.
+
+**Pending items 1 to 22 are not yet cleaned.** What's Next is cut to what he
+reads; Pending's items still carry lines written for Claude, and two of them,
+17 and 21, have nothing to try. It waits for his word.
+
+**Offered and not answered:** a fourth condition for `docs/check-docs.py`,
+that every sitting in the history has a Done line in `pending.txt`, so the
+gap that hid 242-new to 249-new shows itself.
 
 - **Do not tell him a part is finished on the word of a document.** He had been
   told the engine was finished, and it was not.
@@ -129,20 +152,17 @@ What Patrick asked for is an analysis that tells him what code was written
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
 **All five parts are finished, and all of it is on his phone in build 144 but
-finding 111's last part, which waits for a build.** There are 134 findings:
-115 finished, 1 withdrawn, 11 about the tests and left out, and 7 open. Each
+what Pending 23 to 25 carry, which waits for a build.** There are 134 findings:
+117 finished, 1 withdrawn, 11 about the tests and left out, and 5 open. Each
 finished one says so at its heading, and one with something left says what.
 What each part brought is under Pending in `docs/pending.txt`, and each
 sitting's account is in `docs/handoff-history.md`.
 
-**The seven open findings are 26, 67, 70, 84, 93, 115 and 124.** They are
-written out in plain words in What's Next 6 of `docs/pending.txt`.
+**The five open findings are 26, 67, 93, 115 and 124.** They are written out
+in plain words in What's Next 6 of `docs/pending.txt`. None waits on Patrick.
 
-- **Waiting on Patrick: 84.** He chose the saved name alone in every pop-up,
-  and it is not written yet.
-- **Waiting on other work: 67 and 70.** 67, the User's Guide kept twice, waits
-  for the Guide rewrite. 70's remainder, the two `constants/dates.ts`
-  comments, comes right with the two strays under "Seen in passing".
+- **Waiting on other work: 67.** The User's Guide kept twice waits for the
+  Guide rewrite.
 - **No fault seen in use: 26, 93 and 115.** The decision tree still allows "no
   answer" on kinds that always have one; the shared list page reads its row
   heights while it is being drawn; and the drawing speed-up passes over six
@@ -170,23 +190,13 @@ The five parts, and what each one left behind:
     and no time shows a blank when-line, not its weekday (Save never writes one);
     and the when-line shows a date where the kind's table says Save writes a
     picked date, Claude's chosen fact.
-  - Found while fixing 50, not placed: the Options Guide lines, If it is missed's
-    short-while paragraph and Flexible's More about each name kinds by hand, where
-    Holidays' sentence is now made from the kinds handed in; "up to three days of
-    your own" is typed where `MOST_OWN_DAYS` holds the number; and the six moon
-    holidays are named by hand where the holiday list marks them.
-  - Found while fixing 120, not placed: Replace from Backup writes the typed
-    holiday dates outside their queue (`replaceWith` in `modules/backup-restore.ts`).
-    It reads them again straight after, so nothing goes wrong, but it is not the
-    proper road.
 - **Part three, `constants/`,** findings 57 to 70, in eight pieces in the
   order Patrick approved. Still his to judge on the phone: the darker small
   headings and gray hint lettering on Light, at small print's 4.5 to 1 at
   Middle, with a test holding the condition.
 - **Part four, `components/`,** findings 71 to 94, and 119, in seven pieces
   in the order Patrick approved. Decided and not written, each a piece of its
-  own: every pop-up calls a reminder by its saved name alone (settles 84); the
-  three typed-date places work one way — a day of one's own becomes a
+  own: the three typed-date places work one way — a day of one's own becomes a
   draft with its own Save, and one approved message serves everywhere:
   "The typed date is not a real one. Fix the box outlined in red, then
   save."; and the card look typed out in Settings, Scheduled Reminders
@@ -199,7 +209,7 @@ The five parts, and what each one left behind:
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 1047 of 1047.
+several. The test set runs 1048 of 1048.
 
 **The model is Patrick's choice at each opening.** He has an upgraded plan with
 bandwidth to spare, and the earlier instruction to keep this work on Opus 5.5
@@ -251,8 +261,10 @@ worry about past saves". Then and Next Day stay on a Monthly,
 Quarterly or Yearly reminder's own alert on a missing day of the month.
 Found by reading, not run: Then changes nothing on any kind, since the last
 day that exists is already kept; Patrick had never heard of the two
-buttons. "A day at a set time" is still put together by hand in
-`app/item-edit.tsx`, where `timeOn` in `constants/dates.ts` is the home. The Edit page's own noon, where its picker opens for a new
+buttons. Replace writes the reminder list as raw text in the list's own
+turn, the same shape the typed dates' store now has for theirs; one shared
+door could serve both, but the list's turn wraps every other setting in the
+restore, so it is a piece of its own. The Edit page's own noon, where its picker opens for a new
 reminder, is a different fact from the engine's noon and is in finding 111.
 The missing-day mark an alert carries is read back by the reconcile and by
 nothing else.

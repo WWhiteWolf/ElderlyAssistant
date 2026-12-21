@@ -325,25 +325,29 @@ export function runHolidaysOptionTests(): void {
 
     test('Holidays\' More about names the kinds from the kinds\' table, in the words Patrick approved', () => {
         const [one] = optionCasesFor(['holidays'], offeringKindsOf);
+        assert(
+            one.more.split('\n\n')[2].startsWith('These holidays follow the moon: Start of Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year. '),
+            'the moon holidays are named from the list, as the Holidays page shows them',
+        );
         assertSame(
             one.more.split('\n\n').pop(),
-            'You can also add up to three days of your own, each with a name and a date. On Monthly, Quarterly, and Yearly reminders they come every year; on Appointments, once.',
+            'You can also add up to 3 days of your own, each with a name and a date. On Monthly, Quarterly, and Yearly reminders they come every year; on Appointments, once.',
             'the last paragraph',
         );
         const lastParagraph = (offering: OfferingKind[]) => holidaysOption.words.more(offering).split('\n\n').pop();
         assertSame(
-            lastParagraph([{ name: 'Weekly', comesOnce: false }, { name: 'Monthly', comesOnce: false }]),
-            'You can also add up to three days of your own, each with a name and a date. On Weekly and Monthly reminders they come every year.',
+            lastParagraph([{ name: 'Weekly', comesOnce: false, missedLineLasts: 'threeDays' }, { name: 'Monthly', comesOnce: false, missedLineLasts: 'aWeek' }]),
+            'You can also add up to 3 days of your own, each with a name and a date. On Weekly and Monthly reminders they come every year.',
             'a table that changed: the words follow it',
         );
         assertSame(
-            lastParagraph([{ name: 'Appointments', comesOnce: true }]),
-            'You can also add up to three days of your own, each with a name and a date. On Appointments, once.',
+            lastParagraph([{ name: 'Appointments', comesOnce: true, missedLineLasts: 'untilDealtWith' }]),
+            'You can also add up to 3 days of your own, each with a name and a date. On Appointments, once.',
             'only kinds that come once',
         );
         assertSame(
             lastParagraph([]),
-            'You can also add up to three days of your own, each with a name and a date.',
+            'You can also add up to 3 days of your own, each with a name and a date.',
             'no kinds, no sentence',
         );
     });

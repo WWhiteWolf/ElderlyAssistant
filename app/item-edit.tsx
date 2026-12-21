@@ -25,7 +25,7 @@ import { APP_NAME } from '../constants/page-names';
 import { Theme } from '../constants/theme-colors';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
-import { DAY_NAMES, civilDayOf, dayThatExists, noonOn, sameCalendarDay, savedDayOf, timeOfDayOf, type TimeOfDay } from '../constants/dates';
+import { DAY_NAMES, calendarDaysBetween, dayThatExistsOn, sameCalendarDay, savedDayOf, timeOfDayOf, timeOn, type TimeOfDay } from '../constants/dates';
 import { saveReminderItem } from '../modules/reminder-items';
 import { quarterlyStepDaysOf, QUARTERLY_STEP_CHIPS, type QuarterlyStepCode } from '../scheduler/inputshape';
 import type { LeadReminder, ReminderItem, ReminderKind } from '../modules/reminder-types';
@@ -63,7 +63,7 @@ type ReminderPreset = {
 };
 
 function civilDate(year: number, month: number, day: number, hour: number, minute: number): Date {
-    return new Date(year, month, dayThatExists(year, month, day), hour, minute, 0, 0);
+    return new Date(timeOn(dayThatExistsOn({ year, month, day }), hour, minute));
 }
 
 /** Where the time picker opens when no time has been saved: 12 noon. */
@@ -335,9 +335,7 @@ export default function ItemEditScreen() {
         }
         // A birthdate still to come is not saved (finding 72).
         if (keepsBirthYearOf(editKind)) {
-            const today = civilDayOf(Date.now());
-            if (noonOn(pendingDate.getFullYear(), pendingDate.getMonth(), pendingDate.getDate())
-                > noonOn(today.year, today.month, today.day)) {
+            if (calendarDaysBetween(Date.now(), pendingDate.getTime()) > 0) {
                 Alert.alert('Check Birthdate', 'This birthdate has not happened yet. Please check the date and the year.');
                 return;
             }

@@ -19,6 +19,7 @@ import { namesInWords } from '../../constants/words.ts';
 import { allowedOptionIdsOf, isCurrentSavedKind, kindFactsOf, translateReminderItem } from '../translators/translate.ts';
 import { holidaysOption, tickedHolidayIds, withHolidayChange } from '../../modules/options/holidays/meaning.ts';
 import {
+    SHORT_WHILE_OPENING,
     shortWhileWordsOf,
     WHEN_MISSED_ANSWERS,
     whenMissedOption,
@@ -114,9 +115,6 @@ function guideTableProblems(
     }
     return problems;
 }
-
-/** The More about paragraph of If it is missed that says how long a short while is. */
-const SHORT_WHILE_OPENING = 'The missed line stays a short while: ';
 
 /**
  * Everything wrong between If it is missed's More about words for a short

@@ -13,6 +13,7 @@ import {
     FEDERAL_HOLIDAY_IDS,
     enteredHolidayDates,
     holidayById,
+    holidaysWithTypedDate,
     tickedHolidaysWithoutDate,
 } from './holiday-lists.ts';
 import { isRealDay } from '../../../constants/dates.ts';
@@ -263,11 +264,11 @@ const WORDS: OptionWords = {
     name: 'Holidays',
     body: 'Moves this reminder off the holidays you tick: to the day before, or to the day after if you choose Day after.',
     more: (offering) => {
-        const ownDays = ['You can also add up to three days of your own, each with a name and a date.', ownDaysComeSentence(offering)];
+        const ownDays = [`You can also add up to ${MOST_OWN_DAYS} days of your own, each with a name and a date.`, ownDaysComeSentence(offering)];
         return [
             'Tick the holidays this reminder should step around. When it falls on one, it moves to the day before. Choose Day after for things like trash pickup, which come the day after a holiday instead. If the move would land on another holiday you ticked, it goes the other way.',
             'Pick your state to see its own holidays. Select all ticks a whole list, and any one can still be unticked.',
-            'Six holidays follow the moon: Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year. You type their dates in. Any date showing question marks is one the app does not know; tap it to type the date. A date is typed once, and every reminder with that holiday ticked uses it. At the start of each year a notice asks for the new dates. Until a date is in, that holiday moves no reminder.',
+            `These holidays follow the moon: ${namesInWords(holidaysWithTypedDate().map((one) => one.nameText), 'and')}. You type their dates in. Any date showing question marks is one the app does not know; tap it to type the date. A date is typed once, and every reminder with that holiday ticked uses it. At the start of each year a notice asks for the new dates. Until a date is in, that holiday moves no reminder.`,
             ownDays.filter((sentence) => sentence !== undefined).join(' '),
         ].join('\n\n');
     },

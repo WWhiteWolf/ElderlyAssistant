@@ -287,11 +287,19 @@ export function isRealDay(year: number, month: number, day: number): boolean {
 /**
  * The day itself, or the month's last day when the month is shorter: a
  * Monthly on the 31st comes on February 28, or the 29th in a leap year.
- * Every place that turns a saved day of the month into a date reads this.
  * Months count from 0.
  */
 export function dayThatExists(year: number, month: number, day: number): number {
     return Math.min(day, daysInMonth(year, month));
+}
+
+/**
+ * The calendar day a year, month and day name: that day, or the month's last
+ * when the month is shorter. Every place that turns a day of the month into
+ * the calendar day it comes on reads this.
+ */
+export function dayThatExistsOn(on: CivilDay): CivilDay {
+    return { ...on, day: dayThatExists(on.year, on.month, on.day) };
 }
 
 /** "Dec 9": the month's short name and the day. Months count from 0. */

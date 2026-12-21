@@ -9,7 +9,7 @@ import { Theme } from '../constants/theme-colors';
 import {
     MONTH_NAMES,
     daysInMonth,
-    dayThatExists,
+    dayThatExistsOn,
     halfOfDay,
     halfOfDayToggled,
     hourOnesStepped,
@@ -207,20 +207,16 @@ export default function DateTimeControl({
         onChange?.(new Date(noonOn(next.year, next.month, next.day)));
     };
 
-    const adjustMonth = (delta: number) => spinDate(({ year, month, day }) => {
-        const m = (month + delta + 12) % 12;
-        return { year, month: m, day: dayThatExists(year, m, day) };
-    });
+    const adjustMonth = (delta: number) => spinDate(({ year, month, day }) =>
+        dayThatExistsOn({ year, month: (month + delta + 12) % 12, day }));
 
     const adjustDay = (delta: number) => spinDate(({ year, month, day }) => {
         const max = daysInMonth(year, month);
         return { year, month, day: ((day - 1 + delta + max) % max) + 1 };
     });
 
-    const adjustYear = (delta: number) => spinDate(({ year, month, day }) => {
-        const y = year + delta;
-        return { year: y, month, day: dayThatExists(y, month, day) };
-    });
+    const adjustYear = (delta: number) => spinDate(({ year, month, day }) =>
+        dayThatExistsOn({ year: year + delta, month, day }));
 
     // ---- the time wheels ----
 

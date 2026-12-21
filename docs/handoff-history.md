@@ -17,6 +17,91 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 250-new (2026-12-21): the pending list cleaned for Patrick; What's Next 6 worked — the saved name in every pop-up, Replace's typed dates by their own door, finding 70 closed, and the Options words made from their homes
+
+**Commit.** Not asked at the opening.
+
+**The goal.** His opener: "Memory Part 6: F5". Read back, the hand-off showed
+five parts of the code analysis, all finished, and the reply asked what part
+six named — as 249-new had told him there was no part six. It named What's
+Next 6 of his pending list, the analysis's remaining work. "F5" was asked
+about once and not explained; it was not pressed.
+
+**The pending list is his, and it had been filled for Claude.** He relies on
+`pending.txt` to know what is next, and could not find what he needed in it.
+What was wrong, by reading it against the pad and the hand-off: 249-new had
+no Done line, the same gap that sitting had just patched for 242-new to
+248-new; the test backup file was in no list, and What's Next 9 still said
+the test files were not written; Pending 2 to 12 read build 142 under a
+header saying build 144; the counts disagreed across the files. All four
+corrected at his word, with Done 322 for 249-new. Then his point, which took
+two tries to understand: "That file is for me to keep track of, not for you.
+You have filled that with so much junk for you that I can't find anything I
+need." By the index line — his plain-language list — What's Next was cut from
+176 lines to 108: out went finding numbers, counts, file names, the
+five-part recap, the list of faults already fixed, and the notes on where a
+sitting starts reading, each checked first for a home elsewhere. Pending's
+items 1 to 22 were not cleaned; that waits for his word. It is now a
+standing ruling in the hand-off.
+
+**What 249-new's entry leaves out.** Past entries are not edited, so it is
+said here: finding 111's last part was written on the Mac at 249-new and
+waits for a build as Pending 23, and the test backup file was written and
+proved — nine reminders, aimed at what no check covers, reminders only. Its
+open list should have read seven, not eight.
+
+**Finding 84: every pop-up names a reminder by its saved name** (his
+decision). Every pop-up that names a reminder was searched out: eight. Delete
+and Delete missed time read the row's name, "Mary Jones · Jul 4, 1945", and
+now read the saved name. The details pop-up on Scheduled Reminders took its
+title from the name written onto the phone's alert, which was the row's
+name; at his word the alert now carries the saved name, so that page's row
+and pop-up and the app log's alert lines all say it. The row name serves the
+Birthdays page's rows alone. Pending 24. The closing check folded a helper
+left with one caller into it.
+
+**Replace puts the typed holiday dates in by their own door.** It had written
+them straight to the phone and read them back. The typed dates' store has
+one door for a backup's text, in the dates' own turn, which sets the app's
+copy by the one reader and mends damaged dates as Replace mends the list.
+The re-read is gone; the design's account of Replace says so. The door is
+named `replaceDates`, since the save-finding test matches by method name and
+`.replace` is every string's. Named and not done: the list's own Replace
+write has the same shape now, and one shared door could serve both, but the
+list's turn wraps every other setting, so it is a piece of its own.
+
+**Finding 70 closed: the dates file's two comments are true.** The same-day
+claim was checked by searching the whole app; the Edit page's hand-built
+"birthdate still to come" now counts calendar days. The missing-day claim
+moved to a new form of the one helper, which gives the calendar day; six
+places that built it by hand, the Appointment's due moment among them, read
+it. The Edit page builds a day at a set time with `timeOn`, which closed that
+"seen in passing" stray too.
+
+**The Options words made from their homes.** If it is missed's short-while
+paragraph is made from each kind's length on the table, proved identical to
+the typed words. Two changed his words and stopped for him: "up to 3 days of
+your own", made from the number (his choice over "three"), and "These
+holidays follow the moon: Start of Ramadan, …", made from the holiday list,
+with no count (his choice). Pending 25. The Guide lines stay typed and
+test-held until the Guide rewrite (his decision); what the rewrite needs is
+in `docs/guide-changes.md`. Flexible's "A weekly reminder normally stays on
+its weekday" is prose about a Weekly, judged and left.
+
+**His check: no easier way over the better.** Asked after the four pieces. A
+real second look found one lapse in the telling: the short-while paragraph
+joins its halves with a comma before "and", by its own line, where the app's
+shared joiner writes two names without one; it was the right call, to keep
+other approved words, but the report had not said so. The rest held.
+
+**Where it ends.** Build 144 is on his phone; Pending 23 to 25 wait for the
+next build, which also carries this sitting's other code. TypeScript is
+silent and the test set runs 1048 of 1048. The analysis has 134 findings:
+117 finished, 1 withdrawn, 11 about the tests, and 5 open — 26, 67, 93, 115
+and 124, none waiting on him. Still his to say: where the test backup file
+lives and whether its maker becomes a code file; Pending 1 to 22's cleanup;
+and a fourth condition for `check-docs.py`, every sitting with a Done line.
+
 ## 249-new (2026-12-20): build 144 on his phone; one word one meaning for "build"; the documents brought current for all five parts and trimmed to what is not done
 
 **Commit.** Patrick said the previous sitting's work was committed.

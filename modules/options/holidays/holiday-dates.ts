@@ -6,8 +6,10 @@
 // its turn and a read that failed is not known, never empty. Saving a date
 // writes the storage and the app's in-memory copy together, so the translator
 // sees it at once. The in-memory copy is read from storage when the app opens,
-// again at each opening while it could not be read, and again after a backup
-// is restored. A backup carries the saved text with the other settings.
+// and again at each opening while it could not be read. A backup carries the
+// saved text with the other settings, and Replace puts that text in place
+// through this file, in the dates' own turn, with the in-memory copy set from
+// what was written.
 //
 // Damaged dates are kept the log's way (Patrick): every date that can still be
 // read is kept, and one mark stands where the rest were until the New Year
@@ -26,7 +28,7 @@ import {
 } from './holiday-lists.ts';
 import { SAVED } from '../../../constants/saved-names.ts';
 import { savedOrSaid } from '../../not-saved.ts';
-import { phoneStorage, type ReadingStorage, type SavingStorage } from '../../phone-storage.ts';
+import { phoneStorage, type KeyValueStorage } from '../../phone-storage.ts';
 import {
     createSavedListStore,
     listInText,
@@ -121,10 +123,17 @@ export interface TypedDateStore {
      * one who asked, the New Year notice, which then simply comes again.
      */
     setLostDatesMark(mark: LostDatesMark | null): Promise<void>;
+    /**
+     * Put a backup's saved text in place of the dates here, in their own turn,
+     * and the app's copy with it; null takes them off the phone. It never asks
+     * for the dates that are there, so it can mend damaged ones. A failure is
+     * handed to Replace, whose page says what happened.
+     */
+    replaceDates(text: string | null): Promise<void>;
 }
 
 /** The typed dates' saving on this storage. The phone's is `typedDateStore`; the tests hand in a stand-in. */
-export function createTypedDateStore(storage: ReadingStorage & SavingStorage): TypedDateStore {
+export function createTypedDateStore(storage: KeyValueStorage): TypedDateStore {
     const store = createSavedListStore(storage, SAVED.holidayDates.name, savedTypedDatesIn);
 
     const read = async () => {
@@ -149,6 +158,12 @@ export function createTypedDateStore(storage: ReadingStorage & SavingStorage): T
 
         async setLostDatesMark(mark) {
             await store.change((saved) => withMark(datesOf(saved), mark));
+        },
+
+        async replaceDates(text) {
+            await store.takeTurn(() =>
+                text === null ? storage.removeItem(SAVED.holidayDates.name) : storage.setItem(SAVED.holidayDates.name, text));
+            setEnteredHolidayDates(datesOf(text === null ? [] : savedTypedDatesIn(text)));
         },
     };
 }

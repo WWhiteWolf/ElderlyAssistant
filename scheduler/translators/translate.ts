@@ -27,7 +27,7 @@
 // tree is asked about. Which year a Birthday falls in next is the calendar
 // code's work, walked from the saved year.
 
-import { dayThatExists, fullDateText, savedDayOf, timeOfDayOf, timeOfDayOrNoonOf, timeOn, twelveHourTime } from '../../constants/dates.ts';
+import { dayThatExistsOn, fullDateText, savedDayOf, timeOfDayOf, timeOfDayOrNoonOf, timeOn, twelveHourTime } from '../../constants/dates.ts';
 import { PAGE_LABELS } from '../../constants/page-names.ts';
 import type {
     DateWriteCode,
@@ -196,7 +196,7 @@ interface ScreenRulesFields {
     // The id, Done and the push-back time are read the same way for every
     // kind, once, in the translating work below.
 
-    /** The name the banner and the rows show. Left off, the saved label. */
+    /** The name the rows show. Left off, the saved label. */
     nameOf?: (saved: ReminderItem) => string;
     /** The name on Daily and on the calendar's day list. Left off, the saved label. */
     dayListNameOf?: (saved: ReminderItem) => string;
@@ -262,7 +262,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
 
         sourceScreenCode: saved.kind,
         itemIdText: saved.id,
-        itemNameText: nameOfItem(rules, saved),
+        itemNameText: saved.label,
 
         // ---- when it comes due ----
 
@@ -362,11 +362,6 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
     };
 }
 
-/** The name the banner and the rows show: the row's own, or the saved label. */
-function nameOfItem(rules: ScreenRules, saved: ReminderItem): string {
-    return rules.nameOf?.(saved) ?? saved.label;
-}
-
 // ---------------------------------------------------------------------------
 // Three: the one saved list, by kind
 // ---------------------------------------------------------------------------
@@ -389,11 +384,9 @@ function datedDueOf(item: ReminderItem): DueFields {
     const saved = savedDayOf(item);
     if (saved === null) return { hasDueTimeBit: false };
     const { hour: dueHour, minute: dueMinute } = timeOfDayOrNoonOf(item);
-    const { year, month } = saved;
-    const day = dayThatExists(year, month, saved.day);
     return {
         hasDueTimeBit: true,
-        dueMoment: timeOn({ year, month, day }, dueHour, dueMinute),
+        dueMoment: timeOn(dayThatExistsOn(saved), dueHour, dueMinute),
         dueHour,
         dueMinute,
         dueMonthDay: saved.day,
@@ -610,7 +603,7 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
             const on = savedDayOf(item);
             if (on === null) return { hasDueTimeBit: false };
             const { hour, minute } = timeOfDayOrNoonOf(item);
-            return { hasDueTimeBit: true, dueMoment: timeOn(on, hour, minute) };
+            return { hasDueTimeBit: true, dueMoment: timeOn(dayThatExistsOn(on), hour, minute) };
         },
         leadTimesOf: speaksAtTheMomentAndChips,
         bannerTitleTextOf: reminderHeading,
@@ -828,9 +821,9 @@ export function leftOffCalendarOf(kind: ReminderItem['kind']): boolean {
     return rulesByKind[kind].leftOffCalendarBit === true;
 }
 
-/** The visible name from the translator's table. */
+/** The name the rows show, from the table. */
 export function itemNameOf(item: ReminderItem): string {
-    return nameOfItem(rulesByKind[item.kind], item);
+    return rulesByKind[item.kind].nameOf?.(item) ?? item.label;
 }
 
 /** The name on Daily and on the calendar's day list, from the table. */

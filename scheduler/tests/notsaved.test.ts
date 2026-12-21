@@ -84,7 +84,7 @@ const HANDED_ON: Record<string, string[]> = {
     'modules/reminder-list-storage.ts': ['changeSavedReminderItems'],
     'modules/reminder-items.ts': ['changeReminders'],
     'modules/history-log.ts': ['.logTap'],
-    'modules/options/holidays/holiday-dates.ts': ['.setLostDatesMark'],
+    'modules/options/holidays/holiday-dates.ts': ['.setLostDatesMark', '.replaceDates'],
     'scheduler/last-rolled-day.ts': ['writeLastRolledDay'],
 };
 
@@ -98,6 +98,7 @@ const QUIET: Record<string, Record<string, string>> = {
     'modules/phone-storage.ts': { withPutBack: 'the storage itself' },
     'modules/backup-restore.ts': { replaceWith: 'the Backup page says what happened' },
     'modules/reminder-items.ts': {
+        replaceFromBackup: 'the Backup page says what happened',
         mergeFromBackup: 'the Backup page says what happened',
         putBackTapsSince: 'the restore itself has already come out whole',
     },

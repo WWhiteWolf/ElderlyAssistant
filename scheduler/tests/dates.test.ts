@@ -9,6 +9,7 @@ import {
     dayKeyOf,
     daysLater,
     dayThatExists,
+    dayThatExistsOn,
     fullDateText,
     fullDayNameOf,
     fullWeekdayDateText,
@@ -196,6 +197,8 @@ export function runDatesTests(): void {
         assertSame(dayThatExists(2026, 3, 31), 30, 'expected April 30');
         assertSame(dayThatExists(2026, 0, 31), 31, 'expected January 31 to stay');
         assertSame(dayThatExists(2026, 1, 15), 15, 'expected a day inside the month to stay');
+        assertSame(dayThatExistsOn({ year: 2027, month: 1, day: 31 }), { year: 2027, month: 1, day: 28 }, 'as a calendar day, February 28');
+        assertSame(dayThatExistsOn({ year: 2026, month: 1, day: 15 }), { year: 2026, month: 1, day: 15 }, 'as a calendar day, a day inside the month stays');
     });
 
     // The dates the pages write.

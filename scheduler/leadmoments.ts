@@ -18,7 +18,7 @@ import { belongsToThisSchedule, type LeadTime, type RepeatWeekday, type ShapedIt
 import {
     civilDayAhead,
     civilDayOf,
-    dayThatExists,
+    dayThatExistsOn,
     daysInMonth,
     daysLater,
     hoursLater,
@@ -359,11 +359,11 @@ function setsInCycle(item: SetSchedule, cycle: CivilDay): SetTime[] {
                 return { base: { moment: timeOn(on, dueHour, dueMinute), shiftedForMissingDayBit: false }, savedDay: on };
             });
     }
-    const day = dayThatExists(cycle.year, cycle.month, cycle.day);
+    const on = dayThatExistsOn(cycle);
     return [{
         base: {
-            moment: timeOn({ ...cycle, day }, dueHour, dueMinute),
-            shiftedForMissingDayBit: day !== cycle.day,
+            moment: timeOn(on, dueHour, dueMinute),
+            shiftedForMissingDayBit: on.day !== cycle.day,
         },
         savedDay: cycle,
     }];

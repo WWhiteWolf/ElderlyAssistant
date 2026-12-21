@@ -615,7 +615,10 @@ the year of birth was split off, its year of birth still in the saved
 year, gets it written once: on opening, after the One Time turn and
 before the day roll, and on Restore. The translator reads only the saved
 year of birth and never the clock. The Birthdays row shows the name and
-the birthdate. Calendar month cells say B-day and the first name. The
+the birthdate. Every pop-up names it by its saved name alone, "Mary
+Jones", since its own row carries the rest (Patrick); so do Scheduled
+Reminders and the app's own log, which read the name the app writes onto
+the phone's alert. Calendar month cells say B-day and the first name. The
 first name is the first word of Name. Nothing shows the person's age:
 the app does not work out an age, and the person works it out from the
 birthdate. The reminder, the day's list, and a Birthday on Daily say
@@ -1190,9 +1193,11 @@ missed". A miss after the restore is told as usual.
 
 **What Replace does, in order.** Everything it will put on the phone is
 worked out first. Then it is all saved, the list first, in the saved list's
-own turn. It never asks for the list that is there, so it can mend one that
-is damaged. The alerts are set once, after everything is in, so they follow
-the restored reminder times and holiday dates. If something cannot be saved,
+own turn, and the typed holiday dates last, in their own turn, with the
+app's copy of them set from what was written. It never asks for the list or
+the dates that are there, so it can mend ones that are damaged. The alerts
+are set once, after everything is in, so they follow the restored reminder
+times and holiday dates. If something cannot be saved,
 the page says some of the backup may not be in place and to tap Replace from
 Backup again, and the alerts are set from what is there.
 

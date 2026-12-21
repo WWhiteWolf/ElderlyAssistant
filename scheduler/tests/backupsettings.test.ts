@@ -55,6 +55,7 @@ export async function runBackupSettingsTests(): Promise<void> {
         const storage = {
             getItem: async (key: string) => kept.get(key) ?? null,
             setItem: async (key: string, value: string) => { kept.set(key, value); },
+            removeItem: async (key: string) => { kept.delete(key); },
         };
         const typed = createTypedDateStore(storage);
         try {

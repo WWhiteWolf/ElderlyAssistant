@@ -107,6 +107,22 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   others.
 - Each is changed there once Patrick has read it; the User's Guide then
   gives Options its brief description only.
+- The sheet's Guide lines — "Holidays: Monthly, Quarterly, Yearly, and
+  Appointments." and the rest — are typed by hand in each option's
+  `meaning.ts`, and a test checks every line against the kinds' table, so a
+  kind added to or taken off an option fails the test until its line is
+  fixed. Patrick's decision: they stay typed until the Guide is rewritten.
+  At the rewrite, the kind names in each line can be made from the table
+  as the other Options sentences now are; the one thing with no home is
+  "(once it has a time)" after Daily, which is the option's own condition
+  meeting the way a Daily can be saved with no time. Making the lines whole
+  needs a fact on each kind's row — whether a saved reminder of that kind
+  can have no time — for the Guide to read.
+- Already made from their one home, so the rewrite need not retype them:
+  If it is missed's short-while paragraph, from each kind's own length on
+  the table; Holidays' "up to 3 days of your own", from the number the
+  page keeps; and Holidays' "These holidays follow the moon: …", from the
+  holiday list's own names, as the Holidays page shows them.
 
 ## A time is not typed any more
 

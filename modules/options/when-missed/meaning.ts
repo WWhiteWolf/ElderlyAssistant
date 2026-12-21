@@ -10,7 +10,8 @@
 // same length the engine reads, so the words say what the reminder does.
 
 import type { HowLongCode, ShapedItem, WhenMissedCode } from '../../../scheduler/inputshape.ts';
-import { clearFields, type OptionMeaning, type OptionWords } from '../option-shape.ts';
+import { namesInWords } from '../../../constants/words.ts';
+import { clearFields, type OfferingKind, type OptionMeaning, type OptionWords } from '../option-shape.ts';
 
 /** The field If it is missed owns on a saved reminder. `ReminderItem` takes it from here. */
 export type WhenMissedSavedFields = {
@@ -67,26 +68,47 @@ export function whenMissedWordsOf(code: WhenMissedCode, missedLineLasts: HowLong
         case 'holdUntilNext':
             return 'Hold it until the next one comes, then let it go.';
         case 'holdAWhile':
-            return `The missed line stays a short while: ${shortWhileWordsOf(missedLineLasts)}.`;
+            return `${SHORT_WHILE_OPENING}${shortWhileWordsOf(missedLineLasts)}.`;
         case 'drop':
             return 'Drop it.';
     }
 }
 
-const MORE = [
-    'When a reminder goes by without being marked done, the app tells you the next time it opens. These answers say what happens after that.',
-    'Hold it until I delete it: the missed line stays until the reminder is done or deleted.',
-    'Hold it until the next one comes, then let it go: the missed line stays until the next one is due.',
-    'The missed line stays a short while: 3 days on Daily and Weekly, and a week on Monthly, Quarterly, Yearly, and Birthdays.',
-    'Drop it: the opening message names it, and then it is gone. With nothing chosen, a missed reminder is dropped.',
-].join('\n\n');
+/** How the short-while answer and its explanation both begin. */
+export const SHORT_WHILE_OPENING = 'The missed line stays a short while: ';
+
+/**
+ * The explanation's short-while paragraph, made from the kinds offering the
+ * option: each length, then the kinds it is on, in the kinds' table's order:
+ * "3 days on Daily and Weekly, and a week on Monthly, Quarterly, Yearly, and
+ * Birthdays". With no kinds, the opening alone.
+ */
+function shortWhileParagraph(offering: readonly OfferingKind[]): string {
+    const namesByLength = new Map<string, string[]>();
+    for (const one of offering) {
+        const length = shortWhileWordsOf(one.missedLineLasts);
+        namesByLength.set(length, [...(namesByLength.get(length) ?? []), one.name]);
+    }
+    const parts = [...namesByLength].map(([length, names]) => `${length} on ${namesInWords(names, 'and')}`);
+    return `${SHORT_WHILE_OPENING}${parts.join(', and ')}.`;
+}
+
+function moreWords(offering: readonly OfferingKind[]): string {
+    return [
+        'When a reminder goes by without being marked done, the app tells you the next time it opens. These answers say what happens after that.',
+        'Hold it until I delete it: the missed line stays until the reminder is done or deleted.',
+        'Hold it until the next one comes, then let it go: the missed line stays until the next one is due.',
+        shortWhileParagraph(offering),
+        'Drop it: the opening message names it, and then it is gone. With nothing chosen, a missed reminder is dropped.',
+    ].join('\n\n');
+}
 
 const WORDS: OptionWords = {
     icon: '⏳',
     name: 'If it is missed',
     // The question it asks, in Patrick's words (171-new).
     body: 'Choose how long a Missed & Done message should persist afterwards.',
-    more: () => MORE,
+    more: moreWords,
     guide: 'Daily (once it has a time), Weekly, Monthly, Quarterly, Yearly, and Birthdays.',
 };
 

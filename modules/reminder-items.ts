@@ -116,9 +116,7 @@ export function replaceFromBackup(backup: CheckedBackup): Promise<boolean> {
         rollDay: runDailyReset,
         inListTurn: takeReminderListTurn,
         storage: phoneStorage,
-        readHolidayDates: async () => {
-            await typedDateStore.read();
-        },
+        putHolidayDates: typedDateStore.replaceDates,
         setAlerts,
     }).then(async (allIn) => {
         await appLog.appLine({ at: Date.now(), what: 'replace' });

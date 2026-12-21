@@ -257,7 +257,7 @@ export interface ShapedItemFields {
     sourceScreenCode: ReminderKind;
     /** The item's own id on that screen. */
     itemIdText: string;
-    /** The name the banner shows. */
+    /** The saved name, written onto the alert: Scheduled Reminders and the app's log read it there. */
     itemNameText: string;
 
     // ---- when it comes due ----

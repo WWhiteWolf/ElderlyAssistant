@@ -34,11 +34,10 @@ export type KindFacts = {
 
 /**
  * A kind that offers an option, as the option is handed it: the name a person
- * sees, and whether it comes once. Whoever asks the kinds' table hands these in.
+ * sees, and the kind's facts. Whoever asks the kinds' table hands these in.
  */
-export type OfferingKind = {
+export type OfferingKind = KindFacts & {
     name: string;
-    comesOnce: boolean;
 };
 
 /** The words the sheet shows for an option, on its row and its page. */

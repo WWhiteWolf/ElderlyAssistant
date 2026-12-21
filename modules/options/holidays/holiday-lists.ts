@@ -24,7 +24,7 @@
 
 import {
     civilDayAhead,
-    dayThatExists,
+    dayThatExistsOn,
     isRealDay,
     nthWeekdayInMonth,
     sameCivilDay,
@@ -391,6 +391,11 @@ export function holidayDateIsEditableBit(holiday: Holiday): boolean {
     return holiday.rule.ruleCode !== 'date' && holiday.rule.ruleCode !== 'weekday';
 }
 
+/** The holidays whose date the person types in, the ones that follow the moon, in the list's order. */
+export function holidaysWithTypedDate(): Holiday[] {
+    return HOLIDAYS.filter((one) => one.rule.ruleCode === 'table');
+}
+
 /**
  * False in a year the holiday is not held at all, as Delaware's Return Day
  * in an odd year: no date, no question marks, and nothing to ask for.
@@ -508,8 +513,7 @@ export interface HolidayChoice {
  * here.
  */
 export function ownDayIn(own: Pick<CustomHolidayDay, 'month' | 'day' | 'year'>, year: number): CivilDay {
-    const placedYear = own.year ?? year;
-    return { year: placedYear, month: own.month, day: dayThatExists(placedYear, own.month, own.day) };
+    return dayThatExistsOn({ year: own.year ?? year, month: own.month, day: own.day });
 }
 
 /**

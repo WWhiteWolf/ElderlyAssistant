@@ -107,8 +107,8 @@ export interface ReplaceWork {
     inListTurn: TakeTurn;
     /** Where everything is saved. */
     storage: Pick<KeyValueStorage, 'setItem' | 'removeItem'>;
-    /** Read the typed holiday dates again. */
-    readHolidayDates(): Promise<void>;
+    /** Put the typed holiday dates in place, in their own turn, with the app's copy. Null takes them off. */
+    putHolidayDates(text: string | null): Promise<void>;
     /** Bring the phone's alerts up to date. */
     setAlerts(): Promise<void>;
 }
@@ -120,22 +120,24 @@ export interface ReplaceWork {
  */
 export async function replaceWith(backup: CheckedBackup, now: number, work: ReplaceWork): Promise<boolean> {
     await work.rollDay();
-    const restore = restoreOf(backup, now);
+    // The typed holiday dates are kept through their own queue, so they go in
+    // by their own door, after the rest; everything else is written here.
+    const { [SAVED.holidayDates.name]: holidayDates, ...written } = restoreOf(backup, now);
     let allIn = true;
     try {
         await work.inListTurn(async () => {
-            for (const [name, value] of Object.entries(restore)) {
+            for (const [name, value] of Object.entries(written)) {
                 if (value === null) await work.storage.removeItem(name);
                 else await work.storage.setItem(name, value);
             }
         });
+        if (holidayDates !== undefined) await work.putHolidayDates(holidayDates);
     } catch {
         allIn = false;
     }
     // Once, and after everything is in: the alerts stand on the reminder
     // times and the holiday dates as well as on the list. Done even when
     // something did not go in, so the alerts match what is there.
-    await work.readHolidayDates();
     await work.setAlerts();
     return allIn;
 }

@@ -98,4 +98,35 @@ export async function runTypedDateTests(): Promise<void> {
             setEnteredHolidayDates([]);
         }
     });
+
+    await asyncTest('Replace puts a backup\'s dates in place in their own turn, and the app\'s copy with them', async () => {
+        const damaged = '[{"holidayIdText":"ram';
+        const { storage, store } = memoryStorage({ [NAME]: damaged });
+        // A storage whose first read is slow, so a save in line holds the turn.
+        let letGo!: () => void;
+        const held = new Promise<void>((done) => { letGo = done; });
+        let slowOnce = true;
+        const slow: KeyValueStorage = {
+            ...storage,
+            getItem: async (key) => {
+                if (slowOnce) { slowOnce = false; await held; }
+                return storage.getItem(key);
+            },
+        };
+        const typed = createTypedDateStore(slow);
+        try {
+            const saving = typed.save(RAMADAN);
+            const replaced = typed.replaceDates(JSON.stringify([DIWALI]));
+            await new Promise((done) => setTimeout(done, 5));
+            assertSame([store[NAME], enteredHolidayDates()], [damaged, { knownBit: true, dates: [] }], 'it waits its turn behind the save in line');
+            letGo();
+            await Promise.all([saving, replaced]);
+            assertSame(JSON.parse(store[NAME] ?? ''), [DIWALI], 'the backup\'s text is what stays, the damaged dates mended');
+            assertSame(enteredHolidayDates(), { knownBit: true, dates: [DIWALI] }, 'and the app\'s copy is set from it, with no read');
+            await typed.replaceDates(null);
+            assertSame([NAME in store, enteredHolidayDates()], [false, { knownBit: true, dates: [] }], 'null takes them off the phone and the copy');
+        } finally {
+            setEnteredHolidayDates([]);
+        }
+    });
 }
