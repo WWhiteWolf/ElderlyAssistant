@@ -113,6 +113,19 @@ function isVisitor(page: ReminderKind, item: ReminderItem): boolean {
     return item.kind !== page;
 }
 
+/**
+ * A drag under way, as the page draws it: the row held, where it started,
+ * the place it is over now, and the held row's height, by which the rows it
+ * passes make room. All are taken when the hold begins; only the place it
+ * is over changes after that.
+ */
+interface DragShown {
+    id: string;
+    fromIndex: number;
+    hoverIndex: number;
+    height: number;
+}
+
 function neighborShift(index: number, from: number, to: number, height: number): number {
     if (from < to && index > from && index <= to) return -height;
     if (from > to && index >= to && index < from) return height;
@@ -154,9 +167,7 @@ export default function CadenceListPage({
     const items = useMemo(() => (saved === null || saved.failed ? [] : saved.items), [saved]);
     const way = useMemo(() => pageWayOf(kind), [kind]);
     const [highlightId, setHighlightId] = useState<string | null>(null);
-    const [draggingId, setDraggingId] = useState<string | null>(null);
-    const [dragFromIndex, setDragFromIndex] = useState<number | null>(null);
-    const [dragHoverIndex, setDragHoverIndex] = useState<number | null>(null);
+    const [drag, setDrag] = useState<DragShown | null>(null);
     // The Snooze pop-up's reminder, and the time it was opened for.
     const [snoozeFor, setSnoozeFor] = useState<{ id: string; due: number | null } | null>(null);
     // Settings' morning, midday and evening, which place an early reminder
@@ -175,7 +186,6 @@ export default function CadenceListPage({
     const sectionY = useRef(0);
     const dragMeta = useRef<{ id: string } | null>(null);
     const dragToIndex = useRef(0);
-    const draggingIdRef = useRef<string | null>(null);
     const dragCells = useRef<{ y: number; h: number }[] | null>(null);
 
     const { highlight } = useLocalSearchParams<{ highlight?: string | string[] }>();
@@ -277,9 +287,6 @@ export default function CadenceListPage({
         const vis = visibleRef.current;
         const startIndex = vis.findIndex((one) => one.id === id);
         if (startIndex < 0) return;
-        dragMeta.current = { id };
-        dragToIndex.current = startIndex;
-        draggingIdRef.current = id;
         const top = sectionY.current;
         // Every visible row has reported its place before it can be held, so
         // a missing one means the layout is not settled: no drag begins.
@@ -288,15 +295,11 @@ export default function CadenceListPage({
             if (!slot) return null;
             return { y: top + slot.y, h: slot.h };
         }).filter((slot): slot is { y: number; h: number } => slot != null);
-        if (cells.length !== vis.length) {
-            dragMeta.current = null;
-            draggingIdRef.current = null;
-            return;
-        }
+        if (cells.length !== vis.length) return;
+        dragMeta.current = { id };
+        dragToIndex.current = startIndex;
         dragCells.current = cells;
-        setDraggingId(id);
-        setDragFromIndex(startIndex);
-        setDragHoverIndex(startIndex);
+        setDrag({ id, fromIndex: startIndex, hoverIndex: startIndex, height: cells[startIndex].h });
     }, [visibleRef]);
 
     const moveDrag = useCallback((y: number) => {
@@ -305,26 +308,22 @@ export default function CadenceListPage({
         if (!cells) return;
         const nextIndex = rowUnderPlace(placeInList(y, listTop.current, scrolled.current), cells);
         dragToIndex.current = nextIndex;
-        setDragHoverIndex((current) => current === nextIndex ? current : nextIndex);
+        setDrag((shown) => shown === null || shown.hoverIndex === nextIndex
+            ? shown
+            : { ...shown, hoverIndex: nextIndex });
     }, []);
 
     const endDrag = useCallback(() => {
-        const meta = dragMeta.current;
-        if (!meta && !draggingIdRef.current) return;
-        if (meta) {
-            const held = meta;
-            const place = dragToIndex.current;
-            void addingAndChangingWaits().then((waits) => {
-                if (waits) return;
-                void applyReminderChange((list) => way.dragTo(list, held.id, place));
-            });
-        }
+        const held = dragMeta.current;
+        if (!held) return;
+        const place = dragToIndex.current;
+        void addingAndChangingWaits().then((waits) => {
+            if (waits) return;
+            void applyReminderChange((list) => way.dragTo(list, held.id, place));
+        });
         dragMeta.current = null;
-        draggingIdRef.current = null;
         dragCells.current = null;
-        setDraggingId(null);
-        setDragFromIndex(null);
-        setDragHoverIndex(null);
+        setDrag(null);
     }, [way]);
 
     const deleteEntry = (id: string) => {
@@ -483,7 +482,7 @@ export default function CadenceListPage({
             <ScrollView
                 style={[styles.scroll, bottomEdgeRoom]}
                 contentContainerStyle={{ paddingBottom: 56 }}
-                scrollEnabled={!draggingId}
+                scrollEnabled={drag === null}
                 scrollEventThrottle={16}
                 directionalLockEnabled
                 onScroll={(event) => {
@@ -512,18 +511,10 @@ export default function CadenceListPage({
                                     <ReminderItemRow
                                         item={item}
                                         highlighted={highlightId === item.id}
-                                        dragging={draggingId === item.id}
+                                        dragging={drag?.id === item.id}
                                         slotShift={
-                                            draggingId != null
-                                            && item.id !== draggingId
-                                            && dragFromIndex != null
-                                            && dragHoverIndex != null
-                                                ? neighborShift(
-                                                    index,
-                                                    dragFromIndex,
-                                                    dragHoverIndex,
-                                                    rowSlots.current[draggingId]?.h ?? 40,
-                                                )
+                                            drag !== null && item.id !== drag.id
+                                                ? neighborShift(index, drag.fromIndex, drag.hoverIndex, drag.height)
                                                 : 0
                                         }
                                         label={way.labelOf(item)}

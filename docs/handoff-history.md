@@ -17,6 +17,95 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 251-new (2026-12-21): the three "nothing you see goes wrong" items — finding 26 found wholly in the tests; the drawing speed-up made to take every page, findings 93 and 115 and a new 135; the checker's reports left for the next sitting
+
+**Commit.** Asked at the opening: the last sitting's work was committed.
+
+**The goal.** His opener: `251-new Memory three "nothing you see goes wrong"
+items F5`. Read back as What's Next 6's three items, findings 26, 93 and
+115, each to be weighed on its own; he let it stand. "F5" is his flag that a
+sitting was done with Fable 5. The sitting opened on Opus 5.5, he was told
+so, and he switched to Fable 5.2 on Extra High before the reading began.
+
+**He asked twice whether the work kept his rule**, no easier way over the
+better, any question checked or brought to him, nothing in two places. Both
+checks found gaps. At the opening: the test count and the open findings had
+been passed on from the hand-off as fact, the load had been guessed, and the
+pad had not been opened. In the middle of the first written piece: the two
+tools had been run on seven files where the findings are about every file
+that draws; finding 26 had been settled by reading alone; the checker's
+smaller reports had been waved through as a footnote, though they are part of
+findings 93 and 115; and the way a new id is made stood three times in Edit,
+seen and only to be mentioned. Each was put right or named. A third came at
+the close: the hand-off's fact that the checker was silent on `scheduler/`,
+`modules/` and `constants/` was about to be carried forward unchecked, and
+run, it was no longer true.
+
+**How he wanted to be told.** One clear list of what needs to be done, after
+two things had each been called next; a question restated plainly; a long
+layout made compact. And when a reply said the sitting had grown long and
+then asked for a go to do more: "what am I to make of that?" One
+recommendation, not two messages. The code stopped there and the documents
+were brought current.
+
+**Finding 26 is wholly in the tests.** When it was found, the checks of words
+that cannot happen sat in `scheduler/tree.ts`; finding 132 had since moved
+them to the tree's check. Everything the finding names is in
+`scheduler/tests/tree.test.ts`. Run with nothing chosen, the app's translator
+and tree hand "no answer" to no reminder that repeats and has a time, and the
+tree reads "no answer" and the short while the same way. It is counted with
+the tests, under his ruling that they are left out.
+
+**What the two tools said.** The React Compiler was asked directly, with the
+settings Expo gives it, and the code checker run beside it. Of finding 115's
+six pages, Home and Scheduled Reminders were already taken. Left, each for
+one cause: the list page, the startup file, Edit, Settings and Backup. Run
+later over every file that draws, 48 of them, it left one more that neither
+finding names, `ThemeProvider` in `constants/Themes.ts`. Each fix was tried
+first on a copy outside the project, in a scratch folder made of links to
+the project, so TypeScript and the checker could be run on the copy as well
+as the compiler.
+
+**Decided, each Claude's recommendation that Patrick agreed.** The list
+page's drag is one thing as the page draws it. The startup file makes its
+opening cycle and tap checker once, at file level. Edit makes a new
+reminder's id once, when the page opens. Settings' read goes inside its own
+effect. Backup's file-picking step moves out of the page, to file level. The
+look's provider tells the phone its style from one function.
+
+**Written on the Mac, in three pieces.**
+- Finding 115's four pages. In Edit, `newId` is the one maker of an id, for
+  the reminder and its early reminders. A second way was tried for the
+  startup file and for Edit, each kept inside the page in state; both work,
+  with more parts.
+- Finding 93 on the list page: `DragShown` is the one state of a drag as
+  drawn, taken when the hold begins, and `draggingIdRef`, a second holder of
+  the held row, is out at his go. A drag's holders are set only once every
+  row's place is known. One small change in what the page does: the gap the
+  rows open keeps the held row's height from when the hold began, as the
+  drag's other measurements already did.
+- Finding 135, new: `setPhonePiecesStyle` in `constants/Themes.ts` is the one
+  place that tells the phone which style its own pieces use.
+
+**Checks.** TypeScript silent and the test set 1048 of 1048 after each piece.
+The compiler takes every component and hook in the app, 77, where it took 71
+at the start. The checker's reports on the files that draw went from 28 to 9.
+Two of those went only because the checker no longer sees a clock read that
+was inside a tap. Over the whole project it gives ten errors and four
+warnings. Nothing was tried on the phone.
+
+**Seen and left, each written where the next sitting finds it.** The
+checker's reports: four apostrophes, three effects that set state and a
+fourth switched off by hand, two clock reads, `__dirname` in the text-size
+script, and four imports written low in `modules/reminder-items.ts`. Two
+matters in Settings: it says nothing when the name and times cannot be read,
+and it reads once where the list pages read at each return. A drag's three
+working holders, alike on the list page and Home.
+
+**The count.** 135 findings: 118 finished, 1 withdrawn, 12 about the tests
+and left out, and 4 open, 67, 93, 115 and 124. Findings 93 and 115 are left
+with the checker's reports only. Pending 26 holds what to try after a build.
+
 ## 250-new (2026-12-21): the pending list cleaned for Patrick; What's Next 6 worked — the saved name in every pop-up, Replace's typed dates by their own door, finding 70 closed, and the Options words made from their homes
 
 **Commit.** Not asked at the opening.

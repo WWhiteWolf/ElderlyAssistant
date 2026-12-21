@@ -111,8 +111,18 @@ export default function SettingsScreen() {
     const [other, setOther] = useState('');
     const [rating, setRating] = useState(50);
 
+    // The name and the three times, read when the page opens.
     useEffect(() => {
-        loadSettings();
+        const load = async () => {
+            try {
+                const name = await readUserName(phoneStorage);
+                if (name) { setUserName(name); setNewUserName(name); }
+                setClockTimes(await readClockTimes(phoneStorage));
+            } catch (e) {
+                console.error(e);
+            }
+        };
+        void load();
     }, []);
 
     // The one door into Feedback, opened fresh: from its Settings row, and by
@@ -129,16 +139,6 @@ export default function SettingsScreen() {
     useEffect(() => {
         if (asParam(openFeedbackParam) === '1') openFeedback();
     }, [openFeedbackParam, openFeedback]);
-
-    const loadSettings = async () => {
-        try {
-            const name = await readUserName(phoneStorage);
-            if (name) { setUserName(name); setNewUserName(name); }
-            setClockTimes(await readClockTimes(phoneStorage));
-        } catch (e) {
-            console.error(e);
-        }
-    };
 
     // A Settings time, shown the way the app writes a time.
     const shownTime = (which: keyof ClockTimes) =>

@@ -60,6 +60,31 @@ function leftOutWords(names: (string | null)[]): string {
     return `\n\n${count} in this backup will be left out, because this version of ${APP_NAME} does not know ${them}: ${listed.join(', ')}.`;
 }
 
+/**
+ * The backup the person picks, read and checked, or nothing: they backed
+ * out, or the file cannot be used, which is said here.
+ */
+async function pickBackupFile(): Promise<CheckedBackup | null> {
+    try {
+        const result = await DocumentPicker.getDocumentAsync({
+            type: 'application/json',
+            copyToCacheDirectory: true,
+        });
+        if (result.canceled || !result.assets || !result.assets[0]) return null;
+
+        const backup = readBackup(await new File(result.assets[0].uri).text(), Date.now());
+        if (typeof backup !== 'string') return backup;
+        Alert.alert(FILE_PROBLEMS[backup].title, FILE_PROBLEMS[backup].message);
+        return null;
+    } catch {
+        Alert.alert(
+            'Import failed',
+            'Something went wrong while reading the file. Nothing was changed.',
+        );
+        return null;
+    }
+}
+
 export default function BackupScreen() {
     const router = useRouter();
     const theme = useTheme();
@@ -100,27 +125,6 @@ export default function BackupScreen() {
                     ? REMINDERS_UNREAD
                     : 'The merged list could not be saved. Nothing was changed.',
             );
-        }
-    };
-
-    const pickBackupFile = async (): Promise<CheckedBackup | null> => {
-        try {
-            const result = await DocumentPicker.getDocumentAsync({
-                type: 'application/json',
-                copyToCacheDirectory: true,
-            });
-            if (result.canceled || !result.assets || !result.assets[0]) return null;
-
-            const backup = readBackup(await new File(result.assets[0].uri).text(), Date.now());
-            if (typeof backup !== 'string') return backup;
-            Alert.alert(FILE_PROBLEMS[backup].title, FILE_PROBLEMS[backup].message);
-            return null;
-        } catch {
-            Alert.alert(
-                'Import failed',
-                'Something went wrong while reading the file. Nothing was changed.',
-            );
-            return null;
         }
     };
 

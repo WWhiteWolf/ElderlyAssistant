@@ -45,6 +45,21 @@ Each part is done the same way, so the parts can be trusted alike.
    the project's own files by their full paths, run with
    `node --experimental-strip-types`; the whole test set runs with
    `node --experimental-strip-types scheduler/tests/run-all.ts`.
+   Which pieces the tool that speeds up drawing takes is asked of the tool
+   itself, over every file that draws: every `.tsx` file, and every `.ts`
+   file that imports React. A short script in the scratch folder runs
+   `babel-plugin-react-compiler` through `@babel/core`, both from the
+   project's own `node_modules`, with the settings Expo gives it
+   (`target: '19'`, `panicThreshold: 'NONE'`) and a `logger` whose
+   `logEvent` is handed `CompileSuccess` or `CompileError` for each
+   component and hook. The code checker, `npx eslint`, does not show the
+   compiler's own limits, so only this run finds a piece left for one.
+   A better way is tried on a copy before it is laid out. The scratch
+   folder is given a link to each of the project's folders and files, the
+   file under trial goes in as a real copy in place of its link, and a
+   `tsconfig.json` like the project's with `preserveSymlinks` set; the
+   project's own `tsc` and `eslint` are then run from that folder, and the
+   compiler is asked about the copy.
 5. Nothing is fixed during the analysis. It stops after each part, before
    the checking thins.
 
@@ -961,7 +976,13 @@ on, as decided. As it was found:
   in finding 11. A Monthly keeps the last day that exists.
 
 **26. The tree's check of every possible word leaves out one answer and
-walks a word that cannot happen.**
+walks a word that cannot happen. Wholly in the tests, and left out with
+them.** Everything it names is in `scheduler/tests/tree.test.ts`, where the
+checks of words that cannot happen are kept (finding 132). The app never
+makes the word: run with nothing chosen, the translator and the tree hand
+"no answer" to no reminder that repeats and has a time. The tree reads "no
+answer" and the short while the same way, in `warningLasts`, so the road the
+walk leaves out is the one it walks under the other name. As it was found:
 - Where: `scheduler/tests/tree.test.ts` line 88, and `reminderImpossible`
   in `scheduler/tree.ts`, lines 403 to 408.
 - What, first: the walk tries four words for "If it is missed": no
@@ -2314,6 +2335,22 @@ between themselves, `unprocessedDays` and `controlWordOn`. As it was found:
   from them by a script that proves the two match, as `pending.docx` is
   made from `pending.txt`. Best done with the Guide rewrite.
 
+**135. The look's provider tells the phone its style in two places, and the
+tool that speeds up drawing passes it over. Fixed, on the Mac.**
+`setPhonePiecesStyle` in `constants/Themes.ts` is the one place that tells
+the phone which style its own pieces use. It is called after the saved look
+is read, and from the effect that follows each change of theme or pop-up
+style. The compiler takes `ThemeProvider`. As it was found:
+- Where: `ThemeProvider` in `constants/Themes.ts`: `reloadPreferences`, and
+  the effect below it.
+- What: each worked out the same sum, the app's theme when the pop-ups
+  match the app and otherwise the phone's own setting. The first sat inside
+  a try, a form the compiler does not handle, so it left the whole provider.
+  Found by running the compiler over every file that draws; findings 93 and
+  115 ran it over `components/` and `app/` only. Nothing slow was seen.
+- Better way: one function at file level holds the sum, and both places
+  call it.
+
 ### Left over
 
 **68. Old colors, and a glow that is switched off. Fixed.** Patrick decided
@@ -2900,12 +2937,19 @@ shows. As it was found:
   notice only shows.
 
 **93. The tool that speeds up drawing passes over the list page, the reminder
-row and the pop-up cover. Fixed, on the Mac, but for the list page:** the
-small piece is `useNewest` in `components/newest.ts`, set after the
-drawing; the row, Home's badge and the pages' holders use it, and the
-sliding goes through the animation tool's own get and set. The cover went
-with finding 90. The list page still reads its row heights from a holder
-while drawing, so the tool may still pass it over, as accepted below.
+row and the pop-up cover. Fixed, on the Mac, but for two of the checker's
+reports:** the small piece is `useNewest` in `components/newest.ts`, set
+after the drawing; the row, Home's badge and the pages' holders use it, and
+the sliding goes through the animation tool's own get and set. The cover
+went with finding 90. On the list page a drag, as the page draws it, is one
+state, `DragShown`: the row held, where it started, the place it is over and
+its height, taken when the hold begins. The page reads no holder while
+drawing, and the compiler takes it. **What is left:** two effects that set
+state, each a page that draws and then at once changes itself. One is the
+list page's, which outlines the row named in the page's `highlight`. The
+other is the Options sheet's, `components/ScreenOptionsSheet.tsx` line 41,
+which starts the sheet again when it opens. Neither stops the compiler. As
+it was found:
 - Where: the main part of `components/CadenceListPage.tsx`, `ReminderItemRow`
   in `components/ReminderItemRow.tsx`, and `Cover` in `components/Cover.tsx`.
   The React compiler is turned on in `app.json`. It spares a piece from being
@@ -3462,7 +3506,21 @@ startup file, phone work reading the one catalog. As it was found:
   handed the tap, with tests; the startup file only passes the tap along. The
   lost tap is fixed with finding 99; moving the work is not done.
 
-**115. The tool that speeds up drawing passes over six pages.**
+**115. The tool that speeds up drawing passes over six pages. Fixed, on the
+Mac, but for the checker's reports.** The compiler takes all six. Home, its
+tile and Scheduled Reminders came right with the findings named under
+Better way. The startup file makes its opening cycle and its tap checker
+once, at file level. Edit makes a new reminder's id once, when the page
+opens, and `newId` there is the one maker of an id, for the reminder and for
+its early reminders. Settings reads the name and the three times inside its
+own effect. Backup's `pickBackupFile` is at file level, outside the page.
+Run over every file that draws, 48 of them, the compiler takes all 77
+components and hooks. **What is left** is the checker's reports on `app/`,
+none of which stops the compiler: four apostrophes in plain words, two in
+`app/backup.tsx` and two in `app/settings.tsx`; Settings' effect that opens
+Feedback from the page's `openFeedback`; and two clock reads, Edit's
+birthdate check at Save, which runs in a tap, and Scheduled Reminders'
+`now`, read at each drawing. As it was found:
 - Checked by running it over all of `app/`, as finding 93 did for
   `components/`. It takes Calendar, Helper, the Guide, the Log and the short
   pages. It leaves the startup file, Home and its tile, Edit, Settings, Backup
@@ -3638,3 +3696,24 @@ open.
   forty changes come to about 800 characters. Only the changes since the
   furthest early reminder, the "Month" one on the Edit page, can matter to
   what sounded. Small today.
+- **Settings says nothing when the name and the three times cannot be
+  read.** The read's catch in `app/settings.tsx` writes to the console, and
+  the page shows no name and the app's own times. Found by reading.
+- **Settings reads once, when it opens.** The list pages and Scheduled
+  Reminders read again each time they come into view, through
+  `useReadWhenSeen`, and Home reads at each focus. It is not a plain swap: a
+  read on coming back would put the saved name over one being typed.
+- **One checker report is switched off by hand:**
+  `react-hooks/set-state-in-effect` on the first read of the look, in
+  `constants/Themes.ts`, with its reason beside it. It is the fourth effect
+  that sets state, with the three in findings 93 and 115.
+- **A drag keeps three working holders,** `dragMeta`, `dragToIndex` and
+  `dragCells`, on the list page and on Home alike, set together when a hold
+  begins. They work. One holder would say the same with fewer parts, and
+  would be done on both pages together.
+- **The code checker, run over the whole project, gives two things outside
+  findings 93 and 115.** One error in `plugins/apply-phone-text-size.js`,
+  line 217: it does not know `__dirname`, since it reads that script as app
+  code. Four warnings in `modules/reminder-items.ts`, lines 30 to 33:
+  imports written below the line that hands on `SavedReminderListRead`.
+  Found by running `npx eslint .`; neither is a fault seen in use.

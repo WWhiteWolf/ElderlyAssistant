@@ -62,13 +62,19 @@ Your decisions, given and not written yet, each a small piece of its own:
    all your data" stands as it is, because the logs join the backup soon.
    Yours to say when.
 6. WHAT IS LEFT OF THE CODE ANALYSIS. Every file has been read against your
-   design, and nearly all of it is fixed and on your phone. What remains:
+   design, and nearly all of it is fixed. The last pieces written wait for
+   the next build, Pending 26. What remains:
    - The User's Guide is kept in two places by hand. It comes right with
      the rewrite, number 3 above.
-   - Three things where nothing you see goes wrong, each to be weighed on
-     its own: the engine still allows an answer that cannot happen; the
-     shared list page measures its rows while it is still being drawn; and
-     a drawing speed-up passes over six pages.
+   - Small things the code checker reports, where nothing you see goes
+     wrong. They are next, to be laid out for you by kind: apostrophes
+     typed straight into words on Backup and Settings; four places where a
+     page draws and then at once changes itself; two places that read the
+     clock; and two in files that are not pages.
+   - Two things seen in Settings, yours to say. When your name and the
+     three times cannot be read, Settings says nothing and shows the app's
+     own times. And Settings reads them once when it opens, where the list
+     pages read again each time you come back to them.
    - Code that reads saves made by older builds is out, but for the One
      Time turn, which stays by your decision.
    - The leads the reading noted and did not follow, which wait until
@@ -114,7 +120,7 @@ Your decisions, given and not written yet, each a small piece of its own:
 PENDING
 ------------------------------------------------------------------
 Items 1 to 22 are on your phone in build 144, and what is left of each is
-trying it. Items 23 to 25 are written on the Mac and wait for the next build. What
+trying it. Items 23 to 26 are written on the Mac and wait for the next build. What
 each one changed is in What is done, and the fuller story is in
 docs/handoff-history.md.
 
@@ -448,6 +454,26 @@ docs/handoff-history.md.
    Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year."
    Start of Ramadan is the name the Holidays page already shows. To try:
    open Options on a Monthly, tap Holidays, and open its More about.
+26. THE DRAWING SPEED-UP TAKES EVERY PAGE. Written on the Mac; it needs a
+   new build. The app has a tool that spares a page from being drawn again
+   when nothing on it has changed. It was passing over the shared list
+   page, the opening of the app, Edit, Settings, Backup, and the piece that
+   hands every page its look. It now takes all of them. Nothing you see
+   should change. Worth trying, since the code behind them changed:
+   - Hold and slide a row to reorder, on Daily and on one other page. The
+     rows should make room and land as they do now.
+   - Close the app fully and open it. Answer an alert with Done and
+     another with a Snooze, and tap an alert's own words: its page should
+     open.
+   - Add a new reminder and Save. Then make one from Helper and Save: its
+     own page should open with it outlined.
+   - On a new Appointment, tap two early reminders on and one off again,
+     then Save. The one left on should come.
+   - Open Settings. Your name and the three times should be there.
+   - On Backup, tap Replace from Backup, pick a file, and tap Cancel at
+     the question.
+   - Switch Light and Dark and change Popup Colors, then bring up any
+     pop-up. It should look as it does now.
 
 
 NOTED, NOT STARTED
@@ -494,6 +520,15 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+324. 251-new (2026-12-21) — The drawing speed-up now takes every page of
+    the app. The shared list page, the opening of the app, Edit, Settings,
+    Backup and the piece that hands every page its look were being passed
+    over, and each is written the better way (Pending 26). The engine
+    "allowing an answer that cannot happen" turned out to be in the Mac
+    tests only, not in the app. What is left of the code analysis is the
+    checker's small reports and two things seen in Settings (What's Next
+    6). Nothing you see changes.
 
 323. 250-new (2026-12-21) — This list cleaned of what had been written for
     Claude rather than for you, and brought current. Every pop-up now calls

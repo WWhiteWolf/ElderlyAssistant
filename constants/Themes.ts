@@ -70,6 +70,15 @@ async function readSavedLook(): Promise<SavedLook> {
     };
 }
 
+/**
+ * Tell the phone which style its own pieces (Alert pop-ups, the share sheet,
+ * the file picker) use: the app's theme when the pop-ups match the app, and
+ * otherwise the phone's own setting, which the phone calls 'unspecified'.
+ */
+function setPhonePiecesStyle(popupStyle: PopupStyle, themeName: ThemeName): void {
+    Appearance.setColorScheme(popupStyle === 'match' ? themeName : 'unspecified');
+}
+
 interface ThemeControls {
     themeName: ThemeName;
     setThemeName: (name: ThemeName) => void;
@@ -109,7 +118,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             setLetteringByTheme(look.lettering);
             setPageByTheme(look.page);
             // Set before the health notice can run, so Alert styling is right.
-            Appearance.setColorScheme(look.popupStyle === 'match' ? look.themeName : 'unspecified');
+            setPhonePiecesStyle(look.popupStyle, look.themeName);
         } catch (problem) {
             console.error(problem);
         }
@@ -124,11 +133,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         void reloadPreferences().finally(() => setPreferencesReady(true));
     }, [reloadPreferences]);
 
-    // Tell iOS which style its own pieces (Alert popups, share sheet,
-    // file picker) should use: the app's theme, or the phone's setting
-    // ('unspecified' = follow the phone, the pre-#48 behavior).
+    // The phone's own pieces follow each change of theme or pop-up style.
     useEffect(() => {
-        Appearance.setColorScheme(popupStyle === 'match' ? themeName : 'unspecified');
+        setPhonePiecesStyle(popupStyle, themeName);
     }, [themeName, popupStyle]);
 
     // A choice shows at once. When it could not be saved, the look goes back to

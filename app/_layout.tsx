@@ -55,6 +55,12 @@ void SplashScreen.preventAutoHideAsync().catch(() => {
   // goes on.
 });
 
+// One opening cycle and one tap checker for the whole run of the app, made
+// as the file loads. The cycle keeps every opening's steps in order; the
+// checker keeps one alert tap from being handled twice.
+const openingCycle = rootOpeningCycle();
+const shouldHandleResponse = persistedResponseChecker(phoneStorage);
+
 function RootHousing() {
   const router = useRouter();
   const rootNavigationState = useRootNavigationState();
@@ -64,16 +70,6 @@ function RootHousing() {
   const response = Notifications.useLastNotificationResponse();
   const appStateRef = useRef(AppState.currentState);
   const initialOpeningStartedRef = useRef(false);
-  const openingCycleRef = useRef<ReturnType<typeof rootOpeningCycle> | null>(null);
-  const responseCheckerRef = useRef<((key: string) => Promise<boolean>) | null>(null);
-  if (!openingCycleRef.current) {
-    openingCycleRef.current = rootOpeningCycle();
-  }
-  if (!responseCheckerRef.current) {
-    responseCheckerRef.current = persistedResponseChecker(phoneStorage);
-  }
-  const openingCycle = openingCycleRef.current;
-  const shouldHandleResponse = responseCheckerRef.current;
 
   // The saved look is on; the launch picture can go.
   useEffect(() => {
@@ -100,7 +96,7 @@ function RootHousing() {
         );
       });
     }));
-  }, [openingCycle]);
+  }, []);
 
   // Finish the one-time launch preparation before either the ordinary opening
   // or a banner body tap can begin the shared sequence.
@@ -170,7 +166,7 @@ function RootHousing() {
     return () => {
       sub.remove();
     };
-  }, [openingCycle, openingReady]);
+  }, [openingReady]);
 
   // Register the banner categories once. Category ids have no
   // ':' or '-' per Expo's rules.
@@ -241,7 +237,7 @@ function RootHousing() {
     })().catch(() => {
       // A response failure must not take down the root housing.
     });
-  }, [openingCycle, openingReady, response, router, shouldHandleResponse]);
+  }, [openingReady, response, router]);
 
   return (
     <CoverRoot>

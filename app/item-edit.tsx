@@ -31,7 +31,7 @@ import { quarterlyStepDaysOf, QUARTERLY_STEP_CHIPS, type QuarterlyStepCode } fro
 import type { LeadReminder, ReminderItem, ReminderKind } from '../modules/reminder-types';
 import { assembleFormItem } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
-import { ownPageOf, pageOfKind } from '../modules/own-page';
+import { ownPageOf } from '../modules/own-page';
 import { asParam, kindParamOf } from '../modules/page-params';
 import {
     dateLabelTextOf,
@@ -72,6 +72,11 @@ const PICKER_TIME: TimeOfDay = { hour: PICKER_HOUR, minute: 0 };
 
 function noonToday(): Date {
     return new Date(new Date().setHours(PICKER_HOUR, 0, 0, 0));
+}
+
+/** A new id, for a reminder or an early reminder: the moment it is made, as text. */
+function newId(): string {
+    return Date.now().toString();
 }
 
 const BEFORE_PRESETS: ReminderPreset[] = [
@@ -128,8 +133,11 @@ export default function ItemEditScreen() {
     const [typedDateValid, setTypedDateValid] = useState(true);
     const [reminders, setReminders] = useState<LeadReminder[]>([]);
     const [existing, setExisting] = useState<ReminderItem | null>(null);
-    const writtenIdRef = useRef<string | null>(editingId);
-    if (editingId) writtenIdRef.current = editingId;
+    // The id of the reminder this form is for: the one being edited, or a
+    // new one's, made once when the page opens, so every Save from this
+    // visit writes the same reminder.
+    const [idIfNew] = useState(newId);
+    const itemId = editingId ?? idIfNew;
     const [showOptions, setShowOptions] = useState(false);
     const [optionsStartId, setOptionsStartId] = useState<string | null>(null);
     // The one value store: each option's value, under its name (Options
@@ -162,8 +170,7 @@ export default function ItemEditScreen() {
         // to the item's own page instead, with its row outlined.
         if (fromHelper) {
             if (router.canDismiss()) router.dismissAll();
-            const id = writtenIdRef.current;
-            router.replace(id ? ownPageOf(editKind, id) : pageOfKind(editKind));
+            router.replace(ownPageOf(editKind, itemId));
             return;
         }
         router.back();
@@ -236,7 +243,7 @@ export default function ItemEditScreen() {
         }
         if (p.kind === 'clock') {
             setReminders([...reminders, {
-                id: Date.now().toString(),
+                id: newId(),
                 amount: 0,
                 unit: 'days',
                 kind: 'clock',
@@ -246,7 +253,7 @@ export default function ItemEditScreen() {
             return;
         }
         setReminders([...reminders, {
-            id: Date.now().toString(),
+            id: newId(),
             amount: p.amount ?? 0,
             unit: p.unit ?? 'minutes',
             kind: 'offset',
@@ -283,9 +290,7 @@ export default function ItemEditScreen() {
             savingRef.current = false;
             return;
         }
-        const id = editingId ?? writtenIdRef.current ?? Date.now().toString();
-        writtenIdRef.current = id;
-        const next = formItem(id);
+        const next = formItem(itemId);
 
         const saved = await saveReminderItem(next);
         // Not saved, and said: the form stays as it is.
@@ -297,7 +302,7 @@ export default function ItemEditScreen() {
         else askToBackUp();
     };
 
-    const formNow = formItem(editingId ?? writtenIdRef.current ?? '');
+    const formNow = formItem(itemId);
     // The AM or PM check is asked when Save writes a time that the 12-hour
     // spinner set on this visit, and on a new reminder still at its opening
     // noon (Patrick's decision). A time typed on the 24-hour clock, or one
