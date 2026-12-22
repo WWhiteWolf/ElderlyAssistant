@@ -5,11 +5,13 @@ import { appLog } from './app-log';
 import { phoneStorage } from './phone-storage';
 import { backupFileText, type BackupData } from './backup-file';
 import { readBackupSettings } from './backup-settings';
+import { reminderLogs } from './history-log';
 import { homeOrderText, readHomeArrangement } from './home-badges';
 import { readSavedReminderItems } from './reminder-list-storage';
 import { dayKeyOf, twentyFourHourTime } from '../constants/dates';
-import { APP_NAME } from '../constants/page-names';
+import { APP_NAME, pageLabelFor } from '../constants/page-names';
 import { ownWayByName } from '../constants/saved-names';
+import { namesInWords } from '../constants/words';
 
 /** The file's name, such as Daily-Reminders-Backup-2026-12-10-0905.json. */
 function backupFileName(now: Date): string {
@@ -76,22 +78,25 @@ async function shareBackup(data: BackupData): Promise<void> {
 /** Use the same export process from Backup & Restore and after a new item. */
 export async function exportBackup(): Promise<void> {
     try {
-        const [saved, settings, arrangement] = await Promise.all([
+        const [saved, settings, arrangement, logs] = await Promise.all([
             readSavedReminderItems(),
             readBackupSettings(phoneStorage),
             readHomeArrangement(phoneStorage),
+            reminderLogs.forBackup(),
         ]);
         const now = Date.now();
         await appLog.appLine({ at: now, what: 'export' });
         // When the reminders cannot be read their entry is left out, so the
-        // file still carries the settings and the log for fault-finding, and
-        // Restore refuses to put it on a phone (Patrick).
+        // file still carries the settings, the logs and the app's own record
+        // for fault-finding, and Restore refuses to put it on a phone
+        // (Patrick). A log the phone would not hand over is left out the
+        // same way, and said below.
         const ownWay = ownWayByName<string | null | undefined>({
             reminderList: saved.failed ? undefined : saved.raw,
             homeOrder: homeOrderText(arrangement),
             appLog: await appLog.gathered(now),
         });
-        const data: BackupData = { ...settings };
+        const data: BackupData = { ...settings, ...logs.texts };
         for (const [name, value] of Object.entries(ownWay)) {
             if (value !== undefined) data[name] = value;
         }
@@ -100,9 +105,17 @@ export async function exportBackup(): Promise<void> {
             Alert.alert(
                 'Backup made without your reminders',
                 'Your reminders on this phone could not be read, so they are not '
-                    + 'in this backup. The file still carries your settings and the '
+                    + 'in this backup. The file still carries your settings, your logs and the '
                     + "app's own record, so it can help find the fault — but Restore "
                     + 'cannot use it.',
+            );
+        }
+        if (logs.unread.length > 0) {
+            const one = logs.unread.length === 1;
+            Alert.alert(
+                one ? 'Backup made without one log' : 'Backup made without some logs',
+                `${one ? 'The log' : 'The logs'} on ${namesInWords(logs.unread.map(pageLabelFor), 'and')} could not be read on this phone, so `
+                    + `${one ? 'it is' : 'they are'} not in this backup. Everything else is.`,
             );
         }
     } catch {

@@ -80,10 +80,10 @@ function appFiles(): Record<string, string> {
  * to a store is named with its dot.
  */
 const HANDED_ON: Record<string, string[]> = {
-    'modules/saved-list-store.ts': ['.change'],
+    'modules/saved-list-store.ts': ['.change', '.putInPlace'],
     'modules/reminder-list-storage.ts': ['changeSavedReminderItems'],
     'modules/reminder-items.ts': ['changeReminders'],
-    'modules/history-log.ts': ['.logTap'],
+    'modules/history-log.ts': ['.logTap', '.replaceFrom'],
     'modules/options/holidays/holiday-dates.ts': ['.setLostDatesMark', '.replaceDates'],
     'scheduler/last-rolled-day.ts': ['writeLastRolledDay'],
 };
@@ -100,7 +100,6 @@ const QUIET: Record<string, Record<string, string>> = {
     'modules/reminder-items.ts': {
         replaceFromBackup: 'the Backup page says what happened',
         mergeFromBackup: 'the Backup page says what happened',
-        putBackTapsSince: 'the restore itself has already come out whole',
     },
     'modules/app-log.ts': {
         createAppLog: APP_LOG_QUIET,
@@ -111,7 +110,10 @@ const QUIET: Record<string, Record<string, string>> = {
     'scheduler/notice.ts': { presentHealthNotice: COMES_AGAIN },
     'modules/apple-purchase.ts': { writeStanding: 'Apple is asked again' },
     'scheduler/opening.ts': { persistedResponseChecker: 'the tap itself still goes ahead' },
-    'modules/history-log.ts': { logMissed: 'the missed days are already saved on the reminders' },
+    'modules/history-log.ts': {
+        logMissed: 'the missed days are already saved on the reminders',
+        mergeFrom: 'the Backup page says what happened',
+    },
     'scheduler/scheduler.ts': {
         splitOldBirthYears: APP_TRIES_AGAIN,
         turnOneTimesIntoAppointments: APP_TRIES_AGAIN,

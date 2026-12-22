@@ -443,10 +443,7 @@ the Done was on time, ahead of time or late, and on an Appointment as on a
 kind that repeats. Un-checked on its own day or before it, nothing is
 listed, and the morning roll decides as usual. A time a Skip covers, or one
 that had gone by when its day and time were saved, is not listed, as it is
-not called missed. It is `uncheckTapped` in `modules/taps.ts`. Replace's
-put-back takes the Done back and lists no miss, under **A restored list
-starts from the day Replace was tapped** in
-`docs/designed-implementation.md`.
+not called missed. It is `uncheckTapped` in `modules/taps.ts`.
 
 **The record of missed days** (built #164-new). Each reminder keeps its
 own list of the days it was missed, saved on the reminder as

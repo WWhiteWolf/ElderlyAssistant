@@ -190,6 +190,20 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   with its buttons. The rule is in `docs/designed-implementation.md`, under
   New and Edit.
 
+## Backups carry the logs, and Replace and Merge each have a job
+
+- A backup now carries each page's log, with the reminders, the Settings,
+  the home arrangement and the typed holiday dates. The guide's Backup
+  passage lists the reminders and the Settings only.
+- Replace is for a fresh start, such as after the app is installed again:
+  it puts the whole backup in place of what is here, the logs included, and
+  nothing done on the phone since the backup was made is kept.
+- Merge is for a phone that already has reminders: it keeps everything here
+  and adds from the backup only what is not already here, reminders and log
+  lines alike. It leaves Settings and the home arrangement as they are.
+- The Backup page says this in its own words, in `app/backup.tsx`; the
+  guide's passage follows them.
+
 ## Passages that do not match the app
 
 Each is in `docs/user-guide.md` and in `constants/user-guide.ts`, except

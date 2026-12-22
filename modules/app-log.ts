@@ -9,17 +9,14 @@
 // read or written, the app carries on as it does without it, and nothing
 // the person does is held up: every write is quiet.
 //
-// Two things look in it: Replace from a backup, for the Dones and
-// Un-checks made since the backup was made, and Claude, when Patrick
-// sends it to have a fault found. Export gathers the whole log into the
-// backup file under the one name `SAVED.appLog`; Replace leaves the
-// phone's log as it is.
+// One thing looks in it: Claude, when Patrick sends it to have a fault
+// found. Export gathers the whole log into the backup file under the one
+// name `SAVED.appLog`; Replace leaves the phone's log as it is.
 
 import { dayKeyOf } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
 import { phoneStorage, type KeyValueStorage } from './phone-storage.ts';
-import type { ReminderItem, ReminderKind } from './reminder-types.ts';
-import { doneTapped, unchecked } from './taps.ts';
+import type { ReminderKind } from './reminder-types.ts';
 import { createTurns } from './turns.ts';
 
 /** Where an act came from: an alert's button, a page, or the app's own working. */
@@ -111,8 +108,6 @@ export interface AppLog {
     appLine(line: AppLine): Promise<void>;
     /** The opening's line, and the sweep of item pockets past thirteen months. */
     opened(now: number): Promise<void>;
-    /** Every item line since `after`, oldest first, for Replace's put-back. */
-    itemLinesSince(after: number): Promise<ItemLine[]>;
     /** The whole log as one text, for the backup file. */
     gathered(now: number): Promise<string>;
 }
@@ -148,17 +143,6 @@ export function createAppLog(storage: KeyValueStorage): AppLog {
             });
         },
 
-        itemLinesSince: (after) => takeTurn(async () => {
-            const now = Date.now();
-            const lines: ItemLine[] = [];
-            for (let back = MONTHS_KEPT - 1; back >= 0; back--) {
-                const key = monthKeyBack(now, back);
-                if (key < monthKeyOf(after)) continue;
-                lines.push(...linesIn<ItemLine>(await storage.getItem(itemsPocketName(key))));
-            }
-            return lines.filter((line) => line.at > after).sort((a, b) => a.at - b.at);
-        }).catch(() => []),
-
         gathered: (now) => takeTurn(async () => {
             const items: Record<string, ItemLine[]> = {};
             for (let back = MONTHS_KEPT - 1; back >= 0; back--) {
@@ -172,29 +156,6 @@ export function createAppLog(storage: KeyValueStorage): AppLog {
             });
         }).catch(() => JSON.stringify({ items: {}, app: [] })),
     };
-}
-
-/**
- * The saved list with the Dones and Un-checks in `lines` replayed, in their
- * order, through the same taps as the originals, each with its own time
- * (Patrick). One that no longer fits its reminder is quietly left out, and
- * so is a line about a reminder the list does not hold. Replaying the same
- * lines twice lands on the same result. Replace's put-back is the one
- * caller. An Un-check replayed takes its Done back and lists no miss: a
- * restored list claims no miss from the days since its backup was made.
- */
-export function withTapsReplayed(items: ReminderItem[], lines: ItemLine[]): ReminderItem[] {
-    let next = items;
-    for (const line of lines) {
-        if (line.what !== 'done' && line.what !== 'uncheck') continue;
-        next = next.map((one) => {
-            if (one.id !== line.id) return one;
-            if (line.what === 'uncheck') return unchecked(one, line.at);
-            const tapped = doneTapped(one, line.due ?? null, line.at, 'list');
-            return tapped === null ? one : tapped.item;
-        });
-    }
-    return next;
 }
 
 /** The app's own log, on this phone. */

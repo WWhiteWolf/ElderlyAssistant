@@ -17,6 +17,83 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 257-new (2026-12-21 and 2026-12-22): the backup carries the eight page logs; Replace is for a fresh start and Merge for a phone that already has things, his rethink; the put-back out; the Backup page's words approved; Expo 58 left for a session of its own
+
+**Commit.** Patrick said the 256-new session's work was committed.
+
+**The goal.** His opener: `257-new Memory Logs in Backup & Expo 58`, with
+the master hand-off, the handoff and the index to read, and no edits without
+an explicit go. Both halves were ones he had held at his word; he brought
+them up himself.
+
+**The read.** Under the reading rules: his list down to What is done, the
+backup and log rulings, the design's Log, app's-own-log and Backup passages,
+the saved-names table, the backup file, Export, Replace and Merge, the page
+logs and the app's own record, the Backup page, and the app-log build
+sheet's decisions. It found the app's own record already in the backup
+file, and the eight page logs the one thing he sees that a backup left out.
+
+**The decisions, in the order they came.**
+- Merge was first to leave the logs alone; he changed that below.
+- Replace was to put the backup's logs in place exactly as the file holds
+  them. Told that Replace also put back the Dones and Un-checks made since
+  the backup was made, he said that sounded like something that should not
+  have been happening, and asked how a Done could work on a reminder the
+  backup did not hold. It cannot; such a line was skipped.
+- His rethink: Replace is only useful when the app is freshly installed and
+  empty; otherwise Merge is in order. Replace is for a fresh start and puts
+  the whole backup in place, logs included, keeping nothing done since the
+  backup was made, so the put-back has no job and comes out. Merge is for a
+  phone that already has things, and the logs merge too: a line the phone
+  already has is left as it is, and the backup's other lines join it.
+  Settings and the Home arrangement stay the phone's under Merge.
+- Assumed and said to him: Replace stays available on a phone that holds
+  reminders, since the test-file plan needs it; its question says what it is
+  for.
+
+**The piece, under the code rules.**
+- The eight page logs carry a mark of their own, `log`, in the saved names.
+  Export saves each as it is saved, and names a page whose log the phone
+  would not hand over. Replace writes each from the file through that log's
+  own turn, after the list and before the typed dates, read as the Log page
+  reads a saved log, so a damaged one starts again. Merge adds the file's
+  lines a log does not have, newest on top by day and time, fifty kept, the
+  phone's line kept with its note, and names a page whose log could not take
+  them. The saved-list store gained a door that puts a list in place without
+  reading what is there, and tells the open page.
+- The put-back and what served only it came out of the app's own record, the
+  backup file's reading, Replace and the reminders module. The record's
+  ruling now says one thing looks in it, Claude.
+- Merge's answer is now a shape that names the logs not taken, and the page
+  says them.
+- The Backup page's opening text, the two button lines, the two questions
+  and the two messages were drafted and shown; after a misunderstanding about
+  where each appears, and one wrong statement that the question comes before
+  the file is picked when it comes after, he approved them as written.
+- Tests 1088 of 1088; `npx tsc` and `npx eslint .` silent.
+
+**The closing check found and fixed.** A joiner for naming pages written
+anew when `namesInWords` existed; the pages a warning names coming in
+completion order rather than page order; the store's new door named
+`replace`, which the failed-save test could not tell from a string's
+replace, and a generic arrow in the same file its reader could not parse;
+and the engine design's one sentence on the put-back.
+
+**Documents.** The design's Backup passage rewritten and its app's-own-log
+passage trimmed; the rulings; a guide-changes section; the test count; his
+list, where What's Next 4 came off, 5 to 7 became 4 to 6, Waiting to Be
+Built 11 was added with what to try, and Done 330 written; the handoff and
+the master hand-off at the close.
+
+**Left for the next session.** First, at his word, the handoff pruned of
+the finished work that has crept into it, each block tested by the rule and
+nothing cut until it exists in the history or the design; he said again that
+history was creeping in, and he was right. Then Expo 58, in a session of its
+own at his ruling, starting with a read of the 57 move's history entry, the
+package set and the text-size patch, and Expo's own notes. The auto-compact
+margin was at a quarter when the piece closed; he asked whether to compact or
+start anew, and the advice was a new session.
+
 ## 256-new (2026-12-21): the record compared with the code and the list and brought into step; the code analysis finished, leads included, and the year's dates settled, both off What's Next; 255-new's entry written after the fact; 232-new and 228-new settled
 
 **Commit.** Patrick said the 255-new session's work was committed.

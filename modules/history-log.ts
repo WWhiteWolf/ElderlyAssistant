@@ -8,7 +8,12 @@
 //
 // Here on its own so the morning roll in the scheduler can write a missed day
 // without reaching into the list module, which itself calls the scheduler.
+//
+// A backup carries every log, each under its saved name. Export saves each as
+// it is saved; Replace puts the file's in place of the phone's; and Merge adds
+// the file's lines a log does not already have. All three come through here.
 
+import type { BackupData } from './backup-file.ts';
 import { savedOrSaid } from './not-saved.ts';
 import { phoneStorage, type ReadingStorage, type SavingStorage } from './phone-storage.ts';
 import type { ReminderItem, ReminderKind } from './reminder-types.ts';
@@ -120,6 +125,27 @@ function earlierFirst(a: Omit<ReminderLine, 'id'>, b: Omit<ReminderLine, 'id'>):
         || timeOfDayOrder(timeOfDayOf(a) ?? START_OF_THE_DAY, timeOfDayOf(b) ?? START_OF_THE_DAY);
 }
 
+/** Lines newest on top, as a log keeps them. The line standing for lost lines goes last. */
+function newestFirst(a: LogLine, b: LogLine): number {
+    if (a.what === 'lost' || b.what === 'lost') return Number(a.what === 'lost') - Number(b.what === 'lost');
+    return earlierFirst(b, a);
+}
+
+/**
+ * The lines here with the backup's added, each line once by its own id, newest
+ * on top, the newest fifty kept. A line already here is left as it is, and
+ * among lines of one moment the ones here keep their place.
+ */
+function withLinesMerged(lines: LogLine[], incoming: LogLine[]): LogLine[] {
+    const have = new Set(lines.map((line) => line.id));
+    return [...lines, ...incoming.filter((line) => !have.has(line.id))].sort(newestFirst).slice(0, LINES_KEPT);
+}
+
+/** The lines a backup carries for one log, read as the page reads a saved log. Export writes null for one never saved. */
+function linesInBackup(text: string | null): LogLine[] {
+    return text === null ? [] : linesIn(text);
+}
+
 /** The lines with new ones on top, the last one given highest, each with an id of its own. */
 function withLinesAdded(lines: LogLine[], added: Omit<ReminderLine, 'id'>[]): LogLine[] {
     const taken = new Set(lines.map((line) => line.id));
@@ -172,6 +198,37 @@ export interface ReminderLogs {
     setNote(kind: ReminderKind, id: string, note: string): Promise<boolean>;
     deleteLine(kind: ReminderKind, id: string): Promise<boolean>;
     clear(kind: ReminderKind): Promise<boolean>;
+    // The logs' side of a backup. The file names each log by its saved name.
+    /**
+     * Each log's text as it is saved, by its saved name, for the backup file,
+     * and the pages whose log the phone would not hand over, which are left out.
+     */
+    forBackup(): Promise<{ texts: BackupData; unread: ReminderKind[] }>;
+    /**
+     * Put the file's logs in place of the phone's, each in its own turn and
+     * without reading what is there, so a damaged one is mended. One the file
+     * does not carry is left as it is. One that cannot be saved does not keep
+     * the others from going in, and is then thrown: the Backup page says so.
+     */
+    replaceFrom(data: BackupData): Promise<void>;
+    /**
+     * Add the file's lines each log does not already have. One the file does
+     * not carry, or carries empty, is left alone. The answer names the pages
+     * whose log could not take its lines, for the Backup page to say.
+     */
+    mergeFrom(data: BackupData): Promise<ReminderKind[]>;
+}
+
+/** Each log the file carries, with its lines. */
+function logsCarriedIn(data: BackupData): { kind: ReminderKind; lines: LogLine[] }[] {
+    return (Object.entries(LOG_OF) as [ReminderKind, string][])
+        .filter(([, name]) => name in data)
+        .map(([kind, name]) => ({ kind, lines: linesInBackup(data[name]) }));
+}
+
+/** The first failure among settled work, or nothing when all of it went. */
+function firstFailure(settled: PromiseSettledResult<unknown>[]): unknown {
+    return settled.find((one): one is PromiseRejectedResult => one.status === 'rejected')?.reason;
 }
 
 /** The logs over any storage, so the tests can hand them a stand-in. */
@@ -235,6 +292,34 @@ export function createReminderLogs(storage: ReadingStorage & SavingStorage): Rem
             logs[kind].change((lines) => lines.filter((line) => line.id !== id))),
 
         clear: (kind) => savedOrSaid(() => logs[kind].change(() => [])),
+
+        async forBackup() {
+            const texts: BackupData = {};
+            const unread: ReminderKind[] = [];
+            const entries = Object.entries(LOG_OF) as [ReminderKind, string][];
+            const reads = await Promise.all(entries.map(([kind]) => logs[kind].read()));
+            // In the pages' own order, whatever order the reads came back in.
+            entries.forEach(([kind, name], at) => {
+                const saved = reads[at];
+                if (saved.failed) unread.push(kind);
+                else texts[name] = saved.raw;
+            });
+            return { texts, unread };
+        },
+
+        async replaceFrom(data) {
+            const failure = firstFailure(await Promise.allSettled(
+                logsCarriedIn(data).map(({ kind, lines }) => logs[kind].putInPlace(lines)),
+            ));
+            if (failure !== undefined) throw failure;
+        },
+
+        async mergeFrom(data) {
+            const carried = logsCarriedIn(data).filter(({ lines }) => lines.length > 0);
+            const settled = await Promise.allSettled(carried.map(({ kind, lines }) =>
+                logs[kind].change((here) => withLinesMerged(here, lines))));
+            return carried.filter((_, at) => settled[at].status === 'rejected').map(({ kind }) => kind);
+        },
     };
 }
 

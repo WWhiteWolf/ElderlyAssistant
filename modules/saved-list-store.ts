@@ -26,6 +26,12 @@ export interface SavedListStore<T> {
      * `SavedListUnread` when the list cannot be read.
      */
     change(patch: SavedListChange<T>): Promise<T[]>;
+    /**
+     * Put this list in place of whatever is saved, in its turn, without
+     * reading what is there, so a list that cannot be read is mended. Throws
+     * when it cannot be saved.
+     */
+    putInPlace(items: T[]): Promise<void>;
     /** Do other work on the saved list in its own turn, with no change under way. */
     takeTurn: TakeTurn;
     /**
@@ -82,6 +88,13 @@ export function createSavedListStore<T>(
         }
     };
 
+    // The hearers are told once a save has settled, saved or failed. Told
+    // apart from the queue, so a hearer that fails cannot stop the next change.
+    const tell = () => hearers.forEach((heard) => heard());
+    const telling = (run: Promise<unknown>): void => {
+        run.then(tell, tell).catch(() => undefined);
+    };
+
     return {
         read: () => takeTurn(readNow),
 
@@ -93,10 +106,13 @@ export function createSavedListStore<T>(
                 await storage.setItem(name, textOfList(next));
                 return next;
             });
-            // Told apart from the queue, so a hearer that fails cannot stop
-            // the next change.
-            const tell = () => hearers.forEach((heard) => heard());
-            run.then(tell, tell).catch(() => undefined);
+            telling(run);
+            return run;
+        },
+
+        putInPlace(items) {
+            const run = takeTurn(() => storage.setItem(name, textOfList(items)));
+            telling(run);
             return run;
         },
 

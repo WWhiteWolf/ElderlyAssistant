@@ -870,21 +870,13 @@ alert came up, so no line can say so; what was seen and heard is asked of the pe
 **When the log cannot be read or written,** the app carries on as it does without
 it, and nothing the person does is held up.
 
-**Replace looks in it.** Once the backup's reminders are in place, the Dones and
-Un-checks made since the backup was made are replayed through the same taps as the
-originals, each with its own time; one that no longer fits its reminder is quietly
-left out, and nothing else is put back (Patrick). An Un-check replayed takes its
-Done back and lists no miss. Replace leaves the phone's log as
-it is and does not bring in the one in the file, since the phone's is the one that
-knows what was done since.
-
 **How it reaches the Mac.** Export Backup carries the whole log in the backup file,
 gathered under the one name `app_log`. Patrick exports from Backup & Restore on his
 iPhone, sends the file to his Mac with AirDrop, and says it is in Downloads. It is
 also how steps Claude asks him to try are looked at afterward. When the reminders
-cannot be read, Export still makes the file, carrying the log and the Settings, warns
-plainly that the reminders are not in it, and Restore refuses that file, so a rescue
-file can never wipe a phone's list (Patrick).
+cannot be read, Export still makes the file, carrying everything else it could read,
+warns plainly that the reminders are not in it, and Restore refuses that file, so a
+rescue file can never wipe a phone's list (Patrick).
 
 **How it is saved.** What happened to the reminders lives one month to a pocket, so a
 tap rewrites at most one month of lines; what the app itself did lives in one pocket,
@@ -1201,29 +1193,48 @@ confirm. Export saves a file you can keep. On Android, Export asks for
 a folder on the phone and writes the backup file there. The iPhone
 keeps the share screen.
 
-Replace puts the backup's reminders in place of what is here, and takes
-off the missed-reminder notes. Merge keeps what is here and adds from
-the backup only what is not already here. A backup reminder is already
-here when it has the same identity the app wrote into the backup file.
-The person's name, the app theme, the popup colors, Letters and Page for Light and for Dark,
-the morning, midday, and evening reminder times, and the typed holiday
-dates are saved. Replace
-writes those from the file when the file has them. Merge does not take
-them. The name is not a special case. The home arrangement is the home
-page's own order, not one of those Settings. Export asks the home page
-for it and saves it. Replace writes it back when the file has it. Merge
-leaves the arrangement on the phone. A backup made before this does not
-contain it, and it still loads. The writing size is not in the backup.
-It is the phone's text size, read when Memory becomes active. Before confirmation, Replace and Merge
-check the saved list one reminder at a time against the current kind table
-and strip live Options fields that the kind's row does not allow. When that row
-keeps a birthdate, they
-write the year of birth and derive the next fire date from it, so an
-older backup still keeps the birthdate. A reminder the app does not know is
-left out and the rest are kept: the question before Replace or Merge says how
-many are left out and names each one, and one with no name is counted. A file
-whose list cannot be read is turned away and changes nothing. After Replace
-or Merge, OK lands on Home.
+**What a backup carries:** the reminders; the person's name, the app theme,
+the popup colors, Letters and Page for Light and for Dark, the morning,
+midday and evening reminder times, and the typed holiday dates; the home
+arrangement, which is the home page's own order and not one of those
+Settings; each page's log; and the app's own log, for fault-finding on the
+Mac, under **The app's own log**. The writing size is not in the backup. It
+is the phone's text size, read when Memory becomes active. Each thing is in
+the file under its saved name, and what a backup does with each is marked
+beside that name in `constants/saved-names.ts`.
+
+**Replace is for a fresh start** (Patrick): the app has just been installed
+and holds nothing, and the backup fills it. It puts the backup in place of
+everything on the phone: the reminders, each page's log, and the Settings and
+the home arrangement when the file has them. It takes off the missed-reminder
+notes. Nothing done on the phone since the backup was made is kept. The one
+thing Replace leaves alone is the app's own log, which is the app's account of
+this phone and never shown. Replace stays available on a phone that already
+holds reminders; its question says it is for a fresh start and that everything
+here comes off.
+
+**Merge is for a phone that already has things** (Patrick). It keeps
+everything on the phone and adds from the backup only what is not already
+here: the reminders, and the lines on each page's log. A backup reminder is
+already here when it has the same identity the app wrote into the backup
+file, and a log line the same way, by its own id. A merged log is newest on
+top, by day and time, with the newest fifty kept, and a line already on the
+phone is left as it is, its note included. Merge does not take the Settings
+or the home arrangement.
+
+Before confirmation, Replace and Merge check the saved list one reminder at a
+time against the current kind table and strip live Options fields that the
+kind's row does not allow. When that row keeps a birthdate, they write the
+year of birth and derive the next fire date from it, so an older backup still
+keeps the birthdate. A reminder the app does not know is left out and the
+rest are kept: the question before Replace or Merge says how many are left
+out and names each one, and one with no name is counted. A file whose list
+cannot be read is turned away and changes nothing. A log in the file is read
+the way the Log page reads a saved one: a damaged one starts again, with the
+line saying earlier entries could not be read, and one the file carries empty
+is empty. A backup made before the logs or the home arrangement were carried
+does not contain them, and it still loads: what the file has no answer for is
+left as it is on the phone. After Replace or Merge, OK lands on Home.
 
 **A restored list starts from the day Replace was tapped.** A backup does
 not carry the day the list was last rolled, and Replace writes that day as
@@ -1236,27 +1247,38 @@ show on the day of the restore, by the reminder's answer to "If it is
 missed". A miss after the restore is told as usual.
 
 **What Replace does, in order.** Everything it will put on the phone is
-worked out first. Then it is all saved, the list first, in the saved list's
-own turn, and the typed holiday dates last, in their own turn, with the
-app's copy of them set from what was written. It never asks for the list or
-the dates that are there, so it can mend ones that are damaged. The alerts
-are set once, after everything is in, so they follow the restored reminder
-times and holiday dates. If something cannot be saved,
-the page says some of the backup may not be in place and to tap Replace from
-Backup again, and the alerts are set from what is there.
+worked out first. Then it is all saved: the list first, in the saved list's
+own turn, with the Settings and the home arrangement; then each page's log,
+in that log's own turn; and the typed holiday dates last, in their own turn,
+with the app's copy of them set from what was written. It never asks for the
+list, the logs or the dates that are there, so it can mend ones that are
+damaged. The alerts are set once, after everything is in, so they follow the
+restored reminder times and holiday dates. If something cannot be saved, the
+page says some of the backup may not be in place and to tap Replace from
+Backup again, and the alerts are set from what is there. A log that cannot be
+saved does not keep the other logs from going in.
 
-Merge is one change to the saved list. It needs the list that is there, and
-when that cannot be read it changes nothing and says that Replace is the way
-back. The warning on a page whose reminders could not be read says the same,
-in the same sentence, `REPLACE_IS_THE_WAY_BACK`.
+Merge is one change to the saved list, and then one change to each log the
+file carries lines for. It needs the list that is there, and when that cannot
+be read or saved it changes nothing, the logs included, and says that Replace
+is the way back. The warning on a page whose reminders could not be read says
+the same, in the same sentence, `REPLACE_IS_THE_WAY_BACK`. A log that cannot
+take its lines is named in Merge's answer, and the rest are merged.
+
+**When Export cannot read something.** When the reminders cannot be read,
+Export still makes the file, carrying everything else it could read, warns
+plainly that the reminders are not in it, and Restore refuses that file
+(Patrick). A log the phone would not hand over is left out of the file the
+same way, and Export names its page.
 
 The file itself, written and read back, is `modules/backup-file.ts`. Export
 is `modules/backup-export.ts`. Checking a file, Replace and Merge are
-`modules/backup-restore.ts`. The page only asks and says what happened.
-Export and Replace each have to give an answer for every thing a backup
-carries its own way, through `ownWayByName` in `constants/saved-names.ts`:
-one left out of either does not pass the TypeScript check.
-
+`modules/backup-restore.ts`. The logs' side of all three is in
+`modules/history-log.ts`, and a test holds that every log marked for a backup
+is one it carries. The page only asks and says what happened. Export and
+Replace each have to give an answer for every thing a backup carries its own
+way, through `ownWayByName` in `constants/saved-names.ts`: one left out of
+either does not pass the TypeScript check.
 ## Scheduled Reminders
 
 Scheduled Reminders is not a kind of its own. The page is

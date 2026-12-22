@@ -4,7 +4,6 @@
 // any miss, by ruling. The morning roll passed that day as done, so Un-check
 // asks the roll's own question of the days that went by.
 
-import { withTapsReplayed, type ItemLine } from '../../modules/app-log.ts';
 import { WHEN_MISSED_ANSWERS } from '../../modules/options/when-missed/meaning.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
 import { doneTapped, pushBackTapped, skipTapped, uncheckTapped } from '../../modules/taps.ts';
@@ -182,11 +181,4 @@ export function runUncheckMissTests(): void {
         }
     });
 
-    test('Replace\'s put-back takes a Done back and lists no miss', () => {
-        const item: ReminderItem = { ...weekly, whenMissed: 'holdUntilDeleted' };
-        const line = (what: 'done' | 'uncheck', at: number): ItemLine =>
-            ({ at, id: item.id, kind: item.kind, name: item.label, what, from: 'page', ...(what === 'done' ? { due: dec(14, 17) } : {}) });
-        const replayed = withTapsReplayed([item], [line('done', dec(14, 17, 5)), line('uncheck', dec(16, 9))]);
-        assertSame(replayed, [item], 'not done, and no miss claimed for the days since the backup');
-    });
 }

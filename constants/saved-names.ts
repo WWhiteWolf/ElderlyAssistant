@@ -6,6 +6,9 @@
 //               from the file, and Merge leaves the phone's.
 //   'own'     — carried, with its own rule for Replace and Merge, kept by the
 //               file that reads and writes it.
+//   'log'     — a page's log. Export saves it, Replace writes it from the
+//               file, and Merge adds the lines the phone does not have. The
+//               logs are one family, kept in modules/history-log.ts.
 //   'today'   — not carried, and Replace writes the day it was done.
 //   'cleared' — not carried, and Replace takes it off the phone.
 //   'none'    — not carried, and left as it is.
@@ -13,7 +16,7 @@
 //
 // Plain, with no React Native, so the Mac tests load it.
 
-export type BackupCarries = 'setting' | 'own' | 'today' | 'cleared' | 'none';
+export type BackupCarries = 'setting' | 'own' | 'log' | 'today' | 'cleared' | 'none';
 
 interface SavedName {
     readonly name: string;
@@ -42,20 +45,20 @@ export const SAVED = {
     holidayDates: { name: 'holiday_entered_dates', backup: 'setting' },
 
     // The logs, one for each page.
-    dailyLog: { name: 'daily_log', backup: 'none' },
-    weeklyLog: { name: 'weekly_log', backup: 'none' },
-    monthlyLog: { name: 'monthly_log', backup: 'none' },
-    quarterlyLog: { name: 'quarterly_log', backup: 'none' },
-    yearlyLog: { name: 'yearly_log', backup: 'none' },
-    appointmentsLog: { name: 'appointments_log', backup: 'none' },
-    birthdaysLog: { name: 'birthdays_log', backup: 'none' },
-    bucketListLog: { name: 'bucket_list_log', backup: 'none' },
+    dailyLog: { name: 'daily_log', backup: 'log' },
+    weeklyLog: { name: 'weekly_log', backup: 'log' },
+    monthlyLog: { name: 'monthly_log', backup: 'log' },
+    quarterlyLog: { name: 'quarterly_log', backup: 'log' },
+    yearlyLog: { name: 'yearly_log', backup: 'log' },
+    appointmentsLog: { name: 'appointments_log', backup: 'log' },
+    birthdaysLog: { name: 'birthdays_log', backup: 'log' },
+    bucketListLog: { name: 'bucket_list_log', backup: 'log' },
 
     // The app's own log, never shown; its ruling is in docs/rulings.md. On
     // the phone it is pockets built on this one name, in modules/app-log.ts:
     // one month of what happened to the reminders each, and what the app
     // itself did. A backup carries the whole log gathered under this name,
-    // and Replace leaves the phone's own as it is.
+    // for fault-finding on the Mac, and Replace leaves the phone's own as it is.
     appLog: { name: 'app_log', backup: 'own' },
 
     // The record of the last several runs; what has already been said today;

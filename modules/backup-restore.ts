@@ -3,8 +3,11 @@
 // The Backup page asks and says what happened; what happens is here. The
 // phone's own work is handed in, so the Mac tests run the same steps.
 //
-// Replace works out everything it will put on the phone before it changes
-// anything. Merge is one change to the saved list, like any other.
+// Replace is for a fresh start: it works out everything it will put on the
+// phone before it changes anything, then puts the whole backup in place of
+// what is there. Merge is for a phone that already has things: one change to
+// the saved list, like any other, and then each log takes the lines it does
+// not have.
 
 import { dayKeyOf } from '../constants/dates.ts';
 import { SAVED, ownWayByName, savedNamesWhereBackup } from '../constants/saved-names.ts';
@@ -14,15 +17,13 @@ import { settingsFromBackup, type Restore } from './backup-settings.ts';
 import { homeArrangementFromBackup, homeOrderText } from './home-badges.ts';
 import { oneTimesAsAppointmentsIn } from './one-time-to-appointment.ts';
 import type { KeyValueStorage } from './phone-storage.ts';
-import type { ReminderItem } from './reminder-types.ts';
+import type { ReminderItem, ReminderKind } from './reminder-types.ts';
 import { SavedListUnread, listInText, textOfList } from './saved-list-store.ts';
 import type { TakeTurn } from './turns.ts';
 
 /** A backup that has been read and checked, ready to Replace or Merge. */
 export interface CheckedBackup {
     data: BackupData;
-    /** The moment the file was made, or nothing when that cannot be read. */
-    madeAt: number | null;
     /** The reminders Replace and Merge put in: each one the app knows. */
     reminderItems: ReminderItem[];
     /**
@@ -61,22 +62,22 @@ function leftOutNameOf(entry: unknown): string | null {
  * the app does not know is left out, and the rest are kept.
  */
 export function readBackup(text: string, now: number): CheckedBackup | BackupProblem {
-    const contents = dataInBackupFile(text);
-    if (typeof contents === 'string') return contents;
-    const list = remindersIn(contents.data[SAVED.reminderList.name], now);
+    const data = dataInBackupFile(text);
+    if (typeof data === 'string') return data;
+    const list = remindersIn(data[SAVED.reminderList.name], now);
     if (list === null) return 'unreadableReminders';
     return {
-        data: contents.data,
-        madeAt: contents.madeAt,
+        data,
         reminderItems: list.kept,
         leftOutNames: list.leftOut.map(leftOutNameOf),
     };
 }
 
 /**
- * Everything Replace puts on the phone, by saved name. The list starts from
- * the day of the restore: the days since the backup was made are not called
- * missed, since what was done on them is not in the file.
+ * Everything Replace writes to the phone's storage, by saved name. The logs
+ * go in by their own door and are not here. The list starts from the day of
+ * the restore: the days since the backup was made are not called missed,
+ * since what was done on them is not in the file.
  */
 export function restoreOf(backup: CheckedBackup, now: number): Restore {
     const arrangement = homeArrangementFromBackup(backup.data[SAVED.homeOrder.name]);
@@ -85,8 +86,8 @@ export function restoreOf(backup: CheckedBackup, now: number): Restore {
     const ownWay = ownWayByName<string | undefined>({
         reminderList: textOfList(backup.reminderItems),
         homeOrder: arrangement ? homeOrderText(arrangement) : undefined,
-        // Replace leaves the phone's log as it is: the phone's is the one
-        // that knows what was done since the backup was made.
+        // Replace leaves the phone's own record as it is: it is the app's
+        // account of this phone, for fault-finding, and never shown.
         appLog: undefined,
     });
     for (const [name, value] of Object.entries(ownWay)) {
@@ -107,6 +108,8 @@ export interface ReplaceWork {
     inListTurn: TakeTurn;
     /** Where everything is saved. */
     storage: Pick<KeyValueStorage, 'setItem' | 'removeItem'>;
+    /** Put the file's logs in place of the phone's, each in its own turn. */
+    putLogs(data: BackupData): Promise<void>;
     /** Put the typed holiday dates in place, in their own turn, with the app's copy. Null takes them off. */
     putHolidayDates(text: string | null): Promise<void>;
     /** Bring the phone's alerts up to date. */
@@ -120,8 +123,9 @@ export interface ReplaceWork {
  */
 export async function replaceWith(backup: CheckedBackup, now: number, work: ReplaceWork): Promise<boolean> {
     await work.rollDay();
-    // The typed holiday dates are kept through their own queue, so they go in
-    // by their own door, after the rest; everything else is written here.
+    // The logs and the typed holiday dates are each kept through a queue of
+    // their own, so they go in by their own doors, after the rest; everything
+    // else is written here.
     const { [SAVED.holidayDates.name]: holidayDates, ...written } = restoreOf(backup, now);
     let allIn = true;
     try {
@@ -131,6 +135,7 @@ export async function replaceWith(backup: CheckedBackup, now: number, work: Repl
                 else await work.storage.setItem(name, value);
             }
         });
+        await work.putLogs(backup.data);
         if (holidayDates !== undefined) await work.putHolidayDates(holidayDates);
     } catch {
         allIn = false;
@@ -149,18 +154,33 @@ export function mergeReminderLists(current: ReminderItem[], incoming: ReminderIt
 }
 
 /**
- * Add what a backup has and the phone does not. `changeList` makes one change
- * to the saved list, and throws when it cannot. Every answer but 'merged' means nothing was changed, and
- * says why: the list could not be read, or it could not be saved.
+ * How a Merge came out. Every answer but 'merged' means nothing was changed,
+ * and says why: the list could not be read, or it could not be saved. A
+ * merge names the pages whose log could not take the backup's lines.
  */
-export async function mergeWith(
-    backup: CheckedBackup,
-    changeList: (patch: (items: ReminderItem[]) => ReminderItem[]) => Promise<unknown>,
-): Promise<'merged' | 'unread' | 'notSaved'> {
+export type MergeOutcome =
+    | { outcome: 'merged'; logsNotTaken: ReminderKind[] }
+    | { outcome: 'unread' }
+    | { outcome: 'notSaved' };
+
+/** The phone's own work that Merge needs done. */
+export interface MergeWork {
+    /** Make one change to the saved list. Throws when it cannot. */
+    changeList(patch: (items: ReminderItem[]) => ReminderItem[]): Promise<unknown>;
+    /** Add the file's lines each log does not have. Answers the pages whose log could not take them. */
+    mergeLogs(data: BackupData): Promise<ReminderKind[]>;
+}
+
+/**
+ * Add what a backup has and the phone does not: the reminders first, as one
+ * change to the saved list, and then each log's lines. The logs are not
+ * touched when the list could not be changed.
+ */
+export async function mergeWith(backup: CheckedBackup, work: MergeWork): Promise<MergeOutcome> {
     try {
-        await changeList((current) => mergeReminderLists(current, backup.reminderItems));
-        return 'merged';
+        await work.changeList((current) => mergeReminderLists(current, backup.reminderItems));
     } catch (problem) {
-        return problem instanceof SavedListUnread ? 'unread' : 'notSaved';
+        return { outcome: problem instanceof SavedListUnread ? 'unread' : 'notSaved' };
     }
+    return { outcome: 'merged', logsNotTaken: await work.mergeLogs(backup.data) };
 }

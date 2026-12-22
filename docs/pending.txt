@@ -41,16 +41,9 @@ Your decision, given and not written yet, a small piece of its own:
    that date had already been cleared. Its shape is not decided. It may fit
    as an option; if it does not, it becomes a feature of its own. Yours to
    say when.
-4. BACKUPS CARRY THE LOGS, AND A RESTORE BRINGS THEM BACK. Today a backup
-   holds the reminder list and settings, not the logs, so deleting the app
-   loses them for good. Open for when it is built: Replace would put the
-   backup's logs in place of the phone's; Merge needs a rule for combining
-   the two, not yet decided. Your word: the Settings line "Save or restore
-   all your data" stands as it is, because the logs join the backup soon.
-   Yours to say when.
-5. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
+4. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
    it does, nothing on it is corrected. When it comes out is yours to say.
-6. TEST REMINDERS LOADED THROUGH RESTORE. Your idea, and it works with what
+5. TEST REMINDERS LOADED THROUGH RESTORE. Your idea, and it works with what
    is already built: you export your real backup, Replace from a test file,
    use the phone, export the app's own record to be read, then Replace back
    from your real backup. Test Dones belong to test reminders your real
@@ -67,7 +60,7 @@ Your decision, given and not written yet, a small piece of its own:
    sits now is cleared when the Mac restarts; and whether what makes it
    becomes part of the app's code. Its times are worked out when it runs, so
    the set has to be made fresh shortly before you load it.
-7. THE APP'S OWN RECORD TAKES IN EVERY SAVE. Your decision, for when it is
+6. THE APP'S OWN RECORD TAKES IN EVERY SAVE. Your decision, for when it is
    useful: the other Settings saves (your name, the colors, the theme, the
    pop-up style), the Home order, and failed saves. The failed saves are the
    valuable ones — today a failed save shows a pop-up and leaves no trace.
@@ -254,6 +247,27 @@ in docs/handoff-history.md.
    a Done, swipe a missed line to delete it, hold and slide a row to
    reorder, and swipe a reminder to delete it. Each should do its thing,
    with no payment notice. Tap + Add: the notice should still come.
+
+11. BACKUPS CARRY THE LOGS, AND REPLACE AND MERGE EACH HAVE A JOB. Written
+   on the Mac; it needs a new build. Your decisions. Export Backup now saves
+   each page's log in the file, with your reminders, settings and home
+   arrangement. Replace is for a fresh start, such as after the app is
+   installed again: it puts the whole backup in place of what is here, logs
+   included, and nothing done on the phone since the backup was made is
+   kept. Merge is for a phone that already has reminders: it keeps
+   everything here and adds from the backup only what is not already here,
+   reminders and log lines alike, and leaves Settings and the home
+   arrangement. The Backup page and its two questions say so in their own
+   words. A backup made by build 144 or earlier has no logs in it and still
+   loads; Replace from it leaves the logs on the phone as they are. To try:
+   - Mark something Done and export a backup. Swipe that Done's line off its
+     page's log, then Merge from the backup. The line should be back, in its
+     place by day.
+   - Mark another thing Done, then Replace from that same backup. Its page's
+     log should show only what the backup had, and the second Done should be
+     gone from its reminder as well.
+   - Replace from a backup made by build 144. Your logs should stay as they
+     are.
 
 
 BUILT & TO BE TESTED
@@ -613,6 +627,18 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+330. 257-new (2026-12-21) — Backups carry the eight page logs, and Replace and
+    Merge each have a job, your decisions: Replace is for a fresh start and
+    puts the whole backup in place of what is here, logs included, with
+    nothing done since the backup kept, so the put-back of Dones and
+    Un-checks from the app's own record is gone; Merge keeps what is here and
+    adds the backup's reminders and log lines that are not already here
+    (Waiting to Be Built 11). Export names a page whose log could not be
+    read, and Merge names a page whose log could not take its lines. What's
+    Next 4 came off, so Bucket List is 4, the test reminders 5, and the app's
+    own record 6. Tests 1088 of 1088; the type check and the code checker are
+    silent.
 
 329. 256-new (2026-12-21) — The working files were compared with the code and
     with this list, and brought into step. You said the code analysis is

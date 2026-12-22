@@ -37,7 +37,8 @@ looked wrong; the designed tests of specific features are not yet done. What
 each part brought and what to try on purpose are in `docs/pending.txt`: what
 is on the phone is under Built & To Be Tested, items 1 to 22, and what is
 written on the Mac and waits for the next build is under On the Mac, Waiting
-to Be Built, items 1 to 10.
+to Be Built, items 1 to 11. He has said Expo 58 comes next, in a session of
+its own.
 
 ## Standing rulings
 
@@ -87,8 +88,8 @@ These are the rulings needed every session. The rest are in
   Waiting to Be Built, and moves to Built & To Be Tested when its build is on
   his phone. Finding numbers, counts, file names and method have their own
   homes, and done work goes to What is done. Every sitting has its Done line.
-- **His opener may name a What's Next item by its number**, as "Part 6" for
-  What's Next 6.
+- **His opener may name a What's Next item by its number**, as "Part 5" for
+  What's Next 5.
 - **When he asks what is next, Expo 58, the medicines log and the User's
   Guide rewrite are left out.** He knows about them and brings them up
   himself.
@@ -99,6 +100,16 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
+**First, before anything else in the next session: this file is pruned**
+(Patrick). Finished work has crept in again: the waiting items described in
+full, the account of the code analysis and its five parts, the survey
+findings judged nothing to gain, the offered check-docs condition that
+256-new built, and the phone guidance for the app's own log. Each block is
+tested by the rule in the project's own `CLAUDE.md`: a finished task goes to
+the history if it is not already there, a ruling goes to the standing rulings
+or to `docs/rulings.md`, and only what is undone or unanswered stays. Nothing
+is cut until it exists where it belongs. Expo 58 follows it.
+
 **Build 144 is on his phone, and it carries everything.** He uses it daily
 and nothing new has looked wrong; the designed tests of specific features are
 not yet done. The fresh check of the engine's last fixes, findings 129 to
@@ -107,7 +118,7 @@ not covered by any check: the phone, the pages, Done ahead of time, holiday move
 other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed.
 
-**Ten items are written on the Mac and wait for a build**, each with what
+**Eleven items are written on the Mac and wait for a build**, each with what
 to try, under On the Mac, Waiting to Be Built in `docs/pending.txt`: 1, the
 form no longer flashing when adding waits for payment; 2, every pop-up
 naming a reminder by its saved name; 3, Holidays' More about words; 4, the
@@ -119,9 +130,14 @@ view; 7, a time un-checked after its day listed as missed and treated
 as any miss; 8, the three typed-date places working one way, with a
 day of one's own a row whose draft has its own Save; and 9, a flexible
 Weekly's Edit page showing the day it now comes on, which it still comes on
-after Save, under the ruling in `docs/rulings.md`; and 10, un-check, Delete,
+after Save, under the ruling in `docs/rulings.md`; 10, un-check, Delete,
 deleting a missed line and reordering no longer waiting for payment after the
-free month, under **The free month** in `docs/designed-implementation.md`.
+free month, under **The free month** in `docs/designed-implementation.md`;
+and 11, the backup carrying the eight page logs, with Replace for a fresh
+start, putting the whole backup in place, and Merge for a phone that already
+has things, adding the reminders and log lines not already there, under
+**Backup** in `docs/designed-implementation.md` and the ruling in
+`docs/rulings.md`. The Backup page's words are his, approved.
 The same build
 carries the rest of the 250-new and 252-new sittings' code, where nothing he
 sees changes. The account of each sitting is in `docs/handoff-history.md`.
@@ -135,7 +151,7 @@ writes its line in the app's own log. All three are under "Seen in passing"
 in `docs/code-analysis.md`.
 
 **The test backup file is written and proved, and two things about it are
-his to say** (What's Next 6). Nine reminders, reminders only, aimed at what no
+his to say** (What's Next 5). Nine reminders, reminders only, aimed at what no
 check covers. It is in a folder a restart clears:
 `/private/tmp/claude-501/s/970301616121/scratchpad/`, as `test-backup.json`,
 with `make-test-backup.ts`, which makes it, and `verify-test-backup.ts`, which
@@ -163,7 +179,7 @@ gap that hid 242-new to 249-new shows itself.
   answers for the other pages and parts are checked, and where one covers it
   he is told so, not asked.
 - **A number he says in the chat may belong to either list.** "Number 6 & 7
-  should be already done" was taken as What's Next 6 and 7, and he had the
+  should be already done" was taken as What's Next items, and he had the
   list of what is on his phone in front of him too. Which list he means is
   asked before anything is searched or said.
 - **Do not go looking for more rare "Coming up" cases.** "We're going backwards
@@ -175,16 +191,16 @@ gap that hid 242-new to 249-new shows itself.
 checked and what was found, with a test where one can be written; he gets one
 thing to try where it shows on his phone; and what was not checked is said first.
 
-**Not placed, at his word:** Expo 58; the medicines log; backups that
-carry the logs. They are ordered when the time comes; do not press them.
+**Not placed, at his word:** the medicines log. It is ordered when the time
+comes; do not press it. Expo 58 he has placed next, in its own session.
 
 **The app's own log is on his phone in build 144** (Built & To Be Tested
 18). Not reachable by the Mac tests, so the phone tries them: Export's rescue
 file and its
 warning, and the lines written from real alerts. Still noted in
 `docs/pending.txt`: test reminders loaded through Restore and read back from
-the log (What's Next 6), and the log eventually recording every save, failed
-saves included (What's Next 7).
+the log (What's Next 5), and the log eventually recording every save, failed
+saves included (What's Next 6).
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was written
@@ -269,10 +285,6 @@ Not read for it yet.
   `modules/history-log.ts`. The page for each kind is settled: a kind's
   page is its name, said once in `modules/own-page.ts` (findings 100 and
   109, fixed). Small gain unless a new kind comes.
-- The backup: every saved name is one entry of `SAVED` in
-  `constants/saved-names.ts`, marked with what a backup does with it. The
-  logs are marked not carried; carrying them, What's Next 4, changes their
-  mark and needs the Replace and Merge rules still undecided.
 - Banners and their buttons are one catalog already, and each kind's page
   is five lines onto the shared list page. Nothing to gain there.
 

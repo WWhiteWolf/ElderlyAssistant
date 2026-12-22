@@ -11,9 +11,10 @@ import {
     View,
 } from 'react-native';
 import { goHome, HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
-import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
+import { APP_NAME, PAGE_LABELS, pageLabelFor } from '../constants/page-names';
 import { useTheme, useThemeControls } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
+import { namesInWords } from '../constants/words';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { exportBackup } from '../modules/backup-export';
 import {
@@ -23,6 +24,7 @@ import {
 } from '../modules/backup-restore';
 import { REMINDERS_UNREAD } from '../modules/not-saved';
 import { mergeFromBackup, replaceFromBackup } from '../modules/reminder-items';
+import type { ReminderKind } from '../modules/reminder-types';
 
 /** What is said of a file that cannot be used. */
 const FILE_PROBLEMS: Record<BackupProblem, { title: string; message: string }> = {
@@ -58,6 +60,17 @@ function leftOutWords(names: (string | null)[]): string {
     const count = names.length === 1 ? '1 reminder' : `${names.length} reminders`;
     const them = names.length === 1 ? 'it' : 'them';
     return `\n\n${count} in this backup will be left out, because this version of ${APP_NAME} does not know ${them}: ${listed.join(', ')}.`;
+}
+
+/**
+ * The words added to Merge's answer when a page's log could not take the
+ * backup's lines, naming each page; nothing when every log did.
+ */
+function logsNotTakenWords(kinds: ReminderKind[]): string {
+    if (kinds.length === 0) return '';
+    const one = kinds.length === 1;
+    return ` ${one ? 'The log' : 'The logs'} on ${namesInWords(kinds.map(pageLabelFor), 'and')} could not be changed, `
+        + `so the backup's lines were not added ${one ? 'to it' : 'to them'}.`;
 }
 
 /**
@@ -115,13 +128,13 @@ export default function BackupScreen() {
     };
 
     const applyMerge = async (backup: CheckedBackup) => {
-        const outcome = await mergeFromBackup(backup);
-        if (outcome === 'merged') {
-            sayDone('Merge complete', 'Your backup has been merged.');
+        const merge = await mergeFromBackup(backup);
+        if (merge.outcome === 'merged') {
+            sayDone('Merge complete', `Your backup has been merged.${logsNotTakenWords(merge.logsNotTaken)}`);
         } else {
             Alert.alert(
                 'Merge failed',
-                outcome === 'unread'
+                merge.outcome === 'unread'
                     ? REMINDERS_UNREAD
                     : 'The merged list could not be saved. Nothing was changed.',
             );
@@ -133,8 +146,8 @@ export default function BackupScreen() {
         const backup = await pickBackupFile();
         if (!backup) return;
         Alert.alert(
-            'Replace reminders?',
-            'This will replace the reminders currently in the app with the contents of this backup. The name, the app look, the home arrangement, the reminder times, and the holiday dates you typed come from the backup when the file has them. The notes about missed reminders and whether reminders ran will come off. This cannot be undone.'
+            'Replace everything?',
+            'Replace is for a fresh start. Everything in the app now comes off, and the backup takes its place: the reminders, each page\'s log, and the name, the app look, the home arrangement, the reminder times and the holiday dates you typed, when the file has them. The notes about missed reminders and whether reminders ran will come off. This cannot be undone.'
                 + leftOutWords(backup.leftOutNames),
             [
                 { text: 'Cancel', style: 'cancel' },
@@ -152,8 +165,8 @@ export default function BackupScreen() {
         const backup = await pickBackupFile();
         if (!backup) return;
         Alert.alert(
-            'Merge reminders?',
-            'This will keep the reminders already in the app, and add from the backup only those that are not already here. Settings on this phone stay. The notes about missed reminders stay. This cannot be undone.'
+            'Merge from this backup?',
+            'Merge is for a phone that already has reminders. Everything in the app now stays, and the backup adds only what is not already here: its reminders, and the lines on each page\'s log. Settings and the home arrangement on this phone stay. The notes about missed reminders stay. This cannot be undone.'
                 + leftOutWords(backup.leftOutNames),
             [
                 { text: 'Cancel', style: 'cancel' },
@@ -180,15 +193,15 @@ export default function BackupScreen() {
             <ScrollView contentContainerStyle={styles.body}>
                 <Text style={styles.intro}>
                     {Platform.OS === 'android'
-                        ? 'Save your reminders into a folder you choose on the phone. '
-                        : 'Save your reminders to a file you can keep in Files, iCloud, or Google Drive. '}
-                    {'To bring it back, tap Replace or Merge, then pick the '
-                        + 'file you saved with Export Backup. Replace puts the '
-                        + "backup's reminders in place of what is here, along with "
-                        + 'your settings when the file has them. '
-                        + 'Merge keeps what is here and adds from the backup only '
-                        + 'what is not already here. Merge leaves Settings, and the '
-                        + 'home arrangement, as they are on this phone.'}
+                        ? 'Save your reminders, your settings and your logs into a folder you choose on the phone. '
+                        : 'Save your reminders, your settings and your logs to a file you can keep in Files, iCloud, or Google Drive. '}
+                    {'To bring them back, tap Replace or Merge, then pick the '
+                        + 'file you saved with Export Backup. Replace is for a fresh '
+                        + 'start: it puts the whole backup in place of what is here. '
+                        + 'Merge is for a phone that already has reminders: it keeps '
+                        + 'what is here and adds from the backup only what is not '
+                        + 'already here, reminders and log lines alike. Merge leaves '
+                        + 'Settings, and the home arrangement, as they are on this phone.'}
                 </Text>
 
                 <TouchableOpacity style={styles.bigBtn} onPress={handleExport}>
@@ -200,13 +213,13 @@ export default function BackupScreen() {
                 <TouchableOpacity style={styles.bigBtn} onPress={handleReplace}>
                     <Text style={styles.bigBtnIcon}>⬇️</Text>
                     <Text style={styles.bigBtnText}>Replace from Backup</Text>
-                    <Text style={styles.bigBtnSub}>{"Put the backup's reminders in place of these"}</Text>
+                    <Text style={styles.bigBtnSub}>For a fresh start: put the whole backup in place of what is here</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.bigBtn} onPress={handleMerge}>
                     <Text style={styles.bigBtnIcon}>⬇️</Text>
                     <Text style={styles.bigBtnText}>Merge from Backup</Text>
-                    <Text style={styles.bigBtnSub}>Keep these reminders and add what is missing</Text>
+                    <Text style={styles.bigBtnSub}>Keep what is here and add what is missing</Text>
                 </TouchableOpacity>
             </ScrollView>
             </PageFrame>

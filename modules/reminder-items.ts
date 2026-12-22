@@ -11,7 +11,7 @@ import { shadedDaysInMonth } from '../scheduler/leadmoments';
 import { onDailyToday, pushBackChoicesNow, rowShownAt, withEarlyOk, withoutMissedDays, type PushBack, type RowShown, type TapPlace } from '../scheduler/shown-on-date';
 import type { ClockTimes } from '../scheduler/leadmoments';
 import type { ReminderItem, ReminderKind } from './reminder-types';
-import { actFromOf, appLog, withTapsReplayed } from './app-log';
+import { actFromOf, appLog } from './app-log';
 import { reminderLogs, type TapWord } from './history-log';
 import { doneTapped, pushBackTapped, skipTapped, uncheckTapped, type Tapped, type Unchecked } from './taps';
 import {
@@ -21,7 +21,7 @@ import {
     takeReminderListTurn,
     type SavedReminderListRead,
 } from './reminder-list-storage';
-import { mergeWith, replaceWith, type CheckedBackup } from './backup-restore';
+import { mergeWith, replaceWith, type CheckedBackup, type MergeOutcome } from './backup-restore';
 import { changeNotSaved, logLineNotSaved, savedOrSaid, tapOn } from './not-saved';
 import { movedWithin } from './list-move';
 import { phoneStorage } from './phone-storage';
@@ -117,58 +117,38 @@ export function replaceFromBackup(backup: CheckedBackup): Promise<boolean> {
         rollDay: runDailyReset,
         inListTurn: takeReminderListTurn,
         storage: phoneStorage,
+        putLogs: reminderLogs.replaceFrom,
         putHolidayDates: typedDateStore.replaceDates,
         setAlerts,
     }).then(async (allIn) => {
         await appLog.appLine({ at: Date.now(), what: 'replace' });
-        await putBackTapsSince(backup.madeAt);
         return allIn;
     });
-}
-
-/**
- * Replace's put-back: the Dones and Un-checks made since the backup was
- * made, replayed through the same taps as the originals — the replay
- * itself is `withTapsReplayed` in `modules/app-log.ts`, where the Mac
- * tests prove it. The whole put-back is quietly left out when the log
- * cannot be read: the restore itself has already come out whole. It
- * writes no lines of its own — the phone's log already holds the
- * originals, and the page logs were never replaced. Replaying the same
- * stretch twice lands on the same result, so a Replace done again after
- * a partial one is safe.
- */
-async function putBackTapsSince(madeAt: number | null): Promise<void> {
-    if (madeAt === null) return;
-    try {
-        const lines = await appLog.itemLinesSince(madeAt);
-        if (!lines.some((line) => line.what === 'done' || line.what === 'uncheck')) return;
-        await changeReminders((items) => withTapsReplayed(items, lines));
-        await setAlerts();
-    } catch {
-        // Quiet: nothing the person does is held up on the log.
-    }
 }
 
 /**
  * The one app-facing door for adding what a backup has and the phone does not.
  * The Backup page says what happened, so a failure is not said here.
  */
-export async function mergeFromBackup(backup: CheckedBackup): ReturnType<typeof mergeWith> {
+export async function mergeFromBackup(backup: CheckedBackup): Promise<MergeOutcome> {
     let added: ReminderItem[] = [];
-    const outcome = await mergeWith(backup, (patch) => changeReminders((items) => {
-        const have = new Set(items.map((one) => one.id));
-        const next = patch(items);
-        added = next.filter((one) => !have.has(one.id));
-        return next;
-    }));
-    if (outcome === 'merged') {
+    const merge = await mergeWith(backup, {
+        changeList: (patch) => changeReminders((items) => {
+            const have = new Set(items.map((one) => one.id));
+            const next = patch(items);
+            added = next.filter((one) => !have.has(one.id));
+            return next;
+        }),
+        mergeLogs: reminderLogs.mergeFrom,
+    });
+    if (merge.outcome === 'merged') {
         await setAlerts();
         await appLog.appLine({ at: Date.now(), what: 'merge', count: added.length });
         await Promise.all(added.map((one) => appLog.itemLine({
             at: Date.now(), id: one.id, kind: one.kind, name: one.label, what: 'made', from: 'page',
         })));
     }
-    return outcome;
+    return merge;
 }
 
 // The doors for a tap. Each acts on the time `due` names. A Done or a Skip
