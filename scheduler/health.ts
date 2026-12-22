@@ -227,7 +227,8 @@ export interface MissableItem {
 }
 
 /**
- * What the notice says was missed, worked out as the day rolls over.
+ * What the notice says was missed, from the items the tree called missed:
+ * as the day rolls over, or as one is un-checked after its day.
  *
  * The tree has already decided which items were missed, from each one's saved
  * Done time (piece 5a). Nothing here decides again: no tick, and no rule for a
@@ -236,7 +237,7 @@ export interface MissableItem {
  * One miss per item is the rule, dated the most recent day it was missed, so
  * a Weekly missed on Monday and told on Friday says Monday (Patrick).
  */
-export function missesForRollover(items: MissableItem[]): Miss[] {
+export function missesForNotice(items: MissableItem[]): Miss[] {
     const misses: Miss[] = [];
     for (const item of items) {
         if (item.missedDays.length === 0) continue;

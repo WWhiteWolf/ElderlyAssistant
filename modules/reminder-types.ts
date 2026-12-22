@@ -111,13 +111,15 @@ export interface ReminderItem
     // folders and taken in above.
     // The days this reminder was missed, each a moment at noon on that day
     // (piece 5a). The morning roll writes a day when the tree calls it
-    // missed; deleting its missed line takes it off; a day whose warning no
-    // longer shows is cleared. Each reminder keeps its own, so it goes with
-    // the reminder, and travels in a backup.
+    // missed, and so does Un-check after its day; deleting its missed line
+    // takes it off; a day whose warning no longer shows is cleared. Each
+    // reminder keeps its own, so it goes with the reminder, and travels in a
+    // backup.
     missedDays?: number[];
     // When Done or Snooze was last tapped, on any line or alert (piece 5a).
     // It is not cleared with the tick. A missed line held until the next
-    // one comes goes once the new one is marked Done or snoozed.
+    // one comes goes once the new one is marked Done or snoozed. Un-check
+    // takes a Done's own tap off, since that Done no longer counts.
     doneOrSnoozedAt?: number;
     // The time the latest early reminder with an OK went off, and the time of
     // the appointment or birthday it was about (piece 6). The OK is recorded

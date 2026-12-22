@@ -298,6 +298,26 @@ export function withoutMissedDays(item: ReminderItem, days: number[]): ReminderI
 }
 
 /**
+ * The item with every saved missed day whose warning no longer shows taken
+ * off its record (piece 5a). The tree decides, from the answer to "If it is
+ * missed": a line held until deleted stays; one held until the next goes once
+ * the new one is marked Done or snoozed; one held a short while goes after its
+ * kind's own length; a dropped one, or one where nothing was chosen, never
+ * shows. Where the question is not asked, the kind's own length stands. An
+ * item with nothing to take off is handed back exactly as it was. The clean-up
+ * asks this of every reminder, and Un-check of its own.
+ */
+export function withoutSpentMissedDays<T extends ReminderItem>(item: T, now: number): T {
+    const days = item.missedDays;
+    if (days === undefined) return item;
+    const showing = missedDaysShowing(item, now);
+    if (Array.isArray(days) && showing.length === days.length) return item;
+    const { missedDays: _missedDays, ...rest } = item;
+    void _missedDays;
+    return (showing.length > 0 ? { ...rest, missedDays: showing } : rest) as T;
+}
+
+/**
  * The saved item with Skip on the time `fire` (piece 5b): its set time,
  * before any holiday move, and when Skip was tapped, which the engine reads;
  * any wait taken off; and the day's miss taken back, since a skipped time is

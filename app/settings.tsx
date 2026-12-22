@@ -1,7 +1,7 @@
 import { Cover } from '../components/Cover';
 import Constants from 'expo-constants';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
     Alert,
     Linking,
@@ -15,6 +15,8 @@ import {
 import DateTimeControl from '../components/DateTimeControl';
 import { HomeButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { Popup } from '../components/Popup';
+import { ReadFailure } from '../components/ReadFailure';
+import { useReadWhenSeen } from '../components/SavedReminders';
 import { twelveHourTime, type TimeOfDay } from '../constants/dates';
 import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme, useThemeControls } from '../constants/Themes';
@@ -24,7 +26,7 @@ import { isYesParam } from '../modules/page-params';
 import { appLog } from '../modules/app-log';
 import { setAlerts } from '../modules/reminder-items';
 import { readUserName, writeUserName } from '../modules/user-name';
-import { DEFAULT_CLOCK_TIMES, readClockTimes, writeClockTime } from '../scheduler/clocktimes';
+import { readClockTimes, writeClockTime } from '../scheduler/clocktimes';
 import type { ClockTimes } from '../scheduler/leadmoments';
 
 const FEEDBACK_MAIL = 'jojoMurphy@tuta.com';
@@ -35,6 +37,9 @@ const FEEDBACK_MAIL = 'jojoMurphy@tuta.com';
 const appVersion = Constants.expoConfig?.version ?? Constants.nativeApplicationVersion ?? '';
 
 type WorkedAnswer = 'Yes' | 'Mostly' | 'No' | '';
+
+/** The person's name, or nothing when none is given, and the three times. */
+type NameAndTimes = { name: string | null; times: ClockTimes };
 
 // The three Settings times. Each row's label and hint, and the time pop-up's
 // title, read this one list.
@@ -207,45 +212,59 @@ export default function SettingsScreen() {
     const theme = useTheme();
     const styles = makeStyles(theme);
     const { themeName, setThemeName, popupStyle, setPopupStyle, letteringShift, setLetteringShift, pageShift, setPageShift } = useThemeControls();
-    const [userName, setUserName] = useState('');
+    // The name and the three times as last read from the phone. Null until the
+    // first read; 'unread' when the phone would not hand them over, which is not
+    // the same as none set, so the page says so rather than showing the app's own.
+    const [saved, setSaved] = useState<NameAndTimes | 'unread' | null>(null);
+    // The name being typed. It is its own, so a read never writes over it.
     const [newUserName, setNewUserName] = useState('');
     const [editingName, setEditingName] = useState(false);
-    const [clockTimes, setClockTimes] = useState<ClockTimes>(DEFAULT_CLOCK_TIMES);
     const [showTimeModal, setShowTimeModal] = useState(false);
     const [editingWhich, setEditingWhich] = useState<keyof ClockTimes>('morning');
     const [pendingTime, setPendingTime] = useState<TimeOfDay | null>(null);
-    // Feedback opens from its Settings row, and as the page opens when a
-    // could-not-read warning sends someone here with `openFeedback`.
+    // Feedback opens from its Settings row, from this page's own could-not-read
+    // warning, and as the page opens when another page's warning sends someone
+    // here with `openFeedback`.
     const [showFeedback, setShowFeedback] = useState(() => isYesParam(openFeedback));
 
-    // The name and the three times, read when the page opens.
-    useEffect(() => {
-        const load = async () => {
-            try {
-                const name = await readUserName(phoneStorage);
-                if (name) { setUserName(name); setNewUserName(name); }
-                setClockTimes(await readClockTimes(phoneStorage));
-            } catch (e) {
-                console.error(e);
-            }
-        };
-        void load();
+    // Read when the page comes into view and when the app comes back to the
+    // front, as the other pages read theirs, and again after each save, so the
+    // page shows what the phone holds.
+    const readNameAndTimes = useCallback(async () => {
+        try {
+            const [name, times] = await Promise.all([
+                readUserName(phoneStorage),
+                readClockTimes(phoneStorage),
+            ]);
+            setSaved({ name, times });
+        } catch {
+            setSaved('unread');
+        }
     }, []);
+    useReadWhenSeen(readNameAndTimes);
+    const read = saved === 'unread' ? null : saved;
 
-    // A Settings time, shown the way the app writes a time.
+    // A Settings time, shown the way the app writes a time. Blank until read.
     const shownTime = (which: keyof ClockTimes) =>
-        twelveHourTime(clockTimes[which].hour, clockTimes[which].minute);
+        read === null ? '' : twelveHourTime(read.times[which].hour, read.times[which].minute);
 
     const openTimeEditor = (which: keyof ClockTimes) => {
-        setPendingTime(clockTimes[which]);
+        if (read === null) return;
+        setPendingTime(read.times[which]);
         setEditingWhich(which);
         setShowTimeModal(true);
     };
 
+    const openNameEditor = () => {
+        if (read === null) return;
+        setNewUserName(read.name ?? '');
+        setEditingName(true);
+    };
+
     const saveTime = async () => {
-        const time = pendingTime ?? clockTimes[editingWhich];
-        if (!(await writeClockTime(phoneStorage, editingWhich, time, Date.now()))) return;
-        setClockTimes((before) => ({ ...before, [editingWhich]: time }));
+        if (pendingTime === null) return;
+        if (!(await writeClockTime(phoneStorage, editingWhich, pendingTime, Date.now()))) return;
+        await readNameAndTimes();
         await setAlerts();
         void appLog.appLine({ at: Date.now(), what: 'settings-change', which: editingWhich });
         setShowTimeModal(false);
@@ -257,8 +276,8 @@ export default function SettingsScreen() {
             return;
         }
         if (!(await writeUserName(phoneStorage, newUserName.trim()))) return;
-        setUserName(newUserName.trim());
         setEditingName(false);
+        await readNameAndTimes();
         Alert.alert('Saved', 'Your name has been updated.');
     };
 
@@ -319,31 +338,39 @@ export default function SettingsScreen() {
 
                     <Text style={styles.sectionHeader}>Profile</Text>
                     <View style={styles.settingCard}>
-                        <View style={styles.settingRow}>
-                            <Text style={styles.settingLabel}>Your Name</Text>
-                            {editingName ? (
-                                <View style={styles.nameEditRow}>
-                                    <TextInput
-                                        style={styles.nameInput}
-                                        value={newUserName}
-                                        onChangeText={setNewUserName}
-                                        autoFocus={true}
-                                    />
-                                    <TouchableOpacity style={styles.saveBtn} onPress={saveUserName}>
-                                        <Text style={styles.saveBtnText}>Save</Text>
+                        {saved === 'unread' ? (
+                            <ReadFailure
+                                title={`${APP_NAME} could not read your name and reminder times.`}
+                                leftAlone="Your name and times on this phone were left alone."
+                                onFeedback={() => setShowFeedback(true)}
+                            />
+                        ) : (
+                            <View style={styles.settingRow}>
+                                <Text style={styles.settingLabel}>Your Name</Text>
+                                {editingName ? (
+                                    <View style={styles.nameEditRow}>
+                                        <TextInput
+                                            style={styles.nameInput}
+                                            value={newUserName}
+                                            onChangeText={setNewUserName}
+                                            autoFocus={true}
+                                        />
+                                        <TouchableOpacity style={styles.saveBtn} onPress={saveUserName}>
+                                            <Text style={styles.saveBtnText}>Save</Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                ) : (
+                                    <TouchableOpacity onPress={openNameEditor}>
+                                        <Text style={styles.settingValue}>{read === null ? '' : read.name || 'Tap to set'}</Text>
                                     </TouchableOpacity>
-                                </View>
-                            ) : (
-                                <TouchableOpacity onPress={() => setEditingName(true)}>
-                                    <Text style={styles.settingValue}>{userName || 'Tap to set'}</Text>
-                                </TouchableOpacity>
-                            )}
-                        </View>
+                                )}
+                            </View>
+                        )}
                     </View>
 
                     <Text style={styles.sectionHeader}>Reminders</Text>
                     <View style={styles.settingCard}>
-                        {CLOCK_TIME_ROWS.map((row, i) => (
+                        {saved === 'unread' ? null : CLOCK_TIME_ROWS.map((row, i) => (
                             <TouchableOpacity
                                 key={row.which}
                                 style={[styles.settingRow, i > 0 && styles.settingRowBorder]}
@@ -356,7 +383,10 @@ export default function SettingsScreen() {
                                 <Text style={styles.settingValue}>{shownTime(row.which)}</Text>
                             </TouchableOpacity>
                         ))}
-                        <TouchableOpacity style={[styles.settingRow, styles.settingRowBorder]} onPress={() => router.push('/reminders')}>
+                        <TouchableOpacity
+                            style={[styles.settingRow, saved !== 'unread' && styles.settingRowBorder]}
+                            onPress={() => router.push('/reminders')}
+                        >
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.settingLabel}>{PAGE_LABELS.reminders}</Text>
                                 <Text style={styles.settingHint}>See what the app is set to remind you about</Text>
@@ -411,7 +441,7 @@ export default function SettingsScreen() {
                     >
                         <DateTimeControl
                             mode="time"
-                            time={pendingTime ?? clockTimes[editingWhich]}
+                            time={pendingTime ?? undefined}
                             onTimeChange={setPendingTime}
                             timeLabel="Time"
                         />

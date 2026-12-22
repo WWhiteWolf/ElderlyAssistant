@@ -8,13 +8,16 @@
 // every question it asks. Nothing here touches storage or the phone.
 
 import { sameCalendarDay, savedDayOf } from '../constants/dates.ts';
+import { daysGoneBySince, missablesDueOnDays } from '../scheduler/miss-candidates.ts';
 import {
     shapedOnDailyToday,
     tapTakenOn,
     waitOf,
+    withMissedDays,
     withSkip,
     withWait,
     withoutMissedDays,
+    withoutSpentMissedDays,
     withoutWait,
     type PushBack,
     type TapPlace,
@@ -59,16 +62,56 @@ export function doneTapped(item: ReminderItem, due: number | null, now: number, 
 }
 
 /**
- * The reminder after Un-check: this one was not done. The tick comes off with
- * everything Done saved with it, a dated kind gets back the date Done moved it
- * from, and a snooze that was waiting is waiting again.
+ * The reminder with its Done taken back at `now`: this one was not done. The
+ * tick comes off with everything Done saved with it, a dated kind gets back
+ * the date Done moved it from, and a snooze that was waiting is waiting again,
+ * with its own tap time.
+ *
+ * The time Done was tapped comes off too, where it is still the last tap, so
+ * a Done taken back no longer counts as one. A missed line that Done let go
+ * does not come back, by ruling: the person has already seen that miss, so
+ * its day comes off the record first, while the Done still says it is let go.
  */
-export function unchecked(item: ReminderItem): ReminderItem {
-    const plain = withoutTick<ReminderItem>(item);
+export function unchecked(item: ReminderItem, now: number): ReminderItem {
+    const { doneOrSnoozedAt: lastTap, ...plain } = withoutTick<ReminderItem>(withoutSpentMissedDays(item, now));
+    const doneWasLastTap = lastTap !== undefined && lastTap === item.doneAt;
     const { priorYear: year, priorMonth: month, priorDay: day } = item;
     const movedBit = doneActionCodeOf(item.kind) === 'advanceDate'
         && year !== undefined && month !== undefined && day !== undefined;
-    return { ...plain, ...(movedBit ? { year, month, day } : {}), ...item.priorSnooze };
+    return {
+        ...plain,
+        ...(lastTap === undefined || doneWasLastTap ? {} : { doneOrSnoozedAt: lastTap }),
+        ...(movedBit ? { year, month, day } : {}),
+        ...item.priorSnooze,
+    };
+}
+
+/** The reminder after an Un-check tap, and the days the tap listed as missed. */
+export interface Unchecked {
+    item: ReminderItem;
+    /** A moment on each day listed, oldest first. None when its day has not gone by. */
+    missedDays: number[];
+}
+
+/**
+ * The reminder after Un-check tapped at `now`. Un-checked after its day, it
+ * is listed as missed and treated as any miss, by ruling.
+ *
+ * The morning roll passed that day as done and does not look at it again, so
+ * the roll's own question is asked here, of the reminder as un-checked: each
+ * day from the day of the time Done marked through yesterday, seen from the
+ * morning after. A day the tree calls missed goes on the record, as the roll
+ * writes it, and comes off again when its warning does not show, as there.
+ * The days listed are handed back either way, for the notice and the logs.
+ * Today and the days ahead are the roll's to judge. A Done on a listing with
+ * no time marked none, and nothing is listed.
+ */
+export function uncheckTapped(item: ReminderItem, now: number): Unchecked {
+    const after = unchecked(item, now);
+    if (item.doneFor === undefined) return { item: after, missedDays: [] };
+    const goneBy = daysGoneBySince(item.doneFor, new Date(now));
+    const missedDays = missablesDueOnDays([after], goneBy).flatMap((one) => one.missedDays);
+    return { item: withoutSpentMissedDays(withMissedDays(after, missedDays), now), missedDays };
 }
 
 /**

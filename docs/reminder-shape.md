@@ -422,16 +422,40 @@ record, not a limit on it.
 
 **Undo after Done** (Patrick, #164-new). Undoing a Done does not bring
 back missed lines that Done let go: the person undoing it has already
-seen the miss. It does bring back a snooze that was waiting: Done sets it aside
+seen the miss. Their days come off the record as the Done is taken back. It
+does bring back a snooze that was waiting: Done sets it aside
 with its own tap time, `priorSnooze`, and takes it away with the tick's other notes.
+The time the Done itself was tapped comes off with it, so a Done taken back
+does not count as the new one marked Done.
+
+**Un-check after its day is a miss**, by ruling. A time un-checked after its
+day has gone by does not move on as if nothing happened: it is listed as
+missed and treated as any miss. The morning roll passed that day as done and
+does not look at it again, so Un-check asks the roll's own question, the
+tree's calledMissed seen from the morning after, of the reminder as
+un-checked, about each day from the day of the time Done marked through
+yesterday. A day called missed goes on the record, on the reminder's own
+log, in the app's own log and in the notice at the next opening, as the roll
+writes it, and from there
+everything a miss has follows from the record: its line by the answer to "If
+it is missed", and its Done and Snooze while it is live. This holds whether
+the Done was on time, ahead of time or late, and on an Appointment as on a
+kind that repeats. Un-checked on its own day or before it, nothing is
+listed, and the morning roll decides as usual. A time a Skip covers, or one
+that had gone by when its day and time were saved, is not listed, as it is
+not called missed. It is `uncheckTapped` in `modules/taps.ts`. Replace's
+put-back takes the Done back and lists no miss, under **A restored list
+starts from the day Replace was tapped** in
+`docs/designed-implementation.md`.
 
 **The record of missed days** (built #164-new). Each reminder keeps its
 own list of the days it was missed, saved on the reminder as
 `missedDays`, noon of each day, so it goes with the reminder and travels
 in a backup. The morning roll writes each missed day, under **The
 morning roll**, and writes "Missed" on the reminder's own log under that
-day's date. The tree gives a warning only for a day on the list
-(`missedOnRecord`). Deleting a missed line takes its day off. The middle
+day's date. Un-check after its day writes one the same way, under
+**Un-check after its day is a miss**. The tree gives a warning only for a
+day on the list (`missedOnRecord`). Deleting a missed line takes its day off. The middle
 answer reads `doneOrSnoozedAt`, the last Done or Snooze tap, which is not
 cleared with the tick (`doneOrSnoozedSince`). A day whose warning no
 longer shows is taken off by `clearSpentMisses`, at the roll and on every
@@ -709,6 +733,10 @@ way to the new one is written as missed once, by the first roll after
 it gave way, though it stays saved until its next one has come due.
 Each day goes on the reminder's record, under **The record of missed
 days**.
+
+The roll looks at each day once. A day it passed as done is judged again
+only when that Done is un-checked, under **Un-check after its day is a
+miss**.
 
 Nothing wipes a tick, a snooze or a missed day at the new day. The roll
 and every opening take off only what the tree says has run its time: a

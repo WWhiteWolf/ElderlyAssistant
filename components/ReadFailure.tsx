@@ -12,6 +12,7 @@ export function ReadFailure({
     title,
     leftAlone,
     wayBack,
+    onFeedback,
 }: {
     /** What could not be read. */
     title: string;
@@ -19,6 +20,11 @@ export function ReadFailure({
     leftAlone: string;
     /** How to get back what could not be read, when there is a way. */
     wayBack?: string;
+    /**
+     * What Feedback does on Settings, which opens the Feedback popup itself.
+     * Left out, Feedback opens Settings with the popup open.
+     */
+    onFeedback?: () => void;
 }) {
     const router = useRouter();
     const styles = makeStyles(useTheme());
@@ -33,6 +39,10 @@ export function ReadFailure({
             <TouchableOpacity
                 style={styles.button}
                 onPress={() => {
+                    if (onFeedback !== undefined) {
+                        onFeedback();
+                        return;
+                    }
                     router.push({
                         pathname: '/settings',
                         params: { openFeedback: YES_PARAM },

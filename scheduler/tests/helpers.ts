@@ -57,6 +57,11 @@ export function waitsUntilNearDaysOf(kind: ReminderItem['kind']): number | undef
     return translateReminderItem({ id: 'near', label: 'near', kind }).waitsUntilNearDays;
 }
 
+/** A reminder's fields, whatever order they were saved in. */
+export function fieldsOf(item: ReminderItem): [string, unknown][] {
+    return Object.entries(item).sort(([a], [b]) => a.localeCompare(b));
+}
+
 /** A stand-in for the phone's storage, and what it holds. */
 export function memoryStorage(
     initial: Record<string, string | null> = {},

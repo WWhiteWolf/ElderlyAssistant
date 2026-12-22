@@ -18,7 +18,7 @@ import { phoneStorage } from '../modules/phone-storage.ts';
 import { reconcile } from './reconcile.ts';
 import type { Plan, QueueEntry } from './reconcile.ts';
 import { clearSpentMisses, clearSpentSnoozes, clearSpentTicks, isNewDay } from './dailyreset.ts';
-import { addRun, faultSignature, mergeMisses, missesForRollover } from './health.ts';
+import { addRun, faultSignature, mergeMisses, missesForNotice } from './health.ts';
 import type { Miss, MissableItem, RunFault, RunRecord } from './health.ts';
 import { joinMissables, missablesDueOnDays, missablesGivenWay, unprocessedDays } from './miss-candidates.ts';
 import { readLastRolledDay, writeLastRolledDay } from './last-rolled-day.ts';
@@ -164,20 +164,7 @@ async function rollTheDayOver(): Promise<RunFault[]> {
             return rolled;
         });
         await writeLastRolledDay(today);
-        await reminderLogs.logMissed(missed.flatMap((one) => {
-            const item = rolled.find((candidate) => candidate.id === one.id);
-            return item === undefined ? [] : [{ item, days: one.missedDays }];
-        }));
-        for (const one of missed) {
-            const item = rolled.find((candidate) => candidate.id === one.id);
-            if (item === undefined) continue;
-            for (const day of one.missedDays) {
-                void appLog.itemLine({
-                    at: now.getTime(), id: item.id, kind: item.kind,
-                    name: item.label, what: 'missed', due: day, from: 'app',
-                });
-            }
-        }
+        await logMisses(missed, rolled, now.getTime());
     } catch {
         faults.push({ kind: 'reset' });
     }
@@ -216,14 +203,51 @@ async function runCycleReset(): Promise<void> {
 }
 
 /**
- * Write down the reminders that never reached Patrick, as the day rolls over,
- * for the notice. The tree has already said which were missed, after a
- * stretch away as on an ordinary morning (piece 5a). The roll calls this only
- * when the screen has rolled over before, so there is something to claim.
+ * Everything a miss is given besides its day on the reminder's record, for a
+ * miss written outside the morning roll: Un-check after its day, which is
+ * treated as any miss, by ruling. It is named in the notice at the next
+ * opening, written on its reminder's own log, and written in the app's own
+ * log. `items` holds each reminder as it was saved, and `at` is when it was
+ * called missed. The roll writes the same through the same two steps, the
+ * notice's before it saves the record and the logs after.
+ */
+export async function tellOfMisses(missed: MissableItem[], items: ReminderItem[], at: number): Promise<void> {
+    const listed = missed.filter((one) => one.missedDays.length > 0);
+    if (listed.length === 0) return;
+    await recordMisses(listed);
+    await logMisses(listed, items, at);
+}
+
+/**
+ * Write each missed day as a line on its reminder's own log, dated that day,
+ * and as a line in the app's own log. `items` holds each reminder as it was
+ * saved; a miss whose reminder is not among them writes nothing.
+ */
+async function logMisses(missed: MissableItem[], items: ReminderItem[], at: number): Promise<void> {
+    const found = missed.flatMap((one) => {
+        const item = items.find((candidate) => candidate.id === one.id);
+        return item === undefined ? [] : [{ item, days: one.missedDays }];
+    });
+    await reminderLogs.logMissed(found);
+    for (const { item, days } of found) {
+        for (const day of days) {
+            void appLog.itemLine({
+                at, id: item.id, kind: item.kind,
+                name: item.label, what: 'missed', due: day, from: 'app',
+            });
+        }
+    }
+}
+
+/**
+ * Write down, for the notice, the reminders that were missed. The tree has
+ * already said which, after a stretch away as on an ordinary morning (piece
+ * 5a). The roll calls this only when the screen has rolled over before, so
+ * there is something to claim.
  */
 async function recordMisses(items: MissableItem[]): Promise<void> {
     try {
-        const fresh = missesForRollover(items);
+        const fresh = missesForNotice(items);
         if (fresh.length === 0) return;
 
         const raw = await phoneStorage.getItem(SAVED.misses.name);

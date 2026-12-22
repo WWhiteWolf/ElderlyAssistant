@@ -15,7 +15,7 @@ import { setEnteredHolidayDates } from '../../modules/options/holidays/holiday-l
 import { withHolidayChange } from '../../modules/options/holidays/meaning.ts';
 import { optionValuesFromItem } from '../../modules/options/all-options.ts';
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
-import { CLOCK } from './helpers.ts';
+import { CLOCK, fieldsOf } from './helpers.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 // A moment in December 2026, or the month given, counted from 0. December 14
@@ -49,11 +49,6 @@ const everyKind: ReminderItem[] = [
 function kindName(item: ReminderItem): string {
     if (item.flexible) return 'flexible weekly';
     return item.kind === 'daily' && item.hour === undefined ? 'daily with no time' : item.kind;
-}
-
-/** A reminder's fields, whatever order they were saved in. */
-function fieldsOf(item: ReminderItem): [string, unknown][] {
-    return Object.entries(item).sort(([a], [b]) => a.localeCompare(b));
 }
 
 /** The alert the phone holds for this reminder at `now`, with the time it is for. */
@@ -127,15 +122,15 @@ export function runTapTests(): void {
     });
 
     test('After un-checking, the same time can be done again', () => {
-        const undone = unchecked(doneTapped(monthly, DUE, TAP, 'list')!.item);
-        assertSame(doneTapped(undone, DUE, AGAIN, 'list')?.item.month, 0, 'it moves to January');
+        const undone = unchecked(doneTapped(monthly, DUE, TAP, 'list')!.item, AGAIN);
+        assertSame(doneTapped(undone, DUE, AGAIN + 1000, 'list')?.item.month, 0, 'it moves to January');
     });
 
     for (const item of everyKind) {
         test(`Un-check puts the reminder back as it was before Done: ${kindName(item)}`, () => {
             const done = doneTapped(item, rowFireOfItem(item, TAP), TAP, 'list')!.item;
-            // When Done or a Snooze was last tapped is kept on purpose.
-            assertSame(unchecked(done), { ...item, doneOrSnoozedAt: TAP }, 'nothing of the Done is left');
+            assertSame(done.doneOrSnoozedAt, TAP, 'Done saves when it was tapped');
+            assertSame(unchecked(done, AGAIN), item, 'nothing of the Done is left');
         });
     }
 
@@ -150,8 +145,8 @@ export function runTapTests(): void {
                 const done = doneTapped(waited, rowFireOfItem(waited, AGAIN), AGAIN, 'list')!.item;
                 assert(!snoozedLineShows(done, AGAIN), 'Done takes it off');
                 assert(!remindersFor([done], AGAIN, CLOCK).some((one) => one.trigger.at === before.at), 'and its alert');
-                const undone = unchecked(done);
-                assertSame(fieldsOf(undone), fieldsOf(waited), 'the reminder is as it was');
+                const undone = unchecked(done, AGAIN + 500);
+                assertSame(fieldsOf(undone), fieldsOf(waited), 'the reminder is as it was, the snooze with its own tap time');
                 assertSame(alertOf(undone, AGAIN + 1000), before, 'and its alert is set again');
                 assert(snoozedLineShows(undone, AGAIN + 1000), 'and the row says so');
             });
@@ -166,7 +161,7 @@ export function runTapTests(): void {
         assertSame(cleared, weekly, 'nothing else is left once the tick has run its time');
         // A new time is saved while the tick shows, and then it is un-checked.
         const changed: ReminderItem = { ...done, hour: 20, timeSetAt: AGAIN + 1000 };
-        const undone = unchecked(changed);
+        const undone = unchecked(changed, AGAIN + 1500);
         assertSame(alertOf(undone, AGAIN + 2000).at, dec(14, 20), 'only the new time sounds');
         assertSame(clearSpentSnoozes([undone], AGAIN + 2000)[0].snoozedUntil, undefined, 'the old snooze is cleared');
     });
@@ -174,7 +169,7 @@ export function runTapTests(): void {
     test('Un-check on a reminder changed to a Weekly after its Done leaves its weekday', () => {
         const done = doneTapped(monthly, DUE, TAP, 'list')!.item;
         const changed: ReminderItem = { ...done, kind: 'weekly', day: 2 };
-        assertSame(unchecked(changed).day, 2, 'the old day of the month does not come back');
+        assertSame(unchecked(changed, AGAIN).day, 2, 'the old day of the month does not come back');
     });
 
     test('A Done on a listing with no date is taken once', () => {

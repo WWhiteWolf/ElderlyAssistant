@@ -2,6 +2,7 @@ import {
     bringListUpToDate,
     runDailyReset,
     runScheduler,
+    tellOfMisses,
 } from '../scheduler/scheduler';
 import { warnIfFull } from '../scheduler/warn';
 import { BANNER_ACTION_DEFINITIONS, type PushBackChoice } from '../scheduler/banneractions';
@@ -12,7 +13,7 @@ import type { ClockTimes } from '../scheduler/leadmoments';
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { actFromOf, appLog, withTapsReplayed } from './app-log';
 import { reminderLogs, type TapWord } from './history-log';
-import { doneTapped, pushBackTapped, skipTapped, unchecked, type Tapped } from './taps';
+import { doneTapped, pushBackTapped, skipTapped, uncheckTapped, type Tapped, type Unchecked } from './taps';
 import {
     changeSavedReminderItems,
     onSavedReminderItemsChange,
@@ -265,19 +266,31 @@ export function markReminderDone(id: string, due: number | null, tap: TapPlace, 
     return saveTap(id, (one, tappedAt) => doneTapped(one, due, tappedAt, tap), 'done', what, tap);
 }
 
-/** The one door for Un-check: the ticked row's. What it does is in `modules/taps.ts`. */
+/**
+ * The one door for Un-check: the ticked row's. What it does is in
+ * `modules/taps.ts`. A day it lists as missed is told as any miss is, once
+ * the reminder is saved. The time of the tap is read once, so a Try Again
+ * judges the same days.
+ */
 export async function markReminderNotDone(id: string): Promise<void> {
-    let before: ReminderItem | null = null;
-    await applyReminderChange((list) => list.map((one) => {
-        if (one.id !== id) return one;
-        before = one;
-        return unchecked(one);
-    }), undefined, async () => {
-        const was: ReminderItem | null = before;
-        if (was === null) return;
-        await appLog.itemLine({
-            at: Date.now(), id, kind: was.kind, name: was.label, what: 'uncheck', from: 'page',
+    const tappedAt = Date.now();
+    let undone: Unchecked | null = null;
+    await applyReminderChange((list) => {
+        undone = null;
+        return list.map((one) => {
+            if (one.id !== id) return one;
+            const tapped = uncheckTapped(one, tappedAt);
+            undone = tapped;
+            return tapped.item;
         });
+    }, undefined, async () => {
+        const saved: Unchecked | null = undone;
+        if (saved === null) return;
+        const { item, missedDays } = saved;
+        await appLog.itemLine({
+            at: tappedAt, id, kind: item.kind, name: item.label, what: 'uncheck', from: 'page',
+        });
+        await tellOfMisses([{ id, label: item.label, missedDays }], [item], tappedAt);
     });
 }
 

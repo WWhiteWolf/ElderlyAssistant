@@ -52,7 +52,7 @@ HALF_POINTS = "28"
 HEADINGS = (
     re.compile(r"^MY REMINDERS"),
     re.compile(r"^#\d+-new — "),
-    re.compile(r"^[A-Z][A-Z0-9 '\u2019\".,()/-]{3,}$"),
+    re.compile(r"^[A-Z][A-Z0-9 '\u2019\".,()/&-]{3,}$"),
 )
 
 

@@ -5,12 +5,14 @@ This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
 
 The items under each heading are numbered so you can point at one —
-"What's Next 1", "Done 186" — and both of us know which you mean. The
-numbers belong to the heading above them and start again at 1 under
-each one. Live headings (What's Next, Pending) shift as
-things are added and finished. **Done does not:** newest at the
-top, number 1 on the oldest line at the bottom, so a new sitting
-is the next number and nothing else is renumbered.
+"What's Next 1", "Waiting to Be Built 6", "Built & To Be Tested 3",
+"Done 186" — and both of us know which you mean. The numbers belong to
+the heading above them and start again at 1 under each one. Live
+headings (What's Next, Pending, On the Mac, Waiting to Be Built, and
+Built & To Be Tested) shift as things are added and finished. **Done
+does not:** newest at the top, number 1 on the oldest line at the
+bottom, so a new sitting is the next number and nothing else is
+renumbered.
 
 The session-by-session story is not kept here any more. It lives in
 docs/handoff-history.md, which is the archive to look at when you want
@@ -25,12 +27,6 @@ Your decisions, given and not written yet, each a small piece of its own:
   box outlined in red, then save."
 - The card look written out on Settings, Scheduled Reminders and the Log
   page folds onto the one card, later.
-- When you un-check something after its day, it does not move on as if
-  nothing happened. It is listed as missed and treated as any miss.
-  Today, a Weekly done on Monday and un-checked on Wednesday goes on to
-  next Monday, and nothing says this Monday was missed; and a late
-  Monthly un-checked from its row comes back as not done, without its
-  missed line.
 
 1. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on your
    phone; 58 is next. Starting April 2027, Apple takes only uploads built
@@ -63,13 +59,8 @@ Your decisions, given and not written yet, each a small piece of its own:
    Yours to say when.
 6. WHAT IS LEFT OF THE CODE ANALYSIS. Every file has been read against your
    design, and every finding is settled. The last pieces written wait for
-   the next build, Pending 26 and 27. What remains:
-   - Two things seen in Settings, yours to say. When your name and the
-     three times cannot be read, Settings says nothing and shows the app's
-     own times. And Settings reads them once when it opens, where the list
-     pages read again each time you come back to them.
-   - The leads the reading noted and did not follow, which wait until
-     later.
+   the next build, Waiting to Be Built 4 and 5. What remains is the leads
+   the reading noted and did not follow, which wait until later.
    To bring up on its own: whether un-checking, deleting, deleting a missed
    line and reordering should wait for payment after the free month, as
    they do now.
@@ -110,13 +101,134 @@ Your decisions, given and not written yet, each a small piece of its own:
 
 PENDING
 ------------------------------------------------------------------
-Items 1 to 22 are on your phone in build 144, and what is left of each is
-trying it. Items 23 to 27 are written on the Mac and wait for the next build. What
-each one changed is in What is done, and the fuller story is in
-docs/handoff-history.md.
+Nothing right now.
+
+
+ON THE MAC, WAITING TO BE BUILT
+------------------------------------------------------------------
+Each of these is written on the Mac and needs a new build before you can
+try it. What each one changed is in What is done, and the fuller story is
+in docs/handoff-history.md.
+
+1. THE FORM NO LONGER FLASHES WHEN ADDING WAITS FOR PAYMENT. Written on the
+   Mac; it needs a new build. After the free month, adding or changing a
+   reminder waits until the app is paid for, and the app's way of saying so
+   is that the button looks normal, you tap it, and the payment notice comes
+   up in place of the thing happening. Calendar and Helper were the only two
+   places that did not do it that way: from either of them the form opened
+   and then disappeared a moment later. They now ask first, like everywhere
+   else, so nothing flashes. Nothing changes while the app is paid for.
+   To try, once the free month is over: open a reminder from Calendar, and
+   start a new one from Helper. Each should bring up the payment notice
+   straight away, with no form appearing first.
+2. EVERY POP-UP CALLS A REMINDER BY ITS SAVED NAME ALONE. Written on the
+   Mac; it needs a new build. Your decision: a pop-up about a Birthday says
+   "Mary Jones", since the reminder's own line carries the birthdate. The
+   Delete pop-ups and the details pop-up on Scheduled Reminders now do, as
+   the others already did, and the row on Scheduled Reminders says the same.
+   The Birthdays page's own row still shows the birthdate. To try, on a
+   birthday: swipe its row to Delete, read the question, then Cancel; and
+   open Scheduled Reminders and tap its row.
+3. HOLIDAYS' "MORE ABOUT" TAKES ITS WORDS FROM THE APP. Written on the
+   Mac; it needs a new build. Your decisions: it now says "You can also add
+   up to 3 days of your own", and "These holidays follow the moon: Start of
+   Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year."
+   Start of Ramadan is the name the Holidays page already shows. To try:
+   open Options on a Monthly, tap Holidays, and open its More about.
+4. THE DRAWING SPEED-UP TAKES EVERY PAGE. Written on the Mac; it needs a
+   new build. The app has a tool that spares a page from being drawn again
+   when nothing on it has changed. It was passing over the shared list
+   page, the opening of the app, Edit, Settings, Backup, and the piece that
+   hands every page its look. It now takes all of them. Nothing you see
+   should change. Worth trying, since the code behind them changed:
+   - Hold and slide a row to reorder, on Daily and on one other page. The
+     rows should make room and land as they do now.
+   - Close the app fully and open it. Answer an alert with Done and
+     another with a Snooze, and tap an alert's own words: its page should
+     open.
+   - Add a new reminder and Save. Then make one from Helper and Save: its
+     own page should open with it outlined.
+   - On a new Appointment, tap two early reminders on and one off again,
+     then Save. The one left on should come.
+   - Open Settings. Your name and the three times should be there.
+   - On Backup, tap Replace from Backup, pick a file, and tap Cancel at
+     the question.
+   - Switch Light and Dark and change Popup Colors, then bring up any
+     pop-up. It should look as it does now.
+5. THE CODE CHECKER'S SMALL REPORTS ARE ALL ANSWERED. Written on the Mac;
+   it needs a new build. The checker that reads the code now finds nothing
+   anywhere in it. Nothing you see should change, but for one rare case:
+   on Scheduled Reminders, the headings and each row's day are now worked
+   out at the same moment, so a row under This Week can no longer lose its
+   day when the page has been left open past midnight. Worth trying, since
+   the code behind them changed:
+   - Open Feedback on Settings, type something, and Cancel. Open it again:
+     it should be empty, with the rating at 50%.
+   - Open Options on a reminder, open one option, tap Done, and open
+     Options again: it should start on the list.
+   - From Helper, make a new reminder and Save: its own page should open
+     with it outlined. Tap the row: the outline should go.
+   - Close the app fully and open it on Dark: it should open dark, with
+     no flash of light.
+   - Read the Backup page and Feedback: the words with an apostrophe,
+     such as "backup's" and "I'd love to hear it", should read as before.
+   The same build carries three small tidyings where nothing you see
+   changes: a page reads what it is sent only as it opens; the "yes" one
+   page sends another is written in one place; and the Mac's check on
+   page names now looks at every place the app sends you to a page.
+6. SETTINGS WORKS AS EVERY OTHER PAGE DOES. Written on the Mac; it needs a
+   new build. Your decision. If the phone cannot read your name and your
+   three times, Settings says so: "Daily Reminders could not read your name
+   and reminder times. Your name and times on this phone were left alone.
+   Close Daily Reminders and reopen it. If this warning is still here, tap
+   Feedback." The warning stands in place of your name, and the three times
+   are not shown, so the app's own times never look like yours. Its
+   Feedback button opens Feedback right there on Settings. And Settings
+   reads your name and times again each time you come back to it. There is
+   no way to make the warning come on purpose. Worth trying, since the code
+   behind them changed:
+   - Change your morning time and Save. The new time should show.
+   - Tap your name, type a new one, and Save. The new name should show, and
+     Home should greet you by it.
+   - Tap your name and start typing. Leave the app for a moment and come
+     back: what you typed should still be there.
+   - Open Feedback from its row on Settings, then Cancel.
+7. UN-CHECK AFTER ITS DAY IS LISTED AS MISSED. Written on the Mac; it needs
+   a new build. Your decision. When you un-check something after its day
+   has gone by, that day is listed as missed at once and treated as any
+   miss: its red "Missed" line shows for as long as its answer to "If it is
+   missed" keeps it, with Done and Snooze on that line; its log gets a
+   "Missed" line; and the notice names it the next time you open the app.
+   It is the same whether you had marked it Done on time, ahead of time or
+   late, and an Appointment shows its missed line too. Un-checked on its
+   own day, nothing changes: it goes back to not done, and the next morning
+   decides as usual. On "Drop it" there is no missed line, as with any
+   miss; the notice names it once and the log keeps it. A missed line that
+   Done had already cleared away still does not come back. After Replace
+   from a backup, a miss listed this way since the backup was made is not
+   put back, as with any miss since the backup. Worth trying:
+   - On a Weekly set to "Hold it until I delete it", tap Done on its day.
+     Two days later, tap the tick and Mark not done. "Missed" with that day
+     should show under it, with Done and Snooze on that line, and the row
+     should wait for next week. Close the app and open it: the notice
+     should name it.
+   - Let a Monthly go a day past its date, tap Done on it, and the next day
+     un-check it. Its row should show its old date again, with its "Missed"
+     line under it.
+   - Tap Done on something today and un-check it today. Nothing should say
+     missed.
+   - Open its Log after the first one: a "Missed" line for that day should
+     be on top, above the Done line.
+
+
+BUILT & TO BE TESTED
+------------------------------------------------------------------
+Each of these is on your phone in build 144, and what is left of each is
+trying it. What each one changed is in What is done, and the fuller story
+is in docs/handoff-history.md.
 
 1. WHAT TO LOOK FOR ON YOUR PHONE. Build 144 is on it. It carries
-   everything written so far. What you will see, besides Pending 2 to 22:
+   everything written so far. What you will see, besides items 2 to 22 here:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -420,72 +532,6 @@ docs/handoff-history.md.
      app fully, and open it. The one notice should say so, once.
    - Open each page from Home, step Calendar from December into January,
      and open a page's Log and tap Back.
-23. THE FORM NO LONGER FLASHES WHEN ADDING WAITS FOR PAYMENT. Written on the
-   Mac; it needs a new build. After the free month, adding or changing a
-   reminder waits until the app is paid for, and the app's way of saying so
-   is that the button looks normal, you tap it, and the payment notice comes
-   up in place of the thing happening. Calendar and Helper were the only two
-   places that did not do it that way: from either of them the form opened
-   and then disappeared a moment later. They now ask first, like everywhere
-   else, so nothing flashes. Nothing changes while the app is paid for.
-   To try, once the free month is over: open a reminder from Calendar, and
-   start a new one from Helper. Each should bring up the payment notice
-   straight away, with no form appearing first.
-24. EVERY POP-UP CALLS A REMINDER BY ITS SAVED NAME ALONE. Written on the
-   Mac; it needs a new build. Your decision: a pop-up about a Birthday says
-   "Mary Jones", since the reminder's own line carries the birthdate. The
-   Delete pop-ups and the details pop-up on Scheduled Reminders now do, as
-   the others already did, and the row on Scheduled Reminders says the same.
-   The Birthdays page's own row still shows the birthdate. To try, on a
-   birthday: swipe its row to Delete, read the question, then Cancel; and
-   open Scheduled Reminders and tap its row.
-25. HOLIDAYS' "MORE ABOUT" TAKES ITS WORDS FROM THE APP. Written on the
-   Mac; it needs a new build. Your decisions: it now says "You can also add
-   up to 3 days of your own", and "These holidays follow the moon: Start of
-   Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year."
-   Start of Ramadan is the name the Holidays page already shows. To try:
-   open Options on a Monthly, tap Holidays, and open its More about.
-26. THE DRAWING SPEED-UP TAKES EVERY PAGE. Written on the Mac; it needs a
-   new build. The app has a tool that spares a page from being drawn again
-   when nothing on it has changed. It was passing over the shared list
-   page, the opening of the app, Edit, Settings, Backup, and the piece that
-   hands every page its look. It now takes all of them. Nothing you see
-   should change. Worth trying, since the code behind them changed:
-   - Hold and slide a row to reorder, on Daily and on one other page. The
-     rows should make room and land as they do now.
-   - Close the app fully and open it. Answer an alert with Done and
-     another with a Snooze, and tap an alert's own words: its page should
-     open.
-   - Add a new reminder and Save. Then make one from Helper and Save: its
-     own page should open with it outlined.
-   - On a new Appointment, tap two early reminders on and one off again,
-     then Save. The one left on should come.
-   - Open Settings. Your name and the three times should be there.
-   - On Backup, tap Replace from Backup, pick a file, and tap Cancel at
-     the question.
-   - Switch Light and Dark and change Popup Colors, then bring up any
-     pop-up. It should look as it does now.
-27. THE CODE CHECKER'S SMALL REPORTS ARE ALL ANSWERED. Written on the Mac;
-   it needs a new build. The checker that reads the code now finds nothing
-   anywhere in it. Nothing you see should change, but for one rare case:
-   on Scheduled Reminders, the headings and each row's day are now worked
-   out at the same moment, so a row under This Week can no longer lose its
-   day when the page has been left open past midnight. Worth trying, since
-   the code behind them changed:
-   - Open Feedback on Settings, type something, and Cancel. Open it again:
-     it should be empty, with the rating at 50%.
-   - Open Options on a reminder, open one option, tap Done, and open
-     Options again: it should start on the list.
-   - From Helper, make a new reminder and Save: its own page should open
-     with it outlined. Tap the row: the outline should go.
-   - Close the app fully and open it on Dark: it should open dark, with
-     no flash of light.
-   - Read the Backup page and Feedback: the words with an apostrophe,
-     such as "backup's" and "I'd love to hear it", should read as before.
-   The same build carries three small tidyings where nothing you see
-   changes: a page reads what it is sent only as it opens; the "yes" one
-   page sends another is written in one place; and the Mac's check on
-   page names now looks at every place the app sends you to a page.
 
 
 NOTED, NOT STARTED
@@ -532,6 +578,18 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+326. 253-new (2026-12-21) — Settings now says so when the phone cannot read
+    your name and times, and reads them again each time you come back to it
+    (Waiting to Be Built 6). Un-checking something after its day now lists
+    that day as missed and treats it as any miss (Waiting to Be Built 7).
+    The two Settings questions came off What's Next 6: your answer for
+    every other page already covered them. When you ask what is next, Expo
+    58, the medicines log and the guide rewrite are left out. This list has
+    two new sections, at your word: On the Mac, Waiting to Be Built, which
+    holds what was Pending 23 to 29 as items 1 to 7, and Built & To Be
+    Tested, which holds what was Pending 1 to 22 under the same numbers.
+    Pending stays, with nothing in it right now. Tests 1077 of 1077.
 
 325. 252-new (2026-12-21) — The code checker's small reports are all
     answered, so findings 93 and 115 are finished (Pending 27), and the

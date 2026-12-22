@@ -14,7 +14,7 @@
 import { hasTickFields, withoutTick } from '../modules/done-tick.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
 import { keptWhenTickCleared } from '../modules/options/all-options.ts';
-import { missedDaysShowing, tickShowsNow, withoutWait } from './shown-on-date.ts';
+import { tickShowsNow, withoutSpentMissedDays, withoutWait } from './shown-on-date.ts';
 import { snoozeStandingOf } from './tree.ts';
 import { optionsOfferedFor, translateReminderItem } from './translators/translate.ts';
 
@@ -50,23 +50,12 @@ export function clearSpentTicks<T extends ReminderItem>(items: T[], now: number)
 
 /**
  * The list with every saved missed day whose warning no longer shows taken
- * off (piece 5a). The tree decides, from the answer to "If it is missed": a
- * line held until deleted stays; one held until the next goes once the new
- * one is marked Done or snoozed; one held a short while goes after its
- * kind's own length; a dropped one, or one where nothing was chosen, never
- * shows. Where the question is not asked, the kind's own length stands. An
- * item with nothing to take off is handed back exactly as it was.
+ * off (piece 5a). Which days those are is `withoutSpentMissedDays`, asked of
+ * each reminder. An item with nothing to take off is handed back exactly as
+ * it was.
  */
 export function clearSpentMisses<T extends ReminderItem>(items: T[], now: number): T[] {
-    return items.map((item) => {
-        const days = item.missedDays;
-        if (days === undefined) return item;
-        const showing = missedDaysShowing(item, now);
-        if (Array.isArray(days) && showing.length === days.length) return item;
-        const { missedDays: _missedDays, ...rest } = item;
-        void _missedDays;
-        return (showing.length > 0 ? { ...rest, missedDays: showing } : rest) as T;
-    });
+    return items.map((item) => withoutSpentMissedDays(item, now));
 }
 
 /**

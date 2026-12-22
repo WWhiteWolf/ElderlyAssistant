@@ -250,3 +250,7 @@ the one on Skip.
 - Nothing explains the bold red lines under a reminder: "Missed Mon Dec 7",
   for one that was missed, and "Coming up Sat Dec 12, 2:00 PM", for an early
   reminder not yet answered with OK.
+- **Un-check after its day.** The Done section says a second tap on the
+  tick marks it not done. It does not say that when the day has gone by,
+  un-checking lists that day as missed, with its red "Missed" line as its
+  answer to "If it is missed" keeps it.

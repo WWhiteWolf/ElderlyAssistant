@@ -1,6 +1,8 @@
 // Which saved items were due on the days that have just rolled over.
 //
-// Misses are worked out at the day-roll. The tree says, from each item's
+// Misses are worked out at the day-roll, and again for one reminder when it
+// is un-checked after its day, of the days that went by while it was marked
+// done (`uncheckTapped` in `modules/taps.ts`). The tree says, from each item's
 // saved Done time, whether Done covered the day. Daily items are due every
 // day; Weekly, Monthly, Quarterly, Yearly, Birthdays and Appointments are due
 // only on the day they fall, and every kind is asked the same question of
@@ -31,12 +33,23 @@ import { translateReminderItem } from './translators/translate.ts';
  */
 export function unprocessedDays(savedDay: string, today: Date, maxDays = 366): Date[] {
     const saved = noonOfDayKey(savedDay);
-    if (saved === null) return [];
+    return saved === null ? [] : daysGoneBySince(saved, today, maxDays);
+}
+
+/**
+ * The days that have gone by since a day, that day included: from yesterday
+ * back to the day of `since`, each at its noon, newest first. A day of today
+ * or later gives none. The roll asks it of the last reset day, and Un-check
+ * of the day of the time its Done marked: the days that went by while the
+ * reminder was marked done.
+ */
+export function daysGoneBySince(since: number, today: Date, maxDays = 366): Date[] {
+    const first = noonOfDay(since);
     const days: Date[] = [];
     const todayNoon = noonOfDay(today.getTime());
     for (let back = 1; back <= maxDays; back++) {
         const day = daysLater(todayNoon, -back);
-        if (day < saved) break;
+        if (day < first) break;
         days.push(new Date(day));
     }
     return days;

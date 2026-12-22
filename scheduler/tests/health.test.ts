@@ -10,7 +10,7 @@ import {
     markSeen,
     mergeMisses,
     missSentence,
-    missesForRollover,
+    missesForNotice,
     noticeFor,
 } from '../health.ts';
 import type { MissableItem, RunFault, RunRecord } from '../health.ts';
@@ -260,7 +260,7 @@ export function runHealthTests(): void {
     // The reminders that never reached him.
 
     test('An item left undone yesterday is a miss', () => {
-        const misses = missesForRollover([item()]);
+        const misses = missesForNotice([item()]);
         assertSame(
             misses,
             [{ itemId: '1', label: 'Take pills', forDay: YESTERDAY }],
@@ -270,13 +270,13 @@ export function runHealthTests(): void {
 
     // The tree decides what was missed (piece 5a); the notice only names it.
     test('An item the tree did not call missed on any day is not a miss', () => {
-        const misses = missesForRollover([item({ missedDays: [] })]);
+        const misses = missesForNotice([item({ missedDays: [] })]);
         assert(misses.length === 0, 'expected no miss');
     });
 
     test('A stretch away still gives one miss per item, dated the last day it was missed', () => {
         const days = [new Date(2026, 7, 21, 12).getTime(), new Date(2026, 7, 24, 12).getTime()];
-        const misses = missesForRollover(
+        const misses = missesForNotice(
             [item({ id: '1', missedDays: days }), item({ id: '2', missedDays: days.slice(0, 1) })],
         );
         assertSame(misses.map((m) => m.forDay), [YESTERDAY, '2026-08-21'], 'expected yesterday, then Friday');
@@ -284,7 +284,7 @@ export function runHealthTests(): void {
 
     test('A fresh miss replaces the one already waiting for that item', () => {
         const waiting = [{ itemId: '1', label: 'Take pills', forDay: LAST_WEEK }];
-        const merged = mergeMisses(waiting, missesForRollover([item()]));
+        const merged = mergeMisses(waiting, missesForNotice([item()]));
         assertSame(merged.map((m) => m.forDay), [YESTERDAY], 'expected the newer one only');
     });
 
@@ -329,14 +329,14 @@ export function runHealthTests(): void {
     });
 
     test('A miss raises the pop-up on its own, with no fault at all', () => {
-        const misses = missesForRollover([item()]);
+        const misses = missesForNotice([item()]);
         const notice = noticeFor(run(), null, TODAY, misses);
         assert(notice !== null, 'expected a notice');
         assertSame(notice!.lines, ['Take pills from yesterday is hanging!'], 'the wrong line');
     });
 
     test('The faults are said before the misses', () => {
-        const misses = missesForRollover([item()]);
+        const misses = missesForNotice([item()]);
         const notice = noticeFor(run([{ kind: 'permission' }]), null, TODAY, misses);
         assert(notice!.lines.length === 2, `expected two lines, got ${notice!.lines.length}`);
         assert(notice!.lines[1].includes('hanging'), 'expected the miss last');
@@ -344,13 +344,13 @@ export function runHealthTests(): void {
 
     test('A miss is shown even when its fault was already tapped away today', () => {
         const seen = markSeen(null, ['permission'], TODAY);
-        const misses = missesForRollover([item()]);
+        const misses = missesForNotice([item()]);
         const notice = noticeFor(run([{ kind: 'permission' }]), seen, TODAY, misses);
         assertSame(notice!.lines, ['Take pills from yesterday is hanging!'], 'expected the miss alone');
     });
 
     test('The misses shown are named so they can be cleared for good', () => {
-        const misses = missesForRollover([item()]);
+        const misses = missesForNotice([item()]);
         const notice = noticeFor(run(), null, TODAY, misses);
         assertSame(notice!.missIds, ['1'], 'the wrong names');
     });

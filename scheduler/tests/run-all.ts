@@ -47,6 +47,7 @@ import { runReminderLogTests } from './reminderlogs.test.ts';
 import { runAppLogTests } from './applog.test.ts';
 import { runNotSavedTests } from './notsaved.test.ts';
 import { runClockTimeTests } from './clocktimes.test.ts';
+import { runSettingsReadTests } from './settingsread.test.ts';
 import { runBackupSettingsTests } from './backupsettings.test.ts';
 import { runBackupRestoreTests } from './backuprestore.test.ts';
 import { runHomeOrderStorageTests, runHomeOrderTests } from './homeorder.test.ts';
@@ -57,6 +58,7 @@ import { runOwnPageTests } from './ownpage.test.ts';
 import { runPageListTests } from './pagelist.test.ts';
 import { runPageParamTests } from './pageparams.test.ts';
 import { runTapTests } from './taps.test.ts';
+import { runUncheckMissTests } from './uncheckmiss.test.ts';
 import { runPresentedTests } from './presented.test.ts';
 import { runPurchaseStandingTests } from './purchasestanding.test.ts';
 import { runWaitTests } from './wait.test.ts';
@@ -171,6 +173,9 @@ runWaitTests();
     console.log('\nThe Settings times');
     await runClockTimeTests();
 
+    console.log('\nWhat Settings reads');
+    await runSettingsReadTests();
+
     console.log('\nBackup Settings');
     await runBackupSettingsTests();
 
@@ -187,6 +192,9 @@ runWaitTests();
     runPageListTests();
     runPageParamTests();
     runTapTests();
+
+    console.log('\nUn-check after its day');
+    runUncheckMissTests();
 
     console.log('\nHome arrangement');
     runHomeOrderTests();

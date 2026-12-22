@@ -3203,8 +3203,8 @@ in view, so no pop-up has to remember to. The per-page scrolls and height
 limits came out of Helper, Scheduled Reminders' details, Feedback and
 Holiday Dates. The purchase notice's own three buttons sit among its
 words, so at the biggest sizes they are reached by scrolling. Layout is
-not reachable by a Mac test; the phone tries it (Pending 22). As it was
-found:
+not reachable by a Mac test; the phone tries it (Built & To Be Tested 22).
+As it was found:
 - Where: `app/home.tsx` lines 407 to 423.
 - What: the five paragraphs and "Got it" are in a plain box. The writing
   follows the phone's text size. At the normal size it fits. Two sizes up, it
@@ -3722,10 +3722,34 @@ open.
 - **Settings says nothing when the name and the three times cannot be
   read.** The read's catch in `app/settings.tsx` writes to the console, and
   the page shows no name and the app's own times. Found by reading.
+  **Fixed on the Mac** (Waiting to Be Built 6): a read that fails is
+  `'unread'`, not the defaults, and the Profile card shows `ReadFailure` in
+  place of the name, with the three times not shown. Its Feedback opens the
+  popup on the page, through `ReadFailure`'s `onFeedback`.
 - **Settings reads once, when it opens.** The list pages and Scheduled
   Reminders read again each time they come into view, through
   `useReadWhenSeen`, and Home reads at each focus. It is not a plain swap: a
   read on coming back would put the saved name over one being typed.
+  **Fixed on the Mac** (Waiting to Be Built 6): Settings reads through
+  `useReadWhenSeen`, and again after each save. The name being typed is its
+  own, filled from the read when the name is tapped, so a read never writes
+  over it.
+- **The list pages and Home say nothing when the times or the name cannot
+  be read.** The list page's read of the three times in
+  `components/CadenceListPage.tsx`, and Home's read of the name in
+  `app/home.tsx`, have no answer for a read that fails: the page keeps the
+  app's own times, or no name. Found while writing the Settings piece. Not
+  placed.
+- **A saved time that is damaged reads as the app's own time.**
+  `clockTimeFromSaved` in `scheduler/clocktimes.ts` gives the default for a
+  saved text that is not a time, for Settings, the list pages and the
+  engine alike, so nothing says it. Found while writing the Settings piece.
+  Not placed.
+- **A second Un-check on a reminder already un-checked writes its line in
+  the app's own log.** `markReminderNotDone` in `modules/reminder-items.ts`
+  writes the "uncheck" line whenever the reminder is found, tick or no tick.
+  The reminder itself is left as it is. Found while writing the un-check
+  piece. Not placed.
 - **A checker report switched off by hand** on the first read of the look,
   in `constants/Themes.ts`. Fixed with findings 93 and 115: the read shows
   the look in its own answer, and nothing is switched off. It is written

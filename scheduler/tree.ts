@@ -125,8 +125,8 @@ export interface DayFacts {
     // day, and the next one has come due from then (piece 5c).
     nextOneHasComeDue: boolean;
     // For a past day: it is on the reminder's saved missed days. The morning
-    // roll writes it when the tree calls the day missed; deleting its line
-    // takes it off (piece 5a).
+    // roll writes it when the tree calls the day missed, and so does Un-check
+    // after its day; deleting its line takes it off (piece 5a).
     missedOnRecord: boolean;
     // For a past day: Done or Snooze was tapped after the day ended, so a
     // new one has been marked Done or snoozed (piece 5a).
@@ -217,9 +217,9 @@ function dealtWith(d: DayFacts): boolean {
 // A day past without Done carries a bold red warning, for the length its
 // answer to "If it is missed" sets. Snooze, Done or Skip takes it away. A listing with no time is not
 // a reminder and does not fire, so it carries none (Patrick, #151-new).
-// Only a day on the saved missed days carries it: the morning roll wrote it
-// there from calledMissed, on its day, so the record says it was its day, and
-// a missed line deleted is gone (piece 5a).
+// Only a day on the saved missed days carries it: the morning roll, or
+// Un-check after its day, wrote it there from calledMissed, so the record says
+// it was its day, and a missed line deleted is gone (piece 5a).
 function carriesNotDoneWarning(r: ReminderFacts, d: DayFacts): boolean {
     if (!r.hasTime) return false;
     if (d.place !== 'past') return false;

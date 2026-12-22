@@ -3,7 +3,7 @@
 
 import type { PushBackWordCode } from '../inputshape.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
-import { missesForRollover } from '../health.ts';
+import { missesForNotice } from '../health.ts';
 import {
     missablesDueOnDays,
     unprocessedDays,
@@ -32,7 +32,7 @@ function item(changes: Partial<ReminderItem> & Pick<ReminderItem, 'kind'>): Remi
 }
 
 function missesOn(items: ReminderItem[], days: Date[]) {
-    return missesForRollover(missablesDueOnDays(items, days));
+    return missesForNotice(missablesDueOnDays(items, days));
 }
 
 export function runMissCandidateTests(): void {

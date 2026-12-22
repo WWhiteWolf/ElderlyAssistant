@@ -149,7 +149,9 @@ export function runRowDateTests(): void {
                     assertSame(liveMissedDay(done, now), null, `${whenMissed}: no buttons`);
                     const kept = clearSpentMisses([done], daysLater(now, 20))[0];
                     assertSame(kept.missedDays?.length ?? 0, held ? 1 : 0, `${whenMissed}: the same three weeks on`);
-                    assertSame(missedDaysShowing(unchecked(done), now).length, held ? 1 : 0, `${whenMissed}: and after Un-check`);
+                    const undone = unchecked(done, now + 1000);
+                    assertSame(missedDaysShowing(undone, now + 1000).length, held ? 1 : 0, `${whenMissed}: and after Un-check`);
+                    assertSame(undone.missedDays?.length ?? 0, held ? 1 : 0, `${whenMissed}: the line Done let go is off the record`);
                 }
             });
         }

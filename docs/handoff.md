@@ -34,9 +34,10 @@ go with that step.
 **Build 144 is on his phone.** It carries the whole engine and every one of
 the five parts of the code analysis. He uses it daily and nothing new has
 looked wrong; the designed tests of specific features are not yet done. What
-each part brought and what to try on purpose are under Pending in
-`docs/pending.txt`: items 1 to 22 are on the phone, and items 23 to 27 are
-written on the Mac and wait for the next build.
+each part brought and what to try on purpose are in `docs/pending.txt`: what
+is on the phone is under Built & To Be Tested, items 1 to 22, and what is
+written on the Mac and waits for the next build is under On the Mac, Waiting
+to Be Built, items 1 to 7.
 
 ## Standing rulings
 
@@ -79,12 +80,18 @@ These are the rulings needed every session. The rest are in
   how it comes out is not yet said.
 - **`docs/pending.txt` is his tracking list, not Claude's** (Patrick: "That
   file is for me to keep track of, not for you"). The index line is the rule:
-  his plain-language list. What's Next holds only what is next, and Pending
-  only what he tries on the phone and what waits for a build. Finding
-  numbers, counts, file names and method have their own homes, and done
-  work goes to What is done. Every sitting has its Done line.
+  his plain-language list. Its sections are his: What's Next holds only what
+  is next; Pending stays, and holds nothing right now; On the Mac, Waiting to
+  Be Built holds what is written and waits for a build; and Built & To Be
+  Tested holds what is on his phone to try. A piece written goes under
+  Waiting to Be Built, and moves to Built & To Be Tested when its build is on
+  his phone. Finding numbers, counts, file names and method have their own
+  homes, and done work goes to What is done. Every sitting has its Done line.
 - **His opener may name a What's Next item by its number**, as "Part 6" for
   What's Next 6.
+- **When he asks what is next, Expo 58, the medicines log and the User's
+  Guide rewrite are left out.** He knows about them and brings them up
+  himself.
 
 ## What is open in front of it
 
@@ -96,13 +103,16 @@ not covered by any check: the phone, the pages, Done ahead of time, holiday move
 other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed.
 
-**Five items are written on the Mac and wait for a build**, each with what
-to try: Pending 23, the form no longer flashing when adding waits for
-payment; Pending 24, every pop-up naming a reminder by its saved name;
-Pending 25, Holidays' More about words; Pending 26, the drawing speed-up
-taking every page, where nothing he sees should change; and Pending 27, the
-code checker's reports, where nothing he sees should change but one rare
-case on Scheduled Reminders. The same build
+**Seven items are written on the Mac and wait for a build**, each with what
+to try, under On the Mac, Waiting to Be Built in `docs/pending.txt`: 1, the
+form no longer flashing when adding waits for payment; 2, every pop-up
+naming a reminder by its saved name; 3, Holidays' More about words; 4, the
+drawing speed-up taking every page, where nothing he sees should change; 5,
+the code checker's reports, where nothing he sees should change but one rare
+case on Scheduled Reminders; 6, Settings saying so when it cannot read the
+name and the three times, and reading them again each time it comes into
+view; and 7, a time un-checked after its day listed as missed and treated
+as any miss. The same build
 carries the rest of the 250-new and 252-new sittings' code, where nothing he
 sees changes. The account of each sitting is in `docs/handoff-history.md`.
 
@@ -112,10 +122,13 @@ time its owner redraws, read and not run. Under "Seen in passing": the name
 of each thing a page is sent is written once where it is sent and once where
 it is read.
 
-**Two matters seen in Settings wait for his word**, both under "Seen in
-passing" in `docs/code-analysis.md`: Settings says nothing when the name and
-the three times cannot be read, and it reads once when it opens, where the
-list pages read again each time they come into view.
+**The same fault on two more pages, seen while writing the Settings piece,
+not placed.** The list pages read the three times, and Home reads the name,
+and neither says so when the read fails. And a saved time that is damaged
+reads as the app's own time, everywhere it is read. Seen while writing the
+un-check piece: a second Un-check on a reminder already un-checked still
+writes its line in the app's own log. All three are under "Seen in passing"
+in `docs/code-analysis.md`.
 
 **The test backup file is written and proved, and two things about it are
 his to say** (What's Next 9). Nine reminders, reminders only, aimed at what no
@@ -126,9 +139,9 @@ proves it. His to say: where it should live, and whether the maker becomes a
 code file, which is his to approve. Its times are worked out when it runs, so
 it is made fresh shortly before he loads it.
 
-**Pending items 1 to 22 are not yet cleaned.** What's Next is cut to what he
-reads; Pending's items still carry lines written for Claude, and two of them,
-17 and 21, have nothing to try. It waits for his word.
+**Built & To Be Tested's items 1 to 22 are not yet cleaned.** What's Next is
+cut to what he reads; these items still carry lines written for Claude, and
+two of them, 17 and 21, have nothing to try. It waits for his word.
 
 **Offered and not answered:** a fourth condition for `docs/check-docs.py`,
 that every sitting in the history has a Done line in `pending.txt`, so the
@@ -139,16 +152,20 @@ gap that hid 242-new to 249-new shows itself.
 - **Do not tell him a thing is still his to say on the word of a document.**
   Finding 124 said so of a question he had already answered. The Done list in
   `docs/pending.txt`, the history and `docs/rulings.md` are checked first.
+- **An answer he has given for a like case covers the new one.** Two
+  questions about Settings were put to him for three sessions, though he had
+  answered the same for six other pages: "How many times have I been asked
+  the same question about similar issue?" Before a question goes to him, his
+  answers for the other pages and parts are checked, and where one covers it
+  he is told so, not asked.
+- **A number he says in the chat may belong to either list.** "Number 6 & 7
+  should be already done" was taken as What's Next 6 and 7, and he had the
+  list of what is on his phone in front of him too. Which list he means is
+  asked before anything is searched or said.
 - **Do not go looking for more rare "Coming up" cases.** "We're going backwards
   instead of forwards" (Patrick).
 - **His leave to read git ended with the tracing.** A later sitting that
   needs it asks again (Patrick).
-- **Un-check after its day, decided and not built:** it does not move on to the next
-  one as undone; it is listed as missed and treated as any miss (Patrick). Today a
-  Weekly done on Monday and un-checked on Wednesday shows no missed line and is never
-  called missed, even on "Hold it until I delete it", since the morning roll has passed
-  Monday as done. A late Monthly un-checked from its row comes back as not done
-  without its missed line. Both checked by running. Not yet placed in the order.
 
 **Suggested to him and not answered:** each finding carries what was
 checked and what was found, with a test where one can be written; he gets one
@@ -157,8 +174,9 @@ thing to try where it shows on his phone; and what was not checked is said first
 **Not placed, at his word:** Expo 58; the medicines log; backups that
 carry the logs. They are ordered when the time comes; do not press them.
 
-**The app's own log is on his phone in build 144** (Pending 18). Not reachable
-by the Mac tests, so the phone tries them: Export's rescue file and its
+**The app's own log is on his phone in build 144** (Built & To Be Tested
+18). Not reachable by the Mac tests, so the phone tries them: Export's rescue
+file and its
 warning, and the lines written from real alerts. Still noted in
 `docs/pending.txt`: test reminders loaded through Restore and read back from
 the log (What's Next 9), and the log eventually recording every save, failed
@@ -169,12 +187,13 @@ What Patrick asked for is an analysis that tells him what code was written
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
 **All five parts are finished, and all of it is on his phone in build 144 but
-what Pending 23 to 27 carry, which waits for a build.** There are 135 findings:
-122 finished, 1 withdrawn, and 12 about the tests and left out. None is
+what Waiting to Be Built 1 to 7 carry, which waits for a build.** There are
+135 findings: 122 finished, 1 withdrawn, and 12 about the tests and left out.
+None is
 open. Each finished one says so at its heading, and one with something kept
 says what.
-What each part brought is under Pending in `docs/pending.txt`, and each
-sitting's account is in `docs/handoff-history.md`.
+What each part brought is under Built & To Be Tested in `docs/pending.txt`,
+and each sitting's account is in `docs/handoff-history.md`.
 
 Finding 26 is counted with the tests: everything it names is in the tree's
 check, `scheduler/tests/tree.test.ts`, and the app never makes the word.
@@ -213,12 +232,12 @@ The five parts, and what each one left behind:
   how Home's title sitting a touch lower looks on the phone — put back
   if he dislikes it.
 - **Part five, `app/`,** findings 95 to 118, in ten pieces in the order
-  Patrick approved. What to try is Pending 22.
+  Patrick approved. What to try is Built & To Be Tested 22.
 
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 1050 of 1050.
+several. The test set runs 1077 of 1077.
 
 **The model is Patrick's choice at each opening.** He has an upgraded plan with
 bandwidth to spare, and the earlier instruction to keep this work on Opus 5.5

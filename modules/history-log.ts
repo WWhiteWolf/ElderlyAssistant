@@ -41,7 +41,7 @@ const LOG_WORDS = { done: '', skipped: 'Skipped', missed: 'Missed' } as const;
 
 type LogWord = keyof typeof LOG_WORDS;
 
-/** What a tap writes. Only the morning roll writes a miss. */
+/** What a tap writes. A miss is written by the morning roll, and by Un-check after its day. */
 export type TapWord = Exclude<LogWord, 'missed'>;
 
 /** One thing that happened to one reminder. */

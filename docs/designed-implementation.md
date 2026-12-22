@@ -539,8 +539,9 @@ Done is a code, `doneActionCode`. The three words are:
 
 How long each tick shows is under **How long the Done tick stays** in
 `docs/reminder-shape.md`, and what un-check does with a snooze that was waiting is
-under **Undo after Done** there. Done removes nothing for good, so it asks
-nothing extra (Patrick, #148-new).
+under **Undo after Done** there. Un-checked after its day has gone by, the
+time is listed as missed, under **Un-check after its day is a miss** there.
+Done removes nothing for good, so it asks nothing extra (Patrick, #148-new).
 
 A Weekly's Done needs no stamp of its own. Every Done saves its time in
 `doneAt`, and the tree reads which week's time it covers from the
@@ -857,7 +858,8 @@ it, and nothing the person does is held up.
 **Replace looks in it.** Once the backup's reminders are in place, the Dones and
 Un-checks made since the backup was made are replayed through the same taps as the
 originals, each with its own time; one that no longer fits its reminder is quietly
-left out, and nothing else is put back (Patrick). Replace leaves the phone's log as
+left out, and nothing else is put back (Patrick). An Un-check replayed takes its
+Done back and lists no miss. Replace leaves the phone's log as
 it is and does not bring in the one in the file, since the phone's is the one that
 knows what was done since.
 
@@ -1148,6 +1150,15 @@ midday, and evening. Those times are the clock for Morning of, Day
 Before, and Night Before. A tap opens the time with the same
 date-and-time control as the rest of the app.
 
+**The name and the three times are read as the other pages read theirs**:
+when the page comes into view, when the app comes back to the front, and
+after each save, through `useReadWhenSeen`. A name being typed is not written
+over by a read. **When the phone cannot hand them over, Settings says so**,
+with the could-not-read warning in place of the name, and the three times
+are not shown, so the app's own times never stand in for the person's. Its
+Feedback opens the Feedback popup on this page. The words live in
+`app/settings.tsx`.
+
 Scheduled Reminders and Backup & Restore are doors off this page. They
 are not this page. User's Guide is a tile on this page. A tap opens the
 longer Guide that lives in the app (#104-new). The first two headed
@@ -1203,7 +1214,8 @@ or Merge, OK lands on Home.
 not carry the day the list was last rolled, and Replace writes that day as
 the day of the restore. The days since the backup was made are not called
 missed, since what was done on them is not in the file. A reminder really
-missed on one of them is not reported either. A missed day already on a
+missed on one of them is not reported either, and neither is one listed as
+missed by an Un-check on one of them. A missed day already on a
 reminder when the backup was made comes back only if its line would still
 show on the day of the restore, by the reminder's answer to "If it is
 missed". A miss after the restore is told as usual.

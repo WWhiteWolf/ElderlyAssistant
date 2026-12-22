@@ -180,7 +180,8 @@ export function createAppLog(storage: KeyValueStorage): AppLog {
  * (Patrick). One that no longer fits its reminder is quietly left out, and
  * so is a line about a reminder the list does not hold. Replaying the same
  * lines twice lands on the same result. Replace's put-back is the one
- * caller.
+ * caller. An Un-check replayed takes its Done back and lists no miss: a
+ * restored list claims no miss from the days since its backup was made.
  */
 export function withTapsReplayed(items: ReminderItem[], lines: ItemLine[]): ReminderItem[] {
     let next = items;
@@ -188,7 +189,7 @@ export function withTapsReplayed(items: ReminderItem[], lines: ItemLine[]): Remi
         if (line.what !== 'done' && line.what !== 'uncheck') continue;
         next = next.map((one) => {
             if (one.id !== line.id) return one;
-            if (line.what === 'uncheck') return unchecked(one);
+            if (line.what === 'uncheck') return unchecked(one, line.at);
             const tapped = doneTapped(one, line.due ?? null, line.at, 'list');
             return tapped === null ? one : tapped.item;
         });
