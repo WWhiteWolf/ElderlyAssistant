@@ -37,7 +37,7 @@ looked wrong; the designed tests of specific features are not yet done. What
 each part brought and what to try on purpose are in `docs/pending.txt`: what
 is on the phone is under Built & To Be Tested, items 1 to 22, and what is
 written on the Mac and waits for the next build is under On the Mac, Waiting
-to Be Built, items 1 to 8.
+to Be Built, items 1 to 10.
 
 ## Standing rulings
 
@@ -103,7 +103,7 @@ not covered by any check: the phone, the pages, Done ahead of time, holiday move
 other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed.
 
-**Eight items are written on the Mac and wait for a build**, each with what
+**Ten items are written on the Mac and wait for a build**, each with what
 to try, under On the Mac, Waiting to Be Built in `docs/pending.txt`: 1, the
 form no longer flashing when adding waits for payment; 2, every pop-up
 naming a reminder by its saved name; 3, Holidays' More about words; 4, the
@@ -112,8 +112,13 @@ the code checker's reports, where nothing he sees should change but one rare
 case on Scheduled Reminders; 6, Settings saying so when it cannot read the
 name and the three times, and reading them again each time it comes into
 view; 7, a time un-checked after its day listed as missed and treated
-as any miss; and 8, the three typed-date places working one way, with a
-day of one's own a row whose draft has its own Save. The same build
+as any miss; 8, the three typed-date places working one way, with a
+day of one's own a row whose draft has its own Save; and 9, a flexible
+Weekly's Edit page showing the day it now comes on, which it still comes on
+after Save, under the ruling in `docs/rulings.md`; and 10, un-check, Delete,
+deleting a missed line and reordering no longer waiting for payment after the
+free month, under **The free month** in `docs/designed-implementation.md`.
+The same build
 carries the rest of the 250-new and 252-new sittings' code, where nothing he
 sees changes. The account of each sitting is in `docs/handoff-history.md`.
 
@@ -132,7 +137,7 @@ writes its line in the app's own log. All three are under "Seen in passing"
 in `docs/code-analysis.md`.
 
 **The test backup file is written and proved, and two things about it are
-his to say** (What's Next 9). Nine reminders, reminders only, aimed at what no
+his to say** (What's Next 8). Nine reminders, reminders only, aimed at what no
 check covers. It is in a folder a restart clears:
 `/private/tmp/claude-501/s/970301616121/scratchpad/`, as `test-backup.json`,
 with `make-test-backup.ts`, which makes it, and `verify-test-backup.ts`, which
@@ -180,8 +185,8 @@ carry the logs. They are ordered when the time comes; do not press them.
 file and its
 warning, and the lines written from real alerts. Still noted in
 `docs/pending.txt`: test reminders loaded through Restore and read back from
-the log (What's Next 9), and the log eventually recording every save, failed
-saves included (What's Next 10).
+the log (What's Next 8), and the log eventually recording every save, failed
+saves included (What's Next 9).
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was written
@@ -247,7 +252,7 @@ each piece, unasked. Say so as soon as a sitting has grown too long, before
 the next piece is started.
 
 **His idea, not yet weighed: the year's dates worked out once** (What's
-Next 7). Everything whose dates change with the year, such as the holiday
+Next 6). Everything whose dates change with the year, such as the holiday
 dates and the typed moon dates, worked out once, in one place, at the
 start of the year, with everything else reading the answer. In part
 already there: `appDateIn` in `holiday-lists.ts` keeps each holiday's
@@ -273,12 +278,6 @@ is brought in line; the other design documents are not yet searched.
 documents.** The page comes off the app, so the design documents and the code
 analysis are to be checked for what they say about it, and brought in line.
 Not read for it yet.
-
-**A flexible Weekly's Edit page, decided and not built** (What's Next 2): the page
-shows the day it now comes on, asked of Flexible's file, and Save starts the
-schedule again only when a different day is picked (Patrick). Today it shows the
-weekday first set, and Save writes the weekday shown. The Edit page and Flexible's
-file have not been read for it.
 
 **Seen in passing, not placed.** The phone reports an alert's moment in
 seconds, and the app turns it into milliseconds the same way in two places:
@@ -306,7 +305,7 @@ nothing else.
   109, fixed). Small gain unless a new kind comes.
 - The backup: every saved name is one entry of `SAVED` in
   `constants/saved-names.ts`, marked with what a backup does with it. The
-  logs are marked not carried; carrying them, What's Next 5, changes their
+  logs are marked not carried; carrying them, What's Next 4, changes their
   mark and needs the Replace and Merge rules still undecided.
 - Banners and their buttons are one catalog already, and each kind's page
   is five lines onto the shared list page. Nothing to gain there.

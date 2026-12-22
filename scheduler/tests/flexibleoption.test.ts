@@ -5,7 +5,7 @@
 // before the day or time was last set belongs to the old schedule: a
 // flexible Weekly moved while its tick shows, and a new one never done.
 
-import { assembleFormItem } from '../../modules/assemble-form-item.ts';
+import { assembleFormItem, weekdayShownOf } from '../../modules/assemble-form-item.ts';
 import { chosenOptionLinesOfItem, offeringKindsOf } from '../../modules/chosen-options.ts';
 import {
     emptyOptionValues,
@@ -14,6 +14,8 @@ import {
     writeOptionValues,
 } from '../../modules/options/all-options.ts';
 import type { ReminderItem } from '../../modules/reminder-types.ts';
+import { formatItemWhen } from '../../modules/row-lines.ts';
+import { uncheckTapped } from '../../modules/taps.ts';
 import { remindersFor } from '../remindersfor.ts';
 import { doneOnDate, onDailyToday, rowFireOfItem } from '../shown-on-date.ts';
 import { sanitizeCurrentReminderItem, translateReminderItem } from '../translators/translate.ts';
@@ -34,14 +36,17 @@ function monthly(changes: Partial<ReminderItem> = {}): ReminderItem {
     return { id: 'm', label: 'Rent', kind: 'monthly', year: 2026, month: 8, day: 10, hour: 9, minute: 0, ...changes };
 }
 
-/** Save a Weekly on the same day and time, with Flexible on or off on the sheet. */
+/**
+ * Save a Weekly on the same day and time, with Flexible on or off on the
+ * sheet. The day is the one its Edit page opens with; a new one's is Wednesday.
+ */
 function saveWeekly(flexible: boolean, existing: ReminderItem | null): ReminderItem {
     return assembleFormItem({
         existing,
         id: existing?.id ?? 'n1',
         name: 'Laundry',
         editKind: 'weekly',
-        pendingDay: 3,
+        pendingDay: (existing !== null ? weekdayShownOf(existing) : undefined) ?? 3,
         pendingTime: { hour: 8, minute: 0 },
         pendingDate: new Date(2026, 8, 10, 9, 0, 0, 0),
         timeSet: true,
@@ -50,6 +55,29 @@ function saveWeekly(flexible: boolean, existing: ReminderItem | null): ReminderI
         optionValues: { ...emptyOptionValues(), flexible },
         note: '',
         nowMs: T(2, 12),
+    });
+}
+
+/**
+ * Save a Weekly from its Edit page on a day and at a time, as the page has
+ * them when Save is tapped, on Saturday September 5 at noon, with Flexible
+ * on unless said otherwise.
+ */
+function saveFlexibleOn(existing: ReminderItem, pendingDay: number, hour: number, flexible = true): ReminderItem {
+    return assembleFormItem({
+        existing,
+        id: existing.id,
+        name: existing.label,
+        editKind: 'weekly',
+        pendingDay,
+        pendingTime: { hour, minute: 0 },
+        pendingDate: new Date(2026, 8, 10, 9, 0, 0, 0),
+        timeSet: true,
+        reminders: [],
+        quarterlyStep: 'none',
+        optionValues: { ...emptyOptionValues(), flexible },
+        note: '',
+        nowMs: T(5, 12),
     });
 }
 
@@ -175,5 +203,63 @@ export function runFlexibleOptionTests(): void {
         // Made Tuesday December 1 at 10 for Fridays at 9 AM.
         const item = weekly({ flexible: true, day: 5, hour: 9, minute: 0, timeSetAt: dec(1, 10) });
         assertSame(rowFireOfItem(item, dec(3, 12)), dec(4, 9), 'Friday December 4, not November 27');
+    });
+    // ---- the Edit page's day: the day it now comes on (Patrick) ----
+
+    test('The Edit page shows the day a Weekly now comes on', () => {
+        assertSame(weekdayShownOf(weekly()), 3, 'fixed: the Wednesday picked');
+        assertSame(weekdayShownOf(weekly({ flexible: true })), 3, 'flexible, not yet done: the Wednesday picked');
+        // Done on Friday the 4th: it now comes on Fridays.
+        const moved = weekly({ flexible: true, flexibleFrom: T(4, 10) });
+        assertSame(weekdayShownOf(moved), 5, 'flexible, done on a Friday: Friday');
+        assertSame(formatItemWhen(moved, T(5)), 'Fri 8:00 AM', 'the same day the line under its name says');
+        assertSame(weekdayShownOf(weekly({ flexibleFrom: T(4, 10) })), 3, 'fixed keeps its weekday');
+        const noTime: ReminderItem = { id: 'w', label: 'Laundry', kind: 'weekly', day: 3, flexible: true, flexibleFrom: T(4, 10) };
+        assertSame(weekdayShownOf(noTime), 3, 'a Weekly with no time: the weekday picked');
+    });
+
+    test('Saved on the day the Edit page showed, a flexible Weekly keeps its schedule', () => {
+        const moved = weekly({ flexible: true, flexibleFrom: T(4, 10) });
+        const saved = saveFlexibleOn(moved, 5, 8);
+        assertSame(saved.timeSetAt, T(1, 7), 'the schedule is not started again');
+        assertSame(saved.flexibleFrom, T(4, 10), 'it still counts from the Friday Done');
+        assertSame(saved.day, 3, 'the Wednesday its schedule was set on stays saved');
+        assertSame(formatItemWhen(saved, T(5)), 'Fri 8:00 AM', 'it still comes on Fridays');
+    });
+
+    test('Saved on the day the Edit page showed, an Un-check after it finds what it would have found', () => {
+        // Done on Friday the 4th at 10 for Wednesday the 2nd at 8, then saved
+        // on Saturday with the Friday shown, then un-checked.
+        const late = weekly({ flexible: true, completed: true, doneAt: T(4, 10), doneFor: T(2, 8) });
+        const saved = saveFlexibleOn(late, 5, 8);
+        const unsaved = uncheckTapped(late, T(5, 13));
+        const afterSave = uncheckTapped(saved, T(5, 13));
+        assert(unsaved.missedDays.length > 0, 'un-checked, the Wednesday is listed as missed');
+        assertSame(afterSave.missedDays, unsaved.missedDays, 'the Save changed nothing the Un-check finds');
+        assertSame(formatItemWhen(afterSave.item, T(5, 13)), 'Wed 8:00 AM', 'it goes back to Wednesdays');
+    });
+
+    test('A new time on a flexible Weekly starts it again on the day the Edit page showed', () => {
+        const moved = weekly({ flexible: true, flexibleFrom: T(4, 10) });
+        const saved = saveFlexibleOn(moved, 5, 9);
+        assertSame(saved.timeSetAt, T(5, 12), 'a new time starts the schedule again');
+        assertSame(saved.flexibleFrom, undefined, 'the old Done belongs to the old schedule');
+        assertSame(formatItemWhen(saved, T(5)), 'Fri 9:00 AM', 'Friday, the day shown, not the Wednesday first picked');
+    });
+
+    test('Flexible turned off leaves a moved Weekly on the day the Edit page showed', () => {
+        const moved = weekly({ flexible: true, flexibleFrom: T(4, 10) });
+        const saved = saveFlexibleOn(moved, 5, 8, false);
+        assertSame([saved.timeSetAt, 'flexible' in saved, saved.flexibleFrom], [T(5, 12), false, undefined], 'off starts it again, fixed');
+        assertSame(saved.day, 5, 'on the Friday shown');
+        assertSame(formatItemWhen(saved, T(5)), 'Fri 8:00 AM', 'it stays on Fridays, not back to the Wednesday first picked');
+    });
+
+    test('A different day picked on a flexible Weekly starts it again on that day', () => {
+        const moved = weekly({ flexible: true, flexibleFrom: T(4, 10) });
+        const saved = saveFlexibleOn(moved, 3, 8);
+        assertSame(saved.timeSetAt, T(5, 12), 'the Wednesday first picked is a different day from the Friday shown');
+        assertSame(saved.flexibleFrom, undefined, 'the old Done belongs to the old schedule');
+        assertSame(formatItemWhen(saved, T(5)), 'Wed 8:00 AM', 'it comes on Wednesdays');
     });
 }

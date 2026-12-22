@@ -13,6 +13,7 @@ import {
     noFromLineOnDailyOf,
     optionsOfferedFor,
     translateReminderItem,
+    weekdayComesOnOf,
 } from '../scheduler/translators/translate.ts';
 import { pickedDayTextOf } from './options/all-options.ts';
 import type { ReminderItem } from './reminder-types.ts';
@@ -29,9 +30,9 @@ export function formatItemWhen(item: ReminderItem, now: number = Date.now()): st
     const pickedDay = pickedDayTextOf(item, optionsOfferedFor(item));
     if (pickedDay !== undefined) return withDotAndTime(pickedDay, time);
     const shaped = translateReminderItem(item);
-    const weekday = shaped.repeatWeekdayList?.[0];
-    if (shaped.repeatUnitCode === 'week' && weekday !== undefined) {
-        const day = DAY_NAMES[weekday.weekdayNumber];
+    const weekday = weekdayComesOnOf(shaped);
+    if (weekday !== undefined) {
+        const day = DAY_NAMES[weekday];
         return time ? `${day} ${time}` : day;
     }
     const saved = savedDayOf(item);

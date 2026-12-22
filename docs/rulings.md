@@ -75,6 +75,14 @@ instead.
   by version 1.0, its year of birth still in its saved year, still has it
   split off, on opening and on Restore. Version 1.0 was on the App Store
   before the year of birth had its own place, and build 128 does not split it.
+- **The day the Edit page shows is the day it still comes on after Save** (Patrick). A
+  flexible Weekly's Edit page shows the day it now comes on, and after Save
+  it still comes on that day, so after a new time it comes on the day the
+  page showed, not on the weekday first set. It is the same answer as finding 118: April 30
+  picked for a reminder on the 31st is the 30th. He has answered this kind
+  of question several times; a like case is covered here and is not asked
+  again. What counts as a new day is under `timeSetAt` in
+  `docs/designed-implementation.md`.
 
 ## The app's design
 

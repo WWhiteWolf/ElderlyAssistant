@@ -30,7 +30,7 @@ import { DAY_NAMES, calendarDaysBetween, dayThatExistsOn, sameCalendarDay, saved
 import { saveReminderItem } from '../modules/reminder-items';
 import { quarterlyStepDaysOf, QUARTERLY_STEP_CHIPS, type QuarterlyStepCode } from '../scheduler/inputshape';
 import type { LeadReminder, ReminderItem, ReminderKind } from '../modules/reminder-types';
-import { assembleFormItem } from '../modules/assemble-form-item';
+import { assembleFormItem, weekdayShownOf } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import { ownPageOf } from '../modules/own-page';
 import { asParam, isYesParam, kindParamOf } from '../modules/page-params';
@@ -203,8 +203,10 @@ export default function ItemEditScreen() {
         setTempName(found.label);
         setQuarterlyStep(quarterlyStepOfItem(found));
         setOptionValues(optionValuesOfSaved(found));
-        if (dateWriteCodeOf(found.kind) === 'weekday' && typeof found.day === 'number') {
-            setPendingDay(found.day);
+        if (dateWriteCodeOf(found.kind) === 'weekday') {
+            // The day the page shows is `weekdayShownOf`'s to say.
+            const shown = weekdayShownOf(found);
+            if (shown !== undefined) setPendingDay(shown);
         }
         if (dateWriteCodeOf(found.kind) === 'pickedDate') {
             const saved = savedDayOf(found);

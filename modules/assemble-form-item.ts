@@ -11,6 +11,8 @@ import {
     optionsOfferedFor,
     timeWriteCodeOf,
     translateReminderItem,
+    weekdayComesOnOf,
+    weekdayPickedOf,
 } from '../scheduler/translators/translate.ts';
 import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth, type TimeOfDay } from '../constants/dates.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
@@ -49,23 +51,61 @@ function writePendingDate(
     next.day = datePicked ? pending.getDate() : seriesDayOf(pending, existingDay);
 }
 
+/**
+ * The weekday the Edit page shows for a reminder saved by its weekday: the day
+ * it now comes on, so a flexible Weekly's is the weekday of the Done it counts
+ * from (Patrick). A Weekly the engine is handed no weekday for, one with no
+ * time, shows the weekday picked. The page fills its day from this, and Save
+ * compares the day picked with it.
+ */
+export function weekdayShownOf(item: ReminderItem): number | undefined {
+    return weekdayComesOnOf(translateReminderItem(item)) ?? weekdayPickedOf(item);
+}
+
+/** The saved fields that are the schedule, beside the day, which `sameDay` compares. */
 const SCHEDULE_FIELDS = [
-    'kind', 'year', 'month', 'day', 'hour', 'minute', 'intervalDays',
+    'kind', 'year', 'month', 'hour', 'minute', 'intervalDays',
 ] as const;
 
 /**
- * True when a Save left the schedule as it was: the day and time, and every
- * option that says it is part of the schedule, as Flexible and the Monthly
- * pair do. The options are compared as the engine reads them, each by what
- * its kind offers it, so a reminder saved unchanged is no new schedule.
+ * True when a Save left the day as it was. A reminder saved by its weekday
+ * keeps its schedule while the day picked is the one the Edit page showed,
+ * and starts it again only when a different day is picked (Patrick). Any
+ * other day is compared as saved.
  */
-function sameSchedule(before: ReminderItem | null, after: ReminderItem): boolean {
+function sameDay(before: ReminderItem, after: ReminderItem): boolean {
+    if (dateWriteCodeOf(after.kind) === 'weekday') return weekdayShownOf(before) === after.day;
+    return before.day === after.day;
+}
+
+/**
+ * True when a Save left the schedule as it was: the day, as the Edit page
+ * showed it, and the time, and every option that says it is part of the
+ * schedule, as Flexible and the Monthly pair do. The options are compared as
+ * the engine reads them, each by what its kind offers it, so a reminder saved
+ * unchanged is no new schedule.
+ */
+function sameSchedule(before: ReminderItem | null, after: ReminderItem): before is ReminderItem {
     return before !== null
         && SCHEDULE_FIELDS.every((field) => before[field] === after[field])
+        && sameDay(before, after)
         && !listedScheduleChanged(
             { item: before, offered: optionsOfferedFor(before) },
             { item: after, offered: optionsOfferedFor(after) },
         );
+}
+
+/**
+ * The reminder as a Save that goes on with its schedule writes it. A weekday
+ * picked is the day the Edit page showed, which on a flexible Weekly is the
+ * weekday of the Done it counts from. The schedule still runs from the day it
+ * was set on, so that day stays saved and the Done goes on moving it, as a
+ * Monthly's date left alone keeps the series' own day. The day shown is saved
+ * when the schedule starts again (Patrick).
+ */
+function withDayOfItsSchedule(next: ReminderItem, before: ReminderItem): ReminderItem {
+    if (dateWriteCodeOf(next.kind) !== 'weekday') return next;
+    return { ...next, day: before.day };
 }
 
 /**
@@ -185,14 +225,17 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
 
     // Every option is written. A new day, time, or timing then starts the
     // schedule again; the comparison keeps both reminders as the engine reads
-    // them itself. It comes before the options are kept, so each option drops
-    // what belonged to the old schedule, as Flexible drops an older Done and
-    // counts from the day picked. Then each option this reminder is not
+    // them itself. A Save that goes on with the schedule keeps the day it was
+    // set on instead, as `withDayOfItsSchedule` says. It comes before the
+    // options are kept, so each option drops what belonged to the old
+    // schedule, as Flexible drops an older Done and counts from the day
+    // picked. Then each option this reminder is not
     // offered is taken off: by its kind, or by its own condition, such as If
     // it is missed asking only a reminder with a time. Two options complete
     // that shut each other out are both taken off there too.
     next = writeOptionValues(next, parts.optionValues);
-    if (!sameSchedule(parts.existing, next)) next.timeSetAt = now;
+    if (sameSchedule(parts.existing, next)) next = withDayOfItsSchedule(next, parts.existing);
+    else next.timeSetAt = now;
     next = keepOfferedOptions(next, optionsOfferedFor(next));
 
     const trimmedNote = parts.note.trim();

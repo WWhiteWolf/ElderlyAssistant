@@ -29,38 +29,30 @@ Your decision, given and not written yet, a small piece of its own:
    with the iOS 27 tools, so this has to be done before your first upload
    from then on. Build 128 does not have to be replaced for it. Yours to
    say when.
-2. A FLEXIBLE WEEKLY'S EDIT PAGE shows the weekday it was first set to,
-   not the one it now comes on. The reminder itself comes on the right
-   day. Your decision, not built yet: the Edit page shows the day it now
-   comes on, and Save starts the schedule again only when you pick a
-   different day.
-3. THE USER'S GUIDE REWRITE, done in one go. The guide has fallen behind
+2. THE USER'S GUIDE REWRITE, done in one go. The guide has fallen behind
    the app: it still describes One Time and Time zone, says a Birthday
    reminder tells the age, says the app leaves 8 places free instead of 3,
    and may still say Weekly has Holidays. The Options page's own words
    wait for it too.
-4. A LOG FOR MEDICINES THAT DOES NOT CLEAR SO EASILY. A second kind of
+3. A LOG FOR MEDICINES THAT DOES NOT CLEAR SO EASILY. A second kind of
    log, for important things such as medicines taken, even monthly ones.
    What brought it up: a heartworm pill due on the 9th of last month was
    marked done ahead of giving it, and by the time you checked, the log for
    that date had already been cleared. Its shape is not decided. It may fit
    as an option; if it does not, it becomes a feature of its own. Yours to
    say when.
-5. BACKUPS CARRY THE LOGS, AND A RESTORE BRINGS THEM BACK. Today a backup
+4. BACKUPS CARRY THE LOGS, AND A RESTORE BRINGS THEM BACK. Today a backup
    holds the reminder list and settings, not the logs, so deleting the app
    loses them for good. Open for when it is built: Replace would put the
    backup's logs in place of the phone's; Merge needs a rule for combining
    the two, not yet decided. Your word: the Settings line "Save or restore
    all your data" stands as it is, because the logs join the backup soon.
    Yours to say when.
-6. WHAT IS LEFT OF THE CODE ANALYSIS. Every file has been read against your
+5. WHAT IS LEFT OF THE CODE ANALYSIS. Every file has been read against your
    design, and every finding is settled. The last pieces written wait for
    the next build, Waiting to Be Built 4 and 5. What remains is the leads
    the reading noted and did not follow, which wait until later.
-   To bring up on its own: whether un-checking, deleting, deleting a missed
-   line and reordering should wait for payment after the free month, as
-   they do now.
-7. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose dates
+6. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose dates
    change with the year, such as the holiday dates and the moon dates you
    type in, is worked out once, in one place, at the start of the year, and
    everything else reads the answer. Part of it is already there: the app
@@ -69,9 +61,9 @@ Your decision, given and not written yet, a small piece of its own:
    or Birthdays, which each keep their own date. Not weighed yet; it gets
    its own sitting — what it would take, what it costs, and whether it is
    the better way.
-8. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
+7. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
    it does, nothing on it is corrected. When it comes out is yours to say.
-9. TEST REMINDERS LOADED THROUGH RESTORE. Your idea, and it works with what
+8. TEST REMINDERS LOADED THROUGH RESTORE. Your idea, and it works with what
    is already built: you export your real backup, Replace from a test file,
    use the phone, export the app's own record to be read, then Replace back
    from your real backup. Test Dones belong to test reminders your real
@@ -88,7 +80,7 @@ Your decision, given and not written yet, a small piece of its own:
    sits now is cleared when the Mac restarts; and whether what makes it
    becomes part of the app's code. Its times are worked out when it runs, so
    the set has to be made fresh shortly before you load it.
-10. THE APP'S OWN RECORD TAKES IN EVERY SAVE. Your decision, for when it is
+9. THE APP'S OWN RECORD TAKES IN EVERY SAVE. Your decision, for when it is
    useful: the other Settings saves (your name, the colors, the theme, the
    pop-up style), the Home order, and failed saves. The failed saves are the
    valuable ones — today a failed save shows a pop-up and leaves no trace.
@@ -244,6 +236,37 @@ in docs/handoff-history.md.
      show the year.
    - Add a day of your own, leave its name empty, and tap Save. "Missing
      Name" should come, and the day should not be added.
+9. A FLEXIBLE WEEKLY'S EDIT PAGE SHOWS THE DAY IT NOW COMES ON. Written on
+   the Mac; it needs a new build. Your decisions. The Edit page lights up
+   the day the reminder comes on now, the same day the line under its name
+   says, not the weekday you first picked. After Save it still comes on
+   the day shown, and it starts over only when you pick a different day. If you
+   change only the time, it stays on the day it now comes on and does not
+   go back to the day you first picked. Nothing changes on a Weekly
+   without Flexible. Worth trying:
+   - On a flexible Weekly set for one day, mark it Done on a different
+     day. Open its Edit page: the day you marked it done should be lit.
+   - Tap Save without changing anything. The line under its name should
+     still name that day.
+   - Open it again and change only the time, then Save. The line should
+     name the same day, with the new time.
+   - Open it again, pick a different day, and Save. The line should name
+     the day you picked.
+   - On another flexible Weekly, mark it Done a day or two after its own
+     day. While the tick shows, open its Edit page and Save without
+     changing anything, then un-check it. Its own day should show as
+     missed, and the line under its name should name its own day again.
+10. ONLY ADDING AND CHANGING WAIT FOR PAYMENT. Written on the Mac; it
+   needs a new build. Your decision. After the free month, adding a
+   reminder, changing one, and Replace and Merge on Backup wait until the
+   app is paid for, as before. Un-checking a Done, deleting a reminder,
+   deleting a missed line and reordering a page's reminders no longer
+   wait: they just work, as Done, Snooze, the Log pages, Home and Settings
+   already did. Nothing changes during the free month or once you have
+   paid. To try, once the free month is over: on a reminder page, un-check
+   a Done, swipe a missed line to delete it, hold and slide a row to
+   reorder, and swipe a reminder to delete it. Each should do its thing,
+   with no payment notice. Tap + Add: the notice should still come.
 
 
 BUILT & TO BE TESTED
@@ -479,7 +502,7 @@ is in docs/handoff-history.md.
    in build 144. The line under a flexible Weekly's name showed the
    weekday it was first set to; it now shows the day it comes on, counted
    from the last Done. The Edit page still shows the first weekday; that
-   is What's Next 2. Worth trying:
+   is Waiting to Be Built 9. Worth trying:
    - Turn on Flexible on a Weekly set for one day, and mark it Done on a
      different day. The line under its name should name the day you
      marked it done.

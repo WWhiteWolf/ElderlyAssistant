@@ -3015,7 +3015,10 @@ reason; only the phone could prove it safe to remove. As it was found:
 - **What has to wait after the free month.** The design says adding and
   changing wait, and Done and Snooze still work. In the code, un-checking a
   Done, deleting a reminder, deleting a missed line and reordering all wait
-  too, and bring up the notice. The design names none of them.
+  too, and bring up the notice. The design names none of them. **Answered:
+  only adding, changing, Replace and Merge wait; everything else keeps
+  working** (Patrick). Written in the design under **The free month**, and
+  the four no longer ask, on the Mac.
 - **What the empty corner beside a title shows:** see finding 81.
 
 ### Checked and kept
@@ -3432,7 +3435,9 @@ recorded as Patrick's to say; his answer was to ask what the app's own routine
 already is. It already has one: the control looks normal, and tapping it
 raises the payment notice in place of the thing happening, through the one
 door `addingAndChangingWaits`, which both checks and raises the notice.
-Backup's Replace and Merge use it, and so do the list page's seven places.
+Backup's Replace and Merge use it, and so did the list page's six places; at
+his later decision only its two routes into the form still do, since
+un-check, Delete, deleting a missed line and reordering no longer wait.
 Calendar and Helper were the only two routes into the form that skipped it,
 which is why the form showed for a moment there and went. Both now call the
 same door. As it was found:

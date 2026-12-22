@@ -80,7 +80,11 @@ only shows.
 
 Backup stays available from that notice. The Back up button opens
 Backup. Replace and Merge wait until the purchase is on that phone.
-Not now puts the notice away. Done and Snooze still work. Pay buys
+Not now puts the notice away. Done and Snooze still work. Only adding,
+changing, Replace and Merge wait (Patrick): un-checking a Done, deleting
+a reminder, deleting a missed line, reordering a page's reminders,
+deleting a Log line and Clear All, rearranging Home, and Settings all
+keep working, and none of them brings up the notice. Pay buys
 the one-time purchase `com.molliedog.ElderlyAssistant.full` at $9.99.
 That purchase is in App Store Connect. Its display name and reference
 name are Daily Reminders. The way to pay is on the notice.
@@ -208,6 +212,12 @@ translator and banner boundaries are:
 - **What Save writes for the date** — none, weekday, pickedDate. This
   code is on the translator's table. none drops year, month, and day.
   weekday writes the weekday number as day, and drops year and month.
+  The Edit page shows the day the reminder now comes on, so a flexible
+  Weekly's is the weekday of the Done it counts from (Patrick). Save
+  writes the day shown when the schedule starts again. A Save that goes
+  on with the schedule keeps the day it was set on, and the Done goes on
+  moving it, as a date left alone keeps the series' own day; that keeps
+  an Un-check after it finding what it would have found.
   pickedDate always writes the date picked: an Appointment's day, a
   Birthday's date, and the day a Monthly, Quarterly or Yearly starts from.
   On those three, a weekday pattern is written beside it, and its first
@@ -729,7 +739,10 @@ while the page is open, without leaving the page.
 
 Save writes `timeSetAt` when the day or time is new or changed, or an
 option that is part of the schedule changes, as Flexible, the Monthly
-pair and Holidays are. Holidays changes it when what moves the reminder
+pair and Holidays are. A weekly reminder's day is new only when it differs
+from the day its Edit page showed: a flexible Weekly saved on the day it
+moved to keeps its schedule, and one started again for a new time goes on
+that day (Patrick). Holidays changes it when what moves the reminder
 changes: the side, the holidays ticked, or the date of a day of the
 person's own. A date typed for a holiday is not a Save, and a Skip moves
 with it. Anything at or before it belongs to the old schedule: a moment

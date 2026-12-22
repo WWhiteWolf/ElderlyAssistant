@@ -744,6 +744,26 @@ export function translateReminderItem(item: ReminderItem): ShapedItem {
 }
 
 /**
+ * The weekday picked for a reminder saved by its weekday, as the kinds' table
+ * reads it: nothing for a kind with no weekday, or one with none saved.
+ */
+export function weekdayPickedOf(item: ReminderItem): number | undefined {
+    return rulesByKind[item.kind].weekdayNumberOf?.(item);
+}
+
+/**
+ * The weekday a reminder that repeats by the week comes on now, as the engine
+ * is handed it: a flexible Weekly's is the weekday of the Done it counts from
+ * (Patrick). Nothing for a reminder that does not repeat by the week, or for
+ * a Weekly with no time, which the engine is handed no weekday for. The row's
+ * line and the Edit page both ask it, so the two cannot disagree.
+ */
+export function weekdayComesOnOf(shaped: ShapedItem): number | undefined {
+    if (shaped.repeatUnitCode !== 'week') return undefined;
+    return shaped.repeatWeekdayList?.[0]?.weekdayNumber;
+}
+
+/**
  * Carry the Options fields the engine already knows how to read.
  *
  * The options handed across are those the reminder is offered, as

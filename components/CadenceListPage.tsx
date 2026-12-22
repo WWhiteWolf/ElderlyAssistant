@@ -238,11 +238,7 @@ export default function CadenceListPage({
 
     const undoDone = (id: string) => {
         const item = items.find((one) => one.id === id);
-        if (!item) return;
-        void addingAndChangingWaits().then((waits) => {
-            if (waits) return;
-            confirmUndo(item);
-        });
+        if (item) confirmUndo(item);
     };
 
     const confirmUndo = (item: ReminderItem) => {
@@ -314,21 +310,11 @@ export default function CadenceListPage({
         const held = dragMeta.current;
         if (!held) return;
         const place = dragToIndex.current;
-        void addingAndChangingWaits().then((waits) => {
-            if (waits) return;
-            void applyReminderChange((list) => way.dragTo(list, held.id, place));
-        });
+        void applyReminderChange((list) => way.dragTo(list, held.id, place));
         dragMeta.current = null;
         dragCells.current = null;
         setDrag(null);
     }, [way]);
-
-    const deleteEntry = (id: string) => {
-        void addingAndChangingWaits().then((waits) => {
-            if (waits) return;
-            confirmDelete(id);
-        });
-    };
 
     // Swiping a reminder's own row deletes the whole reminder, and says so
     // plainly when it has missed lines, so no one takes it for a missed time
@@ -356,28 +342,25 @@ export default function CadenceListPage({
     // reminder stays, and its log still shows the day as missed (Patrick,
     // #151-new, #163-new). A folded line takes every day in it (#164-new).
     const deleteMissed = (id: string, line: MissedLine) => {
-        void addingAndChangingWaits().then((waits) => {
-            if (waits) return;
-            const item = items.find((one) => one.id === id);
-            const name = item ? item.label : '';
-            const which = line.days.length === 1
-                ? 'Only this missed time is deleted.'
-                : `These ${line.days.length} missed times are deleted.`;
-            Alert.alert(
-                'Delete missed time',
-                `"${name}"\n${line.words}\n\n${which} The reminder stays, and its log still shows it as missed.`,
-                [
-                    { text: 'Cancel', style: 'cancel' },
-                    {
-                        text: 'Delete',
-                        style: 'destructive',
-                        onPress: () => {
-                            void deleteMissedTimes(id, line.days);
-                        },
+        const item = items.find((one) => one.id === id);
+        const name = item ? item.label : '';
+        const which = line.days.length === 1
+            ? 'Only this missed time is deleted.'
+            : `These ${line.days.length} missed times are deleted.`;
+        Alert.alert(
+            'Delete missed time',
+            `"${name}"\n${line.words}\n\n${which} The reminder stays, and its log still shows it as missed.`,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: () => {
+                        void deleteMissedTimes(id, line.days);
                     },
-                ],
-            );
-        });
+                },
+            ],
+        );
     };
 
     // A reminder's lines under its row: the "Coming up" line first, then its
@@ -550,7 +533,7 @@ export default function CadenceListPage({
                                             if (shown.ticked) undoDone(item.id);
                                             else markDone(item.id, shown.doneTime);
                                         }}
-                                        onDelete={() => deleteEntry(item.id)}
+                                        onDelete={() => confirmDelete(item.id)}
                                         below={linesBelowFor(item)}
                                     />
                                 </MeasuredRow>
