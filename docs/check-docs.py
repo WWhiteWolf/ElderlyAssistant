@@ -39,6 +39,11 @@ from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent
 
+# A session of Memory's chain is written "#31-new" in the older entries and
+# "254-new" in the newer ones. Both spellings are the same number. The
+# lookbehind keeps a number that is part of a longer word out.
+SESSION = re.compile(r"(?<![\w#])#?(\d+)-new\b")
+
 # Past this, the handoff stops being a file that is read whole and starts
 # being one that is skimmed. The number is deliberate rather than felt: a
 # judgment about length is made differently on a tired day, and a number
@@ -51,8 +56,9 @@ HANDOFF_LINE_LIMIT = 400
 # `handoff-history.md`, so they are not reported again.
 # #129, #131, #133, #135, #140 and #143 to #146 have no entry, and are not
 # rebuilt (Patrick, #152-new). #158-new was abandoned with nothing done,
-# and has no entry (Patrick, #159-new).
-KNOWN_GAPS = {14, 15, 86, 99, 129, 131, 133, 135, 140, 143, 144, 145, 146, 158}
+# and has no entry (Patrick, #159-new). 228-new was a failing session whose
+# work was committed at 229-new; it has no entry and is not rebuilt (Patrick).
+KNOWN_GAPS = {14, 15, 86, 99, 129, 131, 133, 135, 140, 143, 144, 145, 146, 158, 228}
 
 
 def handoff_size() -> tuple[bool, str]:
@@ -76,7 +82,7 @@ def history_gaps() -> tuple[bool, str]:
         int(number)
         for line in history.splitlines()
         if re.match(r"#{1,6}\s", line)
-        for number in re.findall(r"#(\d+)-new", line)
+        for number in SESSION.findall(line)
     }
 
     # The highest session anybody has written down anywhere, so the check
@@ -84,7 +90,7 @@ def history_gaps() -> tuple[bool, str]:
     mentioned = set()
     for path in sorted(DOCS.glob("*.md")) + sorted(DOCS.glob("*.txt")):
         mentioned |= {
-            int(n) for n in re.findall(r"#(\d+)-new", path.read_text(encoding="utf-8"))
+            int(n) for n in SESSION.findall(path.read_text(encoding="utf-8"))
         }
     if not mentioned:
         return True, "No sessions mentioned anywhere yet."

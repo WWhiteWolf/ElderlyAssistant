@@ -76,8 +76,9 @@ Each part is done the same way, so the parts can be trusted alike.
 - **The order is part by part:** the engine first, then Options, then each of
   the other parts and pages, each one's findings dealt with while it is in hand.
   A part is finished before the next is opened.
-- **The engine is not finished.** What is left in it is the closed list at the
-  head of part one.
+- **Every part is finished, the leads included** (Patrick). The leads under
+  "Found and not checked" and "Seen in passing" are the record of what was
+  seen; none of them is open work.
 - **The Time zone option is dropped.** Built on the Mac. Nobody used it,
   and it was not worth the trouble it carried; every reminder follows the
   phone. Finding 2 went out with it and was not fixed on its own. The zone
@@ -137,9 +138,6 @@ Each part is done the same way, so the parts can be trusted alike.
 - **The tests are left out of the cleanup.** The ruling is under **Standing
   rulings** in `docs/handoff.md`. So the findings under **Where the tests take
   the easier way** are not worked through.
-- **The work now is the engine, down to the end of its closed list.** The leads under
-  "Found and not checked" wait until later. They are not the analysis asked for, which is what code was
-  built the easy way rather than the right way.
 
 ## The order of the fixes
 

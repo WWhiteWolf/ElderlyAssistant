@@ -238,3 +238,8 @@ instead.
   4.** Students-Assistant is going away, so Memory's own documents are
   the one live engine design. Do not maintain a second current copy in
   that folder.
+- **The documents in `docs` other than `pending.txt` are Claude's working
+  files** (Patrick: "whatever you recommend. these files are for you").
+  Their shape, and where a fact lives, are decided by `docs/index.md` and the
+  writing rules, not asked of him; the one thing brought to him is a fact
+  the index gives no home. `pending.txt` stays his list, in his plain words.

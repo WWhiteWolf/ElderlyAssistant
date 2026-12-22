@@ -9,11 +9,12 @@ does not copy the checks, and it does not keep a run.
 
 ## The Mac checks that stay
 
-They live in `scheduler/tests`. There are 838 of them, in 49
-files. Each one fixes the moment it is about, so the day it is
-run does not change the answer. On Expo 57 all 838 pass, and
-TypeScript is clean. They run with
-`node --experimental-strip-types scheduler/tests/run-all.ts`.
+They live in `scheduler/tests`. There are 1084 of them, in 63
+files, one file to a subject. Each one fixes the moment it is about,
+so the day it is run does not change the answer. On Expo 57 all 1084
+pass, and the type check, `npx tsc`, is silent. They run with
+`node --experimental-strip-types scheduler/tests/run-all.ts`. The
+count is kept here and only here, and it is the run's own number.
 
 What they are about:
 

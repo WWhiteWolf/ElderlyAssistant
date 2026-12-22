@@ -17,6 +17,204 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 256-new (2026-12-21): the record compared with the code and the list and brought into step; the code analysis finished, leads included, and the year's dates settled, both off What's Next; 255-new's entry written after the fact; 232-new and 228-new settled
+
+**Commit.** Patrick said the 255-new session's work was committed.
+
+**The goal.** His opener: `256-new Memory`, with the master hand-off, the
+handoff and the index to read. He said the two sessions before had failed
+badly: he asked what is next, and each brought him things already done, or
+already told done, and half the time nothing had been checked. He asked for
+the working files compared, to coordinate what is and is not done, and for an
+organized understanding of the state of the app. He set the highest model and
+effort.
+
+**What the comparison found.** Read: the live desk files the index names, the
+history by its headings and its two newest entries, and the code behind each
+item the documents call written. Run: the type check, the code checker and
+the test set, which change nothing.
+- The Mac: TypeScript silent, `npx eslint .` gives nothing, the test set runs
+  1084 of 1084.
+- All ten items under On the Mac, Waiting to Be Built are in the code: eight
+  found by reading, the fifth by the checker's run, the fourth (the drawing
+  speed-up taking every page) not run, since it needs the compiler script
+  from the scratch folder.
+- Bucket List is still in the app: `app/bucketlist.tsx`, Helper's choice,
+  the page name. As decided: it comes off when he says.
+- The sitting before this one never closed: the day's pad was not cleared,
+  the history has no entry for it, the Done list's newest line is 254-new's,
+  the master hand-off says "Status at 254-new", and `pending.docx` is behind
+  `pending.txt`. Its work is in the code, the list (Waiting to Be Built 9 and
+  10), the handoff, `rulings.md` and the design; only the trace is missing.
+- Stale counts: the handoff and the master hand-off say 1078 tests;
+  `testing.md` says 838 in 49 files; the count is 1084. The handoff said
+  "Waiting to Be Built 1 to 8" in one place and "1 to 10" in another.
+- `code-analysis.md` still carried "The engine is not finished" and "The work
+  now is the engine" under What Patrick has decided.
+- `check-docs.py`'s history check matches only session numbers written with a
+  leading "#". The chain's headings dropped the "#" at 166-new, so the check
+  has reported an entry for every session ever since without seeing one.
+- The numbers move: the one number 7 meant Bucket List in `pending.txt`, the
+  year's dates in `pending.docx`, and the pages that looked empty in the old
+  Pending. Claude proposed one number for life per item, kept as it moves
+  from section to section. His word: "not now".
+
+**Decided (Patrick).**
+- The code analysis is finished, the leads it noted included. None of the
+  leads is open work. What's Next 5 came off.
+- The year's dates worked out once is done. What's Next 6 came off. What's
+  Next 7 to 9 are now 5 to 7.
+- "With those two off the list I am in agreement with the list."
+- The numbering change: not now.
+
+**Moved here from the handoff, closed with the analysis.** Word for word, so
+nothing is lost; the leads also stand under "Found and not checked" and
+"Seen in passing" in `docs/code-analysis.md` where they were written there.
+
+> **Two leads wait in `docs/code-analysis.md`, neither placed.** Under "Found
+> and not checked": the pop-up cover may put a pop-up on top of the others each
+> time its owner redraws, read and not run. Under "Seen in passing": the name
+> of each thing a page is sent is written once where it is sent and once where
+> it is read.
+
+> Part one: Seen in the check and not placed: a day of the person's own goes
+> to the engine with its name, and nothing there reads it.
+
+> **His idea, not yet weighed: the year's dates worked out once.** Everything
+> whose dates change with the year, such as the holiday dates and the typed
+> moon dates, worked out once, in one place, at the start of the year, with
+> everything else reading the answer. In part already there: `appDateIn` in
+> `holiday-lists.ts` keeps each holiday's date per year, worked out the first
+> time it is asked, while the app is open. Checked: it does not reach the
+> engine's year step, since Yearly reminders and Birthdays each have their
+> own date, moved by Done and Save. Recommended, not yet agreed: in its own
+> sitting, laid out as what it would take, what it costs, and whether it is
+> the better way. To read for it: Holidays' own files, the New Year notice,
+> and every place that asks for a year's dates.
+
+> **Seen in passing, not placed.** The phone reports an alert's moment in
+> seconds, and the app turns it into milliseconds the same way in two places:
+> `deliveredAt` in `scheduler/scheduler.ts` and the tap's `deliveredAt` in
+> `app/_layout.tsx` (seen checking finding 49). A Birthday's "has a month and
+> day" is written by hand in four places. The row's date line and the Edit
+> page name the dated kinds by hand rather than asking the kinds' table.
+> Holidays still reads reminders saved before its redesign, against "do not
+> worry about past saves". Then and Next Day stay on a Monthly, Quarterly or
+> Yearly reminder's own alert on a missing day of the month. Found by
+> reading, not run: Then changes nothing on any kind, since the last day that
+> exists is already kept; Patrick had never heard of the two buttons. Replace
+> writes the reminder list as raw text in the list's own turn, the same shape
+> the typed dates' store now has for theirs; one shared door could serve
+> both, but the list's turn wraps every other setting in the restore, so it
+> is a piece of its own. The Edit page's own noon, where its picker opens for
+> a new reminder, is a different fact from the engine's noon and is in
+> finding 111. The missing-day mark an alert carries is read back by the
+> reconcile and by nothing else.
+
+**Written.** `pending.txt`: What's Next 5 and 6 off, 7 to 9 renumbered 5 to
+7, Done line 329 added. `handoff.md`: the four passages above out, its code
+analysis passage says the analysis is finished and names Waiting to Be Built
+1 to 10, and its pointers to What's Next 8 and 9 now say 6 and 7.
+`code-analysis.md`: under What Patrick has decided, the two stale lines are
+replaced by one that says every part is finished, the leads included. The
+day's pad holds the decisions. Nothing else in the record was touched; the
+stale counts, the missing close of the sitting before, and the checker's
+blind spot wait for his word.
+
+**Written, second piece, at his go.** The test count has its one home in
+`docs/testing.md`, the index's file for what testing has covered, and the
+handoff points there in place of a second copy; the master hand-off's line
+for Daily Reminders is brought to tonight, items 9 and 10 and the analysis
+finished; `docs/check-docs.py` reads a session number written with or
+without the "#", through one pattern, `SESSION`, and now reports no history
+entry for 228-new, 232-new and 255-new; the entry below and Done line 328
+are written for 255-new from the pad's first six lines, marked as written
+after the fact. His word while it was being written: the index says what
+information is recorded where; follow it. The testing file's first shape,
+which pointed at the handoff for the count, was turned round to the index's
+way. 228-new and 232-new are his to say.
+
+**The master hand-off's copies, at his word.** Asked what to do with the
+master hand-off's second copy of the test count, he said: "whatever you
+recommend. these files are for you." Recommended and done: the master
+hand-off carries status, not detail, as its own header says, so its test
+count and its finding counts are out, and it points to `docs/testing.md` for
+the count; the findings' home is `docs/code-analysis.md`. The index gains a
+line for `master-handoff.md` under Elsewhere, since this project writes to it
+at every refresh and the index had no line for it.
+
+**Two gaps the checker named, settled at his word.** 232-new had been
+recorded as 231-new, named so by mistake at its commit: the later of the two
+231-new entries, the engine's list down to three, is 232-new, and its heading
+and Done line 305 now say so, each marked "recorded as 231-new at the time".
+228-new was a failing session whose work was committed at 229-new; it has no
+entry, is not rebuilt, and is on the checker's known gaps with that reason.
+His words: "Record them as settled."
+
+**The close, at his word: "Update the file and wrap this session."** The
+pad's lines went to this entry, to the handoff and to `rulings.md`, and the
+pad is cleared. New in the handoff's standing rulings: what is next is read
+from What's Next in `pending.txt`, each item checked against the code and the
+Done list before it is named; the handoff's open items are not that list.
+New in `rulings.md` under the record: the documents other than `pending.txt`
+are Claude's working files, shaped by the index and the writing rules. Done
+line 329 says the whole sitting. The Word copy of the list is made from the
+text and proved. `testing.docx` is not remade, since he did not ask for it;
+`testing.md` changed only in its count. Nothing in the app changed.
+
+**The state at the close.** TypeScript silent; `npx eslint .` gives nothing;
+the test set runs 1084 of 1084; `check-docs.py` passes on all three
+conditions. Nothing was tried on the phone. Not placed, his to say when:
+the numbering of the list, one number for life per item; the cleaning of
+Built & To Be Tested 1 to 22; the test backup file's home. The code
+checker's fourth condition, a Done line for every sitting, is still offered
+and not answered.
+
+## 255-new (2026-12-21): a flexible Weekly's Edit page shows the day it now comes on, and still comes on it after Save; after the free month only adding, changing, Replace and Merge wait for payment — written at 256-new from the day's pad
+
+**Written after the fact.** This sitting closed without its history entry,
+its Done line or the clearing of the day's pad. What follows is taken from
+the pad as it left it, from `pending.txt`, `rulings.md`, the design and the
+code, by the sitting after. What the pad does not say is not here: the
+opener, the model, the commit question and the order of the turns.
+
+**Decided (Patrick).**
+- A flexible Weekly still comes on the day its Edit page shows after Save,
+  so a new time leaves it on the day it now comes on. The ruling is in
+  `rulings.md` under the reminders and the engine; what counts as a new day
+  is under `timeSetAt` in `docs/designed-implementation.md`.
+- After the free month only adding, changing, Replace and Merge wait for
+  payment; un-check, deleting a reminder, deleting a missed line and
+  reordering stop waiting. Written in the design under **The free month**,
+  in `docs/code-analysis.md` under part four's "Patrick's to say" and where
+  part five describes the payment door, and in `pending.txt`.
+
+**Written on the Mac (Waiting to Be Built 9).**
+- The Edit page lights the day a flexible Weekly comes on now, the same day
+  the row's line names: `weekdayShownOf` in `modules/assemble-form-item.ts`,
+  which `app/item-edit.tsx` asks. After Save it still comes on the day shown,
+  and it starts over only when a different day is picked. Nothing changes on
+  a Weekly without Flexible.
+- Fixed in the same piece, after his check: a Save that goes on with the
+  schedule keeps the saved weekday, so an Un-check after it finds what it
+  would have found.
+- After his third check, "keeps the day" means only the saved day; the
+  ruling, the handoff, `pending.txt` and the pad say what he sees, "still
+  comes on the day shown". A test added for Flexible turned off on a moved
+  Weekly, in `scheduler/tests/flexibleoption.test.ts`.
+- What's Next renumbered when its item came off the list.
+
+**Written on the Mac (Waiting to Be Built 10).**
+- The four taps no longer ask the payment door, in the one list page,
+  `components/CadenceListPage.tsx`: `addingAndChangingWaits` is asked by
+  + Add and by opening a reminder to change it, and by nothing else there.
+  No Mac test reaches a page file, so the phone tries it.
+
+**The state at the pad's last line.** The test set runs 1084 of 1084; the
+type check and the code checker are silent; the Edit page is still taken by
+the drawing speed-up. Nothing was tried on the phone. The Word copy of the
+list was not made.
+
 ## 254-new (2026-12-21): the three typed-date places work one way — a day of one's own is a row whose draft has its own Save, and the Save messages live in one new file
 
 **Commit.** Patrick said the 253-new session's work was committed.
@@ -1182,7 +1380,7 @@ tests pass, eight of them new.
 - **Next.** The last check over the whole engine, in a fresh sitting, then one phone build that carries the whole engine.
 - **Checks.** TypeScript clean; the code checker clean on the lines changed, its older reports on the Edit and Backup pages already in finding 115; 952 of 952. Nothing from this sitting is on the phone.
 
-## 231-new (2026-12-16): the engine's list down to three; findings 18, 23, 29 and 40 fixed, and 11 but for its noon, built on the Mac
+## 232-new (2026-12-16), recorded as 231-new at the time: the engine's list down to three; findings 18, 23, 29 and 40 fixed, and 11 but for its noon, built on the Mac
 
 - **Commit.** Asked; Patrick said the last sitting's work was committed.
 - **The model.** Opus 5.5 on high. The reading was named heavy, the building light to moderate.

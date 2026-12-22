@@ -92,6 +92,10 @@ These are the rulings needed every session. The rest are in
 - **When he asks what is next, Expo 58, the medicines log and the User's
   Guide rewrite are left out.** He knows about them and brings them up
   himself.
+- **What is next is read from What's Next in `docs/pending.txt`, and each
+  item is checked against the code and the Done list before it is named**
+  (Patrick). This handoff's open items are not that list, and go stale. An
+  item that cannot be checked is said to be unchecked, not named as next.
 
 ## What is open in front of it
 
@@ -122,12 +126,6 @@ The same build
 carries the rest of the 250-new and 252-new sittings' code, where nothing he
 sees changes. The account of each sitting is in `docs/handoff-history.md`.
 
-**Two leads wait in `docs/code-analysis.md`, neither placed.** Under "Found
-and not checked": the pop-up cover may put a pop-up on top of the others each
-time its owner redraws, read and not run. Under "Seen in passing": the name
-of each thing a page is sent is written once where it is sent and once where
-it is read.
-
 **The same fault on two more pages, seen while writing the Settings piece,
 not placed.** The list pages read the three times, and Home reads the name,
 and neither says so when the read fails. And a saved time that is damaged
@@ -137,7 +135,7 @@ writes its line in the app's own log. All three are under "Seen in passing"
 in `docs/code-analysis.md`.
 
 **The test backup file is written and proved, and two things about it are
-his to say** (What's Next 8). Nine reminders, reminders only, aimed at what no
+his to say** (What's Next 6). Nine reminders, reminders only, aimed at what no
 check covers. It is in a folder a restart clears:
 `/private/tmp/claude-501/s/970301616121/scratchpad/`, as `test-backup.json`,
 with `make-test-backup.ts`, which makes it, and `verify-test-backup.ts`, which
@@ -185,19 +183,20 @@ carry the logs. They are ordered when the time comes; do not press them.
 file and its
 warning, and the lines written from real alerts. Still noted in
 `docs/pending.txt`: test reminders loaded through Restore and read back from
-the log (What's Next 8), and the log eventually recording every save, failed
-saves included (What's Next 9).
+the log (What's Next 6), and the log eventually recording every save, failed
+saves included (What's Next 7).
 
 **The code analysis: every file read against the design, for shortcuts.**
 What Patrick asked for is an analysis that tells him what code was written
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
-**All five parts are finished, and all of it is on his phone in build 144 but
-what Waiting to Be Built 1 to 8 carry, which waits for a build.** There are
-135 findings: 122 finished, 1 withdrawn, and 12 about the tests and left out.
-None is
-open. Each finished one says so at its heading, and one with something kept
-says what.
+**The analysis is finished, the leads it noted included** (Patrick), **and
+all of it is on his phone in build 144 but what Waiting to Be Built 1 to 10
+carry, which waits for a build.** There are 135 findings: 122 finished, 1
+withdrawn, and 12 about the tests and left out. None is open. The leads under
+"Found and not checked" and "Seen in passing" in `docs/code-analysis.md` are
+the record of what was seen, not open work. Each finished one says so at its
+heading, and one with something kept says what.
 What each part brought is under Built & To Be Tested in `docs/pending.txt`,
 and each sitting's account is in `docs/handoff-history.md`.
 
@@ -207,9 +206,7 @@ check, `scheduler/tests/tree.test.ts`, and the app never makes the word.
 The five parts, and what each one left behind:
 
 - **Part one, the engine and its tests.** Every finding is fixed, and the
-  fresh check found the fixes hold. The leads under "Found and not checked"
-  wait until later. Seen in the check and not placed: a day of the person's
-  own goes to the engine with its name, and nothing there reads it.
+  fresh check found the fixes hold.
 - **Part two, the option folders and the rest of `modules/`,** findings 42
   to 56, 120 and 134. No fault is left in it. The one hand-on kept is the
   pages' read shape, `SavedReminderListRead`, its reason beside it in the
@@ -243,26 +240,13 @@ The five parts, and what each one left behind:
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 1078 of 1078.
+several. The test set passes whole; how many there are is in `docs/testing.md`.
 
 **The model is Patrick's choice at each opening.** He has an upgraded plan with
 bandwidth to spare, and the earlier instruction to keep this work on Opus 5.5
 on high was just for its time (Patrick). Name the load and the setting before
 each piece, unasked. Say so as soon as a sitting has grown too long, before
 the next piece is started.
-
-**His idea, not yet weighed: the year's dates worked out once** (What's
-Next 6). Everything whose dates change with the year, such as the holiday
-dates and the typed moon dates, worked out once, in one place, at the
-start of the year, with everything else reading the answer. In part
-already there: `appDateIn` in `holiday-lists.ts` keeps each holiday's
-date per year, worked out the first time it is asked, while the app is
-open. Checked: it does not reach the engine's year step, since Yearly
-reminders and Birthdays each have their own date, moved by Done and Save.
-Recommended, not yet agreed: in its own sitting,
-laid out as what it would take, what it costs, and whether it is the
-better way. To read for it: Holidays' own files, the New Year notice, and
-every place that asks for a year's dates.
 
 **Also waiting, not placed in the order.** `docs/options.md` compared with
 `docs/reminder-shape.md` and `docs/designed-implementation.md`, for
@@ -278,24 +262,6 @@ is brought in line; the other design documents are not yet searched.
 documents.** The page comes off the app, so the design documents and the code
 analysis are to be checked for what they say about it, and brought in line.
 Not read for it yet.
-
-**Seen in passing, not placed.** The phone reports an alert's moment in
-seconds, and the app turns it into milliseconds the same way in two places:
-`deliveredAt` in `scheduler/scheduler.ts` and the tap's `deliveredAt` in
-`app/_layout.tsx` (seen checking finding 49). A Birthday's "has a month and day" is written
-by hand in four places. The row's date line and the Edit page name the dated
-kinds by hand rather than asking the kinds' table. Holidays still reads reminders saved before its redesign, against "do not
-worry about past saves". Then and Next Day stay on a Monthly,
-Quarterly or Yearly reminder's own alert on a missing day of the month.
-Found by reading, not run: Then changes nothing on any kind, since the last
-day that exists is already kept; Patrick had never heard of the two
-buttons. Replace writes the reminder list as raw text in the list's own
-turn, the same shape the typed dates' store now has for theirs; one shared
-door could serve both, but the list's turn wraps every other setting in the
-restore, so it is a piece of its own. The Edit page's own noon, where its picker opens for a new
-reminder, is a different fact from the engine's noon and is in finding 111.
-The missing-day mark an alert carries is read back by the reconcile and by
-nothing else.
 
 **Survey findings not built, for later.**
 - The reminder kinds: the kinds' table in `translate.ts` holds most of

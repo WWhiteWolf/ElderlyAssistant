@@ -99,3 +99,4 @@ In: one piece of work each, carrying its own answers. Out: the record of what wa
 
 - **`reminder-shape.drawio`** and **`reminder-shape.png`** — the drawing and the picture of the reminder path. They live at `Projects/Reminder Engine/docs-ref/`.
 - **`Publishing-Strategy.docx`** — In: the publishing and business picture for all of Patrick's apps. Out: the north star for publishing sessions. It lives in `Projects/App-Docs/`.
+- **`master-handoff.md`** — In: where every project stands, one line of status each, what is true across them all, and the loose ends belonging to no project; this project's line is brought current at its docs refresh. Out: the opening read for a session whose goal is outside the projects. It lives in `Projects/App-Docs/`.

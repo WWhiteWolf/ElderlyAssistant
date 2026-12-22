@@ -48,22 +48,9 @@ Your decision, given and not written yet, a small piece of its own:
    the two, not yet decided. Your word: the Settings line "Save or restore
    all your data" stands as it is, because the logs join the backup soon.
    Yours to say when.
-5. WHAT IS LEFT OF THE CODE ANALYSIS. Every file has been read against your
-   design, and every finding is settled. The last pieces written wait for
-   the next build, Waiting to Be Built 4 and 5. What remains is the leads
-   the reading noted and did not follow, which wait until later.
-6. THE YEAR'S DATES WORKED OUT ONCE. Your idea: everything whose dates
-   change with the year, such as the holiday dates and the moon dates you
-   type in, is worked out once, in one place, at the start of the year, and
-   everything else reads the answer. Part of it is already there: the app
-   works out each holiday's date for a year the first time anything asks,
-   and keeps it while the app is open. It does not touch Yearly reminders
-   or Birthdays, which each keep their own date. Not weighed yet; it gets
-   its own sitting — what it would take, what it costs, and whether it is
-   the better way.
-7. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
+5. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
    it does, nothing on it is corrected. When it comes out is yours to say.
-8. TEST REMINDERS LOADED THROUGH RESTORE. Your idea, and it works with what
+6. TEST REMINDERS LOADED THROUGH RESTORE. Your idea, and it works with what
    is already built: you export your real backup, Replace from a test file,
    use the phone, export the app's own record to be read, then Replace back
    from your real backup. Test Dones belong to test reminders your real
@@ -80,7 +67,7 @@ Your decision, given and not written yet, a small piece of its own:
    sits now is cleared when the Mac restarts; and whether what makes it
    becomes part of the app's code. Its times are worked out when it runs, so
    the set has to be made fresh shortly before you load it.
-9. THE APP'S OWN RECORD TAKES IN EVERY SAVE. Your decision, for when it is
+7. THE APP'S OWN RECORD TAKES IN EVERY SAVE. Your decision, for when it is
    useful: the other Settings saves (your name, the colors, the theme, the
    pop-up style), the Home order, and failed saves. The failed saves are the
    valuable ones — today a failed save shows a pop-up and leaves no trace.
@@ -627,6 +614,26 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+329. 256-new (2026-12-21) — The working files were compared with the code and
+    with this list, and brought into step. You said the code analysis is
+    finished, the leads it noted included, and that the year's dates worked
+    out once is done; both came off What's Next, and the items under them
+    moved up, so Bucket List is 5, the test reminders 6, and the app's own
+    record 7. With those two off, you said you agree with this list. The stale
+    test counts were brought current, the record checker now catches a sitting
+    with no history entry, and the line below was written for the sitting that
+    left none. The sitting named 231 twice is 232 on its second line, and 228,
+    whose work went in with 229, is a known gap. Nothing in the app changed;
+    the Mac's checks pass.
+
+328. 255-new (2026-12-21) — A flexible Weekly's Edit page now lights the day
+    it comes on now, and after Save it still comes on that day, your ruling
+    (Waiting to Be Built 9). After the free month, un-checking a Done,
+    deleting a reminder, deleting a missed line and reordering no longer
+    wait for payment, your decision (Waiting to Be Built 10). Tests 1084 of
+    1084. This line was owed at that sitting's close and written at
+    256-new's, from the day's pad.
+
 327. 254-new (2026-12-21) — The three places that warn about a typed date
     now work one way (Waiting to Be Built 8). A day of your own on Holidays
     is a row with its name and date; its date opens it, it has its own Save,
@@ -797,13 +804,13 @@ docs/handoff-history.md.
     know is no longer turned away: the rest come in, and the ones left out
     are named before you tap. One thing is left in the engine. Tests 952 of
     952.
-305. 231-new (2026-12-16) — You decided the engine's last findings come
-    before the app's own log. Built on the Mac, and nothing you see
-    changes: four names only the tests used, a length nothing used, wrong
-    comments, and dates and date sums worked out by hand. One small gain: an
-    early reminder set some days before no longer comes an hour off on the
-    night the clocks change. Three things are left in the engine. Tests 952
-    of 952.
+305. 232-new (2026-12-16), recorded as 231-new at the time — You decided the
+    engine's last findings come before the app's own log. Built on the Mac,
+    and nothing you see changes: four names only the tests used, a length
+    nothing used, wrong comments, and dates and date sums worked out by hand.
+    One small gain: an early reminder set some days before no longer comes an
+    hour off on the night the clocks change. Three things are left in the
+    engine. Tests 952 of 952.
 304. 231-new (2026-12-16) — You decided the Bucket List page comes off
     the app for good, so nothing on it is corrected. The red "Coming up"
     line is put back on the Mac in both places it was taken away: a Settings
