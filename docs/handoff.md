@@ -12,33 +12,31 @@ that still governs, not specific tasks that are already done.
 
 **Daily Reminders** is the store name, the purchase name, and the name in
 the app. The id stays `com.molliedog.ElderlyAssistant`. Version 1.1.0,
-build 128, is on the App Store.
-Version 1.2.0 stays off the App Store. The App Store pages, pictures and build history are in
-`docs/connect-submit.md`.
+build 128, is on the App Store. Version 1.2.0 stays off the App Store. The
+App Store pages, pictures and build history are in `docs/connect-submit.md`.
 
-**Expo has a deadline.** Build 128 was built with the iOS 26 tools, on
-Expo's 54 set. The project is on Expo's 57 set, and build 144, made from
-it, is on his iPhone. From April
-2027 an upload has to be built with the iOS 27 tools, so the move to Expo's
-58 set must be done before the first upload from then on. Do not switch
-only the JSON: on an older set that app would build and then not open on
-iOS 27. Build 128 does not have to be replaced for it.
+**Expo has a deadline, and the move is on his phone.** Build 128 was built
+with the iOS 26 tools, on Expo's 54 set. From April 2027 an upload has to
+be built with the iOS 27 tools, which is Expo's 58 set. Build 147, from the
+58 set, is on his iPhone, with its tries under Built & To Be Tested 34 in
+`docs/pending.txt`. Build 128 does not have to be replaced for it.
 
 **Expo goes up one version at a time, in a session of its own.** Expo
 matches the Xcode to each. He tries each one on his phone before the next.
-Expo 57 is on his phone as build 144; 58 is next. Each step may need the
-text-size patch fitted again. A clean install reports six security warnings,
-all inside Expo's own packages; the report's fix is Expo 58's router, so they
-go with that step.
+Each step is installed fresh, with every npm check on, under the ruling in
+`docs/rulings.md`, and may need the text-size patch fitted again; it fitted
+58 unchanged. A fresh install reports advisories inside Expo's own build
+tools, none in code that goes on the phone; npm's offered fixes are
+downgrades and are not taken.
 
-**Build 144 is on his phone.** It carries the whole engine and every one of
-the five parts of the code analysis. He uses it daily and nothing new has
-looked wrong; the designed tests of specific features are not yet done. What
-each part brought and what to try on purpose are in `docs/pending.txt`: what
-is on the phone is under Built & To Be Tested, items 1 to 22, and what is
-written on the Mac and waits for the next build is under On the Mac, Waiting
-to Be Built, items 1 to 11. He has said Expo 58 comes next, in a session of
-its own.
+**Build 147 is on his phone,** and carries everything written. Build 144 was
+in daily use with nothing new looking wrong; 147 is not yet tried. What is
+on the phone to try is under Built & To Be Tested in `docs/pending.txt`, and
+nothing waits for a build.
+
+**The code analysis is finished, the leads it noted included.** Its
+findings, its method and its record are in `docs/code-analysis.md`, and none
+is open. The test count is in `docs/testing.md`.
 
 ## Standing rulings
 
@@ -55,9 +53,6 @@ These are the rulings needed every session. The rest are in
   Do not raise it again. Its two exceptions, the One Time turn and
   Birthdays saved by version 1.0, are in `docs/rulings.md` under the
   reminders and the engine.
-- **The app code is to meet what he asked of it, "unless there's absolutely no
-  way around it"** (Patrick). Every finding of the code analysis is to be done,
-  not only the faults. One that cannot be goes to him with the reason.
 - **Every piece written ends with its own closing check** (Patrick): the
   piece's work is read again against his criterion — no easier way over the
   better or best way; any question goes to the options or to him; the same
@@ -65,9 +60,6 @@ These are the rulings needed every session. The rest are in
   the piece's report says what the check found, or that it found nothing. He
   may ask for the check again; the answer is a real second look, not a
   repeat of "nothing found".
-- **The fixes go part by part** (Patrick): the engine first, then Options, then
-  each of the other parts and pages. A part is finished before the next is
-  opened.
 - **A build sheet is done only when the sitting after it can do the work
   from the sheet alone, reading nothing else** (Patrick). It carries the
   changes themselves, word for word, checked before it is called done.
@@ -93,227 +85,75 @@ These are the rulings needed every session. The rest are in
 - **When he asks what is next, Expo 58, the medicines log and the User's
   Guide rewrite are left out.** He knows about them and brings them up
   himself.
-- **What is next is read from What's Next in `docs/pending.txt`, and each
-  item is checked against the code and the Done list before it is named**
-  (Patrick). This handoff's open items are not that list, and go stale. An
-  item that cannot be checked is said to be unchecked, not named as next.
+- **What is next is read from What's Next in `docs/pending.txt`, and
+  nothing is called next, finished, or still his to say on the word of a
+  document** (Patrick). Each item is checked against the code, the Done list,
+  the history and `docs/rulings.md` before it is named; this handoff's open
+  items are not that list, and go stale. An item that cannot be checked is
+  said to be unchecked. He had been told the engine was finished, and it was
+  not; a finding said a question was still his when he had already answered
+  it.
+- **An answer he has given for a like case covers the new one** (Patrick:
+  "How many times have I been asked the same question about similar
+  issue?"). Before a question goes to him, his answers for the other pages
+  and parts are checked, and where one covers it he is told so, not asked.
+- **A number he says in the chat may belong to either list.** He has What's
+  Next and Built & To Be Tested in front of him at once. Which list he means
+  is asked before anything is searched or said.
+- **The model is his choice at each opening** (Patrick). The load, heavy or
+  light, and the setting it wants are named before each piece, unasked. When
+  a sitting has grown too long, it is said before the next piece is started.
 
 ## What is open in front of it
 
-**First, before anything else in the next session: this file is pruned**
-(Patrick). Finished work has crept in again: the waiting items described in
-full, the account of the code analysis and its five parts, the survey
-findings judged nothing to gain, the offered check-docs condition that
-256-new built, and the phone guidance for the app's own log. Each block is
-tested by the rule in the project's own `CLAUDE.md`: a finished task goes to
-the history if it is not already there, a ruling goes to the standing rulings
-or to `docs/rulings.md`, and only what is undone or unanswered stays. Nothing
-is cut until it exists where it belongs. Expo 58 follows it.
+**Gesture Handler 3 deprecates the way the app writes its gestures.** The
+Home tiles' and the rows' hold-and-slide and tap are written with the
+`Gesture` builders, which version 3 still carries through its older
+detector, so nothing changes on the phone; its maker says the builders go in
+a later version, and the newer way is the hook API, with its own detectors.
+Moving the three gesture places to it is a piece of its own, when he
+chooses, and before the Expo step that drops the old way.
 
-**Build 144 is on his phone, and it carries everything.** He uses it daily
-and nothing new has looked wrong; the designed tests of specific features are
-not yet done. The fresh check of the engine's last fixes, findings 129 to
-133, found they hold, by reading, by searching the whole app and by running. Still
-not covered by any check: the phone, the pages, Done ahead of time, holiday moves
-other than New Year's and Christmas, early reminders on Birthdays, and an alert
-answered with the app closed.
-
-**Eleven items are written on the Mac and wait for a build**, each with what
-to try, under On the Mac, Waiting to Be Built in `docs/pending.txt`: 1, the
-form no longer flashing when adding waits for payment; 2, every pop-up
-naming a reminder by its saved name; 3, Holidays' More about words; 4, the
-drawing speed-up taking every page, where nothing he sees should change; 5,
-the code checker's reports, where nothing he sees should change but one rare
-case on Scheduled Reminders; 6, Settings saying so when it cannot read the
-name and the three times, and reading them again each time it comes into
-view; 7, a time un-checked after its day listed as missed and treated
-as any miss; 8, the three typed-date places working one way, with a
-day of one's own a row whose draft has its own Save; and 9, a flexible
-Weekly's Edit page showing the day it now comes on, which it still comes on
-after Save, under the ruling in `docs/rulings.md`; 10, un-check, Delete,
-deleting a missed line and reordering no longer waiting for payment after the
-free month, under **The free month** in `docs/designed-implementation.md`;
-and 11, the backup carrying the eight page logs, with Replace for a fresh
-start, putting the whole backup in place, and Merge for a phone that already
-has things, adding the reminders and log lines not already there, under
-**Backup** in `docs/designed-implementation.md` and the ruling in
-`docs/rulings.md`. The Backup page's words are his, approved.
-The same build
-carries the rest of the 250-new and 252-new sittings' code, where nothing he
-sees changes. The account of each sitting is in `docs/handoff-history.md`.
-
-**The same fault on two more pages, seen while writing the Settings piece,
-not placed.** The list pages read the three times, and Home reads the name,
-and neither says so when the read fails. And a saved time that is damaged
-reads as the app's own time, everywhere it is read. Seen while writing the
-un-check piece: a second Un-check on a reminder already un-checked still
-writes its line in the app's own log. All three are under "Seen in passing"
-in `docs/code-analysis.md`.
+**The designed tests of specific features are not yet done.** Still not
+covered by any check: the phone, the pages, Done ahead of time, holiday moves
+other than New Year's and Christmas, early reminders on Birthdays, and an
+alert answered with the app closed. The test file under What's Next 4 in
+`docs/pending.txt` is aimed at them.
 
 **The test backup file is written and proved, and two things about it are
-his to say** (What's Next 5). Nine reminders, reminders only, aimed at what no
-check covers. It is in a folder a restart clears:
-`/private/tmp/claude-501/s/970301616121/scratchpad/`, as `test-backup.json`,
-with `make-test-backup.ts`, which makes it, and `verify-test-backup.ts`, which
-proves it. His to say: where it should live, and whether the maker becomes a
-code file, which is his to approve. Its times are worked out when it runs, so
-it is made fresh shortly before he loads it.
+his to say** (What's Next 4): where it should live, and whether its maker
+becomes a code file. It is in a folder a restart clears, which still held it
+on 2026-12-22: `/private/tmp/claude-501/s/970301616121/scratchpad/`, as
+`test-backup.json`, with `make-test-backup.ts`, which makes it, and
+`verify-test-backup.ts`, which proves it. Its times are worked out when it
+runs, so it is made fresh shortly before he loads it.
 
-**Built & To Be Tested's items 1 to 22 are not yet cleaned.** What's Next is
-cut to what he reads; these items still carry lines written for Claude, and
-two of them, 17 and 21, have nothing to try. It waits for his word.
+**His to judge on the phone:** how Home's title looks sitting a touch lower,
+where every page's sits. Put back if he dislikes it.
 
-**Offered and not answered:** a fourth condition for `docs/check-docs.py`,
-that every sitting in the history has a Done line in `pending.txt`, so the
-gap that hid 242-new to 249-new shows itself.
+**Decided and not written, a piece of its own, later:** the card look typed
+out in Settings, Scheduled Reminders and the Log page folds onto the one
+`SettingCard`. It stands at the top of What's Next in `docs/pending.txt`.
 
-- **Do not tell him a part is finished on the word of a document.** He had been
-  told the engine was finished, and it was not.
-- **Do not tell him a thing is still his to say on the word of a document.**
-  Finding 124 said so of a question he had already answered. The Done list in
-  `docs/pending.txt`, the history and `docs/rulings.md` are checked first.
-- **An answer he has given for a like case covers the new one.** Two
-  questions about Settings were put to him for three sessions, though he had
-  answered the same for six other pages: "How many times have I been asked
-  the same question about similar issue?" Before a question goes to him, his
-  answers for the other pages and parts are checked, and where one covers it
-  he is told so, not asked.
-- **A number he says in the chat may belong to either list.** "Number 6 & 7
-  should be already done" was taken as What's Next items, and he had the
-  list of what is on his phone in front of him too. Which list he means is
-  asked before anything is searched or said.
-- **Do not go looking for more rare "Coming up" cases.** "We're going backwards
-  instead of forwards" (Patrick).
-- **His leave to read git ended with the tracing.** A later sitting that
-  needs it asks again (Patrick).
+**Built & To Be Tested's items 1 to 22 are not yet cleaned.** They still
+carry lines written for Claude, and two of them, 17 and 21, have nothing to
+try. It waits for his word.
 
-**Suggested to him and not answered:** each finding carries what was
-checked and what was found, with a test where one can be written; he gets one
-thing to try where it shows on his phone; and what was not checked is said first.
+**Claude's to add, not yet written:** a fourth condition for
+`docs/check-docs.py`, that every sitting in the history has a Done line in
+`pending.txt`, so a gap of several sittings shows itself.
 
-**Not placed, at his word:** the medicines log. It is ordered when the time
-comes; do not press it. Expo 58 he has placed next, in its own session.
-
-**The app's own log is on his phone in build 144** (Built & To Be Tested
-18). Not reachable by the Mac tests, so the phone tries them: Export's rescue
-file and its
-warning, and the lines written from real alerts. Still noted in
-`docs/pending.txt`: test reminders loaded through Restore and read back from
-the log (What's Next 5), and the log eventually recording every save, failed
-saves included (What's Next 6).
-
-**The code analysis: every file read against the design, for shortcuts.**
-What Patrick asked for is an analysis that tells him what code was written
-the easy way rather than the right way. Its findings, its method and the order of the fixes
-are in `docs/code-analysis.md`; a session fixing any of them starts there.
-**The analysis is finished, the leads it noted included** (Patrick), **and
-all of it is on his phone in build 144 but what Waiting to Be Built 1 to 10
-carry, which waits for a build.** There are 135 findings: 122 finished, 1
-withdrawn, and 12 about the tests and left out. None is open. The leads under
-"Found and not checked" and "Seen in passing" in `docs/code-analysis.md` are
-the record of what was seen, not open work. Each finished one says so at its
-heading, and one with something kept says what.
-What each part brought is under Built & To Be Tested in `docs/pending.txt`,
-and each sitting's account is in `docs/handoff-history.md`.
-
-Finding 26 is counted with the tests: everything it names is in the tree's
-check, `scheduler/tests/tree.test.ts`, and the app never makes the word.
-
-The five parts, and what each one left behind:
-
-- **Part one, the engine and its tests.** Every finding is fixed, and the
-  fresh check found the fixes hold.
-- **Part two, the option folders and the rest of `modules/`,** findings 42
-  to 56, 120 and 134. No fault is left in it. The one hand-on kept is the
-  pages' read shape, `SavedReminderListRead`, its reason beside it in the
-  code (Claude's recommendation, Patrick agreed): the guard test keeps every
-  page from naming the list's storage file.
-  - A finding's own account of the code is checked before it is built on: finding
-    45 said the engine already asked `optionsOfferedFor`, and it did not.
-  - A new code file is brought to Patrick before it is made; the index has no home
-    for code files. `modules/row-lines.ts` holds the lines a row shows that are made
-    from the reminder itself (Patrick chose it).
-  - Waiting on Patrick, from the checks of 45 and 48: a Weekly saved with a day
-    and no time shows a blank when-line, not its weekday (Save never writes one);
-    and the when-line shows a date where the kind's table says Save writes a
-    picked date, Claude's chosen fact.
-- **Part three, `constants/`,** findings 57 to 70 in eight pieces in the
-  order Patrick approved, and 135 in a piece of its own. Still his to judge
-  on the phone: the darker small headings and gray hint lettering on Light,
-  at small print's 4.5 to 1 at Middle, with a test holding the condition.
-- **Part four, `components/`,** findings 71 to 94, and 119, in seven pieces
-  in the order Patrick approved. The three typed-date places now work one
-  way, written and waiting for a build (Waiting to Be Built 8): a day of
-  one's own is a row whose draft has its own Save, and the Save messages
-  live in `components/save-messages.ts`. Decided and not written, a piece of
-  its own: the card look typed out in Settings, Scheduled Reminders and the
-  Log page folds onto the one `SettingCard`, later. Still his:
-  how Home's title sitting a touch lower looks on the phone — put back
-  if he dislikes it.
-- **Part five, `app/`,** findings 95 to 118, in ten pieces in the order
-  Patrick approved. What to try is Built & To Be Tested 22.
-
-Before a part's findings are called checked, each one is searched across the
-whole app and its sources are quoted from the file that says them. Each piece
-is checked on the Mac and stops for his review; the phone build waits for
-several. The test set passes whole; how many there are is in `docs/testing.md`.
-
-**The model is Patrick's choice at each opening.** He has an upgraded plan with
-bandwidth to spare, and the earlier instruction to keep this work on Opus 5.5
-on high was just for its time (Patrick). Name the load and the setting before
-each piece, unasked. Say so as soon as a sitting has grown too long, before
-the next piece is started.
-
-**Also waiting, not placed in the order.** `docs/options.md` compared with
-`docs/reminder-shape.md` and `docs/designed-implementation.md`, for
-passages that could drift into a conflict, as the two design documents
-were with each other.
-
-**Also waiting, not placed in the order: approved words quoted in the design
-documents.** His ruling, in `docs/rulings.md`, is that they live in the code only
-and the design points to them. Only the typed-dates passage in `docs/options.md`
-is brought in line; the other design documents are not yet searched.
-
-**Also waiting, not placed in the order: the Bucket List page in the
-documents.** The page comes off the app, so the design documents and the code
-analysis are to be checked for what they say about it, and brought in line.
-Not read for it yet.
-
-**Survey findings not built, for later.**
-- The reminder kinds: the kinds' table in `translate.ts` holds most of
-  each kind, but not the log name for each kind, in
-  `modules/history-log.ts`. The page for each kind is settled: a kind's
-  page is its name, said once in `modules/own-page.ts` (findings 100 and
-  109, fixed). Small gain unless a new kind comes.
-- Banners and their buttons are one catalog already, and each kind's page
-  is five lines onto the shared list page. Nothing to gain there.
-
-**The User's Guide rewrite is a project of its own.** Everything the guide
-needs, the Options page's own words among it, is gathered in
-`docs/guide-changes.md`.
+**Also waiting, not placed in the order.**
+- `docs/options.md` compared with `docs/reminder-shape.md` and
+  `docs/designed-implementation.md`, for passages that could drift into a
+  conflict, as the two design documents were with each other.
+- Approved words quoted in the design documents. His ruling, in
+  `docs/rulings.md`, is that they live in the code only and the design points
+  to them. Only the typed-dates passage in `docs/options.md` is brought in
+  line; the other design documents are not yet searched.
+- The Bucket List page in the documents. The page comes off the app, so the
+  design documents and the code analysis are to be checked for what they say
+  about it, and brought in line. Not read for it yet.
 
 The other noted items, and the tester's join link, are on
 `docs/pending.txt`.
-
-## Facts worth carrying
-
-**The drawing speed-up takes every component and hook in the app,** 83 of
-them, asked of the tool itself over every file that draws. The code checker
-does not show a piece the tool leaves for one of its own limits, so only
-that run says whether a changed page is still taken.
-
-**The code checker gives nothing over the whole project,** `npx eslint .`,
-and no report is switched off by hand.
-
-**The page check reads a list that Expo makes only when it is asked.** The
-TypeScript check holds every page name the app sends someone to against
-`.expo/types/router.d.ts`, which is not kept in git. A test,
-`scheduler/tests/pagelist.test.ts`, fails when that list is behind the files
-in `app/` and says how to make it. The design is under **How a page is sent
-somewhere** in `docs/designed-implementation.md`.
-
-**`elyfont-home/index.html` in THIS project is the SOURCE of the live
-elyfont.com home page.** If it is ever edited, the live copy must be
-re-uploaded to the public `WWhiteWolf/mystery-tracker` repo — upload
-replaces; never rename anything to or from `index.html` there (see
-`MysteryTracker/docs/DEPLOY.md`).

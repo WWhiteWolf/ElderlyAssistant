@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -24,26 +24,21 @@ Your decision, given and not written yet, a small piece of its own:
 - The card look written out on Settings, Scheduled Reminders and the Log
   page folds onto the one card, later.
 
-1. MOVE THE APP TO EXPO 58, one version at a time. Expo 57 is on your
-   phone; 58 is next. Starting April 2027, Apple takes only uploads built
-   with the iOS 27 tools, so this has to be done before your first upload
-   from then on. Build 128 does not have to be replaced for it. Yours to
-   say when.
-2. THE USER'S GUIDE REWRITE, done in one go. The guide has fallen behind
+1. THE USER'S GUIDE REWRITE, done in one go. The guide has fallen behind
    the app: it still describes One Time and Time zone, says a Birthday
    reminder tells the age, says the app leaves 8 places free instead of 3,
    and may still say Weekly has Holidays. The Options page's own words
    wait for it too.
-3. A LOG FOR MEDICINES THAT DOES NOT CLEAR SO EASILY. A second kind of
+2. A LOG FOR MEDICINES THAT DOES NOT CLEAR SO EASILY. A second kind of
    log, for important things such as medicines taken, even monthly ones.
    What brought it up: a heartworm pill due on the 9th of last month was
    marked done ahead of giving it, and by the time you checked, the log for
    that date had already been cleared. Its shape is not decided. It may fit
    as an option; if it does not, it becomes a feature of its own. Yours to
    say when.
-4. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
+3. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
    it does, nothing on it is corrected. When it comes out is yours to say.
-5. TEST REMINDERS LOADED THROUGH RESTORE. Your idea, and it works with what
+4. TEST REMINDERS LOADED THROUGH RESTORE. Your idea, and it works with what
    is already built: you export your real backup, Replace from a test file,
    use the phone, export the app's own record to be read, then Replace back
    from your real backup. Test Dones belong to test reminders your real
@@ -60,7 +55,7 @@ Your decision, given and not written yet, a small piece of its own:
    sits now is cleared when the Mac restarts; and whether what makes it
    becomes part of the app's code. Its times are worked out when it runs, so
    the set has to be made fresh shortly before you load it.
-6. THE APP'S OWN RECORD TAKES IN EVERY SAVE. Your decision, for when it is
+5. THE APP'S OWN RECORD TAKES IN EVERY SAVE. Your decision, for when it is
    useful: the other Settings saves (your name, the colors, the theme, the
    pop-up style), the Home order, and failed saves. The failed saves are the
    valuable ones — today a failed save shows a pop-up and leaves no trace.
@@ -78,206 +73,16 @@ Each of these is written on the Mac and needs a new build before you can
 try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
 
-1. THE FORM NO LONGER FLASHES WHEN ADDING WAITS FOR PAYMENT. Written on the
-   Mac; it needs a new build. After the free month, adding or changing a
-   reminder waits until the app is paid for, and the app's way of saying so
-   is that the button looks normal, you tap it, and the payment notice comes
-   up in place of the thing happening. Calendar and Helper were the only two
-   places that did not do it that way: from either of them the form opened
-   and then disappeared a moment later. They now ask first, like everywhere
-   else, so nothing flashes. Nothing changes while the app is paid for.
-   To try, once the free month is over: open a reminder from Calendar, and
-   start a new one from Helper. Each should bring up the payment notice
-   straight away, with no form appearing first.
-2. EVERY POP-UP CALLS A REMINDER BY ITS SAVED NAME ALONE. Written on the
-   Mac; it needs a new build. Your decision: a pop-up about a Birthday says
-   "Mary Jones", since the reminder's own line carries the birthdate. The
-   Delete pop-ups and the details pop-up on Scheduled Reminders now do, as
-   the others already did, and the row on Scheduled Reminders says the same.
-   The Birthdays page's own row still shows the birthdate. To try, on a
-   birthday: swipe its row to Delete, read the question, then Cancel; and
-   open Scheduled Reminders and tap its row.
-3. HOLIDAYS' "MORE ABOUT" TAKES ITS WORDS FROM THE APP. Written on the
-   Mac; it needs a new build. Your decisions: it now says "You can also add
-   up to 3 days of your own", and "These holidays follow the moon: Start of
-   Ramadan, Eid al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year."
-   Start of Ramadan is the name the Holidays page already shows. To try:
-   open Options on a Monthly, tap Holidays, and open its More about.
-4. THE DRAWING SPEED-UP TAKES EVERY PAGE. Written on the Mac; it needs a
-   new build. The app has a tool that spares a page from being drawn again
-   when nothing on it has changed. It was passing over the shared list
-   page, the opening of the app, Edit, Settings, Backup, and the piece that
-   hands every page its look. It now takes all of them. Nothing you see
-   should change. Worth trying, since the code behind them changed:
-   - Hold and slide a row to reorder, on Daily and on one other page. The
-     rows should make room and land as they do now.
-   - Close the app fully and open it. Answer an alert with Done and
-     another with a Snooze, and tap an alert's own words: its page should
-     open.
-   - Add a new reminder and Save. Then make one from Helper and Save: its
-     own page should open with it outlined.
-   - On a new Appointment, tap two early reminders on and one off again,
-     then Save. The one left on should come.
-   - Open Settings. Your name and the three times should be there.
-   - On Backup, tap Replace from Backup, pick a file, and tap Cancel at
-     the question.
-   - Switch Light and Dark and change Popup Colors, then bring up any
-     pop-up. It should look as it does now.
-5. THE CODE CHECKER'S SMALL REPORTS ARE ALL ANSWERED. Written on the Mac;
-   it needs a new build. The checker that reads the code now finds nothing
-   anywhere in it. Nothing you see should change, but for one rare case:
-   on Scheduled Reminders, the headings and each row's day are now worked
-   out at the same moment, so a row under This Week can no longer lose its
-   day when the page has been left open past midnight. Worth trying, since
-   the code behind them changed:
-   - Open Feedback on Settings, type something, and Cancel. Open it again:
-     it should be empty, with the rating at 50%.
-   - Open Options on a reminder, open one option, tap Done, and open
-     Options again: it should start on the list.
-   - From Helper, make a new reminder and Save: its own page should open
-     with it outlined. Tap the row: the outline should go.
-   - Close the app fully and open it on Dark: it should open dark, with
-     no flash of light.
-   - Read the Backup page and Feedback: the words with an apostrophe,
-     such as "backup's" and "I'd love to hear it", should read as before.
-   The same build carries three small tidyings where nothing you see
-   changes: a page reads what it is sent only as it opens; the "yes" one
-   page sends another is written in one place; and the Mac's check on
-   page names now looks at every place the app sends you to a page.
-6. SETTINGS WORKS AS EVERY OTHER PAGE DOES. Written on the Mac; it needs a
-   new build. Your decision. If the phone cannot read your name and your
-   three times, Settings says so: "Daily Reminders could not read your name
-   and reminder times. Your name and times on this phone were left alone.
-   Close Daily Reminders and reopen it. If this warning is still here, tap
-   Feedback." The warning stands in place of your name, and the three times
-   are not shown, so the app's own times never look like yours. Its
-   Feedback button opens Feedback right there on Settings. And Settings
-   reads your name and times again each time you come back to it. There is
-   no way to make the warning come on purpose. Worth trying, since the code
-   behind them changed:
-   - Change your morning time and Save. The new time should show.
-   - Tap your name, type a new one, and Save. The new name should show, and
-     Home should greet you by it.
-   - Tap your name and start typing. Leave the app for a moment and come
-     back: what you typed should still be there.
-   - Open Feedback from its row on Settings, then Cancel.
-7. UN-CHECK AFTER ITS DAY IS LISTED AS MISSED. Written on the Mac; it needs
-   a new build. Your decision. When you un-check something after its day
-   has gone by, that day is listed as missed at once and treated as any
-   miss: its red "Missed" line shows for as long as its answer to "If it is
-   missed" keeps it, with Done and Snooze on that line; its log gets a
-   "Missed" line; and the notice names it the next time you open the app.
-   It is the same whether you had marked it Done on time, ahead of time or
-   late, and an Appointment shows its missed line too. Un-checked on its
-   own day, nothing changes: it goes back to not done, and the next morning
-   decides as usual. On "Drop it" there is no missed line, as with any
-   miss; the notice names it once and the log keeps it. A missed line that
-   Done had already cleared away still does not come back. After Replace
-   from a backup, a miss listed this way since the backup was made is not
-   put back, as with any miss since the backup. Worth trying:
-   - On a Weekly set to "Hold it until I delete it", tap Done on its day.
-     Two days later, tap the tick and Mark not done. "Missed" with that day
-     should show under it, with Done and Snooze on that line, and the row
-     should wait for next week. Close the app and open it: the notice
-     should name it.
-   - Let a Monthly go a day past its date, tap Done on it, and the next day
-     un-check it. Its row should show its old date again, with its "Missed"
-     line under it.
-   - Tap Done on something today and un-check it today. Nothing should say
-     missed.
-   - Open its Log after the first one: a "Missed" line for that day should
-     be on top, above the Done line.
-8. THE THREE PLACES THAT WARN ABOUT A TYPED DATE WORK ONE WAY. Written on
-   the Mac; it needs a new build. Your decision. A day of your own on
-   Holidays now shows as a row with its name and date, like a holiday.
-   Tap its date to open it; it has its own Save, like the Edit page and
-   Save date, and Save closes it back into the row. Its name and date
-   change nothing until you tap Save. One box is open at a time, so
-   opening another one, or leaving, drops a change you did not save. "Add
-   a day of your own" opens an empty day, which becomes a row when you tap
-   its Save. A day needs a name before its Save will take it, with the
-   Edit page's own message, "Please enter a name." The line under
-   the box that said your day keeps the date the arrows show is gone. All
-   three give one message: "The typed date is not a real one. Fix the box
-   outlined in red, then save." Each Save closes the keyboard first, so the
-   red outline is showing when the message comes. Worth trying:
-   - On a Monthly, open Options, then Holidays. Tap Add a day of your own,
-     type a name and a date, and tap Save: it should close into a row with
-     that name and date. Tap Done and Save the reminder, then open it
-     again: the row should be there.
-   - Tap that row's date, change the name, and tap a holiday's question
-     marks without Save. The day's row should keep its old name.
-   - Type 02/30/27 in a day's date box and tap Save straight away, with the
-     keyboard still up. The keyboard should go, the box should be outlined
-     in red, and the message should come.
-   - Tap a holiday's question marks, type 02/30/27, and tap Save date with
-     the keyboard still up. The same should happen, with the same message.
-   - On an Appointment, add a day of your own in next year. Its row should
-     show the year.
-   - Add a day of your own, leave its name empty, and tap Save. "Missing
-     Name" should come, and the day should not be added.
-9. A FLEXIBLE WEEKLY'S EDIT PAGE SHOWS THE DAY IT NOW COMES ON. Written on
-   the Mac; it needs a new build. Your decisions. The Edit page lights up
-   the day the reminder comes on now, the same day the line under its name
-   says, not the weekday you first picked. After Save it still comes on
-   the day shown, and it starts over only when you pick a different day. If you
-   change only the time, it stays on the day it now comes on and does not
-   go back to the day you first picked. Nothing changes on a Weekly
-   without Flexible. Worth trying:
-   - On a flexible Weekly set for one day, mark it Done on a different
-     day. Open its Edit page: the day you marked it done should be lit.
-   - Tap Save without changing anything. The line under its name should
-     still name that day.
-   - Open it again and change only the time, then Save. The line should
-     name the same day, with the new time.
-   - Open it again, pick a different day, and Save. The line should name
-     the day you picked.
-   - On another flexible Weekly, mark it Done a day or two after its own
-     day. While the tick shows, open its Edit page and Save without
-     changing anything, then un-check it. Its own day should show as
-     missed, and the line under its name should name its own day again.
-10. ONLY ADDING AND CHANGING WAIT FOR PAYMENT. Written on the Mac; it
-   needs a new build. Your decision. After the free month, adding a
-   reminder, changing one, and Replace and Merge on Backup wait until the
-   app is paid for, as before. Un-checking a Done, deleting a reminder,
-   deleting a missed line and reordering a page's reminders no longer
-   wait: they just work, as Done, Snooze, the Log pages, Home and Settings
-   already did. Nothing changes during the free month or once you have
-   paid. To try, once the free month is over: on a reminder page, un-check
-   a Done, swipe a missed line to delete it, hold and slide a row to
-   reorder, and swipe a reminder to delete it. Each should do its thing,
-   with no payment notice. Tap + Add: the notice should still come.
-
-11. BACKUPS CARRY THE LOGS, AND REPLACE AND MERGE EACH HAVE A JOB. Written
-   on the Mac; it needs a new build. Your decisions. Export Backup now saves
-   each page's log in the file, with your reminders, settings and home
-   arrangement. Replace is for a fresh start, such as after the app is
-   installed again: it puts the whole backup in place of what is here, logs
-   included, and nothing done on the phone since the backup was made is
-   kept. Merge is for a phone that already has reminders: it keeps
-   everything here and adds from the backup only what is not already here,
-   reminders and log lines alike, and leaves Settings and the home
-   arrangement. The Backup page and its two questions say so in their own
-   words. A backup made by build 144 or earlier has no logs in it and still
-   loads; Replace from it leaves the logs on the phone as they are. To try:
-   - Mark something Done and export a backup. Swipe that Done's line off its
-     page's log, then Merge from the backup. The line should be back, in its
-     place by day.
-   - Mark another thing Done, then Replace from that same backup. Its page's
-     log should show only what the backup had, and the second Done should be
-     gone from its reminder as well.
-   - Replace from a backup made by build 144. Your logs should stay as they
-     are.
-
+Nothing right now.
 
 BUILT & TO BE TESTED
 ------------------------------------------------------------------
-Each of these is on your phone in build 144, and what is left of each is
-trying it. What each one changed is in What is done, and the fuller story
+Each of these is on your phone, in build 144 or build 147 as its line says,
+and what is left of each is trying it. What each one changed is in What is done, and the fuller story
 is in docs/handoff-history.md.
 
-1. WHAT TO LOOK FOR ON YOUR PHONE. Build 144 is on it. It carries
-   everything written so far. What you will see, besides items 2 to 22 here:
+1. WHAT TO LOOK FOR ON YOUR PHONE. Build 147 is on it. It carries
+   everything written so far. What you will see, besides items 2 to 34 here:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -582,6 +387,221 @@ is in docs/handoff-history.md.
    - Open each page from Home, step Calendar from December into January,
      and open a page's Log and tap Back.
 
+23. THE FORM NO LONGER FLASHES WHEN ADDING WAITS FOR PAYMENT. On your phone
+   in build 147. After the free month, adding or changing a reminder waits
+   until the app is paid for, and the app's way of saying so is that the
+   button looks normal, you tap it, and the payment notice comes up in place
+   of the thing happening. Calendar and Helper were the only two places that
+   did not do it that way: from either of them the form opened and then
+   disappeared a moment later. They now ask first, like everywhere else, so
+   nothing flashes. Nothing changes while the app is paid for. To try, once
+   the free month is over: open a reminder from Calendar, and start a new
+   one from Helper. Each should bring up the payment notice straight away,
+   with no form appearing first.
+24. EVERY POP-UP CALLS A REMINDER BY ITS SAVED NAME ALONE. On your phone in
+   build 147. Your decision: a pop-up about a Birthday says "Mary Jones",
+   since the reminder's own line carries the birthdate. The Delete pop-ups
+   and the details pop-up on Scheduled Reminders now do, as the others
+   already did, and the row on Scheduled Reminders says the same. The
+   Birthdays page's own row still shows the birthdate. To try, on a
+   birthday: swipe its row to Delete, read the question, then Cancel; and
+   open Scheduled Reminders and tap its row.
+25. HOLIDAYS' "MORE ABOUT" TAKES ITS WORDS FROM THE APP. On your phone in
+   build 147. Your decisions: it now says "You can also add up to 3 days of
+   your own", and "These holidays follow the moon: Start of Ramadan, Eid
+   al-Fitr, Eid al-Adha, Diwali, Holi, and Lunar New Year." Start of Ramadan
+   is the name the Holidays page already shows. To try: open Options on a
+   Monthly, tap Holidays, and open its More about.
+26. THE DRAWING SPEED-UP TAKES EVERY PAGE. On your phone in build 147. The
+   app has a tool that spares a page from being drawn again when nothing on
+   it has changed. It was passing over the shared list page, the opening of
+   the app, Edit, Settings, Backup, and the piece that hands every page its
+   look. It now takes all of them. Nothing you see should change. Worth
+   trying, since the code behind them changed:
+   - Hold and slide a row to reorder, on Daily and on one other page. The
+     rows should make room and land as they do now.
+   - Close the app fully and open it. Answer an alert with Done and
+     another with a Snooze, and tap an alert's own words: its page should
+     open.
+   - Add a new reminder and Save. Then make one from Helper and Save: its
+     own page should open with it outlined.
+   - On a new Appointment, tap two early reminders on and one off again,
+     then Save. The one left on should come.
+   - Open Settings. Your name and the three times should be there.
+   - On Backup, tap Replace from Backup, pick a file, and tap Cancel at
+     the question.
+   - Switch Light and Dark and change Popup Colors, then bring up any
+     pop-up. It should look as it does now.
+27. THE CODE CHECKER'S SMALL REPORTS ARE ALL ANSWERED. On your phone in
+   build 147. The checker that reads the code now finds nothing anywhere in
+   it. Nothing you see should change, but for one rare case: on Scheduled
+   Reminders, the headings and each row's day are now worked out at the same
+   moment, so a row under This Week can no longer lose its day when the page
+   has been left open past midnight. Worth trying, since the code behind
+   them changed:
+   - Open Feedback on Settings, type something, and Cancel. Open it again:
+     it should be empty, with the rating at 50%.
+   - Open Options on a reminder, open one option, tap Done, and open
+     Options again: it should start on the list.
+   - From Helper, make a new reminder and Save: its own page should open
+     with it outlined. Tap the row: the outline should go.
+   - Close the app fully and open it on Dark: it should open dark, with
+     no flash of light.
+   - Read the Backup page and Feedback: the words with an apostrophe,
+     such as "backup's" and "I'd love to hear it", should read as before.
+   The same build carries three small tidyings where nothing you see
+   changes: a page reads what it is sent only as it opens; the "yes" one
+   page sends another is written in one place; and the Mac's check on
+   page names now looks at every place the app sends you to a page.
+28. SETTINGS WORKS AS EVERY OTHER PAGE DOES. On your phone in build 147.
+   Your decision. If the phone cannot read your name and your three times,
+   Settings says so: "Daily Reminders could not read your name and reminder
+   times. Your name and times on this phone were left alone. Close Daily
+   Reminders and reopen it. If this warning is still here, tap Feedback."
+   The warning stands in place of your name, and the three times are not
+   shown, so the app's own times never look like yours. Its Feedback button
+   opens Feedback right there on Settings. And Settings reads your name and
+   times again each time you come back to it. There is no way to make the
+   warning come on purpose. Worth trying, since the code behind them
+   changed:
+   - Change your morning time and Save. The new time should show.
+   - Tap your name, type a new one, and Save. The new name should show, and
+     Home should greet you by it.
+   - Tap your name and start typing. Leave the app for a moment and come
+     back: what you typed should still be there.
+   - Open Feedback from its row on Settings, then Cancel.
+29. UN-CHECK AFTER ITS DAY IS LISTED AS MISSED. On your phone in build 147.
+   Your decision. When you un-check something after its day has gone by,
+   that day is listed as missed at once and treated as any miss: its red
+   "Missed" line shows for as long as its answer to "If it is missed" keeps
+   it, with Done and Snooze on that line; its log gets a "Missed" line; and
+   the notice names it the next time you open the app. It is the same
+   whether you had marked it Done on time, ahead of time or late, and an
+   Appointment shows its missed line too. Un-checked on its own day, nothing
+   changes: it goes back to not done, and the next morning decides as usual.
+   On "Drop it" there is no missed line, as with any miss; the notice names
+   it once and the log keeps it. A missed line that Done had already cleared
+   away still does not come back. After Replace from a backup, a miss listed
+   this way since the backup was made is not put back, as with any miss
+   since the backup. Worth trying:
+   - On a Weekly set to "Hold it until I delete it", tap Done on its day.
+     Two days later, tap the tick and Mark not done. "Missed" with that day
+     should show under it, with Done and Snooze on that line, and the row
+     should wait for next week. Close the app and open it: the notice
+     should name it.
+   - Let a Monthly go a day past its date, tap Done on it, and the next day
+     un-check it. Its row should show its old date again, with its "Missed"
+     line under it.
+   - Tap Done on something today and un-check it today. Nothing should say
+     missed.
+   - Open its Log after the first one: a "Missed" line for that day should
+     be on top, above the Done line.
+30. THE THREE PLACES THAT WARN ABOUT A TYPED DATE WORK ONE WAY. On your
+   phone in build 147. Your decision. A day of your own on Holidays now
+   shows as a row with its name and date, like a holiday. Tap its date to
+   open it; it has its own Save, like the Edit page and Save date, and Save
+   closes it back into the row. Its name and date change nothing until you
+   tap Save. One box is open at a time, so opening another one, or leaving,
+   drops a change you did not save. "Add a day of your own" opens an empty
+   day, which becomes a row when you tap its Save. A day needs a name before
+   its Save will take it, with the Edit page's own message, "Please enter a
+   name." The line under the box that said your day keeps the date the
+   arrows show is gone. All three give one message: "The typed date is not a
+   real one. Fix the box outlined in red, then save." Each Save closes the
+   keyboard first, so the red outline is showing when the message comes.
+   Worth trying:
+   - On a Monthly, open Options, then Holidays. Tap Add a day of your own,
+     type a name and a date, and tap Save: it should close into a row with
+     that name and date. Tap Done and Save the reminder, then open it
+     again: the row should be there.
+   - Tap that row's date, change the name, and tap a holiday's question
+     marks without Save. The day's row should keep its old name.
+   - Type 02/30/27 in a day's date box and tap Save straight away, with the
+     keyboard still up. The keyboard should go, the box should be outlined
+     in red, and the message should come.
+   - Tap a holiday's question marks, type 02/30/27, and tap Save date with
+     the keyboard still up. The same should happen, with the same message.
+   - On an Appointment, add a day of your own in next year. Its row should
+     show the year.
+   - Add a day of your own, leave its name empty, and tap Save. "Missing
+     Name" should come, and the day should not be added.
+31. A FLEXIBLE WEEKLY'S EDIT PAGE SHOWS THE DAY IT NOW COMES ON. On your
+   phone in build 147. Your decisions. The Edit page lights up the day the
+   reminder comes on now, the same day the line under its name says, not the
+   weekday you first picked. After Save it still comes on the day shown, and
+   it starts over only when you pick a different day. If you change only the
+   time, it stays on the day it now comes on and does not go back to the day
+   you first picked. Nothing changes on a Weekly without Flexible. Worth
+   trying:
+   - On a flexible Weekly set for one day, mark it Done on a different
+     day. Open its Edit page: the day you marked it done should be lit.
+   - Tap Save without changing anything. The line under its name should
+     still name that day.
+   - Open it again and change only the time, then Save. The line should
+     name the same day, with the new time.
+   - Open it again, pick a different day, and Save. The line should name
+     the day you picked.
+   - On another flexible Weekly, mark it Done a day or two after its own
+     day. While the tick shows, open its Edit page and Save without
+     changing anything, then un-check it. Its own day should show as
+     missed, and the line under its name should name its own day again.
+32. ONLY ADDING AND CHANGING WAIT FOR PAYMENT. On your phone in build 147.
+   Your decision. After the free month, adding a reminder, changing one, and
+   Replace and Merge on Backup wait until the app is paid for, as before.
+   Un-checking a Done, deleting a reminder, deleting a missed line and
+   reordering a page's reminders no longer wait: they just work, as Done,
+   Snooze, the Log pages, Home and Settings already did. Nothing changes
+   during the free month or once you have paid. To try, once the free month
+   is over: on a reminder page, un-check a Done, swipe a missed line to
+   delete it, hold and slide a row to reorder, and swipe a reminder to
+   delete it. Each should do its thing, with no payment notice. Tap + Add:
+   the notice should still come.
+
+33. BACKUPS CARRY THE LOGS, AND REPLACE AND MERGE EACH HAVE A JOB. On your
+   phone in build 147. Your decisions. Export Backup now saves each page's
+   log in the file, with your reminders, settings and home arrangement.
+   Replace is for a fresh start, such as after the app is installed again:
+   it puts the whole backup in place of what is here, logs included, and
+   nothing done on the phone since the backup was made is kept. Merge is for
+   a phone that already has reminders: it keeps everything here and adds
+   from the backup only what is not already here, reminders and log lines
+   alike, and leaves Settings and the home arrangement. The Backup page and
+   its two questions say so in their own words. A backup made by build 144
+   or earlier has no logs in it and still loads; Replace from it leaves the
+   logs on the phone as they are. To try:
+   - Mark something Done and export a backup. Swipe that Done's line off its
+     page's log, then Merge from the backup. The line should be back, in its
+     place by day.
+   - Mark another thing Done, then Replace from that same backup. Its page's
+     log should show only what the backup had, and the second Done should be
+     gone from its reminder as well.
+   - Replace from a backup made by build 144. Your logs should stay as they
+     are.
+
+34. THE APP IS ON EXPO 58. On your phone in build 147. Expo's 58 set is the
+   one built for iOS 27, which Apple asks for from April 2027. Every library
+   came up to 58's own version, installed fresh with every check on. The
+   reading that puts your text size into the first screen fitted the new
+   display code unchanged. The part that handles touches went up a whole
+   version; the app keeps writing its gestures the old way, which the new
+   version still carries, so nothing you see should change. Two small things
+   were brought in line with 58: the backup file is fully written before the
+   share screen opens, and the app's check for a return from the background
+   allows for a phone that has not yet said what state the app is in. The
+   Mac checks all pass. Worth trying, since the whole set underneath
+   changed:
+   - Set the phone's text size large. Close the app fully and open it: the
+     first screen should be large. Put it in the background and bring it
+     back: still large.
+   - Hold and slide a Home tile to reorder, and a row on Daily. Swipe a
+     reminder row, a missed line and a log line to Delete.
+   - Export a backup and share it to Files. Open it: your reminders and
+     logs should be in it.
+   - Tap an alert's own words with the app closed: its page should open.
+     Answer another with Done.
+   - Turn the phone sideways on a page and back.
+   - Switch Light and Dark, and open any pop-up.
+
 
 NOTED, NOT STARTED
 ------------------------------------------------------------------
@@ -627,6 +647,17 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+331. 258-new (2026-12-22) — The hand-off pruned of finished work, at your
+    word. The app moved to Expo 58 on the Mac, the set built for iOS 27:
+    every library at 58's version, installed fresh with every check on; the
+    text size reading fitted unchanged; the touch library went up a whole
+    version, with the app's gestures kept the old way it still carries; the
+    backup file is written before the share screen opens; the Mac checks all
+    pass (Waiting to Be Built 12). What's Next 1 came off, so the guide
+    rewrite is 1, the medicines log 2, Bucket List 3, the test reminders 4,
+    and the app's own record 5. Build 147 is on your phone, so Waiting to Be
+    Built 1 to 12 are Built & To Be Tested 23 to 34.
 
 330. 257-new (2026-12-21) — Backups carry the eight page logs, and Replace and
     Merge each have a job, your decisions: Replace is for a fresh start and

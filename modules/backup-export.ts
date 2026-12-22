@@ -33,7 +33,7 @@ async function saveBackupIntoChosenFolder(json: string, fileName: string): Promi
         throw error;
     }
     const file = directory.createFile(fileName, 'application/json');
-    file.write(json);
+    await file.write(json);
     Alert.alert('Backup saved', `Your backup was saved as ${fileName}.`);
 }
 
@@ -51,7 +51,7 @@ async function shareBackup(data: BackupData): Promise<void> {
         const file = new File(Paths.cache, fileName);
         if (file.exists) file.delete();
         file.create();
-        file.write(json);
+        await file.write(json);
 
         const canShare = await Sharing.isAvailableAsync();
         if (!canShare) {

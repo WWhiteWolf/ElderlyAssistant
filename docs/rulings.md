@@ -84,6 +84,9 @@ instead.
   again. What counts as a new day is under `timeSetAt` in
   `docs/designed-implementation.md`.
 
+- **Do not go looking for more rare "Coming up" cases** (Patrick: "We're
+  going backwards instead of forwards").
+
 ## The app's design
 
 - **Build modular.** Each piece goes in or comes out whole, with no
@@ -146,6 +149,10 @@ instead.
   apply to every reminder.** A single reminder has no times of its own;
   Patrick weighed that for Appointments and chose the one set.
 
+- **A new code file is brought to Patrick before it is made** (Patrick). The
+  index covers only the documents, so where a new code file goes is his to
+  agree first.
+
 ## The User's Guide
 
 - **The User's Guide gets a whole rewrite later** (Patrick, 170-new).
@@ -172,7 +179,9 @@ instead.
   paid agreement are that same account.
 - **Each Expo step is installed fresh, with every npm check on.** Delete
   `node_modules` and `package-lock.json`, then install. Installing over the
-  old set stopped on a false conflict that a clean install does not have. Do
+  old set stopped on a false conflict that a clean install does not have: the
+  date picker's optional peer on react-native-windows, which wants an older
+  React Native. Do
   not turn the checks off with `legacy-peer-deps` or `--force`.
 
 ## Android and Google Play
@@ -251,3 +260,16 @@ instead.
   Their shape, and where a fact lives, are decided by `docs/index.md` and the
   writing rules, not asked of him; the one thing brought to him is a fact
   the index gives no home. `pending.txt` stays his list, in his plain words.
+
+- **Git is not read from a sitting.** His leave to read it for the tracing of
+  where the faults came from ended with the tracing; a later sitting that
+  needs it asks again (Patrick).
+- **Every finding of the code analysis is to be done, not only the faults**
+  (Patrick: the app code is to meet what he asked of it, "unless there's
+  absolutely no way around it"). One that cannot be goes to him with the
+  reason. The fixes go part by part, the engine first, then Options, then
+  each of the other parts and pages, a part finished before the next is
+  opened. The analysis is finished; its record is `docs/code-analysis.md`.
+- **A finding's own account of the code is checked before it is built on.**
+  Finding 45 said the engine already asked `optionsOfferedFor`, and it did
+  not. Each claim is read against the file before it is written or acted on.

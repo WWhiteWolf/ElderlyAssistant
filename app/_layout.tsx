@@ -61,6 +61,11 @@ void SplashScreen.preventAutoHideAsync().catch(() => {
 const openingCycle = rootOpeningCycle();
 const shouldHandleResponse = persistedResponseChecker(phoneStorage);
 
+/** Whether the phone has the app out of view: on its way out, or in the background. */
+function appIsAway(state: string | null | undefined): boolean {
+  return state === 'inactive' || state === 'background';
+}
+
 function RootHousing() {
   const router = useRouter();
   const rootNavigationState = useRootNavigationState();
@@ -146,11 +151,11 @@ function RootHousing() {
 
     appStateRef.current = AppState.currentState;
     const sub = AppState.addEventListener('change', (next) => {
-      if (next.match(/inactive|background/)) {
+      if (appIsAway(next)) {
         openingCycle.prepareForNext();
       }
       if (
-        appStateRef.current.match(/inactive|background/)
+        appIsAway(appStateRef.current)
         && next === 'active'
       ) {
         void openingCycle.begin(openingWork);

@@ -6,6 +6,7 @@ import {
     StyleSheet,
     Text,
     View,
+    type HostInstance,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
@@ -183,7 +184,7 @@ export default function CadenceListPage({
     const snoozeCanSkip = snoozeFor && snoozeTarget ? canSkipNow(snoozeTarget, snoozeFor.due) : false;
     const visibleRef = useNewest(visible);
     const rowSlots = useRef<Record<string, { y: number; h: number }>>({});
-    const listFrame = useRef<View>(null);
+    const listFrame = useRef<HostInstance>(null);
     const listTop = useRef(0);
     const scrolled = useRef(0);
     const sectionY = useRef(0);

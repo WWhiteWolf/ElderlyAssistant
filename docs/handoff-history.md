@@ -17,6 +17,148 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 258-new (2026-12-22): the handoff pruned of the finished work that had crept in, each block found where it belongs before it was cut; five rulings to the rulings file and four new standing rulings; Expo 58 in on the Mac, every check passing
+
+**Commit.** Patrick said the 257-new session's work was committed.
+
+**The goal.** His opener: `258-new Memory build with Expo 58`, with the
+master hand-off, the handoff and the index to read by hand, and no edits
+without an explicit go. The handoff had placed the pruning before Expo 58;
+told of the two, he said: do the handoff pruning, then the Expo 58 piece.
+
+**The pruning, under the writing rules.** Each block of the handoff's open
+items was tested by the project's rule, and nothing was cut until it was
+found where it belongs: in `pending.txt`, in `code-analysis.md`, in
+`rulings.md` or in this file. The handoff went from 319 lines to 186.
+- Cut, because another file holds it: the eleven waiting items described in
+  full (Waiting to Be Built 1 to 11, each with what to try); the account of
+  the code analysis and its five parts (this file's entries for each part,
+  and `code-analysis.md`, which places finding 26 with the tests and keeps
+  the pages' read shape, `SavedReminderListRead`, with its reason); the
+  phone guidance for the app's own log (Built & To Be Tested 18, What's Next
+  5 and 6); the three leads seen while writing the Settings and un-check
+  pieces (under "Seen in passing" in `code-analysis.md`); the User's Guide
+  pointer and the medicines log line (`rulings.md`, What's Next 2 and 3);
+  the fresh check of findings 129 to 133; and the parts' leftover notes
+  already on his list, the darker headings and the card look among them.
+- To `rulings.md`: "Coming up" cases are not hunted, under the engine; a new
+  code file is brought to him before it is made, under the app's design; and
+  under the record, git is not read from a sitting, every finding of the
+  analysis is to be done with the fixes going part by part, and a finding's
+  own account of the code is checked before it is built on. The two analysis
+  rulings came out of the standing rulings, since the analysis is finished.
+- New standing rulings: nothing is called next, finished or still his to say
+  on the word of a document, merged with the ruling on reading What's Next;
+  an answer he has given for a like case covers the new one; a number he says
+  may belong to either list, and which is asked first; and the model is his
+  choice at each opening, with the load named before each piece.
+- Kept as open: the designed tests not yet done, and what no check covers;
+  the test backup file and its two questions, with its folder, which still
+  held the file and its two scripts today; Home's title sitting
+  lower, his to judge; the card look onto `SettingCard`, decided and not
+  written; the cleaning of Built & To Be Tested 1 to 22; the three document
+  tasks not placed in the order; and the checker's fourth condition, now
+  Claude's to add rather than an offer waiting on him, since the checker is
+  one of Claude's working files.
+- The handoff's prune note said 256-new had built that fourth condition. It
+  had not; `check-docs.py` has three.
+- The facts section and the when-line question from findings 45 and 48 came
+  out at his word: "these are done". Each fact has its home: the speed-up's
+  method in `code-analysis.md`, the checker on his list, the page check in
+  the design, and the elyfont home page's source in
+  `MysteryTracker/docs/DEPLOY.md`.
+
+**Moved here from the handoff, word for word, since no other file held
+them.**
+
+> **Survey findings not built, for later.**
+> - The reminder kinds: the kinds' table in `translate.ts` holds most of
+>   each kind, but not the log name for each kind, in
+>   `modules/history-log.ts`. The page for each kind is settled: a kind's
+>   page is its name, said once in `modules/own-page.ts` (findings 100 and
+>   109, fixed). Small gain unless a new kind comes.
+> - Banners and their buttons are one catalog already, and each kind's page
+>   is five lines onto the shared list page. Nothing to gain there.
+
+> **Suggested to him and not answered:** each finding carries what was
+> checked and what was found, with a test where one can be written; he gets one
+> thing to try where it shows on his phone; and what was not checked is said first.
+
+The suggestion lapses with the analysis's finish; how a finding is reported
+is Claude's own practice from here, not a question for him.
+
+**The closing check found and fixed.** Two overlapping standing rulings
+merged into one, and one phrase written in two places cut to one.
+`check-docs.py` passes on all three conditions. This entry was written at
+his word before the session's close, not at it.
+
+**Two items settled at his word: "these are done".** The when-line question
+from findings 45 and 48, and the facts section, came out of the handoff.
+
+**Expo 58, under the code rules, at his word to go on without asking.** Read
+first: the 57 move's entry, the package set, the text-size patch, Expo's
+changelog for 58, the router's 57-to-58 guide and Gesture Handler's 2-to-3
+guide. The Mac before the move: TypeScript silent, `npx eslint .` nothing,
+1088 of 1088, Expo's health check 21 of 21.
+- `npx expo install expo@^58.0.0 --fix` wrote the 58 versions: Expo 58.1.4,
+  React Native 0.88.2, React 19.3.0, Reanimated 4.7.1, Worklets 0.13.3,
+  gesture handler 3.3.0, screens 4.31, safe-area 5.11, datetimepicker
+  9.2.1, router 58.1. Its own install step stopped on the false conflict
+  the ruling names, which is datetimepicker's optional peer on
+  react-native-windows wanting React Native 0.85; `node_modules` and the
+  lock file were deleted and installed fresh, every check on, with no
+  conflict. `npx expo install --check` then named `@types/react` ~19.3.0
+  and `eslint-config-expo` ~58.0.4, written by hand and installed fresh
+  again. `app.json` gained no plugin.
+- The text-size patch fitted React Native 0.88.2 unchanged: both files
+  carry its mark after the install.
+- Three fixes for 58, each checked against the installed types. React
+  Native's `View` is now a function component, so a ref to a native view is
+  `HostInstance`, its exported type, in Home's tile and the list page's
+  frame. `AppState.currentState` may now be null, so the test for the app
+  being out of view is one function, `appIsAway` in `app/_layout.tsx`, used
+  where the old regex was written twice. `File.write()` returns a promise in
+  expo-file-system 58, so the backup export awaits its two writes, before
+  the saved message and before the share screen.
+- Gesture Handler 3: the app's `Gesture.Pan`, `LongPress`, `Tap`, `Race`
+  and `Exclusive` are deprecated there, to be removed in a future version.
+  Read in its source: the exported `GestureDetector` hands a builder gesture
+  to the older detector, which is not a host view, so the Home grid's
+  reorder under the finger keeps its mechanism; the host-view detectors and
+  the guide's reorder caution belong to the hook API. The move to the hook
+  API is in the handoff as a later piece. `ReanimatedSwipeable` is rewritten
+  on the hook API; the app passes it only `renderRightActions`, so no prop
+  changes.
+- Read and found nothing to change: expo-router 58's reworked navigation
+  (no custom navigators, no `expo-router/react-navigation` imports,
+  `web.output` already `static`); expo-notifications' foreground default
+  (the handler decides); the scene-based lifecycle (no custom AppDelegate,
+  and the `ios` folder is generated and ignored).
+- After: TypeScript silent, `npx eslint .` nothing, 1088 of 1088, health
+  check 20 of 20, `expo install --check` up to date. `npm audit` reports 15
+  advisories, all in Expo's build tooling (`plist` and `xcode` through
+  `@expo/config-plugins`, `minimatch` through `@expo/fingerprint`), none in
+  code that ships; npm's offered fixes are downgrades to Expo 52 and are not
+  taken. The router advisories of 57 are gone.
+
+**The Expo piece's closing check.** Looked for: a second home for the
+out-of-view test (none; the two uses are the only ones), a sync write kept
+for comparison's sake (no; the async write is the API's way), the ref type
+carried from the old `View` (no; `HostInstance` is React Native's own), a
+prop of the swipe changed in sign (none passed). Nothing found to fix.
+
+**Documents for the Expo piece.** His list: What's Next 1 off and 2 to 6
+renumbered 1 to 5, Waiting to Be Built 12 with what to try, Done 331. The
+handoff's Expo paragraphs, the gesture piece under open, and its What's Next
+pointers. `docs/testing.md` says Expo 58. The clean-install ruling names the
+false conflict. The master hand-off's line. The pad.
+
+**Build 147 is on his phone** (Patrick: "Build 147 is on my phone"), taken as
+the build made from this sitting's committed work. Waiting to Be Built 1 to
+12 moved to Built & To Be Tested 23 to 34 on his list, each saying build 147;
+the handoff and the master hand-off say the phone is on Expo 58. Nothing is
+tried yet.
+
 ## 257-new (2026-12-21 and 2026-12-22): the backup carries the eight page logs; Replace is for a fresh start and Merge for a phone that already has things, his rethink; the put-back out; the Backup page's words approved; Expo 58 left for a session of its own
 
 **Commit.** Patrick said the 256-new session's work was committed.

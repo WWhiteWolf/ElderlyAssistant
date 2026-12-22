@@ -7,6 +7,7 @@ import {
     Text,
     TouchableOpacity,
     View,
+    type HostInstance,
 } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -110,7 +111,7 @@ function HomeBadgeTile({
         }
     }, [startAbsX, startAbsY, translateX, translateY, turn]);
 
-    const tileRef = useRef<View>(null);
+    const tileRef = useRef<HostInstance>(null);
     const rebase = useCallback((sx: number, sy: number) => {
         startAbsX.set(startAbsX.get() + sx);
         startAbsY.set(startAbsY.get() + sy);
