@@ -164,7 +164,7 @@ runWaitTests();
     console.log('\nThe logs');
     await runReminderLogTests();
 
-    console.log("\nThe app's own log");
+    console.log("\nThe App's log");
     await runAppLogTests();
 
     console.log('\nA save that fails');

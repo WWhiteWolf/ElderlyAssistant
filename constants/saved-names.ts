@@ -54,7 +54,7 @@ export const SAVED = {
     birthdaysLog: { name: 'birthdays_log', backup: 'log' },
     bucketListLog: { name: 'bucket_list_log', backup: 'log' },
 
-    // The app's own log, never shown; its ruling is in docs/rulings.md. On
+    // The App's log, never shown; its ruling is in docs/rulings.md. On
     // the phone it is pockets built on this one name, in modules/app-log.ts:
     // one month of what happened to the reminders each, and what the app
     // itself did. A backup carries the whole log gathered under this name,
@@ -76,6 +76,9 @@ export const SAVED = {
 } as const satisfies Record<string, SavedName>;
 
 export type SavedKey = keyof typeof SAVED;
+
+/** The text a thing is saved under: one of the names above, and no other. */
+export type SavedNameText = (typeof SAVED)[SavedKey]['name'];
 
 /** The entries a backup carries with their own rule for Replace and Merge. */
 export type CarriedOwnWay = {

@@ -13,7 +13,7 @@ export interface OpeningWork {
      * answer. The purchase notice only shows what the ask brought back.
      */
     askApplePurchase: () => void;
-    /** Writes the opening on the app's own log and sweeps its old pockets. */
+    /** Writes the opening on the App's log and sweeps its old pockets. */
     logOpened: () => Promise<void>;
     /**
      * Reads the typed holiday dates again while the app could not read them,

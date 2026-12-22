@@ -15,6 +15,7 @@ import {
 import { Cover } from '../components/Cover';
 import DateTimeControl from '../components/DateTimeControl';
 import { InputLabel } from '../components/lettering';
+import { Card } from '../components/Card';
 import { Chip } from '../components/OptionPageParts';
 import { HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { Popup } from '../components/Popup';
@@ -550,7 +551,7 @@ export default function ItemEditScreen() {
                 {editingId && chosenLines.length > 0 && (
                     <>
                         <InputLabel roomAbove>Options</InputLabel>
-                        <View style={[styles.optionCard, styles.optionRow]}>
+                        <Card style={styles.optionRow}>
                             <View style={styles.optionLines}>
                                 {chosenLines.map((line) => (
                                     <Text key={line} style={styles.optionName}>{line}</Text>
@@ -565,7 +566,7 @@ export default function ItemEditScreen() {
                             >
                                 <Text style={styles.optionEditText}>Edit</Text>
                             </TouchableOpacity>
-                        </View>
+                        </Card>
                     </>
                 )}
             </ScrollView>
@@ -653,19 +654,13 @@ const makeStyles = (t: Theme) =>
             alignItems: 'center',
         },
         confirmBtnText: { color: t.buttonPrimaryText, fontWeight: '600' },
-        optionCard: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-            marginBottom: 8,
-        },
         optionRow: {
             flexDirection: 'row',
             alignItems: 'center',
             paddingVertical: 10,
             paddingHorizontal: 12,
             gap: 8,
+            marginBottom: 8,
         },
         optionLines: { flex: 1, gap: 4 },
         optionName: { fontSize: 15, color: t.cardTitle },

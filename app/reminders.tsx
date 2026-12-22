@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 import { Cover } from '../components/Cover';
 import { EmptyListWords } from '../components/lettering';
+import { Card } from '../components/Card';
 import { HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { Popup } from '../components/Popup';
 import { ReadFailure } from '../components/ReadFailure';
@@ -152,7 +153,7 @@ export default function RemindersScreen() {
                 {shown?.groups.map((group) => (
                     <View key={group.name}>
                         <Text style={styles.sectionHeader}>{group.name}</Text>
-                        <View style={styles.card}>
+                        <Card atPageWidth>
                             {group.reminders.map((reminder, index) => (
                                 <TouchableOpacity
                                     key={reminder.identifier}
@@ -168,7 +169,7 @@ export default function RemindersScreen() {
                                     <Text style={styles.rowArrow}>›</Text>
                                 </TouchableOpacity>
                             ))}
-                        </View>
+                        </Card>
                     </View>
                 ))}
 
@@ -264,13 +265,6 @@ const makeStyles = (t: Theme) =>
             paddingBottom: 4,
             textTransform: 'uppercase',
             letterSpacing: 1,
-        },
-        card: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            marginHorizontal: 12,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
         },
         // A row is deliberately tall. The whole row is the target, which clears
         // Apple's 44-point minimum several times over.

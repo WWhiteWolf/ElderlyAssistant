@@ -435,7 +435,7 @@ does not look at it again, so Un-check asks the roll's own question, the
 tree's calledMissed seen from the morning after, of the reminder as
 un-checked, about each day from the day of the time Done marked through
 yesterday. A day called missed goes on the record, on the reminder's own
-log, in the app's own log and in the notice at the next opening, as the roll
+log, in the App's log and in the notice at the next opening, as the roll
 writes it, and from there
 everything a miss has follows from the record: its line by the answer to "If
 it is missed", and its Done and Snooze while it is live. This holds whether

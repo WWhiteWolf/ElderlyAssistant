@@ -108,15 +108,16 @@ instead.
 - **What a backup carries, and what Replace and Merge do with each thing,
   the Settings and the home arrangement included,** is in
   `docs/designed-implementation.md` under **Backup**, and only there.
-- **The app's own log is a plain record of who did what and when, for the
-  oddballs, and is never shown** (Patrick). It is separate from every other
+- **The App's log is a plain record of who did what and when, for the
+  oddballs, and is never shown** (Patrick). It is called the App's log, his
+  name, in the chat and in the documents. It is separate from every other
   function: it takes nothing over, and it is not compared with, trimmed
   against or fed from the Log pages. No decision in the app rests on it; each
   reminder carries its own facts. One thing looks in it: Claude, when Patrick
   sends the backup file to have a fault found. Replace does not read it, and
   leaves the phone's as it is (Patrick). What it holds, for how long, and how
   it reaches the Mac are Claude's to work out (Patrick). Built; the design is
-  in `docs/designed-implementation.md` under **The app's own log**.
+  in `docs/designed-implementation.md` under **The App's log**.
 - **Replace is for a fresh start, and Merge is for a phone that already has
   things** (Patrick). Replace puts the whole backup in place of what is on the
   phone, the page logs included, and keeps nothing done on the phone since the

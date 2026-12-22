@@ -151,10 +151,10 @@ export function createTypedDateStore(storage: KeyValueStorage): TypedDateStore {
         },
 
         save: (entered) => savedOrSaid(() =>
-            changeDates(store, (dates) => withEnteredHolidayDate(dates, entered))),
+            changeDates(store, (dates) => withEnteredHolidayDate(dates, entered)), SAVED.holidayDates.name),
 
         clear: (holidayIdText, year) => savedOrSaid(() =>
-            changeDates(store, (dates) => withoutEnteredHolidayDate(dates, holidayIdText, year))),
+            changeDates(store, (dates) => withoutEnteredHolidayDate(dates, holidayIdText, year)), SAVED.holidayDates.name),
 
         async setLostDatesMark(mark) {
             await store.change((saved) => withMark(datesOf(saved), mark));

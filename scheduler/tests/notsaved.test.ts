@@ -5,6 +5,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SAVED } from '../../constants/saved-names.ts';
+import type { AppLine } from '../../modules/app-log.ts';
 import { markGuideSeen, readGuideSeen } from '../../modules/guide-seen.ts';
 import { createReminderLogs } from '../../modules/history-log.ts';
 import { HOME_BADGES, writeHomeArrangement } from '../../modules/home-badges.ts';
@@ -14,6 +15,7 @@ import {
     logLineNotSaved,
     notSavedIsSaidBy,
     savedOrSaid,
+    savesAreRecordedBy,
     tapOn,
 } from '../../modules/not-saved.ts';
 import { enteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
@@ -139,16 +141,20 @@ function unsaidIn(place: string, text: string): string[] {
 }
 
 export async function runNotSavedTests(): Promise<void> {
+    // The door's lines are collected here rather than written to the phone.
+    const recorded: AppLine[] = [];
+    savesAreRecordedBy(async (line) => { recorded.push(line); });
+
     // First, before anything has handed over how the words are shown.
     await asyncTest('A save that fails before the app can speak waits, and is then said', async () => {
-        const asked = savedOrSaid(async () => { throw new Error('no'); });
+        const asked = savedOrSaid(async () => { throw new Error('no'); }, SAVED.userName.name);
         const said = answering(false);
         assertSame([await asked, said.length], [false, 1], 'not saved, and said once');
     });
 
     await asyncTest('A save that works says nothing', async () => {
         const said = answering();
-        assertSame([await savedOrSaid(async () => {}), said], [true, []], 'saved, and silent');
+        assertSame([await savedOrSaid(async () => {}, SAVED.userName.name), said], [true, []], 'saved, and silent');
     });
 
     await asyncTest('Try Again does the save again until it works', async () => {
@@ -157,8 +163,26 @@ export async function runNotSavedTests(): Promise<void> {
         const saved = await savedOrSaid(async () => {
             tries += 1;
             if (tries < 3) throw new Error('no');
-        });
+        }, SAVED.userName.name);
         assertSame([saved, tries, said.length], [true, 3, 2], 'saved at the third try');
+    });
+
+    await asyncTest('Each try writes its line in the App\'s log', async () => {
+        recorded.length = 0;
+        answering(true);
+        let tries = 0;
+        await savedOrSaid(async () => {
+            tries += 1;
+            if (tries < 2) throw new Error('no room');
+        }, SAVED.userName.name, changeNotSaved('Your name'));
+        assertSame(
+            recorded.map((line) => [line.what, line.which, line.said ?? '', line.problem ?? '']),
+            [
+                ['not-saved', SAVED.userName.name, 'Your name could not be saved on this phone. Nothing was changed.', 'no room'],
+                ['saved', SAVED.userName.name, '', ''],
+            ],
+            'not saved, with the words shown and what went wrong, then saved',
+        );
     });
 
     await asyncTest('Two that fail together are said one at a time', async () => {
@@ -171,7 +195,7 @@ export async function runNotSavedTests(): Promise<void> {
             up -= 1;
             return false;
         });
-        const fails = () => savedOrSaid(async () => { throw new Error('no'); });
+        const fails = () => savedOrSaid(async () => { throw new Error('no'); }, SAVED.userName.name);
         assertSame(await Promise.all([fails(), fails()]), [false, false], 'neither was saved');
         assertSame(upTogether, [1, 1], 'the second waits for the first to be answered');
     });
@@ -241,7 +265,7 @@ export async function runNotSavedTests(): Promise<void> {
             phone.refuses = false;
             return true;
         });
-        const saved = await savedOrSaid(() => list.change((items) => [...items, { id: 'a', kind: 'daily', label: 'Pills' }]));
+        const saved = await savedOrSaid(() => list.change((items) => [...items, { id: 'a', kind: 'daily', label: 'Pills' }]), SAVED.reminderList.name);
         assertSame([saved, said, itemsRead(await list.read()).length], [true, [0], 1], 'none while it is said, then one');
     });
 

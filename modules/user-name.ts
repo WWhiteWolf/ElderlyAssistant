@@ -11,5 +11,5 @@ export async function readUserName(storage: ReadingStorage): Promise<string | nu
 
 /** Save the name. The answer is whether it was saved. */
 export function writeUserName(storage: SavingStorage, name: string): Promise<boolean> {
-    return savedOrSaid(() => storage.setItem(SAVED.userName.name, name));
+    return savedOrSaid(() => storage.setItem(SAVED.userName.name, name), SAVED.userName.name);
 }

@@ -20,9 +20,28 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Your decision, given and not written yet, a small piece of its own:
-- The card look written out on Settings, Scheduled Reminders and the Log
-  page folds onto the one card, later.
+1. TEST REMINDERS LOADED THROUGH RESTORE, once the building is finished.
+   Your idea, and it works with what is already built: you export your
+   real backup, Replace from a test file, use the phone, export the App's
+   log to be read, then Replace back from your real backup. Test Dones
+   belong to test reminders your real list does not hold, so they do not
+   come back with your list. The test is aimed at what no Mac check covers:
+   an alert answered with the app closed, a Snooze from an alert, Done
+   tapped days ahead, a holiday move by a day of your own, an Appointment's
+   early reminders with the red "Coming up" line, a Birthday's early
+   reminder, and whatever the building still to come adds.
+   Your decisions: you do not want to keep retesting, so the building is
+   finished first and the test is then done once, on the finished app. The
+   first test file, of nine reminders, is gone from the Mac and is not made
+   again, because the reason for the test has grown and the test has to
+   grow with it. A fresh set is made when the time comes, its times worked
+   out shortly before you load it, and it lives in the project's docs-ref
+   folder, as you said.
+
+
+PENDING
+------------------------------------------------------------------
+Set aside for now, at your word. These are the large changes.
 
 1. THE USER'S GUIDE REWRITE, done in one go. The guide has fallen behind
    the app: it still describes One Time and Time zone, says a Birthday
@@ -38,33 +57,6 @@ Your decision, given and not written yet, a small piece of its own:
    say when.
 3. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
    it does, nothing on it is corrected. When it comes out is yours to say.
-4. TEST REMINDERS LOADED THROUGH RESTORE. Your idea, and it works with what
-   is already built: you export your real backup, Replace from a test file,
-   use the phone, export the app's own record to be read, then Replace back
-   from your real backup. Test Dones belong to test reminders your real
-   list does not hold, so they do not come back with your list.
-   The first test file is written and proved: nine reminders, one for each
-   page that stays, aimed at what no check covers — an alert answered with
-   the app closed, a Snooze from an alert, Done tapped days ahead, a
-   holiday move by a day of your own, an Appointment's early reminders with
-   the red "Coming up" line, and a Birthday's early reminder. Each carries a
-   note in the app saying what to do with it. It holds reminders only, so
-   Replace leaves your name, colors, times, typed holiday dates, Home
-   arrangement and logs exactly as they are.
-   Two things are yours to say: where that file should live, since where it
-   sits now is cleared when the Mac restarts; and whether what makes it
-   becomes part of the app's code. Its times are worked out when it runs, so
-   the set has to be made fresh shortly before you load it.
-5. THE APP'S OWN RECORD TAKES IN EVERY SAVE. Your decision, for when it is
-   useful: the other Settings saves (your name, the colors, the theme, the
-   pop-up style), the Home order, and failed saves. The failed saves are the
-   valuable ones — today a failed save shows a pop-up and leaves no trace.
-   Yours to say when.
-
-
-PENDING
-------------------------------------------------------------------
-Nothing right now.
 
 
 ON THE MAC, WAITING TO BE BUILT
@@ -73,40 +65,40 @@ Each of these is written on the Mac and needs a new build before you can
 try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
 
-1. THE DELETE BUTTON HIDES AGAIN UNTIL YOU SWIPE. On build 147 the red
-   Delete button shows all the time under Done and the check, on every
-   reminder row, missed line and Log line. The ready-made part that swipes a
-   row came in a new version with Expo 58, and that version no longer hides
-   the button itself. The app now does, the way the part's maker shows: the
-   button waits just past the row's right edge and slides in with the row as
-   you swipe. To try: open any reminder page and its Log; no Delete should
-   show. Swipe a reminder row, a missed line and a log line; Delete should
-   slide in and work as before.
+1. THE ONE CARD, EVERYWHERE. Your decision. The rounded card that holds rows
+   and words was drawn by each page in its own words: Settings, Scheduled
+   Reminders, each page's Log, the Options pages, the Holidays option page,
+   the Edit page's Options line, Calendar's day list, the reminder pages'
+   list, and every pop-up. They all now draw the one card, and each page
+   says only where its card sits. Backup's three big buttons keep their own
+   look, at your word. Nothing you see should change. To try, in Light and
+   in Dark: open Settings, Scheduled Reminders, a page's Log, a reminder
+   page, Calendar with a day open, a reminder's Edit page that has options
+   set, Options on a Monthly and its Holidays, and any pop-up. Each card
+   should look as it does now, with the same space around it. On the Log,
+   swipe a line to Delete; the red button should stay inside the card's
+   rounded corners. On the Edit page, tap the 12-hour time to open the
+   wheels at the bottom of the screen; they should still have their shadow.
 
-2. HOLD-AND-SLIDE AND TAP, WRITTEN THE NEW WAY, ON THE ROWS AND ON HOME.
-   The ready-made part that reads finger movements has a newer way of being
-   told what to watch for, and its maker says the old way will be dropped in
-   a later version. The reminder rows and the Home tiles now use the new way.
-   Home's rearranging was first rebuilt to work the way the pages do: while
-   you slide a tile, the others step aside, and the new order is set when you
-   let go, because with the new way a tile that swapped places under your
-   finger would have dropped out of your hand. What you see should be the
-   same as before. To try: on any reminder page, tap a row, and it should
-   open as before; hold a row, slide it to a new place and let go, and the
-   new order should stay. On Home, tap a tile, and it should open; hold a
-   tile, and the Edit Home Screen question should come; in Edit, slide a
-   tile up, down and across the grid, watching the others step aside, let
-   go, and the new order should stay and still be there after Done and after
-   leaving Home and coming back.
+2. THE APP'S LOG TAKES IN EVERY SAVE. Your decision. The App's log is the
+   hidden diary the app keeps of what happened, which comes to the Mac inside
+   a backup so a fault can be found. It now gets a line every time something
+   you did is saved, saying what was saved, and a line every time a save
+   fails, saying what was being saved, the words you were shown, and what
+   went wrong. Your name, your colours, the look settings, the Home order,
+   the log notes and every reminder change are all in. Nothing you see
+   changes. To try: change your name, then export a backup and send it to
+   the Mac; the file should show the line. There is no way to make a save
+   fail on purpose.
 
 BUILT & TO BE TESTED
 ------------------------------------------------------------------
-Each of these is on your phone, in build 144 or build 147 as its line says,
-and what is left of each is trying it. What each one changed is in What is done, and the fuller story
-is in docs/handoff-history.md.
+Each of these is on your phone, in build 144, build 147 or build 150 as its
+line says, and what is left of each is trying it. What each one changed is
+in What is done, and the fuller story is in docs/handoff-history.md.
 
-1. WHAT TO LOOK FOR ON YOUR PHONE. Build 147 is on it. It carries
-   everything written so far. What you will see, besides items 2 to 34 here:
+1. WHAT TO LOOK FOR ON YOUR PHONE. Build 150 is on it. It carries
+   everything written so far. What you will see, besides items 2 to 36 here:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -331,8 +323,8 @@ is in docs/handoff-history.md.
 16. A FLEXIBLE WEEKLY'S ROW SHOWS THE DAY IT NOW COMES ON. On your phone
    in build 144. The line under a flexible Weekly's name showed the
    weekday it was first set to; it now shows the day it comes on, counted
-   from the last Done. The Edit page still shows the first weekday; that
-   is Waiting to Be Built 9. Worth trying:
+   from the last Done. The Edit page's own change is Built & To Be Tested
+   31. Worth trying:
    - Turn on Flexible on a Weekly set for one day, and mark it Done on a
      different day. The line under its name should name the day you
      marked it done.
@@ -626,6 +618,32 @@ is in docs/handoff-history.md.
    - Turn the phone sideways on a page and back.
    - Switch Light and Dark, and open any pop-up.
 
+35. THE DELETE BUTTON HIDES AGAIN UNTIL YOU SWIPE. On your phone in build
+   150. On build 147 the red Delete button showed all the time under Done
+   and the check, on every reminder row, missed line and Log line. The
+   ready-made part that swipes a row came in a new version with Expo 58, and
+   that version no longer hides the button itself. The app now does, the way
+   the part's maker shows: the button waits just past the row's right edge
+   and slides in with the row as you swipe. To try: open any reminder page
+   and its Log; no Delete should show. Swipe a reminder row, a missed line
+   and a log line; Delete should slide in and work as before.
+
+36. HOLD-AND-SLIDE AND TAP, WRITTEN THE NEW WAY, ON THE ROWS AND ON HOME. On
+   your phone in build 150. The ready-made part that reads finger movements
+   has a newer way of being told what to watch for, and its maker says the
+   old way will be dropped in a later version. The reminder rows and the Home
+   tiles now use the new way. Home's rearranging was first rebuilt to work
+   the way the pages do: while you slide a tile, the others step aside, and
+   the new order is set when you let go, because with the new way a tile that
+   swapped places under your finger would have dropped out of your hand. What
+   you see should be the same as before. To try: on any reminder page, tap a
+   row, and it should open as before; hold a row, slide it to a new place and
+   let go, and the new order should stay. On Home, tap a tile, and it should
+   open; hold a tile, and the Edit Home Screen question should come; in Edit,
+   slide a tile up, down and across the grid, watching the others step aside,
+   let go, and the new order should stay and still be there after Done and
+   after leaving Home and coming back.
+
 
 NOTED, NOT STARTED
 ------------------------------------------------------------------
@@ -671,6 +689,21 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+333. 260-new (2026-12-22) — What is next was read off this list and each item
+    checked against the code and the record. Two pieces written: every
+    rounded card in the app is now drawn by the one card, Backup's three big
+    buttons kept at your word, the five copies the code analysis had missed
+    found by searching for the card's own lines (Waiting to Be Built 1); and
+    the App's log, your name for the hidden record from now on, takes in
+    every save and every failed save through the one door every save passes
+    (Waiting to Be Built 2). Your decisions: the test file of nine reminders,
+    gone from the Mac, is not made again, since the reason for the test has
+    grown; the building is finished first and the testing then done once;
+    and the User's Guide rewrite, the medicines log and taking off the Bucket
+    List page are set aside, under Pending. Build 150 is on your phone, so
+    Waiting to Be Built 1 and 2 became Built & To Be Tested 35 and 36. 1094
+    Mac checks pass.
 
 332. 259-new (2026-12-22) — The red Delete button, which build 147 shows all
     the time under Done and the check, hides again until you swipe: the

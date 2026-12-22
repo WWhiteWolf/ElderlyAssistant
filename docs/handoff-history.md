@@ -17,6 +17,110 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 260-new (2026-12-22): what is next read off his list and checked; build 150 on his phone; the card look folded onto the one card everywhere but Backup's buttons, the five copies the analysis had missed found by the card's own lines; the App's log, his name, takes in every save and every failed save; the test file gone and, at his word, not made again, testing waiting until the building is finished; the large changes set aside
+
+**Commit.** Patrick said the 259-new session's work was committed, and that
+build 150 is on his phone.
+
+**The goal.** His opener: `260-new Memory Who's next`, with the master
+hand-off, the handoff and the index to read by hand, both folders already in
+the workspace, and no edits without an explicit go. The goal was to work out
+what is next from What's Next in `pending.txt`, each item checked against the
+code, the Done list, the history and the rulings, under the standing ruling
+that nothing is called next or finished on the word of a document. His
+standing instruction, given twice during the session: no easier way over the
+better or best way; any question goes to the options or to him; the same
+thing in more than one place only when that is the best alternative; and
+check before telling him something as a fact.
+
+**Build 150.** Waiting to Be Built 1 and 2, the Delete button hidden until a
+swipe and the rows and Home tiles reading the hold, slide and tap the new
+way, became Built & To Be Tested 35 and 36, and item 1 there says build 150
+is on the phone.
+
+**What's Next, checked, under the reading rules.** Five items stood on the
+list. The card look onto the one card: decided earlier, not written, no
+ruling against it; ready. The guide rewrite and the medicines log: untouched
+since they were written up, and his to bring up. The Bucket List page: still
+in the app, `app/bucketlist.tsx` and its tile; when it comes off is his to
+say. The test reminders: the test backup file and its two scripts were gone
+from the Mac, the temporary folder that held them cleared since the handoff
+recorded it on 2026-12-22, and what the file held is described under What's
+Next 4 and nowhere else. The app's own record taking in every save: it
+recorded the three times, the typed holiday dates and the engine faults only,
+so the piece was still to write.
+
+**The card onto the one card, two pieces, under the code rules.** First, at
+his go, Settings, Scheduled Reminders and the Log page drew `SettingCard` in
+place of their own card lines. Then, asked why five more copies had not been
+found by the code analysis, or whether they had: findings 82 and 85 compared
+whole blocks of look, and each of the five carried the card's four lines, the
+background, the 12-point corners, the half-point border and its colour, mixed
+with its own extras of padding, margin or shadow, so no block matched whole;
+searching for the card's own lines found them. At his go the five were
+folded too: Calendar's day-list rows, the Edit page's option rows, the list
+pages' section, the pop-up frame and the Holidays option page's cards.
+Backup's three big buttons keep their own look, at his word. The card is now
+`Card` in its own file, `components/Card.tsx`, named in the go: the look
+only, with `atPageWidth` and `gapAbove` for the two placements the page-wide
+cards share and `style` for any other, so each page says only where its card
+sits. `SettingCard` and its style came out of `OptionPageParts.tsx`, and ten
+files draw the card. The first piece had put the corner clipping into the
+card; the second took it out again and left it on the Log alone, since on an
+iPhone a view that clips its contents also clips its own shadow, read in
+React Native's own view code, and the undarkened time-wheels pop-up carries a
+shadow. tsc silent, eslint nothing, 1093 of 1093, after each piece. Closing
+check: nothing found beyond the clipping, which was moved.
+
+**His decisions on the testing.** Asked where the test file should live, he
+said the project's `docs-ref` folder. Then, after the account of what making
+it again would take, he said the reason for the test has grown and the tests
+need to grow with it, so the file of nine reminders is not made again. He
+does not want to keep retesting: the building is finished first, and then
+the testing is done once, on the finished app. The large changes, taking off
+the Bucket List page, the medicines log and the User's Guide rewrite, are set
+aside for now.
+
+**Plainer words, again.** Three replies drew his correction: one that opened
+with a list number in place of the item, one that used names coined in
+earlier sessions for the test file and its scripts, and one that ran long.
+The rules of the day: full sentences, no shorthand, no coined names, a thing
+he set aside a while ago explained whole, and a reply pared to what he needs
+to decide. A finding with a proposal is presented as two sections, "What I
+found" and "What I propose", each with an opening sentence and bullet items;
+his instruction, to stand for this kind of information from now on. And a
+sentence of his that agrees with the order or the reasoning is not a go;
+"Go read" was.
+
+**The App's log takes in every save, under the code rules.** The hidden
+record is called **the App's log**, his name, from now on, in the chat and in
+the documents. Read at his go: every save in the app passes through the one
+door, `savedOrSaid` in `modules/not-saved.ts`, and the door knew nothing of
+what it was saving. Now it takes the saved name of what it saves,
+`SavedNameText` from `constants/saved-names.ts`, and writes a `saved` line on
+success and a `not-saved` line on each failure, the latter carrying the words
+shown and what went wrong; the Settings page's and the holiday date row's own
+`settings-change` lines came out, since the door's line now covers them. The
+door stays free of React Native so the Mac tests load it, and hands its lines
+to the App's log through `savesAreRecordedBy`, which the tests use to collect
+them. Every caller names what it saves: the name, the Home order, the three
+clock times through a typed table, the typed holiday dates, the page logs
+through `logNameOf`, the reminder list, each tap's log, and the themes. One
+test added, that each try writes its line. tsc silent, eslint nothing, 1094
+of 1094. The design's App's log section and its save-failure section say so,
+under the heading "The App's log". Closing check: nothing found.
+
+**Documents.** His list: the card decision and the record item came off
+What's Next; the two pieces are Waiting to Be Built 1 and 2, with what to
+try; the test reminders, now What's Next 1, say the test file is not made
+again and the test comes once the building is finished; the three large
+changes moved to Pending with his reason; Built & To Be Tested 16's stale
+pointer to Waiting to Be Built 9 now says Built & To Be Tested 31; and Done
+333. The handoff: build 150, the two pieces waiting, the test-file block and
+the card block out, the testing ruling in. `docs/rulings.md` carries the
+name. `docs/testing.md` says 1094 and what it will cover. The master
+hand-off's line. The pad cleared. The Word copy of his list made and proved.
+
 ## 259-new (2026-12-22): the Delete button hidden again until a swipe, the maker's way, after Expo 58's swipe part stopped hiding it; the three finger-movement places moved to Gesture Handler 3's hook API, with Home's rearranging rebuilt the pages' way first so a hold survives
 
 **Commit.** Patrick said the 258-new session's work was committed.

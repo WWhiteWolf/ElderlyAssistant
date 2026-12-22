@@ -12,7 +12,7 @@ import { onDailyToday, pushBackChoicesNow, rowShownAt, withEarlyOk, withoutMisse
 import type { ClockTimes } from '../scheduler/leadmoments';
 import type { ReminderItem, ReminderKind } from './reminder-types';
 import { actFromOf, appLog } from './app-log';
-import { reminderLogs, type TapWord } from './history-log';
+import { logNameOf, reminderLogs, type TapWord } from './history-log';
 import { doneTapped, pushBackTapped, skipTapped, uncheckTapped, type Tapped, type Unchecked } from './taps';
 import {
     changeSavedReminderItems,
@@ -23,6 +23,7 @@ import {
 } from './reminder-list-storage';
 import { mergeWith, replaceWith, type CheckedBackup, type MergeOutcome } from './backup-restore';
 import { changeNotSaved, logLineNotSaved, savedOrSaid, tapOn } from './not-saved';
+import { SAVED } from '../constants/saved-names';
 import { movedWithin } from './list-move';
 import { phoneStorage } from './phone-storage';
 import { typedDateStore } from './options/holidays/holiday-dates';
@@ -103,7 +104,7 @@ export async function applyReminderChange(
     what?: string,
     alongside: () => Promise<unknown> = async () => {},
 ): Promise<boolean> {
-    const saved = await savedOrSaid(() => changeReminders(patch), changeNotSaved(what));
+    const saved = await savedOrSaid(() => changeReminders(patch), SAVED.reminderList.name, changeNotSaved(what));
     if (saved) await Promise.all([setAlerts(), alongside()]);
     return saved;
 }
@@ -223,6 +224,7 @@ async function saveTap(
     }, what, () => Promise.all(taken.map(({ before, fire }) => Promise.all([
         savedOrSaid(
             () => reminderLogs.logTap(before, fire, word, tappedAt),
+            logNameOf(before.kind),
             logLineNotSaved(tapOn(BANNER_ACTION_DEFINITIONS[BUTTON_OF[word]].buttonTitle, before.label)),
         ),
         appLog.itemLine({

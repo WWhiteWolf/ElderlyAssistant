@@ -7,7 +7,7 @@
 // "Coming up" needs the time an early reminder really sounded at.
 
 import { twentyFourHourTime, type TimeOfDay } from '../constants/dates.ts';
-import { SAVED } from '../constants/saved-names.ts';
+import { SAVED, type SavedNameText } from '../constants/saved-names.ts';
 import { savedOrSaid } from '../modules/not-saved.ts';
 import type { ReadingStorage, SavingStorage } from '../modules/phone-storage.ts';
 import type { ClockTime, ClockTimes } from './leadmoments.ts';
@@ -19,7 +19,7 @@ export const DEFAULT_CLOCK_TIMES: ClockTimes = {
 };
 
 /** Where each time is saved. */
-const CLOCK_TIME_NAMES: Record<keyof ClockTimes, string> = {
+const CLOCK_TIME_NAMES: Record<keyof ClockTimes, SavedNameText> = {
     morning: SAVED.morningTime.name,
     midday: SAVED.middayTime.name,
     evening: SAVED.eveningTime.name,
@@ -68,5 +68,5 @@ export function writeClockTime(
     return savedOrSaid(async () => {
         const changed = clockTimeSetTo((await readClockTimes(storage))[which], time, now);
         await storage.setItem(CLOCK_TIME_NAMES[which], textOfTimes(changed));
-    });
+    }, CLOCK_TIME_NAMES[which]);
 }

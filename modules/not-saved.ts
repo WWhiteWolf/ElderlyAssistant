@@ -1,15 +1,22 @@
-// Saying so when something the person did could not be saved.
+// Saying so when something the person did could not be saved, and writing
+// every save the person makes in the App's log.
 //
 // Every save the person makes goes through `savedOrSaid`, in the file that does
 // the saving, so no page has to remember to. The words are here. The root
-// housing shows them, once the app is in front of the person.
+// housing shows them, once the app is in front of the person. Each save names
+// what it saves, by the name it is saved under, and the door writes that in
+// the App's log: `saved` when it worked, `not-saved` with the words shown and
+// what went wrong when it did not. A save that gives no name is refused by the
+// type check, so none can be forgotten.
 //
 // What the app saves for itself does not come here. Each of those files says
 // why it is quiet, and `scheduler/tests/notsaved.test.ts` holds the list.
 //
-// Plain, with no React Native, so the Mac tests load it.
+// Plain, with no React Native of its own, so the Mac tests load it; they
+// hand in where the lines go.
 
-import { SAVED } from '../constants/saved-names.ts';
+import { SAVED, type SavedNameText } from '../constants/saved-names.ts';
+import { appLog, type AppLine } from './app-log.ts';
 import { SavedListUnread } from './saved-list-store.ts';
 import { createTurns } from './turns.ts';
 
@@ -65,20 +72,38 @@ export function notSavedIsSaidBy(next: NotSavedSayer): void {
 // One message at a time: the next is shown when the one before is answered.
 const sayInTurn = createTurns();
 
+/** Where each save's line goes: the App's log. The tests hand in a collector. */
+let recordSave: (line: AppLine) => Promise<void> = (line) => appLog.appLine(line);
+
+/** Hands over where the lines go. Only the tests do; the app writes the App's log. */
+export function savesAreRecordedBy(record: (line: AppLine) => Promise<void>): void {
+    recordSave = record;
+}
+
+/** What went wrong, in the storage's own words. */
+function problemText(problem: unknown): string {
+    return problem instanceof Error ? problem.message : String(problem);
+}
+
 /**
  * Do this save, and say so when it fails. Try Again does it again, from the
- * start. The answer is whether it was saved.
+ * start. The answer is whether it was saved. `which` is what is being saved,
+ * by the name it is saved under; each try writes its line in the App's log.
  */
 export async function savedOrSaid(
     save: () => Promise<unknown>,
+    which: SavedNameText,
     words: NotSavedWords = changeNotSaved(),
 ): Promise<boolean> {
     for (;;) {
         try {
             await save();
+            void recordSave({ at: Date.now(), what: 'saved', which });
             return true;
         } catch (problem) {
-            const tryAgain = await sayInTurn(async () => (await sayer)(words(problem)));
+            const said = words(problem);
+            void recordSave({ at: Date.now(), what: 'not-saved', which, said, problem: problemText(problem) });
+            const tryAgain = await sayInTurn(async () => (await sayer)(said));
             if (!tryAgain) return false;
         }
     }

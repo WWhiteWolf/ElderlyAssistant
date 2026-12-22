@@ -347,10 +347,11 @@ Keep these. A build does not replace them.
 - The date-and-time control, and the page chrome.
 - The engine, and the translator's table of kinds.
 
-Layout, colors, and wording come from the page chrome and the theme
-that already stand (`components/PageFrame.tsx`, and the theme: its colors
-and the Letters and Page sums in `constants/theme-colors.ts`, the saving
-and live switching in `constants/Themes.ts`).
+Layout, colors, and wording come from the page chrome, the one card and
+the theme that already stand (`components/PageFrame.tsx`,
+`components/Card.tsx`, and the theme: its colors and the Letters and Page
+sums in `constants/theme-colors.ts`, the saving and live switching in
+`constants/Themes.ts`).
 A sitting reads those. They are not questions for Patrick.
 
 ## How you leave a page
@@ -456,7 +457,9 @@ does the same save again, and OK. The words are in `modules/not-saved.ts`:
   are set without waiting for the answer.
 
 **Every save the person makes goes through `savedOrSaid`**, inside the file
-that saves the thing, so no page has to remember to. A page is told whether it
+that saves the thing, so no page has to remember to. Each save names what it
+saves, by the name it is saved under, and the door writes a line in the App's
+log for every try, saved or not (**The App's log**). A page is told whether it
 was saved, and stays as it was when it was not: the Edit form, a Settings
 time, a holiday date or a log note is still there to save again. Replace and
 Merge say what happened in their own words, on the Backup page.
@@ -647,7 +650,7 @@ before the day roll, and on Restore. The translator reads only the saved
 year of birth and never the clock. The Birthdays row shows the name and
 the birthdate. Every pop-up names it by its saved name alone, "Mary
 Jones", since its own row carries the rest (Patrick); so do Scheduled
-Reminders and the app's own log, which read the name the app writes onto
+Reminders and the App's log, which read the name the app writes onto
 the phone's alert. Calendar month cells say B-day and the first name. The
 first name is the first word of Name. Nothing shows the person's age:
 the app does not work out an age, and the person works it out from the
@@ -841,7 +844,7 @@ log line (`modules/history-log.ts`), and `doneLogDays` in
 same as every other time the app writes, with no leading zero. The control's 24-hour box and
 the stored Settings times keep the 24-hour form.
 
-## The app's own log
+## The App's log
 
 **Built**, in `modules/app-log.ts`; the record of the build is
 `docs-ref/build-sheets/build-sheet-app-log.md`. What the log is for, and who looks
@@ -860,9 +863,12 @@ written on every alert, early or not. Each line holds:
 
 **What the app itself did** is kept two weeks, long enough to notice something odd,
 or to do a set of steps, and send the file (Patrick: these do not have to stay
-long). A line is written when the app is opened, for each alert it sets or takes
-off and which reminder the alert is for, for each Settings change that moves
-alerts, and for anything that failed.
+long). A line is written when the app is opened; for each alert it sets or takes
+off, and which reminder the alert is for; for every save the person makes, by the
+name it is saved under; for every save that failed, with the words the person was
+shown and what went wrong; and for a fault in the engine's run. The save lines
+come from the one door every save passes through (**A save that fails**), so no
+save can be left out, and a page writes none of its own.
 
 Older lines drop off by themselves. The phone does not tell a closed app that an
 alert came up, so no line can say so; what was seen and heard is asked of the person.
@@ -1210,8 +1216,8 @@ keeps the share screen.
 the popup colors, Letters and Page for Light and for Dark, the morning,
 midday and evening reminder times, and the typed holiday dates; the home
 arrangement, which is the home page's own order and not one of those
-Settings; each page's log; and the app's own log, for fault-finding on the
-Mac, under **The app's own log**. The writing size is not in the backup. It
+Settings; each page's log; and the App's log, for fault-finding on the
+Mac, under **The App's log**. The writing size is not in the backup. It
 is the phone's text size, read when Memory becomes active. Each thing is in
 the file under its saved name, and what a backup does with each is marked
 beside that name in `constants/saved-names.ts`.
@@ -1221,7 +1227,7 @@ and holds nothing, and the backup fills it. It puts the backup in place of
 everything on the phone: the reminders, each page's log, and the Settings and
 the home arrangement when the file has them. It takes off the missed-reminder
 notes. Nothing done on the phone since the backup was made is kept. The one
-thing Replace leaves alone is the app's own log, which is the app's account of
+thing Replace leaves alone is the App's log, which is the app's account of
 this phone and never shown. Replace stays available on a phone that already
 holds reminders; its question says it is for a fresh start and that everything
 here comes off.

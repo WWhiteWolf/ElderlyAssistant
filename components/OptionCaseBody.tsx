@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SettingCard } from './OptionPageParts';
+import { Card } from './Card';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import { listedValueOf, withOptionChange, type OptionCase, type OptionValues } from '../modules/options/all-options';
@@ -30,7 +30,7 @@ export default function OptionCaseBody({
     const ListedPage = OPTION_PAGE_BY_ID[openCase.id];
 
     return (
-        <SettingCard>
+        <Card atPageWidth gapAbove>
             <View style={styles.caseBody}>
                 <Text style={styles.hint}>{openCase.body}</Text>
                 <TouchableOpacity onPress={onMore}>
@@ -44,7 +44,7 @@ export default function OptionCaseBody({
                     />
                 )}
             </View>
-        </SettingCard>
+        </Card>
     );
 }
 

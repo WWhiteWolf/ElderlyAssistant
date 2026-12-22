@@ -24,11 +24,11 @@ import {
     type SavedListStore,
 } from './saved-list-store.ts';
 import { dayKeyOf, noonOfDayKey, timeOfDayOf, timeOfDayOrder, timeOfDayText, type TimeOfDay } from '../constants/dates.ts';
-import { SAVED } from '../constants/saved-names.ts';
+import { SAVED, type SavedNameText } from '../constants/saved-names.ts';
 import { doneLogDays } from '../scheduler/done-log.ts';
 
 // Each kind's log. Every kind has one, so a new kind without a log is refused.
-const LOG_OF: Record<ReminderKind, string> = {
+const LOG_OF: Record<ReminderKind, SavedNameText> = {
     daily: SAVED.dailyLog.name,
     weekly: SAVED.weeklyLog.name,
     monthly: SAVED.monthlyLog.name,
@@ -38,6 +38,11 @@ const LOG_OF: Record<ReminderKind, string> = {
     birthdays: SAVED.birthdaysLog.name,
     bucketlist: SAVED.bucketListLog.name,
 };
+
+/** The name a kind's log is saved under, for the save that names it. */
+export function logNameOf(kind: ReminderKind): SavedNameText {
+    return LOG_OF[kind];
+}
 
 const LINES_KEPT = 50;
 
@@ -286,12 +291,12 @@ export function createReminderLogs(storage: ReadingStorage & SavingStorage): Rem
         },
 
         setNote: (kind, id, note) => savedOrSaid(() =>
-            logs[kind].change((lines) => lines.map((line) => line.id === id ? { ...line, note } : line))),
+            logs[kind].change((lines) => lines.map((line) => line.id === id ? { ...line, note } : line)), LOG_OF[kind]),
 
         deleteLine: (kind, id) => savedOrSaid(() =>
-            logs[kind].change((lines) => lines.filter((line) => line.id !== id))),
+            logs[kind].change((lines) => lines.filter((line) => line.id !== id)), LOG_OF[kind]),
 
-        clear: (kind) => savedOrSaid(() => logs[kind].change(() => [])),
+        clear: (kind) => savedOrSaid(() => logs[kind].change(() => []), LOG_OF[kind]),
 
         async forBackup() {
             const texts: BackupData = {};

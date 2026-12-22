@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
+import { Card } from './Card';
 import { HeaderButton, HomeButton, PageFrame, PageHeader, useBottomEdgeRoom } from './PageFrame';
 import { useNewest } from './newest';
 import { MissedLineRow, ReminderItemRow } from './ReminderItemRow';
@@ -469,7 +470,9 @@ export default function CadenceListPage({
                     scrolled.current = event.nativeEvent.contentOffset.y;
                 }}
             >
-                <View
+                <Card
+                    atPageWidth
+                    gapAbove
                     style={styles.section}
                     onLayout={(event) => {
                         sectionY.current = event.nativeEvent.layout.y;
@@ -543,7 +546,7 @@ export default function CadenceListPage({
                             ))}
                         </>
                     )}
-                </View>
+                </Card>
             </ScrollView>
             </View>
             </PageFrame>
@@ -565,13 +568,6 @@ const makeStyles = (t: Theme) =>
         container: { flex: 1, backgroundColor: t.pageBackground },
         headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
         scroll: { flex: 1 },
-        section: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            padding: 10,
-            margin: 12,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-        },
+        section: { padding: 10, marginBottom: 12 },
         hintText: { fontSize: 11, color: t.mutedText, marginTop: 2, marginBottom: 8 },
     });

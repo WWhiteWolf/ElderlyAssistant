@@ -18,6 +18,7 @@
 
 import { useMemo, useState } from 'react';
 import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Card } from '../../../components/Card';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { warnNameMissing, warnTypedDateNotReal } from '../../../components/save-messages';
 import { useTheme } from '../../../constants/Themes';
@@ -109,7 +110,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                     </TouchableOpacity>
                 )}
             </View>
-            <View style={styles.card}>{holidays.map(row)}</View>
+            <Card>{holidays.map(row)}</Card>
         </View>
     );
 
@@ -153,7 +154,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
 
     return (
         <View>
-            <View style={styles.card}>
+            <Card>
                 <TouchableOpacity
                     style={styles.row}
                     onPress={() => change({ dayAfter: value.holidayMove !== 'after' })}
@@ -161,7 +162,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                     <Text style={styles.tick}>{value.holidayMove === 'after' ? '☑' : '☐'}</Text>
                     <Text style={styles.rowName}>Day after</Text>
                 </TouchableOpacity>
-            </View>
+            </Card>
             <Text style={styles.hint}>Left alone, the reminder moves to the day before.</Text>
 
             <Text style={[styles.hint, styles.yearLine]}>{`Dates shown are for ${thisYear}.`}</Text>
@@ -171,7 +172,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
 
             <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Your state</Text>
-                <View style={styles.card}>
+                <Card>
                     <TouchableOpacity style={styles.row} onPress={() => setPickingPlace(!pickingPlace)}>
                         <Text style={styles.rowName}>{placeNameOf(value.holidayState) ?? 'Pick your state'}</Text>
                         <Text style={styles.arrow}>{pickingPlace ? '⌄' : '›'}</Text>
@@ -190,7 +191,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                             </Text>
                         </TouchableOpacity>
                     ))}
-                </View>
+                </Card>
             </View>
             {value.holidayState !== undefined && !pickingPlace && (
                 placeDays.length > 0
@@ -207,7 +208,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                     {comesOnce ? 'Each one comes once, on its date.' : 'Each one comes every year on its date.'}
                 </Text>
                 {(ownDays.length > 0 || adding) && (
-                    <View style={styles.card}>
+                    <Card>
                         {ownDays.map(ownDayRow)}
                         {adding && (
                             <View style={[styles.inset, styles.newOwnDay, ownDays.length > 0 && styles.rowBorder]}>
@@ -220,7 +221,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                                 />
                             </View>
                         )}
-                    </View>
+                    </Card>
                 )}
                 {!adding && ownDays.length < MOST_OWN_DAYS && (
                     <HolidayButton label="Add a day of your own" style={styles.addBtn} onPress={() => setTypingId(NEW_OWN_DAY)} />
@@ -300,12 +301,6 @@ function OwnDayDraft({
 
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
-        card: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-        },
         section: { marginTop: 16, gap: 6 },
         sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
         sectionTitle: { fontSize: 17, fontWeight: '600', color: t.cardTitle },

@@ -9,9 +9,9 @@ does not copy the checks, and it does not keep a run.
 
 ## The Mac checks that stay
 
-They live in `scheduler/tests`. There are 1093 of them, in 63
+They live in `scheduler/tests`. There are 1094 of them, in 63
 files, one file to a subject. Each one fixes the moment it is about,
-so the day it is run does not change the answer. On Expo 58 all 1093
+so the day it is run does not change the answer. On Expo 58 all 1094
 pass, and the type check, `npx tsc`, is silent. They run with
 `node --experimental-strip-types scheduler/tests/run-all.ts`. The
 count is kept here and only here, and it is the run's own number.
@@ -25,7 +25,7 @@ What they are about:
 - Save writing from the table.
 - Backup reading the Settings keys, and Replace writing them.
 - Restoring from a backup: a file that cannot be used, Replace over a damaged list, the alerts set once from the restored times, an older backup calling nothing missed, a save that fails, and Merge.
-- A save that fails: what was there is put back, the person is told in the right words, Try Again does it again, two messages take turns, and no save anywhere in the app says nothing without a reason on the list.
+- A save that fails: what was there is put back, the person is told in the right words, Try Again does it again, two messages take turns, no save anywhere in the app says nothing without a reason on the list, and each try writes its line in the App's log.
 - Banner buttons and the list's Snooze choices sharing one catalog. One Time has no Skip.
 - Birthday lines, the age, and the next year.
 - A new day taking the Daily tick off.
@@ -109,5 +109,15 @@ not save a file.
 
 ## What it will cover
 
-Nothing further is written here as coverage still to come. That
-waits on him.
+The building is finished first, and then the testing is done once, on
+the finished app; he does not want to keep retesting. It is done on his
+phone, with test reminders loaded through Restore and the App's log
+exported afterwards to be read, and it is aimed at what no Mac check
+covers: an alert answered with the app closed, a Snooze from an alert,
+Done tapped days ahead, a holiday move by a day of his own, an
+Appointment's early reminders with the "Coming up" line, a Birthday's
+early reminder, and what the building still to come adds. The first
+test file, of nine reminders, was made and proved and is gone from the
+Mac; at his word it is not made again, since the reason for the test
+has grown. The fresh set, when it is made, lives in `docs-ref`. His own
+account is under What's Next in `pending.txt`.

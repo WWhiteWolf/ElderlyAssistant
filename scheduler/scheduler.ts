@@ -220,7 +220,7 @@ export async function tellOfMisses(missed: MissableItem[], items: ReminderItem[]
 
 /**
  * Write each missed day as a line on its reminder's own log, dated that day,
- * and as a line in the app's own log. `items` holds each reminder as it was
+ * and as a line in the App's log. `items` holds each reminder as it was
  * saved; a miss whose reminder is not among them writes nothing.
  */
 async function logMisses(missed: MissableItem[], items: ReminderItem[], at: number): Promise<void> {

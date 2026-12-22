@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Cover } from './Cover';
 import OptionCaseBody from './OptionCaseBody';
-import { SettingCard } from './OptionPageParts';
+import { Card } from './Card';
 import { HeaderButton, PageFrame, PageHeader } from './PageFrame';
 import { useTheme } from '../constants/Themes';
 import { PAGE_LABELS } from '../constants/page-names';
@@ -72,9 +72,9 @@ function SheetContents({
             >
             {explanation ? (
                 <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-                    <SettingCard>
+                    <Card atPageWidth gapAbove>
                         <Text style={styles.explainText}>{explanation.text}</Text>
-                    </SettingCard>
+                    </Card>
                 </ScrollView>
             ) : openCase ? (
                 <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
@@ -92,7 +92,7 @@ function SheetContents({
                         <Text style={styles.guideBtnText}>Guide</Text>
                     </TouchableOpacity>
                     {cases.length > 0 ? (
-                        <SettingCard>
+                        <Card atPageWidth gapAbove>
                             {cases.map((one, i) => (
                                 <TouchableOpacity
                                     key={one.id}
@@ -106,7 +106,7 @@ function SheetContents({
                                     <Text style={styles.settingArrow}>›</Text>
                                 </TouchableOpacity>
                             ))}
-                        </SettingCard>
+                        </Card>
                     ) : null}
                 </ScrollView>
             )}

@@ -80,7 +80,7 @@ export async function readHomeArrangement(storage: ReadingStorage): Promise<Home
 
 /** Save the arrangement. The answer is whether it was saved. */
 export function writeHomeArrangement(storage: SavingStorage, list: HomeBadge[]): Promise<boolean> {
-    return savedOrSaid(() => storage.setItem(SAVED.homeOrder.name, homeOrderText(list)));
+    return savedOrSaid(() => storage.setItem(SAVED.homeOrder.name, homeOrderText(list)), SAVED.homeOrder.name);
 }
 
 /**

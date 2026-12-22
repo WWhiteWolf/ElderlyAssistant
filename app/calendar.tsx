@@ -10,6 +10,7 @@ import {
 import { PAGE_LABELS } from '../constants/page-names';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
+import { Card } from '../components/Card';
 import { HeaderButton, HomeButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { RemindersUnread, useSavedReminders } from '../components/SavedReminders';
 import { DAY_NAMES, MONTH_NAMES, daysInMonth, fullDateText, monthAhead, timeOfDayOf, timeOfDayOrder, weekdayOf } from '../constants/dates';
@@ -175,13 +176,11 @@ export default function CalendarScreen() {
     const dayList = (
         <ScrollView style={styles.dayList} contentContainerStyle={styles.dayListBody}>
             {dayEvents.map((item) => (
-                <TouchableOpacity
-                    key={item.id}
-                    style={styles.dayRow}
-                    onPress={() => openItem(item)}
-                >
-                    <Text style={styles.dayRowLabel}>{dayListNameWithTime(item)}</Text>
-                </TouchableOpacity>
+                <Card key={item.id} style={styles.dayCard}>
+                    <TouchableOpacity style={styles.dayRow} onPress={() => openItem(item)}>
+                        <Text style={styles.dayRowLabel}>{dayListNameWithTime(item)}</Text>
+                    </TouchableOpacity>
+                </Card>
             ))}
         </ScrollView>
     );
@@ -250,14 +249,11 @@ const makeStyles = (t: Theme) =>
         nameLine: { fontSize: 10, color: t.bodyText, lineHeight: 13 },
         dayList: { flex: 1 },
         dayListBody: { padding: 12, paddingBottom: 40 },
+        dayCard: { marginBottom: 8 },
+        // The tap fills the card, so the whole card opens the reminder.
         dayRow: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
             paddingVertical: 12,
             paddingHorizontal: 14,
-            marginBottom: 8,
         },
         dayRowLabel: { fontSize: 16, color: t.bodyText, fontWeight: '500' },
     });

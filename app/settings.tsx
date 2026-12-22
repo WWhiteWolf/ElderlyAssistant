@@ -13,6 +13,7 @@ import {
     View,
 } from 'react-native';
 import DateTimeControl from '../components/DateTimeControl';
+import { Card } from '../components/Card';
 import { HomeButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { Popup } from '../components/Popup';
 import { ReadFailure } from '../components/ReadFailure';
@@ -24,7 +25,6 @@ import { useTheme, useThemeControls } from '../constants/Themes';
 import { LOOK_STEPS_EACH_WAY, Theme } from '../constants/theme-colors';
 import { phoneStorage } from '../modules/phone-storage';
 import { isYesParam } from '../modules/page-params';
-import { appLog } from '../modules/app-log';
 import { setAlerts } from '../modules/reminder-items';
 import { readUserName, writeUserName } from '../modules/user-name';
 import { readClockTimes, writeClockTime } from '../scheduler/clocktimes';
@@ -267,7 +267,6 @@ export default function SettingsScreen() {
         if (!(await writeClockTime(phoneStorage, editingWhich, pendingTime, Date.now()))) return;
         await readNameAndTimes();
         await setAlerts();
-        void appLog.appLine({ at: Date.now(), what: 'settings-change', which: editingWhich });
         setShowTimeModal(false);
     };
 
@@ -292,7 +291,7 @@ export default function SettingsScreen() {
                 <ScrollView style={styles.scroll} contentContainerStyle={{ paddingBottom: 12 }}>
 
                     <Text style={styles.sectionHeader}>Appearance</Text>
-                    <View style={styles.settingCard}>
+                    <Card atPageWidth>
                         <View style={styles.choiceRow}>
                             <Text style={[styles.settingLabel, styles.choiceLabel]}>App Colors</Text>
                             <TouchableOpacity
@@ -335,10 +334,10 @@ export default function SettingsScreen() {
                             onChange={setPageShift}
                             styles={styles}
                         />
-                    </View>
+                    </Card>
 
                     <Text style={styles.sectionHeader}>Profile</Text>
-                    <View style={styles.settingCard}>
+                    <Card atPageWidth>
                         {saved === 'unread' ? (
                             <ReadFailure
                                 title={`${APP_NAME} could not read your name and reminder times.`}
@@ -367,10 +366,10 @@ export default function SettingsScreen() {
                                 )}
                             </View>
                         )}
-                    </View>
+                    </Card>
 
                     <Text style={styles.sectionHeader}>Reminders</Text>
-                    <View style={styles.settingCard}>
+                    <Card atPageWidth>
                         {saved === 'unread' ? null : CLOCK_TIME_ROWS.map((row, i) => (
                             <TouchableOpacity
                                 key={row.which}
@@ -394,10 +393,10 @@ export default function SettingsScreen() {
                             </View>
                             <Text style={styles.settingArrow}>›</Text>
                         </TouchableOpacity>
-                    </View>
+                    </Card>
 
                     <Text style={styles.sectionHeader}>Backup</Text>
-                    <View style={styles.settingCard}>
+                    <Card atPageWidth>
                         <TouchableOpacity style={styles.settingRow} onPress={() => router.push('/backup')}>
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.settingLabel}>{PAGE_LABELS.backup}</Text>
@@ -405,9 +404,9 @@ export default function SettingsScreen() {
                             </View>
                             <Text style={styles.settingArrow}>›</Text>
                         </TouchableOpacity>
-                    </View>
+                    </Card>
 
-                    <View style={[styles.settingCard, styles.tileAfter]}>
+                    <Card atPageWidth style={styles.tileAfter}>
                         <TouchableOpacity style={styles.settingRow} onPress={() => router.push('/user-guide')}>
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.settingLabel}>{PAGE_LABELS.userGuide}</Text>
@@ -415,9 +414,9 @@ export default function SettingsScreen() {
                             </View>
                             <Text style={styles.settingArrow}>›</Text>
                         </TouchableOpacity>
-                    </View>
+                    </Card>
 
-                    <View style={[styles.settingCard, styles.tileAfter]}>
+                    <Card atPageWidth style={styles.tileAfter}>
                         <TouchableOpacity style={styles.settingRow} onPress={() => setShowFeedback(true)}>
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.settingLabel}>Feedback</Text>
@@ -425,7 +424,7 @@ export default function SettingsScreen() {
                             </View>
                             <Text style={styles.settingArrow}>›</Text>
                         </TouchableOpacity>
-                    </View>
+                    </Card>
 
                     <Text style={styles.versionText}>{APP_NAME}{appVersion ? ` v${appVersion}` : ''}</Text>
 
@@ -468,13 +467,6 @@ const makeStyles = (t: Theme) =>
             paddingBottom: 4,
             textTransform: 'uppercase',
             letterSpacing: 1,
-        },
-        settingCard: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            marginHorizontal: 12,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
         },
         tileAfter: { marginTop: 10 },
         settingRow: {

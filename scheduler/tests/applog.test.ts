@@ -1,4 +1,4 @@
-// Tests for the app's own log: where lines land, what drops off, what a
+// Tests for the App's log: where lines land, what drops off, what a
 // backup file carries of it, and the opening.
 
 import { createAppLog, type AppLine, type ItemLine } from '../../modules/app-log.ts';

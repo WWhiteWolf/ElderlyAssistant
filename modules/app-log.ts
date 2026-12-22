@@ -1,6 +1,6 @@
-// The app's own log: a plain record of who did what and when, for the
+// The App's log: a plain record of who did what and when, for the
 // oddballs. It is never shown. Its ruling is in `docs/rulings.md`; its
-// design is in `docs/designed-implementation.md` under "The app's own log".
+// design is in `docs/designed-implementation.md` under "The App's log".
 //
 // Two records. What happened to a reminder is kept thirteen months, one
 // month to a pocket, so a Yearly still has its last one and a tap only
@@ -46,10 +46,14 @@ export interface ItemLine {
     until?: number;
 }
 
-/** What the app itself did. Kept two weeks. */
+/**
+ * What the app itself did. Kept two weeks. Every save the person makes
+ * writes one, `saved` or `not-saved`, from the one door in
+ * `modules/not-saved.ts`.
+ */
 export interface AppLine {
     at: number;
-    what: 'opened' | 'alert-set' | 'alert-off' | 'settings-change'
+    what: 'opened' | 'alert-set' | 'alert-off' | 'saved' | 'not-saved'
         | 'replace' | 'merge' | 'export' | 'fault';
     /** The reminder an alert line is for, and its name. */
     id?: string;
@@ -58,8 +62,12 @@ export interface AppLine {
     speaksAt?: number;
     /** The alert is an early reminder. */
     early?: boolean;
-    /** Which Settings time it was, or which kind of fault. */
+    /** What was saved, by the name it is saved under; or which kind of fault. */
     which?: string;
+    /** The words the person was shown when a save failed. */
+    said?: string;
+    /** What went wrong, in the storage's own words. */
+    problem?: string;
     /** How many reminders Merge brought in. */
     count?: number;
 }
@@ -158,5 +166,5 @@ export function createAppLog(storage: KeyValueStorage): AppLog {
     };
 }
 
-/** The app's own log, on this phone. */
+/** The App's log, on this phone. */
 export const appLog = createAppLog(phoneStorage);

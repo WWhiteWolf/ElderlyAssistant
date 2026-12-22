@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Card } from './Card';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 
@@ -83,7 +84,7 @@ export function Popup({
                 atBottom ? [styles.overlayAtBottom, { paddingBottom: 12 + insets.bottom }] : styles.overlayMiddle,
             ]}
         >
-            <View style={[styles.card, !darkened && styles.cardUndarkened]}>
+            <Card style={[styles.frame, !darkened && styles.frameUndarkened]}>
                 {title !== undefined && <Text style={styles.title}>{title}</Text>}
                 <ScrollView style={styles.words} keyboardShouldPersistTaps="handled">
                     {children}
@@ -102,7 +103,7 @@ export function Popup({
                         )}
                     </View>
                 )}
-            </View>
+            </Card>
         </View>
     );
 
@@ -127,12 +128,10 @@ const makeStyles = (t: Theme) =>
             alignItems: 'center',
             paddingHorizontal: 12,
         },
-        card: {
-            backgroundColor: t.card,
-            borderRadius: 12,
+        // How big the card is: the width of its overlay, and never past
+        // most of the screen's height.
+        frame: {
             padding: 16,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
             width: '100%',
             maxHeight: '90%',
         },
@@ -144,7 +143,7 @@ const makeStyles = (t: Theme) =>
         },
         // A shadow and a firmer edge set the card apart when the page
         // behind it is not darkened.
-        cardUndarkened: {
+        frameUndarkened: {
             borderWidth: 1,
             shadowColor: '#000',
             shadowOpacity: 0.25,

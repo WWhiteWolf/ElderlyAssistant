@@ -12,6 +12,7 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Cover } from './Cover';
 import { EmptyListWords, InputLabel } from './lettering';
+import { Card } from './Card';
 import { HeaderButton, PageFrame, PageHeader, useBottomEdgeRoom } from './PageFrame';
 import { Popup } from './Popup';
 import { ReadFailure } from './ReadFailure';
@@ -122,7 +123,7 @@ export default function ReminderLogPage({
                     ) : lines.length === 0 ? (
                         <EmptyListWords>No log entries yet.</EmptyListWords>
                     ) : (
-                        <View style={styles.card}>
+                        <Card atPageWidth gapAbove style={styles.clipped}>
                             {lines.map((line) => (
                                 <SwipeDelete key={line.id} onDelete={() => confirmDeleteEntry(line.id)}>
                                     <TouchableOpacity
@@ -136,7 +137,7 @@ export default function ReminderLogPage({
                                     </TouchableOpacity>
                                 </SwipeDelete>
                             ))}
-                        </View>
+                        </Card>
                     )}
                 </ScrollView>
             </PageFrame>
@@ -167,15 +168,9 @@ const makeStyles = (t: Theme) =>
         container: { flex: 1, backgroundColor: t.pageBackground },
         scroll: { flex: 1 },
         readFailure: { paddingHorizontal: 24, paddingTop: 20 },
-        card: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            marginHorizontal: 12,
-            marginTop: 12,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-            overflow: 'hidden',
-        },
+        // The swipe's red button and the lines' own backgrounds reach the
+        // card's corners, so this card clips them to its rounded shape.
+        clipped: { overflow: 'hidden' },
         logLine: {
             borderBottomWidth: 0.5,
             borderBottomColor: t.logRowBorder,

@@ -17,9 +17,9 @@ App Store pages, pictures and build history are in `docs/connect-submit.md`.
 
 **Expo has a deadline, and the move is on his phone.** Build 128 was built
 with the iOS 26 tools, on Expo's 54 set. From April 2027 an upload has to
-be built with the iOS 27 tools, which is Expo's 58 set. Build 147, from the
-58 set, is on his iPhone, with its tries under Built & To Be Tested 34 in
-`docs/pending.txt`. Build 128 does not have to be replaced for it.
+be built with the iOS 27 tools, which is Expo's 58 set. Build 150, from the
+58 set, is on his iPhone; the move's own tries are under Built & To Be Tested
+34 in `docs/pending.txt`. Build 128 does not have to be replaced for it.
 
 **Expo goes up one version at a time, in a session of its own.** Expo
 matches the Xcode to each. He tries each one on his phone before the next.
@@ -29,13 +29,20 @@ Each step is installed fresh, with every npm check on, under the ruling in
 tools, none in code that goes on the phone; npm's offered fixes are
 downgrades and are not taken.
 
-**Build 147 is on his phone.** Build 144 was in daily use with nothing new
-looking wrong; 147 is not yet tried, and its tries are under Built & To Be
-Tested in `docs/pending.txt`. Two pieces written since wait for a build,
-under On the Mac, Waiting to Be Built there: the Delete button hidden until a
-swipe, and the hold, slide and tap on the rows and the Home tiles read the
-hook way of Gesture Handler 3, with Home's rearranging rebuilt the pages'
-way so a hold survives.
+**Build 150 is on his phone.** Build 144 was in daily use with nothing new
+looking wrong; 147 and 150 are not yet tried, and their tries are under Built
+& To Be Tested in `docs/pending.txt`. Two pieces written since wait for a
+build, under On the Mac, Waiting to Be Built there: every rounded card in the
+app drawn by the one `Card` in `components/Card.tsx`, with Backup's three big
+buttons kept as they are, and the App's log taking in every save and every
+failed save through the one save door.
+
+**The test file of nine reminders is gone from the Mac and is not made
+again** (his decision: the reason for the test has grown). A fresh set,
+covering what no Mac check covers, is made when the building is finished,
+under the testing ruling below, and lives in `docs-ref`, as he said. The large
+changes, the User's Guide rewrite, the medicines log and taking off the Bucket
+List page, are set aside for now, under Pending in `docs/pending.txt`.
 
 **The code analysis is finished, the leads it noted included.** Its
 findings, its method and its record are in `docs/code-analysis.md`, and none
@@ -77,17 +84,22 @@ These are the rulings needed every session. The rest are in
 - **`docs/pending.txt` is his tracking list, not Claude's** (Patrick: "That
   file is for me to keep track of, not for you"). The index line is the rule:
   his plain-language list. Its sections are his: What's Next holds only what
-  is next; Pending stays, and holds nothing right now; On the Mac, Waiting to
-  Be Built holds what is written and waits for a build; and Built & To Be
-  Tested holds what is on his phone to try. A piece written goes under
+  is next; Pending holds what is put off till later, the three large changes
+  now; On the Mac, Waiting to Be Built holds what is written and waits for a
+  build; and Built & To Be Tested holds what is on his phone to try. A piece written goes under
   Waiting to Be Built, and moves to Built & To Be Tested when its build is on
   his phone. Finding numbers, counts, file names and method have their own
   homes, and done work goes to What is done. Every sitting has its Done line.
 - **His opener may name a What's Next item by its number**, as "Part 5" for
   What's Next 5.
-- **When he asks what is next, Expo 58, the medicines log and the User's
-  Guide rewrite are left out.** He knows about them and brings them up
-  himself.
+- **When he asks what is next, the User's Guide rewrite, the medicines log
+  and taking off the Bucket List page are left out.** They are set aside for
+  now, under Pending in `docs/pending.txt`; he knows about them and brings
+  them up himself.
+- **Testing waits until the building is finished, and is then done once, on
+  the finished app** (Patrick: "I do not want to keep retesting"). No test
+  file is made and no phone test is proposed in between; the Mac checks carry
+  the proving until then.
 - **What is next is read from What's Next in `docs/pending.txt`, and
   nothing is called next, finished, or still his to say on the word of a
   document** (Patrick). Each item is checked against the code, the Done list,
@@ -112,23 +124,11 @@ These are the rulings needed every session. The rest are in
 **The designed tests of specific features are not yet done.** Still not
 covered by any check: the phone, the pages, Done ahead of time, holiday moves
 other than New Year's and Christmas, early reminders on Birthdays, and an
-alert answered with the app closed. The test file under What's Next 4 in
-`docs/pending.txt` is aimed at them.
-
-**The test backup file is written and proved, and two things about it are
-his to say** (What's Next 4): where it should live, and whether its maker
-becomes a code file. It is in a folder a restart clears, which still held it
-on 2026-12-22: `/private/tmp/claude-501/s/970301616121/scratchpad/`, as
-`test-backup.json`, with `make-test-backup.ts`, which makes it, and
-`verify-test-backup.ts`, which proves it. Its times are worked out when it
-runs, so it is made fresh shortly before he loads it.
+alert answered with the app closed. The test reminders under What's Next 1
+in `docs/pending.txt` are aimed at them, once the building is finished.
 
 **His to judge on the phone:** how Home's title looks sitting a touch lower,
 where every page's sits. Put back if he dislikes it.
-
-**Decided and not written, a piece of its own, later:** the card look typed
-out in Settings, Scheduled Reminders and the Log page folds onto the one
-`SettingCard`. It stands at the top of What's Next in `docs/pending.txt`.
 
 **Built & To Be Tested's items 1 to 22 are not yet cleaned.** They still
 carry lines written for Claude, and two of them, 17 and 21, have nothing to

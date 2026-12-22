@@ -2,7 +2,7 @@ import { createContext, createElement, ReactNode, useCallback, useContext, useEf
 import { Appearance } from 'react-native';
 import { savedOrSaid } from '../modules/not-saved';
 import { phoneStorage } from '../modules/phone-storage';
-import { SAVED } from './saved-names';
+import { SAVED, type SavedNameText } from './saved-names';
 import {
     applyLookShifts,
     clampLookShift,
@@ -26,11 +26,11 @@ const DEFAULT_POPUP_STYLE: PopupStyle = 'match';
 export type PopupStyle = 'match' | 'phone';
 
 // Each theme keeps its own Letters and Page (#117-new).
-const LETTERING_STORAGE_KEYS: Record<ThemeName, string> = {
+const LETTERING_STORAGE_KEYS: Record<ThemeName, SavedNameText> = {
     light: SAVED.letteringLight.name,
     dark: SAVED.letteringDark.name,
 };
-const PAGE_STORAGE_KEYS: Record<ThemeName, string> = {
+const PAGE_STORAGE_KEYS: Record<ThemeName, SavedNameText> = {
     light: SAVED.pageLight.name,
     dark: SAVED.pageDark.name,
 };
@@ -138,7 +138,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     // A choice shows at once. When it could not be saved, the look goes back to
     // the one that is, before the person is told.
-    const keep = (savedName: string, value: string, show: () => void) => {
+    const keep = (savedName: SavedNameText, value: string, show: () => void) => {
         void savedOrSaid(async () => {
             show();
             try {
@@ -147,7 +147,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
                 await reloadPreferences();
                 throw problem;
             }
-        });
+        }, savedName);
     };
 
     const setThemeName = (name: ThemeName) => {

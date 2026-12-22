@@ -1,11 +1,10 @@
 // The parts the option pages share: the one rounded choice button, one
-// button to opt into, a row of chips, the row of weekday chips, and the
-// card an option sits in. Each option's own page draws them from here,
-// and the Edit page and the date-and-time control take the same rounded
-// button and the Options sheet the same card, so the look is written once.
+// button to opt into, a row of chips, and the row of weekday chips. Each
+// option's own page draws them from here, and the Edit page and the
+// date-and-time control take the same rounded button, so the look is
+// written once. The card they sit in is `components/Card.tsx`.
 
 import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
-import type { ReactNode } from 'react';
 import { DAY_NAMES } from '../constants/dates';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
@@ -38,12 +37,6 @@ export function Chip({
             <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
         </TouchableOpacity>
     );
-}
-
-/** The card an option, or the Options sheet's own content, sits in. */
-export function SettingCard({ children }: { children: ReactNode }) {
-    const styles = makeStyles(useTheme());
-    return <View style={styles.settingCard}>{children}</View>;
 }
 
 /** One button for the side a person opts into; tapped again, it is off. */
@@ -127,12 +120,4 @@ const makeStyles = (t: Theme) =>
         chipTextOn: { color: t.buttonPrimaryText },
         oneButton: { paddingVertical: 10, paddingHorizontal: 16 },
         oneButtonText: { fontSize: 16, color: t.cardTitle },
-        settingCard: {
-            backgroundColor: t.card,
-            borderRadius: 12,
-            marginHorizontal: 12,
-            marginTop: 12,
-            borderWidth: 0.5,
-            borderColor: t.cardBorder,
-        },
     });
