@@ -9,9 +9,9 @@ does not copy the checks, and it does not keep a run.
 
 ## The Mac checks that stay
 
-They live in `scheduler/tests`. There are 1088 of them, in 63
+They live in `scheduler/tests`. There are 1093 of them, in 63
 files, one file to a subject. Each one fixes the moment it is about,
-so the day it is run does not change the answer. On Expo 58 all 1088
+so the day it is run does not change the answer. On Expo 58 all 1093
 pass, and the type check, `npx tsc`, is silent. They run with
 `node --experimental-strip-types scheduler/tests/run-all.ts`. The
 count is kept here and only here, and it is the run's own number.
@@ -19,6 +19,7 @@ count is kept here and only here, and it is the run's own number.
 What they are about:
 
 - Rolling a dated item forward, and keeping a 31st.
+- A held row or badge: the place under the finger, and the neighbours making room until it is let go.
 - Creating the replacement before the old reminder is removed.
 - Arming one occurrence, and not a second copy.
 - Save writing from the table.

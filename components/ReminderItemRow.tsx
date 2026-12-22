@@ -11,8 +11,15 @@
 
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import {
+    GestureDetector,
+    useCompetingGestures,
+    usePanGesture,
+    useTapGesture,
+    type PanGestureActiveEvent,
+} from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useNewest } from './newest';
 import { SwipeDelete } from './SwipeDelete';
 import { useTheme } from '../constants/Themes';
@@ -109,28 +116,39 @@ export function ReminderItemRow({
         slotShiftY.set(slotShift);
     }, [slotShift, slotShiftY]);
 
-    const gesture = useMemo(() => {
-        const drag = Gesture.Pan()
-            .activateAfterLongPress(400)
-            .onStart(() => {
-                lifted.set(1);
-                translateY.set(0);
-                runOnJS(startJS)(item.id);
-            })
-            .onUpdate((e) => {
-                translateY.set(e.translationY);
-                runOnJS(moveJS)(e.absoluteY);
-            })
-            .onFinalize(() => {
-                translateY.set(0);
-                lifted.set(0);
-                runOnJS(endJS)();
-            });
-        const tap = Gesture.Tap().onEnd(() => {
-            runOnJS(tapJS)();
-        });
-        return Gesture.Race(drag, tap);
-    }, [item.id, startJS, moveJS, endJS, tapJS, translateY, lifted]);
+    // The hold-and-slide and the tap, written the hook way of Gesture Handler 3.
+    // Each is a settings object kept with useMemo, so the detector is not
+    // handed a new one on every draw of the row. Their callbacks run on the
+    // animation thread, so each is marked a worklet by hand, since the
+    // automatic marking does not reach inside useMemo, and each reaches the
+    // page through scheduleOnRN.
+    const drag = usePanGesture(useMemo(() => ({
+        activateAfterLongPress: 400,
+        onActivate: () => {
+            'worklet';
+            lifted.set(1);
+            translateY.set(0);
+            scheduleOnRN(startJS, item.id);
+        },
+        onUpdate: (e: PanGestureActiveEvent) => {
+            'worklet';
+            translateY.set(e.translationY);
+            scheduleOnRN(moveJS, e.absoluteY);
+        },
+        onFinalize: () => {
+            'worklet';
+            translateY.set(0);
+            lifted.set(0);
+            scheduleOnRN(endJS);
+        },
+    }), [item.id, startJS, moveJS, endJS, translateY, lifted]));
+    const tap = useTapGesture(useMemo(() => ({
+        onActivate: () => {
+            'worklet';
+            scheduleOnRN(tapJS);
+        },
+    }), [tapJS]));
+    const gesture = useCompetingGestures(drag, tap);
 
     const liftedStyle = useAnimatedStyle(() => ({
         transform: [{ translateY: translateY.get() + slotShiftY.get() }],

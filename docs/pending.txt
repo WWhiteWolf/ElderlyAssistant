@@ -73,7 +73,31 @@ Each of these is written on the Mac and needs a new build before you can
 try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
 
-Nothing right now.
+1. THE DELETE BUTTON HIDES AGAIN UNTIL YOU SWIPE. On build 147 the red
+   Delete button shows all the time under Done and the check, on every
+   reminder row, missed line and Log line. The ready-made part that swipes a
+   row came in a new version with Expo 58, and that version no longer hides
+   the button itself. The app now does, the way the part's maker shows: the
+   button waits just past the row's right edge and slides in with the row as
+   you swipe. To try: open any reminder page and its Log; no Delete should
+   show. Swipe a reminder row, a missed line and a log line; Delete should
+   slide in and work as before.
+
+2. HOLD-AND-SLIDE AND TAP, WRITTEN THE NEW WAY, ON THE ROWS AND ON HOME.
+   The ready-made part that reads finger movements has a newer way of being
+   told what to watch for, and its maker says the old way will be dropped in
+   a later version. The reminder rows and the Home tiles now use the new way.
+   Home's rearranging was first rebuilt to work the way the pages do: while
+   you slide a tile, the others step aside, and the new order is set when you
+   let go, because with the new way a tile that swapped places under your
+   finger would have dropped out of your hand. What you see should be the
+   same as before. To try: on any reminder page, tap a row, and it should
+   open as before; hold a row, slide it to a new place and let go, and the
+   new order should stay. On Home, tap a tile, and it should open; hold a
+   tile, and the Edit Home Screen question should come; in Edit, slide a
+   tile up, down and across the grid, watching the others step aside, let
+   go, and the new order should stay and still be there after Done and after
+   leaving Home and coming back.
 
 BUILT & TO BE TESTED
 ------------------------------------------------------------------
@@ -647,6 +671,18 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+332. 259-new (2026-12-22) — The red Delete button, which build 147 shows all
+    the time under Done and the check, hides again until you swipe: the
+    ready-made swipe part's new version stopped hiding it, so the app now
+    does, the maker's way, the button sliding in with the row's edge
+    (Waiting to Be Built 1). At your word the finger-movement rewrite was
+    done now: the reminder rows and the Home tiles read your hold, slide and
+    tap the maker's newer way, and Home's rearranging was first rebuilt to
+    work like the pages, the other tiles stepping aside and the order set
+    when you let go, because with the new way a tile swapping places under
+    your finger would have dropped out of your hand (Waiting to Be Built 2).
+    1093 Mac checks pass.
 
 331. 258-new (2026-12-22) — The hand-off pruned of finished work, at your
     word. The app moved to Expo 58 on the Mac, the set built for iOS 27:

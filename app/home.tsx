@@ -9,8 +9,17 @@ import {
     View,
     type HostInstance,
 } from 'react-native';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import {
+    GestureDetector,
+    GestureHandlerRootView,
+    useExclusiveGestures,
+    useLongPressGesture,
+    usePanGesture,
+    useTapGesture,
+    type PanGestureActiveEvent,
+} from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useLandscapeHeaderSide, type LandscapeHeaderSide } from '../components/AppOrientation';
 import { Cover } from '../components/Cover';
 import { useNewest } from '../components/newest';
@@ -22,17 +31,38 @@ import { Theme } from '../constants/theme-colors';
 import { FIRST_OPEN_PARAGRAPHS } from '../constants/user-guide';
 import {
     HOME_BADGES,
+    gridStep,
     moveHomeBadge,
     readHomeArrangement,
     writeHomeArrangement,
     type HomeBadge,
 } from '../modules/home-badges';
 import { markGuideSeen, readGuideSeen } from '../modules/guide-seen';
+import { cellUnderPlace, neighborPlace } from '../modules/list-place';
 import { phoneStorage } from '../modules/phone-storage';
 import { readUserName } from '../modules/user-name';
 
 const HOME_COLUMNS = 2;
 const GRID_INSET = 12;
+
+/** A badge standing in its own place: no step across, none down. */
+const IN_PLACE = { across: 0, down: 0 };
+
+/** A measured place on the screen: a badge's cell, as the finger finds it. */
+type Cell = { x: number; y: number; w: number; h: number };
+
+/**
+ * A drag under way, as Home draws it: the badge held, where it started and
+ * the place it is over now. The badges between stand aside; the order itself
+ * changes only when the badge is let go, so nothing is rearranged under the
+ * finger. The newer finger reading ends a hold when the view under the finger
+ * is taken out of the screen and put back, as a rearranged grid would do.
+ */
+interface DragShown {
+    id: string;
+    fromIndex: number;
+    hoverIndex: number;
+}
 
 function comfortablePicture(cellWidth: number, cellHeight: number, labelSize: number) {
     const labelBlock = labelSize * 1.25 + 8;
@@ -48,6 +78,7 @@ function HomeBadgeTile({
     headerSide,
     editing,
     dragging,
+    aside,
     styles,
     onOpen,
     onHold,
@@ -55,13 +86,14 @@ function HomeBadgeTile({
     onDragMove,
     onDragEnd,
     onSlot,
-    onBindRebase,
 }: {
     badge: HomeBadge;
     landscape: boolean;
     headerSide: LandscapeHeaderSide | null;
     editing: boolean;
     dragging: boolean;
+    /** How far this badge stands aside while another is held: badges across and rows down. */
+    aside: { across: number; down: number };
     styles: ReturnType<typeof makeStyles>;
     onOpen: () => void;
     onHold: () => void;
@@ -69,7 +101,6 @@ function HomeBadgeTile({
     onDragMove: (x: number, y: number) => void;
     onDragEnd: () => void;
     onSlot: (id: string, x: number, y: number, w: number, h: number) => void;
-    onBindRebase: (rebase: ((sx: number, sy: number) => void) | null) => void;
 }) {
     const onOpenNewest = useNewest(onOpen);
     const onHoldNewest = useNewest(onHold);
@@ -88,13 +119,20 @@ function HomeBadgeTile({
     const lifted = useSharedValue(0);
     const startAbsX = useSharedValue(0);
     const startAbsY = useSharedValue(0);
-    const fingerX = useSharedValue(0);
-    const fingerY = useSharedValue(0);
+    // The tile's own size, in its own frame, by which it steps aside; and how
+    // many steps it stands aside now.
+    const tileW = useSharedValue(0);
+    const tileH = useSharedValue(0);
+    const asideAcross = useSharedValue(aside.across);
+    const asideDown = useSharedValue(aside.down);
+    useEffect(() => {
+        asideAcross.set(aside.across);
+        asideDown.set(aside.down);
+    }, [aside.across, aside.down, asideAcross, asideDown]);
     const turn = landscape ? (headerSide === 'right' ? 2 : 1) : 0;
 
     // The one place the finger's place becomes the tile's slide, turned with
-    // the page. The drag calls it on the animation thread; a rebase, after
-    // the grid reorders under the finger, calls it from the page.
+    // the page. The drag calls it on the animation thread.
     const placeAtFinger = useCallback((absX: number, absY: number) => {
         'worklet';
         const dx = absX - startAbsX.get();
@@ -112,63 +150,58 @@ function HomeBadgeTile({
     }, [startAbsX, startAbsY, translateX, translateY, turn]);
 
     const tileRef = useRef<HostInstance>(null);
-    const rebase = useCallback((sx: number, sy: number) => {
-        startAbsX.set(startAbsX.get() + sx);
-        startAbsY.set(startAbsY.get() + sy);
-        placeAtFinger(fingerX.get(), fingerY.get());
-    }, [startAbsX, startAbsY, fingerX, fingerY, placeAtFinger]);
-    const rebaseNewest = useNewest(rebase);
-    const onBindRebaseNewest = useNewest(onBindRebase);
-    const bindLatest = useCallback(() => {
-        onBindRebaseNewest.current(rebaseNewest.current);
-    }, [onBindRebaseNewest, rebaseNewest]);
 
-    const gesture = useMemo(() => {
-        if (editing) {
-            return Gesture.Pan()
-                .minDistance(4)
-                .onStart((e) => {
-                    lifted.set(1);
-                    translateX.set(0);
-                    translateY.set(0);
-                    startAbsX.set(e.absoluteX);
-                    startAbsY.set(e.absoluteY);
-                    fingerX.set(e.absoluteX);
-                    fingerY.set(e.absoluteY);
-                    runOnJS(bindLatest)();
-                    runOnJS(startJS)(badge.id);
-                })
-                .onUpdate((e) => {
-                    fingerX.set(e.absoluteX);
-                    fingerY.set(e.absoluteY);
-                    placeAtFinger(e.absoluteX, e.absoluteY);
-                    runOnJS(moveJS)(e.absoluteX, e.absoluteY);
-                })
-                .onFinalize(() => {
-                    translateX.set(0);
-                    translateY.set(0);
-                    lifted.set(0);
-                    runOnJS(endJS)();
-                });
-        }
-        const hold = Gesture.LongPress().minDuration(400).onStart(() => {
-            runOnJS(holdJS)();
-        });
-        const tap = Gesture.Tap().onEnd(() => {
-            runOnJS(tapJS)();
-        });
-        return Gesture.Exclusive(hold, tap);
-    }, [editing, badge.id, startJS, moveJS, endJS, holdJS, tapJS, bindLatest, placeAtFinger, translateX, translateY, lifted, startAbsX, startAbsY, fingerX, fingerY]);
-
-    useEffect(() => {
-        if (!dragging) return;
-        const bind = onBindRebaseNewest.current;
-        bind(rebase);
-        return () => bind(null);
-    }, [dragging, rebase, onBindRebaseNewest]);
+    // The slide while editing, and the hold and the tap otherwise, written the
+    // hook way of Gesture Handler 3. Each is a settings object kept with
+    // useMemo, so the detector is not handed a new one on every draw. Their
+    // callbacks run on the animation thread, so each is marked a worklet by
+    // hand, since the automatic marking does not reach inside useMemo, and
+    // each reaches the page through scheduleOnRN. All three exist at every
+    // draw, as hooks must; the detector is handed the one the moment wants.
+    const drag = usePanGesture(useMemo(() => ({
+        minDistance: 4,
+        onActivate: (e: PanGestureActiveEvent) => {
+            'worklet';
+            lifted.set(1);
+            translateX.set(0);
+            translateY.set(0);
+            startAbsX.set(e.absoluteX);
+            startAbsY.set(e.absoluteY);
+            scheduleOnRN(startJS, badge.id);
+        },
+        onUpdate: (e: PanGestureActiveEvent) => {
+            'worklet';
+            placeAtFinger(e.absoluteX, e.absoluteY);
+            scheduleOnRN(moveJS, e.absoluteX, e.absoluteY);
+        },
+        onFinalize: () => {
+            'worklet';
+            translateX.set(0);
+            translateY.set(0);
+            lifted.set(0);
+            scheduleOnRN(endJS);
+        },
+    }), [badge.id, startJS, moveJS, endJS, placeAtFinger, translateX, translateY, lifted, startAbsX, startAbsY]));
+    const hold = useLongPressGesture(useMemo(() => ({
+        minDuration: 400,
+        onActivate: () => {
+            'worklet';
+            scheduleOnRN(holdJS);
+        },
+    }), [holdJS]));
+    const tap = useTapGesture(useMemo(() => ({
+        onActivate: () => {
+            'worklet';
+            scheduleOnRN(tapJS);
+        },
+    }), [tapJS]));
+    const holdOrTap = useExclusiveGestures(hold, tap);
 
     const liftedStyle = useAnimatedStyle(() => ({
-        transform: [{ translateX: translateX.get() }, { translateY: translateY.get() }],
+        transform: [
+            { translateX: translateX.get() + asideAcross.get() * tileW.get() },
+            { translateY: translateY.get() + asideDown.get() * tileH.get() },
+        ],
         zIndex: lifted.get() ? 20 : 0,
         elevation: lifted.get() ? 8 : 0,
     }));
@@ -178,14 +211,16 @@ function HomeBadgeTile({
             ref={tileRef}
             collapsable={false}
             style={[styles.tile, dragging && styles.tileFront]}
-            onLayout={() => {
+            onLayout={(e) => {
+                tileW.set(e.nativeEvent.layout.width);
+                tileH.set(e.nativeEvent.layout.height);
                 tileRef.current?.measureInWindow((x, y, w, h) => {
                     onSlot(badge.id, x, y, w, h);
                 });
             }}
         >
             <Animated.View style={[styles.tileLift, liftedStyle, dragging && styles.tileDragging]}>
-                <GestureDetector gesture={gesture}>
+                <GestureDetector gesture={editing ? drag : holdOrTap}>
                     <View style={styles.tileHit}>
                         <View style={[styles.tileInner, uprightInLandscape(landscape, headerSide)]}>
                             <View style={styles.iconCircle}>
@@ -210,7 +245,7 @@ export default function HomeScreen() {
     const [badges, setBadges] = useState<HomeBadge[]>(HOME_BADGES);
     const [editing, setEditing] = useState(false);
     const [holdBadge, setHoldBadge] = useState<HomeBadge | null>(null);
-    const [draggingId, setDraggingId] = useState<string | null>(null);
+    const [drag, setDrag] = useState<DragShown | null>(null);
     const [showWelcome, setShowWelcome] = useState(false);
     const [bodySize, setBodySize] = useState({ width: 0, height: 0 });
 
@@ -227,14 +262,13 @@ export default function HomeScreen() {
 
     const styles = makeStyles(theme, picture);
 
-    // The badges as drawn; a drag also writes it directly, so a quick second
-    // move reads the order it just made rather than the drawing before it.
+    // The badges as drawn; a finished drag also writes it directly, so a quick
+    // second hold reads the order it just made rather than the drawing before it.
     const badgesRef = useNewest(badges);
-    const slots = useRef<Record<string, { x: number; y: number; w: number; h: number }>>({});
+    const slots = useRef<Record<string, Cell>>({});
     const dragMeta = useRef<{ id: string; before: HomeBadge[] } | null>(null);
     const dragToIndex = useRef(0);
-    const dragCells = useRef<{ x: number; y: number; w: number; h: number }[] | null>(null);
-    const rebaseDrag = useRef<((sx: number, sy: number) => void) | null>(null);
+    const dragCells = useRef<Cell[] | null>(null);
 
     // Saved each time a badge is let go. When it could not be saved, the badges
     // go back to where they were before the drag.
@@ -260,52 +294,39 @@ export default function HomeScreen() {
 
     const beginDrag = useCallback((id: string) => {
         const list = badgesRef.current;
+        const startIndex = list.findIndex((one) => one.id === id);
+        if (startIndex < 0) return;
+        // Every badge has reported its place before one can be held, so a
+        // missing one means the layout is not settled: no drag begins.
+        const cells = list.map((one) => slots.current[one.id]).filter((cell): cell is Cell => cell != null);
+        if (cells.length !== list.length) return;
         dragMeta.current = { id, before: list };
-        dragToIndex.current = list.findIndex((one) => one.id === id);
-        dragCells.current = list.map((one) => slots.current[one.id]).filter(
-            (slot): slot is { x: number; y: number; w: number; h: number } => slot != null,
-        );
-        if (dragCells.current.length !== list.length) dragCells.current = null;
-        setDraggingId(id);
+        dragToIndex.current = startIndex;
+        dragCells.current = cells;
+        setDrag({ id, fromIndex: startIndex, hoverIndex: startIndex });
     }, [badgesRef]);
 
     const moveDrag = useCallback((absX: number, absY: number) => {
-        const meta = dragMeta.current;
+        if (!dragMeta.current) return;
         const cells = dragCells.current;
-        if (!meta || !cells) return;
-        let best = 0;
-        let bestD = Infinity;
-        cells.forEach((slot, i) => {
-            const cx = slot.x + slot.w / 2;
-            const cy = slot.y + slot.h / 2;
-            const d = (cx - absX) ** 2 + (cy - absY) ** 2;
-            if (d < bestD) {
-                bestD = d;
-                best = i;
-            }
-        });
-        dragToIndex.current = best;
-        const from = badgesRef.current.findIndex((one) => one.id === meta.id);
-        if (from < 0 || from === best) return;
-        const sx = cells[best].x - cells[from].x;
-        const sy = cells[best].y - cells[from].y;
-        rebaseDrag.current?.(sx, sy);
-        const next = moveHomeBadge(badgesRef.current, meta.id, best);
-        badgesRef.current = next;
-        setBadges(next);
-    }, [badgesRef]);
+        if (!cells) return;
+        const nextIndex = cellUnderPlace(absX, absY, cells);
+        dragToIndex.current = nextIndex;
+        setDrag((shown) => shown === null || shown.hoverIndex === nextIndex
+            ? shown
+            : { ...shown, hoverIndex: nextIndex });
+    }, []);
 
     const endDrag = useCallback(() => {
-        const meta = dragMeta.current;
-        if (meta) {
-            const next = moveHomeBadge(badgesRef.current, meta.id, dragToIndex.current);
-            badgesRef.current = next;
-            setBadges(next);
-            void saveOrder(next, meta.before);
-        }
+        const held = dragMeta.current;
+        if (!held) return;
+        const next = moveHomeBadge(badgesRef.current, held.id, dragToIndex.current);
+        badgesRef.current = next;
+        setBadges(next);
+        void saveOrder(next, held.before);
         dragMeta.current = null;
         dragCells.current = null;
-        setDraggingId(null);
+        setDrag(null);
     }, [badgesRef, saveOrder]);
 
     const leaveEdit = useCallback(() => {
@@ -364,14 +385,19 @@ export default function HomeScreen() {
                     <View style={gridStyle}>
                         <View style={styles.gridPad}>
                         <View style={styles.grid}>
-                            {badges.map((badge) => (
+                            {badges.map((badge, index) => (
                                 <HomeBadgeTile
                                     key={badge.id}
                                     badge={badge}
                                     landscape={landscape}
                                     headerSide={headerSide}
                                     editing={editing}
-                                    dragging={draggingId === badge.id}
+                                    dragging={drag?.id === badge.id}
+                                    aside={
+                                        drag !== null && badge.id !== drag.id
+                                            ? gridStep(index, neighborPlace(index, drag.fromIndex, drag.hoverIndex), HOME_COLUMNS)
+                                            : IN_PLACE
+                                    }
                                     styles={styles}
                                     onOpen={() => openBadge(badge.id)}
                                     onHold={() => setHoldBadge(badge)}
@@ -380,9 +406,6 @@ export default function HomeScreen() {
                                     onDragEnd={endDrag}
                                     onSlot={(id, x, y, w, h) => {
                                         slots.current[id] = { x, y, w, h };
-                                    }}
-                                    onBindRebase={(rebase) => {
-                                        rebaseDrag.current = rebase;
                                     }}
                                 />
                             ))}

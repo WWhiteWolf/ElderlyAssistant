@@ -19,7 +19,7 @@ import { PAGE_LABELS, pageLabelFor } from '../constants/page-names';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import { appointmentWarningLines } from '../modules/one-time-to-appointment';
-import { placeInList, rowUnderPlace } from '../modules/list-place';
+import { neighborPlace, placeInList, rowUnderPlace } from '../modules/list-place';
 import { ownPageOf } from '../modules/own-page';
 import { asParam } from '../modules/page-params';
 import { dailyRowLabel, formatItemWhen } from '../modules/row-lines';
@@ -127,10 +127,9 @@ interface DragShown {
     height: number;
 }
 
+/** How far a row slides to stand in its neighbour place: whole rows, by the held row's height. */
 function neighborShift(index: number, from: number, to: number, height: number): number {
-    if (from < to && index > from && index <= to) return -height;
-    if (from > to && index >= to && index < from) return height;
-    return 0;
+    return (neighborPlace(index, from, to) - index) * height;
 }
 
 function MeasuredRow({

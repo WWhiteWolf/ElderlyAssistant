@@ -1,6 +1,7 @@
-// A held row on a long list lands on the row under the finger after a scroll.
+// A held row on a long list lands on the row under the finger after a scroll,
+// a held badge on the cell under the finger, and the neighbours make room.
 
-import { placeInList, rowUnderPlace } from '../../modules/list-place.ts';
+import { cellUnderPlace, neighborPlace, placeInList, rowUnderPlace } from '../../modules/list-place.ts';
 import { assertSame, test } from './runner.ts';
 
 function rowsOf(count: number, height: number): { y: number; h: number }[] {
@@ -37,5 +38,32 @@ export function runListPlaceTests(): void {
         const finger = listTop + (row * height - scrolled) + height / 2;
         const place = placeInList(finger, listTop, scrolled);
         assertSame(rowUnderPlace(place, rows), row, 'the row under the finger is the one that is kept');
+    });
+
+    test('Held forward, the entries it passes each step one place back', () => {
+        const places = [0, 1, 2, 3, 4, 5].map((index) => neighborPlace(index, 1, 4));
+        assertSame(places.join(','), '0,1,1,2,3,5', 'two, three and four step back; the rest stay');
+    });
+
+    test('Held backward, the entries it passes each step one place on', () => {
+        const places = [0, 1, 2, 3, 4, 5].map((index) => neighborPlace(index, 4, 1));
+        assertSame(places.join(','), '0,2,3,4,4,5', 'one, two and three step on; the rest stay');
+    });
+
+    test('Held over its own place, every entry stays', () => {
+        const places = [0, 1, 2, 3].map((index) => neighborPlace(index, 2, 2));
+        assertSame(places.join(','), '0,1,2,3', 'nothing moves');
+    });
+
+    test('The cell under the finger is the one whose middle is nearest, on a two-column grid', () => {
+        const cells = [0, 1, 2, 3, 4, 5].map((index) => ({
+            x: 20 + (index % 2) * 180,
+            y: 100 + Math.floor(index / 2) * 120,
+            w: 180,
+            h: 120,
+        }));
+        assertSame(cellUnderPlace(20 + 180 + 90, 100 + 120 + 60, cells), 3, 'the right cell of the second row');
+        assertSame(cellUnderPlace(25, 105, cells), 0, 'a corner of the first cell is still the first cell');
+        assertSame(cellUnderPlace(20 + 90, 100 + 2 * 120 + 119, cells), 4, 'the bottom edge of the left cell of the third row');
     });
 }

@@ -17,6 +17,116 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 259-new (2026-12-22): the Delete button hidden again until a swipe, the maker's way, after Expo 58's swipe part stopped hiding it; the three finger-movement places moved to Gesture Handler 3's hook API, with Home's rearranging rebuilt the pages' way first so a hold survives
+
+**Commit.** Patrick said the 258-new session's work was committed.
+
+**The goal.** His opener: `259-new Memory fix Delete Button always showing`,
+with the master hand-off, the handoff and the index to read by hand, both
+folders already in the workspace, and no edits without an explicit go. He
+said where he saw it: everywhere, under the untapped Done and the tapped
+check, all the time. Mid-session, at his word, the finger-movement rewrite
+the handoff had held for later was done as well.
+
+**Plainer words, twice.** He did not read a reply that explained the gesture
+item in borrowed words, and asked why Claude makes it harder and longer with
+jargon. Words such as "library", "API", "gesture" and a hand-off's own phrase
+are shorthand to him; a thing is explained by what his fingers and eyes do on
+the phone.
+
+**The Delete read, under the reading rules.** The Delete button has always
+been drawn behind every row's right end by the swipe part, `ReanimatedSwipeable`,
+which the row, the missed line and the Log line all reach through the one
+`components/SwipeDelete.tsx`. Read in both versions' own code: Gesture
+Handler 2.28, the version build 128 had, whose copy is still on the Mac inside
+the Shopping List and Students-Assistant projects, hid a closed row's actions
+with opacity 0; 3.3.0, which Expo 58 brought, only blocks their taps with
+`pointerEvents: 'none'`, in both its source and its compiled copy. The app's
+rows have no colour of their own, so the red button showed through. The 2.32
+copy, from Expo 57, is not on the Mac and was not checked. Asked whether the
+fix proposed, hiding by opacity as the old version did, was the standard way,
+Claude named three ways and read the maker's own guide at his go: its example
+moves the action with `translation`, measuring its own width, so the button
+sits past the row's edge while closed and rides in with it. He chose the
+maker's way.
+
+**The Delete piece, under the code rules.** `SwipeDelete.tsx` now hands the
+swipe a `DeleteButton` that rides `translation`: `translateX` is
+`Math.max(translation, -DELETE_WIDTH) + DELETE_WIDTH`, the width the one
+constant used for the style too, rather than measured as the example does,
+so the button is never on show for a first frame. `flex: 1` makes it fill its
+moving view as it filled the row before. The file's header line saying the
+older Swipeable goes away with a later Expo step was stale, since version 3
+has no older Swipeable; fixed. tsc silent, eslint nothing, 1088 of 1088.
+Closing check: nothing else found; the 2.32 copy left unchecked, which the
+fix does not depend on.
+
+**The finger-movement read.** Three places wrote gestures with the `Gesture`
+builders: the Home tile's slide while editing and its hold-or-tap otherwise,
+in `app/home.tsx`, and the row's hold-and-slide and tap in
+`components/ReminderItemRow.tsx`. Read: the maker's upgrading guide, its
+detector and pan pages, and the installed source on both sides. The hook API
+maps `Gesture.Pan()` to `usePanGesture`, `Tap` to `useTapGesture`, `LongPress`
+to `useLongPressGesture`, `Race` to `useCompetingGestures`, `Exclusive` to
+`useExclusiveGestures`; `onStart` is `onActivate` and `onEnd` is
+`onDeactivate`, with `canceled` in place of the old success flag; the maker's
+own swipeable takes a tap on `onActivate`. The Worklets Babel plugin marks the
+callbacks as worklets only when the settings object is written inline; inside
+`useMemo` they are marked by hand, as the maker's swipeable does. Reanimated
+4.7 marks `runOnJS` deprecated in favour of `scheduleOnRN` from
+`react-native-worklets`, which the app has as a direct dependency. The new
+`GestureDetector` for a hook gesture is a host view, laid out with
+`display: 'contents'`; the iPhone side, in `RNGestureHandlerDetector.mm`,
+unbinds its recognizers in `willMoveToWindow:` when the window becomes nil,
+and `unbindFromView` delivers a gesture in flight its final event. Home
+rearranged its tiles under the finger (`setBadges` inside `moveDrag`, with a
+`rebase` so the held tile stayed under the finger), so a tile moved to a new
+index left and rejoined the window mid-slide: the new way would have ended the
+drag there. The maker's documents say the same, offer `InterceptingGestureDetector`
+with `VirtualGestureDetector` for Android only, and say iOS cancels regardless.
+The list page was already safe: its rows stand aside by `neighborShift` and
+reorder only at release. The maker also warns against nesting detectors of
+the two APIs, which the row's old-style detector inside the swipe's new-style
+one had been since Expo 58.
+
+**The rows moved; Home held for his decision.** `ReminderItemRow.tsx` now uses
+`usePanGesture` (`activateAfterLongPress: 400`) and `useTapGesture` under
+`useCompetingGestures`, settings objects in `useMemo`, callbacks marked
+`'worklet'` by hand, `scheduleOnRN` for the way back to the page. Three roads
+were laid out for Home: move it now and see on the phone, rebuild its
+rearranging the pages' way first and then move it, or leave it on the old way.
+He chose the second.
+
+**Home rebuilt and moved, under the code rules.** In `app/home.tsx` a
+`DragShown` holds the held badge, its starting place and the place it is over;
+`beginDrag` refuses until every tile has reported its cell, as the rows do;
+`moveDrag` only finds the cell under the finger and sets the hovered place;
+`endDrag` moves with `moveHomeBadge` and saves, putting the badges back if the
+save fails. The rebase machinery is gone. A neighbour tile stands aside by
+`gridStep(index, neighborPlace(index, from, hover), HOME_COLUMNS)`, in badges
+across and rows down, times its own measured width and height, in its
+transform, so a turned phone changes nothing. Then the tile's gestures moved:
+`usePanGesture` (`minDistance: 4`) while editing, `useExclusiveGestures` of
+`useLongPressGesture` (`minDuration: 400`) and `useTapGesture` otherwise, all
+three created at every draw as hooks must, the detector handed whichever the
+moment wants. New in the modules: `neighborPlace` and `cellUnderPlace` in
+`modules/list-place.ts`, the one rule for who stands aside on a list and on
+Home, and the cell nearest the finger; `gridStep` in `modules/home-badges.ts`.
+The list page's `neighborShift` reads `neighborPlace`, and `rowUnderPlace`
+reads `cellUnderPlace`, a list being a grid one cell wide. Five tests added in
+`listplace.test.ts` and `homeorder.test.ts`: 1093 of 1093, tsc silent, eslint
+nothing. Closing check: the two nearest-middle loops folded into one; a grep
+for `runOnJS`, `Gesture.`, `rebase` and the rest finds nothing of the old way
+in the app.
+
+**Documents.** His list: Waiting to Be Built 1 (Delete) and 2 (the rows and
+Home), each with what to try, and Done 332. The handoff: the Gesture Handler 3
+open item out, and where things stand says two pieces wait for a build. The
+design's Home passage says how the badges stand aside, where the rules live,
+and that the tiles and rows read the hook way. `docs/testing.md` says 1093
+and names the new subject. The master hand-off's line. The pad cleared. The
+Word copy of his list made and proved.
+
 ## 258-new (2026-12-22): the handoff pruned of the finished work that had crept in, each block found where it belongs before it was cut; five rulings to the rulings file and four new standing rulings; Expo 58 in on the Mac, every check passing
 
 **Commit.** Patrick said the 257-new session's work was committed.

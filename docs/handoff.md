@@ -29,10 +29,13 @@ Each step is installed fresh, with every npm check on, under the ruling in
 tools, none in code that goes on the phone; npm's offered fixes are
 downgrades and are not taken.
 
-**Build 147 is on his phone,** and carries everything written. Build 144 was
-in daily use with nothing new looking wrong; 147 is not yet tried. What is
-on the phone to try is under Built & To Be Tested in `docs/pending.txt`, and
-nothing waits for a build.
+**Build 147 is on his phone.** Build 144 was in daily use with nothing new
+looking wrong; 147 is not yet tried, and its tries are under Built & To Be
+Tested in `docs/pending.txt`. Two pieces written since wait for a build,
+under On the Mac, Waiting to Be Built there: the Delete button hidden until a
+swipe, and the hold, slide and tap on the rows and the Home tiles read the
+hook way of Gesture Handler 3, with Home's rearranging rebuilt the pages'
+way so a hold survives.
 
 **The code analysis is finished, the leads it noted included.** Its
 findings, its method and its record are in `docs/code-analysis.md`, and none
@@ -105,14 +108,6 @@ These are the rulings needed every session. The rest are in
   a sitting has grown too long, it is said before the next piece is started.
 
 ## What is open in front of it
-
-**Gesture Handler 3 deprecates the way the app writes its gestures.** The
-Home tiles' and the rows' hold-and-slide and tap are written with the
-`Gesture` builders, which version 3 still carries through its older
-detector, so nothing changes on the phone; its maker says the builders go in
-a later version, and the newer way is the hook API, with its own detectors.
-Moving the three gesture places to it is a piece of its own, when he
-chooses, and before the Expo step that drops the old way.
 
 **The designed tests of specific features are not yet done.** Still not
 covered by any check: the phone, the pages, Done ahead of time, holiday moves

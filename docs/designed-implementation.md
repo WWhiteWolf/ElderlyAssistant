@@ -1065,6 +1065,19 @@ gives you the option to edit the screen. Then you slide a badge to the
 slot you want. The others make room. You leave edit with Done. The new
 order is remembered the next time Home opens.
 
+The others make room by standing aside, the same way the rows do on a
+list, and the order itself is written when the badge is let go. Nothing
+is rearranged under the finger: the newer finger reading of Gesture
+Handler 3 ends a hold when the view under the finger is taken out of the
+screen and put back, which a grid rearranged mid-slide would do. The one
+rule for who stands aside is `neighborPlace` in `modules/list-place.ts`,
+shared with the lists; the cell under the finger is `cellUnderPlace`
+there; and how far a badge steps is `gridStep` in `modules/home-badges.ts`,
+in badges across and rows down, which the badge turns into its own width
+and height. The Home tiles' and the rows' hold, slide and tap are written
+the hook way of Gesture Handler 3, with `scheduleOnRN` for the way back to
+the page.
+
 A tap still opens the page when you are not editing.
 
 The first time Home opens, a popup shows a short welcome. Got it puts

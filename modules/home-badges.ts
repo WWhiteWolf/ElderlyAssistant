@@ -1,5 +1,5 @@
-// Home badges: which pages sit on Home, and the remembered order.
-// Options is not on this grid. The gear is not a badge.
+// Home badges: which pages sit on Home, the remembered order, and a step
+// across the grid. Options is not on this grid. The gear is not a badge.
 
 import { PAGE_LABELS } from '../constants/page-names.ts';
 import { SAVED } from '../constants/saved-names.ts';
@@ -98,4 +98,16 @@ export function homeArrangementFromBackup(raw: string | null | undefined): HomeB
 export function moveHomeBadge(list: HomeBadge[], id: string, toIndex: number): HomeBadge[] {
     const to = Math.max(0, Math.min(list.length - 1, toIndex));
     return movedWithin(list, id, to) ?? list;
+}
+
+/**
+ * From one place on the Home grid to another, in badges across and rows
+ * down, on a grid of `columns`. A badge standing aside while another is held
+ * slides by this many of its own widths and heights.
+ */
+export function gridStep(from: number, to: number, columns: number): { across: number; down: number } {
+    return {
+        across: (to % columns) - (from % columns),
+        down: Math.floor(to / columns) - Math.floor(from / columns),
+    };
 }

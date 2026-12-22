@@ -2,6 +2,7 @@
 
 import {
     HOME_BADGES,
+    gridStep,
     homeArrangementFromBackup,
     homeOrderText,
     readHomeArrangement,
@@ -29,6 +30,14 @@ function memoryOrder(initial: string | null = null): {
 }
 
 export function runHomeOrderTests(): void {
+    test('A step across the Home grid is counted in badges across and rows down', () => {
+        assertSame(JSON.stringify(gridStep(0, 1, 2)), '{"across":1,"down":0}', 'the next place on the same row');
+        assertSame(JSON.stringify(gridStep(0, 2, 2)), '{"across":0,"down":1}', 'the place below');
+        assertSame(JSON.stringify(gridStep(1, 2, 2)), '{"across":-1,"down":1}', 'from the end of a row to the start of the next');
+        assertSame(JSON.stringify(gridStep(3, 0, 2)), '{"across":-1,"down":-1}', 'back up and across');
+        assertSame(JSON.stringify(gridStep(4, 4, 2)), '{"across":0,"down":0}', 'the same place is no step');
+    });
+
     test('The saved text is the badge ids in the order Home shows', () => {
         const text = homeOrderText(HOME_BADGES);
         assertSame(JSON.parse(text)[0], HOME_BADGES[0].id, 'the first badge stays first');
