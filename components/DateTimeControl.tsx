@@ -38,9 +38,13 @@ import {
 //   always be picked and is never shifted.
 // - The typed date is MM/DD/YY; padding is automatic (7/4/26 -> 07/04/26)
 //   when the box loses focus. While the text does not parse to a real
-//   date, the control reports "not valid" via onValidityChange; the PAGE
-//   blocks the save with a warning alert. The control shows a red border
-//   as the visual hint once the box loses focus.
+//   date, the control reports "not valid" via onValidityChange, and the
+//   box goes red once it loses focus. Every Save beside a typed date
+//   works one way (Patrick): it closes the keyboard first, so no pop-up
+//   sits under it, and while the date is not valid it saves nothing and
+//   gives the one warning, `warnTypedDateNotReal` in `save-messages.ts`,
+//   which closes the keyboard itself so the red always shows. The Edit page, Save date on
+//   the Holidays pages, and a day of one's own each do.
 // - On a kind that keeps a year of birth (yearOfBirth), the box shows and
 //   asks for the year in four digits and does not take two, since 45
 //   could be 1945 or 2045 and nothing is guessed.
@@ -77,13 +81,10 @@ interface Props {
     timeLabel?: string;
     /** The kind keeps a year of birth: the date box shows and asks all four digits of the year. */
     yearOfBirth?: boolean;
-    // Fires whenever the typed date box goes valid/invalid. The page uses
-    // the latest value to block Save with its warning alert.
+    // Fires whenever the typed date box goes valid/invalid. The page's Save
+    // uses the latest value to save nothing and give `warnTypedDateNotReal`
+    // from `save-messages.ts`.
     onValidityChange?: (ok: boolean) => void;
-    // Fires when the box's red outline comes and goes. The red waits for the
-    // typing to finish, so a page's warning words can follow it without
-    // flashing at every keystroke.
-    onDateBadChange?: (bad: boolean) => void;
     // #3-new: the time is optional on this page. time stays a real time of
     // day (the sleeping display dulls it at whatever the page passes — noon
     // by convention); timeSet says whether the item actually has a time;
@@ -132,7 +133,6 @@ export default function DateTimeControl({
     timeLabel = 'Due Time',
     yearOfBirth = false,
     onValidityChange,
-    onDateBadChange,
     optionalTime = false,
     timeSet = true,
     onClearTime,
@@ -179,14 +179,6 @@ export default function DateTimeControl({
             onValidityChange?.(dateOk);
         }
     }, [dateOk, onValidityChange]);
-
-    const lastReportedBad = useRef<boolean | null>(null);
-    useEffect(() => {
-        if (lastReportedBad.current !== dateBad) {
-            lastReportedBad.current = dateBad;
-            onDateBadChange?.(dateBad);
-        }
-    }, [dateBad, onDateBadChange]);
 
     // When the page hands in a new value (form opened, item edited, or a
     // spin just happened), repaint the date box unless it is being typed in.

@@ -17,6 +17,7 @@ import { HomeButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { Popup } from '../components/Popup';
 import { ReadFailure } from '../components/ReadFailure';
 import { useReadWhenSeen } from '../components/SavedReminders';
+import { warnYourNameMissing } from '../components/save-messages';
 import { twelveHourTime, type TimeOfDay } from '../constants/dates';
 import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme, useThemeControls } from '../constants/Themes';
@@ -272,7 +273,7 @@ export default function SettingsScreen() {
 
     const saveUserName = async () => {
         if (!newUserName.trim()) {
-            Alert.alert('Missing Name', 'Please enter your name.');
+            warnYourNameMissing();
             return;
         }
         if (!(await writeUserName(phoneStorage, newUserName.trim()))) return;

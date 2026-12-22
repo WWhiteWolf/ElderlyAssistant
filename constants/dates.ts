@@ -316,12 +316,14 @@ export function fullDateText(year: number, month: number, day: number): string {
     return `${monthDayText(month, dayThatExists(year, month, day))}, ${year}`;
 }
 
+/** "Dec 9" for a day in the given year, and "Dec 9, 2027" for a day in another. */
+export function dateTextIn(on: CivilDay, year: number): string {
+    return on.year === year ? monthDayText(on.month, on.day) : fullDateText(on.year, on.month, on.day);
+}
+
 /** "Dec 9" for a day in this year, and "Dec 9, 2027" for a day in another. */
 export function dateText(stamp: number, now: number): string {
-    const on = civilDayOf(stamp);
-    return on.year === civilDayOf(now).year
-        ? monthDayText(on.month, on.day)
-        : fullDateText(on.year, on.month, on.day);
+    return dateTextIn(civilDayOf(stamp), civilDayOf(now).year);
 }
 
 /** "Mon Dec 9", with the year when it is not this year's: "Mon Dec 9, 2027". */

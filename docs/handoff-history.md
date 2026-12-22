@@ -17,6 +17,78 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 254-new (2026-12-21): the three typed-date places work one way — a day of one's own is a row whose draft has its own Save, and the Save messages live in one new file
+
+**Commit.** Patrick said the 253-new session's work was committed.
+
+**The goal.** His opener: `254-new Memory Typed-date warnings work one way.`
+Read back as part four's decided piece: a day of one's own becomes a draft
+with its own Save, and one approved message serves the Edit page, Save date
+and a day of one's own. He confirmed it with his go for the reading.
+
+**He asked that his rule be kept in mind for every decision**, and said he
+will be asking later: no easier way over the better or best way; any
+question checked or brought to him; nothing in more than one place unless
+that is the best alternative.
+
+**What the reading found.** The Edit page held its typed date until Save and
+closed the keyboard first. Save date held its date too, but its message
+ended "then tap Save date." and it did not close the keyboard, so the
+message could speak of a red outline not yet showing (finding 73 had seen
+the box not red at the tap). A day of one's own wrote its name and date as
+they were typed, with a line under the box when the date was not real.
+
+**Asked of him when it was already his.** Claude asked what the new Save
+button should say, after telling him everything was decided. His decision
+said "its own Save", so the button says Save. Then Claude asked "Go?" on the
+plan for his own instruction, "Close the draft and show the saved day as a
+row"; he had already given it: "did I not already say go to this question?"
+
+**Decided (Patrick).**
+- A day of one's own's Save closes the draft and shows the saved day as a
+  row.
+- A new file for the Save messages, `components/save-messages.ts`.
+- Settings' own "Missing Name" message moves into it.
+- Finding 73 and the handoff brought up to date.
+
+**Written on the Mac (Waiting to Be Built 8).**
+- `components/save-messages.ts`: `warnTypedDateNotReal`, which closes the
+  keyboard itself so the red always shows, `warnNameMissing` for the Edit
+  page and a day of one's own, and `warnYourNameMissing` for Settings. No
+  copy of any of their words is left elsewhere.
+- Every Save beside a typed date closes the keyboard first and gives the one
+  warning: the Edit page, Save date in `holiday-date-row.tsx`, and a day of
+  one's own.
+- A day of one's own is a row, drawn by `DateLine`, the holidays' own row
+  look, now shared. Its date opens `OwnDayDraft` in
+  `modules/options/holidays/page.tsx`; Save checks the name, then the date,
+  and closes the draft back into the row. One box is open on the Holidays
+  page at a time, by the page's one `typingId`. "Add a day of your own"
+  opens an empty draft that joins the list at its Save. The draft keeps the
+  saved day until its date is turned or typed, so February 29 is not saved
+  as the 28th the arrows show in a year without it.
+- The row adds the year when the day is not this year's. The rule has one
+  home by year, `dateTextIn` in `constants/dates.ts`, which `dateText` now
+  reads, with a test.
+- The Holidays pages' solid and outlined buttons are `HolidayButton` and
+  their row `HolidayButtonRow`, in `holiday-date-row.tsx`, where the look had
+  been written in two files.
+- Out: the own-day line under the box, the page's marks for it, and the
+  control's `onDateBadChange`, which only that line used.
+- Design: `docs/options.md` under Holidays; `docs/designed-implementation.md`
+  points to the Save messages' file.
+
+**Closing checks.** The first found the red outline depending on each Save
+remembering to close the keyboard; the warning now closes it. The second:
+the code checker caught a clock read while drawing the row, fixed by the
+year rule's one home, and an unused line in the holiday row. The third
+found Settings' own "Missing Name" outside the file, moved at his word.
+
+**The state at the close.** TypeScript silent; the code checker gives
+nothing over the whole project; the test set runs 1078 of 1078; the drawing
+speed-up takes every component and hook in the app, 83 of them. Nothing was
+tried on the phone.
+
 ## 253-new (2026-12-21): Settings says so when it cannot read the name and the three times, and reads them again on each return; a time un-checked after its day is listed as missed and treated as any miss; over half an hour lost at the opening on a question he had already answered
 
 **Commit.** Asked at the opening whether the 252-new session's work was

@@ -10,10 +10,18 @@
 // typed dates cannot be read, a date the person types shows nothing and
 // cannot be opened, and the page above says why with `TypedDatesUnread`, the
 // one warning both pages show.
+//
+// Save date works as every Save beside a typed date does: the keyboard goes
+// first, and a date that is not a real one gets the one warning. The two
+// buttons the Holidays pages draw, the solid Save and the outlined one
+// beside it, are `HolidayButton` here, and the row they sit in, Save last,
+// is `HolidayButtonRow`, and a row with its date is `DateLine`, so their look
+// is written once. A day of one's own on the Holidays page draws them too.
 
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Keyboard, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
+import { warnTypedDateNotReal } from '../../../components/save-messages';
 import { useTheme } from '../../../constants/Themes';
 import { Theme } from '../../../constants/theme-colors';
 import { monthDayText, noonOn } from '../../../constants/dates';
@@ -59,6 +67,55 @@ function dateWordsOf(holiday: Holiday, year: number, typed: TypedDates): string 
     return on === null ? '?? ??' : monthDayText(on.month, on.day);
 }
 
+/**
+ * A button on the Holidays pages: solid for Save, outlined for the rest.
+ * `style` places it; the look stays here.
+ */
+export function HolidayButton({
+    label,
+    solid = false,
+    onPress,
+    style,
+}: {
+    label: string;
+    solid?: boolean;
+    onPress: () => void;
+    style?: StyleProp<ViewStyle>;
+}) {
+    const styles = makeStyles(useTheme());
+    return (
+        <TouchableOpacity style={[solid ? styles.solidBtn : styles.plainBtn, style]} onPress={onPress}>
+            <Text style={solid ? styles.solidBtnText : styles.plainBtnText}>{label}</Text>
+        </TouchableOpacity>
+    );
+}
+
+/** The row a box's buttons sit in, at its right edge, Save last. */
+export function HolidayButtonRow({ children }: { children: ReactNode }) {
+    const styles = makeStyles(useTheme());
+    return <View style={styles.buttonRow}>{children}</View>;
+}
+
+/**
+ * A row with its date: what sits before the date, then the date, which opens
+ * the row's box when tapped. With no tap it is written plain.
+ */
+export function DateLine({ leading, words, onPress }: { leading: ReactNode; words: string; onPress?: () => void }) {
+    const styles = makeStyles(useTheme());
+    return (
+        <View style={styles.row}>
+            {leading}
+            {onPress !== undefined ? (
+                <TouchableOpacity onPress={onPress}>
+                    <Text style={styles.dateEditable}>{words}</Text>
+                </TouchableOpacity>
+            ) : (
+                <Text style={styles.dateSet}>{words}</Text>
+            )}
+        </View>
+    );
+}
+
 export default function HolidayDateRow({
     holiday,
     year,
@@ -74,22 +131,12 @@ export default function HolidayDateRow({
     typing: boolean;
     onTypingChange: (typing: boolean) => void;
 }) {
-    const styles = makeStyles(useTheme());
     const typed = useEnteredHolidayDates();
     const editable = holidayDateIsEditableBit(holiday) && holidayIsHeldIn(holiday, year) && typed.knownBit;
     const words = dateWordsOf(holiday, year, typed);
     return (
         <View>
-            <View style={styles.row}>
-                {leading}
-                {editable ? (
-                    <TouchableOpacity onPress={() => onTypingChange(!typing)}>
-                        <Text style={styles.dateEditable}>{words}</Text>
-                    </TouchableOpacity>
-                ) : (
-                    <Text style={styles.dateSet}>{words}</Text>
-                )}
-            </View>
+            <DateLine leading={leading} words={words} onPress={editable ? () => onTypingChange(!typing) : undefined} />
             {typing && editable && typed.knownBit && (
                 <TypingBox holiday={holiday} year={year} entered={typed.dates} onClose={() => onTypingChange(false)} />
             )}
@@ -129,8 +176,9 @@ function TypingBox({
         void appLog.appLine({ at: Date.now(), what: 'settings-change', which: 'holiday-date' });
     };
     const save = async () => {
+        Keyboard.dismiss();
         if (!typedOk) {
-            Alert.alert('Check Date', 'The typed date is not a real one. Fix the box outlined in red, then tap Save date.');
+            warnTypedDateNotReal();
             return;
         }
         if (draft === null) {
@@ -158,16 +206,10 @@ function TypingBox({
                 onChange={(d) => setDraft(new Date(noonOn(year, d.getMonth(), d.getDate())))}
                 onValidityChange={setTypedOk}
             />
-            <View style={styles.buttonRow}>
-                {undoWords !== undefined && (
-                    <TouchableOpacity style={styles.plainBtn} onPress={() => void undo()}>
-                        <Text style={styles.plainBtnText}>{undoWords}</Text>
-                    </TouchableOpacity>
-                )}
-                <TouchableOpacity style={styles.solidBtn} onPress={() => void save()}>
-                    <Text style={styles.solidBtnText}>Save date</Text>
-                </TouchableOpacity>
-            </View>
+            <HolidayButtonRow>
+                {undoWords !== undefined && <HolidayButton label={undoWords} onPress={() => void undo()} />}
+                <HolidayButton label="Save date" solid onPress={() => void save()} />
+            </HolidayButtonRow>
         </View>
     );
 }

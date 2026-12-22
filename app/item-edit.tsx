@@ -19,6 +19,7 @@ import { Chip } from '../components/OptionPageParts';
 import { HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { Popup } from '../components/Popup';
 import { RemindersUnread, useSavedRemindersOnce } from '../components/SavedReminders';
+import { warnNameMissing, warnTypedDateNotReal } from '../components/save-messages';
 import ScreenOptionsSheet from '../components/ScreenOptionsSheet';
 import { useTheme } from '../constants/Themes';
 import { APP_NAME } from '../constants/page-names';
@@ -334,11 +335,11 @@ export default function ItemEditScreen() {
         // its box hidden behind it (Patrick, 171-new).
         Keyboard.dismiss();
         if (!tempName.trim()) {
-            Alert.alert('Missing Name', 'Please enter a name.');
+            warnNameMissing();
             return;
         }
         if (dateCode === 'pickedDate' && !typedDateValid) {
-            Alert.alert('Check Date', 'The typed date is not a real one. Fix the box outlined in red, then save.');
+            warnTypedDateNotReal();
             return;
         }
         // A birthdate still to come is not saved (finding 72).

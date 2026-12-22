@@ -5,14 +5,25 @@
 // days of the person's own. A date the app does not know shows question
 // marks and is typed here, once for the whole app (Patrick, 176-new and
 // 178-new), in the date row the dates screen shares (`holiday-date-row.tsx`).
+//
+// A day of one's own is a row with its name and date, as a holiday is
+// (Patrick). Its date opens its draft, which has its own Save, as the Edit
+// page and Save date do: the name and date change nothing until Save, a
+// day with no name or a date that is not a real one gets the Edit page's
+// own Save message, from `save-messages.ts`, and Save closes the
+// draft back into the row. One box is open on the page at a time, so
+// opening another drops a draft left unsaved, as leaving the page does.
+// "Add a day of your own" opens an empty draft, which joins the list as a
+// row at its Save.
 
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
+import { warnNameMissing, warnTypedDateNotReal } from '../../../components/save-messages';
 import { useTheme } from '../../../constants/Themes';
 import { Theme } from '../../../constants/theme-colors';
-import { noonOn } from '../../../constants/dates';
-import HolidayDateRow, { TypedDatesUnread, useEnteredHolidayDates } from './holiday-date-row';
+import { dateTextIn, noonOn } from '../../../constants/dates';
+import HolidayDateRow, { DateLine, HolidayButton, HolidayButtonRow, TypedDatesUnread, useEnteredHolidayDates } from './holiday-date-row';
 import { HOLIDAY_PLACES, placeNameOf } from './holiday-places';
 import type { OptionPageProps } from '../option-shape';
 import {
@@ -33,11 +44,11 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
     // The page shows and takes this year's dates only (Patrick, 181-new).
     const thisYear = new Date().getFullYear();
     const [pickingPlace, setPickingPlace] = useState(false);
+    // The one box open on the page: a holiday's by its id, a day of one's
+    // own's by its place in the list, or a new day's draft.
     const [typingId, setTypingId] = useState<string | null>(null);
-    // Which days of one's own hold typing that is not a real date, by place
-    // in the list. Such typing changes nothing, and the line under the box
-    // says so (finding 73).
-    const [ownDayBad, setOwnDayBad] = useState<ReadonlySet<number>>(new Set());
+    const ownDayId = (index: number) => `own-${index}`;
+    const NEW_OWN_DAY = 'own-new';
     const typed = useEnteredHolidayDates();
 
     const ticked = new Set(tickedHolidayIds(value));
@@ -102,37 +113,43 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
         </View>
     );
 
+    // Save and Remove close the draft, so the day shows as its row again.
     const setOwnDay = (index: number, next: SavedCustomHoliday | null) => {
         const days = [...ownDays];
         if (next === null) days.splice(index, 1);
         else days[index] = next;
-        // Removing a day shifts the places below it, so the typing marks
-        // start over rather than pointing at the wrong day.
-        if (next === null) setOwnDayBad(new Set());
+        setTypingId(null);
         change({ customHolidays: days });
     };
 
-    const setOwnDayBadAt = (index: number, bad: boolean) => {
-        setOwnDayBad((prev) => {
-            if (prev.has(index) === bad) return prev;
-            const next = new Set(prev);
-            if (bad) next.add(index);
-            else next.delete(index);
-            return next;
-        });
+    const addOwnDay = (day: SavedCustomHoliday) => {
+        setTypingId(null);
+        change({ customHolidays: [...ownDays, day] });
     };
 
-    const addOwnDay = () => change({ customHolidays: [...ownDays, ownDayOn('', new Date(), comesOnce)] });
+    const adding = typingId === NEW_OWN_DAY;
 
-    // Each own day's date for the control, held steady across redraws so the
-    // box is not repainted — a repaint would clear the red outline.
-    const ownDayDates = useMemo(
-        () => ownDays.map((one) => {
-            const shown = ownDayIn(one, thisYear);
-            return new Date(noonOn(shown.year, shown.month, shown.day));
-        }),
-        [ownDays, thisYear],
-    );
+    const ownDayRow = (one: SavedCustomHoliday, index: number) => {
+        const open = typingId === ownDayId(index);
+        return (
+            <View key={index} style={[styles.inset, index > 0 && styles.rowBorder]}>
+                <DateLine
+                    leading={<Text style={styles.rowName}>{one.name}</Text>}
+                    words={dateTextIn(ownDayIn(one, thisYear), thisYear)}
+                    onPress={() => setTypingId(open ? null : ownDayId(index))}
+                />
+                {open && (
+                    <OwnDayDraft
+                        start={one}
+                        year={thisYear}
+                        comesOnce={comesOnce}
+                        onSave={(day) => setOwnDay(index, day)}
+                        onRemove={() => setOwnDay(index, null)}
+                    />
+                )}
+            </View>
+        );
+    };
 
     return (
         <View>
@@ -189,39 +206,94 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                 <Text style={styles.hint}>
                     {comesOnce ? 'Each one comes once, on its date.' : 'Each one comes every year on its date.'}
                 </Text>
-                {ownDays.map((one, index) => {
-                    return (
-                        <View key={index} style={[styles.card, styles.ownDay]}>
-                            <TextInput
-                                style={styles.nameInput}
-                                value={one.name}
-                                onChangeText={(name) => setOwnDay(index, { ...one, name })}
-                                placeholder="Name of the day"
-                                placeholderTextColor={theme.mutedText}
-                            />
-                            <DateTimeControl
-                                mode="date"
-                                value={ownDayDates[index]}
-                                onChange={(d) => setOwnDay(index, ownDayOn(one.name, d, comesOnce))}
-                                onDateBadChange={(bad) => setOwnDayBadAt(index, bad)}
-                            />
-                            {ownDayBad.has(index) && (
-                                <Text style={styles.hint}>
-                                    The typed date is not a real one, so your day keeps the date the arrows show.
-                                </Text>
-                            )}
-                            <TouchableOpacity style={styles.plainBtn} onPress={() => setOwnDay(index, null)}>
-                                <Text style={styles.plainBtnText}>Remove this day</Text>
-                            </TouchableOpacity>
-                        </View>
-                    );
-                })}
-                {ownDays.length < MOST_OWN_DAYS && (
-                    <TouchableOpacity style={[styles.plainBtn, styles.addBtn]} onPress={addOwnDay}>
-                        <Text style={styles.plainBtnText}>Add a day of your own</Text>
-                    </TouchableOpacity>
+                {(ownDays.length > 0 || adding) && (
+                    <View style={styles.card}>
+                        {ownDays.map(ownDayRow)}
+                        {adding && (
+                            <View style={[styles.inset, styles.newOwnDay, ownDays.length > 0 && styles.rowBorder]}>
+                                <OwnDayDraft
+                                    start={ownDayOn('', new Date(), comesOnce)}
+                                    year={thisYear}
+                                    comesOnce={comesOnce}
+                                    onSave={addOwnDay}
+                                    onRemove={() => setTypingId(null)}
+                                />
+                            </View>
+                        )}
+                    </View>
+                )}
+                {!adding && ownDays.length < MOST_OWN_DAYS && (
+                    <HolidayButton label="Add a day of your own" style={styles.addBtn} onPress={() => setTypingId(NEW_OWN_DAY)} />
                 )}
             </View>
+        </View>
+    );
+}
+
+/**
+ * One day of the person's own, as a draft under its row: its name and date
+ * change nothing until Save. The draft keeps the day as saved until its date is turned or
+ * typed, so a day the year lacks, such as February 29, is not quietly saved
+ * as the 28th the arrows show.
+ */
+function OwnDayDraft({
+    start,
+    year,
+    comesOnce,
+    onSave,
+    onRemove,
+}: {
+    start: SavedCustomHoliday;
+    year: number;
+    comesOnce: boolean;
+    onSave: (day: SavedCustomHoliday) => void;
+    onRemove: () => void;
+}) {
+    const theme = useTheme();
+    const styles = makeStyles(theme);
+    const [draft, setDraft] = useState<SavedCustomHoliday>(start);
+    const [typedOk, setTypedOk] = useState(true);
+    // The date for the control, held steady while only the name changes, so
+    // the box is not repainted — a repaint would clear the red outline.
+    const { month, day, year: ownYear } = draft;
+    const shown = useMemo(() => {
+        const on = ownDayIn({ month, day, year: ownYear }, year);
+        return new Date(noonOn(on.year, on.month, on.day));
+    }, [month, day, ownYear, year]);
+
+    const save = () => {
+        Keyboard.dismiss();
+        // A row with no name would be blank, so a day needs one, as on Edit.
+        if (!draft.name.trim()) {
+            warnNameMissing();
+            return;
+        }
+        if (!typedOk) {
+            warnTypedDateNotReal();
+            return;
+        }
+        onSave(draft);
+    };
+
+    return (
+        <View style={styles.ownDay}>
+            <TextInput
+                style={styles.nameInput}
+                value={draft.name}
+                onChangeText={(name) => setDraft((was) => ({ ...was, name }))}
+                placeholder="Name of the day"
+                placeholderTextColor={theme.mutedText}
+            />
+            <DateTimeControl
+                mode="date"
+                value={shown}
+                onChange={(d) => setDraft((was) => ownDayOn(was.name, d, comesOnce))}
+                onValidityChange={setTypedOk}
+            />
+            <HolidayButtonRow>
+                <HolidayButton label="Remove this day" onPress={onRemove} />
+                <HolidayButton label="Save" solid onPress={save} />
+            </HolidayButtonRow>
         </View>
     );
 }
@@ -248,18 +320,12 @@ const makeStyles = (t: Theme) =>
         // A holiday's row sits in from the card's edge, as the other rows do.
         inset: { paddingHorizontal: 12 },
         hint: { fontSize: 15, color: t.bodyText, lineHeight: 21, marginTop: 6 },
-        plainBtn: {
-            borderWidth: 1,
-            borderColor: t.link,
-            borderRadius: 8,
-            paddingVertical: 8,
-            paddingHorizontal: 14,
-            alignSelf: 'flex-start',
-        },
-        plainBtnText: { color: t.link, fontSize: 15, fontWeight: '600' },
-        addBtn: { marginTop: 4 },
+        addBtn: { marginTop: 4, alignSelf: 'flex-start' },
         yearLine: { marginTop: 10 },
-        ownDay: { padding: 12, gap: 8, marginTop: 6 },
+        // A draft sits under its row, as a holiday's typing box does.
+        ownDay: { paddingBottom: 12, gap: 8 },
+        // A new day's draft has no row above it, so it takes the row's room.
+        newOwnDay: { paddingTop: 10 },
         nameInput: {
             fontSize: 16,
             color: t.bodyText,

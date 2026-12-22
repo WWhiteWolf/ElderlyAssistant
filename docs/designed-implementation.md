@@ -512,7 +512,9 @@ be picked, and opening a reminder saved at such a time never shifts it.
 
 The typed date box takes MM/DD/YY, zeros added when the box loses
 focus, and only a real calendar day; a box holding anything else goes
-red, and the page blocks Save until it is fixed. On a kind that keeps a
+red, and the page blocks Save until it is fixed. Every Save beside a
+typed date gives the one warning, and the messages a Save gives when it
+cannot save are in `components/save-messages.ts`. On a kind that keeps a
 year of birth, the box shows and asks for the year in all four digits
 and does not take two, since 45 could be 1945 or 2045 and nothing is
 guessed. A birthdate still to come is not saved: Save says so and

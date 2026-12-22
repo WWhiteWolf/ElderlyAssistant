@@ -37,7 +37,7 @@ looked wrong; the designed tests of specific features are not yet done. What
 each part brought and what to try on purpose are in `docs/pending.txt`: what
 is on the phone is under Built & To Be Tested, items 1 to 22, and what is
 written on the Mac and waits for the next build is under On the Mac, Waiting
-to Be Built, items 1 to 7.
+to Be Built, items 1 to 8.
 
 ## Standing rulings
 
@@ -103,7 +103,7 @@ not covered by any check: the phone, the pages, Done ahead of time, holiday move
 other than New Year's and Christmas, early reminders on Birthdays, and an alert
 answered with the app closed.
 
-**Seven items are written on the Mac and wait for a build**, each with what
+**Eight items are written on the Mac and wait for a build**, each with what
 to try, under On the Mac, Waiting to Be Built in `docs/pending.txt`: 1, the
 form no longer flashing when adding waits for payment; 2, every pop-up
 naming a reminder by its saved name; 3, Holidays' More about words; 4, the
@@ -111,8 +111,9 @@ drawing speed-up taking every page, where nothing he sees should change; 5,
 the code checker's reports, where nothing he sees should change but one rare
 case on Scheduled Reminders; 6, Settings saying so when it cannot read the
 name and the three times, and reading them again each time it comes into
-view; and 7, a time un-checked after its day listed as missed and treated
-as any miss. The same build
+view; 7, a time un-checked after its day listed as missed and treated
+as any miss; and 8, the three typed-date places working one way, with a
+day of one's own a row whose draft has its own Save. The same build
 carries the rest of the 250-new and 252-new sittings' code, where nothing he
 sees changes. The account of each sitting is in `docs/handoff-history.md`.
 
@@ -187,7 +188,7 @@ What Patrick asked for is an analysis that tells him what code was written
 the easy way rather than the right way. Its findings, its method and the order of the fixes
 are in `docs/code-analysis.md`; a session fixing any of them starts there.
 **All five parts are finished, and all of it is on his phone in build 144 but
-what Waiting to Be Built 1 to 7 carry, which waits for a build.** There are
+what Waiting to Be Built 1 to 8 carry, which waits for a build.** There are
 135 findings: 122 finished, 1 withdrawn, and 12 about the tests and left out.
 None is
 open. Each finished one says so at its heading, and one with something kept
@@ -223,12 +224,12 @@ The five parts, and what each one left behind:
   on the phone: the darker small headings and gray hint lettering on Light,
   at small print's 4.5 to 1 at Middle, with a test holding the condition.
 - **Part four, `components/`,** findings 71 to 94, and 119, in seven pieces
-  in the order Patrick approved. Decided and not written, each a piece of its
-  own: the three typed-date places work one way — a day of one's own becomes a
-  draft with its own Save, and one approved message serves everywhere:
-  "The typed date is not a real one. Fix the box outlined in red, then
-  save."; and the card look typed out in Settings, Scheduled Reminders
-  and the Log page folds onto the one `SettingCard`, later. Still his:
+  in the order Patrick approved. The three typed-date places now work one
+  way, written and waiting for a build (Waiting to Be Built 8): a day of
+  one's own is a row whose draft has its own Save, and the Save messages
+  live in `components/save-messages.ts`. Decided and not written, a piece of
+  its own: the card look typed out in Settings, Scheduled Reminders and the
+  Log page folds onto the one `SettingCard`, later. Still his:
   how Home's title sitting a touch lower looks on the phone — put back
   if he dislikes it.
 - **Part five, `app/`,** findings 95 to 118, in ten pieces in the order
@@ -237,7 +238,7 @@ The five parts, and what each one left behind:
 Before a part's findings are called checked, each one is searched across the
 whole app and its sources are quoted from the file that says them. Each piece
 is checked on the Mac and stops for his review; the phone build waits for
-several. The test set runs 1077 of 1077.
+several. The test set runs 1078 of 1078.
 
 **The model is Patrick's choice at each opening.** He has an upgraded plan with
 bandwidth to spare, and the earlier instruction to keep this work on Opus 5.5
@@ -319,7 +320,7 @@ The other noted items, and the tester's join link, are on
 
 ## Facts worth carrying
 
-**The drawing speed-up takes every component and hook in the app,** 79 of
+**The drawing speed-up takes every component and hook in the app,** 83 of
 them, asked of the tool itself over every file that draws. The code checker
 does not show a piece the tool leaves for one of its own limits, so only
 that run says whether a changed page is still taken.

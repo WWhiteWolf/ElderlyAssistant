@@ -6,6 +6,7 @@ import {
     civilDayAhead,
     civilDayOf,
     dateText,
+    dateTextIn,
     dayKeyOf,
     daysLater,
     dayThatExists,
@@ -223,6 +224,11 @@ export function runDatesTests(): void {
         assertSame(dateText(new Date(2026, 10, 30, 12).getTime(), now), 'Nov 30', 'expected no year this year');
         assertSame(dateText(new Date(2027, 0, 2, 12).getTime(), now), 'Jan 2, 2027', 'expected the year next year');
         assertSame(dateText(new Date(2025, 11, 31, 12).getTime(), now), 'Dec 31, 2025', 'expected the year last year');
+    });
+
+    test('A day in the year a page shows leaves the year off, and one in another keeps it', () => {
+        assertSame(dateTextIn({ year: 2026, month: 2, day: 3 }, 2026), 'Mar 3', 'expected no year in the page\'s year');
+        assertSame(dateTextIn({ year: 2027, month: 2, day: 3 }, 2026), 'Mar 3, 2027', 'expected the year in another');
     });
 
     test('A moment\'s time reads the way the app writes it, midnight and noon as twelve', () => {

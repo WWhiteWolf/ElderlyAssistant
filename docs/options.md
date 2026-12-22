@@ -112,11 +112,21 @@ Options decision.
   finding 73). Save date hands nothing over until the date is a real one
   the person has set: a holiday still showing question marks opens with no
   date set, and tapping Save date before one is set, or with the box
-  outlined red, brings words instead of saving. On a day of one's own,
-  whose date saves as it changes, words under the box say the typing is
-  not a real one and the day keeps the date the arrows show. The words
-  live in `modules/options/holidays/holiday-date-row.tsx` and
-  `modules/options/holidays/page.tsx`.
+  outlined red, brings words instead of saving.
+- **A day of one's own is a row, and its draft has its own Save** (Patrick:
+  the three typed-date places work one way, as the Edit page does). The row
+  shows its name and date, the year added when it is not this year's;
+  tapping the date opens its draft, and Save closes the draft back into the
+  row. Its name and date change nothing until its Save. One box is open on
+  the Holidays page at a time, so opening another, or leaving, drops a
+  draft left unsaved. "Add a day of your own" opens an empty draft, and the
+  day joins the list as a row at its Save. A day with no name is not
+  saved, since its row would be blank; Save gives the Edit page's own
+  message. Every Save beside a typed date closes the keyboard first, and
+  with the box outlined red it saves nothing and gives the one warning the
+  Edit page gives. Those Save messages live in
+  `components/save-messages.ts`; Save date's words for a holiday with no
+  date yet live in `modules/options/holidays/holiday-date-row.tsx`.
 - **A ticked holiday needs its date before Save** (Patrick, 182-new). A
   reminder with a holiday ticked that shows question marks for this year
   cannot be saved. A warning names the holiday and says to pick its date

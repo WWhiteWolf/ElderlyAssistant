@@ -20,11 +20,7 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-Your decisions, given and not written yet, each a small piece of its own:
-- The three places that warn about a typed date work one way: a day of
-  your own gets its own Save, like the Edit page and Save date, and one
-  message serves everywhere: "The typed date is not a real one. Fix the
-  box outlined in red, then save."
+Your decision, given and not written yet, a small piece of its own:
 - The card look written out on Settings, Scheduled Reminders and the Log
   page folds onto the one card, later.
 
@@ -219,6 +215,35 @@ in docs/handoff-history.md.
      missed.
    - Open its Log after the first one: a "Missed" line for that day should
      be on top, above the Done line.
+8. THE THREE PLACES THAT WARN ABOUT A TYPED DATE WORK ONE WAY. Written on
+   the Mac; it needs a new build. Your decision. A day of your own on
+   Holidays now shows as a row with its name and date, like a holiday.
+   Tap its date to open it; it has its own Save, like the Edit page and
+   Save date, and Save closes it back into the row. Its name and date
+   change nothing until you tap Save. One box is open at a time, so
+   opening another one, or leaving, drops a change you did not save. "Add
+   a day of your own" opens an empty day, which becomes a row when you tap
+   its Save. A day needs a name before its Save will take it, with the
+   Edit page's own message, "Please enter a name." The line under
+   the box that said your day keeps the date the arrows show is gone. All
+   three give one message: "The typed date is not a real one. Fix the box
+   outlined in red, then save." Each Save closes the keyboard first, so the
+   red outline is showing when the message comes. Worth trying:
+   - On a Monthly, open Options, then Holidays. Tap Add a day of your own,
+     type a name and a date, and tap Save: it should close into a row with
+     that name and date. Tap Done and Save the reminder, then open it
+     again: the row should be there.
+   - Tap that row's date, change the name, and tap a holiday's question
+     marks without Save. The day's row should keep its old name.
+   - Type 02/30/27 in a day's date box and tap Save straight away, with the
+     keyboard still up. The keyboard should go, the box should be outlined
+     in red, and the message should come.
+   - Tap a holiday's question marks, type 02/30/27, and tap Save date with
+     the keyboard still up. The same should happen, with the same message.
+   - On an Appointment, add a day of your own in next year. Its row should
+     show the year.
+   - Add a day of your own, leave its name empty, and tap Save. "Missing
+     Name" should come, and the day should not be added.
 
 
 BUILT & TO BE TESTED
@@ -578,6 +603,16 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+327. 254-new (2026-12-21) — The three places that warn about a typed date
+    now work one way (Waiting to Be Built 8). A day of your own on Holidays
+    is a row with its name and date; its date opens it, it has its own Save,
+    and Save closes it back into the row. It needs a name before Save takes
+    it. One message serves all three: "The typed date is not a real one. Fix
+    the box outlined in red, then save." Every Save closes the keyboard
+    first, so the red outline shows. The messages a Save gives when it
+    cannot save, Settings' "Please enter your name." among them, are in one
+    place, at your word. Tests 1078 of 1078.
 
 326. 253-new (2026-12-21) — Settings now says so when the phone cannot read
     your name and times, and reads them again each time you come back to it

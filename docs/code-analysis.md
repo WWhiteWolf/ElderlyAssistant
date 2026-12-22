@@ -2574,12 +2574,14 @@ As it was found:
 another date is saved. Fixed, on the Mac.** Save date hands nothing over
 until the date is a real one the person has set: a holiday still showing
 question marks opens with no date set, and Save date answers with words —
-for no date yet, and for a red box — instead of saving. On a day of one's
-own, words under the box say the typing is not a real one and the day
-keeps the date the arrows show; the control reports the red outline's
-coming and going (`onDateBadChange`), so the words follow the red rather
-than flashing at each keystroke. Not reachable by a Mac test; the phone
-tries it. As it was found:
+for no date yet, and for a red box — instead of saving. A day of one's own
+is now a row whose draft has its own Save, as the Edit page has (Patrick:
+the three typed-date places work one way), so it too saves nothing while
+the box is red. All three give the one warning, kept with the other Save
+messages in `components/save-messages.ts`, which closes the keyboard so
+the red shows. The words that once stood under a day of one's own's box,
+and the control's report of the red outline that fed them, are gone. Not
+reachable by a Mac test; the phone tries it. As it was found:
 - Where: `modules/options/holidays/holiday-date-row.tsx` lines 121 to 125, and
   `modules/options/holidays/page.tsx` lines 178 to 184.
 - What: the control says when what is typed is not a real date, and leaves it
