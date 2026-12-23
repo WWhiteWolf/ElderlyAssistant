@@ -33,8 +33,7 @@ export type ReminderKind =
     | 'quarterly'
     | 'yearly'
     | 'appointments'
-    | 'birthdays'
-    | 'bucketlist';
+    | 'birthdays';
 
 // One row on the saved reminder list, `SAVED.reminderList`. A page is a filter on this
 // list rather than a store of its own.
@@ -69,11 +68,10 @@ export interface ReminderItem
     // cleared (#156-new).
     completed?: boolean;
     doneAt?: number;
-    // The time Done marked, on every kind with a day. Done marks
-    // the one it was tapped on: a row the time it shows, an alert its own
-    // time (Patrick, #151-new). Which time a Done was for is read from this
-    // alone, never from when Done was tapped. Cleared with the tick. Bucket
-    // List has no day, so no time to mark.
+    // The time Done marked. Done marks the one it was tapped on: a row the
+    // time it shows, an alert its own time (Patrick, #151-new). Which time a
+    // Done was for is read from this alone, never from when Done was tapped.
+    // Cleared with the tick.
     doneFor?: number;
     // A reminder from another page that was on Daily when Done was tapped.
     // It stays there the rest of that day with the word Done (#148-new).
@@ -133,3 +131,10 @@ export interface ReminderItem
     shadeCalendar?: boolean;
     notes?: string;
 }
+
+/**
+ * A saved item as it may still be stored on a phone: One Time and Bucket
+ * List are no longer kinds, and each has its door on opening, in
+ * `modules/one-time-to-appointment.ts` and `modules/bucket-list-deleted.ts`.
+ */
+export type StoredReminderItem = Omit<ReminderItem, 'kind'> & { kind: ReminderKind | 'oneTime' | 'bucketlist' };

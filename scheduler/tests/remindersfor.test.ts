@@ -91,13 +91,6 @@ export function runRemindersForTests(): void {
         );
     });
 
-    test('A Bucket List item gives no reminder, whatever is saved on it', () => {
-        const paris = reminderItem({
-            kind: 'bucketlist', label: 'Paris', year: 2026, month: 7, day: 26, hour: 9, minute: 0, completed: false,
-        });
-        assertSame(wantedOf(paris), [], 'Bucket List has no day, so nothing is armed');
-    });
-
     test('A one-off early reminder says so; the alert at its own time does not', () => {
         const dentist = reminderItem({
             kind: 'appointments', label: 'Dentist', year: 2026, month: 7, day: 25, hour: 10, minute: 0,

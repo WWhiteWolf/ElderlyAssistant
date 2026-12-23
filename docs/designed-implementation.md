@@ -125,7 +125,7 @@ counter-clockwise. 180° upside-down is out.
 Built at #84-new. The engine was not changed. The extras are named
 under **Daily on the shared list** below.
 
-Weekly through Bucket List already use the shared list as a thin
+Weekly through Birthdays already use the shared list as a thin
 route. `app/weekly.tsx` is the pattern:
 
     return <CadenceListPage kind="weekly" />;
@@ -184,7 +184,7 @@ them, or is left off when it does not belong. The live sets at the
 translator and banner boundaries are:
 
 - **Which kind the item is** — daily, weekly, monthly,
-  quarterly, yearly, appointments, birthdays, bucketlist.
+  quarterly, yearly, appointments, birthdays.
 - **The unit it repeats in** — day, week, month, year. Left off, it is a
   one-off. Yearly and Birthdays write year on the translator's table.
   The date-advance reads that word.
@@ -549,8 +549,8 @@ Done is a code, `doneActionCode`. The three words are:
   and Birthdays look from the saved date, as a weekday monthly already
   does. The next fire is not this year's still-ahead time.
 - **endItem** — the item is finished. It stays on its page. It no
-  longer fires. Delete is how you get rid of it. Appointments and
-  Bucket List. They are not the dated tick.
+  longer fires. Delete is how you get rid of it. Appointments. It is not
+  the dated tick.
 
 How long each tick shows is under **How long the Done tick stays** in
 `docs/reminder-shape.md`, and what un-check does with a snooze that was waiting is
@@ -612,9 +612,8 @@ the date.
 
 **appointments** — page Appointments. Something that happens
 once is an Appointment (Patrick, #161-new). Date required. The form
-does not offer to take the date off. Things with no date belong on
-Bucket List. Time required: one cannot be saved without one, and the
-form has no way to clear it. A new one opens at 12 noon on today's date,
+does not offer to take the date off. Time required: one cannot be saved
+without one, and the form has no way to clear it. A new one opens at 12 noon on today's date,
 as Monthly, Quarterly and Yearly do, and Save asks AM or PM (Patrick,
 #162-new). The alert at its own time says when it is due in the pages'
 own words, "Due: Dec 5, 2026 at 2:00 PM": the date as the lists and
@@ -657,8 +656,13 @@ the app does not work out an age, and the person works it out from the
 birthdate. The reminder, the day's list, and a Birthday on Daily say
 Birthday and the first name.
 
-**bucketlist** — page Bucket List. No date and no time. The
-keep-the-item button says Save. It is not the Done tick on the list.
+**The Bucket List came off the app** (Patrick). A Bucket List line still
+saved on a phone is deleted on opening, before the One Time turn and the
+day roll, and the page's log with it; each deleted line is written in the
+App's log as the app's own deletion, by its id and name, with no kind. A
+backup's Bucket List lines are left out by Restore's check, which names
+them before Replace or Merge. Once none is left, the change reads and
+writes nothing.
 
 ## Daily on the shared list
 
@@ -672,8 +676,8 @@ whether it is Daily once, in `components/CadenceListPage.tsx`, and works
 its whole way of drawing out of the answer: which rows it shows, whose
 missed lines and "Coming up" lines it draws, what a row is called, the
 line that says when it is, and where a finished drag lands. On Daily the
-missed and "Coming up" lines are drawn for every reminder with a day,
-visitors included; on another page, only for its own kind. That is the
+missed and "Coming up" lines are drawn for every reminder, visitors
+included; on another page, only for its own kind. That is the
 page's job, not a special rule in the engine, and it stays. The engine
 itself reads no kind name; it decides by facts.
 
@@ -1092,8 +1096,8 @@ brings it back. Its words are the popup's own, `FIRST_OPEN_PARAGRAPHS`
 in `constants/user-guide.ts`: four short paragraphs, then a suggestion
 to open the User's Guide from Settings.
 
-Appointments is the check-mark. Birthdays is a cake. Bucket List is a
-smiling face. They do not share a picture. Yearly keeps the telescope.
+Appointments is the check-mark. Birthdays is a cake. They do not share
+a picture. Yearly keeps the telescope.
 Quarterly is a maple leaf. Monthly is a first-quarter moon. Those
 three do not share a picture. Weekly is a calendar. Calendar is a
 month grid. Daily is a sun. Helper is the thinking face.
@@ -1121,18 +1125,16 @@ Yes asks: How often does this come round? The choices are Daily,
 Weekly, Monthly, Quarterly, Yearly, and For a birthday reminder.
 Birthday opens Birthdays’ New, not Yearly. Cancel goes back one step.
 
-No says: If it has a date and time, like a doctor's visit, that is
-Appointment. If it is something you want to do someday, with no date,
-that is Bucket List. The choices are Appointment and Bucket List.
-Cancel goes back one step. Those words are in `docs/user-guide.md`
-and in `app/helper.tsx` (#104-new).
+No opens Appointments’ New: something that happens once is an
+Appointment, so there is nothing left to ask. The questions' words are
+in `docs/user-guide.md` and in `app/helper.tsx` (#104-new).
 
 ## Calendar
 
 Calendar is a month view of the one list, not a kind of its own. The
 page is `app/calendar.tsx`. Home opens it as `/calendar`.
 
-Daily every-day items and Bucket List stay off the month. Other items sit on the days the engine already
+Daily every-day items stay off the month. Other items sit on the days the engine already
 shades. The names in a day cell are not taps. The whole day is. A tap
 opens that day's list, time then name. The time is the same 12-hour
 clock as the other pages. A Birthday on the month says B-day and the
@@ -1349,7 +1351,6 @@ option may add a condition of its own:
   steps by 30, 60, or 90 days has the same two.
 - Appointments: Holidays.
 - Birthdays: If it is missed.
-- Bucket List: none, and no Options button.
 
 There is no Time zone option: every reminder follows the phone. It was
 dropped because nobody used it.

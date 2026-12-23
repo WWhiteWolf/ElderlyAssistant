@@ -18,7 +18,6 @@ function badgesOf<Id extends string>(list: { id: Id; label: string; icon: string
 export const HOME_BADGES = badgesOf([
     { id: 'appointments', label: PAGE_LABELS.appointments, icon: '✅' },
     { id: 'birthdays', label: PAGE_LABELS.birthdays, icon: '🎂' },
-    { id: 'bucketlist', label: PAGE_LABELS.bucketlist, icon: '😊' },
     { id: 'yearly', label: PAGE_LABELS.yearly, icon: '🔭' },
     { id: 'quarterly', label: PAGE_LABELS.quarterly, icon: '🍁' },
     { id: 'monthly', label: PAGE_LABELS.monthly, icon: '🌓' },

@@ -232,10 +232,6 @@ export function runMissCandidateTests(): void {
         assert(!shownOnDate(after, today), 'expected it off Daily once Done moved the date');
     });
 
-    test('A Bucket List item is due on no day', () => {
-        assert(!shownOnDate(item({ kind: 'bucketlist' }), WEDNESDAY), 'expected Bucket List off');
-    });
-
     test('The ordinary next morning is only yesterday', () => {
         const days = unprocessedDays(YESTERDAY, THURSDAY);
         assertSame(
@@ -402,11 +398,6 @@ export function runMissCandidateTests(): void {
             [WEDNESDAY]
         );
         assertSame(misses.map((m) => m.label), ['Sit Appointments'], 'expected the Appointments miss');
-    });
-
-    test('A Bucket List item is never a miss', () => {
-        const misses = missesOn([item({ kind: 'bucketlist', hour: 8, minute: 0 })], [WEDNESDAY]);
-        assert(misses.length === 0, 'expected Bucket List to stay out');
     });
 
     test('A first-Thursday item is not a miss on the Wednesday before', () => {

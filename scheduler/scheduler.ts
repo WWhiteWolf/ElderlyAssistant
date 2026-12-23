@@ -33,6 +33,7 @@ import type { ReminderItem } from '../modules/reminder-types.ts';
 import { dayKeyOf, startOfDay } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
 import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
+import { BUCKET_LIST_LOG_NAME, bucketListTakenOff, isBucketListLine } from '../modules/bucket-list-deleted.ts';
 import { needsBirthYearSplit, withDerivedBirthdaySetting } from '../modules/birth-year.ts';
 import { appLog } from '../modules/app-log.ts';
 import { reminderLogs } from '../modules/history-log.ts';
@@ -72,6 +73,7 @@ import {
  */
 export async function runDailyReset(): Promise<RunFault[]> {
     return oneDailyReset(async () => {
+        await deleteBucketList();
         await turnOneTimesIntoAppointments();
         await splitOldBirthYears();
         return rollTheDayOver();
@@ -115,6 +117,36 @@ async function splitOldBirthYears(): Promise<void> {
 }
 
 /**
+ * The Bucket List came off the app: its lines still saved are deleted, and
+ * its log with them, before anything translates the list (Patrick). Each
+ * deleted line is written in the App's log as the app's own deletion, by its
+ * id and name. Once none is left it reads and writes nothing. A failure is
+ * quiet; it tries again the next time the app opens.
+ */
+async function deleteBucketList(): Promise<void> {
+    try {
+        const saved = await readSavedReminderItems();
+        if (!saved.failed && saved.items.some(isBucketListLine)) {
+            const at = Date.now();
+            let deleted: ReminderItem[] = [];
+            await changeSavedReminderItems((items) => {
+                const parted = bucketListTakenOff(items);
+                deleted = parted.deleted;
+                return parted.kept;
+            });
+            for (const line of deleted) {
+                void appLog.itemLine({ at, id: line.id, name: line.label, what: 'deleted', from: 'app' });
+            }
+        }
+        if ((await phoneStorage.getItem(BUCKET_LIST_LOG_NAME)) !== null) {
+            await phoneStorage.removeItem(BUCKET_LIST_LOG_NAME);
+        }
+    } catch {
+        // Quiet: it tries again the next time the app opens.
+    }
+}
+
+/**
  * Every One Time becomes an Appointment, before anything translates the list
  * (Patrick, #161-new). Once none is left it reads and writes nothing. A
  * failure is quiet; it tries again the next time the app opens.
@@ -141,10 +173,8 @@ async function rollTheDayOver(): Promise<RunFault[]> {
         let missed: MissableItem[] = [];
         let rolled: ReminderItem[] = [];
         await changeSavedReminderItems(async (items) => {
-            // Daily, Weekly, Monthly, Quarterly, Yearly, Birthdays and
-            // Appointments: anything that fell on an unprocessed day is written
-            // as a miss from this same pre-clear snapshot. Bucket List has no
-            // day and is never missed.
+            // Anything that fell on an unprocessed day is written as a miss
+            // from this same pre-clear snapshot.
             let next = items;
             if (savedDay) {
                 const days = unprocessedDays(savedDay, now);

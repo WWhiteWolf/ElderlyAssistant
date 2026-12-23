@@ -6,7 +6,7 @@
 // saved Done time, whether Done covered the day. Daily items are due every
 // day; Weekly, Monthly, Quarterly, Yearly, Birthdays and Appointments are due
 // only on the day they fall, and every kind is asked the same question of
-// each day. Bucket List never falls; it has no day.
+// each day.
 //
 // The last reset day is saved in the one fixed form, 2026-12-10, and read
 // back into a day. The unprocessed days run from yesterday back to that day,

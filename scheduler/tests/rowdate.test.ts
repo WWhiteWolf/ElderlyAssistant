@@ -101,8 +101,6 @@ export function runRowDateTests(): void {
         for (const kind of ['daily', 'weekly'] as ReminderKind[]) {
             assertSame(rowDateOf(dated(kind, kind === 'weekly' ? { day: 1 } : {}), at(2026, 11, 5)), null, kind);
         }
-        // Save writes no date on a Bucket List line.
-        assertSame(rowDateOf({ id: 'k', kind: 'bucketlist', label: 'Paris' }, at(2026, 11, 5)), null, 'bucketlist');
     });
 
     // Each kind's own next one after a time left undone, from the start of its

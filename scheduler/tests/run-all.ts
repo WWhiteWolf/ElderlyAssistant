@@ -65,6 +65,7 @@ import { runWaitTests } from './wait.test.ts';
 import { runTreeTests } from './tree.test.ts';
 import { runQuestionTests } from './questions.test.ts';
 import { runOneTimeTurnTests } from './onetimeturn.test.ts';
+import { runBucketListDeletedTests } from './bucketlistdeleted.test.ts';
 import { runMissedLineTests } from './missedlines.test.ts';
 import { runRowDateTests } from './rowdate.test.ts';
 import { runRowLineTests } from './rowlines.test.ts';
@@ -117,6 +118,9 @@ runWaitTests();
 
     console.log('\nOne Time becomes an Appointment');
     runOneTimeTurnTests();
+
+    console.log('\nThe Bucket List, deleted');
+    runBucketListDeletedTests();
 
     console.log('\nThe two new questions (piece 4)');
     runQuestionTests();

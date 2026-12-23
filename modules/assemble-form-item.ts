@@ -169,10 +169,7 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     }
 
     const timeCode = timeWriteCodeOf(kind);
-    if (timeCode === 'none') {
-        delete next.hour;
-        delete next.minute;
-    } else if (timeCode === 'ifPendingTime') {
+    if (timeCode === 'ifPendingTime') {
         if (parts.pendingTime) {
             next.hour = parts.pendingTime.hour;
             next.minute = parts.pendingTime.minute;

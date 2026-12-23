@@ -1,4 +1,4 @@
-// The one list row for Daily and for Weekly through Bucket List.
+// The one list row for Daily and for Weekly through Birthdays.
 //
 // Daily composes its name (time, visiting page) on the shared list page. The
 // other pages still pass the when-line as the subtitle. Buttons and

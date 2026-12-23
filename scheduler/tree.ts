@@ -54,9 +54,8 @@ import { calendarDaysBetween, daysLater, noonOfDay, sameCalendarDay, startOfDay,
 export type WhenMissed = WhenMissedCode | 'unanswered';
 
 /** What the reminder is, from the translator's table and the saved answer to
- *  "If it is missed" (piece 4b, #160-new): these facts, and its missed-line
- *  length or its having no day. */
-export interface ReminderFactsFields {
+ *  "If it is missed" (piece 4b, #160-new). */
+export interface ReminderFacts {
     // The kind is here only so the check's table can name each row. No
     // branch reads it: every decision stands on the facts below.
     kind: ReminderKind;
@@ -65,6 +64,10 @@ export interface ReminderFactsFields {
     livesOnDaily: boolean;
     // How long the Done tick on its own page lasts.
     tickLasts: HowLong;
+    // How long the kind's missed line lasts, from the kinds' table: the
+    // length for the answer "The missed line stays a short while", and
+    // where "If it is missed" is not asked (Patrick, 179-new and 181-new).
+    missedLineLasts: HowLong;
     canBeSnoozed: boolean;
     // Its choices include a Delay, by days, which stands past midnight; a
     // Snooze, by minutes, ends at midnight (Patrick).
@@ -74,22 +77,6 @@ export interface ReminderFactsFields {
     waitsUntilNear: boolean;
     whenMissed: WhenMissed;
 }
-
-export type ReminderFacts = ReminderFactsFields & MissedLineFacts;
-
-/** How long its missed line lasts, or that it has no day and is never missed. */
-export type MissedLineFacts =
-    | {
-        hasNoDay: false;
-        // How long the kind's missed line lasts, from the kinds' table: the
-        // length for the answer "The missed line stays a short while", and
-        // where "If it is missed" is not asked (Patrick, 179-new and 181-new).
-        missedLineLasts: HowLong;
-    }
-    | {
-        // It has no day: it never comes due and is never missed. Bucket List.
-        hasNoDay: true;
-    };
 
 /** Where the due day sits against today. */
 export type DayPlace = 'past' | 'today' | 'ahead';
@@ -340,7 +327,7 @@ function showsOnDaily(r: ReminderFacts, d: DayFacts, warning: boolean): boolean 
 
 // The Done tick on its own page lasts as long as its fact says. It does not
 // follow the answer to "If it is missed" (Patrick, #159-new).
-// Daily: that day. Appointments and Bucket List: until deleted.
+// Daily: that day. Appointments: until deleted.
 function tickShows(r: ReminderFacts, d: DayFacts): boolean {
     if (!d.doneCoversThisDay) return false;
     // That day is the day Done marked, and it is today. A late Done tapped
@@ -360,8 +347,6 @@ export type HowLong = HowLongCode;
  *  asked, the kind keeps its own length (Patrick, #160-new). One of If it
  *  is missed's spots; its entry is `reminderFactsOf`. */
 export function warningLasts(r: ReminderFacts): HowLong {
-    // Nothing with no day is ever missed.
-    if (r.hasNoDay) return 'never';
     switch (r.whenMissed) {
         case 'holdUntilDeleted':
             return 'untilDeleted';
@@ -418,9 +403,7 @@ export function reminderFactsOf(shaped: ShapedItem): ReminderFacts {
         kind: shaped.sourceScreenCode,
         livesOnDaily: shaped.livesOnDailyBit === true,
         tickLasts: shaped.tickLastsCode,
-        ...(shaped.hasNoDayBit === true
-            ? { hasNoDay: true as const }
-            : { hasNoDay: false as const, missedLineLasts: shaped.missedLineLastsCode }),
+        missedLineLasts: shaped.missedLineLastsCode,
         canBeSnoozed: shaped.pushBackSourceCode !== undefined,
         canBeDelayed: shaped.bannerButtonsCode !== undefined
             && pushBackActionsOf(shaped.bannerButtonsCode).some((action) => action.pushBackWordCode === 'delay'),
@@ -570,8 +553,8 @@ export function answerOn(shaped: ShapedItem, day: number, now: number): TreeAnsw
  *
  * Its length counts from this day, the day it was due, not the day Done was
  * pressed (Patrick, #156-new): the day of the time Done marked, on every kind
- * that comes round again. Appointments and Bucket List are finished until
- * deleted, so any day will do.
+ * that comes round again. Appointments are finished until deleted, so any
+ * day will do.
  */
 function doneDayOf(shaped: ShapedItem, now: number): number | null {
     if (!shaped.isDoneBit) return null;

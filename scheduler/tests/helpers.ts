@@ -45,8 +45,7 @@ export function momentsFor(item: ShapedItem, now: number, clockTimes: ClockTimes
  * reminder belongs on the day its own schedule chose, including a holiday move
  * and a day after the set day, until it is marked done. A Weekly marked done
  * ahead of its day stays off that day. A wait onto another day shows on that
- * day for this time only, and the day it left stays quiet. Bucket List never
- * belongs; it has no day.
+ * day for this time only, and the day it left stays quiet.
  */
 export function shownOnDate(item: ReminderItem, when: Date): boolean {
     return decide(controlWordOn(translateReminderItem(item), when, when.getTime())).belongsOnDaily;

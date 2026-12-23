@@ -31,7 +31,6 @@ const AGAIN = TAP + 1000;
 const dated = { year: 2026, month: 11, day: 14, hour: 17, minute: 0 };
 const weekly: ReminderItem = { id: 'w', label: 'Trash', kind: 'weekly', day: 1, hour: 17, minute: 0, timeSetAt: dec(1, 9, 0, 9) };
 const monthly: ReminderItem = { id: 'm', label: 'Filter', kind: 'monthly', ...dated };
-const bucket: ReminderItem = { id: 'k', label: 'Paris', kind: 'bucketlist' };
 const everyKind: ReminderItem[] = [
     { id: 'd', label: 'Pills', kind: 'daily', hour: 17, minute: 0 },
     { id: 'dn', label: 'Walk', kind: 'daily' },
@@ -42,7 +41,6 @@ const everyKind: ReminderItem[] = [
     { id: 'y', label: 'Smoke alarm', kind: 'yearly', ...dated },
     { id: 'b', label: 'Pat', kind: 'birthdays', birthYear: 1950, ...dated },
     { id: 'a', label: 'Doctor', kind: 'appointments', ...dated },
-    bucket,
 ];
 
 /** The kind, as a test's name says it. */
@@ -70,13 +68,6 @@ export function runTapTests(): void {
             assertSame(doneTapped(first!.item, shown, AGAIN, 'list'), null, 'the second changes nothing');
         });
     }
-
-    test('Done on a Bucket List line stays, years later, until it is deleted or un-checked', () => {
-        const done = doneTapped(bucket, rowFireOfItem(bucket, TAP), TAP, 'list')!.item;
-        const later = dec(14, 12, 0, 11, 2031);
-        assert(tickShowsNow(done, later), 'the tick still shows');
-        assert(clearSpentTicks([done], later)[0] === done, 'and nothing cleans it off');
-    });
 
     test('A tap saved after midnight is the same as one saved when it was tapped', () => {
         // The save failed at 11:55 PM. By the time Try Again saves it, the day

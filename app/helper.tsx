@@ -6,7 +6,7 @@ import { PAGE_LABELS } from '../constants/page-names';
 import { addingAndChangingWaits } from '../modules/apple-purchase';
 import { YES_PARAM } from '../modules/page-params';
 
-type Stage = 'repeat' | 'every' | 'kind';
+type Stage = 'repeat' | 'every';
 
 /** Helper — a transparent route so New can sit above it on the stack. */
 export default function HelperScreen() {
@@ -16,7 +16,7 @@ export default function HelperScreen() {
     const close = () => router.back();
 
     const cancel = () => {
-        if (stage === 'every' || stage === 'kind') setStage('repeat');
+        if (stage === 'every') setStage('repeat');
         else close();
     };
 
@@ -40,9 +40,9 @@ export default function HelperScreen() {
         title = 'Does this item repeat?';
         choices = [
             { label: 'Yes', onPress: () => setStage('every') },
-            { label: 'No', onPress: () => setStage('kind') },
+            { label: 'No', onPress: () => openForm('appointments') },
         ];
-    } else if (stage === 'every') {
+    } else {
         title = 'How often does this come round?';
         choices = [
             { label: PAGE_LABELS.daily, onPress: () => openForm('daily') },
@@ -51,13 +51,6 @@ export default function HelperScreen() {
             { label: PAGE_LABELS.quarterly, onPress: () => openForm('quarterly') },
             { label: PAGE_LABELS.yearly, onPress: () => openForm('yearly') },
             { label: 'For a birthday reminder', onPress: () => openForm('birthdays') },
-        ];
-    } else {
-        title =
-            "If it has a date and time, like a doctor's visit, that is Appointment. If it is something you want to do someday, with no date, that is Bucket List.";
-        choices = [
-            { label: 'Appointment', onPress: () => openForm('appointments') },
-            { label: PAGE_LABELS.bucketlist, onPress: () => openForm('bucketlist') },
         ];
     }
 

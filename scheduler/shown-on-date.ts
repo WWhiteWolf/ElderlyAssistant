@@ -238,8 +238,8 @@ export function doneOnDate(item: ReminderItem, when: Date): boolean {
  *
  * Nothing wipes the ticks (Patrick, #155-new). The tick lasts its kind's own
  * length, from the kinds' table, counted from the day it was due: Daily that
- * day, Weekly three days, the dated kinds a week, Appointments and Bucket
- * List until deleted. The tree's tickShows answers it.
+ * day, Weekly three days, the dated kinds a week, Appointments until deleted.
+ * The tree's tickShows answers it.
  */
 export function tickShowsNow(item: ReminderItem, now: number): boolean {
     return tickShowsAt(translateReminderItem(item), now);

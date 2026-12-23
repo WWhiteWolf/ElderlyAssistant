@@ -172,13 +172,10 @@ export function runUncheckMissTests(): void {
         assertSame(later.item, { ...item, missedDays: [dec(14)] }, 'un-checked on Wednesday: only this Monday is listed');
     });
 
-    test('A listing with no time, and one with no day, is never listed', () => {
+    test('A listing with no time is never listed', () => {
         const walk: ReminderItem = { id: 'dn', label: 'Walk', kind: 'daily' };
-        const paris: ReminderItem = { id: 'k', label: 'Paris', kind: 'bucketlist' };
-        for (const item of [walk, paris]) {
-            const done = doneOnRow(item, dec(14, 17, 5));
-            assertSame(uncheckTapped(done, dec(14, 12, 0, 11, 2031)), { item, missedDays: [] }, item.kind);
-        }
+        const done = doneOnRow(walk, dec(14, 17, 5));
+        assertSame(uncheckTapped(done, dec(14, 12, 0, 11, 2031)), { item: walk, missedDays: [] }, 'a Daily with no time');
     });
 
 }

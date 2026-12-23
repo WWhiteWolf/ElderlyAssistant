@@ -31,18 +31,19 @@ downgrades and are not taken.
 
 **Build 150 is on his phone.** Build 144 was in daily use with nothing new
 looking wrong; 147 and 150 are not yet tried, and their tries are under Built
-& To Be Tested in `docs/pending.txt`. Two pieces written since wait for a
+& To Be Tested in `docs/pending.txt`. Three pieces written since wait for a
 build, under On the Mac, Waiting to Be Built there: every rounded card in the
 app drawn by the one `Card` in `components/Card.tsx`, with Backup's three big
-buttons kept as they are, and the App's log taking in every save and every
-failed save through the one save door.
+buttons kept as they are; the App's log taking in every save and every
+failed save through the one save door; and the Bucket List page off the app,
+its saved lines deleted on opening by a door beside the One Time turn.
 
 **The test file of nine reminders is gone from the Mac and is not made
 again** (his decision: the reason for the test has grown). A fresh set,
 covering what no Mac check covers, is made when the building is finished,
 under the testing ruling below, and lives in `docs-ref`, as he said. The large
-changes, the User's Guide rewrite, the medicines log and taking off the Bucket
-List page, are set aside for now, under Pending in `docs/pending.txt`.
+changes, the User's Guide rewrite and the medicines log, are set aside for
+now, under Pending in `docs/pending.txt`.
 
 **The code analysis is finished, the leads it noted included.** Its
 findings, its method and its record are in `docs/code-analysis.md`, and none
@@ -78,13 +79,10 @@ These are the rulings needed every session. The rest are in
   app, and how they are arranged is Claude's to choose. They are no finding,
   no piece of work and no question for him. Tests for new work are still
   written and run.
-- **The Bucket List page comes off the app for good** (his decision).
-  Nothing on it is corrected, and no finding about it is worked on. When and
-  how it comes out is not yet said.
 - **`docs/pending.txt` is his tracking list, not Claude's** (Patrick: "That
   file is for me to keep track of, not for you"). The index line is the rule:
   his plain-language list. Its sections are his: What's Next holds only what
-  is next; Pending holds what is put off till later, the three large changes
+  is next; Pending holds what is put off till later, the two large changes
   now; On the Mac, Waiting to Be Built holds what is written and waits for a
   build; and Built & To Be Tested holds what is on his phone to try. A piece written goes under
   Waiting to Be Built, and moves to Built & To Be Tested when its build is on
@@ -92,10 +90,9 @@ These are the rulings needed every session. The rest are in
   homes, and done work goes to What is done. Every sitting has its Done line.
 - **His opener may name a What's Next item by its number**, as "Part 5" for
   What's Next 5.
-- **When he asks what is next, the User's Guide rewrite, the medicines log
-  and taking off the Bucket List page are left out.** They are set aside for
-  now, under Pending in `docs/pending.txt`; he knows about them and brings
-  them up himself.
+- **When he asks what is next, the User's Guide rewrite and the medicines
+  log are left out.** They are set aside for now, under Pending in
+  `docs/pending.txt`; he knows about them and brings them up himself.
 - **Testing waits until the building is finished, and is then done once, on
   the finished app** (Patrick: "I do not want to keep retesting"). No test
   file is made and no phone test is proposed in between; the Mac checks carry
@@ -146,9 +143,9 @@ try. It waits for his word.
   `docs/rulings.md`, is that they live in the code only and the design points
   to them. Only the typed-dates passage in `docs/options.md` is brought in
   line; the other design documents are not yet searched.
-- The Bucket List page in the documents. The page comes off the app, so the
-  design documents and the code analysis are to be checked for what they say
-  about it, and brought in line. Not read for it yet.
+- `docs/spec-pages.md` and `docs/rfc-eval.md` still describe the old set of
+  pages, One Time and Extended among them. Whether each is brought in line or
+  retired to `docs-ref` is not decided.
 
 The other noted items, and the tester's join link, are on
 `docs/pending.txt`.

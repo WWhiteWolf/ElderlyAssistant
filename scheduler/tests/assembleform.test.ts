@@ -45,12 +45,12 @@ export function runAssembleFormTests(): void {
         );
     });
 
-    test('Save writes a time on every kind but a Daily with none picked, a Birthday with none set, and Bucket List', () => {
+    test('Save writes a time on every kind but a Daily with none picked and a Birthday with none set', () => {
         // Edit's AM or PM check asks this of the reminder Save would write.
-        const kinds = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'] as const;
+        const kinds = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'] as const;
         const withNone = kinds.filter((editKind) =>
             timeOfDayOf(assembleFormItem(parts({ editKind, pendingTime: null, timeSet: false }))) === null);
-        assertSame(withNone, ['daily', 'birthdays', 'bucketlist'], 'with no time picked or set');
+        assertSame(withNone, ['daily', 'birthdays'], 'with no time picked or set');
         const withOne = kinds.filter((editKind) =>
             timeOfDayOf(assembleFormItem(parts({ editKind }))) !== null);
         assertSame(withOne, ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'], 'with a time picked and set');
@@ -414,44 +414,6 @@ export function runAssembleFormTests(): void {
             pendingDate: new Date(1948, 5, 10, 12, 0, 0, 0),
         }));
         assert(!('birthYear' in next), 'Appointments have no birth year');
-    });
-
-    test('Bucket List has no date, no time, and no reminders', () => {
-        const next = assembleFormItem(parts({
-            editKind: 'bucketlist',
-            existing: {
-                id: 'i1',
-                kind: 'bucketlist',
-                label: 'Call Pat',
-                shadeCalendar: true,
-            },
-            optionValues: {
-                ...emptyOptionValues(),
-                holidays: { holidayMove: 'before' },
-                whenMissed: 'holdUntilDeleted',
-                sameDayNthWeek: { weekdayOrdinal: 2, ordinalWeekday: 4 },
-                dayOfFirstFullWeek: { afterWeekday: 3, afterDayCount: 6 },
-            },
-        }));
-        assertSame(
-            [next.year, next.month, next.day, next.hour, next.minute, next.reminders],
-            [undefined, undefined, undefined, undefined, undefined, undefined],
-            'Bucket List keeps name and Done only',
-        );
-        assertSame(
-            [
-                next.holidayMove,
-                next.whenMissed,
-                next.weekdayOrdinal,
-                next.ordinalWeekday,
-                next.afterWeekday,
-                next.afterDayCount,
-                next.shadeCalendar,
-            ],
-            [undefined, undefined, undefined, undefined, undefined, undefined, true],
-            'Save strips every disallowed Options field and leaves inert shade history alone',
-        );
-        assert(!('hour' in next) && !('reminders' in next), 'dropped fields are gone, not left empty');
     });
 
     test('Daily Save keeps its allowed If it is missed and strips other Options', () => {

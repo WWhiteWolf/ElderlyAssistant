@@ -37,8 +37,8 @@ async function weeklyLogWith(...names: string[]): Promise<string> {
 }
 
 const pills: ReminderItem = { id: 'pills', kind: 'daily', label: 'Pills', hour: 8, minute: 0 };
-const walk: ReminderItem = { id: 'walk', kind: 'bucketlist', label: 'Walk the canal' };
-const onPhone: ReminderItem = { id: 'phone', kind: 'bucketlist', label: 'On the phone' };
+const walk: ReminderItem = { id: 'walk', kind: 'daily', label: 'Walk the canal' };
+const onPhone: ReminderItem = { id: 'phone', kind: 'daily', label: 'On the phone' };
 
 function backupOf(data: BackupData = {}, items: ReminderItem[] = [pills, walk]): CheckedBackup {
     const text = backupFileText({ [LIST]: JSON.stringify(items), ...data }, new Date(NOW));

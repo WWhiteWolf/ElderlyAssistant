@@ -36,7 +36,6 @@ const LOG_OF: Record<ReminderKind, SavedNameText> = {
     yearly: SAVED.yearlyLog.name,
     appointments: SAVED.appointmentsLog.name,
     birthdays: SAVED.birthdaysLog.name,
-    bucketlist: SAVED.bucketListLog.name,
 };
 
 /** The name a kind's log is saved under, for the save that names it. */

@@ -26,7 +26,6 @@ const SAVED: Record<string, ReminderItem> = {
     quarterlyByDays: { id: 'q', label: 'Filter', kind: 'quarterly', year: 2026, month: 8, day: 10, hour: 9, minute: 0, intervalDays: 30 },
     birthdayNoTime: { id: 'b', label: 'Ann', kind: 'birthdays', year: 2027, month: 2, day: 4, birthYear: 1950 },
     appointment: { id: 'a', label: 'Doctor', kind: 'appointments', year: 2026, month: 9, day: 1, hour: 10, minute: 0 },
-    bucket: { id: 'k', label: 'Paris', kind: 'bucketlist' },
 };
 
 function answeredAs(name: string, whenMissed: unknown): ReminderItem {
@@ -83,7 +82,6 @@ export function runWhenMissedOptionTests(): void {
 
     test('If it is missed clear: a kind that does not offer it has its answer taken off', () => {
         assertSame(restoredAnswer('appointment', 'holdUntilNext'), undefined, 'Appointments');
-        assertSame(restoredAnswer('bucket', 'drop'), undefined, 'Bucket List');
     });
 
     test('If it is missed is offered only on a reminder that comes due at a time', () => {
@@ -114,6 +112,5 @@ export function runWhenMissedOptionTests(): void {
         assertSame(engineAnswer(SAVED.birthdayNoTime), 'drop', 'a Birthday with no time is asked');
         assertSame(engineAnswer(answeredAs('dailyNoTime', 'drop')), undefined, 'a Daily with no time is not');
         assertSame(engineAnswer(answeredAs('appointment', 'holdUntilNext')), undefined, 'Appointments keep their own length');
-        assertSame(engineAnswer(answeredAs('bucket', 'drop')), undefined, 'Bucket List too');
     });
 }

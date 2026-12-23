@@ -113,15 +113,13 @@ export function runDailyResetTests(): void {
         assert(!tickShowsNow(done, at(24, 7)), 'expected no tick after that');
     });
 
-    test('Appointments and Bucket List stay finished until deleted', () => {
+    test('Appointments stay finished until deleted', () => {
         const appointment: ReminderItem = {
             id: 'a', label: 'Doctor', kind: 'appointments', year: 2026, month: 8, day: 16, hour: 8, minute: 0,
             ...DONE_WEDNESDAY,
         };
-        const bucket: ReminderItem = { id: 'b', label: 'Paris', kind: 'bucketlist', ...DONE_WEDNESDAY };
         const later = at(16, 8, 0, 11);
         assert(clearSpentTicks([appointment], later)[0] === appointment, 'expected the appointment still done');
-        assert(clearSpentTicks([bucket], later)[0] === bucket, 'expected the bucket list item still done');
     });
 
     test('An item never done is handed back exactly as it was', () => {

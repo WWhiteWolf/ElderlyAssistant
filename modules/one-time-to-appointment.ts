@@ -14,10 +14,7 @@
 // opening and does its work once. Nothing here touches storage or the phone.
 
 import { NO_TIME_HOUR, NO_TIME_MINUTE, civilDayOf, savedDayOf, timeOfDayOf } from '../constants/dates.ts';
-import type { LeadReminder, ReminderItem, ReminderKind } from './reminder-types.ts';
-
-/** A saved item as it may still be stored: One Time is no longer a kind. */
-export type StoredReminderItem = Omit<ReminderItem, 'kind'> & { kind: ReminderKind | 'oneTime' };
+import type { LeadReminder, ReminderItem, StoredReminderItem } from './reminder-types.ts';
 
 export const NOON_WARNING_TEXT = 'Time set to 12 noon — change if needed';
 export const DATE_WARNING_TEXT = 'Date set to the day it came in — change if needed';

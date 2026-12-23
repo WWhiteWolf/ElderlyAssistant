@@ -84,13 +84,12 @@ export interface DueFields {
  * The first group is constant — the same for every item of that kind — and
  * the second group is read from the saved item. Between them they are the whole
  * difference between kinds, which is why there is only one translator.
- * `ScreenRules` is these and the missed-line length, below.
  */
-interface ScreenRulesFields {
+export interface ScreenRules {
     // ---- constants, the same for every item of the kind ----
 
     /**
-     * The unit they repeat in, left off for an appointment or Bucket List item.
+     * The unit they repeat in, left off for an appointment.
      *
      * The translator writes the repeat group from the row. It does not read a
      * repeat rule from the saved item.
@@ -168,13 +167,17 @@ interface ScreenRulesFields {
      * the alert's own snoozes (piece 7). Daily and Birthdays.
      */
     asksShortSnoozeMinutesBit?: boolean;
-    /**
-     * The calendar page leaves it out (piece 7). Daily, which is every day,
-     * and Bucket List, which has no day.
-     */
+    /** The calendar page leaves it out (piece 7). Daily, which is every day. */
     leftOffCalendarBit?: boolean;
     /** How long the Done tick on its own page lasts (#159-new). */
     tickLastsCode: HowLongCode;
+    /**
+     * How long the kind's missed line lasts. It is the length for the
+     * answer "The missed line stays a short while" (Patrick, 179-new and
+     * 181-new), and the length where "If it is missed" is not asked
+     * (#160-new). The engine and the words of If it is missed both read it.
+     */
+    missedLineLastsCode: HowLongCode;
     /** Which registered button set the banner carries. */
     bannerButtonsCode?: BannerButtonsCode;
     /**
@@ -207,29 +210,6 @@ interface ScreenRulesFields {
     bannerTitleTextOf: (saved: ReminderItem) => string;
     bannerBodyTextOf: (saved: ReminderItem) => string;
 }
-
-/**
- * One kind's row: the rules above, and how long its missed line lasts. A
- * kind with a day states its length; a kind with no day is never missed, so
- * it states none.
- */
-export type ScreenRules = ScreenRulesFields & (
-    | {
-        hasNoDayBit?: undefined;
-        /**
-         * How long the kind's missed line lasts. It is the length for the
-         * answer "The missed line stays a short while" (Patrick, 179-new and
-         * 181-new), and the length where "If it is missed" is not asked
-         * (#160-new). The engine and the words of If it is missed both read it.
-         */
-        missedLineLastsCode: HowLongCode;
-    }
-    | {
-        /** It has no day: it never comes due and is never missed (piece 7). Bucket List only. */
-        hasNoDayBit: true;
-        missedLineLastsCode?: undefined;
-    }
-);
 
 // ---------------------------------------------------------------------------
 // Two: the core
@@ -291,9 +271,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
 
         ...(rules.livesOnDailyBit ? { livesOnDailyBit: true } : {}),
         tickLastsCode: rules.tickLastsCode,
-        ...(rules.hasNoDayBit === true
-            ? { hasNoDayBit: true as const }
-            : { missedLineLastsCode: rules.missedLineLastsCode }),
+        missedLineLastsCode: rules.missedLineLastsCode,
         ...(rules.pushBackWordCode !== undefined
             ? { pushBackSourceCode: pushBackSourceCodeOf(saved.kind, rules.pushBackWordCode) }
             : {}),
@@ -344,7 +322,7 @@ function translateOne(rules: ScreenRules, saved: ReminderItem): ShapedItem {
 
         // Each kind states its own lead times. An empty list means nothing to
         // say. The recurring kinds speak at the moment itself. Appointments
-        // add the reminders the person set, and Bucket List has none.
+        // add the reminders the person set.
         leadTimeList: rules.leadTimesOf(saved),
 
         // ---- the banner's words ----
@@ -658,24 +636,6 @@ const rulesByKind: Record<ReminderItem['kind'], ScreenRules> = {
         bannerTitleTextOf: reminderHeading,
         bannerBodyTextOf: birthdayReminderLine,
     },
-
-    // A list, not a reminder: nothing on it fires or is missed. It has a Done
-    // because Patrick likes one there, and the tick stays until the line is
-    // deleted.
-    bucketlist: {
-        tickLastsCode: 'untilDeleted',
-        leftOffCalendarBit: true,
-        hasNoDayBit: true,
-        doneActionCode: 'endItem',
-        dateWriteCode: 'none',
-        timeWriteCode: 'none',
-        allowedOptionIds: [],
-        keepsLeadChipsBit: false,
-        dueOf: () => ({ hasDueTimeBit: false }),
-        leadTimesOf: () => [],
-        bannerTitleTextOf: reminderHeading,
-        bannerBodyTextOf: () => '',
-    },
 };
 
 /** Every kind, in the table's order. */
@@ -785,15 +745,10 @@ export function comesOnceOf(kind: ReminderItem['kind']): boolean {
 
 /**
  * What the kinds' table says about a kind, as an option is handed it, so no
- * option is ever told the kind itself. It is asked only for a kind that
- * offers options; a kind with no day has no missed-line length to hand one.
+ * option is ever told the kind itself.
  */
 export function kindFactsOf(kind: ReminderItem['kind']): KindFacts {
-    const rules = rulesByKind[kind];
-    if (rules.hasNoDayBit === true) {
-        throw new Error('A kind with no day has no facts to hand an option.');
-    }
-    return { comesOnce: comesOnceOf(kind), missedLineLasts: rules.missedLineLastsCode };
+    return { comesOnce: comesOnceOf(kind), missedLineLasts: rulesByKind[kind].missedLineLastsCode };
 }
 
 /** What Done does for this saved kind, from the translator's table. */
@@ -831,11 +786,6 @@ export function asksShortSnoozeMinutesOf(kind: ReminderItem['kind']): boolean {
     return rulesByKind[kind].asksShortSnoozeMinutesBit === true;
 }
 
-/** True when the reminder has no day, so Daily draws no missed line for it (piece 7). */
-export function hasNoDayOf(kind: ReminderItem['kind']): boolean {
-    return rulesByKind[kind].hasNoDayBit === true;
-}
-
 /** True when the calendar page leaves the reminder out (piece 7). */
 export function leftOffCalendarOf(kind: ReminderItem['kind']): boolean {
     return rulesByKind[kind].leftOffCalendarBit === true;
@@ -861,7 +811,7 @@ export function noFromLineOnDailyOf(kind: ReminderItem['kind']): boolean {
     return rulesByKind[kind].noFromLineOnDailyBit === true;
 }
 
-/** Where the kind's row stands in the table: Daily first, Bucket List last. */
+/** Where the kind's row stands in the table: Daily first, Birthdays last. */
 export function tableOrderOf(kind: ReminderItem['kind']): number {
     return TABLE_KINDS.indexOf(kind);
 }
@@ -944,7 +894,6 @@ export interface ReminderSource {
 /**
  * Every source word, from the table's rows: each kind's own, and each
  * pushed-back one. A kind added to the table brings its words with it.
- * Bucket List's word is here too, though it never makes an alert.
  */
 const sourcePairs: readonly [ReminderSourceCode, ReminderSource][] =
     TABLE_KINDS.flatMap((kind) => {

@@ -17,6 +17,80 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 261-new (2026-12-22): the Bucket List page off the app, written on the Mac; its saved lines deleted on opening at his word; the documents in line, the guide passages left for the rewrite; a list for the next store upload
+
+**Commit.** Patrick said the 260-new session's work was committed.
+
+**The goal.** His opener: `261-new Memory Remove the Bucket list`, with the
+master hand-off, the handoff and the index to read by hand, both folders
+already in the workspace, and no edits without an explicit go. His standing
+instruction, given with each go: no easier way over the better or best way;
+any question goes to the options or to him; the same thing in more than one
+place only when that is the best alternative; and check before telling him
+something as a fact.
+
+**The reading, under the reading rules.** The Bucket List was one of the
+eight kinds on the saved list, so it lived in more places than its page and
+its tile: the Home tile with the smiling face, the Helper's last question and
+its two choices, eight passages of the in-app User's Guide, the page's own
+log, its row on the kinds' table and the one fact that was its alone, that it
+has no day, read by the engine, the Daily page and the Calendar, and a case
+in the save form for a kind that saves no time. The saved list on the phone is
+read without checking the kinds, so lines of a kind with no row would stop the
+app at opening; Restore already left out reminders of a kind the app does not
+know, naming them before Replace or Merge, and Home already skipped a saved
+tile the app no longer has. Expo's own page list, read by the Mac's page
+check, is remade with one command. In the documents: the app's design in nine
+places, the engine's in six, the Options design in one, the guide document in
+twelve, finding 121 in the code analysis, the store description to paste, and
+three documents under the page's old name, Extended: the pages spec, the RFC
+note and the features document. A search for the current name alone would
+have missed those three.
+
+**His decision.** What was already on his Bucket List, Hawaii among them,
+is deleted with the page: "Delete them, they go with the page."
+
+**The piece, under the code rules.** The page file, the tile, the Helper
+choice and its question came off; Helper's No to "Does this item repeat?"
+opens the Appointment form straight away, since nothing is left to ask. The
+row came off the kinds' table, and with it the has-no-day fact and its
+readers, so every kind has a day and the table, the common shape and the
+tree each carry one missed-line length as a plain field; the save form's
+case for a kind that saves no time went, and so did the log's saved name. A
+door on opening, `modules/bucket-list-deleted.ts` with its storage work in
+`scheduler/scheduler.ts` beside the One Time turn and before it, deletes the
+saved Bucket List lines and the page's log, once, and writes an App's log
+line for each deleted line as the app's own deletion, with no kind, since
+the kind is no longer one the app has. The shape of a saved item as it may
+still be stored moved from the One Time file to `modules/reminder-types.ts`,
+the saved shape's own home, and both doors read it there. Expo's page list
+was remade with `npx expo customize tsconfig.json`; the TypeScript config
+it could have touched was compared and is unchanged. 1090 tests pass in 64
+files, the type check and the lint are silent.
+
+**The documents, under the writing rules.** The app's design, the engine's
+design and the Options design describe seven kinds and the door; the design
+of the door sits with the One Time turn's. The guide passages went onto
+`docs/guide-changes.md`, under his ruling that the guide is rewritten in one
+go. The store description to paste in `docs/connect-submit.md` lost its
+Bucket List sentence, and a list for the next store upload went in beside
+it, at his word: the description on the store still carries the sentence,
+and the page pictures are to be checked for one that shows Home. The test
+count in `docs/testing.md` is 1090 in 64 files. Not edited: the code
+analysis, whose Bucket List lines are records of what was found at the time;
+and the pages spec and the RFC note, which still describe the old page set
+under its old names and are now an open item in the handoff.
+
+**The closing check found** two design passages that still said the red
+lines are drawn for every reminder with a day, brought in line; and the App's
+log's note on when a line has no kind, which gained the deleted-line case.
+
+**Left.** Waiting to Be Built 3 is the page's removal, to try on the next
+build. The User's Guide still describes the page until its rewrite. The App
+Store page is his to change at the next upload, from the list in
+`docs/connect-submit.md`. The pages spec and the RFC note wait for a pass of
+their own.
+
 ## 260-new (2026-12-22): what is next read off his list and checked; build 150 on his phone; the card look folded onto the one card everywhere but Backup's buttons, the five copies the analysis had missed found by the card's own lines; the App's log, his name, takes in every save and every failed save; the test file gone and, at his word, not made again, testing waiting until the building is finished; the large changes set aside
 
 **Commit.** Patrick said the 259-new session's work was committed, and that

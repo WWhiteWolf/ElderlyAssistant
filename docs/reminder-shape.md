@@ -129,10 +129,6 @@ It waits sixty days. The lead list is the moment itself, then any
 before-chips the person set. The banner set is birthdayactions, a
 missing day's included. If no time is entered, 12:00 pm is the default.
 
-**bucketlist** — a list, not a reminder. It does not repeat. Done
-finishes the item, and it stays (Patrick). It cannot be pushed back. It has no time and an empty lead list, so it is never
-armed. It has no banner set.
-
 The code words, the option bits, and the exclusive group on the Monthly
 row are written under **Three ways a difference is written** in
 `docs/designed-implementation.md`.
@@ -195,13 +191,10 @@ where it holds and left off elsewhere, with a reader by kind:
 `livesOnDailyOf` (Daily; every other kind is a visitor on Daily, with no
 buttons, and a tap opens its own page), `asksShortSnoozeMinutesOf`
 (Daily and Birthdays: the row's Snooze offers 1, 5 and 10
-first), `leftOffCalendarOf` (Daily and Bucket List), and `hasNoDayOf`
-(Bucket List: Daily draws no missed line for it). The tree reads no kind
-name; it decides by facts (172-new). `tickLastsCode` carries the Done
-tick's length below from the table to the tree. A kind with a day carries
-`missedLineLastsCode`, its missed-line length, below; a kind with no day
-carries `hasNoDayBit` in its place, for the tree's `hasNoDay`, and is never
-missed.
+first), and `leftOffCalendarOf` (Daily). The tree reads no kind name; it
+decides by facts (172-new). `tickLastsCode` carries the Done tick's
+length below from the table to the tree, and `missedLineLastsCode` the
+kind's missed-line length, below.
 
 **What has happened.** `isDoneBit` is done right now.
 `pushedBackToStamp` is the one moment a push-back was set to.
@@ -357,9 +350,8 @@ clear** below. What else holds, kind by kind:
   the warning is up marks the missed one; on a flexible Weekly, Done goes
   with the one that was active, because the next one is set from Done
   (Patrick, 2026-12-05).
-- Birthdays: they always pass, and follow their answer like every kind
-  with a day.
-- Bucket List: never. It has no day.
+- Birthdays: they always pass, and follow their answer like every other
+  kind.
 
 **Keep or clear** (Patrick, #158-new to #160-new; built #160-new). How
 long a missed reminder stays is one question, the same on every kind
@@ -465,8 +457,8 @@ the app does not decide for the person what is important and what is
 not.
 
 A reminder with no time never reminds, so it is never missed and the
-question is not asked (Patrick, #159-new). Bucket List has no day and is
-not asked. Appointments happen once and are not asked: a missed one
+question is not asked (Patrick, #159-new). Appointments happen once and
+are not asked: a missed one
 simply stays, not active, until it is deleted, because there is no use in
 bringing it up again (Patrick, #160-new). An Appointment has no recovery:
 the only answer to a miss is to make a new one, and whether to leave it
@@ -661,8 +653,8 @@ one door, `skipReminder` in `modules/reminder-items.ts`.
 **How long the Done tick stays** (Patrick, #149-new; built #156-new, by
 kind alone since #160-new). On its own page the tick shows that it was
 done, for a length set by kind: Daily that day; Weekly three days;
-Monthly, Quarterly, Yearly, and Birthdays a week. Appointments and
-Bucket List stay finished until deleted. That length is a fact in the
+Monthly, Quarterly, Yearly, and Birthdays a week. Appointments stay
+finished until deleted. That length is a fact in the
 kinds table, `tickLastsCode` (172-new). The tick does not follow the
 missed-reminder answer: Done is only a matter of its being done, and
 what matters by priority is a miss (Patrick, #159-new, in place of
@@ -716,8 +708,8 @@ the front, and as part of bringing the phone up to date. On a day
 that has already been rolled, it does nothing.
 
 A miss is written for each day since the last roll on which an item
-fell and was not done, other than Bucket List, and only when the item
-has a time. Each day is seen from the morning after: the tree's
+fell and was not done, and only when the item has a time. Each day is
+seen from the morning after: the tree's
 calledMissed answers it, and the time Done marked says whether Done
 covered it, after a stretch away as on an ordinary morning. A skipped
 reminder is not called missed, and the notice says nothing about it

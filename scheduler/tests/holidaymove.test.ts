@@ -7,7 +7,7 @@
 // the day it moved to everywhere it shows.
 
 import { baseMoment, shadedDaysInMonth } from '../leadmoments.ts';
-import type { ShapedItem, ShapedItemFields } from '../inputshape.ts';
+import type { ShapedItem } from '../inputshape.ts';
 import { missablesDueOnDays } from '../miss-candidates.ts';
 import { remindersFor } from '../remindersfor.ts';
 import { comingUpOf, onDailyToday, rowFireOfItem } from '../shown-on-date.ts';
@@ -38,7 +38,7 @@ function occurrence(moment: number): Occurrence {
 }
 
 /** A shaped reminder; each test changes only the fields it is about. */
-function item(changes: Partial<ShapedItemFields> = {}): ShapedItem {
+function item(changes: Partial<ShapedItem> = {}): ShapedItem {
     return {
         sourceScreenCode: 'appointments',
         itemIdText: 'a1',

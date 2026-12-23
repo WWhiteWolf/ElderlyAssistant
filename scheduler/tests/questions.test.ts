@@ -64,12 +64,12 @@ export function runQuestionTests(): void {
 
     // ---- who asks ----
 
-    test('Every kind that repeats asks if it is missed; Appointments and Bucket List do not', () => {
-        const all: ReminderKind[] = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'];
+    test('Every kind that repeats asks if it is missed; Appointments do not', () => {
+        const all: ReminderKind[] = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'];
         const four = ['holdUntilDeleted', 'holdUntilNext', 'holdAWhile', 'drop'];
         const offers = (kind: ReminderKind, id: 'whenMissed' | 'flexible') => allowedOptionIdsOf(kind).includes(id);
         assertSame(all.map((kind) => (offers(kind, 'whenMissed') ? [...WHEN_MISSED_ANSWERS] : [])), [
-            four, four, four, four, four, [], four, [],
+            four, four, four, four, four, [], four,
         ], 'the answers each kind offers, longest first (179-new)');
         assertSame(all.filter((kind) => offers(kind, 'flexible')), ['weekly'], 'only Weekly asks Fixed or flexible');
     });
@@ -110,8 +110,6 @@ export function runQuestionTests(): void {
     test('An answer where it is not asked is not carried', () => {
         const noTime: ReminderItem = { id: 'd', label: 'Stretch', kind: 'daily', whenMissed: 'drop' };
         assertSame(translateReminderItem(noTime).whenMissedCode, undefined, 'a Daily with no time is not asked');
-        const bucket: ReminderItem = { id: 'b', label: 'Paris', kind: 'bucketlist', whenMissed: 'drop' };
-        assertSame(translateReminderItem(bucket).whenMissedCode, undefined, 'Bucket List is not asked');
         const appointment: ReminderItem = {
             id: 'a', label: 'Call', kind: 'appointments', year: 2026, month: 8, day: 3, hour: 9, minute: 0,
         };

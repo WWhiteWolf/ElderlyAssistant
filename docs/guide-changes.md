@@ -30,6 +30,28 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   Saved One Times became Appointments, with a warning where the time
   was set to 12 noon or the date to the day it came in.
 
+## The Bucket List page came off the app
+
+- Take out every Bucket List passage. Found in `docs/user-guide.md` and in
+  the in-app copy, `constants/user-guide.ts`:
+  - The opening: "There are two pages for a one-time event or item you
+    want to be reminded of: Appointments and Bucket List..." Appointments
+    is the one page for something that happens once.
+  - Reminders that do not repeat: "or for something you want to keep on a
+    list with no date" in its first paragraph, and the Bucket List
+    paragraph.
+  - Helper: No to "Does this item repeat?" opens the Appointment form
+    straight away. The question "If it has a date and time, like a
+    doctor's visit, that is Appointment. If it is something you want to do
+    someday, with no date, that is Bucket List." and its two choices come
+    out, in the Helper section and in the Helper pop-ups words at the end.
+  - Options: "Bucket List has no Options."
+  - Done: "On Appointments and Bucket List, Done means this one is
+    finished" is true of Appointments alone; "Bucket List has no banner",
+    in the Done section and again under Banners; and "One Time for today,
+    Appointments, and Bucket List have no next round" under Skip.
+  - Snooze: "Appointments, Birthdays, and Bucket List cannot be snoozed."
+
 ## Piece 4 (#157-new)
 
 - Check whether the guide still says Weekly has Holidays. Holidays came

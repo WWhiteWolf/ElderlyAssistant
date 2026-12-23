@@ -52,7 +52,6 @@ export const SAVED = {
     yearlyLog: { name: 'yearly_log', backup: 'log' },
     appointmentsLog: { name: 'appointments_log', backup: 'log' },
     birthdaysLog: { name: 'birthdays_log', backup: 'log' },
-    bucketListLog: { name: 'bucket_list_log', backup: 'log' },
 
     // The App's log, never shown; its ruling is in docs/rulings.md. On
     // the phone it is pockets built on this one name, in modules/app-log.ts:

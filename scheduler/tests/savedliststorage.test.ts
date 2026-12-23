@@ -61,7 +61,7 @@ function dailyItem(changes: Partial<ReminderItem> = {}): ReminderItem {
 function personItem(): ReminderItem {
     return {
         id: 'person',
-        kind: 'bucketlist',
+        kind: 'daily',
         label: 'Call Pat',
     };
 }

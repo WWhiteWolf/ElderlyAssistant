@@ -6,7 +6,6 @@
 import {
     allowedOptionIdsOf,
     asksShortSnoozeMinutesOf,
-    hasNoDayOf,
     leftOffCalendarOf,
     livesOnDailyOf,
     translateReminderItem,
@@ -122,7 +121,6 @@ export function runTranslatorCadenceTests(): void {
                 shapeOf(item({ kind: 'yearly' })).pushBackSourceCode,
                 shapeOf(item({ kind: 'appointments' })).pushBackSourceCode,
                 shapeOf(item({ kind: 'birthdays' })).pushBackSourceCode,
-                shapeOf(item({ kind: 'bucketlist' })).pushBackSourceCode,
             ],
             [
                 'dailysnooze',
@@ -132,7 +130,6 @@ export function runTranslatorCadenceTests(): void {
                 'yearlydelay',
                 undefined,
                 'birthdayssnooze',
-                undefined,
             ],
             'the translator makes each from the kind and its row\'s word; the join only reads it',
         );
@@ -140,7 +137,7 @@ export function runTranslatorCadenceTests(): void {
 
     test('Every source word a kind\'s alerts carry is owned and named', () => {
         const kinds: ReminderItem['kind'][] = [
-            'daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist',
+            'daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays',
         ];
         const carried = kinds.flatMap((kind) => {
             const shaped = shapeOf(item({ kind }));
@@ -205,15 +202,6 @@ export function runTranslatorCadenceTests(): void {
             shaped.shiftedBannerButtonsCode,
             undefined,
             'Then and Next Day are not on Birthdays (Patrick)',
-        );
-    });
-
-    test('A Bucket List item has no due time', () => {
-        const shaped = shapeOf(item({ kind: 'bucketlist' }));
-        assertSame(
-            [shaped.sourceScreenCode, shaped.hasDueTimeBit, shaped.leadTimeList.length],
-            ['bucketlist', false, 0],
-            'a Bucket List item has no due time',
         );
     });
 
@@ -305,18 +293,13 @@ export function runTranslatorCadenceTests(): void {
             weekdayOrdinal: 2,
             ordinalWeekday: 4,
         }));
-        const bucket = shapeOf(item({
-            kind: 'bucketlist',
-            holidayMove: 'after',
-        }));
         assertSame(
             [
                 daily.holidayMoveCode,
                 daily.repeatWeekdayList,
                 appointment.repeatWeekdayList,
-                bucket.holidayMoveCode,
             ],
-            [undefined, undefined, undefined, undefined],
+            [undefined, undefined, undefined],
             'each Options field reaches the engine only when the kind row allows its case',
         );
     });
@@ -465,14 +448,6 @@ export function runTranslatorCadenceTests(): void {
             shaped.shiftedBannerButtonsCode,
             'shifteddayactions',
             'the missing-day buttons are on the table',
-        );
-    });
-
-    test('Bucket List has no Options cases', () => {
-        assertSame(
-            optionCaseIdsFor('bucketlist'),
-            [],
-            'Bucket List is the name, an optional note, and Done',
         );
     });
 
@@ -693,7 +668,6 @@ export function runTranslatorCadenceTests(): void {
                 doneActionCodeOf('yearly'),
                 doneActionCodeOf('birthdays'),
                 doneActionCodeOf('appointments'),
-                doneActionCodeOf('bucketlist'),
             ],
             [
                 'thisCycle',
@@ -702,7 +676,6 @@ export function runTranslatorCadenceTests(): void {
                 'advanceDate',
                 'advanceDate',
                 'advanceDate',
-                'endItem',
                 'endItem',
             ],
             'each kind names what Done does, so the pages do not remember the kind',
@@ -730,7 +703,6 @@ export function runTranslatorCadenceTests(): void {
                 waitsUntilNearDaysOf('yearly'),
                 waitsUntilNearDaysOf('birthdays'),
                 waitsUntilNearDaysOf('appointments'),
-                waitsUntilNearDaysOf('bucketlist'),
             ],
             [
                 undefined,
@@ -739,7 +711,6 @@ export function runTranslatorCadenceTests(): void {
                 60,
                 60,
                 60,
-                undefined,
                 undefined,
             ],
             'each kind names how far ahead, so the join does not remember the kind',
@@ -893,9 +864,8 @@ export function runTranslatorCadenceTests(): void {
                 dateWriteCodeOf('yearly'),
                 dateWriteCodeOf('appointments'),
                 dateWriteCodeOf('birthdays'),
-                dateWriteCodeOf('bucketlist'),
             ],
-            ['none', 'weekday', 'pickedDate', 'pickedDate', 'pickedDate', 'pickedDate', 'pickedDate', 'none'],
+            ['none', 'weekday', 'pickedDate', 'pickedDate', 'pickedDate', 'pickedDate', 'pickedDate'],
             'Save asks the table what date fields belong',
         );
         assertSame(
@@ -907,7 +877,6 @@ export function runTranslatorCadenceTests(): void {
                 timeWriteCodeOf('yearly'),
                 timeWriteCodeOf('appointments'),
                 timeWriteCodeOf('birthdays'),
-                timeWriteCodeOf('bucketlist'),
             ],
             [
                 'ifPendingTime',
@@ -917,7 +886,6 @@ export function runTranslatorCadenceTests(): void {
                 'alwaysPendingDate',
                 'alwaysPendingDate',
                 'ifTimeSet',
-                'none',
             ],
             'Save asks the table what time fields belong',
         );
@@ -928,9 +896,8 @@ export function runTranslatorCadenceTests(): void {
                 keepsLeadChipsOf('monthly'),
                 keepsLeadChipsOf('appointments'),
                 keepsLeadChipsOf('birthdays'),
-                keepsLeadChipsOf('bucketlist'),
             ],
-            [false, false, false, true, true, false],
+            [false, false, false, true, true],
             'Save asks the table whether reminder chips belong',
         );
         assertSame(
@@ -994,7 +961,7 @@ export function runTranslatorCadenceTests(): void {
     });
 
     // Piece 7: what a reminder is comes from the table, not its kind's name.
-    const everyKind = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'] as const;
+    const everyKind = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'] as const;
     const kindsWhere = (fact: (kind: typeof everyKind[number]) => boolean) => everyKind.filter(fact);
 
     test('Only Daily lives on Daily; every other kind is a visitor there (piece 7)', () => {
@@ -1005,12 +972,8 @@ export function runTranslatorCadenceTests(): void {
         assertSame(kindsWhere(asksShortSnoozeMinutesOf), ['daily', 'birthdays'], 'short minutes');
     });
 
-    test('The calendar leaves out Daily and Bucket List (piece 7)', () => {
-        assertSame(kindsWhere(leftOffCalendarOf), ['daily', 'bucketlist'], 'left off the calendar');
-    });
-
-    test('Only Bucket List has no day, so Daily draws no missed line for it (piece 7)', () => {
-        assertSame(kindsWhere(hasNoDayOf), ['bucketlist'], 'has no day');
+    test('The calendar leaves out Daily (piece 7)', () => {
+        assertSame(kindsWhere(leftOffCalendarOf), ['daily'], 'left off the calendar');
     });
 
     test('The shaped item carries lives-on-Daily for the tree (piece 7)', () => {

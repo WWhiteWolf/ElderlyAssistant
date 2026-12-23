@@ -55,8 +55,6 @@ Set aside for now, at your word. These are the large changes.
    that date had already been cleared. Its shape is not decided. It may fit
    as an option; if it does not, it becomes a feature of its own. Yours to
    say when.
-3. THE BUCKET LIST PAGE COMES OFF THE APP, for good. Your decision. Until
-   it does, nothing on it is corrected. When it comes out is yours to say.
 
 
 ON THE MAC, WAITING TO BE BUILT
@@ -90,6 +88,23 @@ in docs/handoff-history.md.
    changes. To try: change your name, then export a backup and send it to
    the Mac; the file should show the line. There is no way to make a save
    fail on purpose.
+
+3. THE BUCKET LIST PAGE IS OFF THE APP. Your decision. The page, its Home
+   tile with the smiling face, and the Bucket List choice in Helper are gone.
+   In Helper, No to "Does this item repeat?" opens the Appointment form
+   straight away. Whatever is on your Bucket List now, Hawaii included, is
+   deleted the first time this build opens, at your word, and the page's log
+   with it; the App's log keeps a line for each one deleted. An old backup
+   that holds Bucket List items still restores: they are left out, and
+   Replace and Merge name them before you tap. The User's Guide still
+   describes the page until its rewrite, Pending 1. To try: open Home and
+   see nine tiles, with no Bucket List; open Helper, answer No, and see the
+   Appointment form open at once; export a backup and see the Bucket List
+   lines in the App's log, each marked deleted by the app. The App Store
+   page still says "The Bucket List is for someday, with no deadline"; that
+   sentence is yours to take out in App Store Connect when a build without
+   the page goes to the store. It is on the list for the next store upload
+   in docs/connect-submit.md.
 
 BUILT & TO BE TESTED
 ------------------------------------------------------------------
@@ -690,6 +705,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+334. 261-new (2026-12-22) — You decided what is on your Bucket List goes
+    with the page. The Bucket List page came off the app on the Mac: the
+    page, the Home tile, the Helper choice, the kind's row on the table and
+    its has-no-day fact, the save form's case and the log's name. Whatever
+    is saved on it is deleted the first time the build opens, and the page's
+    log with it; an old backup's Bucket List lines are left out and named
+    (Waiting to Be Built 3). The User's Guide passages wait for the rewrite,
+    on the guide-changes list. Tests 1090 of 1090.
 333. 260-new (2026-12-22) — What is next was read off this list and each item
     checked against the code and the record. Two pieces written: every
     rounded card in the app is now drawn by the one card, Backup's three big

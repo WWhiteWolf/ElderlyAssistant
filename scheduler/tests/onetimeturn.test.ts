@@ -8,11 +8,10 @@ import {
     asAppointment,
     oneTimesAsAppointments,
     oneTimesAsAppointmentsIn,
-    type StoredReminderItem,
 } from '../../modules/one-time-to-appointment.ts';
 import { assembleFormItem } from '../../modules/assemble-form-item.ts';
 import { emptyOptionValues } from '../../modules/options/all-options.ts';
-import type { ReminderItem } from '../../modules/reminder-types.ts';
+import type { ReminderItem, StoredReminderItem } from '../../modules/reminder-types.ts';
 import { sanitizeCurrentReminderItems, translateReminderItem } from '../translators/translate.ts';
 import { assert, assertSame, test } from './runner.ts';
 
@@ -90,9 +89,9 @@ export function runOneTimeTurnTests(): void {
 
     test('Every other kind is left alone, and a second turn changes nothing', () => {
         const daily: ReminderItem = { id: 'd1', kind: 'daily', label: 'Pill', hour: 8, minute: 0 };
-        const bucket: ReminderItem = { id: 'b1', kind: 'bucketlist', label: 'Paris' };
-        const once = oneTimesAsAppointments([daily, oneTime(), bucket], NOW);
-        assert(once[0] === daily && once[2] === bucket, 'Daily and Bucket List are the same items');
+        const monthly: ReminderItem = { id: 'm1', kind: 'monthly', label: 'Rent', year: 2026, month: 11, day: 10, hour: 9, minute: 0 };
+        const once = oneTimesAsAppointments([daily, oneTime(), monthly], NOW);
+        assert(once[0] === daily && once[2] === monthly, 'Daily and Monthly are the same items');
         const twice = oneTimesAsAppointments(once, NOW + 60_000);
         assertSame(twice, once, 'nothing left to turn');
     });

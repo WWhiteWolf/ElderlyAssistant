@@ -33,7 +33,7 @@ export interface ItemLine {
     at: number;
     /** Which reminder it was, by its own id. */
     id: string;
-    /** Its kind, left off where the act cannot know it (an alert's OK). */
+    /** Its kind, left off where the act cannot know it (an alert's OK), or where the kind is no longer one the app has (a Bucket List line deleted on opening). */
     kind?: ReminderKind;
     /** Its name then. */
     name: string;

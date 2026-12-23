@@ -241,8 +241,7 @@ Options.
   each with a short description; tapping one opens the sheet at it. On
   Edit, the bottom lists only the options already set.
 - Each kind sees only its own options, from its row on the translator's
-  table. The ones that do not apply are left out, not greyed. Bucket
-  List has no Options button.
+  table. The ones that do not apply are left out, not greyed.
 - "Fixed or flexible" and "If it is missed" sit on the form itself, start
   with nothing picked, and Save asks for whichever is unanswered.
 

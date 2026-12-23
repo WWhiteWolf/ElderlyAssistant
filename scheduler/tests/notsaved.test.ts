@@ -117,6 +117,7 @@ const QUIET: Record<string, Record<string, string>> = {
         mergeFrom: 'the Backup page says what happened',
     },
     'scheduler/scheduler.ts': {
+        deleteBucketList: APP_TRIES_AGAIN,
         splitOldBirthYears: APP_TRIES_AGAIN,
         turnOneTimesIntoAppointments: APP_TRIES_AGAIN,
         rollTheDayOver: 'the opening notice says so',

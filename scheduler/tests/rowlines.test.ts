@@ -71,10 +71,10 @@ export function runRowLineTests(): void {
     });
 
     test('Daily\'s list goes by the kinds\' table\'s order', () => {
-        const kinds: ReminderKind[] = ['bucketlist', 'birthdays', 'appointments', 'yearly', 'quarterly', 'monthly', 'weekly', 'daily'];
+        const kinds: ReminderKind[] = ['birthdays', 'appointments', 'yearly', 'quarterly', 'monthly', 'weekly', 'daily'];
         assertSame(
             [...kinds].sort((a, b) => tableOrderOf(a) - tableOrderOf(b)),
-            ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays', 'bucketlist'],
+            ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'],
             'Daily first, then each page in turn, as before',
         );
     });

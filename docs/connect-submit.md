@@ -351,11 +351,22 @@ This is a self contained personal reminder:
 
 Daily is the ordinary reminder — 10:00, take your medication — and the standing list with no clock: did I take my vitamins? Have I texted my family? You tell it you did it, and when. Tomorrow it is still there. Whatever from the other pages belongs today shows there too.
 
-Weekly, Monthly, Quarterly, and Yearly are how often a thing comes back. Quarterly can be every 30, 60, or 90 days, for things like a prescription. Appointments are one date, with reminders before. Birthdays come round each year. The Bucket List is for someday, with no deadline.
+Weekly, Monthly, Quarterly, and Yearly are how often a thing comes back. Quarterly can be every 30, 60, or 90 days, for things like a prescription. Appointments are one date, with reminders before. Birthdays come round each year.
 
 The app tells you when something is due. When you open it, it tells you what you might have missed. You can snooze, skip this time, or mark it done. A backup file on your own phone keeps your lists. You can email me with problems or suggestions through the Feedback feature on Settings.
 
 You can choose Light or Dark in Settings, whichever is easier on your eyes. You also can turn the phone on its side for viewing.
+
+## At the next store upload
+
+Things to change on the store page when the next version goes up. Each
+comes off this list once it is done.
+
+- The description on the store still says "The Bucket List is for
+  someday, with no deadline." The page is off the app in every build after
+  150. Paste the description above, which no longer has that sentence.
+- The six page pictures: check whether one shows Home. If it does, it
+  shows the Bucket List tile, and wants a new picture.
 
 ## Still blocking a store Submit, if you do this again from scratch
 

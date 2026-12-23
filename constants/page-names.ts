@@ -1,6 +1,6 @@
 // The names a person sees: the app's own name, and the name of each page.
 //
-// Routes and saved kinds are the same word: `appointments` and `bucketlist`.
+// Routes and saved kinds are the same word, `appointments` for one.
 // These labels are the words a person sees. Every live screen, sentence and
 // alert title reads from here, so a visible rename is one change.
 
@@ -25,7 +25,6 @@ export const PAGE_LABELS = {
     yearly: 'Yearly',
     appointments: 'Appointments',
     birthdays: 'Birthdays',
-    bucketlist: 'Bucket List',
     options: 'Options',
     calendar: 'Calendar',
     settings: 'Settings',

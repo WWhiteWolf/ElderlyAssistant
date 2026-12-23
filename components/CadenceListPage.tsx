@@ -43,7 +43,7 @@ import {
     sortDailyVisible,
     type RowShown,
 } from '../modules/reminder-items';
-import { hasNoDayOf, itemNameOf } from '../scheduler/translators/translate';
+import { itemNameOf } from '../scheduler/translators/translate';
 import type { PushBackChoice } from '../scheduler/banneractions';
 import type { MissedLine } from '../scheduler/missed-lines';
 import type { ReminderItem, ReminderKind } from '../modules/reminder-types';
@@ -74,8 +74,7 @@ interface PageWay {
     rows: (items: ReminderItem[]) => ReminderItem[];
     /**
      * The reminders whose missed and "Coming up" lines it draws: on Daily
-     * every reminder with a day, visitors included; elsewhere its own
-     * (pieces 5a and 6).
+     * every reminder, visitors included; elsewhere its own (pieces 5a and 6).
      */
     lineOwners: (items: ReminderItem[]) => ReminderItem[];
     /** The row's name. Daily's carries the time and the visiting page in it. */
@@ -90,7 +89,7 @@ function pageWayOf(kind: ReminderKind): PageWay {
     if (kind === 'daily') {
         return {
             rows: sortDailyVisible,
-            lineOwners: (items) => items.filter((one) => !hasNoDayOf(one.kind)),
+            lineOwners: (items) => items,
             labelOf: dailyRowLabel,
             whenLineOf: () => '',
             dragTo: dragVisibleTo,

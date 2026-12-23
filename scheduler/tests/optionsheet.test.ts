@@ -167,7 +167,6 @@ export function runOptionSheetTests(): void {
     test('The sheet shows the kind\'s cases, then Flexible and If it is missed where asked', () => {
         assertSame(sheetIds('weekly'), ['flexible', 'whenMissed'], 'Weekly');
         assertSame(sheetIds('appointments'), ['holidays'], 'Appointments');
-        assertSame(sheetIds('bucketlist').length, 0, 'Bucket List has none');
         assertSame(sheetIds('daily', false), [], 'a Daily with no time is not asked if it is missed');
     });
 
@@ -377,10 +376,7 @@ export function runOptionSheetTests(): void {
         );
         assertSame(
             guideTableProblems([{ id: 'whenMissed', words: { guide: 'every kind except Daily and Appointments.' } }], allowedOptionIdsOf),
-            [
-                'the Guide line for whenMissed leaves out Daily',
-                'the Guide line for whenMissed names Bucket List, which does not offer it',
-            ],
+            ['the Guide line for whenMissed leaves out Daily'],
             'the wrong exception',
         );
         assertSame(

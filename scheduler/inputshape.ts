@@ -158,14 +158,12 @@ export type DateWriteCode =
 /**
  * What Save writes for hour and minute.
  *
- * none — drop them.
  * ifPendingTime — write from the pending time when it is there.
  * alwaysPendingTime — always write from the pending time; noon if missing.
  * alwaysPendingDate — always write from the pending date’s time.
  * ifTimeSet — write from the pending date’s time when a time was set.
  */
 export type TimeWriteCode =
-    | 'none'
     | 'ifPendingTime'
     | 'alwaysPendingTime'
     | 'alwaysPendingDate'
@@ -247,10 +245,8 @@ export type LeadTime = {
  * Keeping them apart is what lets a kind answer a question differently as a
  * rule rather than as an exception. An appointment simply has its push-back
  * bit clear, so nothing anywhere has to special-case it.
- *
- * `ShapedItem` is these fields and the missed-line length, below.
  */
-export interface ShapedItemFields {
+export interface ShapedItem {
     // ---- what the item is ----
 
     /** The saved kind: the source word its alerts carry. */
@@ -266,7 +262,7 @@ export interface ShapedItemFields {
      * The unit the item repeats in, left off when it is a one-off.
      *
      * Daily writes day, Weekly writes week, the dated cadences write month or
-     * year, and Appointments and Bucket List leave the whole repeat group off.
+     * year, and Appointments leave the whole repeat group off.
      */
     repeatUnitCode?: RepeatUnitCode;
     /**
@@ -404,6 +400,13 @@ export interface ShapedItemFields {
     livesOnDailyBit?: boolean;
     /** How long the Done tick on its own page lasts. Set from the table. */
     tickLastsCode: HowLongCode;
+    /**
+     * How long the kind's missed line lasts. It is the length for the
+     * answer "The missed line stays a short while", and the length where
+     * "If it is missed" is not asked (Patrick, 179-new and 181-new). Set
+     * from the table.
+     */
+    missedLineLastsCode: HowLongCode;
 
     /**
      * The answer to "If it is missed" (#160-new). Where it is asked and
@@ -476,8 +479,7 @@ export interface ShapedItemFields {
     /**
      * The time Done marked, or nothing (piece 5b). A row's Done marks the
      * time the row shows, and an alert's Done its own time. Which time a Done
-     * was for is read from this alone. A reminder with no day, such as Bucket
-     * List, has no time to mark.
+     * was for is read from this alone.
      */
     doneForStamp?: number;
     /**
@@ -539,28 +541,6 @@ export interface ShapedItemFields {
      */
     shiftedBannerButtonsCode?: BannerButtonsCode;
 }
-
-/**
- * One item, in the shape the engine reads: the fields above, and how long
- * its missed line lasts. A thing with a day carries its kind's length; a
- * thing with no day is never missed, so it carries none. Set from the table.
- */
-export type ShapedItem = ShapedItemFields & (
-    | {
-        hasNoDayBit?: undefined;
-        /**
-         * How long the kind's missed line lasts. It is the length for the
-         * answer "The missed line stays a short while", and the length where
-         * "If it is missed" is not asked (Patrick, 179-new and 181-new).
-         */
-        missedLineLastsCode: HowLongCode;
-    }
-    | {
-        /** It has no day: it never comes due and is never missed. Bucket List only. */
-        hasNoDayBit: true;
-        missedLineLastsCode?: undefined;
-    }
-);
 
 /**
  * True when a time or a tap at `stamp` belongs to the schedule set at
