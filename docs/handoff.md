@@ -15,47 +15,11 @@ the app. The id stays `com.molliedog.ElderlyAssistant`. Version 1.1.0,
 build 128, is on the App Store. Version 1.2.0 stays off the App Store. The
 App Store pages, pictures and build history are in `docs/connect-submit.md`.
 
-**Expo has a deadline, and the move is on his phone.** Build 128 was built
-with the iOS 26 tools, on Expo's 54 set. From April 2027 an upload has to
-be built with the iOS 27 tools, which is Expo's 58 set. Build 151, from the
-58 set, is on his iPhone; the move's own tries are under Built & To Be Tested
-34 in `docs/pending.txt`. Build 128 does not have to be replaced for it.
-
-**Expo goes up one version at a time, in a session of its own.** Expo
-matches the Xcode to each. He tries each one on his phone before the next.
-Each step is installed fresh, with every npm check on, under the ruling in
-`docs/rulings.md`, and may need the text-size patch fitted again; it fitted
-58 unchanged. A fresh install reports advisories inside Expo's own build
-tools, none in code that goes on the phone; npm's offered fixes are
-downgrades and are not taken.
-
-**Build 151 is on his phone, installed fresh.** On 2026-12-22 he deleted the
-app and installed 151 on the emptied phone. It carries everything written:
-the three pieces that had waited, every rounded card drawn by the one `Card`
-in `components/Card.tsx`, the App's log taking in every save and every failed
-save, and the Bucket List page off the app, are Built & To Be Tested 37 to 39
-in `docs/pending.txt`. One piece waits for a build: Home and the Chalendar
-page brought to the one header, Waiting to Be Built 1 in `docs/pending.txt`,
-under his ruling in `docs/rulings.md` that every page opens with the one
-header, at one height and in one band. Build 144 was in daily use with
-nothing new looking wrong; 147, 150 and 151 have their tries under Built & To
-Be Tested.
-
-**The test set has run, and the app passed it.** On the evening of
-2026-12-22 and the morning after, every alert came at its set time and each
-of the seven reminders did what the design says; what it covered and found is
-in `docs/testing.md`. Replace and Merge were tried on the phone the same day,
-with his real backup and the exports, and did as designed. What is left of it
-is on his list, What's Next 1 in `docs/pending.txt`: Test 7's tick looked at
-the next morning, and the test reminders deleted when he is done with them.
-What is still to be tried, and the two ways of trying it, are under **What
-is open** below.
-The large changes, the User's Guide rewrite and the medicines log, are set
-aside for now, under Pending in `docs/pending.txt`.
-
-**The code analysis is finished, the leads it noted included.** Its
-findings, its method and its record are in `docs/code-analysis.md`, and none
-is open. The test count is in `docs/testing.md`.
+**Build 151, from Expo's 58 set, is on his phone.** From April 2027 an
+upload has to be built with the iOS 27 tools, which is that set; build 128,
+from the 54 set, does not have to be replaced for it. What is on his phone
+to try is Built & To Be Tested in `docs/pending.txt`, the Expo move's own
+tries under its item 31. What is open is under **What is open** below.
 
 ## Standing rulings
 
@@ -134,19 +98,18 @@ bottom of the band sits at one place on every page. To try on the phone once
 it is built: open each page in turn and watch the bottom of the header stay
 put; tap the gear; turn the phone on Home and on Chalendar.
 
-**Built & To Be Tested's items 1 to 22 are to be rewritten around the two
-ways of trying them, and that is the next piece.** The ways are settled and
-written as build sheets. The same-evening lines, which need an alert to
-arrive, use three Merge files of test reminders, A1 to C8, brought in with
+**The two ways of trying Built & To Be Tested 1 to 19 are written as build
+sheets, and neither is built.** Each item on his list names the test
+reminders it uses, A1 to C8 in the Merge files or Clock 1 to Clock 13 in
+Reminders Test, and what he sees. The same-evening lines, which need an
+alert to arrive, use three Merge files of test reminders brought in with
 Merge from Backup so his real reminders stay: `build-sheet-merge-files.md`.
 The long-run and mid-run lines, the leap year, the spring clock change, a
 month away, a week-old backup, use a test clock build, a second app on his
 phone named Reminders Test whose clock he sets: `build-sheet-test-clock.md`.
-Both sheets are in `docs-ref/build-sheets` and are done; neither is built.
-In the cleanup, each item names the test reminders it uses and what he
-sees; the lines proved on 2026-12-22 go to What is done; items 15, 17 and
-20 have nothing to try. The banners are not tested in the test build, and
-it hands the phone its alerts as the real app does (his word).
+Both sheets are in `docs-ref/build-sheets` and are done; the session
+writing either starts there. The banners are not tested in the test build,
+and it hands the phone its alerts as the real app does (his word).
 
 **Claude's to add, not yet written:** a fourth condition for
 `docs/check-docs.py`, that every sitting in the history has a Done line in

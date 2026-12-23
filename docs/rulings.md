@@ -187,7 +187,11 @@ instead.
   old set stopped on a false conflict that a clean install does not have: the
   date picker's optional peer on react-native-windows, which wants an older
   React Native. Do
-  not turn the checks off with `legacy-peer-deps` or `--force`.
+  not turn the checks off with `legacy-peer-deps` or `--force`. Expo goes up
+  one version at a time, in a session of its own, and he tries each on his
+  phone before the next; the text-size patch may need fitting again. A fresh
+  install reports advisories inside Expo's own build tools, none in code that
+  goes on the phone; npm's offered fixes are downgrades and are not taken.
 
 ## Android and Google Play
 

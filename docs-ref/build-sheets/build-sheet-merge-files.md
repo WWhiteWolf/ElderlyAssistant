@@ -65,7 +65,7 @@ taps Merge.
 | A3 Over Calendar | +35 min | item 7 | Calendar open; the alert drops over it and the page changes; a tap on its words opens Daily with it outlined |
 | A4 Snooze Done un-check | +45 min | item 9 | Snooze 15 min on the alert, Done on the row, un-check: snoozed again, and the snoozed alert still comes |
 | A5 Snooze then new time | +55 min | item 1 | Snooze on the alert, then a new time ten minutes later on Edit: the snooze goes; it sounds once, at the new time |
-| A6 Leave me alone | +65 min | items 1, 4 | Hold it until I delete it; left alone. Tomorrow: a note on its Missed line. The day after: the opening notice names the day. Then Done: both lines on its log |
+| A6 Leave me alone | +65 min | items 1, 4 | Hold it until I delete it; left alone. Tomorrow: a note on its Missed line on Daily's Log. The day after: the opening notice names the day. Then Done: both lines on its log |
 | A7 Skip from the alert | +75 min | item 3 | Skip on the alert: Daily says Skipped, with its log line |
 
 **File B, `merge-evening-two.json` — Appointments, two Monthlies and a Birthday.**
@@ -362,7 +362,7 @@ on the command line, and the helpers they share.
                 'Tap Snooze 15 min on this alert. Then open it on Edit, set its time ten minutes later, and Save. The snooze should go, and it should sound once more, at the new time.',
                 { pendingTime: at(A_MINUTES.snoozeThenNewTime) }),
             saved(loadAt, 'merge-a6', 'daily', 'A6 Leave me alone',
-                'Do nothing with this one tonight. Tomorrow its Missed line is on Daily: tap it, add a note, and Save; the word Missed should stay, with your note. The day after, the opening notice should name the day it was missed. Then tap Done on it: both lines should be on its log.',
+                'Do nothing with this one tonight. Tomorrow, open Daily\'s Log and tap its Missed line, add a note, and Save; the word Missed should stay, with your note. The day after, the opening notice should name the day it was missed. Then tap Done on it: both lines should be on its log.',
                 { pendingTime: at(A_MINUTES.leaveMeAlone), optionValues: options({ whenMissed: 'holdUntilDeleted' }) }),
             saved(loadAt, 'merge-a7', 'daily', 'A7 Skip from the alert',
                 'Tap Skip on this alert. Daily should say Skipped, and the Log should have its line.',

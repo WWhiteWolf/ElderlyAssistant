@@ -85,6 +85,13 @@ The test build hands the phone its alerts exactly as the real app does
   clock runs the scheduler, which rolls the day over and sets the alerts.
   The opening notice speaks at the next opening, so after setting the clock
   he leaves the app and comes back.
+- Back to the phone's time also runs the scheduler. The roll finds the
+  last rolled day is not today and rolls; a saved day later than today
+  gives no unprocessed days, as after a clock put right (`unprocessedDays`
+  in `scheduler/miss-candidates.ts`), so nothing is called missed, and the
+  day is written as today, so the rolls go on from the phone's day. He
+  deletes his test reminders before tapping it, since their ticks and
+  missed days belong to days still ahead.
 - `app.config.js`, beside `app.json`, gives the test build its own name,
   app id, link scheme, and the config fact above. `eas.json` gets the
   `testclock` build profile that turns it on. `app.json` is untouched and
@@ -843,6 +850,21 @@ clock to the night before" means a few minutes before midnight of the day
 named, so the roll into that day can be watched. Each test reminder is
 made in the test app itself, on its page's + Add.
 
+The clock can be set only ahead of the phone's time, or put back onto it,
+so the tests are taken in the order of their dates, nearest first, each
+reminder made when its test begins, with the clock where the tests before
+it left it. The fixed dates run: Clock 1 and Clock 13 on January 31, 2027;
+Clock Three on February 28, 2027; Clock 2 on March 14, 2027; Clock 13 on
+through July 2027; Clock 10, 11 and 12 on the December 31 before the next
+New Year's Day; Clock Three again on February 29, 2028; and Clock 4 last,
+in 2028 to 2032. The tests whose dates are counted from the day they
+begin, Clock 5, 6, 7, 8 and 9 and item 5's backup, fit in wherever the
+clock stands. The 2027 dates assume the build is on his phone before
+January 31, 2027; if it is not, they are to be redone, since the same
+dates a year on fall in a leap year, which changes the answers. A test
+reminder is deleted when its test is done, so it is not called missed at
+every later jump.
+
 **Item 1 — Delay 1 Month moves 30 days.**
 Make a Monthly named Clock 1, dated the 31st, at 9:00 AM.
 Set the clock to Sunday, January 31, 2027 at 9:05 AM.
@@ -909,19 +931,21 @@ Set the clock to the 10th at 9:05 AM, and tap Skip on its row.
 Set the clock to the 10th of the next month at 9:05 AM.
 Daily should show Clock 9 due, and Done on its row should work.
 
-**Item 11 — a reminder moved off a holiday.**
-Make an Appointment named Clock 10 on Friday, January 1, 2027 at 10:00 AM, with Holidays set to Day before and New Year's Day ticked.
-Its row should say Thu, Dec 31.
-Set the clock to Thursday, December 31, 2026 at 9:00 AM: Clock 10 should be on Daily.
-Set the clock to Friday, January 1, 2027 at 9:00 AM: Clock 10 should not be called missed.
-Make a Monthly named Clock 11, dated the 1st at 10:00 AM, moved the same way.
+**Item 11 — a reminder moved off a holiday.** Clock 10, 11 and 12 share
+one morning, the December 31 before the next New Year's Day.
+Make an Appointment named Clock 10 on the next New Year's Day at 10:00 AM, with Holidays set to Day before and New Year's Day ticked.
+Its row should say Dec 31.
+Set the clock to that December 31 at 9:00 AM: Clock 10 should be on Daily.
+The same morning, make a Monthly named Clock 11, dated the 1st at 10:00 AM, moved the same way.
 Its row should say Dec 31. Tap Done on its row: the row should say Feb 1.
+Make Clock 12, under item 12, the same morning.
+Set the clock to New Year's Day at 9:00 AM: Clock 10 should not be called missed.
 
 **Item 12 — a change to Holidays starts the reminder over.**
-Make a Monthly named Clock 12, dated the 1st at 10:00 AM, with Holidays set to Day before and New Year's Day ticked.
-Set the clock to Thursday, December 31, 2026 at 10:05 AM, and tap Skip on its row.
+On the December 31 morning of item 11, make a Monthly named Clock 12, dated the 1st at 10:00 AM, with Holidays set to Day before and New Year's Day ticked.
+Set the clock to 10:05 AM that day, and tap Skip on its row.
 Open it on Edit, change Day before to Day after, and Save.
-Set the clock to Saturday, January 2, 2027 at 10:05 AM: Daily should show Clock 12 due.
+After item 11's New Year's Day look, set the clock to January 2 at 10:05 AM: Daily should show Clock 12 due.
 Tap Skip on its row again. Open it on Edit and Save without changing anything.
 Set the clock to the next day: it should still show Skipped, not due.
 

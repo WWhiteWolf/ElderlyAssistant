@@ -3206,7 +3206,7 @@ in view, so no pop-up has to remember to. The per-page scrolls and height
 limits came out of Helper, Scheduled Reminders' details, Feedback and
 Holiday Dates. The purchase notice's own three buttons sit among its
 words, so at the biggest sizes they are reached by scrolling. Layout is
-not reachable by a Mac test; the phone tries it (Built & To Be Tested 22).
+not reachable by a Mac test; the phone tries it (Built & To Be Tested 19).
 As it was found:
 - Where: `app/home.tsx` lines 407 to 423.
 - What: the five paragraphs and "Got it" are in a plain box. The writing

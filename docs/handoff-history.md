@@ -17,6 +17,56 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 266-new (2026-12-23): Built & To Be Tested 1 to 22 rewritten around the two ways of trying them, each item naming its test reminders and what he sees, the proved lines and the three empty items to Done, so the list runs 1 to 36; the two build sheets brought in line with what the rewrite found
+
+The session opened on the rewrite his opener named. The read was
+`pending.txt` down to the Done list, the two build sheets, the testing
+record and the engine and record rulings; then the rewrite; then the
+sheets.
+
+- **The rewrite.** Each of items 1 to 22 now names the test reminders it
+  uses, A1 to C8 in the Merge files or Clock 1 to Clock 13 in Reminders
+  Test, and what he sees; a line naming none is his with any reminder; a
+  lead-in says how the two ways work and that neither is built. The Clock
+  tests stand in his list in full, dates and all, a second copy of the
+  sheet's, judged the best alternative since the sheet is the building
+  session's and the list is his. The lines proved on 2026-12-22, and items
+  15, 17 and 20, went to Done 338; What's Next 2 closed; items 23 to 39
+  became 20 to 36, and the hand-off, `testing.md` and `code-analysis.md`
+  took the new numbers. Lines no file or clock test reaches, such as an
+  early reminder swapped from two hours to one, say no test is set up.
+- **Found and fixed in the sheets.** A6's note sent him to Daily's Missed
+  line to add a note; notes are added on the Log page, which the code
+  showed, and the note and its table row now say Daily's Log. The test
+  clock's holiday tests named New Year's Day 2027, which the clock cannot
+  reach once that day has passed; Clock 10, 11 and 12 now use the next New
+  Year's Day and share one December 31, in an order the clock can follow.
+  The phone tests open with the date order, nearest first, what the 2027
+  dates assume, and deleting each test reminder when its test is done.
+  Back to the phone's time was read against the roll: a saved day later
+  than today gives no unprocessed days, nothing is called missed, and the
+  rolls go on from the phone's day; the sheet says so, and that the test
+  reminders are deleted first.
+- **Corrected.** A sentence in the list's lead-in said the clock never
+  goes back; it goes ahead of the phone's time or back onto it.
+- **His words.** Keep checking: no easier way over the better; any
+  question to the options or to him; the same thing in two places only as
+  the best alternative; check before stating a fact. And a longer reply is
+  not a more concise one.
+- **The hand-off pruned.** He saw history in it. Where things stand now
+  holds the store build, the phone build with the April 2027 deadline, and
+  the pointers; the Expo install story, the build 151 install, the test
+  run and the finished analysis were already in the history (258, 262, 263
+  and 256-new), and the Expo one-version-at-a-time rule joined the
+  fresh-install ruling in `docs/rulings.md`.
+- **Left as they are.** The record check reports no history entry for
+  264-new; he said never mind, the files are good. The sequence of fixed
+  dates for the Clock tests is in the sheet only; his list says date
+  order, nearest first.
+
+The next piece is Reminders Test or the Merge files written into the app,
+each from its own sheet, in a session of its own.
+
 ## 265-new (2026-12-23): the two ways of trying what is left settled and written as build sheets — three Merge files of test reminders for the same-evening tests, his real reminders kept, and a test clock build, a second app whose clock he sets, for the long-run and mid-run tests; the cleanup of Built & To Be Tested 1 to 22 around them is next
 
 The session opened on the cleanup of Built & To Be Tested 1 to 22, whose
