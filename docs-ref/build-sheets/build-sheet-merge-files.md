@@ -438,7 +438,7 @@ on the command line, and the helpers they share.
     export const C_HOLIDAY_TIME: TimeOfDay = { hour: 10, minute: 0 };
 
     /** The listed holidays file C may use, in the order tried within a year. */
-    export const C_HOLIDAY_IDS = ['new-years-day', 'christmas'] as const;
+    export const C_HOLIDAY_IDS = ['federal-new-years-day', 'federal-christmas'] as const;
 
     /**
      * The first of New Year's Day and Christmas Day that falls at least two days
@@ -786,19 +786,19 @@ Replace set. This file proves the three Merge sets.
             assertSame(next31st(today), { year: 2026, month: 11, day: 31 }, 'the next 31st is this month\'s');
             assertSame([items['merge-c5'].year, items['merge-c5'].month, items['merge-c5'].day], [2026, 11, 31], 'C5 is dated the 31st');
             const holiday = holidayAhead(today);
-            assertSame(holiday, { holidayIdText: 'christmas', on: { year: 2026, month: 11, day: 25 } }, 'two days ahead of the 22nd, Christmas is the holiday');
+            assertSame(holiday, { holidayIdText: 'federal-christmas', on: { year: 2026, month: 11, day: 25 } }, 'two days ahead of the 22nd, Christmas is the holiday');
             for (const id of ['merge-c6', 'merge-c7', 'merge-c8']) {
                 assertSame([items[id].year, items[id].month, items[id].day], [2026, 11, 25], `${id} is dated on the holiday`);
                 assertSame(items[id].holidayMove, 'before', `${id} moves to the day before`);
-                assertSame(items[id].holidayIds, ['christmas'], `${id} has the holiday ticked`);
+                assertSame(items[id].holidayIds, ['federal-christmas'], `${id} has the holiday ticked`);
                 assertSame([items[id].hour, items[id].minute], [C_HOLIDAY_TIME.hour, C_HOLIDAY_TIME.minute], `${id} at ten`);
             }
             assertSame(items['merge-c6'].kind, 'appointments', 'C6 is an Appointment');
         });
 
         test('The holiday ahead, the weekday gone by and the next 31st on other days', () => {
-            assertSame(holidayAhead({ year: 2026, month: 11, day: 24 }), { holidayIdText: 'new-years-day', on: { year: 2027, month: 0, day: 1 } }, 'on Christmas Eve, Christmas is too near');
-            assertSame(holidayAhead({ year: 2027, month: 0, day: 5 }), { holidayIdText: 'christmas', on: { year: 2027, month: 11, day: 25 } }, 'in January, Christmas is the next');
+            assertSame(holidayAhead({ year: 2026, month: 11, day: 24 }), { holidayIdText: 'federal-new-years-day', on: { year: 2027, month: 0, day: 1 } }, 'on Christmas Eve, Christmas is too near');
+            assertSame(holidayAhead({ year: 2027, month: 0, day: 5 }), { holidayIdText: 'federal-christmas', on: { year: 2027, month: 11, day: 25 } }, 'in January, Christmas is the next');
             assertSame(weekdayGoneBy({ year: 2027, month: 0, day: 1 }), { weekdayOrdinal: 1, ordinalWeekday: 5 }, 'on the first, today\'s weekday in the first week');
             assertSame(weekdayGoneBy({ year: 2026, month: 11, day: 31 }), { weekdayOrdinal: -1, ordinalWeekday: 3 }, 'yesterday the 30th was in the fifth week, saved as the last');
             assertSame(next31st({ year: 2026, month: 11, day: 31 }), { year: 2027, month: 0, day: 31 }, 'on the 31st, the next is next month\'s');

@@ -47,6 +47,12 @@ These are the rulings needed every session. The rest are in
   from the sheet alone, reading nothing else** (Patrick). It carries the
   changes themselves, word for word, checked before it is called done.
   When Patrick is told a sheet is done, it is done, not half done.
+- **One build sheet is one session** (Patrick). The session that writes a
+  sheet ends with its close. The next sheet is not read or raised in it.
+- **The road is told at the opening** (Patrick: "I was never made aware of
+  how this would progress"). Before the work starts, a few plain lines say
+  what the session will do, how it ends, and what he will have on his phone
+  or Mac at the end.
 - **The tests are left out of the cleanup** (Patrick). They are not in the
   app, and how they are arranged is Claude's to choose. They are no finding,
   no piece of work and no question for him. Tests for new work are still
@@ -98,18 +104,21 @@ bottom of the band sits at one place on every page. To try on the phone once
 it is built: open each page in turn and watch the bottom of the header stay
 put; tap the gear; turn the phone on Home and on Chalendar.
 
-**The two ways of trying Built & To Be Tested 1 to 19 are written as build
-sheets, and neither is built.** Each item on his list names the test
-reminders it uses, A1 to C8 in the Merge files or Clock 1 to Clock 13 in
-Reminders Test, and what he sees. The same-evening lines, which need an
-alert to arrive, use three Merge files of test reminders brought in with
-Merge from Backup so his real reminders stay: `build-sheet-merge-files.md`.
-The long-run and mid-run lines, the leap year, the spring clock change, a
-month away, a week-old backup, use a test clock build, a second app on his
-phone named Reminders Test whose clock he sets: `build-sheet-test-clock.md`.
-Both sheets are in `docs-ref/build-sheets` and are done; the session
-writing either starts there. The banners are not tested in the test build,
-and it hands the phone its alerts as the real app does (his word).
+**The Merge files are written; the test clock build is not.** Each item
+on his list names the test reminders it uses, A1 to C8 in the Merge files
+or Clock 1 to Clock 13 in Reminders Test, and what he sees. The same-evening
+lines use the three Merge files, made on the Mac by
+`docs-ref/make-test-set.ts` for the moment he will tap Merge and brought in
+with Merge from Backup, his real reminders kept; the command is on his list
+under Built & To Be Tested. He makes a file on an evening he chooses, and
+nothing is built for it. The long-run and mid-run lines, the leap year, the
+spring clock change, a month away, a week-old backup, use the test clock
+build, a second app on his phone named Reminders Test whose clock he sets:
+`build-sheet-test-clock.md` in `docs-ref/build-sheets`, done, and its own
+session starts there and reads nothing else. Its Step 7, `timeOfDayAt`, is
+already in the code from the Merge files piece. The banners are not tested
+in the test build, and it hands the phone its alerts as the real app does
+(his word).
 
 **Claude's to add, not yet written:** a fourth condition for
 `docs/check-docs.py`, that every sitting in the history has a Done line in

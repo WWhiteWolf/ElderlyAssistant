@@ -58,7 +58,8 @@ HANDOFF_LINE_LIMIT = 400
 # rebuilt (Patrick, #152-new). #158-new was abandoned with nothing done,
 # and has no entry (Patrick, #159-new). 228-new was a failing session whose
 # work was committed at 229-new; it has no entry and is not rebuilt (Patrick).
-KNOWN_GAPS = {14, 15, 86, 99, 129, 131, 133, 135, 140, 143, 144, 145, 146, 158, 228}
+# 264-new has no entry and is noted as missing, not rebuilt (Patrick, 267-new).
+KNOWN_GAPS = {14, 15, 86, 99, 129, 131, 133, 135, 140, 143, 144, 145, 146, 158, 228, 264}
 
 
 def handoff_size() -> tuple[bool, str]:

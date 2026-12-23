@@ -397,10 +397,16 @@ export function twelveHourTime(hour: number, minute: number): string {
     return `${twelveHourOf(hour)}:${String(minute).padStart(2, '0')} ${halfOfDay(hour)}`;
 }
 
+/** A moment's clock time, as the time wheels hold one. */
+export function timeOfDayAt(stamp: number): TimeOfDay {
+    const when = new Date(stamp);
+    return { hour: when.getHours(), minute: when.getMinutes() };
+}
+
 /** A moment's time of day as the app writes it: "2:05 PM". */
 export function twelveHourTimeOf(stamp: number): string {
-    const when = new Date(stamp);
-    return twelveHourTime(when.getHours(), when.getMinutes());
+    const at = timeOfDayAt(stamp);
+    return twelveHourTime(at.hour, at.minute);
 }
 
 /**

@@ -62,10 +62,11 @@ Opened only when needed.
 - **`parked-items.md`** — In: the old backlog of deferred work, not kept current. Out: tracing only; do not edit.
 - **`roadmap.md`** — In: the old step-back milestones and tool list, not kept current. Out: tracing only; do not edit.
 
-## The test set — in `docs-ref`
+## The test sets — in `docs-ref`
 
-- **`make-test-set.ts`** — In: the moment the set will be loaded, typed on the command line. Out: `test-set.json`, and a printed line per reminder with the times the engine says it speaks. Run `node --experimental-strip-types docs-ref/make-test-set.ts "2026-12-22 21:00"`.
+- **`make-test-set.ts`** — In: the moment the set will be loaded, typed on the command line, and the name of a Merge set, or none for the Replace set. Out: that set's file, and a printed line per reminder with the times the engine says it speaks. Run `node --experimental-strip-types docs-ref/make-test-set.ts "2026-12-22 21:00"` or `… "2026-12-23 19:00" evening-one`.
 - **`test-set.json`** — In: made by `make-test-set.ts`, never hand-edited. Out: the backup file Patrick loads on his phone with Replace from Backup, for the test no Mac check covers.
+- **`merge-evening-one.json`**, **`merge-evening-two.json`**, **`merge-coming-days.json`** — In: made by `make-test-set.ts`, never hand-edited. Out: the files Patrick brings onto his phone with Merge from Backup, for the same-evening tests of Built & To Be Tested 1 to 22, his real reminders kept.
 
 ## Build sheets — in `docs-ref/build-sheets`
 

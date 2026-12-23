@@ -536,7 +536,9 @@ other change in this file.
 
 The Settings section below needs a moment's hour and minute as the time
 wheels hold them. `twelveHourTimeOf` already makes that sum on its way to
-the words; the sum gets a name of its own, and the words use it.
+the words; the sum gets a name of its own, and the words use it. **If
+`timeOfDayAt` is already in `constants/dates.ts`, from Step 1 of the Merge
+files sheet, skip this step.**
 
 Today:
 

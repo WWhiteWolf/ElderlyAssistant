@@ -9,9 +9,9 @@ does not copy the checks, and it does not keep a run.
 
 ## The Mac checks that stay
 
-They live in `scheduler/tests`. There are 1094 of them, in 65
+They live in `scheduler/tests`. There are 1101 of them, in 66
 files, one file to a subject. Each one fixes the moment it is about,
-so the day it is run does not change the answer. On Expo 58 all 1094
+so the day it is run does not change the answer. On Expo 58 all 1101
 pass, and the type check, `npx tsc`, is silent. They run with
 `node --experimental-strip-types scheduler/tests/run-all.ts`. The
 count is kept here and only here, and it is the run's own number.
@@ -58,6 +58,7 @@ What they are about:
 - A held row on a long list landing under the finger after a scroll.
 - The free trial's end date, and adding and changing waiting once it is over and unpaid.
 - The test set loaded through Replace: taken whole, the list alone, and each reminder speaking when the set means it to.
+- The three Merge sets: each file taken whole, the list alone, nothing left out, each reminder speaking when its set means it to, the holiday ahead, the weekday gone by and the next 31st on other days, and an evening set too late for the evening refused.
 
 These checks do not prove the phone. A sitting does that, and
 the sitting is what gets thrown away.

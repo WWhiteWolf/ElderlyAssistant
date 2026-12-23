@@ -77,10 +77,15 @@ Each of these is on your phone, in build 144, build 147, build 150 or build
 151 as its line says, and what is left of each is trying it. What each one
 changed is in What is done, and the fuller story is in docs/handoff-history.md.
 
-Items 1 to 19 are tried in two ways. Both are settled and written up, and
-neither is built yet.
+Items 1 to 19 are tried in two ways. The three files are ready to make on
+the Mac; Reminders Test is written up and not yet built.
 - Three files of test reminders, A, B and C. Each is made on the Mac a few
-  minutes before you use it, goes to the phone as the test set did, and
+  minutes before you use it, from the project folder, with the moment you
+  will tap Merge and the file's name, evening-one, evening-two or
+  coming-days:
+      node --experimental-strip-types docs-ref/make-test-set.ts "2026-12-23 19:00" evening-one
+  The file lands in docs-ref, and the Mac prints when each reminder will
+  speak. It goes to the phone as the test set did, and
   comes in with Merge from Backup, so your own reminders, Settings and Home
   arrangement stay. Each test reminder is named by its letter and number,
   A1 to C8, and its note on the phone says what to do with it. File A is an
@@ -789,6 +794,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+339. 267-new (2026-12-23) — The three Merge files written from their sheet,
+    on the Mac: the test-set script now makes the Replace set or any one of
+    the three Merge files by its name, a Mac check proves each file, and
+    the index says so. Each file was made once for a 7 PM load, read
+    against the sheet, and deleted. The sheet named the two holidays by a
+    shorter name than the one the app saves; fixed in the script, the check
+    and the sheet. The Replace set's file was remade while it was tried, so
+    its saved copy differs from the commit; yours to discard or keep.
 338. 266-new (2026-12-23) — Built & To Be Tested 1 to 22 rewritten around
     the two ways of trying them, so each item names its test reminders,
     A1 to C8 in the Merge files or Clock 1 to Clock 13 in Reminders Test,

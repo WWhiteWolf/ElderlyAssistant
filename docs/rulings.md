@@ -244,9 +244,9 @@ instead.
   `pending.docx` is Patrick's, made from it at the close** (Patrick,
   #152-new, in place of #149-new).
 - **Missing history is not rebuilt** (Patrick, #152-new). Sessions
-  #129, #131, #133, #135, #140, #143 to #146 and #158 have no entry in
-  `handoff-history.md`, and they stay that way. `check-docs.py` no
-  longer reports them.
+  #129, #131, #133, #135, #140, #143 to #146, #158, 228 and 264 have no
+  entry in `handoff-history.md`, and they stay that way. `check-docs.py`
+  no longer reports them.
 - **What testing has covered and will cover lives in `docs/testing.md`**
   (Patrick, #52-new; written #124-new). A during-build sitting is
   thrown away. A run is not kept.
