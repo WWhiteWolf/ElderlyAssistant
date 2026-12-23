@@ -20,24 +20,50 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. TEST REMINDERS LOADED THROUGH RESTORE, once the building is finished.
-   Your idea, and it works with what is already built: you export your
-   real backup, Replace from a test file, use the phone, export the App's
-   log to be read, then Replace back from your real backup. Test Dones
-   belong to test reminders your real list does not hold, so they do not
-   come back with your list. The test is aimed at what no Mac check covers:
-   an alert answered with the app closed, a Snooze from an alert, Done
-   tapped days ahead, a holiday move by a day of your own, an Appointment's
-   early reminders with the red "Coming up" line, a Birthday's early
-   reminder, and whatever the building still to come adds.
-   Your decisions: you do not want to keep retesting, so the building is
-   finished first and the test is then done once, on the finished app. The
-   first test file, of nine reminders, is gone from the Mac and is not made
-   again, because the reason for the test has grown and the test has to
-   grow with it. A fresh set is made when the time comes, its times worked
-   out shortly before you load it, and it lives in the project's docs-ref
-   folder, as you said.
-
+1. TEST REMINDERS LOADED THROUGH RESTORE. The set is made and is on your
+   phone: you loaded it at 7:40 PM on December 22, the question named Hawaii
+   as the one line left out, and Replace finished. You had deleted the app,
+   installed build 151 and left it empty, so Replace put the set onto an
+   empty phone, the fresh start it is for, and nothing of yours came off.
+   The file is docs-ref/test-set.json. It is made for the moment you load
+   it, by docs-ref/make-test-set.ts, so every time is counted from then. The
+   one on the Mac is for a load at 8:00 PM on December 22; if you load at a
+   different time, it is made again in a moment. It holds seven reminders
+   and nothing else, so your name, times, look, Home arrangement and logs
+   are left alone. A Bucket List line is in it so you see Replace name it.
+   To load it: AirDrop the file from the Mac to your phone and save it in
+   Files. Open Backup & Restore, tap Replace from Backup, pick the file, and
+   read the question: it should say one reminder will be left out, Hawaii.
+   Tap Replace.
+   What comes, counted from an 8:00 PM load:
+   - 8:20 PM, Test 1 Snooze then Done, a Daily. Tap a Snooze on the alert.
+     When it comes back, tap Done on it.
+   - 8:30 PM, Test 2 Done with the app closed, a Daily. Close the app fully
+     before 8:30 and tap Done on the alert.
+   - 8:45 PM, Test Three's early reminder, a Birthday. Daily should show the
+     red Coming up line. Tap OK; the line should go. At 9:45 PM the birthday
+     itself comes, with Done, OK and the snoozes. Tap Done.
+   - 8:50 PM, Test 4 Leave me alone, a Daily. Do nothing with it, tonight
+     or tomorrow.
+   - 9:00 PM and 9:30 PM, Test 5 Appointment's early reminders. Each time
+     the red Coming up line should show on Daily; tap OK and it should go.
+     At 10:00 PM the appointment itself offers only OK.
+   - 9:10 PM, Test 6 Moved off my own day, a Monthly dated December 23,
+     with December 23 a day of your own and the move to the day before. Its
+     row should say Dec 22, and it should be on Daily tonight. Tap Done on
+     its alert; the row should say Jan 23.
+   - Test 7 Done days ahead, a Weekly due Saturday at 10:00 AM. Tonight, tap
+     Done on its row on the Weekly page. The tick should show and stay.
+   Tomorrow morning, open the app. The notice should name Test 4 as missed;
+   its row should show the red Missed line for Dec 22, with Done and Snooze
+   on it; nothing else should be called missed; and Test 7's tick should
+   still show. Then open Backup & Restore, tap Export Backup, and AirDrop
+   the file to the Mac: the App's log in it is read here. Last, Replace from
+   your real backup.
+   Your decisions: the building is finished first and the test is done once,
+   on the finished app; the first test file of nine reminders is gone and
+   was not made again, because the reason for the test grew; and the set
+   lives in docs-ref.
 
 PENDING
 ------------------------------------------------------------------
@@ -62,58 +88,18 @@ ON THE MAC, WAITING TO BE BUILT
 Each of these is written on the Mac and needs a new build before you can
 try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
+Nothing is here. Build 151 carries everything written so far.
 
-1. THE ONE CARD, EVERYWHERE. Your decision. The rounded card that holds rows
-   and words was drawn by each page in its own words: Settings, Scheduled
-   Reminders, each page's Log, the Options pages, the Holidays option page,
-   the Edit page's Options line, Calendar's day list, the reminder pages'
-   list, and every pop-up. They all now draw the one card, and each page
-   says only where its card sits. Backup's three big buttons keep their own
-   look, at your word. Nothing you see should change. To try, in Light and
-   in Dark: open Settings, Scheduled Reminders, a page's Log, a reminder
-   page, Calendar with a day open, a reminder's Edit page that has options
-   set, Options on a Monthly and its Holidays, and any pop-up. Each card
-   should look as it does now, with the same space around it. On the Log,
-   swipe a line to Delete; the red button should stay inside the card's
-   rounded corners. On the Edit page, tap the 12-hour time to open the
-   wheels at the bottom of the screen; they should still have their shadow.
-
-2. THE APP'S LOG TAKES IN EVERY SAVE. Your decision. The App's log is the
-   hidden diary the app keeps of what happened, which comes to the Mac inside
-   a backup so a fault can be found. It now gets a line every time something
-   you did is saved, saying what was saved, and a line every time a save
-   fails, saying what was being saved, the words you were shown, and what
-   went wrong. Your name, your colours, the look settings, the Home order,
-   the log notes and every reminder change are all in. Nothing you see
-   changes. To try: change your name, then export a backup and send it to
-   the Mac; the file should show the line. There is no way to make a save
-   fail on purpose.
-
-3. THE BUCKET LIST PAGE IS OFF THE APP. Your decision. The page, its Home
-   tile with the smiling face, and the Bucket List choice in Helper are gone.
-   In Helper, No to "Does this item repeat?" opens the Appointment form
-   straight away. Whatever is on your Bucket List now, Hawaii included, is
-   deleted the first time this build opens, at your word, and the page's log
-   with it; the App's log keeps a line for each one deleted. An old backup
-   that holds Bucket List items still restores: they are left out, and
-   Replace and Merge name them before you tap. The User's Guide still
-   describes the page until its rewrite, Pending 1. To try: open Home and
-   see nine tiles, with no Bucket List; open Helper, answer No, and see the
-   Appointment form open at once; export a backup and see the Bucket List
-   lines in the App's log, each marked deleted by the app. The App Store
-   page still says "The Bucket List is for someday, with no deadline"; that
-   sentence is yours to take out in App Store Connect when a build without
-   the page goes to the store. It is on the list for the next store upload
-   in docs/connect-submit.md.
 
 BUILT & TO BE TESTED
 ------------------------------------------------------------------
-Each of these is on your phone, in build 144, build 147 or build 150 as its
-line says, and what is left of each is trying it. What each one changed is
-in What is done, and the fuller story is in docs/handoff-history.md.
+Each of these is on your phone, in build 144, build 147, build 150 or build
+151 as its line says, and what is left of each is trying it. What each one
+changed is in What is done, and the fuller story is in docs/handoff-history.md.
 
-1. WHAT TO LOOK FOR ON YOUR PHONE. Build 150 is on it. It carries
-   everything written so far. What you will see, besides items 2 to 36 here:
+1. WHAT TO LOOK FOR ON YOUR PHONE. Build 151 is on it, installed fresh on
+   an emptied phone. It carries everything written so far. What you will
+   see, besides items 2 to 39 here:
    - Time zone is gone from Options.
    - A Birthday reminder says Birthday and the first name, without the
      age.
@@ -660,6 +646,49 @@ in What is done, and the fuller story is in docs/handoff-history.md.
    after leaving Home and coming back.
 
 
+37. THE ONE CARD, EVERYWHERE. On your phone in build 151. Your decision. The
+   rounded card that holds rows and words was drawn by each page in its own
+   words: Settings, Scheduled Reminders, each page's Log, the Options pages,
+   the Holidays option page, the Edit page's Options line, Calendar's day list,
+   the reminder pages' list, and every pop-up. They all now draw the one card,
+   and each page says only where its card sits. Backup's three big buttons keep
+   their own look, at your word. Nothing you see should change. To try, in
+   Light and in Dark: open Settings, Scheduled Reminders, a page's Log, a
+   reminder page, Calendar with a day open, a reminder's Edit page that has
+   options set, Options on a Monthly and its Holidays, and any pop-up. Each
+   card should look as it does now, with the same space around it. On the Log,
+   swipe a line to Delete; the red button should stay inside the card's rounded
+   corners. On the Edit page, tap the 12-hour time to open the wheels at the
+   bottom of the screen; they should still have their shadow.
+
+38. THE APP'S LOG TAKES IN EVERY SAVE. On your phone in build 151. Your
+   decision. The App's log is the hidden diary the app keeps of what happened,
+   which comes to the Mac inside a backup so a fault can be found. It now gets
+   a line every time something you did is saved, saying what was saved, and a
+   line every time a save fails, saying what was being saved, the words you
+   were shown, and what went wrong. Your name, your colours, the look settings,
+   the Home order, the log notes and every reminder change are all in. Nothing
+   you see changes. To try: change your name, then export a backup and send it
+   to the Mac; the file should show the line. There is no way to make a save
+   fail on purpose.
+
+39. THE BUCKET LIST PAGE IS OFF THE APP. On your phone in build 151. Your
+   decision. The page, its Home tile with the smiling face, and the Bucket List
+   choice in Helper are gone. In Helper, No to "Does this item repeat?" opens
+   the Appointment form straight away. Whatever is on your Bucket List now,
+   Hawaii included, is deleted the first time this build opens, at your word,
+   and the page's log with it; the App's log keeps a line for each one deleted.
+   An old backup that holds Bucket List items still restores: they are left
+   out, and Replace and Merge name them before you tap. The User's Guide still
+   describes the page until its rewrite, Pending 1. To try: open Home and see
+   nine tiles, with no Bucket List; open Helper, answer No, and see the
+   Appointment form open at once; export a backup and see the Bucket List lines
+   in the App's log, each marked deleted by the app. The App Store page still
+   says "The Bucket List is for someday, with no deadline"; that sentence is
+   yours to take out in App Store Connect when a build without the page goes to
+   the store. It is on the list for the next store upload in docs/connect-
+   submit.md.
+
 NOTED, NOT STARTED
 ------------------------------------------------------------------
 1. The name of the previous app in the upper left is drawn wrong and
@@ -705,6 +734,15 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+335. 262-new (2026-12-22) — You deleted the app, installed build 151 fresh
+    and left it empty, so Waiting to Be Built 1 to 3 became Built & To Be
+    Tested 37 to 39. The test set for the phone test was written: a maker
+    that builds seven reminders with the Save form's own code, one for each
+    thing no Mac check covers, plus a Bucket List line for Replace to name,
+    and writes the backup file for the moment you load it (What's Next 1).
+    You loaded it at 7:40 PM through Replace onto the empty phone, the
+    question naming Hawaii, and bring the App's log back tomorrow. 1094 Mac
+    checks pass.
 334. 261-new (2026-12-22) — You decided what is on your Bucket List goes
     with the page. The Bucket List page came off the app on the Mac: the
     page, the Home tile, the Helper choice, the kind's row on the table and

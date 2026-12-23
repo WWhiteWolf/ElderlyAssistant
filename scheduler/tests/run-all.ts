@@ -74,6 +74,7 @@ import { runNewOneWinsTests } from './newonewins.test.ts';
 import { runSnoozeOverTests } from './snoozeover.test.ts';
 import { runComingUpTests } from './comingup.test.ts';
 import { runRowShownTests } from './rowshown.test.ts';
+import { runTestSetTests } from './testset.test.ts';
 
 async function runAll(): Promise<void> {
     console.log('\nReconcile');
@@ -243,6 +244,9 @@ runWaitTests();
 
     console.log('\nOne answer per row (part four, piece 5)');
     runRowShownTests();
+
+    console.log('\nThe test set loaded through Replace');
+    runTestSetTests();
 
     report();
 }

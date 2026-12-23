@@ -62,6 +62,11 @@ Opened only when needed.
 - **`parked-items.md`** — In: the old backlog of deferred work, not kept current. Out: tracing only; do not edit.
 - **`roadmap.md`** — In: the old step-back milestones and tool list, not kept current. Out: tracing only; do not edit.
 
+## The test set — in `docs-ref`
+
+- **`make-test-set.ts`** — In: the moment the set will be loaded, typed on the command line. Out: `test-set.json`, and a printed line per reminder with the times the engine says it speaks. Run `node --experimental-strip-types docs-ref/make-test-set.ts "2026-12-22 21:00"`.
+- **`test-set.json`** — In: made by `make-test-set.ts`, never hand-edited. Out: the backup file Patrick loads on his phone with Replace from Backup, for the test no Mac check covers.
+
 ## Build sheets — in `docs-ref/build-sheets`
 
 In: one piece of work each, carrying its own answers. Out: the record of what was built and why. History, not the road, except where a line says a session starts there.

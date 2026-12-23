@@ -9,9 +9,9 @@ does not copy the checks, and it does not keep a run.
 
 ## The Mac checks that stay
 
-They live in `scheduler/tests`. There are 1090 of them, in 64
+They live in `scheduler/tests`. There are 1094 of them, in 65
 files, one file to a subject. Each one fixes the moment it is about,
-so the day it is run does not change the answer. On Expo 58 all 1090
+so the day it is run does not change the answer. On Expo 58 all 1094
 pass, and the type check, `npx tsc`, is silent. They run with
 `node --experimental-strip-types scheduler/tests/run-all.ts`. The
 count is kept here and only here, and it is the run's own number.
@@ -57,6 +57,7 @@ What they are about:
 - The home page's arrangement, and what a backup carries of it.
 - A held row on a long list landing under the finger after a scroll.
 - The free trial's end date, and adding and changing waiting once it is over and unpaid.
+- The test set loaded through Replace: taken whole, the list alone, and each reminder speaking when the set means it to.
 
 These checks do not prove the phone. A sitting does that, and
 the sitting is what gets thrown away.
@@ -109,15 +110,17 @@ not save a file.
 
 ## What it will cover
 
-The building is finished first, and then the testing is done once, on
-the finished app; he does not want to keep retesting. It is done on his
-phone, with test reminders loaded through Restore and the App's log
-exported afterwards to be read, and it is aimed at what no Mac check
-covers: an alert answered with the app closed, a Snooze from an alert,
-Done tapped days ahead, a holiday move by a day of his own, an
-Appointment's early reminders with the "Coming up" line, a Birthday's
-early reminder, and what the building still to come adds. The first
-test file, of nine reminders, was made and proved and is gone from the
-Mac; at his word it is not made again, since the reason for the test
-has grown. The fresh set, when it is made, lives in `docs-ref`. His own
-account is under What's Next in `pending.txt`.
+The building is finished, and the testing is done once, on the finished
+app; he does not want to keep retesting. It is done on his phone, with the
+test set loaded through Replace from Backup and the App's log exported
+afterwards to be read. The set is `docs-ref/test-set.json`, made by
+`docs-ref/make-test-set.ts` for the moment it is loaded, so its times are
+counted from then: seven reminders built by the Save form's own code, one
+for each thing no Mac check covers — an alert answered with the app closed,
+a Snooze from an alert, Done tapped days ahead, a holiday move by a day of
+his own, an Appointment's early reminders with the "Coming up" line, a
+Birthday's early reminder, and a Daily left for the midnight roll to call
+missed — and one Bucket List line for Replace to name and leave out. The
+file carries nothing but the reminders, so the phone's own name, times,
+look, Home arrangement and logs stay. What he does with each reminder is
+under What's Next in `pending.txt`.

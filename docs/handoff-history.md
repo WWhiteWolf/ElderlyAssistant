@@ -17,6 +17,102 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 262-new (2026-12-22): the test set written as a maker that builds seven reminders with the Save form's own code and writes the backup file for the moment it is loaded; build 151 installed fresh on an emptied phone, the three waiting pieces on it; the set made for a load that evening, the results to come back in the App's log
+
+**Commit.** Patrick said the 261-new session's work was committed.
+
+**The goal.** His opener: `262-new Memory Test reminder loaded thru Restore`,
+with the master hand-off, the handoff and the index to read by hand, both
+folders already in the workspace, and no edits without an explicit go. Read
+back as What's Next 1, the test reminders loaded through Restore, and not
+redirected. His standing instruction, given with the go: no easier way over the
+better or best way; any question goes to the options or to him; the same thing
+in more than one place only when that is the best alternative; and check before
+telling him something as a fact. He also said at the go that the working files
+are to be updated for the end of the session, by the index.
+
+**The reading, under the reading rules.** The pending list down to What is
+done, the Backup page and the five files behind Backup and Restore, the
+rulings under the reminders and the engine, and the testing notes; then the
+Save form's builder, the saved names, the option values, the early-reminder
+chips, the holiday move, the year of birth, and the engine's doors for a
+reminder's next fire and its lead moments. What it settled, in the code rather
+than the documents: Replace writes only what the file carries, so a file of
+reminders alone leaves the name, the three times, the look, the Home
+arrangement, the page logs and the App's log as they are; the Save form's
+builder runs on the Mac without the phone, as the Mac checks already prove;
+Appointments and Birthdays are the two kinds that take early reminders; the
+engine lists a reminder's own alert among the lead times of its next fire.
+
+**The proposal, and his answer.** A maker rather than a fixed file, since his
+list asks for the times to be worked out shortly before he loads it: he names
+the load moment, the maker writes the backup file with every time counted from
+it. Reminders only. One reminder for each thing no Mac check covers, and one
+old Bucket List line so Replace is seen to name it and leave it out. The steps
+on his list; the index given a home for the maker beside its file. His answer
+settled the timing and was the go: he would load it that night, so it would
+have a few hours, roll over at midnight, and he would bring the results the
+next day. Midway he said he had deleted the app, installed build 151 and left
+it empty, so the set goes onto an empty phone with Replace, the fresh start it
+is for, and nothing of his comes off first.
+
+**Build 151.** The three pieces that had waited on the Mac are on it: Waiting
+to Be Built 1 to 3 became Built & To Be Tested 37 to 39, and nothing waits for
+a build.
+
+**The piece, under the code rules.** `docs-ref/make-test-set.ts` builds each
+reminder through the Save form's builder, `assembleFormItem`, with the load
+moment as its now, so the shape is exactly what Save writes and `timeSetAt` is
+the load. Seven reminders, in the order their alerts come, each with a note
+saying what to do with it: a Daily for a Snooze from the alert and Done when
+it comes back; a Daily for Done with the app closed; a Birthday born in 1950
+on the load day, with a one-hour early reminder; a Daily left alone, set to
+hold its missed line until deleted, for the midnight roll and the morning
+notice; an Appointment two hours after the load with early reminders at one
+hour and half an hour, for the Coming up line and the OK-only alert; a
+Monthly dated the next day with that date a day of his own and the move to
+the day before, so it comes that night; and a Weekly four days ahead at ten in
+the morning, for Done tapped days ahead. Then the Bucket List line, Hawaii.
+The file carries the reminder list alone, through `backupFileText`. The
+printed plan comes from the engine itself, `fireAfter` and `leadMomentsOf`,
+so it cannot disagree with the file. A load whose alerts would cross midnight
+is refused. The Mac check, `scheduler/tests/testset.test.ts`, proves the file
+is taken whole with the Bucket List line named, that each reminder speaks at
+the minutes the set means by the engine's own reading, the Monthly's date and
+move, the held missed line, the year of birth, and the refusal. One fault
+found by that check and fixed: the plan listed each alert twice, since the
+engine already lists the alert itself among the lead times. 1094 of 1094 in
+65 files; `tsc` and `eslint` silent. The file was made for a load at 8:00 PM.
+
+**The closing check found** the separate line of purpose for each reminder in
+the maker saying what its note already said; it came out, and the note is the
+one account, printed in the plan. The note on each reminder and the step on his
+list say the same thing in two places: kept, since the note rides with the
+reminder onto the phone, where he is when the alert comes, and the list is his
+tracking list. The note shows only on the Edit page, checked in the code, so
+the list is what he reads from.
+
+**The documents, under the writing rules.** His list: What's Next 1 says the
+set is made and how to load it, with the evening's steps by the clock and the
+morning's; Waiting to Be Built is empty; Built & To Be Tested names build 151
+and carries 37 to 39; Done 335. The handoff: build 151, the test set, the
+testing ruling reworded for a finished build, and the results to read in place
+of the designed tests not done. The index: the maker and its file, under the
+test set in `docs-ref`. The testing notes: 1094 in 65 files, the set's check,
+and what it will cover rewritten around the set. The master hand-off's line.
+The Word copy of his list made and proved. The pad cleared.
+
+**The load.** At about 7:40 PM he AirDropped the file to the phone and ran
+Replace from Backup on the emptied phone with build 151. The question named
+Hawaii as the one line left out, and Replace finished with "Your backup has
+been restored." Daily then showed all seven, and Test 6's row said Dec 22,
+the day of his own having moved it. The alerts were to come from 8:20 to
+10:00 PM.
+
+**Left.** The results: what he saw on the phone that evening and the next
+morning, and the exported backup with the App's log, to be read at the next
+session, which asks him how it went before reading anything.
+
 ## 261-new (2026-12-22): the Bucket List page off the app, written on the Mac; its saved lines deleted on opening at his word; the documents in line, the guide passages left for the rewrite; a list for the next store upload
 
 **Commit.** Patrick said the 260-new session's work was committed.

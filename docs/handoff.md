@@ -17,7 +17,7 @@ App Store pages, pictures and build history are in `docs/connect-submit.md`.
 
 **Expo has a deadline, and the move is on his phone.** Build 128 was built
 with the iOS 26 tools, on Expo's 54 set. From April 2027 an upload has to
-be built with the iOS 27 tools, which is Expo's 58 set. Build 150, from the
+be built with the iOS 27 tools, which is Expo's 58 set. Build 151, from the
 58 set, is on his iPhone; the move's own tries are under Built & To Be Tested
 34 in `docs/pending.txt`. Build 128 does not have to be replaced for it.
 
@@ -29,21 +29,29 @@ Each step is installed fresh, with every npm check on, under the ruling in
 tools, none in code that goes on the phone; npm's offered fixes are
 downgrades and are not taken.
 
-**Build 150 is on his phone.** Build 144 was in daily use with nothing new
-looking wrong; 147 and 150 are not yet tried, and their tries are under Built
-& To Be Tested in `docs/pending.txt`. Three pieces written since wait for a
-build, under On the Mac, Waiting to Be Built there: every rounded card in the
-app drawn by the one `Card` in `components/Card.tsx`, with Backup's three big
-buttons kept as they are; the App's log taking in every save and every
-failed save through the one save door; and the Bucket List page off the app,
-its saved lines deleted on opening by a door beside the One Time turn.
+**Build 151 is on his phone, installed fresh.** On 2026-12-22 he deleted the
+app and installed 151 on the emptied phone. It carries everything written:
+the three pieces that had waited, every rounded card drawn by the one `Card`
+in `components/Card.tsx`, the App's log taking in every save and every failed
+save, and the Bucket List page off the app, are Built & To Be Tested 37 to 39
+in `docs/pending.txt`. Nothing waits for a build. Build 144 was in daily use
+with nothing new looking wrong; 147, 150 and 151 have their tries under Built
+& To Be Tested.
 
-**The test file of nine reminders is gone from the Mac and is not made
-again** (his decision: the reason for the test has grown). A fresh set,
-covering what no Mac check covers, is made when the building is finished,
-under the testing ruling below, and lives in `docs-ref`, as he said. The large
-changes, the User's Guide rewrite and the medicines log, are set aside for
-now, under Pending in `docs/pending.txt`.
+**The test set is made.** It is `docs-ref/test-set.json`, written by
+`docs-ref/make-test-set.ts` for the moment it is loaded, so its times are
+counted from then: seven reminders built by the Save form's own code and a
+Bucket List line, the list alone, so the phone's own settings and logs stay.
+Its Mac check is `scheduler/tests/testset.test.ts`. What he does with each
+reminder, that evening and the next morning, is under What's Next 1 in
+`docs/pending.txt`. He loaded it at about 7:40 PM on 2026-12-22, onto the
+emptied phone with build 151: the question named Hawaii as the one line left
+out, and Replace finished. The alerts were to come from 8:20 to 10:00 PM, with
+the midnight roll after them. He brings the exported backup, with the App's
+log, the next day; the next session asks him what he saw before reading
+anything. The large changes, the User's Guide
+rewrite and the medicines log, are set aside for now, under Pending in
+`docs/pending.txt`.
 
 **The code analysis is finished, the leads it noted included.** Its
 findings, its method and its record are in `docs/code-analysis.md`, and none
@@ -93,10 +101,11 @@ These are the rulings needed every session. The rest are in
 - **When he asks what is next, the User's Guide rewrite and the medicines
   log are left out.** They are set aside for now, under Pending in
   `docs/pending.txt`; he knows about them and brings them up himself.
-- **Testing waits until the building is finished, and is then done once, on
-  the finished app** (Patrick: "I do not want to keep retesting"). No test
-  file is made and no phone test is proposed in between; the Mac checks carry
-  the proving until then.
+- **The testing is done once, on the finished app, which build 151 is**
+  (Patrick: "I do not want to keep retesting"). The test set goes on through
+  Replace from Backup and the results come back in the App's log. No second
+  round is proposed; the Mac checks carry the proving of anything written
+  after it.
 - **What is next is read from What's Next in `docs/pending.txt`, and
   nothing is called next, finished, or still his to say on the word of a
   document** (Patrick). Each item is checked against the code, the Done list,
@@ -118,11 +127,13 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**The designed tests of specific features are not yet done.** Still not
-covered by any check: the phone, the pages, Done ahead of time, holiday moves
-other than New Year's and Christmas, early reminders on Birthdays, and an
-alert answered with the app closed. The test reminders under What's Next 1
-in `docs/pending.txt` are aimed at them, once the building is finished.
+**The test set's results are to be read.** When he brings the exported
+backup: each test reminder's lines in the App's log, by its id, `test-1` to
+`test-7`, with whether each tap came from an alert or a page; the midnight
+roll's missed line for `test-4` and for nothing else; and what he saw on the
+phone, asked of him. The set does not cover a move off one of the listed
+holidays other than New Year's and Christmas, or the pages, which his daily
+use carries.
 
 **His to judge on the phone:** how Home's title looks sitting a touch lower,
 where every page's sits. Put back if he dislikes it.
