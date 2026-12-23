@@ -145,6 +145,24 @@ Yes, yes, check the build name, yes.
 Wait until TestFlight on your iPhone has the new load, and prove it
 there.
 
+**The test clock build**, Reminders Test, is a second app with its own
+id. It has its own profile, and it is installed from the build page's
+link on the phone; there is no submit and no TestFlight for it:
+
+    eas build --platform ios --profile testclock
+
+The first build for the new id has the tool sign in to Apple to make
+the id's credentials; the production build reuses credentials already
+made and never signs in. Before that first build, the tool has to be
+current, or the sign-in fails with "Authentication with Apple Developer
+Portal failed! The first argument must be of type string or an instance
+of Buffer, ArrayBuffer, or Array or an Array-like Object. Received
+undefined", as it did at version 18.6.0 on 2026-12-23 while a
+production build the same day went through. Bring the tool up to date,
+then start the build again with the same command:
+
+    npm install -g eas-cli
+
 This first trip used the #82-new load. **72** was the build on the
 phone and the one sent to App Store review. **73** was truncated.
 **74** is the next binary. For teammates, **72** or **74** is the
