@@ -73,6 +73,31 @@ report at the end.
   over write and short cut the understanding no matter what I do?" The
   answer owed him is no. He also said what makes a message shorter: leave
   items out, never pack the same items into fewer words.
+- **The build, blocked by Apple.** He committed and ran
+  `eas build --platform ios --profile testclock` twice on the installed
+  tool, 18.6.0, and once as `npx eas-cli@latest`, 28.5.0; each failed at
+  the Apple ID sign-in with "Authentication with Apple Developer Portal
+  failed! The first argument must be of type string or an instance of
+  Buffer ... Received undefined". Read from the tool's code: the sign-in's
+  first reply from Apple lacked the salt or the server value the proof is
+  made from; the Keychain password was present. The production build of
+  the day before had not signed in, since its credentials already existed.
+  expo/eas-cli issue 5193, opened the same day by another developer on
+  28.5.0 and a production profile, reports the same error: Apple changed
+  its sign-in on 2026-12-23. Expo's status page showed no incident. The
+  fix comes as a new release of the tool; the retry is the `npx` line, in
+  `docs/connect-submit.md` and on his list. A first answer, that an
+  out-of-date tool was the cause, was wrong and is corrected there.
+  `npm install -g eas-cli` needs `sudo` on his Mac, since the tool's
+  folder is root's; his password was refused three times at `sudo`, so the
+  `npx` form is the one to use. Not checked: an App Store Connect key in
+  place of the Apple ID sign-in.
+- **His words, on the build.** "What file am I supposed to build from?"
+  got a walk-through; what he lacked was the one command. "Type these
+  WHERE?" — the Terminal was not named. "Stop filling in this box." He
+  asked that the whole session be read before any further answer, and the
+  reading found the tool had never been updated and then that the fault
+  was Apple's.
 
 ## 267-new (2026-12-23): the three Merge files written from their sheet, on the Mac — the test-set script makes the Replace set or any Merge set by name, a Mac check proves each file, the index says so; the sheet's holiday ids corrected; his words on the road, the asking and one sheet per session
 

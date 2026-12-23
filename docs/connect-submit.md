@@ -151,17 +151,27 @@ link on the phone; there is no submit and no TestFlight for it:
 
     eas build --platform ios --profile testclock
 
-The first build for the new id has the tool sign in to Apple to make
-the id's credentials; the production build reuses credentials already
-made and never signs in. Before that first build, the tool has to be
-current, or the sign-in fails with "Authentication with Apple Developer
-Portal failed! The first argument must be of type string or an instance
-of Buffer, ArrayBuffer, or Array or an Array-like Object. Received
-undefined", as it did at version 18.6.0 on 2026-12-23 while a
-production build the same day went through. Bring the tool up to date,
-then start the build again with the same command:
+The first build for the new id has the tool sign in to Apple with the
+Apple ID to make the id's credentials; the production build reuses
+credentials already made and never signs in. On 2026-12-23 that sign-in
+failed, on the installed tool and on the newest one alike, with
+"Authentication with Apple Developer Portal failed! The first argument
+must be of type string or an instance of Buffer, ArrayBuffer, or Array
+or an Array-like Object. Received undefined". The cause is on Apple's
+side: Apple changed its sign-in that day, and other developers reported
+the same error the same day with the newest tool (expo/eas-cli issue
+5193). Expo fixed the same break in 2024 with a new release of the
+tool, and the fix this time comes the same way. Until then there is
+nothing to change here. To try again, which runs the newest tool without
+installing it:
 
-    npm install -g eas-cli
+    npx eas-cli@latest build --platform ios --profile testclock
+
+The installed tool is 18.6.0 and belongs to the Mac's administrator, so
+`npm install -g eas-cli` needs `sudo` in front of it; the line above
+needs neither. A second door, not yet checked, is a key made in App
+Store Connect under Users and Access, which the tool can use in place
+of the Apple ID sign-in.
 
 This first trip used the #82-new load. **72** was the build on the
 phone and the one sent to App Store review. **73** was truncated.

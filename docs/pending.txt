@@ -74,9 +74,14 @@ in docs/handoff-history.md.
    its Settings page, its own name and app id so it sits beside Daily
    Reminders with its own reminders, and a Mac check that fails if any part
    of the app asks the phone's clock directly. The real app gets the same
-   code; nothing in it changes but the road the time comes by. Yours to
-   build, from the project folder, after the commit:
-       eas build --platform ios --profile testclock
+   code; nothing in it changes but the road the time comes by. The build
+   is yours, but it is blocked for now: its first build has the tool sign
+   in to Apple, and on December 23 that sign-in failed for everyone, on
+   every version of the tool, because Apple changed its sign-in that day.
+   The fix comes as a new release of the tool. In a few days, from the
+   project folder, try:
+       npx eas-cli@latest build --platform ios --profile testclock
+   If it fails the same way, the fix is not out yet; wait and try again.
    The build page gives an install link to open on the phone.
    The first build for the new app id asks EAS to make its credentials; answer as your production build did.
    If it says no device is registered, run eas device:create once; it registers your phone through a link opened on it.
@@ -815,9 +820,13 @@ docs/handoff-history.md.
     page, its own name and app id, and a Mac check that fails if any part of
     the app asks the phone's clock directly. Three places where the sheet
     took the shorter road were fixed as it was written. The suite passes
-    1104 of 1104. Nothing is built; Waiting to Be Built 2 says how. The old
-    list of where the app asked the clock was retired to the reference
-    folder, since the app now asks it in one place.
+    1104 of 1104. The build was tried three times and failed each time at
+    the sign-in to Apple, on the installed tool and the newest one alike:
+    Apple changed its sign-in that day and other developers hit the same
+    error the same day, so the build waits for Expo's fix; Waiting to Be
+    Built 2 says how to try again. The old list of where the app asked the
+    clock was retired to the reference folder, since the app now asks it in
+    one place.
 339. 267-new (2026-12-23) — The three Merge files written from their sheet,
     on the Mac: the test-set script now makes the Replace set or any one of
     the three Merge files by its name, a Mac check proves each file, and

@@ -118,11 +118,18 @@ It is written on the Mac from `build-sheet-test-clock.md`: every place the
 app asks the time asks `constants/app-clock.ts`; Settings has its Test Clock
 section in that build only; `app.config.js` and the `testclock` profile in
 `eas.json` give it its own name and id; and `scheduler/tests/appclock.test.ts`
-fails if any other file asks the phone's clock. His build is
-`eas build --platform ios --profile testclock`, installed from the build
-page's link; Waiting to Be Built 2 on his list says how. The banners are not
-tested in the test build, and it hands the phone its alerts as the real app
-does (his word).
+fails if any other file asks the phone's clock. **His build is blocked
+by Apple.** The first build for the new id has the tool sign in to Apple
+with the Apple ID, and on 2026-12-23 that sign-in failed on every version
+of the tool, for other developers too (expo/eas-cli issue 5193): Apple
+changed its sign-in that day. The fix comes as a new release of the tool.
+To try again: `npx eas-cli@latest build --platform ios --profile testclock`
+from the project folder, installed from the build page's link; the same
+failure means the fix is not out yet. Not yet checked: whether an App Store
+Connect key, made under Users and Access, lets the tool make the
+credentials without the Apple ID sign-in. The detail is in
+`docs/connect-submit.md`. The banners are not tested in the test build, and
+it hands the phone its alerts as the real app does (his word).
 
 **Claude's to add, not yet written:** a fourth condition for
 `docs/check-docs.py`, that every sitting in the history has a Done line in
