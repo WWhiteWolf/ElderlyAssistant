@@ -17,6 +17,57 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 265-new (2026-12-23): the two ways of trying what is left settled and written as build sheets — three Merge files of test reminders for the same-evening tests, his real reminders kept, and a test clock build, a second app whose clock he sets, for the long-run and mid-run tests; the cleanup of Built & To Be Tested 1 to 22 around them is next
+
+The session opened on the cleanup of Built & To Be Tested 1 to 22, whose
+lines were written for Claude rather than for him. Before it began he
+brought two ideas, and both were laid out, checked in the code, and taken.
+
+- **The Merge files.** His idea: test reminders brought onto the phone
+  with Merge from Backup, so his real reminders stay. The code confirmed
+  that Merge adds only the reminders not already on the phone, by their
+  hidden id, sets the alerts at once, and leaves Settings, the Home
+  arrangement and the notes alone; merging twice changes nothing, and
+  deleting a test reminder and merging again brings it back. Three files
+  were planned so no evening is overloaded: A, seven Dailies ten minutes
+  apart; B, the Appointments and their Coming up line, two Monthlies and a
+  Birthday; C, the Weeklies, the Monthlies and the holiday moves over the
+  following week. The one script makes all four sets by a set name on the
+  command line. Sheet: `docs-ref/build-sheets/build-sheet-merge-files.md`.
+- **The test clock build.** His idea: a build that does not use the
+  phone's real date and time. The code asks the clock in 53 places in 21
+  files; the engine already takes a handed-in moment. The plan: one clock
+  module as the only place the app asks the time, the 53 places asking
+  it; a second app on the phone, Reminders Test, with its own id and data,
+  made by `app.config.js` beside `app.json` and a `testclock` build
+  profile; one Test Clock section on its Settings page; the offset kept
+  on the phone, set only ahead of the phone's clock, saved through the Not
+  Saved door; the pages not drawn until the clock is read. He said the
+  banners are not involved; asked whether the test build should hand the
+  phone its alerts as the real app does, he said yes, leave them, since
+  the Scheduled Reminders page then shows each planned time and the build
+  differs from the real app in its clock alone. The free month needs no
+  change: Apple gives the test app no download day, and with none the
+  purchase code never locks. Sheet:
+  `docs-ref/build-sheets/build-sheet-test-clock.md`.
+- **The division.** The long-run and mid-run lines of items 1 to 22, the
+  leap year, the spring clock change, a month away, a week-old backup, go
+  to the test clock build; the same-evening lines, which need an alert to
+  arrive, go to the Merge files; the lines proved on 2026-12-22 come out
+  as done; items 15, 17 and 20 have nothing to try.
+- **Checks made in the session.** Every one of the 53 quoted clock lines
+  was checked against the files by a script, no mismatch; how Expo hands
+  `app.json` to `app.config.js` was read in Expo's installed code; the
+  app's own evening time and the date helpers the script leans on were
+  read before the Mac checks were written against them.
+- **His words on reporting.** Far fewer words, in complete concise
+  sentences; no shorthand; explain a thing as if for the first time.
+  Saved to Claude's memory.
+
+The cleanup of items 1 to 22, written around A1 to C8 and the test
+build, is the next piece. The session closed at the context's edge, with
+both sheets done and the pad carried here.
+
 ## 263-new (2026-12-23): his ruling written that every page opens with the one header, at one height and in one band, and Home and Chalendar brought to it, waiting for a build; the test set's results read from the App's log, every test passed, the Appointment's missed line the design and the script's error; Test 7 tried by hand; Replace and Merge tried on the phone and both as designed
 
 **Commit.** The 262-new session's work is on the repository's record as its

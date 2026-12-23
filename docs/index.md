@@ -99,6 +99,8 @@ In: one piece of work each, carrying its own answers. Out: the record of what wa
 - **`build-sheet-options-plugin.md`** — Options made plug-in, each option going in or coming out whole: the aim, the proposed shape, where the code stands, its steps in order, and its open questions. Out: a session building it starts here.
 - **`build-sheet-one-home-design-docs.md`** — one home for each passage the engine's design and the app's design both carry: every edit word for word, what was checked against the code, what it does not cover, the steps, the script that applies the edits, and the comparison script. Out: a session doing it starts here and reads nothing else.
 - **`build-sheet-app-log.md`** — the App's log: the decisions, the line shapes, how it is saved, every change word for word, the put-back, and the tests to prove. Out: the session building the log starts here and reads nothing else.
+- **`build-sheet-test-clock.md`** — the test clock build, a second copy of the app whose clock Patrick sets, for the long-run and mid-run tests: the decisions, every change word for word, the second app's build settings, the Mac check, and the phone tests by item. Out: the session building it starts here and reads nothing else.
+- **`build-sheet-merge-files.md`** — the three Merge files of test reminders for the same-evening tests, his real reminders kept: the decisions, what each file holds, the test-set script whole, the Mac check whole, the index lines, and what Patrick does with each file. Out: the session building them starts here and reads nothing else.
 
 ## Elsewhere
 

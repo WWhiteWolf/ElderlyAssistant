@@ -150,3 +150,16 @@ What it covered, and what the App's log showed:
 
 What it did not cover: a move off one of the listed holidays other than New
 Year's and Christmas, and the pages, which his daily use carries.
+
+## What is still to be tried, and how
+
+Built & To Be Tested 1 to 22 in `docs/pending.txt` holds what the phone
+has not yet shown. Two ways of trying it are written as build sheets in
+`docs-ref/build-sheets`, neither built yet. The same-evening lines, which
+need an alert to arrive, use three Merge files of test reminders brought
+in with Merge from Backup, his real reminders kept: `build-sheet-merge-files.md`,
+which says what each file holds and covers. The long-run and mid-run lines,
+the leap year, the spring clock change, a month away, a week-old backup,
+use a test clock build, a second app on his phone whose clock he sets, the
+banners not tested: `build-sheet-test-clock.md`, which lists its tests by
+item.

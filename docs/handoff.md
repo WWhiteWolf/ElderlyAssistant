@@ -48,6 +48,8 @@ in `docs/testing.md`. Replace and Merge were tried on the phone the same day,
 with his real backup and the exports, and did as designed. What is left of it
 is on his list, What's Next 1 in `docs/pending.txt`: Test 7's tick looked at
 the next morning, and the test reminders deleted when he is done with them.
+What is still to be tried, and the two ways of trying it, are under **What
+is open** below.
 The large changes, the User's Guide rewrite and the medicines log, are set
 aside for now, under Pending in `docs/pending.txt`.
 
@@ -132,9 +134,19 @@ bottom of the band sits at one place on every page. To try on the phone once
 it is built: open each page in turn and watch the bottom of the header stay
 put; tap the gear; turn the phone on Home and on Chalendar.
 
-**Built & To Be Tested's items 1 to 22 are not yet cleaned.** They still
-carry lines written for Claude, and two of them, 17 and 21, have nothing to
-try. It waits for his word.
+**Built & To Be Tested's items 1 to 22 are to be rewritten around the two
+ways of trying them, and that is the next piece.** The ways are settled and
+written as build sheets. The same-evening lines, which need an alert to
+arrive, use three Merge files of test reminders, A1 to C8, brought in with
+Merge from Backup so his real reminders stay: `build-sheet-merge-files.md`.
+The long-run and mid-run lines, the leap year, the spring clock change, a
+month away, a week-old backup, use a test clock build, a second app on his
+phone named Reminders Test whose clock he sets: `build-sheet-test-clock.md`.
+Both sheets are in `docs-ref/build-sheets` and are done; neither is built.
+In the cleanup, each item names the test reminders it uses and what he
+sees; the lines proved on 2026-12-22 go to What is done; items 15, 17 and
+20 have nothing to try. The banners are not tested in the test build, and
+it hands the phone its alerts as the real app does (his word).
 
 **Claude's to add, not yet written:** a fourth condition for
 `docs/check-docs.py`, that every sitting in the history has a Done line in

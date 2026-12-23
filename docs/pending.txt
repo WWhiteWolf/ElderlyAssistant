@@ -36,6 +36,16 @@ WHAT'S NEXT
    - Tomorrow morning, open the Weekly page. Test 7's tick should still show.
    - Delete the test reminders when you are done with them. Test 1, Test 2
      and Test 4 alert every evening until they are deleted.
+2. ITEMS 1 TO 22 UNDER BUILT & TO BE TESTED, REWRITTEN FOR YOU. Two ways of
+   trying them are settled and written up, nothing built yet. For the
+   same-evening ones: three files of test reminders, named A1 to C8, that
+   you bring in with Merge from Backup, your real reminders kept; each one
+   carries its instructions in its note. For the long-run ones, like the
+   leap year and the spring clock change: a second app on your phone,
+   Reminders Test, whose clock you set; the banners are not part of it, and
+   it sets its alerts as the real app does, at your word. The rewrite names
+   the test reminder each item uses and what you see, and moves the lines
+   proved on December 22 to Done.
 
 PENDING
 ------------------------------------------------------------------
@@ -714,6 +724,12 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+337. 265-new (2026-12-23) — Your two ideas for trying what is left taken
+    and written as build sheets: three Merge files of test reminders for
+    the same-evening tests, your real reminders kept; and a test clock
+    build, a second app whose clock you set, for the long-run tests, its
+    alerts left as the real app's at your word. The rewrite of Built & To
+    Be Tested 1 to 22 around them is What's Next 2.
 336. 263-new (2026-12-23) — Your ruling written down: every page opens with
     the one header, at one height and in one band, and a page that differs
     is brought to the others. Home and Chalendar brought to the others:
