@@ -13,6 +13,7 @@ import { Alert } from 'react-native';
 import { phoneStorage } from '../modules/phone-storage.ts';
 import { markSeen, noticeFor } from './health.ts';
 import type { Miss, NoticeSeen, RunRecord } from './health.ts';
+import { appNow } from '../constants/app-clock.ts';
 import { dayKeyOf } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
 import { sharePresentation } from './opening.ts';
@@ -50,7 +51,7 @@ async function readMisses(): Promise<Miss[]> {
  */
 async function presentHealthNotice(): Promise<void> {
     try {
-        const today = dayKeyOf(Date.now());
+        const today = dayKeyOf(appNow());
         const seen = await readSeen();
         const misses = await readMisses();
         const notice = noticeFor(await readLatestRun(), seen, today, misses);

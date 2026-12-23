@@ -13,6 +13,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { appNow } from '../../../constants/app-clock';
 import { useTheme } from '../../../constants/Themes';
 import { Theme } from '../../../constants/theme-colors';
 import { Popup } from '../../../components/Popup';
@@ -26,7 +27,7 @@ export default function HolidayDatesScreen() {
     const router = useRouter();
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const year = new Date().getFullYear();
+    const year = new Date(appNow()).getFullYear();
 
     // Not known while the typed dates cannot be read.
     const [holidays, setHolidays] = useState<Holiday[] | null>([]);
@@ -37,7 +38,7 @@ export default function HolidayDatesScreen() {
         const read = enteredHolidayDates();
         setHolidays(!read.knownBit ? null : newYearNoticeHolidays({
             items,
-            year: new Date().getFullYear(),
+            year: new Date(appNow()).getFullYear(),
             enteredList: read.dates,
         }));
     }, []));

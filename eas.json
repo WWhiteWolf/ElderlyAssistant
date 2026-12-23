@@ -12,6 +12,12 @@
     "preview": {
       "distribution": "internal"
     },
+    "testclock": {
+      "distribution": "internal",
+      "env": {
+        "APP_VARIANT": "testclock"
+      }
+    },
     "production": {
       "autoIncrement": true
     }

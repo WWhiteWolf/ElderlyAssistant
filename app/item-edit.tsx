@@ -22,6 +22,7 @@ import { Popup } from '../components/Popup';
 import { RemindersUnread, useSavedRemindersOnce } from '../components/SavedReminders';
 import { warnNameMissing, warnTypedDateNotReal } from '../components/save-messages';
 import ScreenOptionsSheet from '../components/ScreenOptionsSheet';
+import { appNow } from '../constants/app-clock';
 import { useTheme } from '../constants/Themes';
 import { APP_NAME } from '../constants/page-names';
 import { Theme } from '../constants/theme-colors';
@@ -73,12 +74,12 @@ const PICKER_HOUR = 12;
 const PICKER_TIME: TimeOfDay = { hour: PICKER_HOUR, minute: 0 };
 
 function noonToday(): Date {
-    return new Date(new Date().setHours(PICKER_HOUR, 0, 0, 0));
+    return new Date(new Date(appNow()).setHours(PICKER_HOUR, 0, 0, 0));
 }
 
 /** A new id, for a reminder or an early reminder: the moment it is made, as text. */
 function newId(): string {
-    return Date.now().toString();
+    return appNow().toString();
 }
 
 const BEFORE_PRESETS: ReminderPreset[] = [
@@ -118,7 +119,7 @@ export default function ItemEditScreen() {
     const [editKind, setEditKind] = useState<ReminderKind>(startKind);
     const [quarterlyStep, setQuarterlyStep] = useState<QuarterlyStepCode>('none');
     const [tempName, setTempName] = useState('');
-    const [pendingDay, setPendingDay] = useState(() => new Date().getDay());
+    const [pendingDay, setPendingDay] = useState(() => new Date(appNow()).getDay());
     // A new reminder of a kind that always has a time opens with it set. The
     // table says which those are.
     const [pendingTime, setPendingTime] = useState<TimeOfDay | null>(() =>
@@ -215,7 +216,7 @@ export default function ItemEditScreen() {
                 // A kind that keeps a year of birth shows that year in the box.
                 const year =
                     keepsBirthYearOf(found.kind)
-                        ? (birthYearOf(found, new Date().getFullYear()) ?? saved.year)
+                        ? (birthYearOf(found, new Date(appNow()).getFullYear()) ?? saved.year)
                         : saved.year;
                 setPendingDate(civilDate(year, saved.month, saved.day, PICKER_HOUR, 0));
             }
@@ -333,7 +334,7 @@ export default function ItemEditScreen() {
     // Save checks the form as it stands at the tap, at that one moment, as
     // the save itself does.
     const save = () => {
-        const now = Date.now();
+        const now = appNow();
         // The keyboard goes away first, so it cannot sit over the pop-up with
         // its box hidden behind it (Patrick, 171-new).
         Keyboard.dismiss();

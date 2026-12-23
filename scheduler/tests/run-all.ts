@@ -76,6 +76,7 @@ import { runComingUpTests } from './comingup.test.ts';
 import { runRowShownTests } from './rowshown.test.ts';
 import { runTestSetTests } from './testset.test.ts';
 import { runMergeSetTests } from './mergesets.test.ts';
+import { runAppClockTests } from './appclock.test.ts';
 
 async function runAll(): Promise<void> {
     console.log('\nReconcile');
@@ -251,6 +252,9 @@ runWaitTests();
 
     console.log('\nThe Merge sets brought in through Merge');
     runMergeSetTests();
+
+    console.log("\nThe app's clock");
+    runAppClockTests();
 
     report();
 }

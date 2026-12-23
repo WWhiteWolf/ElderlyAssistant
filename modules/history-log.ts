@@ -23,6 +23,7 @@ import {
     type SavedListRead,
     type SavedListStore,
 } from './saved-list-store.ts';
+import { appNow } from '../constants/app-clock.ts';
 import { dayKeyOf, noonOfDayKey, timeOfDayOf, timeOfDayOrder, timeOfDayText, type TimeOfDay } from '../constants/dates.ts';
 import { SAVED, type SavedNameText } from '../constants/saved-names.ts';
 import { doneLogDays } from '../scheduler/done-log.ts';
@@ -153,7 +154,7 @@ function linesInBackup(text: string | null): LogLine[] {
 /** The lines with new ones on top, the last one given highest, each with an id of its own. */
 function withLinesAdded(lines: LogLine[], added: Omit<ReminderLine, 'id'>[]): LogLine[] {
     const taken = new Set(lines.map((line) => line.id));
-    let next = Date.now();
+    let next = appNow();
     const made = added.map((line): LogLine => {
         while (taken.has(String(next))) next += 1;
         const id = String(next);

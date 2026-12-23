@@ -14,6 +14,7 @@ import {
     weekdayComesOnOf,
     weekdayPickedOf,
 } from '../scheduler/translators/translate.ts';
+import { appNow } from '../constants/app-clock.ts';
 import { NO_TIME_HOUR, NO_TIME_MINUTE, daysInMonth, type TimeOfDay } from '../constants/dates.ts';
 import { quarterlyStepDaysOf } from '../scheduler/inputshape.ts';
 import type { QuarterlyStepCode } from '../scheduler/inputshape.ts';
@@ -144,7 +145,7 @@ export type AssembleFormParts = {
 
 export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     const kind = parts.editKind;
-    const now = parts.nowMs ?? Date.now();
+    const now = parts.nowMs ?? appNow();
     const base: ReminderItem = parts.existing ?? {
         id: parts.id,
         kind,

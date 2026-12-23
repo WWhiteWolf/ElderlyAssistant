@@ -23,6 +23,7 @@ import {
 } from './reminder-list-storage';
 import { mergeWith, replaceWith, type CheckedBackup, type MergeOutcome } from './backup-restore';
 import { changeNotSaved, logLineNotSaved, savedOrSaid, tapOn } from './not-saved';
+import { appNow } from '../constants/app-clock';
 import { SAVED } from '../constants/saved-names';
 import { movedWithin } from './list-move';
 import { phoneStorage } from './phone-storage';
@@ -36,7 +37,7 @@ export type { SavedReminderListRead };
 
 /** The Snooze pop-up's choices now: each one the save will take. */
 export function snoozeChoicesOf(item: ReminderItem): PushBackChoice[] {
-    return pushBackChoicesNow(item, Date.now());
+    return pushBackChoicesNow(item, appNow());
 }
 
 export type { RowShown } from '../scheduler/shown-on-date';
@@ -49,7 +50,7 @@ export type { RowShown } from '../scheduler/shown-on-date';
  * evening, which place an early reminder with no time.
  */
 export function rowsShownNow(items: ReminderItem[], clockTimes: ClockTimes): Record<string, RowShown> {
-    const now = Date.now();
+    const now = appNow();
     const shown: Record<string, RowShown> = {};
     for (const one of items) shown[one.id] = rowShownAt(one, now, clockTimes);
     return shown;
@@ -114,7 +115,7 @@ export async function applyReminderChange(
  * phone. What it does, and in what order, is in `modules/backup-restore.ts`.
  */
 export function replaceFromBackup(backup: CheckedBackup): Promise<boolean> {
-    return replaceWith(backup, Date.now(), {
+    return replaceWith(backup, appNow(), {
         rollDay: runDailyReset,
         inListTurn: takeReminderListTurn,
         storage: phoneStorage,
@@ -122,7 +123,7 @@ export function replaceFromBackup(backup: CheckedBackup): Promise<boolean> {
         putHolidayDates: typedDateStore.replaceDates,
         setAlerts,
     }).then(async (allIn) => {
-        await appLog.appLine({ at: Date.now(), what: 'replace' });
+        await appLog.appLine({ at: appNow(), what: 'replace' });
         return allIn;
     });
 }
@@ -144,9 +145,9 @@ export async function mergeFromBackup(backup: CheckedBackup): Promise<MergeOutco
     });
     if (merge.outcome === 'merged') {
         await setAlerts();
-        await appLog.appLine({ at: Date.now(), what: 'merge', count: added.length });
+        await appLog.appLine({ at: appNow(), what: 'merge', count: added.length });
         await Promise.all(added.map((one) => appLog.itemLine({
-            at: Date.now(), id: one.id, kind: one.kind, name: one.label, what: 'made', from: 'page',
+            at: appNow(), id: one.id, kind: one.kind, name: one.label, what: 'made', from: 'page',
         })));
     }
     return merge;
@@ -174,7 +175,7 @@ export async function snoozeReminder(
         changed = null;
         return list.map((one) => {
             if (one.id !== id) return one;
-            const waited = pushBackTapped(one, due, push, Date.now(), tap);
+            const waited = pushBackTapped(one, due, push, appNow(), tap);
             if (waited === null) return one;
             changed = waited;
             return waited;
@@ -183,7 +184,7 @@ export async function snoozeReminder(
         const waited: ReminderItem | null = changed;
         if (waited === null) return;
         await appLog.itemLine({
-            at: Date.now(),
+            at: appNow(),
             id,
             kind: waited.kind,
             name: waited.label,
@@ -211,7 +212,7 @@ async function saveTap(
     what: string | undefined,
     tap: TapPlace,
 ): Promise<void> {
-    const tappedAt = Date.now();
+    const tappedAt = appNow();
     let taken: { before: ReminderItem; fire: number | null }[] = [];
     await applyReminderChange((list) => {
         taken = [];
@@ -255,7 +256,7 @@ export function markReminderDone(id: string, due: number | null, tap: TapPlace, 
  * judges the same days.
  */
 export async function markReminderNotDone(id: string): Promise<void> {
-    const tappedAt = Date.now();
+    const tappedAt = appNow();
     let undone: Unchecked | null = null;
     await applyReminderChange((list) => {
         undone = null;
@@ -288,7 +289,7 @@ export async function saveReminderItem(next: ReminderItem): Promise<boolean> {
             ? list.map((one) => (one.id === next.id ? next : one))
             : [...list, next];
     }, undefined, () => appLog.itemLine({
-        at: Date.now(),
+        at: appNow(),
         id: next.id,
         kind: next.kind,
         name: next.label,
@@ -307,7 +308,7 @@ export async function deleteReminder(id: string): Promise<void> {
         const taken: ReminderItem | null = gone;
         if (taken === null) return;
         await appLog.itemLine({
-            at: Date.now(), id, kind: taken.kind, name: taken.label, what: 'deleted', from: 'page',
+            at: appNow(), id, kind: taken.kind, name: taken.label, what: 'deleted', from: 'page',
         });
     });
 }
@@ -323,7 +324,7 @@ export async function deleteMissedTimes(id: string, days: number[]): Promise<voi
         const taken: ReminderItem | null = from;
         if (taken === null) return;
         await Promise.all(days.map((day) => appLog.itemLine({
-            at: Date.now(), id, kind: taken.kind, name: taken.label,
+            at: appNow(), id, kind: taken.kind, name: taken.label,
             what: 'miss-deleted', due: day, from: 'page',
         })));
     });
@@ -356,11 +357,11 @@ export async function recordEarlyOk(
 
 /** True when Skip on this time would be taken: Skip sits in the Snooze pop-up then. */
 export function canSkipNow(item: ReminderItem, due: number | null): boolean {
-    return skipTapped(item, due, Date.now(), 'list') !== null;
+    return skipTapped(item, due, appNow(), 'list') !== null;
 }
 
 export function shownOnDaily(item: ReminderItem) {
-    return onDailyToday(item, Date.now());
+    return onDailyToday(item, appNow());
 }
 
 /** The days this item falls on in the month, from the engine's own calendar. */

@@ -27,6 +27,7 @@
 // tree is asked about. Which year a Birthday falls in next is the calendar
 // code's work, walked from the saved year.
 
+import { appNow } from '../../constants/app-clock.ts';
 import { dayThatExistsOn, fullDateText, savedDayOf, timeOfDayOf, timeOfDayOrNoonOf, timeOn, twelveHourTime } from '../../constants/dates.ts';
 import { PAGE_LABELS } from '../../constants/page-names.ts';
 import type {
@@ -654,7 +655,7 @@ export function isCurrentSavedKind(value: unknown): value is ReminderItem['kind'
  */
 export function sanitizeCurrentReminderItem(
     value: unknown,
-    nowMs: number = Date.now(),
+    nowMs: number = appNow(),
 ): ReminderItem | null {
     if (!value || typeof value !== 'object') return null;
     const candidate = value as { id?: unknown; kind?: unknown };
@@ -685,7 +686,7 @@ export interface CheckedReminderList {
  */
 export function sanitizeCurrentReminderItems(
     value: unknown[],
-    nowMs: number = Date.now(),
+    nowMs: number = appNow(),
 ): CheckedReminderList {
     const kept: ReminderItem[] = [];
     const leftOut: unknown[] = [];

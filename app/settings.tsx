@@ -19,13 +19,16 @@ import { Popup } from '../components/Popup';
 import { ReadFailure } from '../components/ReadFailure';
 import { useReadWhenSeen } from '../components/SavedReminders';
 import { warnYourNameMissing } from '../components/save-messages';
-import { twelveHourTime, type TimeOfDay } from '../constants/dates';
+import { appNow } from '../constants/app-clock';
+import { TEST_CLOCK_BUILD } from '../constants/build-variant';
+import { DAY_NAMES, civilDayOf, fullDateText, timeOfDayAt, timeOn, twelveHourTime, twelveHourTimeOf, weekdayOf, type TimeOfDay } from '../constants/dates';
 import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme, useThemeControls } from '../constants/Themes';
 import { LOOK_STEPS_EACH_WAY, Theme } from '../constants/theme-colors';
 import { phoneStorage } from '../modules/phone-storage';
 import { isYesParam } from '../modules/page-params';
 import { setAlerts } from '../modules/reminder-items';
+import { THE_CLOCK, clearTestClock, setTestClock, testClockSet } from '../modules/test-clock';
 import { readUserName, writeUserName } from '../modules/user-name';
 import { readClockTimes, writeClockTime } from '../scheduler/clocktimes';
 import type { ClockTimes } from '../scheduler/leadmoments';
@@ -49,6 +52,12 @@ const CLOCK_TIME_ROWS: { which: keyof ClockTimes; label: string; hint: string }[
     { which: 'midday', label: 'Midday Reminder Time', hint: 'Used by "Day Before" / "2 Days Before" alerts' },
     { which: 'evening', label: 'Evening Reminder Time', hint: 'Used by "Night Before" / week / month alerts' },
 ];
+
+/** The app's clock as the Test Clock row shows it: "Sun, Mar 14, 2027 at 2:31 AM". */
+function appClockText(stamp: number): string {
+    const on = civilDayOf(stamp);
+    return `${DAY_NAMES[weekdayOf(on)]}, ${fullDateText(on.year, on.month, on.day)} at ${twelveHourTimeOf(stamp)}`;
+}
 
 // Every step has its own word, so the last tap is seen to land (Patrick,
 // finding 108). The end words belong to the last step either way.
@@ -223,6 +232,11 @@ export default function SettingsScreen() {
     const [showTimeModal, setShowTimeModal] = useState(false);
     const [editingWhich, setEditingWhich] = useState<keyof ClockTimes>('morning');
     const [pendingTime, setPendingTime] = useState<TimeOfDay | null>(null);
+    // The Test Clock pop-up, in the test clock build only: the day and the
+    // clock time being picked for the app's clock.
+    const [showClockModal, setShowClockModal] = useState(false);
+    const [pendingClockDay, setPendingClockDay] = useState<Date>(() => new Date(appNow()));
+    const [pendingClockTime, setPendingClockTime] = useState<TimeOfDay>(() => timeOfDayAt(appNow()));
     // Feedback opens from its Settings row, from this page's own could-not-read
     // warning, and as the page opens when another page's warning sends someone
     // here with `openFeedback`.
@@ -264,7 +278,7 @@ export default function SettingsScreen() {
 
     const saveTime = async () => {
         if (pendingTime === null) return;
-        if (!(await writeClockTime(phoneStorage, editingWhich, pendingTime, Date.now()))) return;
+        if (!(await writeClockTime(phoneStorage, editingWhich, pendingTime, appNow()))) return;
         await readNameAndTimes();
         await setAlerts();
         setShowTimeModal(false);
@@ -279,6 +293,36 @@ export default function SettingsScreen() {
         setEditingName(false);
         await readNameAndTimes();
         Alert.alert('Saved', 'Your name has been updated.');
+    };
+
+    const openClockEditor = () => {
+        const now = appNow();
+        setPendingClockDay(new Date(now));
+        setPendingClockTime(timeOfDayAt(now));
+        setShowClockModal(true);
+    };
+
+    // The clock set, the scheduler runs as it does after a Settings time: the
+    // day rolls over and the alerts are set. The opening notice speaks at the
+    // next opening.
+    const saveClock = async () => {
+        const moment = timeOn(civilDayOf(pendingClockDay.getTime()), pendingClockTime.hour, pendingClockTime.minute);
+        const outcome = await setTestClock(moment);
+        if (outcome === 'behind') {
+            Alert.alert(THE_CLOCK, "The app's clock can only be set ahead of the phone's time.");
+            return;
+        }
+        if (outcome !== 'set') return;
+        setShowClockModal(false);
+        await setAlerts();
+    };
+
+    // The page reads again after the clock is put back, as after each save,
+    // so its rows show the phone's time at once.
+    const backToPhoneTime = async () => {
+        if (!(await clearTestClock())) return;
+        await readNameAndTimes();
+        await setAlerts();
     };
 
     return (
@@ -426,6 +470,29 @@ export default function SettingsScreen() {
                         </TouchableOpacity>
                     </Card>
 
+                    {TEST_CLOCK_BUILD && (
+                        <>
+                            <Text style={styles.sectionHeader}>Test Clock</Text>
+                            <Card atPageWidth>
+                                <TouchableOpacity style={styles.settingRow} onPress={openClockEditor}>
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={styles.settingLabel}>{THE_CLOCK}</Text>
+                                        <Text style={styles.settingHint}>{testClockSet() ? "Running ahead of the phone's clock" : "The phone's own time"}</Text>
+                                    </View>
+                                    <Text style={styles.settingValue}>{appClockText(appNow())}</Text>
+                                </TouchableOpacity>
+                                {testClockSet() && (
+                                    <TouchableOpacity style={[styles.settingRow, styles.settingRowBorder]} onPress={backToPhoneTime}>
+                                        <View style={{ flex: 1 }}>
+                                            <Text style={styles.settingLabel}>{"Back to the phone's time"}</Text>
+                                        </View>
+                                        <Text style={styles.settingArrow}>›</Text>
+                                    </TouchableOpacity>
+                                )}
+                            </Card>
+                        </>
+                    )}
+
                     <Text style={styles.versionText}>{APP_NAME}{appVersion ? ` v${appVersion}` : ''}</Text>
 
                 </ScrollView>
@@ -443,6 +510,25 @@ export default function SettingsScreen() {
                             mode="time"
                             time={pendingTime ?? undefined}
                             onTimeChange={setPendingTime}
+                            timeLabel="Time"
+                        />
+                    </Popup>
+                </Cover>
+                <Cover visible={showClockModal}>
+                    <Popup
+                        title={THE_CLOCK}
+                        quiet="Cancel"
+                        onQuiet={() => setShowClockModal(false)}
+                        solid="Save"
+                        onSolid={saveClock}
+                    >
+                        <DateTimeControl
+                            mode="datetime"
+                            value={pendingClockDay}
+                            onChange={setPendingClockDay}
+                            time={pendingClockTime}
+                            onTimeChange={setPendingClockTime}
+                            dateLabel="Day"
                             timeLabel="Time"
                         />
                     </Popup>

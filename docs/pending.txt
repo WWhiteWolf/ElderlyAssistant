@@ -69,6 +69,20 @@ in docs/handoff-history.md.
    band like every other page; the month gives up the strip's height. To
    try: open each page in turn and watch the bottom of the header stay put;
    tap the gear; turn the phone on Home and on Chalendar.
+2. REMINDERS TEST, THE SECOND APP WHOSE CLOCK YOU SET. Written on the Mac
+   from its sheet: one clock the whole app asks, a Test Clock section on
+   its Settings page, its own name and app id so it sits beside Daily
+   Reminders with its own reminders, and a Mac check that fails if any part
+   of the app asks the phone's clock directly. The real app gets the same
+   code; nothing in it changes but the road the time comes by. Yours to
+   build, from the project folder, after the commit:
+       eas build --platform ios --profile testclock
+   The build page gives an install link to open on the phone.
+   The first build for the new app id asks EAS to make its credentials; answer as your production build did.
+   If it says no device is registered, run eas device:create once; it registers your phone through a link opened on it.
+   To try: Settings in Reminders Test shows the Test Clock section, and the real app's does not.
+   Set the clock a day ahead, leave the app and come back: the opening notice speaks for what the day roll found.
+   The Clock tests themselves are under Built & To Be Tested.
 
 
 BUILT & TO BE TESTED
@@ -78,7 +92,8 @@ Each of these is on your phone, in build 144, build 147, build 150 or build
 changed is in What is done, and the fuller story is in docs/handoff-history.md.
 
 Items 1 to 19 are tried in two ways. The three files are ready to make on
-the Mac; Reminders Test is written up and not yet built.
+the Mac; Reminders Test is written and waits for your build, under Waiting
+to Be Built 2.
 - Three files of test reminders, A, B and C. Each is made on the Mac a few
   minutes before you use it, from the project folder, with the moment you
   will tap Merge and the file's name, evening-one, evening-two or
@@ -794,6 +809,15 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+340. 268-new (2026-12-23) — Reminders Test, the second app whose clock you
+    set, written from its sheet on the Mac under one go for the whole sheet:
+    one clock the whole app asks, the Test Clock section on its Settings
+    page, its own name and app id, and a Mac check that fails if any part of
+    the app asks the phone's clock directly. Three places where the sheet
+    took the shorter road were fixed as it was written. The suite passes
+    1104 of 1104. Nothing is built; Waiting to Be Built 2 says how. The old
+    list of where the app asked the clock was retired to the reference
+    folder, since the app now asks it in one place.
 339. 267-new (2026-12-23) — The three Merge files written from their sheet,
     on the Mac: the test-set script now makes the Replace set or any one of
     the three Merge files by its name, a Mac check proves each file, and

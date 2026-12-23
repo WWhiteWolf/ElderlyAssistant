@@ -30,6 +30,7 @@ import { remindersFor } from './remindersfor.ts';
 import { readClockTimes } from './clocktimes.ts';
 import { withMissedDays } from './shown-on-date.ts';
 import type { ReminderItem } from '../modules/reminder-types.ts';
+import { appNow } from '../constants/app-clock.ts';
 import { dayKeyOf, startOfDay } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
 import { needsAppointmentTurn, oneTimesAsAppointments } from '../modules/one-time-to-appointment.ts';
@@ -106,7 +107,7 @@ function needsSplit(item: ReminderItem, now: number): boolean {
  */
 async function splitOldBirthYears(): Promise<void> {
     try {
-        const now = Date.now();
+        const now = appNow();
         const saved = await readSavedReminderItems();
         if (saved.failed || !saved.items.some((one) => needsSplit(one, now))) return;
         await changeSavedReminderItems((items) =>
@@ -127,7 +128,7 @@ async function deleteBucketList(): Promise<void> {
     try {
         const saved = await readSavedReminderItems();
         if (!saved.failed && saved.items.some(isBucketListLine)) {
-            const at = Date.now();
+            const at = appNow();
             let deleted: ReminderItem[] = [];
             await changeSavedReminderItems((items) => {
                 const parted = bucketListTakenOff(items);
@@ -155,14 +156,14 @@ async function turnOneTimesIntoAppointments(): Promise<void> {
     try {
         const saved = await readSavedReminderItems();
         if (saved.failed || !saved.items.some(needsAppointmentTurn)) return;
-        await changeSavedReminderItems((items) => oneTimesAsAppointments(items, Date.now()));
+        await changeSavedReminderItems((items) => oneTimesAsAppointments(items, appNow()));
     } catch {
         // Quiet: it tries again the next time the app opens.
     }
 }
 
 async function rollTheDayOver(): Promise<RunFault[]> {
-    const now = new Date();
+    const now = new Date(appNow());
     const today = dayKeyOf(now.getTime());
     const faults: RunFault[] = [];
 
@@ -224,7 +225,7 @@ async function rollTheDayOver(): Promise<RunFault[]> {
 async function runCycleReset(): Promise<void> {
     try {
         await changeSavedReminderItems((items) => {
-            const now = Date.now();
+            const now = appNow();
             return clearSpentMisses(clearSpentTicks(clearSpentSnoozes(items, now), now), now);
         });
     } catch {
@@ -305,7 +306,7 @@ async function recordMisses(items: MissableItem[]): Promise<void> {
  * fired, so no expected reminder is being lost.
  */
 export async function sweepPresentedBanners(doneItemIds: string[]): Promise<RunFault[]> {
-    const startOfToday = startOfDay(Date.now());
+    const startOfToday = startOfDay(appNow());
 
     const removable = async (): Promise<string[]> => {
         const presented = await Notifications.getPresentedNotificationsAsync();
@@ -553,7 +554,7 @@ async function runOnce(): Promise<Plan | null> {
         const permission = await Notifications.getPermissionsAsync();
         if (!permission.granted) {
             await recordRun({
-                at: Date.now(),
+                at: appNow(),
                 faults: [{ kind: 'permission' }],
                 created: 0,
                 cancelled: 0,
@@ -566,7 +567,7 @@ async function runOnce(): Promise<Plan | null> {
 
         faults.push(...(await bringListUpToDate()));
 
-        const now = Date.now();
+        const now = appNow();
         const gathered = await gatherWanted(now);
         faults.push(...gathered.faults);
 
@@ -598,7 +599,7 @@ async function runOnce(): Promise<Plan | null> {
         return plan;
     } catch {
         await recordRun({
-            at: Date.now(),
+            at: appNow(),
             faults: [{ kind: 'stopped' }],
             created: 0,
             cancelled: 0,

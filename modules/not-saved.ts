@@ -15,6 +15,7 @@
 // Plain, with no React Native of its own, so the Mac tests load it; they
 // hand in where the lines go.
 
+import { appNow } from '../constants/app-clock.ts';
 import { SAVED, type SavedNameText } from '../constants/saved-names.ts';
 import { appLog, type AppLine } from './app-log.ts';
 import { SavedListUnread } from './saved-list-store.ts';
@@ -98,11 +99,11 @@ export async function savedOrSaid(
     for (;;) {
         try {
             await save();
-            void recordSave({ at: Date.now(), what: 'saved', which });
+            void recordSave({ at: appNow(), what: 'saved', which });
             return true;
         } catch (problem) {
             const said = words(problem);
-            void recordSave({ at: Date.now(), what: 'not-saved', which, said, problem: problemText(problem) });
+            void recordSave({ at: appNow(), what: 'not-saved', which, said, problem: problemText(problem) });
             const tryAgain = await sayInTurn(async () => (await sayer)(said));
             if (!tryAgain) return false;
         }

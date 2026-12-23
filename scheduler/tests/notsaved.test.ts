@@ -1,9 +1,5 @@
 // Tests for a save that fails: what is put back, and what the person is told.
 
-import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { SAVED } from '../../constants/saved-names.ts';
 import type { AppLine } from '../../modules/app-log.ts';
 import { markGuideSeen, readGuideSeen } from '../../modules/guide-seen.ts';
@@ -25,6 +21,7 @@ import { createSavedReminderListStore } from '../../modules/reminder-list-storag
 import { SavedListUnread } from '../../modules/saved-list-store.ts';
 import { writeUserName } from '../../modules/user-name.ts';
 import { writeClockTime } from '../clocktimes.ts';
+import { appFiles } from './app-files.ts';
 import { itemsRead } from './helpers.ts';
 import { assert, assertSame, asyncTest, test } from './runner.ts';
 import { savesIn } from './saves-in.ts';
@@ -59,21 +56,6 @@ function answering(...answers: boolean[]): string[] {
         return answers.shift() ?? false;
     });
     return said;
-}
-
-const PROJECT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-
-/** Every file of the app's own code, by its place in the project. The tests are left out. */
-function appFiles(): Record<string, string> {
-    const files: Record<string, string> = {};
-    for (const folder of ['app', 'components', 'constants', 'modules', 'scheduler']) {
-        for (const entry of readdirSync(join(PROJECT, folder), { recursive: true, withFileTypes: true })) {
-            const place = relative(PROJECT, join(entry.parentPath, entry.name));
-            if (!entry.isFile() || !/\.tsx?$/.test(place) || place.startsWith(join('scheduler', 'tests'))) continue;
-            files[place] = readFileSync(join(PROJECT, place), 'utf8');
-        }
-    }
-    return files;
 }
 
 /**

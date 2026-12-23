@@ -8,6 +8,7 @@ import { readBackupSettings } from './backup-settings';
 import { reminderLogs } from './history-log';
 import { homeOrderText, readHomeArrangement } from './home-badges';
 import { readSavedReminderItems } from './reminder-list-storage';
+import { appNow } from '../constants/app-clock';
 import { dayKeyOf, twentyFourHourTime } from '../constants/dates';
 import { APP_NAME, pageLabelFor } from '../constants/page-names';
 import { ownWayByName } from '../constants/saved-names';
@@ -39,7 +40,7 @@ async function saveBackupIntoChosenFolder(json: string, fileName: string): Promi
 
 async function shareBackup(data: BackupData): Promise<void> {
     try {
-        const now = new Date();
+        const now = new Date(appNow());
         const json = backupFileText(data, now);
         const fileName = backupFileName(now);
 
@@ -84,7 +85,7 @@ export async function exportBackup(): Promise<void> {
             readHomeArrangement(phoneStorage),
             reminderLogs.forBackup(),
         ]);
-        const now = Date.now();
+        const now = appNow();
         await appLog.appLine({ at: now, what: 'export' });
         // When the reminders cannot be read their entry is left out, so the
         // file still carries the settings, the logs and the app's own record

@@ -12,8 +12,10 @@ import { showNewYearNotice } from '../modules/options/holidays/new-year-notice';
 import { alertShowingNow, pagesOpenAre } from '../modules/alert-showing';
 import { refreshApplePurchase } from '../modules/apple-purchase';
 import { NOT_SAVED_TITLE, TRY_AGAIN, notSavedIsSaidBy } from '../modules/not-saved';
+import { appNow } from '../constants/app-clock';
 import { appLog } from '../modules/app-log';
 import { phoneStorage } from '../modules/phone-storage';
+import { readTestClock } from '../modules/test-clock';
 import {
     markReminderDone,
     recordEarlyOk,
@@ -45,11 +47,12 @@ Notifications.setNotificationHandler({
   handleNotification: async () => alertShowingNow(),
 });
 
-// The launch picture stays up until the saved look has been read, so the
-// first page drawn already has the person's own colors and a dark theme
-// never flashes light. It is let go in RootHousing, the moment the look is
-// on. The look is always read to an answer, saved or the app's own, so the
-// picture cannot stay up for good.
+// The launch picture stays up until the saved look and the app's clock have
+// been read, so the first page drawn already has the person's own colors and
+// a dark theme never flashes light. It is let go in RootHousing, the moment
+// the look is on and the clock is read. The look is always read to an answer,
+// saved or the app's own, and the clock's read always ends, so the picture
+// cannot stay up for good.
 void SplashScreen.preventAutoHideAsync().catch(() => {
   // The picture is already held or already gone; either way the opening
   // goes on.
@@ -70,19 +73,26 @@ function RootHousing() {
   const router = useRouter();
   const rootNavigationState = useRootNavigationState();
   const { preferencesReady } = useThemeControls();
-  const housingReady = preferencesReady && rootNavigationState?.key != null;
+  const [clockReady, setClockReady] = useState(false);
+  const housingReady = preferencesReady && clockReady && rootNavigationState?.key != null;
   const [openingReady, setOpeningReady] = useState(false);
   const response = Notifications.useLastNotificationResponse();
   const appStateRef = useRef(AppState.currentState);
   const initialOpeningStartedRef = useRef(false);
 
-  // The saved look is on; the launch picture can go.
+  // The app's clock is read before anything draws or asks the time. In the
+  // real app there is nothing to read, and this is over at once.
   useEffect(() => {
-    if (!preferencesReady) return;
+    void readTestClock().finally(() => setClockReady(true));
+  }, []);
+
+  // The saved look is on and the clock is read; the launch picture can go.
+  useEffect(() => {
+    if (!preferencesReady || !clockReady) return;
     void SplashScreen.hideAsync().catch(() => {
       // Already gone; nothing to let go of.
     });
-  }, [preferencesReady]);
+  }, [preferencesReady, clockReady]);
 
   // How the app says that something the person did was not saved. An alert's
   // button can work with the app closed, so it waits until the app is in front
@@ -142,7 +152,7 @@ function RootHousing() {
     // The opening's work, the same at every opening.
     const openingWork = {
       askApplePurchase: () => { void refreshApplePurchase(); },
-      logOpened: () => appLog.opened(Date.now()),
+      logOpened: () => appLog.opened(appNow()),
       readHolidayDates: typedDateStore.readWhileUnread,
       runScheduler,
       showHealthNotice,
@@ -250,16 +260,18 @@ function RootHousing() {
     {/* Every page draws its own header and none slides away, said once for
         all of them. Only the two pages drawn over their opener need settings
         of their own; every other page is its file, with nothing to add. */}
-    <Stack
-      screenOptions={{ headerShown: false, orientation: Platform.OS === 'android' ? 'portrait_up' : 'default', gestureEnabled: false, fullScreenGestureEnabled: false }}
-      screenListeners={{
-        state: (change) => pagesOpenAre(change.data.state.routes.map((page) => page.name), SEE_THROUGH_PAGES),
-      }}
-    >
-      {SEE_THROUGH_PAGES.map((name) => (
-        <Stack.Screen key={name} name={name} options={SEE_THROUGH_PAGE} />
-      ))}
-    </Stack>
+    {clockReady && (
+      <Stack
+        screenOptions={{ headerShown: false, orientation: Platform.OS === 'android' ? 'portrait_up' : 'default', gestureEnabled: false, fullScreenGestureEnabled: false }}
+        screenListeners={{
+          state: (change) => pagesOpenAre(change.data.state.routes.map((page) => page.name), SEE_THROUGH_PAGES),
+        }}
+      >
+        {SEE_THROUGH_PAGES.map((name) => (
+          <Stack.Screen key={name} name={name} options={SEE_THROUGH_PAGE} />
+        ))}
+      </Stack>
+    )}
     </CoverRoot>
   );
 }

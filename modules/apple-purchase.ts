@@ -6,6 +6,7 @@ import {
     priceShown,
     type AppleStanding,
 } from './purchase-standing';
+import { appNow } from '../constants/app-clock';
 import { SAVED } from '../constants/saved-names';
 
 let standing: AppleStanding | null = null;
@@ -159,7 +160,7 @@ async function standingNow(): Promise<AppleStanding | null> {
 /** True when this add or change must stop. Opens the notice. */
 export async function addingAndChangingWaits(): Promise<boolean> {
     const current = await standingNow();
-    const waits = addingAndChangingWaitsNow(Platform.OS === 'ios', current, new Date());
+    const waits = addingAndChangingWaitsNow(Platform.OS === 'ios', current, new Date(appNow()));
     if (!waits) return false;
     openPurchaseNotice();
     void refreshApplePurchase();

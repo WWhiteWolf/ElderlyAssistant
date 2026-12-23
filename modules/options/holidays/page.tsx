@@ -21,6 +21,7 @@ import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'r
 import { Card } from '../../../components/Card';
 import DateTimeControl from '../../../components/DateTimeControl';
 import { warnNameMissing, warnTypedDateNotReal } from '../../../components/save-messages';
+import { appNow } from '../../../constants/app-clock';
 import { useTheme } from '../../../constants/Themes';
 import { Theme } from '../../../constants/theme-colors';
 import { dateTextIn, noonOn } from '../../../constants/dates';
@@ -43,7 +44,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
     const theme = useTheme();
     const styles = makeStyles(theme);
     // The page shows and takes this year's dates only (Patrick, 181-new).
-    const thisYear = new Date().getFullYear();
+    const thisYear = new Date(appNow()).getFullYear();
     const [pickingPlace, setPickingPlace] = useState(false);
     // The one box open on the page: a holiday's by its id, a day of one's
     // own's by its place in the list, or a new day's draft.
@@ -213,7 +214,7 @@ export default function HolidaysPage({ value, onChange, kindFacts }: OptionPageP
                         {adding && (
                             <View style={[styles.inset, styles.newOwnDay, ownDays.length > 0 && styles.rowBorder]}>
                                 <OwnDayDraft
-                                    start={ownDayOn('', new Date(), comesOnce)}
+                                    start={ownDayOn('', new Date(appNow()), comesOnce)}
                                     year={thisYear}
                                     comesOnce={comesOnce}
                                     onSave={addOwnDay}

@@ -4,6 +4,7 @@ import { InputLabel } from './lettering';
 import { Chip } from './OptionPageParts';
 import { Popup } from './Popup';
 import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { appNow } from '../constants/app-clock';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import {
@@ -218,7 +219,7 @@ export default function DateTimeControl({
 
     const openSpinner = (which: '12h' | '24h') => {
         if (time === undefined) return;
-        if (Date.now() < ignoreOpenUntil.current) return;
+        if (appNow() < ignoreOpenUntil.current) return;
         Keyboard.dismiss();
         wasAsleepAtOpen.current = timeAsleep;
         setDraft({ ...time });
@@ -226,7 +227,7 @@ export default function DateTimeControl({
     };
 
     const finishWheels = (keep: boolean) => {
-        ignoreOpenUntil.current = Date.now() + 500;
+        ignoreOpenUntil.current = appNow() + 500;
         if (keep && draft !== null && openWheels !== null) {
             onTimeChange?.(draft, openWheels);
         } else if (!keep && wasAsleepAtOpen.current) {

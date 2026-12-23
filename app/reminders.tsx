@@ -26,6 +26,7 @@ import { HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
 import { Popup } from '../components/Popup';
 import { ReadFailure } from '../components/ReadFailure';
 import { useReadWhenSeen, useSavedReminders } from '../components/SavedReminders';
+import { appNow } from '../constants/app-clock';
 import { useTheme } from '../constants/Themes';
 import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { Theme } from '../constants/theme-colors';
@@ -88,7 +89,7 @@ export default function RemindersScreen() {
         const rows = queue
             .map((entry) => toPending(entry))
             .filter((row): row is PendingReminder => row !== null);
-        const at = Date.now();
+        const at = appNow();
         setHolding({ groups: groupByWhen(rows, at), held: queue.length, hidden: queue.length - rows.length, at });
     }, []));
 

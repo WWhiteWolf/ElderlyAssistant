@@ -17,6 +17,63 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 268-new (2026-12-23): the test clock build written from its sheet, on the Mac — one app clock that every place asks, the Test Clock section in Settings, the second app's own name and id, a Mac check that only the clock asks the phone; three shorter roads in the sheet fixed; one go for the whole sheet; the clock-places document retired; his words on shorthand, a fourth time
+
+The session opened on writing the test clock build from its sheet. The read
+was the master hand-off, the hand-off, the index, the rules for writing and
+for code, the day's pad, his list down to the Done list, and the sheet whole.
+He asked why six gos were needed; one go covered the whole sheet, with one
+report at the end.
+
+- **The piece, under the code rules.** `constants/build-variant.ts` reads the
+  one config fact; `constants/app-clock.ts` is the one place the app asks the
+  time, `appNow()`, the phone's clock plus an offset that is 0 in the real
+  app; `SAVED.testClockOffset` is the one saved name; `modules/test-clock.ts`
+  reads the offset onto the clock at launch, sets it from Settings through
+  the Not Saved door, refuses a moment behind the phone, and puts it back.
+  The 53 places in 21 files that asked `Date.now()` or an empty `new Date()`
+  ask `appNow()` instead, each file with one import. `app/_layout.tsx` draws
+  no page until the clock is read, and the launch picture waits for it.
+  `app/settings.tsx` has the Test Clock section, drawn in the test build
+  only: the clock's row, tapped to set the day and time, and a row that
+  puts it back onto the phone's. `app.config.js` beside `app.json` gives the
+  test build its name, Reminders Test, its id, its link scheme and the
+  config fact; `eas.json` has the `testclock` profile that sets it; the two
+  `expo config` lines show the two apps. The file walker moved from
+  `notsaved.test.ts` to `scheduler/tests/app-files.ts`, and
+  `scheduler/tests/appclock.test.ts` proves the clock and fails if any file
+  but the two allowed asks the phone's clock. The suite passes, 1104 of
+  1104 in 67 files; `npx tsc` and `expo lint` are silent. Step 7 of the
+  sheet, `timeOfDayAt`, was already in from the Merge files piece.
+- **The closing check found three shorter roads in the sheet, fixed in the
+  piece.** The put-back row changed nothing he could see until the page was
+  seen again; the page now re-reads after the tap, as after every save. The
+  clock row's date text was summed from `MONTH_NAMES` by hand; it uses
+  `civilDayOf`, `weekdayOf` and `fullDateText`. "The app's clock" was
+  written in four places; it is `THE_CLOCK`, exported from
+  `modules/test-clock.ts`, read by the Settings rows and the Not Saved
+  pop-up. The launch-picture comment also says the clock is waited for.
+  Lint flagged the apostrophe in the put-back row's label; it is written
+  as the page's other such lines are, in braces.
+- **His list.** Waiting to Be Built 2 is the test clock build, with his
+  build command and what to try; the Built & To Be Tested lead-in says
+  Reminders Test is written and waits for his build; Done 340 is the
+  sitting.
+- **The docs.** `docs/testing.md` says 1104 checks in 67 files, with the
+  clock's line. `docs/clock-places.md`, which listed where the app asked
+  the phone's clock, was retired to `docs-ref` as Claude's decision: after
+  this piece the app asks it in one place, and the check proves that, so
+  the list has nothing left to say and a rewrite would be a second copy.
+  The master hand-off's line is current.
+- **His words.** Four times now he has had to say no shorthand. The report
+  of what the close needed was a run of document names, and he asked "What
+  does this mean"; each document on its own line, with what happens to it,
+  was understood at once. His question: "So if I do not ask you in a whole
+  paragraph explaining exactly what I need each and every time you will
+  over write and short cut the understanding no matter what I do?" The
+  answer owed him is no. He also said what makes a message shorter: leave
+  items out, never pack the same items into fewer words.
+
 ## 267-new (2026-12-23): the three Merge files written from their sheet, on the Mac — the test-set script makes the Replace set or any Merge set by name, a Mac check proves each file, the index says so; the sheet's holiday ids corrected; his words on the road, the asking and one sheet per session
 
 The session opened on writing from the build sheets, and he chose the

@@ -6,6 +6,7 @@
 // is what happens when one is tapped.
 
 import type { Href } from 'expo-router';
+import { appNow } from '../constants/app-clock.ts';
 import { appLog } from '../modules/app-log.ts';
 import { tapOn } from '../modules/not-saved.ts';
 import { pageOfAlert } from '../modules/own-page.ts';
@@ -111,7 +112,7 @@ export async function bannerTapWork(tap: BannerTap, doors: BannerTapDoors): Prom
         const okItemId = carried?.itemId as string | undefined;
         if (okItemId) {
             void appLog.itemLine({
-                at: Date.now(),
+                at: appNow(),
                 id: okItemId,
                 name: typeof carried?.label === 'string' ? carried.label : '',
                 what: 'ok',

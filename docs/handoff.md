@@ -104,21 +104,25 @@ bottom of the band sits at one place on every page. To try on the phone once
 it is built: open each page in turn and watch the bottom of the header stay
 put; tap the gear; turn the phone on Home and on Chalendar.
 
-**The Merge files are written; the test clock build is not.** Each item
-on his list names the test reminders it uses, A1 to C8 in the Merge files
-or Clock 1 to Clock 13 in Reminders Test, and what he sees. The same-evening
-lines use the three Merge files, made on the Mac by
+**The Merge files and the test clock build are written; neither is built.**
+Each item on his list names the test reminders it uses, A1 to C8 in the
+Merge files or Clock 1 to Clock 13 in Reminders Test, and what he sees. The
+same-evening lines use the three Merge files, made on the Mac by
 `docs-ref/make-test-set.ts` for the moment he will tap Merge and brought in
 with Merge from Backup, his real reminders kept; the command is on his list
 under Built & To Be Tested. He makes a file on an evening he chooses, and
 nothing is built for it. The long-run and mid-run lines, the leap year, the
 spring clock change, a month away, a week-old backup, use the test clock
-build, a second app on his phone named Reminders Test whose clock he sets:
-`build-sheet-test-clock.md` in `docs-ref/build-sheets`, done, and its own
-session starts there and reads nothing else. Its Step 7, `timeOfDayAt`, is
-already in the code from the Merge files piece. The banners are not tested
-in the test build, and it hands the phone its alerts as the real app does
-(his word).
+build, a second app on his phone named Reminders Test whose clock he sets.
+It is written on the Mac from `build-sheet-test-clock.md`: every place the
+app asks the time asks `constants/app-clock.ts`; Settings has its Test Clock
+section in that build only; `app.config.js` and the `testclock` profile in
+`eas.json` give it its own name and id; and `scheduler/tests/appclock.test.ts`
+fails if any other file asks the phone's clock. His build is
+`eas build --platform ios --profile testclock`, installed from the build
+page's link; Waiting to Be Built 2 on his list says how. The banners are not
+tested in the test build, and it hands the phone its alerts as the real app
+does (his word).
 
 **Claude's to add, not yet written:** a fourth condition for
 `docs/check-docs.py`, that every sitting in the history has a Done line in

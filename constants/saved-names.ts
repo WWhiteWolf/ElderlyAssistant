@@ -72,6 +72,10 @@ export const SAVED = {
     applePurchase: { name: 'apple_full_purchase', backup: 'none' },
     // The day Later was tapped on the New Year notice, in the form `dayKeyOf` writes.
     newYearLater: { name: 'new_year_later_day', backup: 'none' },
+    // The test clock build only: how far ahead of the phone's clock the app's
+    // clock runs, in milliseconds, kept by modules/test-clock.ts. Never
+    // written by the real app, and not carried by a backup.
+    testClockOffset: { name: 'test_clock_offset', backup: 'none' },
 } as const satisfies Record<string, SavedName>;
 
 export type SavedKey = keyof typeof SAVED;

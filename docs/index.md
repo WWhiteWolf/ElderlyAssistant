@@ -27,7 +27,6 @@ sheets.
 - **`testing.md`** — In: what testing has covered and will cover. Out: `testing.docx`.
 - **`testing.docx`** — In: made from `testing.md` when Patrick asks, Arial at 14 point, headings in bold, never hand-edited. Out: the copy Patrick reads.
 - **`rfc-eval.md`** — In: the app weighed against RFC 5545 and RFC 8984. Out: reference for calendar-standard questions.
-- **`clock-places.md`** — In: where the live app asks the real clock. Out: reference when a change touches the clock.
 - **`code-analysis.md`** — In: the shortcuts found by reading the code against the design, part by part, each with its place and the better way. Out: what Patrick chooses the fixes from.
 - **`fault-origins.md`** — In: where each problem behind the fixes waiting on the Mac came from, traced in the git history and by running older copies of the engine, with how to make the run again. Out: whether the fixing is breaking things, and the starting point for checking each Mac fix.
 
@@ -59,6 +58,7 @@ Opened only when needed.
 - **`chalendar.md`** — In: the RFC note and the calendar page picture. Out: reference for `build-sheet-chalendar.md`.
 - **`easiest-and-best.md`** — In: a retired sitting brief. Out: nothing; not needed.
 - **`pending.rtf`** — In: an old reading copy, not kept current. Out: nothing; do not edit.
+- **`clock-places.md`** — In: the old list of where the app asked the phone's clock, not kept current; the app asks it in one place now, `constants/app-clock.ts`. Out: tracing only; do not edit.
 - **`parked-items.md`** — In: the old backlog of deferred work, not kept current. Out: tracing only; do not edit.
 - **`roadmap.md`** — In: the old step-back milestones and tool list, not kept current. Out: tracing only; do not edit.
 

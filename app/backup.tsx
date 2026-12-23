@@ -11,6 +11,7 @@ import {
     View,
 } from 'react-native';
 import { goHome, HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
+import { appNow } from '../constants/app-clock';
 import { APP_NAME, PAGE_LABELS, pageLabelFor } from '../constants/page-names';
 import { useTheme, useThemeControls } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
@@ -85,7 +86,7 @@ async function pickBackupFile(): Promise<CheckedBackup | null> {
         });
         if (result.canceled || !result.assets || !result.assets[0]) return null;
 
-        const backup = readBackup(await new File(result.assets[0].uri).text(), Date.now());
+        const backup = readBackup(await new File(result.assets[0].uri).text(), appNow());
         if (typeof backup !== 'string') return backup;
         Alert.alert(FILE_PROBLEMS[backup].title, FILE_PROBLEMS[backup].message);
         return null;

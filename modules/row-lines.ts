@@ -3,6 +3,7 @@
 // front on the calendar's day list, and its whole label on Daily, with a
 // visitor's from-line. Each asks the kinds' table and the options, never the kind's name.
 
+import { appNow } from '../constants/app-clock.ts';
 import { DAY_NAMES, fullDateText, savedDayOf, timeOfDayText } from '../constants/dates.ts';
 import { pageLabelFor } from '../constants/page-names.ts';
 import { rowDateOf } from '../scheduler/shown-on-date.ts';
@@ -25,7 +26,7 @@ import type { ReminderItem } from './reminder-types.ts';
  * date of a reminder with a picked date. With an earlier one left undone,
  * the date is the one its Done marks. The time follows when it has one.
  */
-export function formatItemWhen(item: ReminderItem, now: number = Date.now()): string {
+export function formatItemWhen(item: ReminderItem, now: number = appNow()): string {
     const time = timeOfDayText(item);
     const pickedDay = pickedDayTextOf(item, optionsOfferedFor(item));
     if (pickedDay !== undefined) return withDotAndTime(pickedDay, time);

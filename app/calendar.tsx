@@ -7,6 +7,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { appNow } from '../constants/app-clock';
 import { PAGE_LABELS } from '../constants/page-names';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
@@ -61,7 +62,7 @@ export default function CalendarScreen() {
     const router = useRouter();
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const now = new Date();
+    const now = new Date(appNow());
     const [viewYear, setViewYear] = useState(now.getFullYear());
     const [viewMonth, setViewMonth] = useState(now.getMonth());
     const [selectedDay, setSelectedDay] = useState<{ year: number; month: number; date: number } | null>(null);
