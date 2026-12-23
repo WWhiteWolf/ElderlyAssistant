@@ -351,7 +351,9 @@ Layout, colors, and wording come from the page chrome, the one card and
 the theme that already stand (`components/PageFrame.tsx`,
 `components/Card.tsx`, and the theme: its colors and the Letters and Page
 sums in `constants/theme-colors.ts`, the saving and live switching in
-`constants/Themes.ts`).
+`constants/Themes.ts`). Every page opens with the one header, at one
+height and in one band; the ruling is in `docs/rulings.md` under the app's
+design.
 A sitting reads those. They are not questions for Patrick.
 
 ## How you leave a page
@@ -1054,7 +1056,9 @@ Appointment alert and the notice all read them there.
 
 The Home grid in `app/home.tsx` is the badges for the pages a person
 opens from Home. Options is not on that grid. There is no Options page.
-The gear in the header stays where it is. It is not a badge.
+The gear sits in the header's right corner. It is not a badge. The face
+and the greeting line sit on the page under the header's Bridge, above the
+badges, in the badges' lettering color, so Home's band is every page's band.
 
 The ten sit in five rows of two when the phone is upright. When the
 phone turns, that same group turns with it, so you see two rows of
@@ -1150,7 +1154,7 @@ the kind. The save-the-item popup, New, sits above it.
 
 Arrows change the month. They sit next to the month name in the
 middle, not against Home and Helper. Home is in the header. The month
-fills the screen.
+fills the screen under the header and its Bridge.
 
 ## Settings
 

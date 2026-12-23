@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useTheme } from '../constants/Themes';
 
 // The header "bridge" — the strip between a page's header and its content,
-// drawn by PageFrame unless the page declines it, as the calendar does.
+// drawn by PageFrame under every page's header.
 // Four bands (Patrick's design, iterated in the Simulator): page-color
 // (3px), bridge-color (4px), page-color (3px), bridge-color (4px) — the
 // light bands read wider than they are, so the colored bands are a touch

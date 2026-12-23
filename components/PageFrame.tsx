@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState, type ReactNode } from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../constants/Themes';
 import { useLandscapeHeaderSide, type LandscapeHeaderSide } from './AppOrientation';
@@ -58,28 +58,48 @@ export function rotateToFillStyle(
     };
 }
 
+/** The size of a header corner: a control's, and the plain space where there is none. */
+const HEADER_CORNER = 54;
+
 /**
- * Round header control. It draws its own lettering, and in landscape it
- * turns in place so the words sit the right way up.
+ * The one header corner control: the corner's size, and in landscape it
+ * turns in place so what it holds sits the right way up. The round button
+ * draws its ring and lettering inside it; Home's gear sits in it as it is.
  */
-export function HeaderButton({ label, onPress }: { label: string; onPress: () => void }) {
+export function HeaderControl({
+    onPress,
+    accessibilityLabel,
+    style,
+    children,
+}: {
+    onPress: () => void;
+    accessibilityLabel?: string;
+    style?: StyleProp<ViewStyle>;
+    children: ReactNode;
+}) {
     const landscape = useLandscape();
     const headerSide = useLandscapeHeaderSide();
-    const theme = useTheme();
     return (
         <TouchableOpacity
             onPress={onPress}
-            style={[
-                styles.headerBtn,
-                { borderColor: theme.headerButton },
-                uprightInLandscape(landscape, headerSide),
-            ]}
+            accessibilityLabel={accessibilityLabel}
+            style={[styles.headerControl, style, uprightInLandscape(landscape, headerSide)]}
             activeOpacity={0.7}
         >
+            {children}
+        </TouchableOpacity>
+    );
+}
+
+/** Round header button: the corner control with a ring and its own lettering. */
+export function HeaderButton({ label, onPress }: { label: string; onPress: () => void }) {
+    const theme = useTheme();
+    return (
+        <HeaderControl onPress={onPress} style={[styles.headerRing, { borderColor: theme.headerButton }]}>
             <Text style={[styles.headerBtnText, { color: theme.headerButton }]} numberOfLines={1} adjustsFontSizeToFit>
                 {label}
             </Text>
-        </TouchableOpacity>
+        </HeaderControl>
     );
 }
 
@@ -90,8 +110,9 @@ export function HomeButton() {
 
 /**
  * The one page header: a left button, the title, and the right buttons.
- * A missing corner is plain space of the button's size, so the middle
- * stays centered (Patrick: the ring in the empty corner comes off).
+ * A missing corner is plain space of the control's full size, so the middle
+ * stays centered and the row is one height on every page (Patrick: the ring
+ * in the empty corner comes off).
  * A page whose middle is not the plain title hands it over as `middle`.
  */
 export function PageHeader({
@@ -123,16 +144,19 @@ export function PageHeader({
     );
 }
 
+/**
+ * The one page frame: the header in its band, the Bridge under it, then the
+ * page. Every page has the same, so the bottom of the band sits at one place
+ * as you go page to page (the ruling in `docs/rulings.md`, the app's design).
+ */
 export function PageFrame({
     header,
     headerColor,
     children,
-    bridge = true,
 }: {
     header: ReactNode;
     headerColor: string;
     children: ReactNode;
-    bridge?: boolean;
 }) {
     const theme = useTheme();
     const landscape = useLandscape();
@@ -150,7 +174,7 @@ export function PageFrame({
             }}
         >
             {header}
-            {bridge ? <Bridge /> : null}
+            <Bridge />
         </View>
     );
 
@@ -168,7 +192,7 @@ export function PageFrame({
                 <SafeAreaView style={{ backgroundColor: headerColor }} edges={['top']}>
                     {header}
                 </SafeAreaView>
-                {bridge ? <Bridge /> : null}
+                <Bridge />
                 {children}
             </View>
         );
@@ -222,16 +246,20 @@ const styles = StyleSheet.create({
     frame: { flex: 1 },
     frameLandscape: { flex: 1, flexDirection: 'row' },
     body: { flex: 1 },
-    headerBtn: {
-        width: 54,
-        height: 54,
-        borderRadius: 27,
-        borderWidth: 1,
+    headerControl: {
+        width: HEADER_CORNER,
+        height: HEADER_CORNER,
         alignItems: 'center',
         justifyContent: 'center',
     },
+    headerRing: {
+        borderRadius: HEADER_CORNER / 2,
+        borderWidth: 1,
+    },
     headerBtnText: { fontSize: 13, fontWeight: '600' },
-    headerCorner: { width: 54 },
+    // The plain space of a corner with no control: the control's full size,
+    // so the title row keeps one height whether a page has a button there or not.
+    headerCorner: { width: HEADER_CORNER, height: HEADER_CORNER },
     header: {
         paddingTop: 20,
         paddingHorizontal: 20,

@@ -124,7 +124,7 @@ export default function CalendarScreen() {
         />
     );
 
-    // The month fills the screen under the header, so this page has no Bridge.
+    // The month fills the screen under the header and its Bridge.
     const monthGrid = (
         <View style={styles.monthFill}>
             <View style={styles.dowRow}>
@@ -193,10 +193,9 @@ export default function CalendarScreen() {
 
     const body = saved?.failed ? unread : selectedDay ? dayList : monthGrid;
 
-    // The month fills the screen under the header, so this page has no Bridge.
     return (
         <View style={styles.container}>
-            <PageFrame headerColor={theme.header} header={header} bridge={false}>
+            <PageFrame headerColor={theme.header} header={header}>
                 {body}
             </PageFrame>
         </View>

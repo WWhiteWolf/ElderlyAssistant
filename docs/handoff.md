@@ -34,24 +34,22 @@ app and installed 151 on the emptied phone. It carries everything written:
 the three pieces that had waited, every rounded card drawn by the one `Card`
 in `components/Card.tsx`, the App's log taking in every save and every failed
 save, and the Bucket List page off the app, are Built & To Be Tested 37 to 39
-in `docs/pending.txt`. Nothing waits for a build. Build 144 was in daily use
-with nothing new looking wrong; 147, 150 and 151 have their tries under Built
-& To Be Tested.
+in `docs/pending.txt`. One piece waits for a build: Home and the Chalendar
+page brought to the one header, Waiting to Be Built 1 in `docs/pending.txt`,
+under his ruling in `docs/rulings.md` that every page opens with the one
+header, at one height and in one band. Build 144 was in daily use with
+nothing new looking wrong; 147, 150 and 151 have their tries under Built & To
+Be Tested.
 
-**The test set is made.** It is `docs-ref/test-set.json`, written by
-`docs-ref/make-test-set.ts` for the moment it is loaded, so its times are
-counted from then: seven reminders built by the Save form's own code and a
-Bucket List line, the list alone, so the phone's own settings and logs stay.
-Its Mac check is `scheduler/tests/testset.test.ts`. What he does with each
-reminder, that evening and the next morning, is under What's Next 1 in
-`docs/pending.txt`. He loaded it at about 7:40 PM on 2026-12-22, onto the
-emptied phone with build 151: the question named Hawaii as the one line left
-out, and Replace finished. The alerts were to come from 8:20 to 10:00 PM, with
-the midnight roll after them. He brings the exported backup, with the App's
-log, the next day; the next session asks him what he saw before reading
-anything. The large changes, the User's Guide
-rewrite and the medicines log, are set aside for now, under Pending in
-`docs/pending.txt`.
+**The test set has run, and the app passed it.** On the evening of
+2026-12-22 and the morning after, every alert came at its set time and each
+of the seven reminders did what the design says; what it covered and found is
+in `docs/testing.md`. Replace and Merge were tried on the phone the same day,
+with his real backup and the exports, and did as designed. What is left of it
+is on his list, What's Next 1 in `docs/pending.txt`: Test 7's tick looked at
+the next morning, and the test reminders deleted when he is done with them.
+The large changes, the User's Guide rewrite and the medicines log, are set
+aside for now, under Pending in `docs/pending.txt`.
 
 **The code analysis is finished, the leads it noted included.** Its
 findings, its method and its record are in `docs/code-analysis.md`, and none
@@ -127,16 +125,12 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**The test set's results are to be read.** When he brings the exported
-backup: each test reminder's lines in the App's log, by its id, `test-1` to
-`test-7`, with whether each tap came from an alert or a page; the midnight
-roll's missed line for `test-4` and for nothing else; and what he saw on the
-phone, asked of him. The set does not cover a move off one of the listed
-holidays other than New Year's and Christmas, or the pages, which his daily
-use carries.
-
-**His to judge on the phone:** how Home's title looks sitting a touch lower,
-where every page's sits. Put back if he dislikes it.
+**The header piece waits for a build.** Home's title drawn by the one
+header, the gear in the header's right corner, the face and the greeting on
+the page under the Bridge, and the Bridge under the Chalendar's band, so the
+bottom of the band sits at one place on every page. To try on the phone once
+it is built: open each page in turn and watch the bottom of the header stay
+put; tap the gear; turn the phone on Home and on Chalendar.
 
 **Built & To Be Tested's items 1 to 22 are not yet cleaned.** They still
 carry lines written for Claude, and two of them, 17 and 21, have nothing to

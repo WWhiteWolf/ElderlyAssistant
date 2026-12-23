@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -20,50 +20,22 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. TEST REMINDERS LOADED THROUGH RESTORE. The set is made and is on your
-   phone: you loaded it at 7:40 PM on December 22, the question named Hawaii
-   as the one line left out, and Replace finished. You had deleted the app,
-   installed build 151 and left it empty, so Replace put the set onto an
-   empty phone, the fresh start it is for, and nothing of yours came off.
-   The file is docs-ref/test-set.json. It is made for the moment you load
-   it, by docs-ref/make-test-set.ts, so every time is counted from then. The
-   one on the Mac is for a load at 8:00 PM on December 22; if you load at a
-   different time, it is made again in a moment. It holds seven reminders
-   and nothing else, so your name, times, look, Home arrangement and logs
-   are left alone. A Bucket List line is in it so you see Replace name it.
-   To load it: AirDrop the file from the Mac to your phone and save it in
-   Files. Open Backup & Restore, tap Replace from Backup, pick the file, and
-   read the question: it should say one reminder will be left out, Hawaii.
-   Tap Replace.
-   What comes, counted from an 8:00 PM load:
-   - 8:20 PM, Test 1 Snooze then Done, a Daily. Tap a Snooze on the alert.
-     When it comes back, tap Done on it.
-   - 8:30 PM, Test 2 Done with the app closed, a Daily. Close the app fully
-     before 8:30 and tap Done on the alert.
-   - 8:45 PM, Test Three's early reminder, a Birthday. Daily should show the
-     red Coming up line. Tap OK; the line should go. At 9:45 PM the birthday
-     itself comes, with Done, OK and the snoozes. Tap Done.
-   - 8:50 PM, Test 4 Leave me alone, a Daily. Do nothing with it, tonight
-     or tomorrow.
-   - 9:00 PM and 9:30 PM, Test 5 Appointment's early reminders. Each time
-     the red Coming up line should show on Daily; tap OK and it should go.
-     At 10:00 PM the appointment itself offers only OK.
-   - 9:10 PM, Test 6 Moved off my own day, a Monthly dated December 23,
-     with December 23 a day of your own and the move to the day before. Its
-     row should say Dec 22, and it should be on Daily tonight. Tap Done on
-     its alert; the row should say Jan 23.
-   - Test 7 Done days ahead, a Weekly due Saturday at 10:00 AM. Tonight, tap
-     Done on its row on the Weekly page. The tick should show and stay.
-   Tomorrow morning, open the app. The notice should name Test 4 as missed;
-   its row should show the red Missed line for Dec 22, with Done and Snooze
-   on it; nothing else should be called missed; and Test 7's tick should
-   still show. Then open Backup & Restore, tap Export Backup, and AirDrop
-   the file to the Mac: the App's log in it is read here. Last, Replace from
-   your real backup.
-   Your decisions: the building is finished first and the test is done once,
-   on the finished app; the first test file of nine reminders is gone and
-   was not made again, because the reason for the test grew; and the set
-   lives in docs-ref.
+1. THE TEST SET: ONE LOOK LEFT, THEN YOUR REAL BACKUP. The results came
+   back in the App's log on December 23 and every reminder did what the
+   design says. Test 5, the Appointment, was also called missed this
+   morning, and that is right: only Done finishes an Appointment, and OK on
+   its alert does not, so the script was wrong to say nothing else would
+   be called missed. Test 7 was tried at midday on December 23: you tapped
+   Done on its row on the Weekly page and the tick showed.
+   At midday on December 23 you put the phone back together instead of
+   waiting: Replace from the December 22 backup brought your reminders, your
+   Settings and your Home order back, naming the three Bucket List lines as
+   left out, and Merge from the 11:50 export of the 23rd added the seven test
+   reminders with Test 7's tick. Replace and Merge are both tested.
+   Left to do:
+   - Tomorrow morning, open the Weekly page. Test 7's tick should still show.
+   - Delete the test reminders when you are done with them. Test 1, Test 2
+     and Test 4 alert every evening until they are deleted.
 
 PENDING
 ------------------------------------------------------------------
@@ -88,7 +60,15 @@ ON THE MAC, WAITING TO BE BUILT
 Each of these is written on the Mac and needs a new build before you can
 try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
-Nothing is here. Build 151 carries everything written so far.
+1. HOME AND CHALENDAR HEADERS BROUGHT TO THE OTHERS. Every page's band now
+   ends at the same place, so the bottom of the header stays put as you go
+   page to page. Home's title is the header's own lettering, at the header's
+   height. The gear sits in the header's right corner. The face and "Good to
+   see you" sit on the page just under the striped strip, above the badges,
+   in the badges' lettering color. Chalendar has the striped strip under its
+   band like every other page; the month gives up the strip's height. To
+   try: open each page in turn and watch the bottom of the header stay put;
+   tap the gear; turn the phone on Home and on Chalendar.
 
 
 BUILT & TO BE TESTED
@@ -733,6 +713,19 @@ Newest at the top. Number 1 is the oldest line, at the bottom.
 A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
+
+336. 263-new (2026-12-23) — Your ruling written down: every page opens with
+    the one header, at one height and in one band, and a page that differs
+    is brought to the others. Home and Chalendar brought to the others:
+    Home's title in the header's lettering at its height, the gear in the
+    header's right corner, the face and greeting on the page under the
+    strip, and Chalendar's strip put in (Waiting to Be Built 1). The test
+    set's results read from the App's log: every reminder did what the
+    design says; Test 5's missed line is right, and the script was wrong;
+    Test 7, missed in the script, tried by hand and its tick showed. Replace
+    from the 22nd and Merge from the 23rd both tested: the Bucket List lines
+    named and left out, your reminders and Settings back, the test reminders
+    back with Test 7's tick. 1094 Mac checks pass.
 
 335. 262-new (2026-12-22) — You deleted the app, installed build 151 fresh
     and left it empty, so Waiting to Be Built 1 to 3 became Built & To Be

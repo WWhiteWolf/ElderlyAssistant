@@ -91,6 +91,10 @@ instead.
 
 - **Build modular.** Each piece goes in or comes out whole, with no
   patchwork spread across the code.
+- **Every page opens with the one header, at one height and in one band**
+  (Patrick). The title sits at the same height on every page, in a band of
+  the same size and look. A page that differs is brought to the others; the
+  pages that match are the pattern.
 - **Dates and times have one home, `constants/dates.ts`.** The date words,
   the fixed form a day is saved in, whether a day exists, a month's last
   day, noon, the start of a day, "so many days later", and the 30-day

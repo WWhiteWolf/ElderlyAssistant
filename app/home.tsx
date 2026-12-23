@@ -5,7 +5,6 @@ import {
     Image,
     StyleSheet,
     Text,
-    TouchableOpacity,
     View,
     type HostInstance,
 } from 'react-native';
@@ -23,7 +22,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useLandscapeHeaderSide, type LandscapeHeaderSide } from '../components/AppOrientation';
 import { Cover } from '../components/Cover';
 import { useNewest } from '../components/newest';
-import { HeaderButton, PageFrame, PageHeader, rotateToFillStyle, uprightInLandscape, useLandscape } from '../components/PageFrame';
+import { HeaderButton, HeaderControl, PageFrame, PageHeader, rotateToFillStyle, uprightInLandscape, useLandscape } from '../components/PageFrame';
 import { Popup, PopupButton } from '../components/Popup';
 import { PAGE_LABELS } from '../constants/page-names';
 import { useTheme } from '../constants/Themes';
@@ -348,30 +347,27 @@ export default function HomeScreen() {
             <PageFrame
                 headerColor={theme.header}
                 header={
-                    <View style={styles.header}>
-                        {/* Home hands the one header its own title as the middle part;
-                            the greeting line below spans the full width. */}
-                        <PageHeader
-                            left={editing ? <HeaderButton label="Done" onPress={leaveEdit} /> : undefined}
-                            middle={<Text style={styles.title}>{PAGE_LABELS.home}</Text>}
-                        />
-                        <View style={styles.subtitleRow}>
-                            <View style={{ width: 70, alignItems: 'flex-start' }}>
-                                <Image
-                                    source={require('../assets/images/icon-face.png')}
-                                    style={[styles.headerIcon, uprightInLandscape(landscape, headerSide)]}
-                                />
-                            </View>
-                            <View style={{ flex: 1, alignItems: 'center' }}>
-                                <Text style={styles.subtitle}>Good to see you{userName ? `, ${userName}` : ''}!</Text>
-                            </View>
-                            <TouchableOpacity onPress={() => router.push('/settings')} style={{ width: 70, alignItems: 'flex-end' }} hitSlop={{ top: 12, bottom: 12, left: 10, right: 10 }}>
+                    <PageHeader
+                        left={editing ? <HeaderButton label="Done" onPress={leaveEdit} /> : undefined}
+                        title={PAGE_LABELS.home}
+                        right={
+                            <HeaderControl onPress={() => router.push('/settings')} accessibilityLabel={PAGE_LABELS.settings}>
                                 <Ionicons name="settings" size={32} color={theme.settingsGear} />
-                            </TouchableOpacity>
-                        </View>
-                    </View>
+                            </HeaderControl>
+                        }
+                    />
                 }
             >
+            {/* The greeting sits on the page, under the Bridge, so Home's band is
+                every page's band. The blank side keeps the words centered on the
+                page with the face at the left, as the header's corners do. */}
+            <View style={styles.greetingRow}>
+                <View style={styles.greetingSide}>
+                    <Image source={require('../assets/images/icon-face.png')} style={styles.greetingFace} />
+                </View>
+                <Text style={styles.greeting}>Good to see you{userName ? `, ${userName}` : ''}!</Text>
+                <View style={styles.greetingSide} />
+            </View>
             <View
                 style={styles.body}
                 onLayout={(e) => {
@@ -443,36 +439,28 @@ const makeStyles = (t: Theme, picture: { circle: number; icon: number }) =>
             flex: 1,
             backgroundColor: t.pageBackground,
         },
-        header: {
-            paddingBottom: 12,
-        },
-        subtitleRow: {
+        greetingRow: {
             flexDirection: 'row',
             alignItems: 'center',
             paddingHorizontal: 16,
+            paddingTop: 8,
         },
-        headerIcon: {
+        greetingSide: {
+            width: 70,
+        },
+        greetingFace: {
             width: 32,
             height: 32,
-            tintColor: t.settingsGear,
+            tintColor: t.tileLabel,
         },
-        title: {
-            fontSize: t.titleSize,
-            fontWeight: t.titleWeight,
-            color: t.titleText,
-            fontStyle: 'italic',
-            fontFamily: 'Georgia',
+        greeting: {
             flex: 1,
             textAlign: 'center',
-        },
-        subtitle: {
-            fontSize: t.subtitleSize,
-            paddingBottom: 12,
-            color: t.subtitleText,
-            fontWeight: t.subtitleWeight,
+            fontSize: t.greetingSize,
+            fontWeight: t.greetingWeight,
+            color: t.tileLabel,
             fontStyle: 'italic',
             fontFamily: 'Georgia',
-            marginTop: 4,
         },
         body: {
             flex: 1,

@@ -18,7 +18,6 @@ export interface Theme {
     // colors
     header: string;
     titleText: string;
-    subtitleText: string;
     pageBackground: string;
     bridge: string;
     tileCircle: string;
@@ -65,11 +64,9 @@ export interface Theme {
     // The shade drawn over the page behind a pop-up: the same in BOTH
     // themes, so the page always dims the same way.
     popupShade: string;
-    // typography (the same in both themes, but for the weight of Home's title)
-    titleSize: number;
-    titleWeight: '500' | '600';
-    subtitleSize: number;
-    subtitleWeight: '400' | '500';
+    // typography (the same in both themes)
+    greetingSize: number;             // Home's "Good to see you" line, on the page under the Bridge
+    greetingWeight: '400' | '500';
     tileLabelSize: number;
     tileLabelFont: string | undefined; // 'Georgia' or undefined = system font
     // effects
@@ -91,7 +88,6 @@ export const Themes: Record<ThemeName, ThemeColors> = {
     light: {
         header: '#1a6e8a',
         titleText: '#ffffff',
-        subtitleText: '#a8d4e0',
         pageBackground: '#b6c1c5', // #117-new: Middle sits three even steps below the old page so every lighter tap still moves
         bridge: '#2d9e8f',
         tileCircle: '#4caba1',
@@ -127,10 +123,8 @@ export const Themes: Record<ThemeName, ThemeColors> = {
         delayText: '#ffffff',
         missed: '#d0021b',
         popupShade: 'rgba(0,0,0,0.4)',
-        titleSize: 28,
-        titleWeight: '500',
-        subtitleSize: 21,
-        subtitleWeight: '400',
+        greetingSize: 21,
+        greetingWeight: '400',
         tileLabelSize: 20, // #62: was 18 — Home tiles ~10% bigger (Patrick's phone call)
         tileLabelFont: 'Georgia', // #56: matches dark — both themes read Georgia
         iconShadow: null,
@@ -141,7 +135,6 @@ export const Themes: Record<ThemeName, ThemeColors> = {
     dark: {
         header: '#f0a83a',
         titleText: '#4a1f0c',
-        subtitleText: '#6b3418',
         pageBackground: '#3a3024',
         bridge: '#c9622e',
         tileCircle: '#c9622e',
@@ -177,10 +170,8 @@ export const Themes: Record<ThemeName, ThemeColors> = {
         delayText: '#4a1f0c',
         missed: '#ff6b5e',
         popupShade: 'rgba(0,0,0,0.4)',
-        titleSize: 28,
-        titleWeight: '600',
-        subtitleSize: 21,
-        subtitleWeight: '400',
+        greetingSize: 21,
+        greetingWeight: '400',
         tileLabelSize: 20, // #62: was 18 — Home tiles ~10% bigger (Patrick's phone call)
         tileLabelFont: 'Georgia',
         iconShadow: {

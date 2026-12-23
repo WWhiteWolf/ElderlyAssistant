@@ -108,19 +108,45 @@ verified. Backup works on this load. On the older load, Restore only
 opened a backup that had already been downloaded, and Export would
 not save a file.
 
-## What it will cover
+## The phone test
 
 The building is finished, and the testing is done once, on the finished
-app; he does not want to keep retesting. It is done on his phone, with the
+app; he does not want to keep retesting. It was done on his phone with
+build 151, on the evening of 2026-12-22 and the morning after, with the
 test set loaded through Replace from Backup and the App's log exported
-afterwards to be read. The set is `docs-ref/test-set.json`, made by
+afterwards and read. The set is `docs-ref/test-set.json`, made by
 `docs-ref/make-test-set.ts` for the moment it is loaded, so its times are
 counted from then: seven reminders built by the Save form's own code, one
-for each thing no Mac check covers — an alert answered with the app closed,
-a Snooze from an alert, Done tapped days ahead, a holiday move by a day of
-his own, an Appointment's early reminders with the "Coming up" line, a
-Birthday's early reminder, and a Daily left for the midnight roll to call
-missed — and one Bucket List line for Replace to name and leave out. The
-file carries nothing but the reminders, so the phone's own name, times,
-look, Home arrangement and logs stay. What he does with each reminder is
-under What's Next in `pending.txt`.
+for each thing no Mac check covers, and one Bucket List line for Replace to
+name and leave out. The file carries nothing but the reminders, so the
+phone's own name, times, look, Home arrangement and logs stay.
+
+What it covered, and what the App's log showed:
+
+- Every alert came at its set time.
+- A Snooze and then Done on a Daily: snoozed from the Daily page, Done from
+  the snoozed alert.
+- Done on an alert with the app closed: the app woke, saved the Done and
+  its log line.
+- A Birthday's early reminder an hour before, OK'd from the alert, then
+  Done on the birthday itself, which moved it to the next year.
+- A Daily left alone: the morning roll wrote its missed line, held until
+  deleted, and nothing else on Daily was called missed.
+- An Appointment's two early reminders, OK'd from the alerts, and OK on the
+  appointment itself. The roll called the Appointment missed, which is the
+  design: only Done finishes an Appointment, and OK does not. The script
+  had said nothing else would be called missed; the script was wrong.
+- A Monthly dated on a day of his own, moved to the day before: it came
+  that evening, and Done moved it to the next month.
+- Done tapped days ahead on a Weekly's row: the tick showed, the Weekly log
+  took its line, and the next alert moved to the week after. Whether the
+  tick stays through the next morning was still to be looked at.
+- Replace from his real backup onto a phone holding reminders, then Merge
+  from an export onto it: each question named the Bucket List lines as left
+  out; Replace brought the reminders, the Settings and the Home order; Merge
+  added only the reminders and log lines not already there and left the
+  Settings alone. A Merge from a file whose reminders were all already on
+  the phone added nothing and said Merge complete.
+
+What it did not cover: a move off one of the listed holidays other than New
+Year's and Christmas, and the pages, which his daily use carries.

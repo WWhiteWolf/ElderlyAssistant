@@ -17,6 +17,80 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 263-new (2026-12-23): his ruling written that every page opens with the one header, at one height and in one band, and Home and Chalendar brought to it, waiting for a build; the test set's results read from the App's log, every test passed, the Appointment's missed line the design and the script's error; Test 7 tried by hand; Replace and Merge tried on the phone and both as designed
+
+**Commit.** The 262-new session's work is on the repository's record as its
+last commit, seen in the repository's own files.
+
+**The goal.** His opener: `263-new Memory Test set results`, with the master
+hand-off, the handoff and the index to read by hand, both folders already in
+the workspace, the backup with the App's log to come, and the question of
+what he saw to be asked before it was read. Read back as the test set's
+results. He redirected first to the headers, then came back to the results.
+
+**The header ruling and piece.** He said Home's and Chalendar's headers must
+open at the same height and band, that all the pages should match, and that
+Home and Chalendar change and not the others; then that this was a rule from
+the start and to write it down, and, when asked about the greeting row, that
+he did not want the bottom of the headers jumping up and down from page to
+page. The ruling is in `rulings.md` under the app's design. The reading
+found: Home's title drawn in its own larger lettering, its title row only as
+tall as the words because no round button sat in a corner, and its band
+holding the greeting row; Chalendar's band the right height but with no
+Bridge under it. The piece, under the code rules: the one header's blank
+corner is the control's full size, so the title row is one height on every
+page; a `HeaderControl` in `components/PageFrame.tsx` is the one corner
+control, turned upright in landscape, and the round button draws its ring and
+lettering inside it; the frame always draws the Bridge, and the switch that
+let a page decline it is gone; Home's title is the header's, the gear sits in
+the right corner as the control, and the face and greeting sit on the page
+under the Bridge in the badge labels' lettering color, since the greeting's
+band colors would not have read on the page; the theme's keys for Home's own
+title and the greeting's band color are gone, and the greeting's keys are
+named for it. The design's Home, Calendar and standing passages say so. Type
+check and lint silent, 1094 tests pass. Waiting to Be Built 1. The closing
+check found nothing to fix.
+
+**The test set's results.** He said every alert came on time and he tapped
+what each said, snoozing where he had missed a tap so everything was tried.
+The backup he exported at 10:55 AM, pasted into the chat, was read by test:
+Tests 1, 2, 3, 4 and 6 as the script says, the snoozes on 1 and 2 from the
+Daily page and the Dones from the alerts, Test Three's time moved by him to
+9:48 PM so its early reminder came again. Test 5 was called missed at the
+morning roll with Test 4: by the engine's design an Appointment is finished
+only by Done, and OK on its own alert does not finish it, so the script's
+"nothing else should be called missed" was the script's error. Test 7 had no
+line at all: the step "Tonight, tap / Done on its row" had broken across two
+lines of the script and he had not connected them. With the set still on his
+phone he tapped Done on its row: the tick showed, and the second export has
+the Done, the Weekly log line, and the alert moved to the Saturday after.
+Lesson kept: a step he follows on the phone stays whole on one line.
+
+**Replace and Merge on the phone.** He chose not to wait a day to use the
+app. His first two Merges added nothing: the App's log showed both finished
+with a count of zero, and the file picked had been that morning's export of
+the test set, not his real backup. The Merge road in the code has only two
+silent ends, both at the file picker; every other turn speaks. He then
+Replaced from the December 22 backup, which named the three Bucket List lines
+as left out and brought his reminders and Settings back, and Merged from the
+11:50 export of the 23rd, copied from the chat upload into his Downloads
+folder for AirDrop since the phone's copy was gone: Merge complete, the seven
+test reminders back with Test 7's tick. Both are recorded in `testing.md`.
+
+**Words.** He said the app itself is referred to as Memory in the chat, and
+that if it is called Daily Reminders the name is never shortened, since Daily
+is a page; and that a rule already written is not written a second time.
+
+**Records.** `rulings.md`, the design's three passages, Waiting to Be Built 1
+and Done 336 in `pending.txt`, `testing.md` rewritten from what the phone test
+would cover to what it covered and found, the handoff and the master
+hand-off brought current, and the pad cleared.
+
+**Open.** Test 7's tick looked at the next morning and the test reminders
+deleted when he is done; the header piece's build and its tries; the cleanup
+of Built & To Be Tested 1 to 22; the fourth docs-check condition; the three
+design-document comparisons not yet placed in the order.
+
 ## 262-new (2026-12-22): the test set written as a maker that builds seven reminders with the Save form's own code and writes the backup file for the moment it is loaded; build 151 installed fresh on an emptied phone, the three waiting pieces on it; the set made for a load that evening, the results to come back in the App's log
 
 **Commit.** Patrick said the 261-new session's work was committed.
