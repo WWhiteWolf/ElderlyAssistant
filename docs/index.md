@@ -26,6 +26,7 @@ sheets.
 - **`Memory features.docx`** — In: what the app is and does. Out: the substance of the store description.
 - **`testing.md`** — In: what testing has covered and will cover. Out: `testing.docx`.
 - **`testing.docx`** — In: made from `testing.md` when Patrick asks, Arial at 14 point, headings in bold, never hand-edited. Out: the copy Patrick reads.
+- **`clock-tests.md`** — In: Patrick's follow-along for the Clock tests in Reminders Test: ten parts in date order, each line one thing to tap or one thing to see, every line checked against the app's code. Out: what he follows on his phone; a line the phone does not match is a fault to write down.
 - **`rfc-eval.md`** — In: the app weighed against RFC 5545 and RFC 8984. Out: reference for calendar-standard questions.
 - **`code-analysis.md`** — In: the shortcuts found by reading the code against the design, part by part, each with its place and the better way. Out: what Patrick chooses the fixes from.
 - **`fault-origins.md`** — In: where each problem behind the fixes waiting on the Mac came from, traced in the git history and by running older copies of the engine, with how to make the run again. Out: whether the fixing is breaking things, and the starting point for checking each Mac fix.

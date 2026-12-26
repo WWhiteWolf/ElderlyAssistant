@@ -24,12 +24,35 @@ cleared for the next sitting.
   `handoff.md` (where things stand, what is open), `master-handoff.md` (the
   Memory line), his list and its Word copy. Still owed at the close: this
   sitting's history entry, and clearing this pad.
-- 2026-12-26: FAULT, first look at Reminders Test build 1 on the phone. The
-  first opening went as designed through the Test Clock row. In the clock
-  window, the day moved to Dec 27 and Save was tapped: the window's clock
-  was not set. After Save the row still read "The phone's own time" and
-  "Sat, Dec 26, 2026 at 3:42 PM" while the phone's own clock read 3:53; no
-  "Running ahead" words, no Back to the phone's time row, and no message
-  was seen. Two screenshots were sent at 3:53. The Clock tests stopped there.
-  To look at on the Mac: the Save path in `app/settings.tsx` (saveClock,
-  setTestClock) and why the Settings row did not redraw.
+- 2026-12-26: FAULT, found and confirmed on the phone. Save in the Test
+  Clock window does set the clock: the window closes only once it is set.
+  The Settings row does not show it, because the drawing speed-up (the React
+  Compiler, on in `app.json`) keeps the row's words and time from the page's
+  first drawing; the clock offset lives outside the page, where the speed-up
+  cannot see it change. The "Back to the phone's time" row stays hidden for
+  the same reason. Patrick left Settings and the app and came back, and the
+  row then said "Running ahead of the phone's clock". Until a code fix and a
+  new Reminders Test build, every clock test needs one more step: after
+  Save, leave Settings and come back before reading the row. The fix is in
+  `app/settings.tsx`; it is not yet written, and has no go.
+- 2026-12-26: every Clock test was run through the app's own engine on the
+  Mac, and the checked follow-along is `docs/clock-tests.md`. Five of the
+  Clock lines on his list do not match the app. Clock 5: a Daily's notice
+  always says "from yesterday"; a named day needs a miss older than that, as
+  on a Weekly. Clock 8: with nothing chosen for If it is missed there is no
+  Missed line; its row reads "1st Tue", never a date; the day after, the
+  Missed line carries Done and Snooze. Clock 10: the New Year's Day notice
+  names it for December 31, the day it moved to, and never for January 1.
+  Clock 12: "Skipped" shows on the skipped day only. Clock 13: once its
+  date is set to April 30 it is next due May 30. Snooze and Skip show on a
+  row only when the reminder was saved before its time came. The New Year
+  tests come first in date order, and must start by 2026-12-29 on the
+  phone's own calendar. His list's Clock lines are brought in line with
+  it, at his word, each naming its part, and the Word copy of the list is
+  made again from it.
+- 2026-12-26: A6, file A, checked through the engine: a plain Daily, so its
+  notice says "from yesterday" on both mornings, and after Done on the
+  second morning its Log has three lines, two Missed and the Done. Its note
+  in `docs-ref/make-test-set.ts` and its two lines on his list say so now.
+  The Mac checks pass, 1104 of 1104. The Word copy of his list is made
+  again from the text.

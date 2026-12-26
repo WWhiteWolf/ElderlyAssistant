@@ -96,18 +96,23 @@ the Mac; Reminders Test, build 1, has been on your phone since December 26.
   and plays out over the following week. When you are done with a test
   reminder, swipe it to Delete; merging its file again brings it back.
 - Reminders Test, a second app on your phone with its own reminders, whose
-  clock you set on its Settings page, under Test Clock. You make each of
-  its test reminders yourself, on its page's + Add, with the name given
-  below, Clock 1 to Clock 13. After setting the clock, leave the app and
-  come back, so the opening notice can speak. "The night before" a day
-  means a few minutes before midnight. Its alerts never sound: what you
-  look at is what its pages show. The clock can be set only ahead of the
-  phone's time, or put back onto it, so take the Clock tests in date order,
-  the nearest date first.
+  clock you set on its Settings page, under Test Clock. The Clock tests,
+  Clock 1 to Clock 13, are written out in docs/clock-tests.md, one line
+  for each thing to tap or see, in ten parts, the nearest date first. The
+  lines below say what each one looks at, and its part. You make each test
+  reminder yourself, on its page's + Add, for 6:00 AM, and in the clock
+  window you change only the day, never the time. After setting the
+  clock, leave the app and come back, so the opening notice can speak.
+  Its alerts never sound: what you look at is what its pages show. The
+  clock can be set only ahead of the phone's time, or put back onto it.
+  Part 1, the New Year tests, has to be started by Tuesday, December 29,
+  2026, on the phone's own calendar.
   First look, before the Clock tests: Settings in Reminders Test shows the
-  Test Clock section, and the real app's does not. Set the clock a day
-  ahead, leave the app and come back: the opening notice speaks for what
-  the day roll found.
+  Test Clock section, and the real app's does not. Save in the clock
+  window sets the clock, but the row on Settings keeps its old words
+  until you leave Settings and come back. That is a fault in the row; it
+  waits for a fix and a new build. With no reminders in the app yet, the
+  opening notice has nothing to say.
 A line below that names no test reminder is yours to try with any reminder,
 when you like.
 
@@ -120,9 +125,10 @@ when you like.
    - Delay 1 Month moves a reminder 30 days, so tapped on January 30 or
      31 it comes up on March 1 or 2. The free month is 31 days. B6, file
      B: Delay 1 Month on its alert, and its row moves 30 days ahead.
-     Clock 1, Reminders Test: a Monthly dated the 31st, at 9:00 AM. Set
-     the clock to Sunday, January 31, 2027 at 9:05 AM. On Monthly, tap
-     Snooze on its row, then Delay 1 Month. The row should say Tue, Mar 2.
+     Clock 1, Reminders Test, Part 4: a Monthly dated January 31, 2027,
+     made before that day. With the clock on Sunday, January 31, tap
+     Snooze on its row, then Delay 1 Month. The line under its name
+     should say Snoozed to Tue Mar 2.
    - An Appointment's row has no Snooze. Open Appointments and look.
    - Each push-back is named by its word, "Snooze 15 min" or "Delay 1
      Day", on the alerts and in the pop-up. A4 and B6 show the words on
@@ -135,29 +141,35 @@ when you like.
      midnight on last night's Daily no longer saves a snooze that could
      never sound. No test is set up for those two.
    - The opening notice names the day a reminder was missed when it was
-     not yesterday: "Pills from Mon Dec 9 is hanging!" A6, file A, on the
-     second morning after the Merge. Clock 5, Reminders Test: a Daily at
-     9:00 AM, with If it is missed set to Hold it until I delete it. Set
-     the clock to two days later at 9:05 AM, leave the app and come back.
-     The notice should name the day, as "Clock 5 from Mon Jan 11 is
+     not yesterday: "Pills from Mon Dec 9 is hanging!" A Daily cannot
+     show it, since a Daily's newest miss is always yesterday's. A6, file
+     A, should say "from yesterday" on both mornings after the Merge.
+     Clock 5, Reminders Test, Part 3, a Daily with If it is missed set to
+     Hold it until I delete it: with the clock two days on, the notice
+     should say "Clock 5 from yesterday is hanging!" and its red Missed
+     line should stay. Clock 6,
+     a Weekly, shows the named day: in Part 8, with the clock two days
+     past its Monday, the notice should say "Clock 6 from Mon Dec 27 is
      hanging!"
    - On a flexible Weekly, changing the day or time while the Done tick
      shows no longer counts the first new time as already done. C3, file
      C, and Clock 6, both under item 15.
    - A reminder set between 2 and 3 in the morning comes at its own time
      after the spring clock change, not an hour late. Clock 2, Reminders
-     Test: a Daily at 2:30 AM. Set the clock to Sunday, March 14, 2027 at
-     9:00 AM, and open Scheduled Reminders. It should be listed for
-     Monday, March 15 at 2:30 AM, not 3:30 AM. The alert sounding at 2:30
-     waits for the real date.
+     Test, Part 5: with the clock on Sunday, March 14, 2027, make a Daily
+     at 2:30 AM and open Scheduled Reminders. It should be listed under
+     Tomorrow at 2:30 AM, and its details should say Monday, March 15 at
+     2:30 AM, not 3:30 AM. The alert sounding at 2:30 waits for the real
+     date.
    - A February 29 birthday, in a year without one, comes on the 28th
      with Done, OK and the snoozes, as in any year; Then and Next Day are
-     gone from Birthdays. Clock Three, Reminders Test: a Birthday dated
-     February 29, born 1952. Set the clock to the night before Sunday,
-     February 28, 2027. On the 28th, Daily should show it due today, and
-     Snooze on its row should offer the Snoozes, with no Then and no Next
-     Day. Set the clock to the night before Tuesday, February 29, 2028.
-     On the 29th, Daily should show it due today.
+     gone from Birthdays. Clock Three, Reminders Test, Parts 4, 5 and 9:
+     a Birthday dated February 29, born 1952. Its row should say Feb 28,
+     2027. With the clock on Sunday, February 28, 2027, Daily should show
+     it as Birthday Clock, and Snooze on its row on Birthdays should offer
+     the Snoozes and Skip, with no Then and no Next Day. Done should move
+     it to Feb 29, 2028. With the clock on Tuesday, February 29, 2028,
+     Daily should show it again.
    Worth trying on purpose, with any reminder: the Edit page and the
    Options pages, which were reworked and so far are checked only on the
    Mac; and change a morning, midday or evening time and come back to it.
@@ -173,19 +185,20 @@ when you like.
      month, not two, with one line on its log.
    - C2, file C: tap Done twice, quickly, on its row the night you merge.
      One tick should show, and next week's alert should still come.
-     Clock 7, Reminders Test: a Weekly on today's weekday at 9:00 AM. Set
-     the clock to 9:05 AM today if it has not passed. Tap Done twice,
-     quickly, on its row: one tick, and one line on the Weekly log.
-     Un-check it: the tick should go. Tap Done once more. Set the clock
-     to the same weekday next week at 9:05 AM. Daily should show it due
-     again.
+     Clock 7, Reminders Test, Part 2: a Weekly on the weekday the clock
+     shows. Tap Done twice, quickly, on its row: one tick, and one line
+     on the Weekly log. If the second tap asks to un-check, tap Cancel.
+     Un-check it: the tick should go. Tap Done once more. With the clock
+     a week later, Daily should show it due again, and its row should
+     have no tick.
    - Done, Skip and a Snooze from an alert, each on its own reminder: A2,
      A7 and A4, file A.
-   - Clock 9, Reminders Test: a Monthly dated the 10th, at 9:00 AM. Set
-     the clock to the 10th at 9:05 AM, and tap Skip on its row. Set the
-     clock to the 10th of the next month at 9:05 AM. Daily should show it
-     due, and Done on its row should work. Its alert's own buttons after
-     a Skip are not covered by either way.
+   - Clock 9, Reminders Test, Part 7: a Monthly dated the 10th, made
+     before that day. With the clock on the 10th, tap Snooze on its row,
+     then Skip: the row should say Skipped. With the clock on the 10th of
+     the next month, Daily should show it due, and Done on its row should
+     work. Its alert's own buttons after a Skip are not covered by either
+     way.
    - C1, file C: the morning after the Merge, tap Skip on its alert, then
      Done on its row the same day. The tick should take the place of
      Skipped, and next week's alert should still come.
@@ -195,17 +208,21 @@ when you like.
      read like "7:25 PM".
    - A6, file A, the next morning: on Daily's Log, tap its "Missed" line,
      add a note, and Save. The word should stay, with your note after it.
-     The morning after that, once the opening notice has named it, tap
-     Done on it: both lines should be on its log. Nothing that happens
+     Leave it alone that night too. The morning after that, once the
+     opening notice has named it again, tap Done on it: its log should
+     have three lines, the two Missed and the Done. Nothing that happens
      takes a line off now; only you do, or the log does past its newest
      50.
    - Swipe a line on any log and Delete it, and try Clear All.
    If a log is ever damaged, it starts again with a line saying "Earlier
    log entries could not be read." There is no way to try that on purpose.
 5. RESTORE FROM A BACKUP. On your phone in build 144. Backups you already
-   have still work. Reminders Test, on its Backup page: Export a backup.
-   Set the clock to eight days later, and Replace from that backup. The
-   eight days should not be called missed. A missed line from before the
+   have still work. Reminders Test, Part 3, with Clock 5 and its one red
+   Missed line: on its Backup page, Export a backup. Set the clock to
+   eight days later: Daily should show a red Missed line for each of
+   those days. Replace from that backup: only the one Missed line from
+   before the backup should be left, and no notice should come. The eight
+   days should not be called missed. A missed line from before the
    backup comes back only if it would still be showing today, as it would
    on a reminder set to "Hold it until I delete it".
    Replace putting right a damaged list is checked on the Mac; there is no
@@ -257,20 +274,22 @@ when you like.
      Weekly.
    - B5, file B: tap Done on its alert. The tick should show, and the next
      morning it should not be called missed.
-   - Clock 8, Reminders Test: a Monthly with Same Day Nth Week set to the
-     first Tuesday, at 9:00 AM, in a month whose first Tuesday has gone
-     by. Tap Done on its row: the tick should show. Leave the page and
-     come back: it should stay. Un-check it: the tick should go. Set the
-     clock to the next first Tuesday at 9:05 AM, and tap Done on its row.
-     Set the clock to the next morning: it should not be called missed.
-     Set the clock to the first Tuesday after that at 9:05 AM, and leave
-     it undone. Set the clock to the day after: the row should still show
-     the undone one's date, the missed message should have no buttons,
-     and Snooze should not show on the row. Set the clock to the following
-     first Tuesday at 9:05 AM: the row should show that new date. Tap
-     Done: the missed message should go. A Weekly does the same, without
-     a date on its row, and on "Hold it until I delete it" the missed
-     message stays.
+   - Clock 8, Reminders Test, Part 6: a Monthly with Same Day Nth Week
+     set to the first Tuesday, made in a month whose first Tuesday has
+     gone by, with If it is missed set to Hold it until the next one
+     comes, then let it go. Its row says 1st Tue, never a date. Tap Done
+     on its row: the tick should show. Leave the page and come back: it
+     should stay. Un-check it: the tick should go. With the clock on the
+     next first Tuesday, tap Done on its row. With the clock on the next
+     day, it should not be called missed. With the clock on the first
+     Tuesday after that, leave it undone. With the clock on the day
+     after, the notice should name it, its red Missed line should carry
+     Snooze and Done, and its own row should have no Snooze. With the
+     clock on the following first Tuesday, the Missed line should have no
+     buttons, and its own row should have Snooze and Done. Tap Done on
+     the row: the tick should show, and the Missed line should go. A
+     Weekly does the same. On "Hold it until I delete it" the Missed line
+     stays, and with nothing chosen there is no Missed line at all.
    If you have a Monthly set by weekday and tapped Done on it twice because
    no tick showed, open Calendar and see that next month's day is there. If
    it is not, make that reminder again.
@@ -324,15 +343,17 @@ when you like.
    - C7, file C, a Monthly on the holiday, moved the same way: its row
      should say the day before. Tap Done on its row, and the row should
      say the same date next month.
-   - Clock 10 and Clock 11, Reminders Test. Clock 10 is an Appointment on
-     the next New Year's Day at 10:00 AM, with Holidays set to Day before
-     and New Year's Day ticked. Its row should say Dec 31. Set the clock
-     to that December 31 at 9:00 AM: it should be on Daily. That same
-     morning, make Clock 11, a Monthly dated the 1st at 10:00 AM, moved
-     the same way. Its row should say Dec 31. Tap Done on its row: the
-     row should say Feb 1. Make Clock 12, under item 12, that morning
-     too. Then set the clock to New Year's Day at 9:00 AM: Clock 10
-     should not be called missed.
+   - Clock 10 and Clock 11, Reminders Test, Part 1, both made on
+     December 30, 2026. Clock 10 is an Appointment on January 1, 2027,
+     with New Year's Day ticked on Holidays, which moves it to the day
+     before. Its row should say Dec 31. With the clock on December 31, it
+     should be on Daily. Clock 11 is a Monthly dated January 1, moved the
+     same way. Its row should say Dec 31. Tap Done on its row: the row
+     should say Feb 1. With the clock on New Year's Day, the notice
+     should name Clock 10 for December 31, the day it moved to, and its
+     red line should say Missed Thu Dec 31. With the clock on January 2,
+     no notice should come: Clock 10 is not called missed for the holiday
+     itself.
 12. A CHANGE TO HOLIDAYS STARTS THE REMINDER OVER. On your phone in
    build 144. Your decision: when you change a reminder's Holidays
    on Edit after a Skip, the Skip no longer counts. It works as a new day or
@@ -346,15 +367,16 @@ when you like.
      Day after, and Save. It should sound on the day after the holiday.
      Skip it again, open it on Edit, and Save without changing anything.
      It should stay skipped.
-   - Clock 12, Reminders Test, made on the same December 31 morning as
-     Clock 11 under item 11: a Monthly dated the 1st at 10:00 AM, with
-     Holidays set to Day before and New Year's Day ticked. Set the clock
-     to 10:05 AM that day, and tap Skip on its row. Open it on Edit,
-     change Day before to Day after, and Save. After Clock 10's New Year's
-     Day look, set the clock to January 2 at 10:05 AM: Daily should show
-     it due. Tap Skip on its row again. Open it on Edit and Save without
-     changing anything. Set the clock to the next day: it should still
-     show Skipped, not due.
+   - Clock 12, Reminders Test, Part 1, made on December 30, 2026, with
+     Clock 11 under item 11: a Monthly dated January 1, with New Year's
+     Day ticked on Holidays. With the clock on December 31, tap Snooze on
+     its row, then Skip: the row should say Skipped. Open it on Edit, tick
+     Day after, and Save: the row should say Jan 2, and Skipped should be
+     gone. With the clock on January 2, Daily should show it due. Skip it
+     again. Open it on Edit and Save without changing anything: the row
+     should still say Skipped. With the clock on the next day, Daily
+     should not show it and no notice should name it. The word Skipped
+     shows on the skipped day only.
 13. THE OPTION PAGES READ PROPERLY. On your phone in build 144.
    The links and buttons on the option pages were near-invisible: white
    on a white card in Light, dark brown on a brown card in Dark. They now
@@ -371,11 +393,13 @@ when you like.
 14. A DAY OF YOUR OWN ON FEBRUARY 29. On your phone in build 144.
    On a Monthly, Quarterly or Yearly reminder, a day of your own on
    February 29 now counts as February 28 in a year without a 29th, and
-   the Holidays page shows it as the 28th. Clock 4, Reminders Test: set
-   the clock to any day in 2028, make a Monthly, and on its Holidays add a
-   day of your own on February 29. Set the clock to any day in 2029, and
-   open Holidays on it: the day should show as February 28. Set the clock
-   to any day in 2032: it should show as February 29.
+   the Holidays page shows it as the 28th. Clock 4, Reminders Test, Part
+   10: with the clock on February 29, 2028, make a Monthly, and on its
+   Holidays add a day of your own on February 29. With the clock on a day
+   in 2029, open Holidays on it: the day should show as February 28. With
+   the clock on a day in 2032, it should show as February 29. At each of
+   those two openings a notice names Clock 4, since it is never marked
+   Done.
 15. A FLEXIBLE WEEKLY'S ROW SHOWS THE DAY IT NOW COMES ON. On your phone
    in build 144. The line under a flexible Weekly's name showed the
    weekday it was first set to; it now shows the day it comes on, counted
@@ -385,12 +409,14 @@ when you like.
      the night you merge. The line under its name should name that day.
      While the tick shows, open it on Edit, change its time, and Save.
      When that time comes next week, it should be due, not done.
-   - Clock 6, Reminders Test: a Weekly on Monday at 10:00 AM, with
-     Flexible on. Set the clock to the Wednesday of the week after, at
-     10:30 AM. Tap Done on its row: the line under its name should say
-     Wednesday. While the tick shows, open it on Edit, change its time to
-     11:00 AM, and Save. Set the clock to the next Wednesday at 11:05 AM.
-     Daily should show it due, not done.
+   - Clock 6, Reminders Test, Part 8: a Weekly on Monday, with Flexible
+     on. With the clock on the Wednesday of the week after, tap Done on
+     its row: the line under its name should say Wed. While the tick
+     shows, open it on Edit, change its time to 11:00 PM, and Save. Daily
+     should show it due that same day, at the new time, not done. With
+     the clock on the next Wednesday, the notice should name it for the
+     Wednesday before, which was left undone, and Daily should show it
+     due again.
 16. THE APP'S OWN LOG. On your phone in build 144. The app now keeps its
    own unseen record: what happened to each reminder, kept 13 months, and
    what the app itself did, kept two weeks. Nothing you see changes in
@@ -444,16 +470,16 @@ when you like.
      only its note, and Save. It should stay on the 31st, and Calendar
      should shade the 31st of the long months ahead. Then set its date to
      April 30 and Save: the row should say Apr 30, and May on Calendar
-     should shade the 30th. Clock 13, Reminders Test: a Monthly dated
-     January 31, 2027, at 9:00 AM. Set the clock to January 31, 2027 at
-     9:05 AM, and tap Done: the row should say Feb 28. Set the clock to
-     February 28 at 9:05 AM, and tap Done: Mar 31. Set the clock to March
-     31 at 9:05 AM, and tap Done: Apr 30. Open it on Edit, change only its
-     note, and Save: the row should still say Apr 30. Set the clock to
-     April 30 at 9:05 AM, and tap Done: May 31. Open it on Edit, set its
-     date to April 30, and Save. Set the clock to May 31 at 9:05 AM, and
-     tap Done: the row should say Jun 30, and the month after that, Jul
-     30.
+     should shade the 30th. Clock 13, Reminders Test, Parts 4 and 5: a
+     Monthly dated January 31, 2027. With the clock on January 31, tap
+     Done: the row should say Feb 28. With the clock on February 28, tap
+     Done: Mar 31. With the clock on March 31, tap Done: Apr 30. Open it
+     on Edit, change only its note, and Save: the row should still say
+     Apr 30. With the clock on April 30, tap Done: May 31. Open it on
+     Edit, set its date to April 30, and Save: the row should say Apr 30,
+     with no tick. It is on the 30th from then on. With the clock on May
+     30, tap Done: the row should say Jun 30. With the clock on June 30,
+     tap Done: Jul 30.
    - Open + Add on each page and see its own controls, and save one of
      each kind.
    - On a long list, scroll down, open a reminder and Cancel: you should

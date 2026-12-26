@@ -219,7 +219,7 @@ export function eveningOneReminders(loadAt: number): ReminderItem[] {
             'Tap Snooze 15 min on this alert. Then open it on Edit, set its time ten minutes later, and Save. The snooze should go, and it should sound once more, at the new time.',
             { pendingTime: at(A_MINUTES.snoozeThenNewTime) }),
         saved(loadAt, 'merge-a6', 'daily', 'A6 Leave me alone',
-            'Do nothing with this one tonight. Tomorrow, open Daily\'s Log and tap its Missed line, add a note, and Save; the word Missed should stay, with your note. The day after, the opening notice should name the day it was missed. Then tap Done on it: both lines should be on its log.',
+            'Do nothing with this one tonight. Tomorrow, open Daily\'s Log and tap its Missed line, add a note, and Save; the word Missed should stay, with your note. Leave it alone that night too. The day after, the opening notice should say "from yesterday" again. Then tap Done on it: its log should have three lines, the two Missed and the Done.',
             { pendingTime: at(A_MINUTES.leaveMeAlone), optionValues: options({ whenMissed: 'holdUntilDeleted' }) }),
         saved(loadAt, 'merge-a7', 'daily', 'A7 Skip from the alert',
             'Tap Skip on this alert. Daily should say Skipped, and the Log should have its line.',
