@@ -151,27 +151,48 @@ link on the phone; there is no submit and no TestFlight for it:
 
     eas build --platform ios --profile testclock
 
-The first build for the new id has the tool sign in to Apple with the
-Apple ID to make the id's credentials; the production build reuses
-credentials already made and never signs in. On 2026-12-23 that sign-in
-failed, on the installed tool and on the newest one alike, with
+The first build for the new id makes the id's credentials, which needs
+the tool to be let in at Apple; the production build reuses credentials
+already made and never signs in. The tool is let in with a team key from
+App Store Connect, not with the Apple ID: the Apple ID sign-in has failed
+since 2026-12-23, when Apple changed it (expo/eas-cli issue 5193), with
 "Authentication with Apple Developer Portal failed! The first argument
 must be of type string or an instance of Buffer, ArrayBuffer, or Array
-or an Array-like Object. Received undefined". The cause is on Apple's
-side: Apple changed its sign-in that day, and other developers reported
-the same error the same day with the newest tool (expo/eas-cli issue
-5193). Expo fixed the same break in 2024 with a new release of the
-tool, and the fix this time comes the same way. Until then there is
-nothing to change here. To try again, which runs the newest tool without
-installing it:
+or an Array-like Object. Received undefined", and the fix comes as a new
+release of the tool. The key door was proposed from the tool's code and
+taken on 2026-12-26. It carries every step of the build: registering the
+new id, reusing the distribution certificate, and making the ad hoc
+profile. Only TestFlight, a store upload and a push key still need the
+Apple ID, and the push key question is off in `eas.json`.
 
+The key is a Team Key named EAS build, with Admin access, made on
+2026-12-26 on the App Store Connect API page under Users and Access,
+Integrations, after Request Access on that page was granted. Its file is
+`/Users/patsmactop/Downloads/AuthKey_GZYZTNVXBC.p8`; Apple allows that
+download once, so the file is kept, and it never goes in the project,
+which ignores `*.p8`. The other key on that page, named [Expo] EAS
+Submit, is Expo's, made for the store upload; its file is on Expo's
+servers and cannot be downloaded again. The Issuer ID belongs to the
+team, not to a key. The iPhone is registered with Expo as a test device,
+so the build does not ask to register it.
+
+The build, from the project folder, one line at a time; the export lines
+last for that Terminal window only:
+
+    cd /Users/patsmactop/Projects/elderlyassistant
+    export EXPO_ASC_API_KEY_PATH=/Users/patsmactop/Downloads/AuthKey_GZYZTNVXBC.p8
+    export EXPO_ASC_KEY_ID=GZYZTNVXBC
+    export EXPO_ASC_ISSUER_ID=de4ef7c2-d8e0-4562-98ac-74cf01e8d1cf
+    export EXPO_APPLE_TEAM_ID=5GFDAV8L38
+    export EXPO_APPLE_TEAM_TYPE=INDIVIDUAL
     npx eas-cli@latest build --platform ios --profile testclock
 
-The installed tool is 18.6.0 and belongs to the Mac's administrator, so
-`npm install -g eas-cli` needs `sudo` in front of it; the line above
-needs neither. A second door, not yet checked, is a key made in App
-Store Connect under Users and Access, which the tool can use in place
-of the Apple ID sign-in.
+Its questions, in order: install the newest tool, y; reuse this
+distribution certificate, yes; select devices for the ad hoc build, the
+iPhone already marked, return. The install link comes at the end. The
+installed tool is 18.6.0 and belongs to the Mac's administrator, so
+`npm install -g eas-cli` needs `sudo` in front of it; the npx line needs
+neither.
 
 This first trip used the #82-new load. **72** was the build on the
 phone and the one sent to App Store review. **73** was truncated.

@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-23
+Last updated: 2026-12-26
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -69,36 +69,17 @@ in docs/handoff-history.md.
    band like every other page; the month gives up the strip's height. To
    try: open each page in turn and watch the bottom of the header stay put;
    tap the gear; turn the phone on Home and on Chalendar.
-2. REMINDERS TEST, THE SECOND APP WHOSE CLOCK YOU SET. Written on the Mac
-   from its sheet: one clock the whole app asks, a Test Clock section on
-   its Settings page, its own name and app id so it sits beside Daily
-   Reminders with its own reminders, and a Mac check that fails if any part
-   of the app asks the phone's clock directly. The real app gets the same
-   code; nothing in it changes but the road the time comes by. The build
-   is yours, but it is blocked for now: its first build has the tool sign
-   in to Apple, and on December 23 that sign-in failed for everyone, on
-   every version of the tool, because Apple changed its sign-in that day.
-   The fix comes as a new release of the tool. In a few days, from the
-   project folder, try:
-       npx eas-cli@latest build --platform ios --profile testclock
-   If it fails the same way, the fix is not out yet; wait and try again.
-   The build page gives an install link to open on the phone.
-   The first build for the new app id asks EAS to make its credentials; answer as your production build did.
-   If it says no device is registered, run eas device:create once; it registers your phone through a link opened on it.
-   To try: Settings in Reminders Test shows the Test Clock section, and the real app's does not.
-   Set the clock a day ahead, leave the app and come back: the opening notice speaks for what the day roll found.
-   The Clock tests themselves are under Built & To Be Tested.
 
 
 BUILT & TO BE TESTED
 ------------------------------------------------------------------
 Each of these is on your phone, in build 144, build 147, build 150 or build
-151 as its line says, and what is left of each is trying it. What each one
-changed is in What is done, and the fuller story is in docs/handoff-history.md.
+151, or in Reminders Test build 1, as its line says, and what is left of
+each is trying it. What each one changed is in What is done, and the fuller
+story is in docs/handoff-history.md.
 
 Items 1 to 19 are tried in two ways. The three files are ready to make on
-the Mac; Reminders Test is written and waits for your build, under Waiting
-to Be Built 2.
+the Mac; Reminders Test, build 1, has been on your phone since December 26.
 - Three files of test reminders, A, B and C. Each is made on the Mac a few
   minutes before you use it, from the project folder, with the moment you
   will tap Merge and the file's name, evening-one, evening-two or
@@ -123,6 +104,10 @@ to Be Built 2.
   look at is what its pages show. The clock can be set only ahead of the
   phone's time, or put back onto it, so take the Clock tests in date order,
   the nearest date first.
+  First look, before the Clock tests: Settings in Reminders Test shows the
+  Test Clock section, and the real app's does not. Set the clock a day
+  ahead, leave the app and come back: the opening notice speaks for what
+  the day roll found.
 A line below that names no test reminder is yours to try with any reminder,
 when you like.
 
@@ -814,6 +799,13 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+341. 269-new (2026-12-26) — Reminders Test, build 1, on your phone through
+    the key door. Expo's fix for the Apple ID sign-in was not out, so the
+    tool was let in with a team key instead: App Store Connect API access
+    was requested and granted, the key EAS build was made and its file
+    downloaded, and the build went through with no Apple ID step. The key,
+    its file's place and the seven Terminal lines are in connect-submit.md.
+    The item moved from Waiting to Be Built to Built & To Be Tested.
 340. 268-new (2026-12-23) — Reminders Test, the second app whose clock you
     set, written from its sheet on the Mac under one go for the whole sheet:
     one clock the whole app asks, the Test Clock section on its Settings

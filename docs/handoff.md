@@ -15,7 +15,8 @@ the app. The id stays `com.molliedog.ElderlyAssistant`. Version 1.1.0,
 build 128, is on the App Store. Version 1.2.0 stays off the App Store. The
 App Store pages, pictures and build history are in `docs/connect-submit.md`.
 
-**Build 151, from Expo's 58 set, is on his phone.** From April 2027 an
+**Build 151, from Expo's 58 set, is on his phone, and Reminders Test, build
+1, the test clock build, has sat beside it since 2026-12-26.** From April 2027 an
 upload has to be built with the iOS 27 tools, which is that set; build 128,
 from the 54 set, does not have to be replaced for it. What is on his phone
 to try is Built & To Be Tested in `docs/pending.txt`, the Expo move's own
@@ -104,30 +105,20 @@ bottom of the band sits at one place on every page. To try on the phone once
 it is built: open each page in turn and watch the bottom of the header stay
 put; tap the gear; turn the phone on Home and on Chalendar.
 
-**The Merge files and the test clock build are written; neither is built.**
-Each item on his list names the test reminders it uses, A1 to C8 in the
-Merge files or Clock 1 to Clock 13 in Reminders Test, and what he sees. The
-same-evening lines use the three Merge files, made on the Mac by
-`docs-ref/make-test-set.ts` for the moment he will tap Merge and brought in
-with Merge from Backup, his real reminders kept; the command is on his list
-under Built & To Be Tested. He makes a file on an evening he chooses, and
-nothing is built for it. The long-run and mid-run lines, the leap year, the
-spring clock change, a month away, a week-old backup, use the test clock
-build, a second app on his phone named Reminders Test whose clock he sets.
-It is written on the Mac from `build-sheet-test-clock.md`: every place the
-app asks the time asks `constants/app-clock.ts`; Settings has its Test Clock
-section in that build only; `app.config.js` and the `testclock` profile in
-`eas.json` give it its own name and id; and `scheduler/tests/appclock.test.ts`
-fails if any other file asks the phone's clock. **His build is blocked
-by Apple.** The first build for the new id has the tool sign in to Apple
-with the Apple ID, and on 2026-12-23 that sign-in failed on every version
-of the tool, for other developers too (expo/eas-cli issue 5193): Apple
-changed its sign-in that day. The fix comes as a new release of the tool.
-To try again: `npx eas-cli@latest build --platform ios --profile testclock`
-from the project folder, installed from the build page's link; the same
-failure means the fix is not out yet. Not yet checked: whether an App Store
-Connect key, made under Users and Access, lets the tool make the
-credentials without the Apple ID sign-in. The detail is in
+**The Merge files are written and nothing is built for them; Reminders Test
+is on his phone.** Each item on his list names the test reminders it uses,
+A1 to C8 in the Merge files or Clock 1 to Clock 13 in Reminders Test, and
+what he sees. The same-evening lines use the three Merge files, made on the
+Mac by `docs-ref/make-test-set.ts` for the moment he will tap Merge and
+brought in with Merge from Backup, his real reminders kept; the command is
+on his list under Built & To Be Tested. He makes a file on an evening he
+chooses. The long-run and mid-run lines, the leap year, the spring clock
+change, a month away, a week-old backup, use Reminders Test, the second app
+on his phone whose clock he sets, build 1 since 2026-12-26, taken in date
+order, the nearest date first. Its first look and the Clock tests are under
+Built & To Be Tested. The tool is let in at Apple with a team key from App
+Store Connect, not the Apple ID, whose sign-in in the tool has been broken
+since 2026-12-23; the key, its file's place and the build's lines are in
 `docs/connect-submit.md`. The banners are not tested in the test build, and
 it hands the phone its alerts as the real app does (his word).
 
