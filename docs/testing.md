@@ -175,15 +175,57 @@ What it did not show: Done on an alert while Daily's Log is open, and
 whether a new time alone makes a Daily already marked Done sound again the
 same evening. How an alert is shown is not in the App's log, so the first
 and third lines rest on what he saw. A6, the Daily left alone, goes on into
-the mornings of 2026-12-27 and 2026-12-28.
+the mornings of 2026-12-27 and 2026-12-28. The first of the two was shown
+by B5 of file B, below. The second was answered on the Mac, by running it
+through the app's own modules: the Daily keeps its tick and next sounds the
+day after, at the new time.
+
+File C of the Merge files is not run. Held against the Clock tests and the
+test set of 2026-12-22, five of its eight reminders were already shown: C2
+by Clock 7 and Test 7, C3 by Clock 6, C4 by Clock 8, C6 by Clock 10 and C7
+by Clock 11. C5 was shown by Clock 13 but for Calendar's days, and C8 by
+Clock 12 but for the alert sounding on the day after the holiday, which he
+let go. C1 was shown nowhere. C5's Calendar look and C1 are made by hand.
+
+File B was run in build 152 on 2026-12-27, merged at noon for a file made
+for 12:00 PM, with C5 made by hand the same afternoon. Every step had been
+run through the app's own modules on the Mac beforehand, and he followed
+`docs/merge-tests.md`. No backup was exported, so these rest on what he saw:
+
+- C5, a Monthly dated December 31: Calendar showed it on December 31,
+  January 31, February 28 and March 31, and, once its date was set to April
+  30, on April 30 and May 30.
+- B2, an Appointment given "2 hours" before after that moment had gone by:
+  nothing sounded, and the red "Coming up" line showed, as a line of its own
+  under the row with the name again.
+- B4, an Appointment the next morning with Night Before: with the evening
+  time in Settings changed to one already gone by, its red line showed.
+- B3, an Appointment moved two hours later after its early reminder came:
+  no red line until the new early reminder came at 3:30 PM, and then the
+  line showed, the OK on the old alert not counting for the new time.
+- B5, a Monthly: Done on its alert with Monthly's Log open, and its line
+  showed on the Log.
+- B6, a Monthly: Delay 1 Month on its alert, and its row said "Snoozed to
+  Tue Jan 26". Calendar showed it on January 27, its own next date; Calendar
+  does not show where a Delay moved a reminder.
+- B1, an Appointment with two early reminders: both alerts came, at 1:00 and
+  2:00 PM; OK on the newer and then on the older, and the red line was gone.
+- Mabel Test, a Birthday: its alert said "Birthday Mabel", with no age.
+
+What it did not show, or was not said: the Log line's time reading like
+"7:25 PM"; whether OK on B3's new alert took its line away; and B5's tick
+on Monthly. Left for the morning of 2026-12-28: A6's Done and its three log
+lines, B5 not called missed, C1's Skip on the alert and then Done on its
+row, and B4's line staying until its alert at 10:00 AM.
 
 ## What is still to be tried, and how
 
 Built & To Be Tested in `docs/pending.txt` holds what the phone has not yet
-shown. The lines that need an alert to arrive use three Merge files of test
+shown. The lines that need an alert to arrive use the Merge files of test
 reminders brought in with Merge from Backup, his real reminders kept;
 `docs-ref/build-sheets/build-sheet-merge-files.md` says what each file holds
-and covers. File A is run but for A6, and files B and C are still to run.
+and covers. Files A and B are run but for the morning of 2026-12-28, and
+file C is not run.
 The long-run and mid-run lines, the leap year, the spring clock change, a
 month away, a week-old backup, were the Clock tests in the test clock build,
 run on 2026-12-26 from `docs/clock-tests.md`, every one matching.

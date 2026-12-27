@@ -17,6 +17,112 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 272-new (2026-12-27): file C held against the Clock tests and not run, its two leftovers made by hand; file B run in Daily Reminders, build 152, everything he tried matching; the header piece on his phone; Delay 1 Month to go by the date; a means of sending the App's log noted as his next design
+
+**Commit.** He said the work of the sessions before was committed.
+
+**The goal.** His opener: `272-new Memory Running the Tests for the real
+app B & C. W/Build 152 on my phone`, with the master hand-off, the handoff
+and the index to read by hand, both folders already in the workspace, and no
+edits without an explicit go. The opening report laid out a day of file B
+and file C.
+
+- **File C, at his question.** Before the first go he asked how much of the
+  C set had been done in the Test App's set. Held against the Clock tests
+  and the test set of December 22, five of its eight reminders were already
+  shown, C2, C3, C4, C6 and C7; C5 but for Calendar's days and C8 but for
+  the alert on the day after the holiday; C1 nowhere. He asked what Claude
+  suggested and gave his go to it: file C is not run, C1 and C5's Calendar
+  look are made by hand, C8's alert is let go, and file B is held against
+  what is shown before he runs it. The lesson is a standing ruling in the
+  handoff: a phone test's steps are held against what is already shown
+  before it is laid out.
+- **His standing instruction, given with the go.** No easier way over the
+  better or best way; any question goes to the options or to him; the same
+  thing in more than one place only when it is the best alternative; check
+  before telling him something as a fact; the working files updated for the
+  end of the session, by the index; and plain, complete sentences.
+- **The check, under the reading and analysis rules.** Every step of file B
+  and of the two hand-made tests was run through the app's own plain
+  modules on the Mac, in a scratch folder outside the project that is not
+  kept: the Save form's `assembleFormItem` for each reminder and each edit,
+  the taps through `modules/taps.ts`, an OK through `withEarlyOk`, the rows
+  through `rowShownAt`, the alerts through `remindersFor`, the morning
+  through `missablesDueOnDays`, and Calendar through `shadedDaysInMonth`.
+  The pages were read for the taps and the words. What it found: B1 to B4
+  were shown nowhere; B5's own point had been shown by Test 6 on December
+  22, and it was kept to show Done on an alert with a Log page open, every
+  page's Log being the one page; B6 keeps its date and gets a "Snoozed to"
+  line, where his list said the row moves; B4's new evening time has to
+  fall after the moment typed for the Merge, and to stay until B4 has come;
+  B3 moved two hours later makes the afternoon three and a half hours; and
+  an Appointment's second early reminder is set only when the app next
+  opens, or something is saved, after the first has come, which is the
+  written design under How far ahead in `docs/reminder-shape.md` and was
+  told to him as a note, not a fault. His export of the evening before, on
+  the Desktop, showed none of his own reminders using the evening time that
+  day or the next. File A's second leftover was answered the same way: a
+  Daily marked Done and then given a new time keeps its tick and next
+  sounds the day after.
+- **His list.** The file C lines already shown came off Built & To Be
+  Tested with the three items they emptied, a reminder moved off a holiday,
+  a change to Holidays, and a flexible Weekly's row; the header piece moved
+  from Waiting to Be Built when he said build 152 carries it, so the items
+  run 1 to 32 and nothing waits for a build. The item numbers in the
+  handoff and in `docs/code-analysis.md` were put right.
+- **The walk.** He chose a Merge at 12:00 PM, and the file was made at
+  11:23 AM. The whole walk was given in the chat, by the clock, with the
+  morning after; then, at his asking for a file he could open and use, it
+  was written as `docs/merge-tests.md`, with its index line. He did not
+  want a Word copy of it.
+- **File B, as he ran it.** The Merge was in by 12:14 PM and Daily showed
+  all six. C5 showed on Calendar on every day the file named, and he
+  deleted it; C1 was made for Monday at 9:00 AM. B1's first alert came at
+  1:00 PM; B2, given "2 hours" after that, showed the red line with nothing
+  sounding. With the evening time set to 1:00 PM, B4 showed the red line.
+  B3, moved to 4:30, showed no red line. B5's Done from its alert showed on
+  Monthly's Log, open at that moment. B6 took Delay 1 Month from its alert
+  and said "Snoozed to Tue Jan 26". B1's second alert came at 2:00 PM; OK
+  on the newer and then the older, and the red line was gone. Mabel Test's
+  alert said Birthday Mabel, with no age. B3's new early reminder came at
+  3:30 PM and the red line showed. The results are in `docs/testing.md`.
+- **Where the words failed him.** The line "If a square is crowded, tap it
+  and look for C5 in its list" had to be explained. At the 1:00 PM part he
+  read the step for B2's name as B1's, and asked why "2 hours" was already
+  on. Claude then explained the test three times over while his point was a
+  plain one, that B2 had no before reminder to make it red: "There is no
+  reminder!!!!! Wake up!!!!" When asked what he meant he said it in one
+  line, and the answer was that the two steps before are what put it on. He
+  declined a heading of its own for B2. He asked whether B2 should show as
+  two lines; it should, the red line being a line of its own with the name
+  again. He asked whether to tap the banner for B6's button; a tap on the
+  words opens the page, and the buttons come at a touch and hold.
+- **Delay 1 Month.** He saw B6 say January 26 while Calendar showed it on
+  January 27. Calendar shows a reminder on its own dates and not where a
+  Delay moved one; the delayed alert would come a day before the regular
+  one. His decision: "If it says 'delay for a month' it should go by Date
+  not 30 days." It takes the place of his answer of 2026-12-10, and is in
+  the design under Banner housing, not written. Two points wait for the
+  writing: a date the next month does not have, and a Monthly whose next
+  date is that same day.
+- **The new feature.** While waiting he asked for it to be noted: "A means
+  of sending the App Log via the Feedback channel", and then its purpose:
+  "The App Log can be employed by the user to email me errors/problems/
+  faults, so I can get them diagnosed and fixed." At the close he said he
+  will be designing "the App Log export via Feedback and or Export
+  feature". It is What's Next 3 on his list.
+- **The close**, at his word. His list: What's Next 2 carries Monday
+  morning's steps, What's Next 3 the new feature, the lines file B showed
+  came off or were cut to what is left, Delay 1 Month is Noted, Not Started
+  12, Done 344, and the Word copy was made. The handoff, `docs/testing.md`,
+  the design's Delay passage and the master hand-off were brought current,
+  and the pad cleared.
+
+**Left.** The morning of 2026-12-28, by `docs/merge-tests.md`: A6, B5, C1
+at 9:00 AM, B4 at 10:00 AM, each deleted after, and the evening time put
+back to 5:00 PM. The design of the App's log export. Delay 1 Month by the
+date, and the fix for the Settings row in Reminders Test, neither written.
+
 ## 271-new (2026-12-26): file A of the Merge files run in Daily Reminders, build 151, everything he tried matching and the App's log agreeing; Reminders Test deleted from his phone after the file went into it first; A6 left for two mornings, files B and C still to run; his words on having to ask
 
 The session opened on running the tests for the real app. The opening

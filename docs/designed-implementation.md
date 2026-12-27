@@ -969,8 +969,10 @@ choices on theirs, and offers only the choices a tap would save.
 - **weeklyactions** — Done, OK, Skip, Snooze 15 / 30 / 60 min, and
   Delay 1 Day.
 - **cadenceactions** — Done, Delay 1 Day / 1 Week / 1 Month. **Delay 1
-  Month moves the reminder 30 days** (Patrick), at the same time of
-  day. Built. Tapped on January 30 or 31, it comes up on March 1 or 2.
+  Month is to go by the date, not by 30 days** (Patrick): delayed on
+  December 27, it comes up on January 27. That is not written. As built,
+  it moves the reminder 30 days, at the same time of day, so tapped on
+  January 30 or 31 it comes up on March 1 or 2.
 - **February 29 in a year that is not a leap year goes to February 28**
   (Patrick), wherever a date lands on it.
 - **okonly** — OK, which closes without opening the app. Every

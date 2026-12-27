@@ -15,13 +15,14 @@ the app. The id stays `com.molliedog.ElderlyAssistant`. Version 1.1.0,
 build 128, is on the App Store. Version 1.2.0 stays off the App Store. The
 App Store pages, pictures and build history are in `docs/connect-submit.md`.
 
-**Build 151, from Expo's 58 set, is on his phone. Reminders Test, the test
-clock build, is not: its Clock tests were run on 2026-12-26, every one
-matched, and he deleted it from his phone that evening.** From April 2027 an
+**Build 152, from Expo's 58 set, is on his phone, and it carries the header
+piece. Reminders Test, the test clock build, is not on it: its Clock tests
+were run on 2026-12-26, every one matched, and he deleted it from his phone
+that evening.** From April 2027 an
 upload has to be built with the iOS 27 tools, which is that set; build 128,
 from the 54 set, does not have to be replaced for it. What is on his phone
 to try is Built & To Be Tested in `docs/pending.txt`, the Expo move's own
-tries under its item 29. What is open is under **What is open** below.
+tries under its item 26. What is open is under **What is open** below.
 
 ## Standing rulings
 
@@ -63,7 +64,8 @@ These are the rulings needed every session. The rest are in
   line for each thing he does; where on the phone its instructions show, a
   test reminder's note being on its Edit page; and what to do with each
   test reminder when its test is over: delete it, keep it until a named
-  time, or leave it alone.
+  time, or leave it alone. At his asking the steps are also a file he
+  opens and follows, as `docs/merge-tests.md` is.
 - **The tests are left out of the cleanup** (Patrick). They are not in the
   app, and how they are arranged is Claude's to choose. They are no finding,
   no piece of work and no question for him. Tests for new work are still
@@ -86,7 +88,11 @@ These are the rulings needed every session. The rest are in
   (Patrick: "I do not want to keep retesting"). The test set goes on through
   Replace from Backup and the results come back in the App's log. No second
   round is proposed; the Mac checks carry the proving of anything written
-  after it.
+  after it. Before a phone test is laid out, each of its steps is held
+  against what the earlier tests have already shown, in `docs/testing.md`,
+  `docs/clock-tests.md` and the history, and only what is left is proposed.
+  He had to ask how much of file C the Clock tests had already done; it was
+  nearly all of it.
 - **What is next is read from What's Next in `docs/pending.txt`, and
   nothing is called next, finished, or still his to say on the word of a
   document** (Patrick). Each item is checked against the code, the Done list,
@@ -108,27 +114,43 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**The header piece waits for a build.** Home's title drawn by the one
-header, the gear in the header's right corner, the face and the greeting on
-the page under the Bridge, and the Bridge under the Chalendar's band, so the
-bottom of the band sits at one place on every page. To try on the phone once
-it is built: open each page in turn and watch the bottom of the header stay
-put; tap the gear; turn the phone on Home and on Chalendar.
+**Monday morning's steps are left of the test reminders, and the next
+session asks him how they went.** File B was run in Daily Reminders, build
+152, on 2026-12-27, with C5 and C1 made by hand, and everything he tried
+matched; the results are in `docs/testing.md`. A6, B4, B5 and C1 are still
+on his phone, and Evening Reminder Time in Settings is at 1:00 PM for B4's
+test. For the morning of 2026-12-28: the notice naming A6 and no other test
+reminder, Done on A6 and its three log lines; B5's tick still showing and no
+Missed line; C1 at 9:00 AM, Skip on its alert and then Done on its row; B4's
+red line staying until its alert at 10:00 AM and going at OK; each deleted
+after, and the evening time put back to 5:00 PM. The steps, one to a line,
+are `docs/merge-tests.md`, and What's Next 2 on his list carries them. Not
+said while file B ran: whether OK on B3's new alert took its line away, and
+whether each finished test reminder was deleted as the steps say. File C is
+not run.
 
-**File A is run but for A6; files B and C are still to run.** The lines on
-his list that need an alert to arrive use the three Merge files, made on the
-Mac by `docs-ref/make-test-set.ts` for the moment he will tap Merge and
-brought in with Merge from Backup, his real reminders kept; the command is
-on his list under Built & To Be Tested, and each line names its test
-reminders, A1 to C8, and what he sees. He ran file A in Daily Reminders on
-the evening of 2026-12-26, and everything he tried matched, the App's log
-from his export agreeing. A6 stays on his Daily page for the mornings of
-2026-12-27 and 2026-12-28; its steps are What's Next 2 on his list. Files B
-and C are run on days he chooses. File B is merged before 5:00 PM, the
-app's own evening time, since he has set none of his own. Two things file A
-left unshown: Done on an alert with Daily's Log open at that moment, and
-whether a new time alone makes a Daily already marked Done sound again the
-same evening.
+**His next work is a new feature, in his words: "designing the App Log
+export via Feedback and or Export feature."** Its purpose, also his: "The
+App Log can be employed by the user to email me errors/problems/faults, so I
+can get them diagnosed and fixed." It is What's Next 3 on his list. Nothing
+about how it would work is decided or read.
+
+**Delay 1 Month is to go by the date, not by 30 days** (Patrick, after B6
+said January 26 where its own next date is January 27). It takes the place
+of his answer of 2026-12-10. The app still moves it 30 days; the change is
+not written, and is Noted, Not Started 12 on his list. Open for when it is
+written: what a date that the next month does not have becomes; and a
+Monthly delayed a month by date lands on its own next date, where the rule
+as it stands has a waiting delay give way to the new one and the old one
+called missed. That second point is read from the rule, not run.
+
+**The header piece is on his phone to try, in build 152.** Home's title
+drawn by the one header, the gear in the header's right corner, the face and
+the greeting on the page under the Bridge, and the Bridge under the
+Chalendar's band, so the bottom of the band sits at one place on every page.
+To try: open each page in turn and watch the bottom of the header stay put;
+tap the gear; turn the phone on Home and on Chalendar. It is Built & To Be
+Tested 32.
 
 **The Clock tests are done, and Reminders Test is off his phone.** The
 follow-along, `docs/clock-tests.md`, stays as the record of what was run,
@@ -143,13 +165,6 @@ each opening of the New page, so the page was opened twice; whether a
 second tap or the app did it is not known. He had forgotten the name, been
 told "Missing Name", typed it and saved. If it is seen again, the App's log
 in a backup shows each reminder made and when.
-
-**Two closes may ride with the next commit.** He committed the work of
-the sitting that wrote the Clock tests before its close. Its history entry,
-the cleared pad, the small changes to the follow-along as he used it, and
-the record of the Clock tests' results were written after that commit. The
-sitting that ran file A did not ask him whether he had committed since, and
-its own close changed documents only.
 
 **A fault in Reminders Test waits for its fix.** Save in the Test Clock
 window sets the clock, and he confirmed it on the phone; it is Noted, Not
