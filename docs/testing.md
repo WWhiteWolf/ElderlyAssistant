@@ -153,15 +153,37 @@ What it covered, and what the App's log showed:
 What it did not cover: a move off one of the listed holidays other than New
 Year's and Christmas, and the pages, which his daily use carries.
 
+File A of the Merge files was run in the same build on the evening of
+2026-12-26. He merged it at 8:40 PM, its seven Dailies came ten minutes
+apart from 9:00 PM, and the App's log was exported at 10:04 PM and read.
+What it showed, on the phone and in the log:
+
+- An alert coming with the Edit page open sounded and did not drop down.
+- Done on a Daily's row; and, after it was un-checked and given a new time,
+  its alert at the new time and Done from that alert.
+- An alert dropping down over Calendar, and a tap on its words opening
+  Daily with the reminder outlined.
+- Snooze from an alert, Done on the row, then un-check: the Done took the
+  snoozed alert off, the un-check set it again for the same moment, and it
+  came.
+- Snooze from an alert, then a new time on Edit: the snoozed alert and the
+  next day's were taken off, one was set at the new time, and it sounded
+  once.
+- Skip from an alert, with its Skipped line on Daily's Log.
+
+What it did not show: Done on an alert while Daily's Log is open, and
+whether a new time alone makes a Daily already marked Done sound again the
+same evening. How an alert is shown is not in the App's log, so the first
+and third lines rest on what he saw. A6, the Daily left alone, goes on into
+the mornings of 2026-12-27 and 2026-12-28.
+
 ## What is still to be tried, and how
 
-Built & To Be Tested 1 to 19 in `docs/pending.txt` holds what the phone
-has not yet shown. Two ways of trying it are written as build sheets in
-`docs-ref/build-sheets`, neither built yet. The same-evening lines, which
-need an alert to arrive, use three Merge files of test reminders brought
-in with Merge from Backup, his real reminders kept: `build-sheet-merge-files.md`,
-which says what each file holds and covers. The long-run and mid-run lines,
-the leap year, the spring clock change, a month away, a week-old backup,
-use a test clock build, a second app on his phone whose clock he sets, the
-banners not tested: `build-sheet-test-clock.md`, which lists its tests by
-item.
+Built & To Be Tested in `docs/pending.txt` holds what the phone has not yet
+shown. The lines that need an alert to arrive use three Merge files of test
+reminders brought in with Merge from Backup, his real reminders kept;
+`docs-ref/build-sheets/build-sheet-merge-files.md` says what each file holds
+and covers. File A is run but for A6, and files B and C are still to run.
+The long-run and mid-run lines, the leap year, the spring clock change, a
+month away, a week-old backup, were the Clock tests in the test clock build,
+run on 2026-12-26 from `docs/clock-tests.md`, every one matching.

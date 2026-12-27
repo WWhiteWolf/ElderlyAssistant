@@ -17,6 +17,84 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 271-new (2026-12-26): file A of the Merge files run in Daily Reminders, build 151, everything he tried matching and the App's log agreeing; Reminders Test deleted from his phone after the file went into it first; A6 left for two mornings, files B and C still to run; his words on having to ask
+
+The session opened on running the tests for the real app. The opening
+report called them "the same-evening tests", and he read that as the Clock
+tests again: "I don't think it is the same tests. It is the tests already
+mapped out for this purpose." They were the same thing, the lines under
+Built & To Be Tested that name A1 to C8, and he confirmed it. He asked
+whether the three files merge at the same time; they do not, each is made
+and merged for its own moment. At 8:30 PM file A fitted the evening, file B
+did not, and file C could go on any evening. He chose file A for a Merge at
+8:45 PM, and the file was made on the Mac at 8:33 PM.
+
+- **File A, as he ran it.** The App's log puts the Merge at 8:40:13 PM; the
+  alerts came at the times the Mac printed, since those are fixed in the
+  file. A1, 9:00 PM: it sounded and did not drop down over the Edit page.
+  A2, 9:10 PM: Done on its row. A3, 9:20 PM: it dropped down over Calendar,
+  and a tap on its words opened Daily with it outlined. A4, 9:30 PM: Snooze
+  15 min on the alert, Done on the row, un-check, the row said snoozed
+  again, and the snoozed alert came at 9:45 PM. A5, 9:40 PM: Snooze 15 min
+  on the alert, its time set to 9:50 PM on Edit; it sounded once at 9:50 PM
+  and nothing came at 9:55 PM. A6, 9:50 PM: left alone. A7, 10:00 PM: Skip
+  on the alert, Daily said Skipped, and its line was on Daily's Log. He
+  deleted every test reminder but A6.
+- **The two banners for A1.** He asked why A1 had two identical banners.
+  The scheduler's code sets one alert for each reminder, and a look at
+  Scheduled Reminders was offered. He found the cause himself: he had
+  merged the file into Reminders Test by accident before merging it into
+  Daily Reminders, so each app sent its own. He said he would delete
+  Reminders Test from his phone, and no second banner was reported after
+  A1. The App's log shows Daily Reminders set A1 once.
+- **A2, tried twice.** A2's own test is Done on the alert with Daily's Log
+  open. He had tapped Done on its row, so he changed its time to 9:26 PM
+  to bring it back; it came, and he tapped Done on the alert. He was told
+  it had come back "tick and all", and that was wrong: the App's log shows
+  he un-checked it at 9:24:56 PM, before the new time at 9:25:30 PM.
+  Whether a new time alone makes a Daily already marked Done sound again
+  the same evening is not shown, and whether Daily's Log was open when he
+  tapped Done on the alert was not said. Whether Calendar itself changed
+  when A3 came was not said either.
+- **His words on the instructions.** He had been told only that each test
+  reminder's note on the phone says what to do with it, not that the note
+  shows on its Edit page: "You did not tell me there are instructions in
+  the reminder edit." He then had to ask, one reminder at a time, what to do
+  with A3, A1, A2, A4 and A5: "I am getting tired of having to ask." The
+  whole list for the evening and the two mornings was given then, and he
+  said it was too late by then. It is a standing ruling in the handoff: a
+  phone test is handed to him whole before it starts.
+- **The App's log.** He exported a backup at 10:04 PM and pasted it into
+  the chat, `Daily-Reminders-Backup-2026-12-26-2204.json`. Read against the
+  pad it agreed with what he saw: one alert set for each test reminder at
+  the Merge; A1 Done on its row at 9:11:11 PM; A2 Done on its row at
+  9:11:05, un-checked, changed, its alert moved to 9:26, Done from the alert
+  at 9:26:08, both Done lines on Daily's Log; A4's Done taking the snoozed
+  alert off and the un-check setting it again for 9:45:42; A5's new time
+  taking off the snoozed alert and the next day's and setting one for 9:50;
+  A6's alert set, nothing tapped, and its next set for 9:50 PM on
+  2026-12-27; A7's Skip from the alert at 10:00:15. The log does not say
+  how an alert was shown, so A1 not dropping down and A3 dropping over
+  Calendar rest on what he saw. His export carries no evening time of his
+  own, so the app's own, 5:00 PM, applies, and file B is merged before
+  then.
+- **The boxes.** Partway through the evening the editor began asking his
+  permission for each write to the pad, and he asked why. The session's
+  permission mode had changed; one write was declined and made again at his
+  go.
+- **The close.** His list: Alerts Stay Off the Edit Page came off Built &
+  To Be Tested, so its items run 1 to 34; the file A lines of the other
+  items came off or were cut to what is left; What's Next 2 carries A6's
+  two mornings and files B and C; the Done line was added; and the Word
+  copy was made. The handoff, `docs/testing.md` and the master hand-off
+  were brought current, the item number in `docs/code-analysis.md` put
+  right, and the pad cleared. The session did not ask at its opening
+  whether the sitting before it had been committed.
+
+**Left.** A6 on the mornings of 2026-12-27 and 2026-12-28. Files B and C.
+The fix for the Settings row in Reminders Test, and the header piece's
+build.
+
 ## 270-new (2026-12-26): the Test Clock row's fault found and confirmed on his phone; every Clock test run through the app's engine on the Mac and written out as a follow-along, ten parts in date order; five Clock lines on his list and A6 put right; the history entry for 269-new written; his words on slowing down and on checking
 
 The session opened on running the tests on his phone. He stopped the opening
