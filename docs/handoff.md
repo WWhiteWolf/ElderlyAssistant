@@ -16,11 +16,12 @@ build 128, is on the App Store. Version 1.2.0 stays off the App Store. The
 App Store pages, pictures and build history are in `docs/connect-submit.md`.
 
 **Build 151, from Expo's 58 set, is on his phone, and Reminders Test, build
-1, the test clock build, has sat beside it since 2026-12-26.** From April 2027 an
+1, the test clock build, has sat beside it since 2026-12-26. The Clock tests
+in it were run that evening, and every one matched.** From April 2027 an
 upload has to be built with the iOS 27 tools, which is that set; build 128,
 from the 54 set, does not have to be replaced for it. What is on his phone
 to try is Built & To Be Tested in `docs/pending.txt`, the Expo move's own
-tries under its item 31. What is open is under **What is open** below.
+tries under its item 30. What is open is under **What is open** below.
 
 ## Standing rulings
 
@@ -105,22 +106,43 @@ bottom of the band sits at one place on every page. To try on the phone once
 it is built: open each page in turn and watch the bottom of the header stay
 put; tap the gear; turn the phone on Home and on Chalendar.
 
-**The Merge files are written and nothing is built for them; Reminders Test
-is on his phone.** Each item on his list names the test reminders it uses,
-A1 to C8 in the Merge files or Clock 1 to Clock 13 in Reminders Test, and
-what he sees. The same-evening lines use the three Merge files, made on the
-Mac by `docs-ref/make-test-set.ts` for the moment he will tap Merge and
-brought in with Merge from Backup, his real reminders kept; the command is
-on his list under Built & To Be Tested. He makes a file on an evening he
-chooses. The long-run and mid-run lines, the leap year, the spring clock
-change, a month away, a week-old backup, use Reminders Test, the second app
-on his phone whose clock he sets, build 1 since 2026-12-26, taken in date
-order, the nearest date first. Its first look and the Clock tests are under
-Built & To Be Tested. The tool is let in at Apple with a team key from App
-Store Connect, not the Apple ID, whose sign-in in the tool has been broken
-since 2026-12-23; the key, its file's place and the build's lines are in
-`docs/connect-submit.md`. The banners are not tested in the test build, and
-it hands the phone its alerts as the real app does (his word).
+**The Merge files are written and nothing is built for them; the Clock
+tests are done.** The same-evening lines on his list use the three Merge
+files, made on the Mac by `docs-ref/make-test-set.ts` for the moment he will
+tap Merge and brought in with Merge from Backup, his real reminders kept;
+the command is on his list under Built & To Be Tested. He makes a file on an
+evening he chooses. Each of those lines names its test reminders, A1 to C8,
+and what he sees. The long-run and mid-run lines were the Clock tests, in
+Reminders Test, the second app whose clock he sets. He ran all ten parts of
+`docs/clock-tests.md` on 2026-12-26, the thirteen Clock tests and the backup
+test, and every one matched; their lines are off his list, and its item on
+a day of his own on February 29 with them. The follow-along stays as the
+record of what was run, and as the lines to run again on a new Reminders
+Test build. The tool is let in at Apple with a team key from App Store
+Connect, not the Apple ID, whose sign-in in the tool has been broken since
+2026-12-23; the key, its file's place and the build's lines are in
+`docs/connect-submit.md`.
+
+**Seen once in the Clock tests, not a fault yet.** Two reminders named
+Clock 4 were on Monthly, where one was made. The app makes one reminder for
+each opening of the New page, so the page was opened twice; whether a
+second tap or the app did it is not known. He had forgotten the name, been
+told "Missing Name", typed it and saved. If it is seen again, the App's log
+in a backup shows each reminder made and when.
+
+**The last close rides with the next commit.** He committed the work of
+the sitting that wrote the Clock tests before its close. Its history entry,
+the cleared pad, the small changes to the follow-along as he used it, and
+the record of the Clock tests' results were written after that commit.
+
+**A fault in Reminders Test waits for its fix.** Save in the Test Clock
+window sets the clock, and he confirmed it on the phone; it is Noted, Not
+Started 11 on his list. The row on Settings
+keeps the words and time the page first drew, and the Back to the phone's
+time row stays hidden, because the drawing speed-up cannot see the clock
+change; leaving Settings and coming back shows both right. The fix is in
+`app/settings.tsx`, is not written, and needs a new Reminders Test build.
+The follow-along carries the one more step it costs.
 
 **Claude's to add, not yet written:** a fourth condition for
 `docs/check-docs.py`, that every sitting in the history has a Done line in

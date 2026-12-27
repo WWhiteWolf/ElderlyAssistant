@@ -17,6 +17,138 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 270-new (2026-12-26): the Test Clock row's fault found and confirmed on his phone; every Clock test run through the app's engine on the Mac and written out as a follow-along, ten parts in date order; five Clock lines on his list and A6 put right; the history entry for 269-new written; his words on slowing down and on checking
+
+The session opened on running the tests on his phone. He stopped the opening
+report: "You need to slow down and listen to me." He had ended the session
+before for its instructions, and wanted plain ones, from opening, step by
+step, with what to do and what to expect.
+
+- **The fault, found and confirmed.** The pad said Save in the Test Clock
+  window had not set the clock. The code allows three outcomes of that Save,
+  and none closes the window with the row unchanged. His screenshot showed
+  the window closed, so the clock had been set. The row on Settings and the
+  Back to the phone's time row read the clock while the page is drawn, with
+  nothing the drawing speed-up, the React Compiler, can see change, so they
+  keep what the page first drew. He left Settings and the app and came back,
+  and the row said "Running ahead of the phone's clock". The fix is in
+  `app/settings.tsx` and is not written. Every other page is drawn fresh
+  when it is reached from Home, which clears the stack, so the fault is the
+  Settings rows' alone.
+- **The checking, under the reading and analysis rules.** Each Clock test
+  was run through the app's own plain modules on the Mac, in a scratch
+  folder outside the project that is not kept: the Save form's
+  `assembleFormItem` made each reminder, the day roll and the clean-up were
+  run as `scheduler.ts` runs them, the taps went through `modules/taps.ts`,
+  and each row was read with `rowShownAt`, `formatItemWhen` and
+  `onDailyToday`, the notice with `noticeFor`. The pages, the Options sheet,
+  the Backup page and Scheduled Reminders were read for the taps. The whole
+  order was run at 6:35 AM, 2:00 PM and 10:25 PM, with the same results.
+- **What the check found.** Eight Clock tests did what his list said. Clock
+  5: a Daily's notice always says "from yesterday", since one miss is kept
+  per reminder, the newest; a Weekly shows the named day. Clock 8: with
+  nothing chosen for If it is missed there is no Missed line; its row reads
+  "1st Tue"; the day after, the Missed line carries Done and Snooze, and
+  loses them when the next one comes due. Clock 10: called missed for
+  December 31, the day it moved to, and not for January 1. Clock 12:
+  "Skipped" shows on the skipped day only. Clock 13: with its date set to
+  April 30 it is next due May 30. Snooze, and Skip inside it, are on a row
+  only when the reminder was saved before its time came. The build sheet's
+  order put the New Year tests after July; January 1, 2027 is the nearest
+  date, and January 1, 2028 is a Saturday, kept on the Friday.
+- **The follow-along.** `docs/clock-tests.md`, with its index line: five
+  moves written once, then ten parts in date order, each line one thing to
+  tap or see. Every test reminder is at 6:00 AM and only the day is changed
+  in the clock window, so the hour of testing does not matter between 6:30
+  AM and 10:30 PM. Clock 8 is set to Hold it until the next one comes;
+  Clock 6's new time is 11:00 PM. Part 1 has to be started by 2026-12-29 on
+  the phone's own calendar; between the first four parts a stop is two days
+  at most, since January 31 is fixed. He asked how long the whole takes:
+  about two hours by count, in parts of 5 to 25 minutes.
+- **His list, at his word.** Every Clock line under Built & To Be Tested
+  names its part and says what the phone shows; the Reminders Test
+  paragraph points to the follow-along. A6 in file A, checked at his word,
+  is a plain Daily with the same notice as Clock 5, and its log has three
+  lines after Done, not two; its note in `docs-ref/make-test-set.ts` and its
+  two lines on the list say so. The suite passes, 1104 of 1104. Done 342 is
+  the session. The Word copy was made three times, each at his word or with
+  the record.
+- **A slip, put right.** A command meant to do nothing ran the test-set
+  script and made a file A for an invented moment in `docs-ref`. It was
+  removed in the same turn and he was told.
+- **The record.** He said the master hand-off had not been updated, and to
+  consult the index. The Memory line there, `docs/handoff.md`, Done 342 and
+  the Word copy were brought current, as the session before had done at his
+  word. The docs check then showed 269-new had no history entry; at his word
+  it was written, from the pad, his list and what he had said. He offered
+  to paste that session; it was not needed.
+- **The commits.** He committed the session before with his own text, and
+  this session before its close. The close, this entry and the cleared pad,
+  was written after that commit, and he said he was not committing again
+  that day.
+- **His words.** On how the session before had answered in under five
+  minutes what took this one twenty to read: its lines had never been run
+  against the app, and a document read is not a check. On the commit text
+  called one line short: "Draft the Memory commit text again? for what". A
+  small thing left over is not raised as something owed.
+- **After the close, the same evening: the Clock tests run.** He ran all
+  ten parts on his phone, the thirteen Clock tests and the backup test, and
+  every one matched. Three lines of the follow-along did not say what they
+  acted on, and he asked each time: which clock, leave what and come back
+  to what, and whether to save. Every clock line now reads "In Settings,
+  set the app's clock to the date, and tap Save", the leaving line names
+  Reminders Test, and the time line says the reminder's time. Twice a date
+  typed wrong made the phone show something else, 08/30/27 for 08/03/27 in
+  Part 6 and a 2028 date for 03/01/29 in Part 10, and the app was right
+  both times; each was found by reading the app's clock row on a freshly
+  opened Settings, then run through the engine from where the phone stood
+  before he went on. The clock had gone back a month in Part 10, which the
+  app took without harm: no days were counted as gone by. Two reminders
+  named Clock 4 were on Monthly where one was made; it is kept in the
+  handoff as seen once. At his go the results were recorded: the Clock
+  lines came off Built & To Be Tested, with its item on a day of his own on
+  February 29, tried in full, so the items after it moved up one and the
+  list runs 1 to 35; the Settings row fault is Noted, Not Started 11; Done
+  342, the two handoffs and the index say so; the Word copy was made again.
+
+## 269-new (2026-12-26): Reminders Test, build 1, on his phone through a team key, the Apple ID sign-in still broken; the record brought current without a close; the first look stopped at the Test Clock row; he ended the session
+
+This entry was written at the session after, from the day's pad, his list and
+what he said of the session. The session had no close. He committed its work
+with his own text.
+
+- **The build.** Expo's fix for the Apple ID sign-in, expo/eas-cli issue
+  5193, was not out: the tool's newest release was 28.5.0 of 2026-12-16, and
+  the issue had no answer. The key door was checked in the tool's code, and
+  a team key carries the whole first test clock build. He was granted App
+  Store Connect API access, made the team key EAS build, and its file is in
+  Downloads. The recipe, with every value, is in `docs/connect-submit.md`.
+  The first test clock build went through on the key with no Apple ID
+  sign-in: Reminders Test, build 1, internal distribution, finished at 20:51
+  UTC, and it is on his phone.
+- **Found on the way.** The iPhone has been registered with Expo as a test
+  device since 2026-04-11, and the Expo-made submit key's file cannot be
+  downloaded again.
+- **The record, at his word, without closing.** `docs/handoff.md`, where
+  things stand and what is open; the Memory line of the master hand-off; his
+  list, where the test clock build moved from Waiting to Be Built to Built &
+  To Be Tested, with Done 341; and the list's Word copy.
+- **The first look.** The first opening went as designed through the Test
+  Clock row. In the clock window the day was moved to December 27 and Save
+  was tapped. The row still read "The phone's own time" and 3:42 PM while
+  the phone read 3:53, with no "Running ahead" words, no Back to the phone's
+  time row and no message. He sent two screenshots at 3:53, and the Clock
+  tests stopped there. The session took it for a fault in the Save. The
+  session after found the clock had been set, and the row had not been
+  drawn again.
+- **His words.** He ended the session. He had asked for simple, clear
+  instructions for running the tests, from opening, step by step, with what
+  to expect and what to do. He had to ask more than six times, was told the
+  wrong order, and was told three things would happen that did not; with
+  his two screenshots in front of it, the session took three tries to see
+  it was wrong. How it worked is not on the record; the Clock lines on his
+  list and in the build sheet had never been run against the app.
+
 ## 268-new (2026-12-23): the test clock build written from its sheet, on the Mac — one app clock that every place asks, the Test Clock section in Settings, the second app's own name and id, a Mac check that only the clock asks the phone; three shorter roads in the sheet fixed; one go for the whole sheet; the clock-places document retired; his words on shorthand, a fourth time
 
 The session opened on writing the test clock build from its sheet. The read
