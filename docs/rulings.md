@@ -122,6 +122,15 @@ instead.
   leaves the phone's as it is (Patrick). What it holds, for how long, and how
   it reaches the Mac are Claude's to work out (Patrick). Built; the design is
   in `docs/designed-implementation.md` under **The App's log**.
+- **A person can send the App's log to Patrick from Feedback** (Patrick,
+  2026-12-27), so he can have a fault diagnosed and fixed. A button on
+  Feedback sends it. What is sent is the whole App's log, by itself, with the
+  names X-ed out. The person does not have to say what went wrong: "That
+  should be observable from the log." So the log's data holds "the whole of
+  the reminder(s); Kinds, settings, options". The app and phone details "do
+  not need to be added until it needs to be sent, done by the sender".
+  Decided, not written; how it is to be met, and what is still open, are in
+  `docs/designed-implementation.md` under **The App's log**.
 - **Replace is for a fresh start, and Merge is for a phone that already has
   things** (Patrick). Replace puts the whole backup in place of what is on the
   phone, the page logs included, and keeps nothing done on the phone since the

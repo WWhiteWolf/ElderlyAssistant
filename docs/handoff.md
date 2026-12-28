@@ -22,7 +22,9 @@ that evening.** From April 2027 an
 upload has to be built with the iOS 27 tools, which is that set; build 128,
 from the 54 set, does not have to be replaced for it. What is on his phone
 to try is Built & To Be Tested in `docs/pending.txt`, the Expo move's own
-tries under its item 26. What is open is under **What is open** below.
+tries under its item 26. One piece is written on the Mac and waits for a
+build, the Home badges' fix, Waiting to Be Built 1 there. What is open is
+under **What is open** below.
 
 ## Standing rulings
 
@@ -129,11 +131,43 @@ said while file B ran: whether OK on B3's new alert took its line away, and
 whether each finished test reminder was deleted as the steps say. File C is
 not run.
 
-**His next work is a new feature, in his words: "designing the App Log
-export via Feedback and or Export feature."** Its purpose, also his: "The
-App Log can be employed by the user to email me errors/problems/faults, so I
-can get them diagnosed and fixed." It is What's Next 3 on his list. Nothing
-about how it would work is decided or read.
+**Sending the App's log from Feedback is decided, and not written.** Its
+purpose, his: "The App Log can be employed by the user to email me
+errors/problems/faults, so I can get them diagnosed and fixed." His
+decisions of 2026-12-27 are in `docs/rulings.md` under the app's design: a
+button on Feedback; the whole App's log by itself; the names X-ed out; the
+person not having to say what went wrong; the log holding each reminder
+whole; and the app and phone details added only at the sending. How it is to
+be met, what was read and measured, and six open points are in
+`docs/designed-implementation.md` under **The App's log**. The first open
+point is his: whether the app's settings go into the log or wait for the
+sending. No build sheet is written; working the design out in full is the
+next step, and it is What's Next 3 on his list.
+
+**The Home badges' fix is written and waits for a build.** He found on
+build 152 that a hold brings up Edit Home Screen and then no badge will
+slide. The cause is in Gesture Handler 3.3.0, read in its own code on the
+Mac: a detector handed a different gesture keeps the first one's listener on
+the animation thread, and Home handed each badge the hold and the tap before
+Edit and the slide after it. By the code it has been so since build 150. The
+fix, in `app/home.tsx` alone: all three stay on the badge for its whole life
+as one gesture, and Edit turns each on or off by its own `enabled`. The Mac
+checks pass and cannot show a badge moving; the proof is his phone on the
+next build, by Waiting to Be Built 1 on his list. Not checked: whether a
+newer Gesture Handler mends the fault. The design is in
+`docs/designed-implementation.md` under **Home**.
+
+**Calendar is to show the holidays that are in play** (Patrick, 2026-12-27).
+Nothing shows holidays on Calendar now. What "in play" takes in, and how a
+holiday would look on the month, were not asked and are his to say. It is
+Noted, Not Started 13 on his list.
+
+**Whether an Appointment keeps the Holidays option is his to think over**
+(Patrick: "I want to think more about whether I want to remove it or not").
+It stays as it is, and he brings it up; it is Noted, Not Started 14. A
+Birthday already offers no Holidays. The User's Guide inside the app still
+says Appointments and Birthdays have Time zone and Holidays, which waits for
+the guide rewrite.
 
 **Delay 1 Month is to go by the date, not by 30 days** (Patrick, after B6
 said January 26 where its own next date is January 27). It takes the place

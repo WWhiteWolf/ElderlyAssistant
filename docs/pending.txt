@@ -62,10 +62,27 @@ WHAT'S NEXT
      is at 1:00 PM for B4's test.
    File C is not run: the Clock tests in Reminders Test and the test set
    of December 22 had already shown nearly all of it.
-3. SENDING THE APP'S LOG TO YOU. A new feature, yours to design next: a
-   means of sending the App's log through Feedback, or through Export, or
-   both, so a user can email you errors, problems and faults and you can
-   get them diagnosed and fixed. How it would work is not decided.
+3. SENDING THE APP'S LOG TO YOU. A new feature, so a user can email you
+   errors, problems and faults and you can get them diagnosed and fixed.
+   Your decisions on December 27; none of it is written yet:
+   - A button on Feedback sends it. Export stays the backup.
+   - What is sent is the whole App's log, by itself.
+   - The names are X-ed out.
+   - The person does not have to say what went wrong. It should be
+     observable from the log.
+   - So the log holds each reminder whole: its kind, its settings and its
+     options.
+   - The app and phone details are added only when it is sent.
+   Still open, the first one yours:
+   - Whether the app's settings, such as the three reminder times, go into
+     the log or are added when it is sent.
+   - Whether typed notes are X-ed out with the names.
+   - What joins a person's own words to a reminder the file calls
+     "Daily 3".
+   - What happens when Mail is not set up on the phone.
+   - The words on Feedback that say what the file holds.
+   - What your App Store privacy answers and privacy page say today.
+   What is next: working the design out in full.
 
 PENDING
 ------------------------------------------------------------------
@@ -90,7 +107,22 @@ ON THE MAC, WAITING TO BE BUILT
 Each of these is written on the Mac and needs a new build before you can
 try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
-Nothing is waiting for a build.
+
+1. THE HOME BADGES MOVE AGAIN. After Edit Home Screen, no badge would
+   slide. Each badge listened for a hold or a tap before Edit, and for a
+   slide after it. The ready-made part that reads finger movements kept
+   the first way of listening when it was told to change to the second,
+   so a slide went unheard. By the code, it has been so since build 150.
+   Each badge now
+   listens for the hold, the tap and the slide all the time, as a reminder
+   row does, and Edit Home Screen only turns the slide on and the hold and
+   the tap off. Nothing else you see changes. The Mac cannot show a badge
+   moving, so the proof is your phone. To try, once a build carries it:
+   - Hold a badge and tap Edit Home Screen.
+   - Slide a badge up, down and across. The others should step aside.
+   - Let go, and tap Done. The new order should stay.
+   - Leave Home and come back. The new order should still be there.
+   - Tap a badge. Its page should open.
 
 
 BUILT & TO BE TESTED
@@ -572,6 +604,9 @@ when you like.
    slide a tile up, down and across the grid, watching the others step aside,
    let go, and the new order should stay and still be there after Done and
    after leaving Home and coming back.
+   You found on December 27 that on Home the badges will not slide. The
+   fix is written, and is Waiting to Be Built 1. The rows are not touched
+   by it.
 
 
 29. THE ONE CARD, EVERYWHERE. On your phone in build 151. Your decision. The
@@ -655,6 +690,11 @@ NOTED, NOT STARTED
     delayed on December 27, said January 26, a day ahead of its own
     January 27. Still to work out when it is written: the end of a short
     month, and a Monthly whose next date is that same day.
+13. Calendar shows the holidays that are in play. Your wish on December
+    27. How it would look, and which holidays count, are not decided.
+14. Whether an Appointment keeps the Holidays option. You are thinking it
+    over, and it stays as it is until you say. A Birthday already has no
+    Holidays option.
 
 
 PARKED ON PURPOSE
@@ -681,6 +721,22 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+345. 273-new (2026-12-27) — The Home badges that would not slide, found
+    and fixed on the Mac. After Edit Home Screen each badge was still
+    listening only for a hold or a tap, because the ready-made part that
+    reads finger movements kept the first way of listening when told to
+    change to the second. Each badge now listens for all three all the
+    time, and Edit turns the slide on and the hold and the tap off. It
+    waits for a build, as Waiting to Be Built 1. Your two notes: Calendar
+    is to show the holidays that are in play, and you are thinking over
+    whether an Appointment keeps the Holidays option. A Birthday was found
+    to have no Holidays option already. Then the design of sending the
+    App's log to you was begun, with a read of how Feedback, Export and
+    the log work now and a look at how other apps do it. Your decisions: a
+    button on Feedback; the whole App's log by itself; the names X-ed out;
+    the person not having to say what went wrong; the log holding each
+    reminder whole; and the app and phone details added only when it is
+    sent. They are under What's Next 3, with what is still open.
 344. 272-new (2026-12-27) — File B of the test reminders run in Daily
     Reminders, build 152, with two tests made by hand. First, file C was
     held against the Clock tests and the test set of December 22, which

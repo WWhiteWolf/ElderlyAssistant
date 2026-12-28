@@ -11,6 +11,7 @@ import {
 import {
     GestureDetector,
     GestureHandlerRootView,
+    useCompetingGestures,
     useExclusiveGestures,
     useLongPressGesture,
     usePanGesture,
@@ -155,9 +156,19 @@ function HomeBadgeTile({
     // useMemo, so the detector is not handed a new one on every draw. Their
     // callbacks run on the animation thread, so each is marked a worklet by
     // hand, since the automatic marking does not reach inside useMemo, and
-    // each reaches the page through scheduleOnRN. All three exist at every
-    // draw, as hooks must; the detector is handed the one the moment wants.
+    // each reaches the page through scheduleOnRN.
+    //
+    // All three stay on the badge for its whole life, joined into the one
+    // gesture its detector is handed, as a row's are. Edit Home Screen turns
+    // the slide on and the hold and the tap off, each by its own `enabled`.
+    // The detector is never handed a different gesture: when it is, Gesture
+    // Handler 3.3.0 keeps the first one's listener on the animation thread
+    // (its `ReanimatedNativeDetector` gives Reanimated's events manager the
+    // first drawing's handlers and never the later ones), so a slide handed
+    // over in place of the hold and the tap was never heard, and no badge
+    // moved.
     const drag = usePanGesture(useMemo(() => ({
+        enabled: editing,
         minDistance: 4,
         onActivate: (e: PanGestureActiveEvent) => {
             'worklet';
@@ -180,21 +191,25 @@ function HomeBadgeTile({
             lifted.set(0);
             scheduleOnRN(endJS);
         },
-    }), [badge.id, startJS, moveJS, endJS, placeAtFinger, translateX, translateY, lifted, startAbsX, startAbsY]));
+    }), [editing, badge.id, startJS, moveJS, endJS, placeAtFinger, translateX, translateY, lifted, startAbsX, startAbsY]));
     const hold = useLongPressGesture(useMemo(() => ({
+        enabled: !editing,
         minDuration: 400,
         onActivate: () => {
             'worklet';
             scheduleOnRN(holdJS);
         },
-    }), [holdJS]));
+    }), [editing, holdJS]));
     const tap = useTapGesture(useMemo(() => ({
+        enabled: !editing,
         onActivate: () => {
             'worklet';
             scheduleOnRN(tapJS);
         },
-    }), [tapJS]));
+    }), [editing, tapJS]));
+    // The tap waits for the hold to fail; the slide stands apart from both.
     const holdOrTap = useExclusiveGestures(hold, tap);
+    const gesture = useCompetingGestures(drag, holdOrTap);
 
     const liftedStyle = useAnimatedStyle(() => ({
         transform: [
@@ -219,7 +234,7 @@ function HomeBadgeTile({
             }}
         >
             <Animated.View style={[styles.tileLift, liftedStyle, dragging && styles.tileDragging]}>
-                <GestureDetector gesture={editing ? drag : holdOrTap}>
+                <GestureDetector gesture={gesture}>
                     <View style={styles.tileHit}>
                         <View style={[styles.tileInner, uprightInLandscape(landscape, headerSide)]}>
                             <View style={styles.iconCircle}>

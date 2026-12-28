@@ -894,6 +894,62 @@ rescue file can never wipe a phone's list (Patrick).
 tap rewrites at most one month of lines; what the app itself did lives in one pocket,
 trimmed as it is written; and pockets past thirteen months come off at each opening.
 
+### Sending it from Feedback: decided, not written
+
+His decisions are in `docs/rulings.md` under the app's design. What follows is
+how they are to be met, Claude's to work out, and what was read for it.
+
+- **One door.** A button on the Feedback form sends the App's log, by itself, as
+  a file with the letter. Export stays the backup and is not a second door.
+- **The file for sending is made in one place.** That place gathers the log,
+  X-es out the names, and adds the app and phone details at that moment: the
+  build, the phone and its iOS version. The log never holds those details. The
+  log on the phone, and Export, keep the names.
+- **A name becomes its kind and a count,** such as "Daily 3", the same on every
+  line, since every line already carries the reminder's own id.
+- **The log carries each reminder whole.** A made or changed line holds the
+  reminder as saved at that moment, its kind, settings and options, so the log
+  shows how it was set on the day of a fault. A reminder as saved is about 230
+  characters on average, the largest about 1,000.
+- **Restore refuses the file,** as it refuses the rescue file, so names X-ed out
+  can never be put over a person's real ones.
+
+What the log cannot say, however much it holds: whether an alert sounded with the
+app closed, and anything that only looked wrong. The questions already on the
+Feedback form stay as the person's chance to say so.
+
+Read for the design:
+
+- Feedback is a `mailto:` letter, made in `app/settings.tsx`, and cannot carry a
+  file. Export's share screen, `expo-sharing`, cannot be given an address. On
+  Android, Export saves into a folder the person picks and has no share screen.
+- `expo-mail-composer` is not in the app. By Expo's page for the 58 set it fills
+  in the recipients, the subject, the body and the attachments;
+  `isAvailableAsync` says whether it can be used; on the iPhone the person must
+  be signed in to the Mail app; on Android the result always reads as sent.
+  Whether adding it needs a new build was not confirmed, and is expected.
+- His backup of 2026-12-26 was 80,862 characters, 45,833 of them the App's log.
+- Apple's page on App Store privacy answers says data from an optional feedback
+  or support request may not need listing when all four of its conditions hold:
+  no tracking; no advertising; rare, optional and not the app's main job; and
+  sent from the app's own form, with it clear what is sent, the person's name
+  shown, and their choice each time. It does not speak of a letter sent from the
+  person's own Mail.
+
+Open:
+
+- Whether the app's settings, such as the three reminder times and whether
+  notifications are allowed, are written into the log or added at the sending
+  with the app and phone details. He asked for them; his later word on waiting
+  for the sending named the app and phone details.
+- Whether the notes typed on a reminder and on a log line are X-ed out with the
+  names. Claude said they would be, and he has not spoken to it.
+- What joins the person's own words, when they give any, to a reminder the file
+  calls "Daily 3".
+- The way through when Mail is not set up on the phone.
+- The words on Feedback that say what the file holds.
+- What his App Store privacy answers and his privacy page say today.
+
 ## New and Edit
 
 The one form is `app/item-edit.tsx`. Cancel and Save stay at the top
@@ -1062,9 +1118,9 @@ The gear sits in the header's right corner. It is not a badge. The face
 and the greeting line sit on the page under the header's Bridge, above the
 badges, in the badges' lettering color, so Home's band is every page's band.
 
-The ten sit in five rows of two when the phone is upright. When the
-phone turns, that same group turns with it, so you see two rows of
-five. Each badge stays where it is on the phone, next to the same
+The nine sit in five rows of two when the phone is upright, the last row
+holding one. When the phone turns, that same group turns with it, so you
+see two rows of five places. Each badge stays where it is on the phone, next to the same
 neighbors. They do not shuffle into a new arrangement. The pictures
 take a comfortable size in the space they have. That size is not how
 the places are kept. The turn is the same fill-and-rotate as the
@@ -1093,6 +1149,14 @@ in badges across and rows down, which the badge turns into its own width
 and height. The Home tiles' and the rows' hold, slide and tap are written
 the hook way of Gesture Handler 3, with `scheduleOnRN` for the way back to
 the page.
+
+A badge's hold, tap and slide stay on it for its whole life, joined into the
+one gesture its detector is handed, as a row's are. Edit turns the slide on
+and the hold and the tap off, each by its own `enabled`. A detector is never
+handed a different gesture: Gesture Handler 3.3.0 then keeps the first one's
+listener on the animation thread, so the new one is never heard. That is why
+no badge would slide while Home handed over the slide in place of the hold
+and the tap.
 
 A tap still opens the page when you are not editing.
 

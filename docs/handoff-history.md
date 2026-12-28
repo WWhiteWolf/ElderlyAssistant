@@ -17,6 +17,118 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 273-new (2026-12-27): the Home badges that would not slide traced to Gesture Handler 3.3.0 keeping a detector's first listener, and fixed on the Mac by keeping all three gestures on a badge for life; his two notes, Calendar to show the holidays in play and the Holidays option on Appointments his to think over; then, after a first close, the App's log design begun — a button on Feedback, the whole log by itself, names X-ed out, each reminder held whole, the app and phone details added at the sending
+
+**Commit.** He said the last session was committed.
+
+**The goal.** His opener: `273-new Memory New App Log export & fixes`, with
+the master hand-off, the handoff and the index to read by hand, both folders
+already in the workspace, and no edits without an explicit go. Asked what
+the fixes were, he named one fix and one change: the Home badges will not
+move, and "Chaledars does not need a Holiday option".
+
+- **The road, told at the opening.** The Home fault, then the change, then
+  the design of sending the App's log, each read first and written only on a
+  go, and the close on its own go. A first close came after the Home fix, at
+  his word; the design was begun after it, and the change he had named
+  turned out to be a note of his own, mistaken.
+- **His standing instruction, pasted with the first go.** No easier way over
+  the better or best way; any question goes to the options or to him; the
+  same thing in more than one place only when it is the best alternative;
+  check before telling him something as a fact; and plain, complete
+  sentences with opening sentences and bullets. The paste also carried his
+  end-of-session line; it was not acted on at the start, and he sent it
+  again by itself while the fix was being written.
+- **The first read, under the reading rules.** `app/home.tsx` whole, with
+  `modules/home-badges.ts`, `modules/list-place.ts`, `modules/list-move.ts`,
+  `components/PageFrame.tsx` and the row's gestures in
+  `components/ReminderItemRow.tsx`; `app/calendar.tsx`,
+  `components/ScreenOptionsSheet.tsx` and `modules/options/all-options.ts`;
+  and the app's design in `docs/rulings.md`. It found nothing plainly wrong
+  on Home's path, and no Holidays option anywhere on Calendar. The history
+  showed Home's rearranging rewritten at 259-new, for build 150, and proved
+  only on the Mac. He was asked what he does and sees.
+- **His answers.** The Calendar sentence was two ideas merged: it is
+  Birthdays he no longer wants Holidays on, and Calendar he wants to show
+  the holidays that are in play. On Home: "a long press brings up the Edit
+  Home Screen popup, but all refuse to budge."
+- **The cause, read in the makers' code.** `GestureDetector` was handed
+  `editing ? drag : holdOrTap`. In Gesture Handler 3.3.0,
+  `src/v3/detectors/ReanimatedNativeDetector.tsx` makes Reanimated's
+  `NativeEventsManager` once, in a mount effect, with `props: reaProps` of
+  the first drawing, and later calls `updateEvents(prevProps)`. Reanimated
+  4.7.1's `updateEvents` reads the new handlers from the managed component's
+  `props`, which here are still the first drawing's, so a changed handler is
+  never registered. The hold-or-tap listener stayed on each badge, the
+  slide's was never attached, and the slide's events were dropped as another
+  handler's. The compiled copy under `lib/module` reads the same, and the
+  app is made from `src`. The iPhone side, `RNGestureHandlerDetector.mm`,
+  does swap the handler tags. The rows never met it: one joined gesture for
+  the row's life. Not checked: whether a newer Gesture Handler mends it, and
+  it was not seen on a phone or a simulator.
+- **Birthdays.** `scheduler/translators/translate.ts` already gives
+  Birthdays `whenMissed` alone; Holidays came off at 174-new. The guide's
+  sentence that still says otherwise is already in `docs/guide-changes.md`.
+  Told this, he said the note was his mistake too: he had meant
+  Appointments, and wants to think more about whether to remove it.
+- **The Home piece, under the code rules, at his go.** In `app/home.tsx`
+  alone: the pan takes `enabled: editing`, the long press and the tap take
+  `enabled: !editing`, `useExclusiveGestures(hold, tap)` is joined to the
+  pan by `useCompetingGestures`, and the detector is handed that one gesture
+  always. `enabled` was read first in the maker's code: it is in the common
+  settings the hook hands the phone, and the iPhone side sets the
+  recognizer's own `enabled` from it. A plain value was chosen over a shared
+  value, so `editing` has one holder. The smaller way, a `key` on the
+  detector to rebuild each badge when Edit starts, was named to him and not
+  recommended. tsc silent, `npx eslint .` nothing, 1104 of 1104. Closing
+  check: the two detectors in the app are now both handed one gesture for
+  life; no document described the old hand-over; the design's Home passage
+  said ten badges where there are nine, and was put right.
+- **The close**, at his word. His list: Waiting to Be Built 1, a line under
+  Built & To Be Tested 28, Noted, Not Started 13 and 14, Done 345, and the
+  Word copy made. The handoff, the design's Home passage and the master
+  hand-off were brought current. The pad was not written to and stays clear.
+- **More, at his asking.** After the close he said he thought there was room
+  in the session for more, and asked for the read for the App's log export
+  design, thought about "from the point of how it can best be used".
+- **The design read, under the reading rules.** The Feedback form in
+  `app/settings.tsx`, `modules/backup-export.ts`, `modules/backup-file.ts`,
+  `modules/app-log.ts`, the top of `app/backup.tsx`, the design's App's log
+  passage, the options of the installed `expo-sharing`, and his backup of
+  2026-12-26 on the Desktop, measured and not printed. Expo's page for
+  `expo-mail-composer` was read through a fetch. What it found is in
+  `docs/designed-implementation.md` under **The App's log**. He was asked
+  for "his thoughts", which was too vague; he asked on what.
+- **The look at other apps, at his asking.** Four searches and Apple's own
+  page: Microsoft Teams' switch to attach logs; Adobe Lightroom's mail draft
+  the person sends; 1Password and Signal saying what their records leave
+  out; ExpressVPN sending without asking, as the way to avoid; and Apple's
+  four conditions for an optional feedback request. The sources were given
+  to him in the chat.
+- **His decisions, in turn.** "I like the button with the whole log being
+  sent. It would be best if names could be Xed out." Asked what the whole
+  log meant: "The whole App Log, with the names Xed out. The user should not
+  need to tell us what went wrong. That should be observable from the log."
+  Told what the log cannot say today: "I specifically ask that the App log
+  data contain the whole of the reminder(s); Kinds, settings, options",
+  along with the app's settings and the phone and app details. He asked
+  whether that was too much; measured in his own backup, a reminder is about
+  230 characters, and it is not. At the second close: "the App and phone
+  details do not need to be added until it needs to be sent, done by the
+  sender."
+- **The second close**, at his word. The decisions went to `docs/rulings.md`
+  under the app's design; how they are to be met, what was read and six open
+  points to the design under **The App's log**; the handoff, his list's
+  What's Next 3 and Done 345, the Word copy and the master hand-off were
+  brought current; and the pad, written to at his go, was cleared.
+
+**Left.** The morning of 2026-12-28, by `docs/merge-tests.md`, as 272-new
+left it. A build to carry the Home fix, and his try of it. The App's log
+sending worked out in full, its first open point his: whether the app's
+settings go into the log or wait for the sending. Calendar showing the
+holidays in play, not designed. Delay 1 Month by the date, and the fix for
+the Settings row in Reminders Test, neither written.
+
 ## 272-new (2026-12-27): file C held against the Clock tests and not run, its two leftovers made by hand; file B run in Daily Reminders, build 152, everything he tried matching; the header piece on his phone; Delay 1 Month to go by the date; a means of sending the App's log noted as his next design
 
 **Commit.** He said the work of the sessions before was committed.
