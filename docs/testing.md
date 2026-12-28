@@ -174,11 +174,12 @@ What it showed, on the phone and in the log:
 What it did not show: Done on an alert while Daily's Log is open, and
 whether a new time alone makes a Daily already marked Done sound again the
 same evening. How an alert is shown is not in the App's log, so the first
-and third lines rest on what he saw. A6, the Daily left alone, goes on into
-the mornings of 2026-12-27 and 2026-12-28. The first of the two was shown
-by B5 of file B, below. The second was answered on the Mac, by running it
-through the app's own modules: the Daily keeps its tick and next sounds the
-day after, at the new time.
+and third lines rest on what he saw. Of the two it did not show, the first
+was shown by B5 of file B, below. The second was answered on the Mac, by
+running it through the app's own modules: the Daily keeps its tick and next
+sounds the day after, at the new time. A6, the Daily left alone, went on
+into the mornings of 2026-12-27 and 2026-12-28; its last morning is with
+file B's, below.
 
 File C of the Merge files is not run. Held against the Clock tests and the
 test set of 2026-12-22, five of its eight reminders were already shown: C2
@@ -214,9 +215,38 @@ run through the app's own modules on the Mac beforehand, and he followed
 
 What it did not show, or was not said: the Log line's time reading like
 "7:25 PM"; whether OK on B3's new alert took its line away; and B5's tick
-on Monthly. Left for the morning of 2026-12-28: A6's Done and its three log
-lines, B5 not called missed, C1's Skip on the alert and then Done on its
-row, and B4's line staying until its alert at 10:00 AM.
+on Monthly that afternoon.
+
+The morning of 2026-12-28 finished files A and B, by the Monday steps of
+`docs/merge-tests.md`. He said everything matched the steps, which are
+these; no backup was exported, so they rest on what he saw. Build 153 went
+on his phone the same day, and whether before or after the steps was not
+said:
+
+- A6, the Daily left alone for two evenings: the opening notice named it
+  "from yesterday" and named no B5, B4 or C1; Done on its row; and Daily's
+  Log held three lines for it, two Missed and the Done.
+- B5, the Monthly marked Done from its alert the day before: its tick still
+  showed on Monthly, with no red Missed line.
+- C1, a Weekly made by hand for Monday at 9:00 AM: Skip on its alert, then
+  Done on its row; the tick took the place of Skipped, and Scheduled
+  Reminders showed C1 under Later for Monday, January 4.
+- B4, the Appointment at 10:00 AM: its red "Coming up" line stayed on Daily
+  until its own alert came, and went at OK.
+
+Not said: whether a note was typed on A6's Missed line on the morning of
+2026-12-27.
+
+Seen the same morning, and as designed: B6, delayed a month the day before
+and not deleted, showed as two lines on Scheduled Reminders, "Monthly —
+delayed" for Tuesday, January 26 and "Monthly" for Wednesday, January 27.
+It is one reminder with two alerts waiting, the moved one and its own next
+date; the page gives a pushed-back alert a line of its own with that word
+beside the page's name. The two are a day apart because Delay 1 Month moves
+30 days.
+
+The Home badges' fix was tried in build 153 the same day: he said the Home
+screen edit works.
 
 ## What is still to be tried, and how
 
@@ -224,8 +254,7 @@ Built & To Be Tested in `docs/pending.txt` holds what the phone has not yet
 shown. The lines that need an alert to arrive use the Merge files of test
 reminders brought in with Merge from Backup, his real reminders kept;
 `docs-ref/build-sheets/build-sheet-merge-files.md` says what each file holds
-and covers. Files A and B are run but for the morning of 2026-12-28, and
-file C is not run.
+and covers. Files A and B are run, and file C is not run.
 The long-run and mid-run lines, the leap year, the spring clock change, a
 month away, a week-old backup, were the Clock tests in the test clock build,
 run on 2026-12-26 from `docs/clock-tests.md`, every one matching.

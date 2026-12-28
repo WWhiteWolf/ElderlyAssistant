@@ -17,6 +17,63 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 274-new (2026-12-28): Monday morning's test reminders finished, every step matching, so files A and B are done; build 153 on his phone and the Home screen edit working; B6 seen as two lines on Scheduled Reminders and read in the code as one reminder shown as designed
+
+**Commit.** He said the last session was committed.
+
+**The goal.** His opener: `274-new Memory Test next morning & New build
+153.`, with the master hand-off, the handoff and the index to read by hand,
+both folders already in the workspace, and no edits without an explicit go.
+
+- **The opening.** The road was told as the morning's steps, then the
+  commit and build 153, then his try of the badges, then the close. His next
+  message said all of it was already done: "I committed last session. I
+  loaded build 153 on my phone, and the Home screen edit works." He had
+  finished the test script, and named what was still on his phone "for one
+  reason or another": "1st Test, Test 6, B6 twice."
+- **B6 twice.** Asked the reasons, he did not know them, and read the two
+  lines out: one "-Delayed- Tuesday January 26 at 1:50", the other
+  "Wednesday January 27 at 1:50". Read in `scheduler/queueview.ts` and
+  `app/reminders.tsx`: Scheduled Reminders gives a pushed-back alert a row
+  of its own, the page's name with "— delayed" beside it, so it does not
+  look like a second copy of the reminder at its own time. So the two lines
+  are one reminder: the alert moved by Delay 1 Month, and its own next
+  monthly date, a day apart because the Delay moves 30 days. Asked what the
+  Monthly page showed: "B6 is still on the Monthly page", so the delete that
+  ends B6's part of the steps had not been done, and no alert was left
+  behind by a delete. Read as well, after he had been told so: the wait is
+  kept on the reminder as `snoozedUntil`, and `deleteReminder` in
+  `modules/reminder-items.ts` saves the list without the reminder and sets
+  the alerts again from it, so deleting B6 takes both alerts off. Test 6 is
+  `test-6` of the set of 2026-12-22 in `docs-ref/make-test-set.ts`; "1st
+  Test" is in no test file.
+- **The morning's steps.** Asked how the phone compared with the steps for
+  A6, B5, C1 and B4: "Everything matched the steps". No backup was exported.
+  Not said: whether build 153 went on before or after the steps; whether a
+  note was typed on A6's Missed line on 2026-12-27; and whether Test 7's
+  tick showed the morning after its Done.
+- **The go, and the close on it.** Asked for a go to record the results on
+  the pad, his list and the test record, he answered "go" with his standing
+  instruction pasted under it, which carried his end-of-session line, and
+  the close was done on that go.
+- **The close.** His list: the Monday morning item off What's Next, with
+  sending the App's log moving up to 2; What's Next 1 down to Test 6;
+  Waiting to Be Built emptied; the opening of Built & To Be Tested written
+  for build 153 and the finished files, with B6's two lines explained; the
+  lines for A6, B5, C1 and B4 turned to what each showed; Done 346; and the
+  Word copy made. `docs/testing.md` took the morning, B6's two lines and the
+  Home try. The handoff took build 153, and gave up the Monday morning block
+  and the Home fix's block, whose cause and fix are in 273-new and whose
+  design is in `docs/designed-implementation.md` under **Home**. The master
+  hand-off was brought current. The pad was not written to and stays clear,
+  each thing going straight to its home.
+
+**Left.** B6, Test 6 and 1st Test on his phone, his to delete. The App's log
+sending worked out in full, its first open point his: whether the app's
+settings go into the log or wait for the sending. Calendar showing the
+holidays in play, not designed. Delay 1 Month by the date, and the fix for
+the Settings row in Reminders Test, neither written.
+
 ## 273-new (2026-12-27): the Home badges that would not slide traced to Gesture Handler 3.3.0 keeping a detector's first listener, and fixed on the Mac by keeping all three gestures on a badge for life; his two notes, Calendar to show the holidays in play and the Holidays option on Appointments his to think over; then, after a first close, the App's log design begun — a button on Feedback, the whole log by itself, names X-ed out, each reminder held whole, the app and phone details added at the sending
 
 **Commit.** He said the last session was committed.

@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -20,7 +20,7 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. THE TEST SET: ONE LOOK LEFT, THEN YOUR REAL BACKUP. The results came
+1. THE TEST SET: TEST 6 IS LEFT ON YOUR PHONE. The results came
    back in the App's log on December 23 and every reminder did what the
    design says. Test 5, the Appointment, was also called missed this
    morning, and that is right: only Done finishes an Appointment, and OK on
@@ -33,36 +33,11 @@ WHAT'S NEXT
    left out, and Merge from the 11:50 export of the 23rd added the seven test
    reminders with Test 7's tick. Replace and Merge are both tested.
    Left to do:
-   - Tomorrow morning, open the Weekly page. Test 7's tick should still show.
-   - Delete the test reminders when you are done with them. Test 1, Test 2
-     and Test 4 are deleted. Test Three, Test 5, Test 6 and Test 7 are
-     still on your phone.
-2. THE TEST REMINDERS: MONDAY MORNING IS LEFT. File A was run on December
-   26 and file B on December 27, with C5 and C1 made by hand, and
-   everything you tried did as it should. A6, B4, B5 and C1 are still on
-   your phone. The steps, one to a line, are in docs/merge-tests.md.
-   - Sunday morning, December 27, was A6's first morning: the notice
-     naming it "from yesterday", and a note typed on its Missed line on
-     the Daily page's Log, the word Missed staying with your note after
-     it. A6 sounds again at 9:50 that evening and is left alone again.
-   - Monday morning, December 28: open Daily Reminders. The notice should
-     name A6 "from yesterday" again, and no B5, B4 or C1. On the Daily
-     page, tap Done on A6. On the Daily page's Log, A6 should have three
-     lines, two Missed and the Done. Then swipe A6's row to Delete.
-   - B5, that morning: on Monthly its tick should still show, with no red
-     Missed line. Then swipe B5's row to Delete.
-   - C1, at 9:00 AM: tap Skip on its alert, then Done on its row on
-     Weekly. The tick should take the place of Skipped, and Scheduled
-     Reminders should show C1 for Monday, January 4. Then swipe C1's row
-     to Delete.
-   - B4, at 10:00 AM: its red Coming up line should stay on Daily until
-     its alert comes. Tap OK on the alert, and the line should go. Then
-     swipe B4's row to Delete.
-   - After B4, put Evening Reminder Time in Settings back to 5:00 PM. It
-     is at 1:00 PM for B4's test.
-   File C is not run: the Clock tests in Reminders Test and the test set
-   of December 22 had already shown nearly all of it.
-3. SENDING THE APP'S LOG TO YOU. A new feature, so a user can email you
+   - Test 6 is the one still on your phone, by what you said on December
+     28. Swipe it to Delete when you are done with it.
+   - Test 7 is off your phone. Whether its tick still showed the morning
+     after was not said.
+2. SENDING THE APP'S LOG TO YOU. A new feature, so a user can email you
    errors, problems and faults and you can get them diagnosed and fixed.
    Your decisions on December 27; none of it is written yet:
    - A button on Feedback sends it. Export stays the backup.
@@ -108,61 +83,40 @@ Each of these is written on the Mac and needs a new build before you can
 try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
 
-1. THE HOME BADGES MOVE AGAIN. After Edit Home Screen, no badge would
-   slide. Each badge listened for a hold or a tap before Edit, and for a
-   slide after it. The ready-made part that reads finger movements kept
-   the first way of listening when it was told to change to the second,
-   so a slide went unheard. By the code, it has been so since build 150.
-   Each badge now
-   listens for the hold, the tap and the slide all the time, as a reminder
-   row does, and Edit Home Screen only turns the slide on and the hold and
-   the tap off. Nothing else you see changes. The Mac cannot show a badge
-   moving, so the proof is your phone. To try, once a build carries it:
-   - Hold a badge and tap Edit Home Screen.
-   - Slide a badge up, down and across. The others should step aside.
-   - Let go, and tap Done. The new order should stay.
-   - Leave Home and come back. The new order should still be there.
-   - Tap a badge. Its page should open.
+Nothing is waiting for a build. Build 153, on your phone, carries
+everything written so far.
 
 
 BUILT & TO BE TESTED
 ------------------------------------------------------------------
-Each of these is on your phone, in build 144, build 147, build 150, build
-151 or build 152, as its line says, and what is left of each is trying it.
-What each one changed is in What is done, and the fuller story is in
-docs/handoff-history.md.
+Each of these is on your phone, in build 153, which carries everything
+written so far. The build an item names is the one it first came in. What
+is left of each is trying it. What each one changed is in What is done,
+and the fuller story is in docs/handoff-history.md.
 
-Items 1 to 9 are tried with files of test reminders. File A was run on
-December 26 and file B on December 27. What is left of them, A6, B4, B5
-and C1, is Monday morning's, under What's Next 2. File C is not run: the
-Clock tests in Reminders Test, run on December 26, and the test set of
-December 22 already showed nearly all of it, and the two things left were
-made by hand, C5 on December 27 and C1 for Monday morning.
-- Three files of test reminders, A, B and C. Each is made on the Mac a few
-  minutes before you use it, from the project folder, with the moment you
-  will tap Merge and the file's name, evening-one, evening-two or
-  coming-days:
-      node --experimental-strip-types docs-ref/make-test-set.ts "2026-12-23 19:00" evening-one
-  The file lands in docs-ref, and the Mac prints when each reminder will
-  speak. It goes to the phone as the test set did, and
-  comes in with Merge from Backup, so your own reminders, Settings and Home
-  arrangement stay. Each test reminder is named by its file's letter and a
-  number, but for Mabel Test in file B, and its note says what to do with
-  it; the note shows when you open the reminder on its Edit page. File A
-  is an evening of about an hour and a half: seven Dailies, ten minutes
-  apart, the first of them 15 minutes after the Merge. File B is an
-  evening of about three and a half hours, merged before your evening
-  time. File C, coming-days, is not run. When you are done with a test
-  reminder, swipe it to Delete; merging its file again brings it back.
+The files of test reminders are finished. File A was run on December 26
+and file B on December 27, with C5 and C1 made by hand, and the last of
+them on Monday morning, December 28. Everything you tried did as it
+should. File C is not run: the Clock tests in Reminders Test, run on
+December 26, and the test set of December 22 had already shown nearly all
+of it.
+- B6 and 1st Test are still on your phone, by what you said on December
+  28. Swipe each to Delete when you are done with it. 1st Test is not in
+  any of the test files, so it was made on the phone. Test 6, also still
+  there, is under What's Next 1.
+- B6 shows as two lines on Scheduled Reminders, and it is one reminder.
+  The line with the word "delayed", for Tuesday, January 26, is the alert
+  you moved with Delay 1 Month. The other line, for Wednesday, January 27,
+  is its own next monthly date. Deleting B6 on the Monthly page takes both
+  away.
 - Reminders Test, the second app whose clock you set, is off your phone.
   You deleted it on December 26, after the file A test reminders went into
   it by mistake and its alerts came beside the real ones. Its Clock tests
   are done; the lines you followed are in docs/clock-tests.md. One fault
   was found in it, and it is under Noted, Not Started.
-A line below that names no test reminder is yours to try with any reminder,
-when you like.
+Each line below is yours to try with any reminder, when you like.
 
-1. WHAT TO LOOK FOR ON YOUR PHONE. Build 152 is on it. It carries
+1. WHAT TO LOOK FOR ON YOUR PHONE. Build 153 is on it. It carries
    everything written so far. What you will
    see, besides items 2 to 32 here:
    - Time zone is gone from Options. Open Options on any reminder.
@@ -186,7 +140,7 @@ when you like.
    - The opening notice names the day a reminder was missed when it was
      not yesterday: "Pills from Mon Dec 9 is hanging!" A Daily cannot
      show it, since a Daily's newest miss is always yesterday's. A6, file
-     A, should say "from yesterday" on both mornings after the Merge.
+     A, said "from yesterday" on Monday morning, December 28.
    - A reminder set between 2 and 3 in the morning comes at its own time
      after the spring clock change, not an hour late. The time it is set
      for is tried. The alert sounding at 2:30 waits for the real date.
@@ -198,21 +152,20 @@ when you like.
      month, not two, with one line on its log.
    - A Monthly's alert, and its own buttons after a Skip, are not covered
      by either way.
-   - C1, made by hand on December 27 for Monday at 9:00 AM: when its
-     alert comes, tap Skip on the alert, then Done on its row the same
-     day. The tick should take the place of Skipped, and next week's
-     alert should still come.
+   - Skip on an alert and then Done on its row the same day: C1, a
+     Weekly made by hand, showed it on Monday, December 28. The tick took
+     the place of Skipped, and Scheduled Reminders showed C1 for Monday,
+     January 4.
 3. THE LOG. On your phone in build 144.
    - Done on an alert puts its line on the Log: A2 showed it on Daily's
      Log on December 26, and B5 on Monthly's Log, open at that moment, on
      December 27.
-   - A6, file A, the next morning: on Daily's Log, tap its "Missed" line,
-     add a note, and Save. The word should stay, with your note after it.
-     Leave it alone that night too. The morning after that, once the
-     opening notice has named it again, tap Done on it: its log should
-     have three lines, the two Missed and the Done. Nothing that happens
-     takes a line off now; only you do, or the log does past its newest
-     50.
+   - A Done after two missed mornings leaves all three lines: A6, file
+     A, showed it on Monday, December 28, with its two Missed lines and
+     its Done. Nothing that happens takes a line off now; only you do, or
+     the log does past its newest 50.
+   - On any log, tap a "Missed" line, add a note, and Save. The word
+     should stay, with your note after it.
    - Swipe a line on any log and Delete it, and try Clear All.
    If a log is ever damaged, it starts again with a line saying "Earlier
    log entries could not be read." There is no way to try that on purpose.
@@ -236,8 +189,7 @@ when you like.
      should look the same as now.
    - Your name, and a morning, midday or evening time.
    - Moving a badge on Home, then leaving Home and coming back.
-   - A note on a log line, A6's among them. Its box closes once the note
-     is saved.
+   - A note on a log line. Its box closes once the note is saved.
    - A typed holiday date, and taking one away.
 6. PAGES THAT LOOKED EMPTY NOW SAY SO. On your phone in build 144.
    When the phone cannot read your reminders, Edit, Calendar and
@@ -259,8 +211,8 @@ when you like.
    years. Being called missed on a Monthly set by weekday came in with a
    fix made on December 13. The missing tick is older, from the engine
    rebuild in early December.
-   - B5, file B: you tapped Done on its alert on December 27. Monday
-     morning its tick should still show, and it should not be called
+   - B5, file B: you tapped Done on its alert on December 27. On Monday
+     morning, December 28, its tick still showed, and it was not called
      missed.
    If you have a Monthly set by weekday and tapped Done on it twice because
    no tick showed, open Calendar and see that next month's day is there. If
@@ -285,8 +237,8 @@ when you like.
    still shows, as its only warning.
    - B4, file B, due Monday at 10:00 AM with an early reminder the
      evening before: its red line showed on December 27, once the evening
-     time in Settings was changed to one already gone by. It should stay
-     until the Appointment itself comes.
+     time in Settings was changed to one already gone by. On Monday,
+     December 28, it stayed until B4's own alert came, and went at OK.
    One thing to know: an early reminder that has sounded and had its OK
    does not come back when you change its time in Settings afterward.
 10. THE OPTION PAGES READ PROPERLY. On your phone in build 144.
@@ -604,9 +556,9 @@ when you like.
    slide a tile up, down and across the grid, watching the others step aside,
    let go, and the new order should stay and still be there after Done and
    after leaving Home and coming back.
-   You found on December 27 that on Home the badges will not slide. The
-   fix is written, and is Waiting to Be Built 1. The rows are not touched
-   by it.
+   You found on December 27 that on Home the badges would not slide. The
+   fix is on your phone in build 153, and on December 28 you said the Home
+   screen edit works. The rows were not touched by it.
 
 
 29. THE ONE CARD, EVERYWHERE. On your phone in build 151. Your decision. The
@@ -721,6 +673,20 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+346. 274-new (2026-12-28) — Monday morning's test reminders finished,
+    and build 153 on your phone. You followed the morning's steps in
+    docs/merge-tests.md for A6, B5, C1 and B4, and everything matched: the
+    opening notice named A6 and no other test reminder, and Done on A6
+    left three lines on Daily's Log, two Missed and the Done; B5 kept its
+    tick and was not called missed; C1 took Skip on its alert and then
+    Done on its row; and B4's red Coming up line stayed until its alert
+    and went at OK. That finishes files A and B. Build 153 carries the
+    Home badges' fix, and you said the Home screen edit works, so nothing
+    is waiting for a build. B6, Test 6 and 1st Test are still on your
+    phone. B6 showed as two lines on Scheduled Reminders, one marked
+    delayed for January 26 and one for January 27; read in the app's
+    code, that is one reminder with its moved alert and its own next
+    date, as the page is meant to show it.
 345. 273-new (2026-12-27) — The Home badges that would not slide, found
     and fixed on the Mac. After Edit Home Screen each badge was still
     listening only for a hold or a tap, because the ready-made part that

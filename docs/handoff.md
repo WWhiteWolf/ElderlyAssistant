@@ -15,16 +15,15 @@ the app. The id stays `com.molliedog.ElderlyAssistant`. Version 1.1.0,
 build 128, is on the App Store. Version 1.2.0 stays off the App Store. The
 App Store pages, pictures and build history are in `docs/connect-submit.md`.
 
-**Build 152, from Expo's 58 set, is on his phone, and it carries the header
-piece. Reminders Test, the test clock build, is not on it: its Clock tests
-were run on 2026-12-26, every one matched, and he deleted it from his phone
-that evening.** From April 2027 an
+**Build 153, from Expo's 58 set, is on his phone, and it carries the header
+piece and the Home badges' fix. Reminders Test, the test clock build, is not
+on it: its Clock tests were run on 2026-12-26, every one matched, and he
+deleted it from his phone that evening.** From April 2027 an
 upload has to be built with the iOS 27 tools, which is that set; build 128,
 from the 54 set, does not have to be replaced for it. What is on his phone
 to try is Built & To Be Tested in `docs/pending.txt`, the Expo move's own
-tries under its item 26. One piece is written on the Mac and waits for a
-build, the Home badges' fix, Waiting to Be Built 1 there. What is open is
-under **What is open** below.
+tries under its item 26. Nothing written is waiting for a build. What is
+open is under **What is open** below.
 
 ## Standing rulings
 
@@ -116,19 +115,12 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**Monday morning's steps are left of the test reminders, and the next
-session asks him how they went.** File B was run in Daily Reminders, build
-152, on 2026-12-27, with C5 and C1 made by hand, and everything he tried
-matched; the results are in `docs/testing.md`. A6, B4, B5 and C1 are still
-on his phone, and Evening Reminder Time in Settings is at 1:00 PM for B4's
-test. For the morning of 2026-12-28: the notice naming A6 and no other test
-reminder, Done on A6 and its three log lines; B5's tick still showing and no
-Missed line; C1 at 9:00 AM, Skip on its alert and then Done on its row; B4's
-red line staying until its alert at 10:00 AM and going at OK; each deleted
-after, and the evening time put back to 5:00 PM. The steps, one to a line,
-are `docs/merge-tests.md`, and What's Next 2 on his list carries them. Not
-said while file B ran: whether OK on B3's new alert took its line away, and
-whether each finished test reminder was deleted as the steps say. File C is
+**The files of test reminders are finished, and three test reminders are
+still on his phone.** The morning of 2026-12-28 matched its steps, and the
+results are in `docs/testing.md`. B6, Test 6 and 1st Test are still there,
+his to delete when he likes; his list carries them. B6 shows as two lines on
+Scheduled Reminders, its moved alert and its own next date, which is one
+reminder shown as the page is designed to show it, and no fault. File C is
 not run.
 
 **Sending the App's log from Feedback is decided, and not written.** Its
@@ -142,20 +134,7 @@ be met, what was read and measured, and six open points are in
 `docs/designed-implementation.md` under **The App's log**. The first open
 point is his: whether the app's settings go into the log or wait for the
 sending. No build sheet is written; working the design out in full is the
-next step, and it is What's Next 3 on his list.
-
-**The Home badges' fix is written and waits for a build.** He found on
-build 152 that a hold brings up Edit Home Screen and then no badge will
-slide. The cause is in Gesture Handler 3.3.0, read in its own code on the
-Mac: a detector handed a different gesture keeps the first one's listener on
-the animation thread, and Home handed each badge the hold and the tap before
-Edit and the slide after it. By the code it has been so since build 150. The
-fix, in `app/home.tsx` alone: all three stay on the badge for its whole life
-as one gesture, and Edit turns each on or off by its own `enabled`. The Mac
-checks pass and cannot show a badge moving; the proof is his phone on the
-next build, by Waiting to Be Built 1 on his list. Not checked: whether a
-newer Gesture Handler mends the fault. The design is in
-`docs/designed-implementation.md` under **Home**.
+next step, and it is What's Next 2 on his list.
 
 **Calendar is to show the holidays that are in play** (Patrick, 2026-12-27).
 Nothing shows holidays on Calendar now. What "in play" takes in, and how a
@@ -178,7 +157,7 @@ Monthly delayed a month by date lands on its own next date, where the rule
 as it stands has a waiting delay give way to the new one and the old one
 called missed. That second point is read from the rule, not run.
 
-**The header piece is on his phone to try, in build 152.** Home's title
+**The header piece is on his phone to try.** It came in build 152. Home's title
 drawn by the one header, the gear in the header's right corner, the face and
 the greeting on the page under the Bridge, and the Bridge under the
 Chalendar's band, so the bottom of the band sits at one place on every page.
