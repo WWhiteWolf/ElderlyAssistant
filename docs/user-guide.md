@@ -220,6 +220,20 @@ There is no Reset All Data in the app. To start with a clean copy,
 delete the app from the phone, then install it again. Export a Backup
 first if you want to keep what you have entered.
 
+## Sending the App's log
+
+The app keeps its own record of what happened to your reminders and what the app did. It is called the App's log. You never see it in the app. If something went wrong, you can send it to the developer, so the fault can be found.
+
+Tap the gear on Home to open Settings, then tap Feedback. Answer what you care to, then tap Send with App's Log. Your phone's Mail opens a letter to the developer, with your answers in it and the App's log attached as a file. Nothing is sent until you tap Send in Mail.
+
+Before the App's log leaves your phone, the app X-es out what you typed: the names of your reminders, your notes, the names of days of your own under Holidays, and your own name. A reminder named Take pills is written as its kind and a number, such as Daily 3. The number is its place on its page, so Daily 3 is the third reminder on your Daily page.
+
+The file keeps each reminder's kind, its days and times, and its options. Your Settings, your phone's model, its system version, and the app's version are added.
+
+Because the names are X-ed out, say which reminder you mean by its kind, its time, and the day it happened. For example: My Daily reminder at 9:00 AM did not ring on Tuesday. Write that in one of the boxes on Feedback before you tap Send with App's Log.
+
+**If the app says Mail is not set up.** The App's log is sent from the iPhone's own Mail app. Add an email account to the Mail app, then come back to Feedback and tap Send with App's Log again.
+
 ## Options
 
 Options is on New and Edit. Tap Options in the header.
@@ -349,7 +363,7 @@ When a month has no such day as the one you set, the banner offers Then and Next
 
 ## Log
 
-Log is not a Home page. Each reminder page has Log in the header, beside + Add. That opens that page’s log only. There is not one log for everything. The list itself does not show it. Back returns to the list.
+Log is not a Home page. Each reminder page has Log in the header, beside + Add. That opens that page's log only. There is not one log for everything. The list itself does not show it. Back returns to the list.
 
 If there are no entries yet, it says No log entries yet.
 
@@ -361,7 +375,7 @@ Clear All is in the header when there are entries. It asks Delete all log entrie
 
 The log keeps the newest 50 entries.
 
-A reminder showing on Daily from another page writes on Daily’s log, and also on that other page’s log. Done from a banner writes on that reminder’s own page log. One Time for today uses Daily’s log.
+A reminder showing on Daily from another page writes on Daily's log, and also on that other page's log. Done from a banner writes on that reminder's own page log. One Time for today uses Daily's log.
 
 ---
 

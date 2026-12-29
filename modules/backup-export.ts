@@ -1,28 +1,34 @@
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Alert, Platform } from 'react-native';
-import { appLog } from './app-log';
+import { appLog, problemText, type AppLine } from './app-log';
 import { phoneStorage } from './phone-storage';
 import { backupFileText, type BackupData } from './backup-file';
+import { writeCacheFile } from './cache-file';
 import { readBackupSettings } from './backup-settings';
 import { reminderLogs } from './history-log';
 import { homeOrderText, readHomeArrangement } from './home-badges';
 import { readSavedReminderItems } from './reminder-list-storage';
 import { appNow } from '../constants/app-clock';
-import { dayKeyOf, twentyFourHourTime } from '../constants/dates';
-import { APP_NAME, pageLabelFor } from '../constants/page-names';
+import { APP_NAME, appFileName, pageLabelFor } from '../constants/page-names';
 import { ownWayByName } from '../constants/saved-names';
 import { namesInWords } from '../constants/words';
 
-/** The file's name, such as Daily-Reminders-Backup-2026-12-10-0905.json. */
-function backupFileName(now: Date): string {
-    const time = twentyFourHourTime(now.getHours(), now.getMinutes()).replace(':', '');
-    return `Daily-Reminders-Backup-${dayKeyOf(now.getTime())}-${time}.json`;
+/** Said under Export failed when the file itself could not be made. */
+const FILE_NOT_MADE = 'The backup file could not be created. No file was saved.';
+
+/**
+ * Export failed: why goes in the App's log, so the log shows it the next time
+ * it is sent or exported, and the person is told. `why` is the line's own
+ * field for what went wrong.
+ */
+async function exportFailed(why: Pick<AppLine, 'problem' | 'folderProblem'>, said: string): Promise<void> {
+    await appLog.appLine({ at: appNow(), what: 'export-failed', ...why });
+    Alert.alert('Export failed', said);
 }
 
 function pickerWasCancelled(error: unknown): boolean {
-    const message = error instanceof Error ? error.message : String(error);
-    return message.toLowerCase().includes('cancel');
+    return problemText(error).toLowerCase().includes('cancel');
 }
 
 async function saveBackupIntoChosenFolder(json: string, fileName: string): Promise<void> {
@@ -40,19 +46,19 @@ async function saveBackupIntoChosenFolder(json: string, fileName: string): Promi
 
 async function shareBackup(data: BackupData): Promise<void> {
     try {
-        const now = new Date(appNow());
-        const json = backupFileText(data, now);
-        const fileName = backupFileName(now);
+        const now = appNow();
+        const json = backupFileText(data, new Date(now));
+        const fileName = appFileName('Backup', now);
 
         if (Platform.OS === 'android') {
-            await saveBackupIntoChosenFolder(json, fileName);
+            // What goes wrong here may name the folder the person chose, so
+            // its words go in the line's own field for that.
+            await saveBackupIntoChosenFolder(json, fileName)
+                .catch((problem) => exportFailed({ folderProblem: problemText(problem) }, FILE_NOT_MADE));
             return;
         }
 
-        const file = new File(Paths.cache, fileName);
-        if (file.exists) file.delete();
-        file.create();
-        await file.write(json);
+        const file = await writeCacheFile(fileName, json);
 
         const canShare = await Sharing.isAvailableAsync();
         if (!canShare) {
@@ -68,11 +74,8 @@ async function shareBackup(data: BackupData): Promise<void> {
             UTI: 'public.json',
             dialogTitle: `Save your ${APP_NAME} backup`,
         });
-    } catch {
-        Alert.alert(
-            'Export failed',
-            'The backup file could not be created. No file was saved.',
-        );
+    } catch (problem) {
+        await exportFailed({ problem: problemText(problem) }, FILE_NOT_MADE);
     }
 }
 
@@ -119,9 +122,9 @@ export async function exportBackup(): Promise<void> {
                     + `${one ? 'it is' : 'they are'} not in this backup. Everything else is.`,
             );
         }
-    } catch {
-        Alert.alert(
-            'Export failed',
+    } catch (problem) {
+        await exportFailed(
+            { problem: problemText(problem) },
             'Something went wrong while preparing your backup. No file was created.',
         );
     }

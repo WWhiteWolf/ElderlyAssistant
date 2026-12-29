@@ -419,6 +419,17 @@ export function twentyFourHourTime(hour: number, minute: number): string {
     return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
 
+/**
+ * The day and the time as a file's name carries them: "2026-12-10-0905", the
+ * day in its fixed form and the 24-hour time without its colon, which a
+ * file's name cannot hold. `appFileName` in `constants/page-names.ts` names
+ * every file the app makes with it.
+ */
+export function fileStampOf(stamp: number): string {
+    const at = timeOfDayAt(stamp);
+    return `${dayKeyOf(stamp)}-${twentyFourHourTime(at.hour, at.minute).replace(':', '')}`;
+}
+
 /** A time as the picker's 12-hour wheels write it, the hour padded: "02:05 PM". */
 export function paddedTwelveHourTime(hour: number, minute: number): string {
     return `${String(twelveHourOf(hour)).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${halfOfDay(hour)}`;

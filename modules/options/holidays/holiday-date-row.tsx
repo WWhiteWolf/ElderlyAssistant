@@ -21,6 +21,7 @@
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Alert, Keyboard, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import DateTimeControl from '../../../components/DateTimeControl';
+import { LinkWords } from '../../../components/lettering';
 import { warnTypedDateNotReal } from '../../../components/save-messages';
 import { useTheme } from '../../../constants/Themes';
 import { Theme } from '../../../constants/theme-colors';
@@ -105,9 +106,7 @@ export function DateLine({ leading, words, onPress }: { leading: ReactNode; word
         <View style={styles.row}>
             {leading}
             {onPress !== undefined ? (
-                <TouchableOpacity onPress={onPress}>
-                    <Text style={styles.dateEditable}>{words}</Text>
-                </TouchableOpacity>
+                <LinkWords onPress={onPress}>{words}</LinkWords>
             ) : (
                 <Text style={styles.dateSet}>{words}</Text>
             )}
@@ -216,7 +215,6 @@ const makeStyles = (t: Theme) =>
     StyleSheet.create({
         row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 10 },
         dateSet: { fontSize: 15, color: t.mutedText },
-        dateEditable: { fontSize: 15, color: t.link, fontWeight: '600', textDecorationLine: 'underline' },
         typeBox: { paddingBottom: 12, gap: 6 },
         hint: { fontSize: 15, color: t.bodyText, lineHeight: 21 },
         buttonRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },

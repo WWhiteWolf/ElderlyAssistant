@@ -22,7 +22,7 @@ sheets.
 - **`make-pending-docx.py`** — In: `pending.txt`. Out: `pending.docx`. Run `python3 docs/make-pending-docx.py`.
 - **`check-docs.py`** — In: the docs. Out: a report on the record. It changes nothing. Run `python3 docs/check-docs.py`.
 - **`guide-changes.md`** — In: changes the User's Guide still needs, gathered as other changes are decided. Out: the guide edits, made together in `user-guide.md` and the in-app copy.
-- **`user-guide.md`** — In: the words of the Settings User's Guide and the Helper pop-ups. Out: the in-app copies, which agree with it.
+- **`user-guide.md`** — In: the words of the Settings User's Guide and the Helper pop-ups. Out: the in-app copies, which agree with it; a Mac test fails when the Guide's own words differ from the app's copy.
 - **`Memory features.docx`** — In: what the app is and does. Out: the substance of the store description.
 - **`testing.md`** — In: what testing has covered and will cover. Out: `testing.docx`.
 - **`testing.docx`** — In: made from `testing.md` when Patrick asks, Arial at 14 point, headings in bold, never hand-edited. Out: the copy Patrick reads.

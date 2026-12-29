@@ -1,5 +1,6 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Card } from './Card';
+import { LinkWords } from './lettering';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 import { listedValueOf, withOptionChange, type OptionCase, type OptionValues } from '../modules/options/all-options';
@@ -33,9 +34,7 @@ export default function OptionCaseBody({
         <Card atPageWidth gapAbove>
             <View style={styles.caseBody}>
                 <Text style={styles.hint}>{openCase.body}</Text>
-                <TouchableOpacity onPress={onMore}>
-                    <Text style={styles.moreLink}>{`More about ${openCase.name}`}</Text>
-                </TouchableOpacity>
+                <LinkWords onPress={onMore}>{`More about ${openCase.name}`}</LinkWords>
                 {ListedPage && (
                     <ListedPage
                         value={listedValueOf(values, openCase.id)}
@@ -52,5 +51,4 @@ const makeStyles = (t: Theme) =>
     StyleSheet.create({
         caseBody: { padding: 16, gap: 12 },
         hint: { fontSize: 16, color: t.bodyText, lineHeight: 22 },
-        moreLink: { fontSize: 15, color: t.link, fontWeight: '600', textDecorationLine: 'underline' },
     });

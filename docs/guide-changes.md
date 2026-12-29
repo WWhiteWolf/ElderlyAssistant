@@ -270,8 +270,10 @@ the one on Skip.
 
 - The guide's words are kept twice by hand: in `docs/user-guide.md` and in
   `constants/user-guide.ts`. The Helper questions are also in
-  `app/helper.tsx`, with a copy at the end of the document. Nothing checks
-  that the copies match.
+  `app/helper.tsx`, with a copy at the end of the document. A Mac test,
+  `scheduler/tests/userguide.test.ts`, fails when the guide's own words
+  differ between the two, piece by piece and in order. Nothing checks the
+  Helper copies.
 - At the rewrite, the in-app words become the one source, and the document
   is made from them by a script that proves the two match, as `pending.docx`
   is made from `pending.txt`. The better way is at finding 67 in
@@ -300,9 +302,11 @@ the one on Skip.
 
 ## Sending the App's log from Feedback
 
-Not written in the app yet. The design is in
-`docs/designed-implementation.md` under **The App's log**, and his decisions
-are in `docs/rulings.md` under the app's design.
+The new section is in both copies, `docs/user-guide.md` and
+`constants/user-guide.ts`, as Claude's draft, and is his to rewrite with the
+rest of the guide. The design is in `docs/designed-implementation.md` under
+**The App's log**, and his decisions are in `docs/rulings.md` under the app's
+design.
 
 - A new section on sending the App's log. The Feedback pop-up carries a link
   that opens the guide at this section, so the section is where the detail
@@ -313,10 +317,9 @@ are in `docs/rulings.md` under the app's design.
   that it can be matched (Patrick).
 - It says what to do when Mail is not set up on the phone. The app says so
   plainly and points here (Patrick).
-- The section goes into the guide with the button, in `docs/user-guide.md`
-  and in `constants/user-guide.ts`, since the pop-up's link and the message
-  when Mail is not set up both open it. The guide's other changes wait for
-  the rewrite (Claude's reading of his decision on the link).
+- The section is in the guide with the button, since the pop-up's link and
+  the message when Mail is not set up both open it. The guide's other changes
+  wait for the rewrite (Claude's reading of his decision on the link).
 - Its heading is "Sending the App's log", and it says four things (Claude's
   draft, and he agreed):
   - How to send it: Settings, Feedback, then Send with App's Log; and that

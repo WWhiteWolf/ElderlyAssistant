@@ -119,6 +119,7 @@ export const whenMissedOption: OptionMeaning<'whenMissed', WhenMissedValue> = {
     id: 'whenMissed',
     words: WORDS,
     savedFields: SAVED_FIELDS,
+    appsOwnText: ['whenMissed'],
 
     empty() {
         return undefined;

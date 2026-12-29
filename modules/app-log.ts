@@ -11,12 +11,14 @@
 //
 // One thing looks in it: Claude, when Patrick sends it to have a fault
 // found. Export gathers the whole log into the backup file under the one
-// name `SAVED.appLog`; Replace leaves the phone's log as it is.
+// name `SAVED.appLog`; Replace leaves the phone's log as it is. A person
+// sends it to Patrick from Feedback, in a file of its own with what they
+// typed X-ed out; that file is made in `modules/app-log-file.ts`.
 
 import { dayKeyOf } from '../constants/dates.ts';
 import { SAVED } from '../constants/saved-names.ts';
 import { phoneStorage, type KeyValueStorage } from './phone-storage.ts';
-import type { ReminderKind } from './reminder-types.ts';
+import type { ReminderItem, ReminderKind } from './reminder-types.ts';
 import { createTurns } from './turns.ts';
 
 /** Where an act came from: an alert's button, a page, or the app's own working. */
@@ -44,6 +46,17 @@ export interface ItemLine {
     from: ActFrom;
     /** Where a push-back moved it to. */
     until?: number;
+    /**
+     * The reminder whole, as it was saved, on a made or a changed line: its
+     * kind, its day and time, its settings and its options.
+     */
+    item?: ReminderItem;
+    /**
+     * The reminder whole, as it was until then, on a changed line and on a
+     * deleted one. With `item`, the log shows how a reminder was set on the
+     * day of a fault, whatever was done to it afterward.
+     */
+    was?: ReminderItem;
 }
 
 /**
@@ -54,7 +67,7 @@ export interface ItemLine {
 export interface AppLine {
     at: number;
     what: 'opened' | 'alert-set' | 'alert-off' | 'saved' | 'not-saved'
-        | 'replace' | 'merge' | 'export' | 'fault';
+        | 'replace' | 'merge' | 'export' | 'export-failed' | 'send' | 'send-failed' | 'fault';
     /** The reminder an alert line is for, and its name. */
     id?: string;
     name?: string;
@@ -66,10 +79,42 @@ export interface AppLine {
     which?: string;
     /** The words the person was shown when a save failed. */
     said?: string;
-    /** What went wrong, in the storage's own words. */
+    /**
+     * What went wrong, in the phone's own words: on a save that failed, and
+     * on an Export or a sending of the log that failed.
+     */
     problem?: string;
+    /**
+     * What went wrong writing a backup into a folder the person chose, in
+     * the phone's own words. They may name that folder, which is the
+     * person's, so this is not `problem` and not among the fields whose text
+     * is the app's own: the file sent from Feedback X-es it out, and a
+     * backup carries it whole.
+     */
+    folderProblem?: string;
     /** How many reminders Merge brought in. */
     count?: number;
+}
+
+/**
+ * The fields of a line whose text is the app's own and never typed by the
+ * person. A line's `name` is the reminder's name, `said` holds it inside the
+ * app's words, and `problem` is the phone's words; the file sent from
+ * Feedback deals with each of those three, keeps the text in these, and
+ * X-es out any other.
+ */
+export const LINES_OWN_TEXT_FIELDS = ['id', 'kind', 'what', 'from', 'which'] as const satisfies
+    readonly (keyof ItemLine | keyof AppLine)[];
+
+/** What went wrong, in the words of whatever failed, for a line's `problem`. */
+export function problemText(problem: unknown): string {
+    return problem instanceof Error ? problem.message : String(problem);
+}
+
+/** The whole log: what happened to the reminders, by month, oldest first, and what the app did. */
+export interface GatheredLog {
+    items: Record<string, ItemLine[]>;
+    app: AppLine[];
 }
 
 /** How many months of item lines are kept: this month and twelve back. */
@@ -116,6 +161,8 @@ export interface AppLog {
     appLine(line: AppLine): Promise<void>;
     /** The opening's line, and the sweep of item pockets past thirteen months. */
     opened(now: number): Promise<void>;
+    /** The whole log, for the file sent from Feedback. Empty when it cannot be read. */
+    lines(now: number): Promise<GatheredLog>;
     /** The whole log as one text, for the backup file. */
     gathered(now: number): Promise<string>;
 }
@@ -132,6 +179,16 @@ export function createAppLog(storage: KeyValueStorage): AppLog {
             .filter((one) => one.at > line.at - APP_LINES_KEPT_MS);
         await storage.setItem(APP_POCKET_NAME, JSON.stringify([...kept, line]));
     });
+
+    const gatherLines = (now: number): Promise<GatheredLog> => takeTurn(async () => {
+        const items: Record<string, ItemLine[]> = {};
+        for (let back = MONTHS_KEPT - 1; back >= 0; back--) {
+            const key = monthKeyBack(now, back);
+            const lines = linesIn<ItemLine>(await storage.getItem(itemsPocketName(key)));
+            if (lines.length > 0) items[key] = lines;
+        }
+        return { items, app: linesIn<AppLine>(await storage.getItem(APP_POCKET_NAME)) };
+    }).catch(() => ({ items: {}, app: [] }));
 
     return {
         itemLine: (line) => quietly(async () => {
@@ -151,18 +208,9 @@ export function createAppLog(storage: KeyValueStorage): AppLog {
             });
         },
 
-        gathered: (now) => takeTurn(async () => {
-            const items: Record<string, ItemLine[]> = {};
-            for (let back = MONTHS_KEPT - 1; back >= 0; back--) {
-                const key = monthKeyBack(now, back);
-                const lines = linesIn<ItemLine>(await storage.getItem(itemsPocketName(key)));
-                if (lines.length > 0) items[key] = lines;
-            }
-            return JSON.stringify({
-                items,
-                app: linesIn<AppLine>(await storage.getItem(APP_POCKET_NAME)),
-            });
-        }).catch(() => JSON.stringify({ items: {}, app: [] })),
+        lines: gatherLines,
+
+        gathered: async (now) => JSON.stringify(await gatherLines(now)),
     };
 }
 

@@ -17,6 +17,90 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 278-new (2026-12-29): the code for sending the App's log written from its build sheet, the three Expo parts installed; his rule asked of the work twice, the link's look made one, and a failed sending, the Guide's two copies and the Bucket List removal put right
+
+**Commit.** He said 277-new was committed.
+
+**The goal.** His opener: `278-new Memory SENDING THE APP'S LOG TO ME edit
+code.`, with the master hand-off, the handoff and the index to read by hand,
+and no edits without an explicit go. It was read back as writing the code
+from the build sheet, with the road laid out. With his go he gave his rule to
+keep in mind, and said he would ask: "Do not use an easier way over the better
+or best way. If there is any question, check the options or bring it to me. Do
+not put the same thing in more than one place unless it is the best
+alternative. AND CHECK! Before telling me something as a fact!!"
+
+- **The code, under the rules for changing code.** The sheet's own script was
+  taken from the sheet into the scratch folder and run first as a check, which
+  changes nothing: everything fit, 5 new files and 24 to change, and the Mac
+  tests stood at 1104. `npx expo install` wrote the three parts into
+  `package.json` at the sheet's versions. It did not write the mail part's
+  line into `app.json`, because the project has `app.config.js`; the line was
+  added by hand after `"expo-web-browser"`, as the sheet says to, and Expo's
+  own tool reads the settings with it. The script then put the changes in.
+  The Mac tests were 1126 passed, and the type check and the lint said
+  nothing.
+- **The first closing check.** The new code was read against the rest of the
+  app. Found: the look of an underlined link written the same in three files,
+  the sheet having left it as a piece of its own. Checked and sound: a
+  reminder's name gets into a failed save's words only through `tapOn`; every
+  piece of text on a reminder and its options is listed as the app's own or
+  X-ed out; the new Guide section is the same in both copies; and Feedback is
+  the only pop-up that stays open while another page comes up. Seen and not
+  touched: Expo's check lists five parts one small step behind the set, none
+  of them new.
+- **The link's look, at his go.** His first answer to the proposal: "This
+  does not tell what you are talking about". It was told again by what is on
+  the phone, the three places named, and he said go. The look is `LinkWords`
+  in `components/lettering.tsx`, drawn by Feedback's link, "More about…" on
+  Options and the date under Holidays. Named to him and not touched: the
+  small outlined button is written three times, one of them a little taller;
+  it is Noted, Not Started 15 on his list.
+- **His rule, asked of the work.** "Check, does the work you are doing, or did
+  adhere this rule". A second look found three places where it was not kept: a
+  sending that failed left no trace of why, and Export had the same gap from
+  before; the Guide's words are kept in two places by hand with nothing
+  checking them, the new section added to both; and the app's own removal of a
+  Bucket List line did not keep the reminder whole, where Delete now does.
+  The Guide's two copies were already on record, as finding 67 in
+  `docs/code-analysis.md` with its better way left for the rewrite, and that
+  was not looked up before it was told to him as found.
+- **The three fixes, at his go.** A sending or an Export that fails writes a
+  line in the App's log, `send-failed` or `export-failed`, with what went
+  wrong; the turning of a failure into words, written twice before, has one
+  home in `modules/app-log.ts`; and on Android, where Export saves into a
+  folder the person picks, those words go in a field the file for sending
+  X-es out, since they may name the folder. A Mac test,
+  `scheduler/tests/userguide.test.ts`, holds the Guide in the app and the
+  Guide document together, piece by piece and in order; it was run before
+  five curly apostrophes in the document were made plain, and failed on the
+  first of them. It took the place of the sheet's `guidesections.test.ts` and
+  holds its two tests. The Bucket List removal keeps the reminder under `was`.
+  The Mac tests were 1127 passed, and the type check and the lint said
+  nothing.
+- **Where the code differs from the sheet.** `app/settings.tsx` draws its
+  link through `LinkWords`; `modules/app-log.ts`, `modules/app-log-send.ts`,
+  `modules/backup-export.ts` and `modules/not-saved.ts` carry the failure
+  lines and the one `problemText`; `scheduler/scheduler.ts` carries `was` on
+  the Bucket List line; `constants/user-guide.ts` names its other copy and
+  the test; and the sheet's line under "Left out on purpose" about the look
+  of a link no longer holds. The sheet is left as it was written.
+- **The record, under the rules for writing documents.** At his go, with the
+  index followed for each home: the design under **The App's log**, the
+  ruling's last line, the Guide's list, finding 67, the test count, the
+  index line for `user-guide.md`, his list with Done line 350, the handoff,
+  the master hand-off and the Word copy; the pad was cleared.
+
+**Left.** A new build, his to make, before any of it can be tried; then the
+sheet's lines to try go onto his list under Built & To Be Tested. Not proved,
+since it needs the phone: the letter opening with its file, the Guide opening
+at its section, Feedback stepping aside and coming back, and the two failure
+lines. His to say: the words written after he agreed to the drafts; the Mail
+message's iPhone wording on an Android phone; the privacy page draft and its
+points, with whether "Data Not Collected" can stand; and the small outlined
+button. Not looked at: whether a Replace or a Merge that fails leaves its
+reason in the App's log.
+
 ## 277-new (2026-12-29): the build sheet for sending the App's log written and proved on the Mac from its own text; six suggestions of Claude's agreed by him; his rule asked of the work, a second look finding it not fully kept, and the sheet corrected
 
 **Commit.** He said 276-new was committed.

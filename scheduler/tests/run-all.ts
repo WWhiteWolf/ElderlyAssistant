@@ -45,6 +45,8 @@ import { runOpeningTests } from './opening.test.ts';
 import { runSavedListStorageTests } from './savedliststorage.test.ts';
 import { runReminderLogTests } from './reminderlogs.test.ts';
 import { runAppLogTests } from './applog.test.ts';
+import { runAppLogFileTests } from './applogfile.test.ts';
+import { runUserGuideTests } from './userguide.test.ts';
 import { runNotSavedTests } from './notsaved.test.ts';
 import { runClockTimeTests } from './clocktimes.test.ts';
 import { runSettingsReadTests } from './settingsread.test.ts';
@@ -173,6 +175,12 @@ runWaitTests();
 
     console.log("\nThe App's log");
     await runAppLogTests();
+
+    console.log("\nThe file that sends the App's log");
+    runAppLogFileTests();
+
+    console.log("\nThe User's Guide");
+    runUserGuideTests();
 
     console.log('\nA save that fails');
     await runNotSavedTests();

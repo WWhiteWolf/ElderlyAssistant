@@ -133,6 +133,16 @@ export interface ReminderItem
 }
 
 /**
+ * The fields above whose text is the app's own and never typed by the
+ * person, a reminder's and an early reminder's alike. Each option says its
+ * own, in its folder. The file sent with the App's log keeps the text in
+ * these and X-es out every other piece of text on a reminder, so a typed
+ * field added later is X-ed out with nobody having to remember it.
+ */
+export const APPS_OWN_TEXT_FIELDS = ['id', 'kind', 'unit', 'timeOfDay'] as const satisfies
+    readonly (keyof ReminderItem | keyof LeadReminder)[];
+
+/**
  * A saved item as it may still be stored on a phone: One Time and Bucket
  * List are no longer kinds, and each has its door on opening, in
  * `modules/one-time-to-appointment.ts` and `modules/bucket-list-deleted.ts`.

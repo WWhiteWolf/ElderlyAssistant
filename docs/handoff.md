@@ -22,8 +22,9 @@ deleted it from his phone that evening.** From April 2027 an
 upload has to be built with the iOS 27 tools, which is that set; build 128,
 from the 54 set, does not have to be replaced for it. What is on his phone
 to try is Built & To Be Tested in `docs/pending.txt`, the Expo move's own
-tries under its item 26. Nothing written is waiting for a build. What is
-open is under **What is open** below.
+tries under its item 26. Sending the App's log from Feedback is written and
+waits for a build, under On the Mac, Waiting to Be Built. What is open is
+under **What is open** below.
 
 ## Standing rulings
 
@@ -131,25 +132,31 @@ purpose and stay for the things each tells him; whether they come off is his
 to say. Items 15 and 24 wait for the free month to end. Whether Test 7's
 tick showed the morning after was never said, and Test 7 is off his phone.
 
-**Sending the App's log from Feedback has its build sheet, and no code is
-written.** Its purpose, his: "The App Log can be employed by the user to
-email me errors/problems/faults, so I can get them diagnosed and fixed." The
-sheet is `docs-ref/build-sheets/build-sheet-send-app-log.md`, and the session
-writing the code starts there and reads nothing else: it carries his
-decisions, what the person sees, what the file holds, the three Expo parts to
-install, every change as a block its own script applies, the Mac checks, and
-what he tries on his phone. It was proved on the Mac from its own text, on a
-copy; what needs the phone is not proved, and the sheet says which. His
-decisions, and the six suggestions of Claude's he agreed to, are in
-`docs/rulings.md` under the app's design; how each is met is in
-`docs/designed-implementation.md` under **The App's log**. He writes the
-updated Guide himself, with an overview whose links open the detailed
-sections; the sheet adds only the one new section, as Claude's draft. The
-next step is writing the code from the sheet, in a session of its own, and
-then a new build, since the mail part needs one. It is What's Next 1 on his
-list. Still his to say, each listed there: the words written after he agreed
+**Sending the App's log from Feedback is written, and waits for a build.**
+Its purpose, his: "The App Log can be employed by the user to email me
+errors/problems/faults, so I can get them diagnosed and fixed." The code went
+in from `docs-ref/build-sheets/build-sheet-send-app-log.md`, which is its
+record, and the three Expo parts are installed; the mail part and the device
+part are new to the build, so nothing of it can be tried before a new build is
+on his phone. How it is met is in `docs/designed-implementation.md` under
+**The App's log**. The code differs from the sheet's blocks in four places,
+each made at his go after he asked whether the work kept his rule: the look of
+an underlined link has one home; a sending or an Export that fails leaves a
+line in the App's log; a Mac test holds the Guide's two copies together; and
+the app's own removal of a Bucket List line keeps the reminder whole.
+When the build is on his phone, the lines to try move from the sheet, under
+"What Patrick tries on his phone", onto his list under Built & To Be Tested;
+until then the piece is On the Mac, Waiting to Be Built 1. Not proved, since
+it needs the phone: the letter opening with its file, the Guide opening at
+its section, Feedback stepping aside and coming back, and the two failure
+lines. Still his to say, each on his list: the words written after he agreed
 to the drafts; the Mail message's iPhone wording on an Android phone; and the
-privacy page.
+privacy page, which is What's Next 1.
+
+**Seen before the next build, not touched.** Expo's own check,
+`npx expo install --check`, lists five parts one small step behind the set:
+expo, expo-linking, expo-router, expo-sharing and expo-splash-screen. None is
+one of the three new parts. He has been told.
 
 **Daily Reminders has no privacy page of its own.** Read on 2026-12-29: the
 store page says "Data Not Collected", and its privacy link goes to
@@ -229,6 +236,8 @@ The follow-along carries the one more step it costs.
 - `docs/spec-pages.md` and `docs/rfc-eval.md` still describe the old set of
   pages, One Time and Extended among them. Whether each is brought in line or
   retired to `docs-ref` is not decided.
+- Whether a Replace or a Merge that fails leaves its reason in the App's log,
+  as a sending and an Export now do. Not looked at.
 
 The other noted items, and the tester's join link, are on
 `docs/pending.txt`.

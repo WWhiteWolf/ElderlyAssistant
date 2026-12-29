@@ -20,80 +20,13 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1.  YOU. A new feature, so a user can email you
-   errors, problems and faults and you can get them diagnosed and fixed.
-   Your decisions on December 27; none of it is written yet:
-   - A button on Feedback sends it. Export stays the backup.
-   - What is sent is the whole App's log, by itself.
-   - The names are X-ed out.
-   - The person does not have to say what went wrong. It should be
-     observable from the log.
-   - So the log holds each reminder whole: its kind, its settings and its
-     options.
-   - The app and phone details are added only when it is sent.
-   Your decisions on December 29:
-   - The app's settings, such as the three reminder times, wait for the
-     sending too. They are added when it is sent, and the log does not
-     hold them.
-   - The typed notes are X-ed out with the names.
-   - A person's own words are matched to a reminder by its kind and its
-     time. The User's Guide tells them how, in detail.
-   - The Feedback pop-up has a link that opens the Guide at that section.
-   - When Mail is not set up on the phone, the app says so plainly and
-     points to the Guide.
-   You agreed to four suggestions on December 29:
-   - One letter carries what the person typed on the form and the log as
-     a file. Send Feedback stays as it is, for a letter without the log.
-   - The new code goes in two new files beside the backup's two files.
-   - The phone's model is read through Expo's own device part, added in
-     the same new build as the mail part.
-   - The words. On Feedback, under the rating: the heading "If something
-     went wrong", two sentences under it, the link "What is sent, and how
-     to describe a reminder", and the button "Send with App's Log". The
-     message "Mail is not set up", with OK and Open the Guide. The
-     letter's subject, "Daily Reminders Feedback, with the App's log".
-     And the Guide's new section, "Sending the App's log".
-   - The file also holds your reminders as they stand when it is sent,
-     X-ed out the same way, so a reminder made long ago is in it too.
-     "Daily 3" is then the third reminder on the Daily page.
-   - A third new file holds the writing of a file into the app's own
-     storage, shared by Export and the sending.
-   Still open:
-   - A privacy page for Daily Reminders. The store page says "Data Not
-     Collected", and its privacy link goes to the Mystery Clues Track
-     Sheet page, which says it covers that app only. A draft of a page
-     for Daily Reminders is written and waits for you. It is in
-     docs/connect-submit.md.
-   - Whether "Data Not Collected" can stand once the button exists.
-   Read in the code and on Expo's page on December 29, and the design
-   holds:
-   - The mail part can open a letter to you with the file already in it.
-     It is not in the app yet, and adding it needs a new build.
-   - A setting's earlier value is not added to the log. You agreed.
-   The build sheet is written, on December 29:
-   docs-ref/build-sheets/build-sheet-send-app-log.md. Every change in it
-   was tried on a copy on the Mac, and the Mac tests passed.
-   Yours to read when the code is written, since they came after you
-   agreed to the words:
-   - The Guide's new section, word for word. It is my draft, and yours
-     to rewrite with the rest of the Guide.
-   - The message when the file cannot be made: "The App's log was not
-     sent. Something went wrong while preparing it. Nothing was sent."
-   - What stands in the file where typed words were: "X-ed out, 9
-     characters". A reminder you deleted reads "Daily 5 (deleted)".
-   - The file also says how far the phone's clock is from world time, so
-     the times in it can be read as you saw them.
-   - When a reminder is changed or deleted, the log also keeps how it
-     was set until then, so a fault from before the change can still be
-     found.
-   - After a Replace, the log keeps nothing of how the earlier reminders
-     were set, since Replace is a fresh start. Your decision on December
-     29: it is not kept.
-   - Expo's installer adds a line to the app's build settings for the
-     mail part. It lets an app ask which mail apps are on the phone. The
-     app never asks. I left it as Expo sets it.
-   What is next: writing the code from the sheet, in a session of its
-   own. Then a new build, since the mail part needs one.
+1. YOU. A privacy page for Daily Reminders. The store page says "Data
+   Not Collected", and its privacy link goes to the Mystery Clues Track
+   Sheet page, which says it covers that app only. A draft of a page for
+   Daily Reminders is written and waits for you. It is in
+   docs/connect-submit.md, with four points that are yours to say.
+   - Whether "Data Not Collected" can stand once the button that sends
+     the App's log is in a build on the store.
 
 PENDING
 ------------------------------------------------------------------
@@ -119,14 +52,63 @@ Each of these is written on the Mac and needs a new build before you can
 try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
 
-Nothing is waiting for a build. Build 153, on your phone, carries
-everything written so far.
+1. SENDING THE APP'S LOG FROM FEEDBACK. Written on December 29, from its
+   build sheet. A user can email you errors, problems and faults, so you
+   can get them diagnosed and fixed. It needs a new build before you can
+   try it: the mail part and the device part are new to the build.
+   What you will see:
+   - On Feedback, under the rating: the heading "If something went
+     wrong", two sentences, the link "What is sent, and how to describe a
+     reminder", and the button "Send with App's Log".
+   - The link opens the User's Guide at a new section, "Sending the App's
+     log". Back returns to Feedback with what you typed still there.
+   - The button opens a letter to you in the phone's own Mail, holding
+     the form's five answers, with one file attached. The file holds the
+     whole App's log, your reminders and Settings as they stand, and the
+     app and phone details. Names and typed notes are X-ed out.
+   - When Mail is not set up, a message says so, with OK and Open the
+     Guide.
+   The lines to try are in the build sheet,
+   docs-ref/build-sheets/build-sheet-send-app-log.md, under "What Patrick
+   tries on his phone". They come onto this list under Built & To Be
+   Tested when the build is on your phone.
+   Yours to read, since they came after you agreed to the words:
+   - The Guide's new section, word for word. It is my draft, and yours
+     to rewrite with the rest of the Guide.
+   - The message when the file cannot be made: "The App's log was not
+     sent. Something went wrong while preparing it. Nothing was sent."
+   - What stands in the file where typed words were: "X-ed out, 9
+     characters". A reminder you deleted reads "Daily 5 (deleted)".
+   - On an Android phone the message about Mail would still say "the
+     iPhone's own Mail app".
+   - The file also says how far the phone's clock is from world time, so
+     the times in it can be read as you saw them.
+   - When a reminder is changed or deleted, the log also keeps how it
+     was set until then, so a fault from before the change can still be
+     found.
+   - The app's build settings have a line for the mail part. It lets an
+     app ask which mail apps are on the phone. The app never asks. It is
+     as Expo sets it.
+   Written with it, at your go, after you asked whether the work kept
+   your rule. Nothing you see changes from any of these:
+   - The look of underlined words you tap is written once. It was
+     written the same in three places: the new link on Feedback, "More
+     about…" on Options, and the date you tap under Holidays.
+   - A sending that fails, and an Export that fails, each leave a line in
+     the App's log saying what went wrong.
+   - A check on the Mac fails when the Guide in the app and the Guide
+     document differ.
+   - The app's own removal of a Bucket List line keeps the reminder whole
+     in the App's log, as Delete does.
+   Before the build, for you to know: Expo's own check lists five of its
+   parts one small step behind the set. None is one of the new ones, and I
+   did not touch them.
 
 
 BUILT & TO BE TESTED
 ------------------------------------------------------------------
-Each of these is on your phone, in build 153, which carries everything
-written so far. The build an item names is the one it first came in. What
+Each of these is on your phone, in build 153. The build an item names is
+the one it first came in. What
 is left of each is trying it. What each one changed is in What is done,
 and the fuller story is in docs/handoff-history.md.
 
@@ -145,9 +127,8 @@ of it.
   was found in it, and it is under Noted, Not Started.
 Each line below is yours to try with any reminder, when you like.
 
-1. WHAT TO LOOK FOR ON YOUR PHONE. Build 153 is on it. It carries
-   everything written so far. What is left to see, besides items 2 to 32
-   here:
+1. WHAT TO LOOK FOR ON YOUR PHONE. Build 153 is on it. What is left to
+   see, besides items 2 to 32 here:
    - Taking a reminder's time off takes a waiting snooze away too, and a
      Delay tapped after midnight on last night's Daily no longer saves a
      snooze that could never sound. No test is set up for those two.
@@ -612,6 +593,11 @@ NOTED, NOT STARTED
 14. Whether an Appointment keeps the Holidays option. You are thinking it
     over, and it stays as it is until you say. A Birthday already has no
     Holidays option.
+15. The small outlined button is written three times in the code: Edit
+    on the Options card of New and Edit, Guide on the Options pop-up, and
+    the outlined button beside Save under Holidays, which is a little
+    taller than the other two. Making them one would change that button's
+    height slightly, so it is yours to say.
 
 
 PARKED ON PURPOSE
@@ -638,6 +624,16 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+350. 278-new (2026-12-29) — The code for sending the App's log to you is
+    written, from its build sheet, and the three Expo parts are installed.
+    The Mac tests pass. You asked twice whether the work kept your rule.
+    The first check found the look of an underlined link written in three
+    places, and it was made one. The second found three more things, and
+    each was fixed at your go: a sending or an Export that fails now
+    leaves a line in the App's log saying why; a check on the Mac holds
+    the Guide in the app and the Guide document together; and the app's
+    own removal of a Bucket List line keeps the reminder whole. Nothing is
+    new on your phone; it needs a new build.
 349. 277-new (2026-12-29) — The build sheet for sending the App's log to you
     is written, and every change in it was tried on a copy on the Mac. You
     agreed to six suggestions: one letter carries the form's answers and

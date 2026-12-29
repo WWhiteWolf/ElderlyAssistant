@@ -865,16 +865,21 @@ written on every alert, early or not. Each line holds:
 - which reminder it was, by its own id, with its kind and its name then;
 - the time it was due;
 - what happened, and when;
-- whether it came from an alert or from a page.
+- whether it came from an alert or from a page;
+- the reminder whole, as it was saved, on a made or a changed line, and as it
+  was until then, on a changed line and a deleted one.
 
 **What the app itself did** is kept two weeks, long enough to notice something odd,
 or to do a set of steps, and send the file (Patrick: these do not have to stay
 long). A line is written when the app is opened; for each alert it sets or takes
 off, and which reminder the alert is for; for every save the person makes, by the
 name it is saved under; for every save that failed, with the words the person was
-shown and what went wrong; and for a fault in the engine's run. The save lines
-come from the one door every save passes through (**A save that fails**), so no
-save can be left out, and a page writes none of its own.
+shown and what went wrong; for a Replace, a Merge, an Export and a sending of the
+log; for an Export or a sending that failed, with what went wrong; and for a fault
+in the engine's run. The save lines come from the one door every save passes
+through (**A save that fails**), so no save can be left out, and a page writes
+none of its own. What went wrong is put into words in one place, `problemText` in
+`modules/app-log.ts`.
 
 Older lines drop off by themselves. The phone does not tell a closed app that an
 alert came up, so no line can say so; what was seen and heard is asked of the person.
@@ -894,10 +899,13 @@ rescue file can never wipe a phone's list (Patrick).
 tap rewrites at most one month of lines; what the app itself did lives in one pocket,
 trimmed as it is written; and pockets past thirteen months come off at each opening.
 
-### Sending it from Feedback: decided, not written
+### Sending it from Feedback
 
-His decisions are in `docs/rulings.md` under the app's design. What follows is
-how they are to be met, Claude's to work out, and what was read for it.
+**Written**, in `modules/app-log-file.ts`, `modules/app-log-send.ts` and
+`app/settings.tsx`; the record is
+`docs-ref/build-sheets/build-sheet-send-app-log.md`. His decisions are in
+`docs/rulings.md` under the app's design. What follows is how they are met,
+Claude's to work out, and what was read for it.
 
 - **One door.** A button on the Feedback form sends the App's log, by itself, as
   a file with the letter. Export stays the backup and is not a second door.
@@ -965,8 +973,9 @@ how they are to be met, Claude's to work out, and what was read for it.
   sent and that the names and notes are X-ed out first, the link to the
   Guide's section, and the button, Send with App's Log. The message when Mail
   is not set up. The letter's subject, and one line in the letter saying the
-  log is attached with the names and notes X-ed out. They go into
-  `app/settings.tsx`; the Guide's section is in `docs/guide-changes.md`.
+  log is attached with the names and notes X-ed out. They are in
+  `app/settings.tsx`; the Guide's section is in `constants/user-guide.ts`,
+  with `docs/user-guide.md` kept the same.
 - **The log carries each reminder whole.** A made or changed line holds the
   reminder as saved at that moment, its kind, settings and options, and a
   changed or deleted line also holds it as it was until then. So how a
@@ -974,19 +983,45 @@ how they are to be met, Claude's to work out, and what was read for it.
   change after that day, or the reminder as it stands when there has been
   none, one made before the log began holding reminders included. Replace
   writes no line for the reminders it takes off the phone, being a fresh
-  start (Patrick). A reminder as saved is about 230
-  characters on average, the largest about 1,000. A line today holds the
-  reminder's id, kind, name, due time and what happened, in
-  `modules/app-log.ts`, so holding it whole is new work.
+  start (Patrick). The app's own removal of a Bucket List line holds the
+  reminder as it was, as Delete does. A reminder as saved is about 230
+  characters on average, the largest about 1,000.
 - **Restore refuses the file,** so names X-ed out can never be put over a
   person's real ones. A file not marked as a backup already gets "Not a backup
   from this app", in `modules/backup-file.ts` and `app/backup.tsx`, so the
   file for sending is made without the backup's mark and nothing new is
   needed.
-- **The Guide opens at one section** when the Feedback pop-up's link sends the
-  person there. The Guide's page, `app/user-guide.tsx`, is one long scroll of
-  headings and opens only at its top today, so this is a small new ability
-  for that page.
+- **The Guide opens at any section by its name.** The Guide's page,
+  `app/user-guide.tsx`, is one long scroll of headings, and opens with a
+  section's heading at the top when another page hands it that section. The
+  sections another page opens are named once, `GUIDE_SECTIONS` in
+  `constants/user-guide.ts`, and the heading and the link are both written
+  from it. Handed none, the Guide opens at its beginning.
+- **The Feedback pop-up steps aside for the Guide.** A pop-up is drawn over
+  every page, so Feedback shows only while Settings is the page in view. The
+  Settings page keeps the form's answers, so they are there again on the way
+  back, and empties them when the form is closed. No other pop-up stays open
+  while another page comes up.
+- **A sending that fails leaves why in the log** (Claude's suggestion, and he
+  agreed). When the file or the letter cannot be made, a line says so with
+  what went wrong, so the next log that is sent carries it. Export does the
+  same. On Android, Export saves into a folder the person picks, and what goes
+  wrong there may name that folder; those words go in a field of their own,
+  `folderProblem`, which the file for sending X-es out and a backup carries
+  whole.
+- **What the file adds beside the log:** how far the phone's clock stands from
+  UTC, since every moment in the log is the phone's count and a reminder's
+  hour is the phone's own clock; what the phone answers about the app's
+  notifications; and an empty place where the reminders or the Settings could
+  not be read, the log being worth sending without them.
+- **Each thing the sending shares with the rest of the app has one home:** the
+  name of a file the app makes, for Export and the sending, `appFileName` in
+  `constants/page-names.ts`; a pop-up button that says "Please wait" and takes
+  no tap while it works, for Pay and the new button, in `components/Popup.tsx`;
+  the app's version and the build's number, in `constants/build-variant.ts`;
+  and the look of underlined words a person taps, `LinkWords` in
+  `components/lettering.tsx`, for Feedback's link, "More about…" on Options
+  and the date under Holidays.
 
 What the log cannot say, however much it holds: whether an alert sounded with the
 app closed, and anything that only looked wrong. The questions already on the
@@ -997,32 +1032,31 @@ Read for the design:
 - Feedback is a `mailto:` letter, made in `app/settings.tsx`, and cannot carry a
   file. Export's share screen, `expo-sharing`, cannot be given an address. On
   Android, Export saves into a folder the person picks and has no share screen.
-- `expo-mail-composer` is not in the app. By Expo's page for the 58 set, read
+- `expo-mail-composer`: by Expo's page for the 58 set, read
   again on 2026-12-29, it opens the phone's own letter with the recipients, the
   subject, the body and the attachments filled in, the attachments being files
   inside the app's own storage; the person sends it; `isAvailableAsync` is true
   when the phone has mail set up for sending; on the iPhone the person must be
   signed in to the Mail app; on Android the result always reads as sent; and
   `getClients` lists the mail apps on the phone. It carries its own native
-  part, so adding it needs a new build. The page names version ~58.0.4 for
+  part. The page names version ~58.0.4 for
   the 58 set and has no section on configuration.
-- `expo-device` is not in the app. Expo's own list for the 58 set,
+- `expo-device`: Expo's own list for the 58 set,
   `node_modules/expo/bundledNativeModules.json`, names version ~58.0.5, and
   its page for the set has no section on configuration. It gives the phone's
   model, its system's name and its system's version.
-- `expo-constants`, which is in the app, gives the phone's model and the iOS
-  version only through fields Expo marks as retired, and no longer has
-  `nativeApplicationVersion`, which the foot of Settings names after the
-  project's own version. The binary's version and the build's number come
-  from `expo-application`, which `expo-notifications` already brings into
-  every build.
-- `expo-mail-composer` carries a build plug-in its page does not mention.
-  Expo's installer adds it to `app.json`; it lists 22 mail apps' link names
-  in the iPhone's settings for the app, for a question the app never asks.
+- `expo-constants` gives the phone's model and the iOS version only through
+  fields Expo marks as retired, and has no `nativeApplicationVersion`. The
+  binary's version and the build's number come from `expo-application`.
+- `expo-mail-composer` carries a build plug-in its page does not mention. It
+  lists 22 mail apps' link names in the iPhone's settings for the app, for a
+  question the app never asks. Its line is in `app.json`, written by hand,
+  since Expo's installer does not write into a project that has
+  `app.config.js`.
 - The Feedback pop-up, in `app/settings.tsx`, holds an invitation, a Yes,
-  Mostly or No question, three boxes to type in, a rating, and two buttons,
-  Cancel and Send Feedback. Its letter holds those five answers and nothing
-  else.
+  Mostly or No question, three boxes to type in, a rating, the block for
+  sending the log, and two buttons, Cancel and Send Feedback. Send Feedback's
+  letter holds those five answers and nothing else.
 - The code reaches the internet nowhere, and has no tracking, no advertising
   and no sign-in. Read on 2026-12-29 for the privacy page draft.
 - His backup of 2026-12-26 was 80,862 characters, 45,833 of them the App's log.
@@ -1042,16 +1076,18 @@ Open:
   Daily Reminders, and the paragraph for the button are in
   `docs/connect-submit.md`.
 
-The build sheet is `docs-ref/build-sheets/build-sheet-send-app-log.md`. It
-carries every change word for word, and what Claude settled in writing it:
-the Guide opening at any section by its name; the Feedback pop-up stepping
-aside for the Guide and coming back with what was typed; each option and
-each Settings name saying which of its text is the app's own; how far the
-phone's clock stands from UTC, added to the details; an empty place in the
-file for reminders or Settings that could not be read; a line in the log
-for the sending; the name of a file the app makes, written once for Export
-and the sending; and a pop-up button that says "Please wait" while it works,
-written once for Pay and the new button. No code is written.
+Which text is the app's own is said beside the thing it belongs to: each
+option says its own, in its folder; the reminder's own fields are listed
+beside its shape, in `modules/reminder-types.ts`; a log line's beside the
+lines, in `modules/app-log.ts`; and each Settings name says whether it holds
+the person's own words, in `constants/saved-names.ts`, where the type check
+refuses one that does not say.
+
+Not proved, because it needs the phone: that the letter opens with the file
+attached, and what each way of closing it answers; that the Guide opens with
+the section's heading at the top; that the Feedback pop-up steps aside and
+comes back with what was typed; and the two lines for a failed sending and a
+failed Export, which no Mac test runs.
 
 ## New and Edit
 

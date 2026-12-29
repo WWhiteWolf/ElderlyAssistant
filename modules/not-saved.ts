@@ -17,7 +17,7 @@
 
 import { appNow } from '../constants/app-clock.ts';
 import { SAVED, type SavedNameText } from '../constants/saved-names.ts';
-import { appLog, type AppLine } from './app-log.ts';
+import { appLog, problemText, type AppLine } from './app-log.ts';
 import { SavedListUnread } from './saved-list-store.ts';
 import { createTurns } from './turns.ts';
 
@@ -38,6 +38,22 @@ export type NotSavedWords = (problem: unknown) => string;
 /** A button tapped for a reminder: Done on "Pills". */
 export function tapOn(buttonTitle: string, label: string): string {
     return `${buttonTitle} on "${label}"`;
+}
+
+/**
+ * The words a failed save showed, with the reminder's name replaced by what
+ * `standInFor` answers for it. A reminder's name gets into those words only
+ * through `tapOn`, between its double quotes, so the taking out is written
+ * here beside it: the name is what lies between the first double quote and
+ * the last. A name that itself holds a double quote goes whole, since the
+ * first and the last are `tapOn`'s own. Words with no name in them come back
+ * as they were.
+ */
+export function withTappedNameAs(said: string, standInFor: (name: string) => string): string {
+    const first = said.indexOf('"');
+    const last = said.lastIndexOf('"');
+    if (last <= first) return said;
+    return `${said.slice(0, first + 1)}${standInFor(said.slice(first + 1, last))}${said.slice(last)}`;
 }
 
 /** `what` was not saved, and nothing was changed. */
@@ -79,11 +95,6 @@ let recordSave: (line: AppLine) => Promise<void> = (line) => appLog.appLine(line
 /** Hands over where the lines go. Only the tests do; the app writes the App's log. */
 export function savesAreRecordedBy(record: (line: AppLine) => Promise<void>): void {
     recordSave = record;
-}
-
-/** What went wrong, in the storage's own words. */
-function problemText(problem: unknown): string {
-    return problem instanceof Error ? problem.message : String(problem);
 }
 
 /**

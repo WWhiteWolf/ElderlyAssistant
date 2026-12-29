@@ -13,6 +13,7 @@ import {
     savedOrSaid,
     savesAreRecordedBy,
     tapOn,
+    withTappedNameAs,
 } from '../../modules/not-saved.ts';
 import { enteredHolidayDates } from '../../modules/options/holidays/holiday-lists.ts';
 import { createTypedDateStore } from '../../modules/options/holidays/holiday-dates.ts';
@@ -286,6 +287,25 @@ export async function runNotSavedTests(): Promise<void> {
         await markGuideSeen(app);
         assertSame(said, [], 'nothing is said');
         assertSame(await readGuideSeen(app), true, 'and it does not come again until the app is started again');
+    });
+
+    test('The name a tap\'s words carry is replaced, and words with no name are left', () => {
+        const standIn = (name: string) => `<${name.length}>`;
+        assertSame(
+            [
+                withTappedNameAs(changeNotSaved(tapOn('Done', 'Pills'))(null), standIn),
+                withTappedNameAs(logLineNotSaved(tapOn('Skip', 'Say "hi" to Ann'))(null), standIn),
+                withTappedNameAs(changeNotSaved()(null), standIn),
+                withTappedNameAs('One " alone', standIn),
+            ],
+            [
+                'Done on "<5>" could not be saved on this phone. Nothing was changed.',
+                'Skip on "<15>" was saved, but its line could not be added to the log.',
+                'Your change could not be saved on this phone. Nothing was changed.',
+                'One " alone',
+            ],
+            'the whole name goes, even one that holds a double quote',
+        );
     });
 
     test('Only one file uses the storage library', () => {

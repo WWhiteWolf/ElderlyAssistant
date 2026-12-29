@@ -1,5 +1,7 @@
 // The User's Guide words. The Guide's own page, app/user-guide.tsx, reads
-// USER_GUIDE_BLOCKS. The first-open popup on Home reads
+// USER_GUIDE_BLOCKS. The same words are in the Guide document,
+// docs/user-guide.md, and a Mac test, scheduler/tests/userguide.test.ts,
+// fails when the two differ. The first-open popup on Home reads
 // FIRST_OPEN_PARAGRAPHS: the four short paragraphs, then a suggestion to
 // open the Guide; they are the popup's alone.
 
@@ -14,6 +16,15 @@ export const FIRST_OPEN_PARAGRAPHS = [
     ...USER_GUIDE_PARAGRAPHS,
     "You should start with the User's Guide. Tap the gear at the top of Home to open Settings, then tap User's Guide at the bottom of that page.",
 ] as const;
+
+/**
+ * The sections of the Guide another page opens it at, each by its heading.
+ * The heading below is written from here, and so is the link that opens it,
+ * so the two cannot come apart.
+ */
+export const GUIDE_SECTIONS = {
+    sendingLog: "Sending the App's log",
+} as const;
 
 export type GuideBullet = {
     text: string;
@@ -250,6 +261,32 @@ export const USER_GUIDE_BLOCKS: GuideBlock[] = [
     {
         type: 'paragraph',
         text: 'There is no Reset All Data in the app. To start with a clean copy, delete the app from the phone, then install it again. Export a Backup first if you want to keep what you have entered.',
+    },
+
+    { type: 'heading', text: GUIDE_SECTIONS.sendingLog },
+    {
+        type: 'paragraph',
+        text: "The app keeps its own record of what happened to your reminders and what the app did. It is called the App's log. You never see it in the app. If something went wrong, you can send it to the developer, so the fault can be found.",
+    },
+    {
+        type: 'paragraph',
+        text: "Tap the gear on Home to open Settings, then tap Feedback. Answer what you care to, then tap Send with App's Log. Your phone's Mail opens a letter to the developer, with your answers in it and the App's log attached as a file. Nothing is sent until you tap Send in Mail.",
+    },
+    {
+        type: 'paragraph',
+        text: "Before the App's log leaves your phone, the app X-es out what you typed: the names of your reminders, your notes, the names of days of your own under Holidays, and your own name. A reminder named Take pills is written as its kind and a number, such as Daily 3. The number is its place on its page, so Daily 3 is the third reminder on your Daily page.",
+    },
+    {
+        type: 'paragraph',
+        text: "The file keeps each reminder's kind, its days and times, and its options. Your Settings, your phone's model, its system version, and the app's version are added.",
+    },
+    {
+        type: 'paragraph',
+        text: "Because the names are X-ed out, say which reminder you mean by its kind, its time, and the day it happened. For example: My Daily reminder at 9:00 AM did not ring on Tuesday. Write that in one of the boxes on Feedback before you tap Send with App's Log.",
+    },
+    {
+        type: 'paragraph',
+        text: "**If the app says Mail is not set up.** The App's log is sent from the iPhone's own Mail app. Add an email account to the Mail app, then come back to Feedback and tap Send with App's Log again.",
     },
 
     { type: 'heading', text: 'Options' },

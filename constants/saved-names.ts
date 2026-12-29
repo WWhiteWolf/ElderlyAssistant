@@ -3,7 +3,9 @@
 // Every reader and writer takes its name from here, and so does the backup.
 // Each name says what a backup does with it:
 //   'setting' — carried with the Settings. Export saves it, Replace writes it
-//               from the file, and Merge leaves the phone's.
+//               from the file, and Merge leaves the phone's. Each setting
+//               also says whether it holds the person's own words, as their
+//               name does; the file sent with the App's log X-es those out.
 //   'own'     — carried, with its own rule for Replace and Merge, kept by the
 //               file that reads and writes it.
 //   'log'     — a page's log. Export saves it, Replace writes it from the
@@ -18,10 +20,13 @@
 
 export type BackupCarries = 'setting' | 'own' | 'log' | 'today' | 'cleared' | 'none';
 
-interface SavedName {
-    readonly name: string;
-    readonly backup: BackupCarries;
-}
+/**
+ * A saved name. A setting has to say whether it holds the person's own
+ * words, and the TypeScript check refuses one that does not.
+ */
+type SavedName =
+    | { readonly name: string; readonly backup: Exclude<BackupCarries, 'setting'> }
+    | { readonly name: string; readonly backup: 'setting'; readonly ownWords: boolean };
 
 export const SAVED = {
     // The reminders.
@@ -32,17 +37,17 @@ export const SAVED = {
     homeOrder: { name: 'home_badge_order', backup: 'own' },
 
     // The Settings.
-    userName: { name: 'user_name', backup: 'setting' },
-    theme: { name: 'app_theme', backup: 'setting' }, // 'light' or 'dark'
-    popupStyle: { name: 'popup_style', backup: 'setting' }, // 'match' or 'phone'
-    letteringLight: { name: 'look_lettering_light', backup: 'setting' },
-    letteringDark: { name: 'look_lettering_dark', backup: 'setting' },
-    pageLight: { name: 'look_page_light', backup: 'setting' },
-    pageDark: { name: 'look_page_dark', backup: 'setting' },
-    morningTime: { name: 'reminder_morning_time', backup: 'setting' },
-    middayTime: { name: 'reminder_midday_time', backup: 'setting' },
-    eveningTime: { name: 'reminder_evening_time', backup: 'setting' },
-    holidayDates: { name: 'holiday_entered_dates', backup: 'setting' },
+    userName: { name: 'user_name', backup: 'setting', ownWords: true },
+    theme: { name: 'app_theme', backup: 'setting', ownWords: false }, // 'light' or 'dark'
+    popupStyle: { name: 'popup_style', backup: 'setting', ownWords: false }, // 'match' or 'phone'
+    letteringLight: { name: 'look_lettering_light', backup: 'setting', ownWords: false },
+    letteringDark: { name: 'look_lettering_dark', backup: 'setting', ownWords: false },
+    pageLight: { name: 'look_page_light', backup: 'setting', ownWords: false },
+    pageDark: { name: 'look_page_dark', backup: 'setting', ownWords: false },
+    morningTime: { name: 'reminder_morning_time', backup: 'setting', ownWords: false },
+    middayTime: { name: 'reminder_midday_time', backup: 'setting', ownWords: false },
+    eveningTime: { name: 'reminder_evening_time', backup: 'setting', ownWords: false },
+    holidayDates: { name: 'holiday_entered_dates', backup: 'setting', ownWords: false },
 
     // The logs, one for each page.
     dailyLog: { name: 'daily_log', backup: 'log' },
@@ -96,6 +101,14 @@ export function ownWayByName<T>(values: Record<CarriedOwnWay, T>): Record<string
     const out: Record<string, T> = {};
     for (const key of Object.keys(values) as CarriedOwnWay[]) out[SAVED[key].name] = values[key];
     return out;
+}
+
+/**
+ * The Settings' saved names that hold nothing the person typed in words: the
+ * ones the file sent with the App's log may carry as they are.
+ */
+export function settingNamesWithoutOwnWords(): string[] {
+    return Object.values(SAVED).flatMap((one) => (one.backup === 'setting' && !one.ownWords ? [one.name] : []));
 }
 
 /** The saved names a backup treats one way, in the order written above. */

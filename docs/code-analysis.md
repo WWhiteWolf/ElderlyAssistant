@@ -2335,7 +2335,9 @@ between themselves, `unprocessedDays` and `controlWordOn`. As it was found:
   questions are also in `app/where.tsx`, with a copy at the end of the
   document.
 - What: compared by a script, the Guide's words are the same today, all 148
-  pieces. Nothing checks it, so one can be changed without the other.
+  pieces. A Mac test, `scheduler/tests/userguide.test.ts`, now fails when
+  the Guide's own words differ between the two. Nothing checks the Helper
+  copies.
 - Better way: the in-app words are the one source, and the document is made
   from them by a script that proves the two match, as `pending.docx` is
   made from `pending.txt`. Best done with the Guide rewrite, and carried on

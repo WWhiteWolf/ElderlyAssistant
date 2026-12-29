@@ -1,6 +1,5 @@
 import { Cover } from '../components/Cover';
-import Constants from 'expo-constants';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
     Alert,
@@ -14,17 +13,20 @@ import {
 } from 'react-native';
 import DateTimeControl from '../components/DateTimeControl';
 import { Card } from '../components/Card';
+import { LinkWords } from '../components/lettering';
 import { HomeButton, PageFrame, PageHeader } from '../components/PageFrame';
-import { Popup } from '../components/Popup';
+import { Popup, PopupButton } from '../components/Popup';
 import { ReadFailure } from '../components/ReadFailure';
 import { useReadWhenSeen } from '../components/SavedReminders';
 import { warnYourNameMissing } from '../components/save-messages';
 import { appNow } from '../constants/app-clock';
-import { TEST_CLOCK_BUILD } from '../constants/build-variant';
+import { APP_VERSION, TEST_CLOCK_BUILD } from '../constants/build-variant';
 import { DAY_NAMES, civilDayOf, fullDateText, timeOfDayAt, timeOn, twelveHourTime, twelveHourTimeOf, weekdayOf, type TimeOfDay } from '../constants/dates';
 import { APP_NAME, PAGE_LABELS } from '../constants/page-names';
 import { useTheme, useThemeControls } from '../constants/Themes';
 import { LOOK_STEPS_EACH_WAY, Theme } from '../constants/theme-colors';
+import { GUIDE_SECTIONS } from '../constants/user-guide';
+import { sendAppLog } from '../modules/app-log-send';
 import { phoneStorage } from '../modules/phone-storage';
 import { isYesParam } from '../modules/page-params';
 import { setAlerts } from '../modules/reminder-items';
@@ -35,12 +37,32 @@ import type { ClockTimes } from '../scheduler/leadmoments';
 
 const FEEDBACK_MAIL = 'jojoMurphy@tuta.com';
 
-// The version the app itself carries, asked of expo-constants: the project's
-// own, or the binary's. Shown at the foot of the page; empty shows the name
-// alone rather than a made-up number.
-const appVersion = Constants.expoConfig?.version ?? Constants.nativeApplicationVersion ?? '';
+/** The subject of a Feedback letter, and the first line inside it. */
+const FEEDBACK_SUBJECT = `${APP_NAME} Feedback`;
 
 type WorkedAnswer = 'Yes' | 'Mostly' | 'No' | '';
+
+/** What the person has put on the Feedback form. */
+type FeedbackAnswers = {
+    worked: WorkedAnswer;
+    confusing: string;
+    wanted: string;
+    other: string;
+    rating: number;
+};
+
+/** The form as it opens: nothing answered, and the rating in the middle. */
+const NO_ANSWERS: FeedbackAnswers = { worked: '', confusing: '', wanted: '', other: '', rating: 50 };
+
+/** The five answers as a letter carries them, with or without the App's log. */
+function feedbackLetterBody(answers: FeedbackAnswers): string {
+    return `${FEEDBACK_SUBJECT}\n\n` +
+        `1. Did the app work correctly?\n${answers.worked || '(not answered)'}\n\n` +
+        `2. Do you find anything confusing or hard to use?\n${answers.confusing.trim() || '(none)'}\n\n` +
+        `3. Are there any features you would like it to have?\n${answers.wanted.trim() || '(none)'}\n\n` +
+        `4. Do you have any other comments or suggestions?\n${answers.other.trim() || '(none)'}\n\n` +
+        `5. Rating: ${answers.rating}%`;
+}
 
 /** The person's name, or nothing when none is given, and the three times. */
 type NameAndTimes = { name: string | null; times: ClockTimes };
@@ -106,34 +128,67 @@ function LookStepper({
     );
 }
 
-// The Feedback form, made fresh each time it opens, so its answers start
-// empty and the rating at 50.
-function FeedbackForm({ onClose }: { onClose: () => void }) {
+// The Feedback form. The Settings page keeps its answers and hands them in,
+// so they are still here when the person comes back from the Guide; the page
+// empties them when the form is closed.
+function FeedbackForm({
+    answers,
+    onAnswers,
+    onClose,
+    onOpenGuide,
+}: {
+    answers: FeedbackAnswers;
+    /** Changes the answers, from what they are when the change is made. */
+    onAnswers: (change: (was: FeedbackAnswers) => FeedbackAnswers) => void;
+    onClose: () => void;
+    /** Opens the Guide at its section on sending the App's log. */
+    onOpenGuide: () => void;
+}) {
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const [worked, setWorked] = useState<WorkedAnswer>('');
-    const [confusing, setConfusing] = useState('');
-    const [wanted, setWanted] = useState('');
-    const [other, setOther] = useState('');
-    const [rating, setRating] = useState(50);
+    const { worked, confusing, wanted, other, rating } = answers;
+    const answer = <Which extends keyof FeedbackAnswers>(which: Which, value: FeedbackAnswers[Which]) =>
+        onAnswers((was) => ({ ...was, [which]: value }));
+    const stepRating = (by: number) =>
+        onAnswers((was) => ({ ...was, rating: Math.min(100, Math.max(0, was.rating + by)) }));
+    // One sending at a time: the button says Please wait while the file is
+    // made and the letter is open.
+    const [sendingLog, setSendingLog] = useState(false);
 
     const sendFeedback = async () => {
-        const body =
-            `${APP_NAME} Feedback\n\n` +
-            `1. Did the app work correctly?\n${worked || '(not answered)'}\n\n` +
-            `2. Do you find anything confusing or hard to use?\n${confusing.trim() || '(none)'}\n\n` +
-            `3. Are there any features you would like it to have?\n${wanted.trim() || '(none)'}\n\n` +
-            `4. Do you have any other comments or suggestions?\n${other.trim() || '(none)'}\n\n` +
-            `5. Rating: ${rating}%`;
         const url =
             `mailto:${FEEDBACK_MAIL}` +
-            `?subject=${encodeURIComponent(`${APP_NAME} Feedback`)}` +
-            `&body=${encodeURIComponent(body)}`;
+            `?subject=${encodeURIComponent(FEEDBACK_SUBJECT)}` +
+            `&body=${encodeURIComponent(feedbackLetterBody(answers))}`;
         try {
             await Linking.openURL(url);
             onClose();
         } catch {
             Alert.alert('Mail did not open', 'Copy your notes and send them from Mail when you can.');
+        }
+    };
+
+    // The same letter with the App's log attached as a file. It goes through
+    // the phone's own Mail, the one way a letter can carry a file; Send
+    // Feedback stays as it is, which any mail app on the phone can open.
+    const sendWithLog = async () => {
+        setSendingLog(true);
+        const sending = await sendAppLog({
+            to: FEEDBACK_MAIL,
+            subject: `${FEEDBACK_SUBJECT}, with the App's log`,
+            body: `${feedbackLetterBody(answers)}\n\nThe App's log is attached. Reminder names and notes are X-ed out.`,
+        });
+        setSendingLog(false);
+        if (sending === 'left') {
+            onClose();
+        } else if (sending === 'noMail') {
+            Alert.alert(
+                'Mail is not set up',
+                "The App's log is sent from the iPhone's own Mail app, and Mail has no account on this phone. The User's Guide tells you what to do.",
+                [{ text: 'OK', style: 'cancel' }, { text: 'Open the Guide', onPress: onOpenGuide }],
+            );
+        } else if (sending === 'failed') {
+            Alert.alert("The App's log was not sent", 'Something went wrong while preparing it. Nothing was sent.');
         }
     };
 
@@ -155,7 +210,7 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
                     <TouchableOpacity
                         key={one}
                         style={[styles.choiceBtn, worked === one && styles.choiceBtnActive]}
-                        onPress={() => setWorked(one)}
+                        onPress={() => answer('worked', one)}
                     >
                         <Text style={[styles.choiceText, worked === one && styles.choiceTextActive]}>
                             {one}
@@ -167,7 +222,7 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
             <TextInput
                 style={styles.feedbackBox}
                 value={confusing}
-                onChangeText={setConfusing}
+                onChangeText={(text) => answer('confusing', text)}
                 placeholder="Describe anything confusing…"
                 placeholderTextColor={theme.mutedText}
                 multiline
@@ -176,7 +231,7 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
             <TextInput
                 style={styles.feedbackBox}
                 value={wanted}
-                onChangeText={setWanted}
+                onChangeText={(text) => answer('wanted', text)}
                 placeholder="Your most wanted feature…"
                 placeholderTextColor={theme.mutedText}
                 multiline
@@ -185,7 +240,7 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
             <TextInput
                 style={styles.feedbackBox}
                 value={other}
-                onChangeText={setOther}
+                onChangeText={(text) => answer('other', text)}
                 placeholder="Anything else…"
                 placeholderTextColor={theme.mutedText}
                 multiline
@@ -198,18 +253,32 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
             <View style={styles.ratingRow}>
                 <TouchableOpacity
                     style={styles.ratingStep}
-                    onPress={() => setRating((n) => Math.max(0, n - 5))}
+                    onPress={() => stepRating(-5)}
                 >
                     <Text style={styles.ratingStepText}>◀</Text>
                 </TouchableOpacity>
                 <Text style={styles.ratingValue}>{rating}%</Text>
                 <TouchableOpacity
                     style={styles.ratingStep}
-                    onPress={() => setRating((n) => Math.min(100, n + 5))}
+                    onPress={() => stepRating(5)}
                 >
                     <Text style={styles.ratingStepText}>▶</Text>
                 </TouchableOpacity>
             </View>
+            <Text style={styles.feedbackQuestion}>If something went wrong</Text>
+            <Text style={styles.feedbackInvite}>
+                {"You can also send me the app's own record of what happened, so I can find the fault. Your reminder names and notes are X-ed out before it leaves your phone."}
+            </Text>
+            <LinkWords onPress={onOpenGuide} style={styles.feedbackLink}>
+                What is sent, and how to describe a reminder
+            </LinkWords>
+            <PopupButton
+                look="quiet"
+                label="Send with App's Log"
+                onPress={sendWithLog}
+                waiting={sendingLog}
+                style={styles.feedbackLogButton}
+            />
             <Text style={styles.feedbackThanks}>THANK YOU VERY MUCH</Text>
             <Text style={styles.feedbackAppreciate}>I appreciate your feedback</Text>
         </Popup>
@@ -241,6 +310,18 @@ export default function SettingsScreen() {
     // warning, and as the page opens when another page's warning sends someone
     // here with `openFeedback`.
     const [showFeedback, setShowFeedback] = useState(() => isYesParam(openFeedback));
+    // What is on the Feedback form. Kept here, so the form has it again when
+    // the person comes back from the Guide, and emptied when the form closes.
+    const [feedbackAnswers, setFeedbackAnswers] = useState<FeedbackAnswers>(NO_ANSWERS);
+    // A pop-up is drawn over every page, so Feedback shows only while
+    // Settings is the page in view: it steps aside when its link opens the
+    // Guide, and is there again on the way back.
+    const settingsInView = useIsFocused();
+
+    const closeFeedback = () => {
+        setShowFeedback(false);
+        setFeedbackAnswers(NO_ANSWERS);
+    };
 
     // Read when the page comes into view and when the app comes back to the
     // front, as the other pages read theirs, and again after each save, so the
@@ -493,7 +574,7 @@ export default function SettingsScreen() {
                         </>
                     )}
 
-                    <Text style={styles.versionText}>{APP_NAME}{appVersion ? ` v${appVersion}` : ''}</Text>
+                    <Text style={styles.versionText}>{APP_NAME}{APP_VERSION ? ` v${APP_VERSION}` : ''}</Text>
 
                 </ScrollView>
             </PageFrame>
@@ -533,8 +614,13 @@ export default function SettingsScreen() {
                         />
                     </Popup>
                 </Cover>
-                <Cover visible={showFeedback}>
-                    <FeedbackForm onClose={() => setShowFeedback(false)} />
+                <Cover visible={showFeedback && settingsInView}>
+                    <FeedbackForm
+                        answers={feedbackAnswers}
+                        onAnswers={setFeedbackAnswers}
+                        onClose={closeFeedback}
+                        onOpenGuide={() => router.push({ pathname: '/user-guide', params: { section: GUIDE_SECTIONS.sendingLog } })}
+                    />
                 </Cover>
         </View>
     );
@@ -632,6 +718,8 @@ const makeStyles = (t: Theme) =>
             textAlignVertical: 'top',
             marginBottom: 4,
         },
+        feedbackLink: { marginBottom: 10 },
+        feedbackLogButton: { marginBottom: 8 },
         ratingLabels: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
         ratingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 8 },
         ratingStep: {

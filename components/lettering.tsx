@@ -1,10 +1,11 @@
 // The shared lettering: the small gray label that sits over a box on the
-// form and in the pop-ups, and the words a page shows for an empty list.
-// Each was written the same in two files before it lived here.
+// form and in the pop-ups, the words a page shows for an empty list, and
+// the underlined words a person taps as a link. Each was written the same
+// in more than one file before it lived here.
 
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import type { ReactNode } from 'react';
-import type { StyleProp, TextStyle } from 'react-native';
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '../constants/Themes';
 import { Theme } from '../constants/theme-colors';
 
@@ -35,6 +36,28 @@ export function EmptyListWords({ children }: { children: ReactNode }) {
     return <Text style={styles.empty}>{children}</Text>;
 }
 
+/**
+ * Underlined words a person taps as a link: to the Guide, to more about an
+ * option, to the box that changes a date. `style` places it; the look stays
+ * here.
+ */
+export function LinkWords({
+    onPress,
+    style,
+    children,
+}: {
+    onPress: () => void;
+    style?: StyleProp<ViewStyle>;
+    children: ReactNode;
+}) {
+    const styles = makeStyles(useTheme());
+    return (
+        <TouchableOpacity style={style} onPress={onPress}>
+            <Text style={styles.link}>{children}</Text>
+        </TouchableOpacity>
+    );
+}
+
 const makeStyles = (t: Theme) =>
     StyleSheet.create({
         label: { fontSize: 14, color: t.mutedText, marginBottom: 4 },
@@ -47,4 +70,5 @@ const makeStyles = (t: Theme) =>
             paddingTop: 28,
             lineHeight: 22,
         },
+        link: { fontSize: 15, color: t.link, fontWeight: '600', textDecorationLine: 'underline' },
     });

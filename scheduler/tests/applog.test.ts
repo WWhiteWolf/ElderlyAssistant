@@ -109,6 +109,17 @@ export async function runAppLogTests(): Promise<void> {
         );
     });
 
+    await asyncTest('The lines for sending are the same log the backup file carries, and a made line keeps its reminder whole', async () => {
+        const { storage } = memoryStorage();
+        const log = createAppLog(storage);
+        await log.itemLine({ at: dec(15, 9), id: 'pills', kind: 'daily', name: 'Pills', what: 'made', from: 'page', item: pills });
+        await log.appLine({ at: dec(15), what: 'send' });
+        const lines = await log.lines(dec(15));
+        assertSame(JSON.stringify(lines), await log.gathered(dec(15)), 'one gathering, as lines or as text');
+        assertSame(lines.items['2026-12'][0].item, pills, 'the reminder as it was saved');
+        assertSame(await createAppLog(refusing).lines(dec(15)), { items: {}, app: [] }, 'empty, quietly, when it cannot be read');
+    });
+
     test('A backup file made without reminders is refused', () => {
         const made = dec(10, 9, 5);
         const whole = readBackup(backupFileText({ [LIST]: JSON.stringify([pills]) }, new Date(made)), dec(15));

@@ -147,7 +147,7 @@ export async function mergeFromBackup(backup: CheckedBackup): Promise<MergeOutco
         await setAlerts();
         await appLog.appLine({ at: appNow(), what: 'merge', count: added.length });
         await Promise.all(added.map((one) => appLog.itemLine({
-            at: appNow(), id: one.id, kind: one.kind, name: one.label, what: 'made', from: 'page',
+            at: appNow(), id: one.id, kind: one.kind, name: one.label, what: 'made', from: 'page', item: one,
         })));
     }
     return merge;
@@ -282,19 +282,21 @@ export async function markReminderNotDone(id: string): Promise<void> {
  * stands, new or existing alike. The answer is whether it was saved.
  */
 export async function saveReminderItem(next: ReminderItem): Promise<boolean> {
-    let existed = false;
+    let before: ReminderItem | undefined;
     return applyReminderChange((list) => {
-        existed = list.some((one) => one.id === next.id);
-        return existed
-            ? list.map((one) => (one.id === next.id ? next : one))
-            : [...list, next];
+        before = list.find((one) => one.id === next.id);
+        return before === undefined
+            ? [...list, next]
+            : list.map((one) => (one.id === next.id ? next : one));
     }, undefined, () => appLog.itemLine({
         at: appNow(),
         id: next.id,
         kind: next.kind,
         name: next.label,
-        what: existed ? 'changed' : 'made',
+        what: before === undefined ? 'made' : 'changed',
         from: 'page',
+        item: next,
+        ...(before === undefined ? {} : { was: before }),
     }));
 }
 
@@ -308,7 +310,7 @@ export async function deleteReminder(id: string): Promise<void> {
         const taken: ReminderItem | null = gone;
         if (taken === null) return;
         await appLog.itemLine({
-            at: appNow(), id, kind: taken.kind, name: taken.label, what: 'deleted', from: 'page',
+            at: appNow(), id, kind: taken.kind, name: taken.label, what: 'deleted', from: 'page', was: taken,
         });
     });
 }

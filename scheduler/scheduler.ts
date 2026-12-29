@@ -136,7 +136,7 @@ async function deleteBucketList(): Promise<void> {
                 return parted.kept;
             });
             for (const line of deleted) {
-                void appLog.itemLine({ at, id: line.id, name: line.label, what: 'deleted', from: 'app' });
+                void appLog.itemLine({ at, id: line.id, name: line.label, what: 'deleted', from: 'app', was: line });
             }
         }
         if ((await phoneStorage.getItem(BUCKET_LIST_LOG_NAME)) !== null) {

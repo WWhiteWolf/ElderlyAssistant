@@ -15,12 +15,15 @@ export function PopupButton({
     label,
     onPress,
     disabled = false,
+    waiting = false,
     style,
 }: {
     look?: 'solid' | 'quiet';
     label: string;
     onPress: () => void;
     disabled?: boolean;
+    /** Waiting on what its tap began: it says so in place of its label, and takes no tap. */
+    waiting?: boolean;
     style?: StyleProp<ViewStyle>;
 }) {
     const theme = useTheme();
@@ -29,10 +32,10 @@ export function PopupButton({
         <TouchableOpacity
             style={[styles.button, look === 'quiet' ? styles.quietButton : styles.solidButton, style]}
             onPress={onPress}
-            disabled={disabled}
+            disabled={disabled || waiting}
         >
             <Text style={look === 'quiet' ? styles.quietButtonText : styles.solidButtonText}>
-                {label}
+                {waiting ? 'Please wait' : label}
             </Text>
         </TouchableOpacity>
     );

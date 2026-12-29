@@ -85,6 +85,13 @@ export interface OptionMeaning<Id extends string, Value> {
      * for every option.
      */
     savedFields: readonly (keyof ReminderItem)[];
+    /**
+     * The app's own text: those of its saved fields whose text is the app's
+     * own words, as a code word or a holiday's id is, and never typed by the
+     * person. The file sent with the App's log keeps the text in these and
+     * X-es out every other piece of text on a reminder. Left off, none.
+     */
+    appsOwnText?: readonly (keyof ReminderItem)[];
     /** Its value when nothing is chosen, as a new reminder starts. */
     empty(): Value;
     /** Read: its value, from a saved reminder. */

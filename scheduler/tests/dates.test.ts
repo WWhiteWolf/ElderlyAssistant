@@ -8,6 +8,7 @@ import {
     dateText,
     dateTextIn,
     dayKeyOf,
+    fileStampOf,
     daysLater,
     dayThatExists,
     dayThatExistsOn,
@@ -54,6 +55,7 @@ import {
     weekdayOf,
     weekdaysInMonth,
 } from '../../constants/dates.ts';
+import { appFileName } from '../../constants/page-names.ts';
 import { assertSame, test } from './runner.ts';
 
 export function runDatesTests(): void {
@@ -83,6 +85,16 @@ export function runDatesTests(): void {
         assertSame(twentyFourHourTime(9, 5), '09:05', 'expected a morning time with the zero in front');
         assertSame(twentyFourHourTime(14, 30), '14:30', 'expected an afternoon time');
         assertSame(twentyFourHourTime(0, 0), '00:00', 'expected midnight');
+    });
+
+    test('A file\'s name carries the day and the 24-hour time, with no colon', () => {
+        assertSame(fileStampOf(new Date(2026, 11, 10, 9, 5).getTime()), '2026-12-10-0905', 'expected the morning, zeros in front');
+        assertSame(fileStampOf(new Date(2027, 0, 5, 23, 30).getTime()), '2027-01-05-2330', 'expected the late evening');
+        assertSame(
+            appFileName('Backup', new Date(2026, 11, 10, 9, 5).getTime()),
+            'Daily-Reminders-Backup-2026-12-10-0905.json',
+            'a file the app makes is named with the app\'s name, what it is, and the stamp',
+        );
     });
 
     test('A saved time of day counts only with both its hour and its minute', () => {

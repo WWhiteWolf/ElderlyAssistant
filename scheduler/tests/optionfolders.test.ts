@@ -14,7 +14,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_OPTIONS } from '../../modules/options/all-options.ts';
+import { ALL_OPTIONS, OPTIONS_OWN_TEXT_FIELDS } from '../../modules/options/all-options.ts';
+import type { AnyOptionMeaning } from '../../modules/options/option-shape.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 const OPTIONS_FOLDER = fileURLToPath(new URL('../../modules/options/', import.meta.url));
@@ -127,6 +128,19 @@ export function runOptionFolderTests(): void {
             }
         }
         assertSame(problems, [], 'nothing wrong');
+    });
+
+    test('The text an option calls the app\'s own is among its own saved fields', () => {
+        const options: readonly AnyOptionMeaning[] = ALL_OPTIONS;
+        for (const one of options) {
+            const own = one.appsOwnText ?? [];
+            assertSame(own.filter((field) => !one.savedFields.includes(field)), [], `${one.id} names only its own`);
+        }
+        assertSame(
+            [...OPTIONS_OWN_TEXT_FIELDS].sort(),
+            ['holidayIds', 'holidayMove', 'holidayState', 'whenMissed'],
+            'the list gathers what each option says, and the name of a day of the person\'s own is not among them',
+        );
     });
 
     test('The guard passes a made-up picture that agrees', () => {

@@ -45,9 +45,9 @@ export function PurchaseNotice() {
             <Popup>
                 <Text style={[styles.body, { color: theme.bodyText }]}>{noticeWords(price)}</Text>
                 <PopupButton
-                    label={paying ? 'Please wait' : `Pay ${price}`}
+                    label={`Pay ${price}`}
                     onPress={() => { void pay(); }}
-                    disabled={paying}
+                    waiting={paying}
                     style={styles.pay}
                 />
                 <PopupButton

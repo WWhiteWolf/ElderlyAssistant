@@ -152,7 +152,7 @@ instead.
   A Replace does not keep how the earlier reminders were set, and writes no
   line for the reminders it takes off the phone (Patrick, 2026-12-29: "This
   is NO").
-  Decided, not written; how it is to be met, and what is still open, are in
+  Written; how it is met, and what is still open, are in
   `docs/designed-implementation.md` under **The App's log**.
 - **Replace is for a fresh start, and Merge is for a phone that already has
   things** (Patrick). Replace puts the whole backup in place of what is on the

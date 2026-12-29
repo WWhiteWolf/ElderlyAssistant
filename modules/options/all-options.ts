@@ -366,6 +366,14 @@ export function optionListOf<L extends OptionList>(list: L) {
         ].join('\n\n');
     }
 
+    /**
+     * The saved fields whose text is the app's own words, by each listed
+     * option's own saying.
+     */
+    function appsOwnTextOfOptions(): string[] {
+        return list.flatMap((one) => one.appsOwnText ?? []);
+    }
+
     return {
         offeredOf,
         listedScheduleChanged,
@@ -384,6 +392,7 @@ export function optionListOf<L extends OptionList>(list: L) {
         optionCasesFor,
         chosenOptionLines,
         guideText,
+        appsOwnTextOfOptions,
     };
 }
 
@@ -408,6 +417,9 @@ export const {
     optionCasesFor,
     chosenOptionLines,
 } = APP_OPTIONS;
+
+/** The saved fields whose text is the app's own words, by the app's list of options. */
+export const OPTIONS_OWN_TEXT_FIELDS: readonly string[] = APP_OPTIONS.appsOwnTextOfOptions();
 
 /** The Options sheet's Guide, from the app's list. */
 export const OPTIONS_GUIDE_TEXT = APP_OPTIONS.guideText();

@@ -279,6 +279,9 @@ export const holidaysOption: OptionMeaning<'holidays', HolidaysValue> = {
     id: 'holidays',
     words: WORDS,
     savedFields: ['holidayMove', 'holidayState', 'holidayIds', 'customHolidays'],
+    // The name of a day of the person's own is theirs, so `customHolidays`
+    // is not here.
+    appsOwnText: ['holidayMove', 'holidayState', 'holidayIds'],
     read,
     write,
 

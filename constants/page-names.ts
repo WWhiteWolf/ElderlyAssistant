@@ -5,6 +5,7 @@
 // alert title reads from here, so a visible rename is one change.
 
 import type { ReminderKind } from '../modules/reminder-types';
+import { fileStampOf } from './dates.ts';
 
 /**
  * The app's name, as the person sees it: on Home's title, in the sentences
@@ -14,6 +15,15 @@ import type { ReminderKind } from '../modules/reminder-types';
  * name still restore.
  */
 export const APP_NAME = 'Daily Reminders';
+
+/**
+ * The name of a file the app makes: the app's name, what the file is, and
+ * the day and time it was made, such as
+ * Daily-Reminders-Backup-2026-12-10-0905.json.
+ */
+export function appFileName(what: string, madeAt: number): string {
+    return `${APP_NAME.split(' ').join('-')}-${what}-${fileStampOf(madeAt)}.json`;
+}
 
 export const PAGE_LABELS = {
     home: APP_NAME,
