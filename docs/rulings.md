@@ -129,6 +129,15 @@ instead.
   should be observable from the log." So the log's data holds "the whole of
   the reminder(s); Kinds, settings, options". The app and phone details "do
   not need to be added until it needs to be sent, done by the sender".
+  The app's settings are added then too (Patrick, 2026-12-29: "The app's
+  settings wait for the sending").
+  His further decisions of 2026-12-29: "The notes are X-ed out with the
+  names." A person's own words are tied to a reminder by its kind and its
+  time, the User's Guide tells the person so in detail, and the Feedback
+  pop-up points to the Guide for the details, by a link that opens the Guide
+  at that section. When Mail is not set up on the phone: "Say so plainly and
+  point them to the Guide". The words on Feedback are decided after what is
+  being made is decided, and he is not asked about them before then.
   Decided, not written; how it is to be met, and what is still open, are in
   `docs/designed-implementation.md` under **The App's log**.
 - **Replace is for a fresh start, and Merge is for a phone that already has

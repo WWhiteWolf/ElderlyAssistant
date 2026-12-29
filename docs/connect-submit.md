@@ -83,6 +83,17 @@ Moved here from the handoff at #164-new.
   Daily Reminders. People who download the app never see that picture.
 - Before 1.1 the store showed 1.0, build 100, and Apple would not take
   the in-app purchase on that revision.
+- App Privacy on the store page reads "Data Not Collected. The developer
+  does not collect any data from this app." Read from the public page on
+  2026-12-29.
+- The privacy link on the store page goes to
+  `https://elyfont.com/privacy-policy.html`. That page is the Mystery Clues
+  Track Sheet policy, and its first line says it covers that app only.
+  Daily Reminders has no privacy page of its own, and the elyfont.com home
+  page has no Daily Reminders links. Read on 2026-12-29.
+- `https://elyfont.com/support.html`, also written for Mystery Clues Track
+  Sheet, is on the store page as well. Which link carries it was not
+  confirmed.
 - The Paid Applications Schedule was accepted on 2026-10-17.
 - Build numbers: 125 is what the project had reached before the 1.1
   load. 126 was a fix Patrick did not put on the phone. 127 was a
@@ -406,10 +417,68 @@ The app tells you when something is due. When you open it, it tells you what you
 
 You can choose Light or Dark in Settings, whichever is easier on your eyes. You also can turn the phone on its side for viewing.
 
+## Privacy page, a draft
+
+A draft of a privacy page for Daily Reminders, for elyfont.com. Patrick has
+not approved it. It is not on the site, and the site's pages are not in
+this project; they are served from the `WWhiteWolf/mystery-tracker`
+repository.
+
+Each statement was checked against the app's code on the Mac, build 153, on
+2026-12-29: the code reaches the internet nowhere and has no tracking, no
+advertising and no sign-in; the alerts are set on the phone itself;
+Feedback opens a Mail draft holding the five answers and the rating; Export
+Backup makes a file and opens the phone's share screen; and the purchase
+goes through Apple's own purchase part. The store has build 128, which was
+not read, so each sentence is kept to what should hold for both.
+
+Open in the draft, each his to say:
+
+- The contact address at the end. The Mystery Clues page hides its address
+  from programs, so the one he uses there was not seen.
+- Whether the added paragraph says who else may see a log he is sent. It
+  makes no promise that no one else does, because he brings a log to the
+  Mac to have a fault found.
+- Whether "Data Not Collected" can stand once the button exists. Apple's
+  page on privacy answers does not settle it; what was read of that page is
+  in `docs/designed-implementation.md` under **The App's log**.
+
+The page:
+
+Daily Reminders — Privacy Policy
+
+Last updated: December 29, 2026
+
+This privacy policy covers the Daily Reminders app only.
+
+Daily Reminders collects no personal data of any kind. There are no user accounts, no sign-in, no advertising, and no analytics or tracking of any kind built into the app. Everything you enter into the app — your name, your reminders, your notes and your settings — lives only on your own phone, in the app's own storage. Nothing the app stores is ever sent anywhere automatically.
+
+Your reminders' alerts are set on your own phone and come from your own phone. They do not pass through any outside service.
+
+If you choose Export Backup, the app makes a file holding what you have entered in the app and hands it to you to save or send wherever you choose. The app sends that file nowhere by itself.
+
+After the free month, the app is paid for once, through the App Store. Apple handles the payment. The app and its developer never see your name, your card or your Apple account.
+
+The one feature that reaches outside your phone is Feedback. If you choose to use it, the app opens your phone's own Mail app with a draft letter addressed to the app's developer. Nothing is sent unless you choose to send that email yourself. The letter holds only your answers to the form's questions and the rating you chose. As with any email you send, the developer sees the address you sent it from.
+
+Daily Reminders does not share, sell or send any information to anyone.
+
+If you have questions about this privacy policy, you can reach the developer at [address].
+
+The paragraph to add when the button that sends the App's log reaches the
+store, and not before:
+
+Feedback also has a button that sends the developer the app's own record of what happened to your reminders and what the app did, so a fault can be found. It is sent only when you tap that button and then send the email yourself. Before it leaves your phone, the names of your reminders and the notes you typed are X-ed out. The record keeps each reminder's kind, its days and times, and its settings. Your phone's model, its system version, the app's version and your app settings are added. The record is used only to find and fix faults in the app.
+
 ## At the next store upload
 
 Things to change on the store page when the next version goes up. Each
 comes off this list once it is done.
+
+- The Privacy Policy URL in App Information goes to the Mystery Clues
+  Track Sheet page. Once Daily Reminders has a privacy page of its own on
+  elyfont.com, that box takes the new page's address. The draft is under
+  **Privacy page, a draft** above.
 
 - The description on the store still says "The Bucket List is for
   someday, with no deadline." The page is off the app in every build after

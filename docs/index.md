@@ -52,7 +52,7 @@ sheets.
 
 Opened only when needed.
 
-- **`connect-submit.md`** — In: the App Store Connect journey, beginning to end, with Patrick's own EAS build-and-submit commands and his answers to their prompts. Out: what to follow instead of Apple's missing-items list, and where his build steps are.
+- **`connect-submit.md`** — In: the App Store Connect journey, beginning to end, with Patrick's own EAS build-and-submit commands and his answers to their prompts, and the draft of the Daily Reminders privacy page. Out: what to follow instead of Apple's missing-items list, and where his build steps are.
 - **`expo-awards.md`** — In: the Expo App Awards form and its words. Out: reference only.
 
 ## Reference and retired — in `docs-ref`

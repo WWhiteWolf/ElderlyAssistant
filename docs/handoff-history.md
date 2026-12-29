@@ -17,6 +17,97 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 276-new (2026-12-29): sending the App's log to him worked through, five more decisions of his and the code read, the design holding; elyfont.com found closed to everyone behind a Cloudflare sign-in and opened again; the Daily Reminders store page found to link to another app's privacy page, and a page drafted
+
+**Commit.** He said the last session was committed.
+
+**The goal.** His opener: `276-new Memory SENDING THE APP'S LOG TO ME.`, with
+the master hand-off, the handoff and the index to read by hand, both folders
+already in the workspace, and no edits without an explicit go. It was read
+back as the design of sending the App's log, What's Next 1, with the road
+laid out. He answered in one message: B6 and 1st Test "are no longer on my
+phone", the last session committed, and "The app's settings wait for the
+sending."
+
+- **The first recording, at his go.** The App's log part of the design, the
+  rulings on it, his list down to What is done and the pad were read. His
+  three answers were written: no test reminder is left on his phone; the
+  app's settings are added to the file at the sending, with the app and
+  phone details, and the log does not hold them. The note on his list that
+  B6 showed as two lines came off with B6.
+- **The open points, told one at a time at his asking** ("lets clear up the
+  issues for me. Tell them to me one at a time."). His answers: "The notes
+  are X-ed out with the names."; a person's own words are matched to a
+  reminder "by kind and time", the user told "in detail" in the Guide, with
+  the Feedback window pointing there; when Mail is not set up, "Say so
+  plainly and point them to the Guide"; and "A link to that section" of the
+  Guide goes into the popup. On the popup's words: "We will decide the text
+  after we decide what we are making. Do not ask untill all the decisions
+  are made." A draft of those words was shown in the chat and neither kept
+  nor dropped. Asked for a go to write each answer as it came, he said
+  "Write them after they are all answered." The fifth point was first given
+  in one message with a go for the writing, and he said: "I asked for them
+  one at a time. Remember?"
+- **elyfont.com, which the fifth point turned up.** He said he was having
+  trouble reaching the site since it moved to Cloudflare. Asked from the
+  Mac, every page, the privacy and support pages included, sent the visitor
+  to a Cloudflare sign-in page; the code it promised never reached him. The
+  step to open `dash.cloudflare.com` ended its sentence with a period, the
+  period went into the address, and Cloudflare's sign-in page then said
+  "There was a problem with verification"; read in his Safari tab at his
+  word, "just look now", and put right with the address on a line of its
+  own. He got in through the Apple button. The gate was an Access
+  application named `elyfont.com` over the whole site with no policy, which
+  turns everyone away. He deleted it; five pages were asked for again and
+  each opened. The October setup was traced to CTS-12. Written into the
+  Clues Tracker Sheet hand-off and the master hand-off at his go, with that
+  project's index consulted. His Clues Tracker Sheet list still has the
+  October wording under What's Next 1.
+- **The privacy page.** At "read the privacy page": the store page for
+  Daily Reminders reads "Data Not Collected", and its privacy link goes to
+  `elyfont.com/privacy-policy.html`, which is the Mystery Clues Track Sheet
+  policy and says it covers that app only. The site's home page has no
+  Daily Reminders links. At "Draft a privacy page for Daily Reminders" a
+  draft was written, each statement checked against the code on the Mac,
+  with the paragraph for the App's log button set apart. It was put in
+  `docs/connect-submit.md`, which the index had not named as its home, and
+  the index line was brought to him only afterward. He asked: "Did you
+  follow the index directions". He kept the home, "Leave it in the App Store
+  record and update the index", and the index line says so now.
+- **The code and Expo's page, read at his go.** `modules/app-log.ts`,
+  `modules/backup-export.ts`, `modules/backup-file.ts`, `modules/not-saved.ts`,
+  `modules/reminder-types.ts`, `constants/saved-names.ts`,
+  `app/user-guide.tsx`, the Feedback form in `app/settings.tsx`, the alert
+  lines in `scheduler/scheduler.ts`, and Expo's page on `expo-mail-composer`
+  for the 58 set. The design holds. New or now certain: a name sits in three
+  places in the log; a reminder also holds the name of a day of the
+  person's own; notes on a page's log lines never reach the App's log; a
+  line does not yet hold the reminder whole; the Guide opens only at its
+  top; Restore already refuses a file not marked as a backup; and the mail
+  part needs a new build. A save's line holds which setting and when, not
+  its value; Claude suggested adding nothing, since each alert's line holds
+  the moment it was set to speak, and he agreed. `modules/backup-restore.ts`
+  and `app/backup.tsx` were searched, not read through.
+- **The record.** Each recording had its own go, and the last came with the
+  close: "consult the index, and updatebthe files, this is the end of this
+  session." His decisions are in `docs/rulings.md`; how each is met, what
+  was read and what is open are in `docs/designed-implementation.md` under
+  **The App's log**; the Guide's new section is in `docs/guide-changes.md`;
+  the store page's facts, the privacy page draft and the address to change
+  at the next upload are in `docs/connect-submit.md`; and the handoff, his
+  list with Done 348, the Word copy and the master hand-off were brought
+  current. The pad was cleared.
+
+**Left.** The build sheet for sending the App's log, in a session of its
+own. His to say: the words on Feedback, once what is being made is decided;
+the privacy page draft and its three points, the contact address among them;
+whether "Data Not Collected" can stand once the button exists; and where the
+new code goes. The privacy page is not on the site, whose pages are not in
+this project. What is under Built & To Be Tested, his to try or to say he
+has. Calendar showing the holidays in play, not designed. Delay 1 Month by
+the date, and the fix for the Settings row in Reminders Test, neither
+written.
+
 ## 275-new (2026-12-28): every line to try under Built & To Be Tested held against the tests, the lines already shown and the nine he verified himself taken off his list, and two lines that could not be done as written put right
 
 **Commit.** He said the work of 274-new was committed.

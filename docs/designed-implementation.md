@@ -903,16 +903,47 @@ how they are to be met, Claude's to work out, and what was read for it.
   a file with the letter. Export stays the backup and is not a second door.
 - **The file for sending is made in one place.** That place gathers the log,
   X-es out the names, and adds the app and phone details at that moment: the
-  build, the phone and its iOS version. The log never holds those details. The
-  log on the phone, and Export, keep the names.
+  build, the phone and its iOS version. It adds the app's settings at that
+  moment too, as they stand then, such as the three reminder times and whether
+  notifications are allowed (Patrick). The log never holds those details or
+  those settings. The log on the phone, and Export, keep the names.
 - **A name becomes its kind and a count,** such as "Daily 3", the same on every
-  line, since every line already carries the reminder's own id.
+  line, since every line already carries the reminder's own id. A name sits in
+  three places in the log, and each is X-ed out: on a reminder's line, on an
+  alert's line, and inside the words a failed save showed, such as Done on
+  "Take pills".
+- **The typed notes are X-ed out with the names** (Patrick). In the file that
+  is the note on a reminder. His ruling on names and notes also covers the
+  other words a person types: the name of a day of their own under Holidays,
+  and their own name among the settings (Claude's reading of his ruling, told
+  to him). A note on a page's log line never reaches the App's log, the page
+  logs being separate, so there is none to X out.
+- **A setting's earlier value is not added** (Claude's suggestion, and he
+  agreed). A save's line says which setting was saved and when, not its value,
+  so the file shows each setting as it stands at the sending. Each alert's
+  line already holds the moment the alert was set to speak, which shows what
+  the app did under the setting as it was.
+- **A person's own words are matched to a reminder by its kind and its time**
+  (Patrick). Nothing is added to the file or the form for it. The User's Guide
+  tells the person so in detail, in a section of its own, and the Feedback
+  pop-up carries a link that opens the Guide at that section.
+- **When Mail is not set up on the phone,** the app says so plainly and points
+  the person to the Guide (Patrick). Nothing is sent another way.
 - **The log carries each reminder whole.** A made or changed line holds the
   reminder as saved at that moment, its kind, settings and options, so the log
   shows how it was set on the day of a fault. A reminder as saved is about 230
-  characters on average, the largest about 1,000.
-- **Restore refuses the file,** as it refuses the rescue file, so names X-ed out
-  can never be put over a person's real ones.
+  characters on average, the largest about 1,000. A line today holds the
+  reminder's id, kind, name, due time and what happened, in
+  `modules/app-log.ts`, so holding it whole is new work.
+- **Restore refuses the file,** so names X-ed out can never be put over a
+  person's real ones. A file not marked as a backup already gets "Not a backup
+  from this app", in `modules/backup-file.ts` and `app/backup.tsx`, so the
+  file for sending is made without the backup's mark and nothing new is
+  needed.
+- **The Guide opens at one section** when the Feedback pop-up's link sends the
+  person there. The Guide's page, `app/user-guide.tsx`, is one long scroll of
+  headings and opens only at its top today, so this is a small new ability
+  for that page.
 
 What the log cannot say, however much it holds: whether an alert sounded with the
 app closed, and anything that only looked wrong. The questions already on the
@@ -923,11 +954,20 @@ Read for the design:
 - Feedback is a `mailto:` letter, made in `app/settings.tsx`, and cannot carry a
   file. Export's share screen, `expo-sharing`, cannot be given an address. On
   Android, Export saves into a folder the person picks and has no share screen.
-- `expo-mail-composer` is not in the app. By Expo's page for the 58 set it fills
-  in the recipients, the subject, the body and the attachments;
-  `isAvailableAsync` says whether it can be used; on the iPhone the person must
-  be signed in to the Mail app; on Android the result always reads as sent.
-  Whether adding it needs a new build was not confirmed, and is expected.
+- `expo-mail-composer` is not in the app. By Expo's page for the 58 set, read
+  again on 2026-12-29, it opens the phone's own letter with the recipients, the
+  subject, the body and the attachments filled in, the attachments being files
+  inside the app's own storage; the person sends it; `isAvailableAsync` is true
+  when the phone has mail set up for sending; on the iPhone the person must be
+  signed in to the Mail app; on Android the result always reads as sent; and
+  `getClients` lists the mail apps on the phone. It carries its own native
+  part, so adding it needs a new build.
+- The Feedback pop-up, in `app/settings.tsx`, holds an invitation, a Yes,
+  Mostly or No question, three boxes to type in, a rating, and two buttons,
+  Cancel and Send Feedback. Its letter holds those five answers and nothing
+  else.
+- The code reaches the internet nowhere, and has no tracking, no advertising
+  and no sign-in. Read on 2026-12-29 for the privacy page draft.
 - His backup of 2026-12-26 was 80,862 characters, 45,833 of them the App's log.
 - Apple's page on App Store privacy answers says data from an optional feedback
   or support request may not need listing when all four of its conditions hold:
@@ -938,17 +978,19 @@ Read for the design:
 
 Open:
 
-- Whether the app's settings, such as the three reminder times and whether
-  notifications are allowed, are written into the log or added at the sending
-  with the app and phone details. He asked for them; his later word on waiting
-  for the sending named the app and phone details.
-- Whether the notes typed on a reminder and on a log line are X-ed out with the
-  names. Claude said they would be, and he has not spoken to it.
-- What joins the person's own words, when they give any, to a reminder the file
-  calls "Daily 3".
-- The way through when Mail is not set up on the phone.
-- The words on Feedback that say what the file holds.
-- What his App Store privacy answers and his privacy page say today.
+- The words on Feedback that say what the file holds. They are decided after
+  what is being made is decided, and he is not asked about them before then
+  (Patrick).
+- A privacy page for Daily Reminders, and whether "Data Not Collected" can
+  stand once the button exists. The store page reads "Data Not Collected",
+  and its privacy link goes to the Mystery Clues Track Sheet page, which says
+  it covers that app only. What is on the store page, a draft of a page for
+  Daily Reminders, and the paragraph for the button are in
+  `docs/connect-submit.md`.
+- Where the new code goes. A new code file is brought to him before it is
+  made.
+
+No build sheet is written.
 
 ## New and Edit
 

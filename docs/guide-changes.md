@@ -290,3 +290,19 @@ the one on Skip.
   tick marks it not done. It does not say that when the day has gone by,
   un-checking lists that day as missed, with its red "Missed" line as its
   answer to "If it is missed" keeps it.
+
+## Sending the App's log from Feedback
+
+Not written in the app yet. The design is in
+`docs/designed-implementation.md` under **The App's log**, and his decisions
+are in `docs/rulings.md` under the app's design.
+
+- A new section on sending the App's log. The Feedback pop-up carries a link
+  that opens the guide at this section, so the section is where the detail
+  lives (Patrick).
+- It tells the person, in detail, that the names and the typed notes are
+  X-ed out before the log leaves the phone, so a reminder they write about
+  is matched by its kind and its time. It says how to describe a reminder so
+  that it can be matched (Patrick).
+- It says what to do when Mail is not set up on the phone. The app says so
+  plainly and points here (Patrick).

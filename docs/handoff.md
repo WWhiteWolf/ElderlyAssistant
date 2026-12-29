@@ -115,13 +115,12 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**The files of test reminders are finished, and two test reminders are
-still on his phone.** The morning of 2026-12-28 matched its steps, and the
-results are in `docs/testing.md`. B6 and 1st Test are still there, his to
-delete when he likes; his list carries them. B6 shows as two lines on
-Scheduled Reminders, its moved alert and its own next date, which is one
-reminder shown as the page is designed to show it, and no fault. File C is
-not run.
+**The files of test reminders are finished, and no test reminder is left
+on his phone.** The morning of 2026-12-28 matched its steps, and the
+results are in `docs/testing.md`. B6 and 1st Test are off his phone, at his
+word on 2026-12-29. B6 showed as two lines on Scheduled Reminders, its moved
+alert and its own next date, which is one reminder shown as the page is
+designed to show it, and no fault. File C is not run.
 
 **Built & To Be Tested holds only what no test has shown and he has not
 said he tried.** Every line of it was held against the tests on 2026-12-28,
@@ -138,12 +137,34 @@ errors/problems/faults, so I can get them diagnosed and fixed." His
 decisions of 2026-12-27 are in `docs/rulings.md` under the app's design: a
 button on Feedback; the whole App's log by itself; the names X-ed out; the
 person not having to say what went wrong; the log holding each reminder
-whole; and the app and phone details added only at the sending. How it is to
-be met, what was read and measured, and six open points are in
-`docs/designed-implementation.md` under **The App's log**. The first open
-point is his: whether the app's settings go into the log or wait for the
-sending. No build sheet is written; working the design out in full is the
-next step, and it is What's Next 1 on his list.
+whole; and the app and phone details added only at the sending. His decision
+of 2026-12-29: the app's settings wait for the sending too; the typed notes
+are X-ed out with the names; a person's own words are matched to a reminder
+by its kind and time, which the User's Guide explains in detail; the
+Feedback pop-up carries a link to that section of the Guide; and when Mail
+is not set up, the app says so plainly and points to the Guide. The words on
+Feedback wait until what is being made is decided, and he is not asked about
+them before then. How it is to be met, what was read and measured, and the
+open points are in `docs/designed-implementation.md` under **The App's
+log**. What the Guide needs for it is in `docs/guide-changes.md`. The code
+and Expo's page on its mail part were read on 2026-12-29 and the design
+holds: the mail part does what is needed, is not in the app, and needs a
+new build; the log does not yet hold each reminder whole; the Guide opens
+only at its top today; and Restore already refuses a file not marked as a
+backup. Still his: the words on Feedback, the privacy page, and where the
+new code goes. No build sheet is written; it is the next step, in a session
+of its own, and it is What's Next 1 on his list.
+
+**Daily Reminders has no privacy page of its own.** Read on 2026-12-29: the
+store page says "Data Not Collected", and its privacy link goes to
+`elyfont.com/privacy-policy.html`, which is the Mystery Clues Track Sheet
+policy and says it covers that app only. He asked for a draft of a page for
+Daily Reminders; it is in `docs/connect-submit.md` under **Privacy page, a
+draft**, not approved, with the paragraph for the App's log button set
+apart and three points that are his to say. The site's pages are not in
+this project. The same day every page of elyfont.com was found closed
+behind a Cloudflare sign-in that let no one through; he deleted that gate
+and the site is open. The detail is in the Clues Tracker Sheet hand-off.
 
 **Calendar is to show the holidays that are in play** (Patrick, 2026-12-27).
 Nothing shows holidays on Calendar now. What "in play" takes in, and how a
