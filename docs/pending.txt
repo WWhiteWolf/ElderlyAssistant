@@ -20,24 +20,7 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. THE TEST SET: TEST 6 IS LEFT ON YOUR PHONE. The results came
-   back in the App's log on December 23 and every reminder did what the
-   design says. Test 5, the Appointment, was also called missed this
-   morning, and that is right: only Done finishes an Appointment, and OK on
-   its alert does not, so the script was wrong to say nothing else would
-   be called missed. Test 7 was tried at midday on December 23: you tapped
-   Done on its row on the Weekly page and the tick showed.
-   At midday on December 23 you put the phone back together instead of
-   waiting: Replace from the December 22 backup brought your reminders, your
-   Settings and your Home order back, naming the three Bucket List lines as
-   left out, and Merge from the 11:50 export of the 23rd added the seven test
-   reminders with Test 7's tick. Replace and Merge are both tested.
-   Left to do:
-   - Test 6 is the one still on your phone, by what you said on December
-     28. Swipe it to Delete when you are done with it.
-   - Test 7 is off your phone. Whether its tick still showed the morning
-     after was not said.
-2. SENDING THE APP'S LOG TO YOU. A new feature, so a user can email you
+1. SENDING THE APP'S LOG TO YOU. A new feature, so a user can email you
    errors, problems and faults and you can get them diagnosed and fixed.
    Your decisions on December 27; none of it is written yet:
    - A button on Feedback sends it. Export stays the backup.
@@ -102,8 +85,7 @@ December 26, and the test set of December 22 had already shown nearly all
 of it.
 - B6 and 1st Test are still on your phone, by what you said on December
   28. Swipe each to Delete when you are done with it. 1st Test is not in
-  any of the test files, so it was made on the phone. Test 6, also still
-  there, is under What's Next 1.
+  any of the test files, so it was made on the phone.
 - B6 shows as two lines on Scheduled Reminders, and it is one reminder.
   The line with the word "delayed", for Tuesday, January 26, is the alert
   you moved with Delay 1 Month. The other line, for Wednesday, January 27,
@@ -117,53 +99,26 @@ of it.
 Each line below is yours to try with any reminder, when you like.
 
 1. WHAT TO LOOK FOR ON YOUR PHONE. Build 153 is on it. It carries
-   everything written so far. What you will
-   see, besides items 2 to 32 here:
-   - Time zone is gone from Options. Open Options on any reminder.
-   - A Birthday reminder says Birthday and the first name, without the
-     age, as Mabel Test's alert showed on December 27.
-   - Delay 1 Month moves a reminder 30 days, so tapped on January 30 or
-     31 it comes up on March 1 or 2. The free month is 31 days. B6
-     showed it on December 27: delayed on its alert, it said Snoozed to
-     January 26. You have since decided it should go by the date; that is
-     Noted, Not Started 12.
-   - An Appointment's row has no Snooze. Open Appointments and look.
-   - Each push-back is named by its word, "Snooze 15 min" or "Delay 1
-     Day", on the alerts and in the pop-up. B6 showed the words on its
-     alert on December 27; Snooze on any row shows the pop-up. A Snooze ends at
-     midnight; a Delay stands. No test is set up for that.
-   - A new day or time saved while a snooze waits replaces it, as A5
-     showed on December 26. Taking the time off takes the snooze away
-     too, and a Delay tapped after midnight on last night's Daily no
-     longer saves a snooze that could never sound. No test is set up for
-     those two.
-   - The opening notice names the day a reminder was missed when it was
-     not yesterday: "Pills from Mon Dec 9 is hanging!" A Daily cannot
-     show it, since a Daily's newest miss is always yesterday's. A6, file
-     A, said "from yesterday" on Monday morning, December 28.
+   everything written so far. What is left to see, besides items 2 to 32
+   here:
+   - Taking a reminder's time off takes a waiting snooze away too, and a
+     Delay tapped after midnight on last night's Daily no longer saves a
+     snooze that could never sound. No test is set up for those two.
    - A reminder set between 2 and 3 in the morning comes at its own time
      after the spring clock change, not an hour late. The time it is set
      for is tried. The alert sounding at 2:30 waits for the real date.
-   Worth trying on purpose, with any reminder: the Edit page and the
-   Options pages, which were reworked and so far are checked only on the
-   Mac; and change a morning, midday or evening time and come back to it.
+   Worth trying on purpose: Day of First Full Week, the one option page
+   no test opened; and change a morning or midday time and come back to
+   it.
 2. A TAP COUNTS ONCE. On your phone in build 144.
    - Tap Done twice, quickly, on any Monthly. It should move on one
-     month, not two, with one line on its log.
+     month, not two, with one line on its log. Clock 7 showed one tick
+     and one line on a Weekly.
    - A Monthly's alert, and its own buttons after a Skip, are not covered
      by either way.
-   - Skip on an alert and then Done on its row the same day: C1, a
-     Weekly made by hand, showed it on Monday, December 28. The tick took
-     the place of Skipped, and Scheduled Reminders showed C1 for Monday,
-     January 4.
 3. THE LOG. On your phone in build 144.
-   - Done on an alert puts its line on the Log: A2 showed it on Daily's
-     Log on December 26, and B5 on Monthly's Log, open at that moment, on
-     December 27.
-   - A Done after two missed mornings leaves all three lines: A6, file
-     A, showed it on Monday, December 28, with its two Missed lines and
-     its Done. Nothing that happens takes a line off now; only you do, or
-     the log does past its newest 50.
+   Nothing that happens takes a line off a log now; only you do, or the
+   log does past its newest 50.
    - On any log, tap a "Missed" line, add a note, and Save. The word
      should stay, with your note after it.
    - Swipe a line on any log and Delete it, and try Clear All.
@@ -187,7 +142,7 @@ Each line below is yours to try with any reminder, when you like.
    before:
    - Light and Dark, Popup Colors, Letters and Page in Settings. Each
      should look the same as now.
-   - Your name, and a morning, midday or evening time.
+   - Your name, and a morning or midday time.
    - Moving a badge on Home, then leaving Home and coming back.
    - A note on a log line. Its box closes once the note is saved.
    - A typed holiday date, and taking one away.
@@ -199,10 +154,8 @@ Each line below is yours to try with any reminder, when you like.
    trying, since the code behind them changed:
    - Delete any reminder while its alert still waits in the list, then
      tap that alert's words. Its page should still open.
-   - Tap + Add. The keyboard should still come up on Name.
-   - Done, Skip, Snooze, un-check, delete and drag on a list page.
-   - Open a reminder, change it and Save. Then Cancel, from a list page and
-     from Calendar.
+   - Drag a row on a list page.
+   - Open a reminder from Calendar, then Cancel.
 7. DONE IS NO LONGER IGNORED. On your phone in build 144. Done on a
    Monthly set by weekday, such as the second Thursday, could show no tick
    and be called missed the next morning. And on a Monthly, Quarterly,
@@ -219,8 +172,6 @@ Each line below is yours to try with any reminder, when you like.
    it is not, make that reminder again.
 8. UN-CHECK, OLDER ALERTS, AND A NEW REMINDER CALLED MISSED. On your phone
    in build 144.
-   - Make a new Daily in the afternoon, for 8 that morning. The next day
-     when you open the app, it should not say it was missed.
    - An early reminder taken off after its OK and a shorter one put on in
      its place, "Coming up" showing when the new one comes and going at
      its OK: no test is set up for that.
@@ -261,8 +212,8 @@ Each line below is yours to try with any reminder, when you like.
    happens you export and send the file to your Mac. If your reminders
    ever cannot be read, Export still makes a rescue file, with a plain
    warning that the reminders are not in it, and Restore refuses that
-   file. To try on the phone: mark something Done, export a backup,
-   Replace from an older backup and see the Done still there.
+   file. Your exports of December 23 and December 26 carried the record,
+   and it was read on the Mac. Nothing is left to try.
 12. PART THREE OF THE CODE ANALYSIS. On your phone in build 144.
    Three things to see:
    - On Light, the small headings on Settings and Scheduled Reminders and
@@ -273,28 +224,20 @@ Each line below is yours to try with any reminder, when you like.
      straight from the launch picture to your dark pages, with no light
      flash.
 13. THE LAST SHARED-PIECE CLEANUP OF PART FOUR. On your phone in
-   build 144. Nothing you see changes. Worth trying: swipe a reminder row,
-   a missed line and a log line to Delete, since the swipe now rides a
-   replacement part. Deleting the test reminders when you are done with
-   them is this swipe.
+   build 144. Nothing you see changes. Worth trying: swipe a missed line
+   and a log line to Delete, since the swipe now rides a replacement
+   part. Deleting the test reminders showed it on a reminder row.
 14. PART FIVE, THE PAGES THEMSELVES. On your phone in build 144.
    What you will see:
    - Every pop-up stays on the screen and scrolls inside its card, so the
      tall ones no longer run off at the biggest text sizes.
    - Save takes one tap until it finishes, so two quick taps no longer ask
      about a backup twice.
-   - AM or PM is asked only when the 12-hour wheels set the time on this
-     visit, or a new reminder is saved still at its opening noon.
-   - A date you set on the Edit page means the day it shows: April 30
-     picked for a Monthly on the 31st means the 30th from then on. Opened
-     and left alone, it stays the 31st.
    - The date line on Monthly, Quarterly and Yearly says "Due Date".
    - Cancel, Back and Save go back to the page you came from, still as you
      left it. From Helper, Save still opens the item's own page.
    - With notifications off, every launch shows the one health notice; the
      bare "Permission Needed" message is gone.
-   - A reminder's details on Scheduled Reminders say when it fires in one
-     line, the moment alone — "Friday, August 21 at 4:15 PM".
    - The Backup, morning-time and Letters-and-Page wordings you settled
      one at a time are in.
    Worth trying:
@@ -303,8 +246,8 @@ Each line below is yours to try with any reminder, when you like.
      Feedback on Settings, and Holiday Dates. Each should fit and scroll.
    - Tap Save twice, quickly, on a new reminder. The backup question
      should come once.
-   - Open + Add on each page and see its own controls, and save one of
-     each kind.
+   - Open + Add on Quarterly and on Yearly, see each one's own controls,
+     and save one. The tests made one of every other kind.
    - On a long list, scroll down, open a reminder and Cancel: you should
      be where you were. On Calendar, turn to another month, open a day,
      open a reminder and Save: the day's list should still be open, on
@@ -313,8 +256,7 @@ Each line below is yours to try with any reminder, when you like.
      with it outlined.
    - Turn notifications off for the app in the phone's Settings, close the
      app fully, and open it. The one notice should say so, once.
-   - Open each page from Home, step Calendar from December into January,
-     and open a page's Log and tap Back.
+   - Open Quarterly, Yearly and Helper from Home.
 
 15. THE FORM NO LONGER FLASHES WHEN ADDING WAITS FOR PAYMENT. On your phone
    in build 147. After the free month, adding or changing a reminder waits
@@ -333,8 +275,7 @@ Each line below is yours to try with any reminder, when you like.
    and the details pop-up on Scheduled Reminders now do, as the others
    already did, and the row on Scheduled Reminders says the same. The
    Birthdays page's own row still shows the birthdate. To try, on a
-   birthday: swipe its row to Delete, read the question, then Cancel; and
-   open Scheduled Reminders and tap its row.
+   birthday: open Scheduled Reminders and tap its row.
 17. HOLIDAYS' "MORE ABOUT" TAKES ITS WORDS FROM THE APP. On your phone in
    build 147. Your decisions: it now says "You can also add up to 3 days of
    your own", and "These holidays follow the moon: Start of Ramadan, Eid
@@ -349,14 +290,10 @@ Each line below is yours to try with any reminder, when you like.
    trying, since the code behind them changed:
    - Hold and slide a row to reorder, on Daily and on one other page. The
      rows should make room and land as they do now.
-   - Close the app fully and open it. Answer an alert with Done and
-     another with a Snooze, and tap an alert's own words: its page should
-     open.
-   - Add a new reminder and Save. Then make one from Helper and Save: its
-     own page should open with it outlined.
+   - Make a new reminder from Helper and Save: its own page should open
+     with it outlined.
    - On a new Appointment, tap two early reminders on and one off again,
      then Save. The one left on should come.
-   - Open Settings. Your name and the three times should be there.
    - On Backup, tap Replace from Backup, pick a file, and tap Cancel at
      the question.
    - Switch Light and Dark and change Popup Colors, then bring up any
@@ -376,8 +313,6 @@ Each line below is yours to try with any reminder, when you like.
      with it outlined. Tap the row: the outline should go.
    - Close the app fully and open it on Dark: it should open dark, with
      no flash of light.
-   - Read the Backup page and Feedback: the words with an apostrophe,
-     such as "backup's" and "I'd love to hear it", should read as before.
    The same build carries three small tidyings where nothing you see
    changes: a page reads what it is sent only as it opens; the "yes" one
    page sends another is written in one place; and the Mac's check on
@@ -421,8 +356,6 @@ Each line below is yours to try with any reminder, when you like.
    - Let a Monthly go a day past its date, tap Done on it, and the next day
      un-check it. Its row should show its old date again, with its "Missed"
      line under it.
-   - Tap Done on something today and un-check it today. Nothing should say
-     missed.
    - Open its Log after the first one: a "Missed" line for that day should
      be on top, above the Done line.
 22. THE THREE PLACES THAT WARN ABOUT A TYPED DATE WORK ONE WAY. On your
@@ -440,9 +373,8 @@ Each line below is yours to try with any reminder, when you like.
    keyboard first, so the red outline is showing when the message comes.
    Worth trying:
    - On a Monthly, open Options, then Holidays. Tap Add a day of your own,
-     type a name and a date, and tap Save: it should close into a row with
-     that name and date. Tap Done and Save the reminder, then open it
-     again: the row should be there.
+     type a name, type a date, and tap Save: the row should show the date
+     you typed. Clock 4 showed the rest, with the date left as it came.
    - Tap that row's date, change the name, and tap a holiday's question
      marks without Save. The day's row should keep its old name.
    - Type 02/30/27 in a day's date box and tap Save straight away, with the
@@ -463,11 +395,8 @@ Each line below is yours to try with any reminder, when you like.
    you first picked. Nothing changes on a Weekly without Flexible. Worth
    trying:
    - On a flexible Weekly set for one day, mark it Done on a different
-     day. Open its Edit page: the day you marked it done should be lit.
-   - Tap Save without changing anything. The line under its name should
-     still name that day.
-   - Open it again and change only the time, then Save. The line should
-     name the same day, with the new time.
+     day. Open its Edit page and tap Save without changing anything. The
+     line under its name should still name the day you marked it done.
    - Open it again, pick a different day, and Save. The line should name
      the day you picked.
    - On another flexible Weekly, mark it Done a day or two after its own
@@ -522,12 +451,9 @@ Each line below is yours to try with any reminder, when you like.
    - Set the phone's text size large. Close the app fully and open it: the
      first screen should be large. Put it in the background and bring it
      back: still large.
-   - Hold and slide a Home tile to reorder, and a row on Daily. Swipe a
-     reminder row, a missed line and a log line to Delete.
-   - Export a backup and share it to Files. Open it: your reminders and
-     logs should be in it.
+   - Hold and slide a row on Daily to reorder. Swipe a missed line and a
+     log line to Delete.
    - Tap an alert's own words with the app closed: its page should open.
-     Answer another with Done.
    - Turn the phone sideways on a page and back.
    - Switch Light and Dark, and open any pop-up.
 
@@ -537,8 +463,7 @@ Each line below is yours to try with any reminder, when you like.
    ready-made part that swipes a row came in a new version with Expo 58, and
    that version no longer hides the button itself. The app now does, the way
    the part's maker shows: the button waits just past the row's right edge
-   and slides in with the row as you swipe. To try: open any reminder page
-   and its Log; no Delete should show. Swipe a reminder row, a missed line
+   and slides in with the row as you swipe. To try: swipe a missed line
    and a log line; Delete should slide in and work as before.
 
 28. HOLD-AND-SLIDE AND TAP, WRITTEN THE NEW WAY, ON THE ROWS AND ON HOME. On
@@ -549,16 +474,10 @@ Each line below is yours to try with any reminder, when you like.
    the way the pages do: while you slide a tile, the others step aside, and
    the new order is set when you let go, because with the new way a tile that
    swapped places under your finger would have dropped out of your hand. What
-   you see should be the same as before. To try: on any reminder page, tap a
-   row, and it should open as before; hold a row, slide it to a new place and
-   let go, and the new order should stay. On Home, tap a tile, and it should
-   open; hold a tile, and the Edit Home Screen question should come; in Edit,
-   slide a tile up, down and across the grid, watching the others step aside,
-   let go, and the new order should stay and still be there after Done and
-   after leaving Home and coming back.
-   You found on December 27 that on Home the badges would not slide. The
-   fix is on your phone in build 153, and on December 28 you said the Home
-   screen edit works. The rows were not touched by it.
+   you see should be the same as before. To try: on any reminder page, hold
+   a row, slide it to a new place and let go, and the new order should stay.
+   On Home, the new order still being there after you leave Home and come
+   back is under item 5.
 
 
 29. THE ONE CARD, EVERYWHERE. On your phone in build 151. Your decision. The
@@ -595,14 +514,13 @@ Each line below is yours to try with any reminder, when you like.
    and the page's log with it; the App's log keeps a line for each one deleted.
    An old backup that holds Bucket List items still restores: they are left
    out, and Replace and Merge name them before you tap. The User's Guide still
-   describes the page until its rewrite, Pending 1. To try: open Home and see
-   nine tiles, with no Bucket List; open Helper, answer No, and see the
-   Appointment form open at once; export a backup and see the Bucket List lines
-   in the App's log, each marked deleted by the app. The App Store page still
-   says "The Bucket List is for someday, with no deadline"; that sentence is
-   yours to take out in App Store Connect when a build without the page goes to
-   the store. It is on the list for the next store upload in docs/connect-
-   submit.md.
+   describes the page until its rewrite, Pending 1. Build 151 went onto your
+   emptied phone, so the app had nothing of yours to delete. To try: open
+   Helper, answer No, and see the Appointment form open at once. The App
+   Store page still says "The Bucket List is for someday, with no deadline";
+   that sentence is yours to take out in App Store Connect when a build
+   without the page goes to the store. It is on the list for the next store
+   upload in docs/connect-submit.md.
 
 32. HOME AND CHALENDAR HEADERS BROUGHT TO THE OTHERS. On your phone in
    build 152. Every page's band now ends at the same place, so the bottom of the header stays put as you go
@@ -612,7 +530,7 @@ Each line below is yours to try with any reminder, when you like.
    in the badges' lettering color. Chalendar has the striped strip under its
    band like every other page; the month gives up the strip's height. To
    try: open each page in turn and watch the bottom of the header stay put;
-   tap the gear; turn the phone on Home and on Chalendar.
+   turn the phone on Home and on Chalendar.
 
 NOTED, NOT STARTED
 ------------------------------------------------------------------
@@ -673,6 +591,45 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+347. 275-new (2026-12-28) — An accounting of all the testing. Every line to
+    try under Built & To Be Tested was held against the test set of December
+    22, the Clock tests, files A and B, and what you had said. Shown by a
+    test, and taken off the list: the pop-up naming each push-back, and the
+    opening notice naming the day, by the Clock tests; a Birthday's alert
+    without the age, by Mabel Test; a new time taking the place of a waiting
+    snooze, by A5; Delay 1 Month moving 30 days, by Clock 1 and B6; the
+    evening time changed, saved and still there, by file B; Done, Skip,
+    Snooze, un-check, delete, a change and Save, and Cancel on a list page,
+    by the Clock tests; a new Daily made after its time not called missed
+    that day, by Clock 5; a swipe on a reminder row to Delete, by every test
+    reminder you deleted; the morning or evening question coming only when
+    it should, a date set on Edit meaning the day shown, and the one line
+    saying when a reminder fires, by Clock 2, Clock 13 and C5; a new
+    reminder made on Daily, Weekly, Monthly, Appointments and Birthdays,
+    Calendar stepped into January, and a Log opened and closed, by the Clock
+    tests and file B; Done and Snooze on an alert and a tap on an alert's
+    words, by the test set, A3 and A4; Done and un-check on one day with
+    nothing called missed, by Clock 8; a day of your own kept as a row, by
+    Clock 4; a flexible Weekly's Edit page lighting the day it comes on and
+    keeping it through a change of time, by Clock 6; a backup holding the
+    reminders, the logs and the App's log, by your exports; Skip and then
+    Done, by C1; the lines on the Log, by A2, B5 and A6; and the gear, by
+    file B. Verified by you on your phone, and taken off: Time zone gone
+    from Options; no Snooze on an Appointment's row; the keyboard on Name
+    after + Add; the Delete question naming a birthday by its name alone;
+    your name and three times on Settings; no Delete showing until you
+    swipe; nine tiles on Home; the apostrophes on Backup and Feedback; and a
+    Snooze after 11 PM offering only the choices that end before midnight.
+    Two lines were put right: the App's own log line that asked for a Done
+    to outlast Replace, which Replace is not meant to do; and the Bucket
+    List line that asked for deleted lines in the App's log, where build 151
+    went onto an emptied phone and had nothing to delete. Items 4, 7 and 9
+    have nothing left to try on purpose and stay for what each tells you;
+    items 15 and 24 wait for the free month to end. Then you said Test 6 is
+    no longer on your phone. That finished the test set of December 22,
+    which came off What's Next, so sending the App's log is now What's Next
+    1. Whether Test 7's tick showed the morning after its Done was never
+    said.
 346. 274-new (2026-12-28) — Monday morning's test reminders finished,
     and build 153 on your phone. You followed the morning's steps in
     docs/merge-tests.md for A6, B5, C1 and B4, and everything matched: the

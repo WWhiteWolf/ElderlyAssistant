@@ -115,13 +115,22 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**The files of test reminders are finished, and three test reminders are
+**The files of test reminders are finished, and two test reminders are
 still on his phone.** The morning of 2026-12-28 matched its steps, and the
-results are in `docs/testing.md`. B6, Test 6 and 1st Test are still there,
-his to delete when he likes; his list carries them. B6 shows as two lines on
+results are in `docs/testing.md`. B6 and 1st Test are still there, his to
+delete when he likes; his list carries them. B6 shows as two lines on
 Scheduled Reminders, its moved alert and its own next date, which is one
 reminder shown as the page is designed to show it, and no fault. File C is
 not run.
+
+**Built & To Be Tested holds only what no test has shown and he has not
+said he tried.** Every line of it was held against the tests on 2026-12-28,
+and the result is in `docs/testing.md`. What is left under each item is his
+to try, or to say he already has; when he says a line works, it comes off
+and goes to his Done line. Items 4, 7 and 9 have nothing left to try on
+purpose and stay for the things each tells him; whether they come off is his
+to say. Items 15 and 24 wait for the free month to end. Whether Test 7's
+tick showed the morning after was never said, and Test 7 is off his phone.
 
 **Sending the App's log from Feedback is decided, and not written.** Its
 purpose, his: "The App Log can be employed by the user to email me
@@ -134,7 +143,7 @@ be met, what was read and measured, and six open points are in
 `docs/designed-implementation.md` under **The App's log**. The first open
 point is his: whether the app's settings go into the log or wait for the
 sending. No build sheet is written; working the design out in full is the
-next step, and it is What's Next 2 on his list.
+next step, and it is What's Next 1 on his list.
 
 **Calendar is to show the holidays that are in play** (Patrick, 2026-12-27).
 Nothing shows holidays on Calendar now. What "in play" takes in, and how a

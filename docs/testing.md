@@ -248,6 +248,49 @@ beside the page's name. The two are a day apart because Delay 1 Month moves
 The Home badges' fix was tried in build 153 the same day: he said the Home
 screen edit works.
 
+Every line to try under Built & To Be Tested was held against the tests
+above on 2026-12-28. The tests had shown more than his list said, each of
+these as a step he followed and said matched:
+
+- The pop-up naming each push-back by its word: Clock 12, with the Delays
+  and Skip, and Clock Three, with the Snoozes.
+- The opening notice naming the day when it was not yesterday: Clock 6 and
+  Clock 4.
+- A new Daily made after its time, not called missed for that day: Clock 5,
+  made on January 18 and first called missed for January 19.
+- The morning or evening question before a Save, coming when the 12-hour
+  wheels set the time or a new reminder is saved at its opening noon, and
+  not otherwise: Clock 2, Clock 6, Clock 12, Clock 13 and C5.
+- Done and un-check on one day, with no notice at the next opening:
+  Clock 8.
+- A day of his own closing into a row and still there when the reminder is
+  opened again: Clock 4, with the date left as it came, not typed.
+- A flexible Weekly's Edit page lighting the day it now comes on, and a
+  change of time alone keeping that day: Clock 6.
+- Done tapped twice quickly giving one tick and one Log line: Clock 7, on a
+  Weekly. A Monthly was not tried.
+- A reminder time changed in Settings, saved, and still there on return:
+  the evening time, in file B's steps.
+- A new reminder made by hand on Daily, Weekly, Monthly, Appointments and
+  Birthdays. Quarterly and Yearly were not.
+
+The Clock tests ran in Reminders Test, and no backup was exported from it,
+so those rest on his word that every line matched.
+
+He verified these on his phone himself, and said so the same day: Time zone
+gone from Options; no Snooze on an Appointment's row; the keyboard coming up
+on Name after + Add; the Delete question naming a birthday by its name
+alone; his name and three times showing on Settings; no Delete showing until
+a swipe; nine tiles on Home; the apostrophes on the Backup page and in
+Feedback; and a Snooze tried after 11 PM, where the choices were only those
+that end before midnight.
+
+Two lines on his list could not be done as written, and were put right. A
+Done does not outlast Replace from an older backup, since Replace keeps
+nothing done since the backup was made. And the App's log on his phone holds
+no lines for Bucket List items deleted by the app, since build 151 went onto
+an emptied phone and had nothing to delete.
+
 ## What is still to be tried, and how
 
 Built & To Be Tested in `docs/pending.txt` holds what the phone has not yet

@@ -17,6 +17,82 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 275-new (2026-12-28): every line to try under Built & To Be Tested held against the tests, the lines already shown and the nine he verified himself taken off his list, and two lines that could not be done as written put right
+
+**Commit.** He said the work of 274-new was committed.
+
+**The goal.** His opener: `275-new Memory Accounting for all testing.`, with
+the master hand-off, the handoff and the index to read by hand, both folders
+already in the workspace, and no edits without an explicit go. It was read
+back as going through everything under Built & To Be Tested and saying of
+each thing to try whether a test had shown it, whether it was still his to
+try, or whether it could not be tried on purpose. He answered the commit
+question and did not redirect, and gave his go to the reading and the
+accounting, with his standing instruction pasted under it.
+
+- **The read, under the reading and analysis rules.** `docs/testing.md`,
+  `docs/clock-tests.md` and `docs/merge-tests.md` whole; his list down to
+  What is done, and the top of the Done list; and the history from 274-new
+  back to 262-new for what he had said from his phone. Each line to try was
+  held against the test set of 2026-12-22, the Clock tests, files A and B
+  and the two hand-made tests. A thing shown on a different kind of
+  reminder was not counted as shown.
+- **What it found.** The tests had shown a good deal that his list still
+  asked him to try; each is named in `docs/testing.md` with the test that
+  showed it. Eight lines had been in front of him during the tests with no
+  step asking him to look. Two lines could not be done as written: the
+  App's own log item asked for a Done to outlast Replace from an older
+  backup, against his ruling that Replace keeps nothing done since the
+  backup, checked in `docs/rulings.md`; and the Bucket List item asked for
+  lines in the App's log marked deleted by the app, where build 151 went
+  onto an emptied phone and had nothing to delete. Items 4, 7 and 9 have
+  nothing left to try on purpose, and items 15 and 24 wait for the free
+  month to end.
+- **His answers.** He said seven of the eight were "verified working to
+  design by me": Time zone gone from Options and no Snooze on an
+  Appointment's row; the keyboard on Name after + Add; the Delete question
+  naming a birthday by its name alone; his name and three times on
+  Settings; no Delete showing until a swipe; and nine tiles on Home. He
+  asked for the apostrophe line to be explained. It was read in the history
+  and the code: the checker had objected to how four apostrophes were typed,
+  two on Backup and two in Feedback, and they were retyped with the shown
+  words compared on the Mac. The list's example, "backup's", is no longer on
+  the Backup page, whose words now carry "each page's log". He looked: "The
+  apostrophes are good." While the list was being written he added one
+  more: "I tried to snooze after 11 PM and the choices where limited to only
+  the time remaining", which is the design in `docs/reminder-shape.md`, a
+  Snooze that would run past midnight being neither offered nor saved.
+- **The record, at his go**, "Go for recording them done", with the close
+  asked for in the same message. His list: under Built & To Be Tested each
+  line a test had shown or he had verified came off, or was cut to what is
+  left, with nothing renumbered; item 11 says his exports carried the
+  record and nothing is left to try; item 31 says build 151 had nothing to
+  delete; Done 347; and the Word copy made. `docs/testing.md` took what the
+  accounting found, what he verified and the two lines put right. The
+  handoff took one block on what Built & To Be Tested now holds, and the
+  master hand-off was brought current. The pad was not written to and stays
+  clear.
+- **Checked outside the three records, to state a fact.** The ruling on
+  Replace in `docs/rulings.md`; the words of the Before Saving question in
+  `app/item-edit.tsx`; the list of options in `modules/options/all-options.ts`,
+  for which option page no test had opened, Day of First Full Week; and the
+  apostrophes in `app/backup.tsx` and `app/settings.tsx`. The Replace code
+  was not read through.
+- **After the close.** He asked whether so much had been done that the
+  session should stop; it had not, the close having been his own asking.
+  He then said: "Test 6 is no longer on my phone". At his go the test set of
+  2026-12-22 came off What's Next as finished, so sending the App's log is
+  What's Next 1; the lines naming Test 6 as still on his phone were put
+  right in his list, the handoff and the master hand-off; Done 347 took it;
+  and the Word copy was made again.
+
+**Left.** What is under Built & To Be Tested, his to try or to say he has.
+Whether items 4, 7 and 9 come off, his to say. B6 and 1st Test on his
+phone, his to delete. The App's log sending worked out in full, its
+first open point his. Calendar showing the holidays in play, not designed.
+Delay 1 Month by the date, and the fix for the Settings row in Reminders
+Test, neither written.
+
 ## 274-new (2026-12-28): Monday morning's test reminders finished, every step matching, so files A and B are done; build 153 on his phone and the Home screen edit working; B6 seen as two lines on Scheduled Reminders and read in the code as one reminder shown as designed
 
 **Commit.** He said the last session was committed.
