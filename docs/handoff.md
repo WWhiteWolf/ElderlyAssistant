@@ -131,29 +131,25 @@ purpose and stay for the things each tells him; whether they come off is his
 to say. Items 15 and 24 wait for the free month to end. Whether Test 7's
 tick showed the morning after was never said, and Test 7 is off his phone.
 
-**Sending the App's log from Feedback is decided, and not written.** Its
-purpose, his: "The App Log can be employed by the user to email me
-errors/problems/faults, so I can get them diagnosed and fixed." His
-decisions of 2026-12-27 are in `docs/rulings.md` under the app's design: a
-button on Feedback; the whole App's log by itself; the names X-ed out; the
-person not having to say what went wrong; the log holding each reminder
-whole; and the app and phone details added only at the sending. His decision
-of 2026-12-29: the app's settings wait for the sending too; the typed notes
-are X-ed out with the names; a person's own words are matched to a reminder
-by its kind and time, which the User's Guide explains in detail; the
-Feedback pop-up carries a link to that section of the Guide; and when Mail
-is not set up, the app says so plainly and points to the Guide. The words on
-Feedback wait until what is being made is decided, and he is not asked about
-them before then. How it is to be met, what was read and measured, and the
-open points are in `docs/designed-implementation.md` under **The App's
-log**. What the Guide needs for it is in `docs/guide-changes.md`. The code
-and Expo's page on its mail part were read on 2026-12-29 and the design
-holds: the mail part does what is needed, is not in the app, and needs a
-new build; the log does not yet hold each reminder whole; the Guide opens
-only at its top today; and Restore already refuses a file not marked as a
-backup. Still his: the words on Feedback, the privacy page, and where the
-new code goes. No build sheet is written; it is the next step, in a session
-of its own, and it is What's Next 1 on his list.
+**Sending the App's log from Feedback has its build sheet, and no code is
+written.** Its purpose, his: "The App Log can be employed by the user to
+email me errors/problems/faults, so I can get them diagnosed and fixed." The
+sheet is `docs-ref/build-sheets/build-sheet-send-app-log.md`, and the session
+writing the code starts there and reads nothing else: it carries his
+decisions, what the person sees, what the file holds, the three Expo parts to
+install, every change as a block its own script applies, the Mac checks, and
+what he tries on his phone. It was proved on the Mac from its own text, on a
+copy; what needs the phone is not proved, and the sheet says which. His
+decisions, and the six suggestions of Claude's he agreed to, are in
+`docs/rulings.md` under the app's design; how each is met is in
+`docs/designed-implementation.md` under **The App's log**. He writes the
+updated Guide himself, with an overview whose links open the detailed
+sections; the sheet adds only the one new section, as Claude's draft. The
+next step is writing the code from the sheet, in a session of its own, and
+then a new build, since the mail part needs one. It is What's Next 1 on his
+list. Still his to say, each listed there: the words written after he agreed
+to the drafts; the Mail message's iPhone wording on an Android phone; and the
+privacy page.
 
 **Daily Reminders has no privacy page of its own.** Read on 2026-12-29: the
 store page says "Data Not Collected", and its privacy link goes to
@@ -161,7 +157,7 @@ store page says "Data Not Collected", and its privacy link goes to
 policy and says it covers that app only. He asked for a draft of a page for
 Daily Reminders; it is in `docs/connect-submit.md` under **Privacy page, a
 draft**, not approved, with the paragraph for the App's log button set
-apart and three points that are his to say. The site's pages are not in
+apart and four points that are his to say. The site's pages are not in
 this project. The same day every page of elyfont.com was found closed
 behind a Cloudflare sign-in that let no one through; he deleted that gate
 and the site is open. The detail is in the Clues Tracker Sheet hand-off.

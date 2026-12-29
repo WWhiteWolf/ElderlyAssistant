@@ -17,6 +17,99 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 277-new (2026-12-29): the build sheet for sending the App's log written and proved on the Mac from its own text; six suggestions of Claude's agreed by him; his rule asked of the work, a second look finding it not fully kept, and the sheet corrected
+
+**Commit.** He said 276-new was committed.
+
+**The goal.** His opener: `277-new Memory SENDING THE APP'S LOG TO ME build
+sheet.`, with the master hand-off, the handoff and the index to read by hand,
+and no edits without an explicit go. It was read back as the build sheet for
+What's Next 1, with the road laid out. His update before the first go: "Time
+zone is gone from Options no longer exists". Read in the code: no Time zone
+option is left; only the User's Guide still names it, which was already on
+the Guide's list.
+
+- **The reading, under the reading rules.** His rulings on the App's log, the
+  design's section, the Guide's changes, his list, the earlier App's log build
+  sheet, and the code: the log, the saving of a reminder, Export, the backup
+  file, Feedback in Settings, the Guide's page and words, the option shape,
+  the saved names and the test arrangement. Expo's pages for the mail part
+  and the device part were read through a helper. The design held.
+- **Four suggestions, asked for all at once.** The four points still his were
+  named, and the first was asked. He answered: "I think you can answer all 4
+  better than me. And I will be asking for you suggestions on all, so give me
+  all 4 suggestions now." He agreed to all four: one letter carries the
+  form's answers and the log as a file, Send Feedback staying as it is; two
+  new files beside the backup's two; the phone's model read through Expo's
+  device part; and the words as drafted.
+- **His note on the Guide.** "I will be writing the updated Guild with an
+  overview that has links to the more detailed description/explinations." So
+  the Guide's opening at a section is one general ability, any section by its
+  name.
+- **Two more suggestions, found in the drafting, and he agreed to both.** The
+  file adds the reminders as they stand at the sending, X-ed out, since a
+  reminder made before this build and not changed since is nowhere in the log
+  whole; and a third new file holds the writing of a file into the app's own
+  storage.
+- **The sheet, under the rules for writing documents.** Every change was made
+  on a copy of the project in the scratch folder, the two new Expo parts
+  fetched from npm into it. The sheet,
+  `docs-ref/build-sheets/build-sheet-send-app-log.md`, was put together from
+  that copy by a script, and carries each change as a marked block with the
+  script that applies them. It was proved from its own text: its blocks
+  applied to a fresh copy by its own script, the Mac tests, the type check
+  and the lint run on the result, and the result compared with the working
+  copy. The project's code was not touched.
+- **Found in the drafting.** The mail part brings a build plug-in its page
+  does not mention, which Expo's installer adds and which lists 22 mail apps'
+  link names in the iPhone's settings for the app; left as Expo sets it. This
+  Expo set's `expo-constants` no longer has the name the foot of Settings
+  asks second, so `expo-application`, already in every build, is named and
+  asked; what he had been told at the reading, that the app could already
+  read the system version and the build number, was wrong for this set. A
+  pop-up is drawn over every page, so Feedback steps aside for the Guide and
+  comes back with what was typed. How far the phone's clock stands from UTC
+  is added to the file.
+- **The first closing check.** Two fast taps on the rating could lose one,
+  once the answers moved up to the page; Settings that could not be read
+  stopped the whole sending; the version line was being carried across as it
+  was; the phone steps named Apple's Mail buttons, which cannot be seen from
+  here; and three sentences of the sheet said more than was checked. Each
+  fixed.
+- **His rule, asked of the work.** "Check, does the work you are doing, or did
+  adhere this rule". A second look found it was not fully kept: a changed
+  line held only the reminder after the change, so a reminder made before
+  this build and changed the day after a fault was nowhere as it stood on the
+  day of the fault; the form of a file's name was written twice; the new
+  button gave no sign while it worked, where Pay already says "Please wait";
+  the install step had not been held against his ruling on installs; and
+  "Daily 3 is the third on the Daily page" had been told to him before the
+  pages' ordering was read. Fixed at his go: a changed line and a deleted
+  line also hold the reminder as it was; a file's name is made in one place;
+  "Please wait" is one ability of the pop-up button, which Pay and the new
+  button use; his ruling is in the install step; and the ordering was read
+  and holds. The corrected sheet was proved again from its own text: 1126
+  tests, 22 of them new, the type check and the lint saying nothing.
+- **The record.** His agreements were written as they came, into
+  `docs/rulings.md`, the design under **The App's log**, the Guide's list and
+  his list. A note went under the privacy page draft in
+  `docs/connect-submit.md`. The close brought the handoff, the master
+  hand-off, his Done line 349 and the Word copy current, and cleared the pad.
+
+- **After the close, his ruling on Replace.** The close had listed as his to
+  say whether a Replace keeps how the earlier reminders were set. He said:
+  "This is NO, you said so yourself." It is not kept, and it was closed in
+  the rulings, the design, the sheet, the handoff, the master hand-off and
+  his list.
+
+**Left.** Writing the code from the sheet, in a session of its own, and then
+a new build, since the mail part needs one; nothing of it can be tried on his
+phone before that. His to say: the words written after he
+agreed to the drafts, listed in the sheet and on his list, the Guide's
+section among them; the Mail message's iPhone wording on an Android phone;
+the privacy page draft and its points; and whether "Data Not Collected" can
+stand once the button exists.
+
 ## 276-new (2026-12-29): sending the App's log to him worked through, five more decisions of his and the code read, the design holding; elyfont.com found closed to everyone behind a Cloudflare sign-in and opened again; the Daily Reminders store page found to link to another app's privacy page, and a page drafted
 
 **Commit.** He said the last session was committed.

@@ -442,6 +442,11 @@ Open in the draft, each his to say:
 - Whether "Data Not Collected" can stand once the button exists. Apple's
   page on privacy answers does not settle it; what was read of that page is
   in `docs/designed-implementation.md` under **The App's log**.
+- Whether the added paragraph names two more things the file holds by the
+  build sheet: how far the phone's clock stands from world time, so the
+  times in the file can be read as the person saw them; and what the phone
+  answers about the app's notifications. The paragraph's "its settings" and
+  "your app settings" already cover the reminders as they stand.
 
 The page:
 

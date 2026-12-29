@@ -136,8 +136,22 @@ instead.
   time, the User's Guide tells the person so in detail, and the Feedback
   pop-up points to the Guide for the details, by a link that opens the Guide
   at that section. When Mail is not set up on the phone: "Say so plainly and
-  point them to the Guide". The words on Feedback are decided after what is
-  being made is decided, and he is not asked about them before then.
+  point them to the Guide".
+  Four suggestions of Claude's, and he agreed to each (2026-12-29): one
+  letter carries what the person typed on the form and the log as a file,
+  and Send Feedback stays as it is for a letter without the log; the new
+  code is two files beside the backup's two, split the same way; the phone's
+  model is read through Expo's own device part, added in the same new build
+  as the mail part; and the words on Feedback, in the message when Mail is
+  not set up, in the letter and in the Guide's new section are as Claude
+  drafted them. Two more, agreed the same day: the file adds the reminders
+  as they stand at the sending, X-ed out the same way, since a reminder not
+  made or changed since the log began holding reminders whole is nowhere in
+  it whole; and a third new file holds the writing of a file into the app's
+  own storage, for Export and the sending alike.
+  A Replace does not keep how the earlier reminders were set, and writes no
+  line for the reminders it takes off the phone (Patrick, 2026-12-29: "This
+  is NO").
   Decided, not written; how it is to be met, and what is still open, are in
   `docs/designed-implementation.md` under **The App's log**.
 - **Replace is for a fresh start, and Merge is for a phone that already has

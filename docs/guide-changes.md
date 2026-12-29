@@ -291,6 +291,13 @@ the one on Skip.
   un-checking lists that day as missed, with its red "Missed" line as its
   answer to "If it is missed" keeps it.
 
+## Patrick writes the updated guide, with an overview and links
+
+- He will write the updated guide himself, with an overview whose links
+  open the more detailed descriptions and explanations (Patrick).
+- The guide's page opens at a section by its name, an ability that comes
+  with sending the App's log; the overview's links use the same one.
+
 ## Sending the App's log from Feedback
 
 Not written in the app yet. The design is in
@@ -306,3 +313,20 @@ are in `docs/rulings.md` under the app's design.
   that it can be matched (Patrick).
 - It says what to do when Mail is not set up on the phone. The app says so
   plainly and points here (Patrick).
+- The section goes into the guide with the button, in `docs/user-guide.md`
+  and in `constants/user-guide.ts`, since the pop-up's link and the message
+  when Mail is not set up both open it. The guide's other changes wait for
+  the rewrite (Claude's reading of his decision on the link).
+- Its heading is "Sending the App's log", and it says four things (Claude's
+  draft, and he agreed):
+  - How to send it: Settings, Feedback, then Send with App's Log; and that
+    nothing goes until Send is tapped in Mail.
+  - What is X-ed out, and that a reminder named Take pills is written as its
+    kind and a number, such as Daily 3.
+  - How to describe a reminder so it can be matched: by its kind, its time
+    and the day, such as "my Daily reminder at 9:00 AM did not ring on
+    Tuesday".
+  - What to do when Mail is not set up: add an email account to the iPhone's
+    Mail app, then tap the button again. Where the iPhone keeps its mail
+    accounts was not looked at, so the section names no taps for it.
+- The link on Feedback reads "What is sent, and how to describe a reminder".

@@ -901,12 +901,41 @@ how they are to be met, Claude's to work out, and what was read for it.
 
 - **One door.** A button on the Feedback form sends the App's log, by itself, as
   a file with the letter. Export stays the backup and is not a second door.
+- **One letter carries the person's words and the log** (Claude's suggestion,
+  and he agreed). The button's letter holds the form's five answers, as Send
+  Feedback's letter does, with the log attached as a file. The file holds the
+  log and nothing of the form. The person's own words are not X-ed out; they
+  read them in Mail before sending. Send Feedback stays a `mailto:` letter
+  without the file, which any mail app on the phone can open, where the
+  button's letter needs the iPhone's own Mail.
 - **The file for sending is made in one place.** That place gathers the log,
   X-es out the names, and adds the app and phone details at that moment: the
   build, the phone and its iOS version. It adds the app's settings at that
   moment too, as they stand then, such as the three reminder times and whether
   notifications are allowed (Patrick). The log never holds those details or
   those settings. The log on the phone, and Export, keep the names.
+- **The new code is two files, beside the backup's two and split the same
+  way** (Claude's suggestion, and he agreed). `modules/app-log-file.ts` makes
+  the file's text, and is plain so the Mac tests load it.
+  `modules/app-log-send.ts` gathers the details on the phone, writes the file
+  and opens the letter.
+- **The reminders as they stand are added at the sending** (Claude's
+  suggestion, and he agreed), X-ed out the same way, beside the settings as
+  they stand. The log shows how a reminder was set on the day of a fault;
+  this shows every reminder as it is now, one made long before the log's
+  thirteen months included. A reminder's stand-in name counts along its own
+  page, so "Daily 3" is the third reminder on the person's Daily page at the
+  sending.
+- **Writing a file into the app's own storage is in one place,**
+  `modules/cache-file.ts`, which Export and the sending both use (Claude's
+  suggestion, and he agreed).
+- **The phone's model is read through `expo-device`,** added in the same new
+  build as `expo-mail-composer` (Claude's suggestion, and he agreed).
+- **Typed text is X-ed out unless it is the app's own** (Claude's suggestion,
+  and he agreed). In the file, a piece of text on a reminder is X-ed out
+  unless its field is listed as holding the app's own words, such as the
+  kind, so a typed field added to a reminder later is X-ed out with nobody
+  having to remember it.
 - **A name becomes its kind and a count,** such as "Daily 3", the same on every
   line, since every line already carries the reminder's own id. A name sits in
   three places in the log, and each is X-ed out: on a reminder's line, on an
@@ -928,10 +957,24 @@ how they are to be met, Claude's to work out, and what was read for it.
   tells the person so in detail, in a section of its own, and the Feedback
   pop-up carries a link that opens the Guide at that section.
 - **When Mail is not set up on the phone,** the app says so plainly and points
-  the person to the Guide (Patrick). Nothing is sent another way.
+  the person to the Guide (Patrick). Nothing is sent another way. Its message
+  has two buttons, OK and Open the Guide, and the second opens the Guide at
+  the section on sending the log.
+- **The words are agreed** (Claude's drafts, and he agreed). On Feedback,
+  under the rating: a heading, two sentences saying the app's record can be
+  sent and that the names and notes are X-ed out first, the link to the
+  Guide's section, and the button, Send with App's Log. The message when Mail
+  is not set up. The letter's subject, and one line in the letter saying the
+  log is attached with the names and notes X-ed out. They go into
+  `app/settings.tsx`; the Guide's section is in `docs/guide-changes.md`.
 - **The log carries each reminder whole.** A made or changed line holds the
-  reminder as saved at that moment, its kind, settings and options, so the log
-  shows how it was set on the day of a fault. A reminder as saved is about 230
+  reminder as saved at that moment, its kind, settings and options, and a
+  changed or deleted line also holds it as it was until then. So how a
+  reminder was set on the day of a fault is the earlier copy on the first
+  change after that day, or the reminder as it stands when there has been
+  none, one made before the log began holding reminders included. Replace
+  writes no line for the reminders it takes off the phone, being a fresh
+  start (Patrick). A reminder as saved is about 230
   characters on average, the largest about 1,000. A line today holds the
   reminder's id, kind, name, due time and what happened, in
   `modules/app-log.ts`, so holding it whole is new work.
@@ -961,7 +1004,21 @@ Read for the design:
   when the phone has mail set up for sending; on the iPhone the person must be
   signed in to the Mail app; on Android the result always reads as sent; and
   `getClients` lists the mail apps on the phone. It carries its own native
-  part, so adding it needs a new build.
+  part, so adding it needs a new build. The page names version ~58.0.4 for
+  the 58 set and has no section on configuration.
+- `expo-device` is not in the app. Expo's own list for the 58 set,
+  `node_modules/expo/bundledNativeModules.json`, names version ~58.0.5, and
+  its page for the set has no section on configuration. It gives the phone's
+  model, its system's name and its system's version.
+- `expo-constants`, which is in the app, gives the phone's model and the iOS
+  version only through fields Expo marks as retired, and no longer has
+  `nativeApplicationVersion`, which the foot of Settings names after the
+  project's own version. The binary's version and the build's number come
+  from `expo-application`, which `expo-notifications` already brings into
+  every build.
+- `expo-mail-composer` carries a build plug-in its page does not mention.
+  Expo's installer adds it to `app.json`; it lists 22 mail apps' link names
+  in the iPhone's settings for the app, for a question the app never asks.
 - The Feedback pop-up, in `app/settings.tsx`, holds an invitation, a Yes,
   Mostly or No question, three boxes to type in, a rating, and two buttons,
   Cancel and Send Feedback. Its letter holds those five answers and nothing
@@ -978,19 +1035,23 @@ Read for the design:
 
 Open:
 
-- The words on Feedback that say what the file holds. They are decided after
-  what is being made is decided, and he is not asked about them before then
-  (Patrick).
 - A privacy page for Daily Reminders, and whether "Data Not Collected" can
   stand once the button exists. The store page reads "Data Not Collected",
   and its privacy link goes to the Mystery Clues Track Sheet page, which says
   it covers that app only. What is on the store page, a draft of a page for
   Daily Reminders, and the paragraph for the button are in
   `docs/connect-submit.md`.
-- Where the new code goes. A new code file is brought to him before it is
-  made.
 
-No build sheet is written.
+The build sheet is `docs-ref/build-sheets/build-sheet-send-app-log.md`. It
+carries every change word for word, and what Claude settled in writing it:
+the Guide opening at any section by its name; the Feedback pop-up stepping
+aside for the Guide and coming back with what was typed; each option and
+each Settings name saying which of its text is the app's own; how far the
+phone's clock stands from UTC, added to the details; an empty place in the
+file for reminders or Settings that could not be read; a line in the log
+for the sending; the name of a file the app makes, written once for Export
+and the sending; and a pop-up button that says "Please wait" while it works,
+written once for Pay and the new button. No code is written.
 
 ## New and Edit
 
