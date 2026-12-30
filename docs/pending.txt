@@ -20,15 +20,26 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. CHECKING THE DESIGN DOCUMENT AGAINST THE CODE. First for the next
-   session, at your word on December 30. You asked whether the design
-   document is falling behind the app, and I could not say. That day I
-   read five passages of it: leaving a page, New and Edit, the Options
-   page, the free month, and alerts over Edit. Each matched the code as I
-   read it. The rest of the document was not compared. The app is still
-   called by its old name, Memory, in at least one of those passages. The
-   check is to hold the whole document against the app, part by part, and
-   bring you what differs.
+1. THE DESIGN DOCUMENT AND THE CODE. You asked whether the design
+   document is falling behind the app. On December 30 I held the whole
+   document against the code, part by part. It is a little behind, not
+   badly: nearly all of it matched, and 21 differences were found, most of
+   them small. Nothing was changed. The ones you would notice:
+   - The Calendar part says Save from Edit takes you to the item list. The
+     app goes back to Calendar with its day still open.
+   - The app is still called Memory in six places.
+   - It says the picture build's fake date is out of the code. It is still
+     there, switched off.
+   - The test clock app, Reminders Test, is not in the document at all.
+   - A backup file marked with a different backup version is turned away,
+     and the document does not say so.
+   The whole list is in docs/handoff.md. What is left:
+   - Checking that work against your rule, in a fresh session: each of the
+     21 taken to the code again.
+   - Yours to say: whether the parts I only searched are read whole. They
+     are the engine's large files, the Holidays folder and the option pages.
+   - Yours to say, for each difference: whether the document or the app is
+     right. Then the document is brought in line.
 2. YOU. A privacy page for Daily Reminders. The store page says "Data
    Not Collected", and its privacy link goes to the Mystery Clues Track
    Sheet page, which says it covers that app only. A draft of a page for
@@ -709,6 +720,14 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+352. 280-new (2026-12-30) — The design document was held against the
+    code, part by part, as you asked. It is a little behind, not badly:
+    nearly all of it matched, and 21 differences were found, most of them
+    small. Nothing in the document or the code was changed. Some of the
+    code was searched and not read whole, and you were told which. You
+    asked whether the check of the work against your rule belongs now or
+    in a fresh session, and it is left for a fresh one. The list is in
+    docs/handoff.md (What's Next 1).
 351. 279-new (2026-12-30) — Build 155 is on your phone, and you sent the
     App's log to yourself from Feedback. The letter came with its file,
     and the file was read on the Mac beside a backup: no name or note is

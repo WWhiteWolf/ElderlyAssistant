@@ -17,6 +17,71 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 280-new (2026-12-30): the design document held against the code, part by part; a little behind, 21 differences found and none changed; the check of the work against his rule left for a fresh session
+
+**Commit.** He said 279-new was committed.
+
+**The session's number.** His opener gave none, and the chat's name cannot
+be seen from inside it. 280 is the next number, taken by Claude and told to
+him as taken.
+
+**The goal.** His opener: `latest build-sheet.`, with the master hand-off, the
+handoff and the index to read by hand, and no edits without an explicit go.
+Claude read it back as not understood, the newest build sheet being the one
+for sending the App's log, already on his phone. He answered: "check the
+design doc to the actual code." It was What's Next 1, from his question of
+279-new, "is the Design doc / file falling behind?"
+
+- **The road and the go.** Laid out before any work: the document read top to
+  bottom, the code each part describes read beside it, each difference onto
+  the day's pad, nothing else changed. He said go, and added that the code on
+  the Mac holds a change not on his phone, and that he would ask afterward
+  whether the work kept his rule: no easier way over the better or best way,
+  any question checked or brought to him, the same thing in more than one
+  place only when that is best, "AND CHECK! Before telling me something as a
+  fact!!"
+- **What was read.** All 1,712 lines of `docs/designed-implementation.md`.
+  Read whole in the code: the pages in `app/`, the shared parts in
+  `components/` but `SwipeDelete.tsx`, and the files behind saving, the logs,
+  backup, the App's log and its sending, the alert buttons and taps, the
+  opening, the notice, the scheduler's top, the day roll, the kinds' table,
+  the options' list and shape, and four of the five options' meanings.
+  Searched for what the document says of them, and not read whole:
+  `scheduler/tree.ts`, `leadmoments.ts`, `reconcile.ts`, `remindersfor.ts`,
+  the second half of `inputshape.ts`, the rest of the Holidays folder, the
+  option pages, `constants/theme-colors.ts`, the Guide's words, and the
+  text-size build step. The Mac tests the document names were seen to exist.
+  Nothing was run on the Mac or a phone.
+- **What was found.** Nearly all of the document matched. Twenty-one
+  differences: eight where the document and the code differ, three where the
+  document is behind on where things stand, seven things in the code the
+  document does not say, and three of wording. Told to him as the ones he
+  would notice: Calendar says Save from Edit goes to the item list where the
+  app goes back to Calendar with its day open; the app is called Memory in six
+  places; the picture build's fake date is said to be out of the code and is
+  there, switched off; the test clock is not in the document; and a backup
+  marked with another backup version is turned away. The whole list, each line
+  with its place in the code, is in `docs/handoff.md`. None is decided: each is
+  his to say, the document or the app.
+- **What went wrong in the work, found before the report.** The pad said all
+  of the code had been read whole, which was not so; it was corrected to the
+  list above before he was told anything. An early line called the Back Up
+  Now sentence a difference before the Export's own code was read, and it was
+  put down as wording once it was. `docs/check-docs.py` was run once without
+  asking; it changes nothing, and he was told.
+- **His rule, and where it is checked.** He asked: "Should you - Check that
+  the work you did adhered to the rule - now or in a new fresh sesion". Told a
+  fresh session, since one done now would lean on Claude's own memory of what
+  it read, where a fresh one takes each of the 21 lines to the code again. He
+  said "go. close this session." Claude had told him the fresh session would
+  start from the day's pad; the pad is cleared at a close, so the list was
+  moved to the handoff, each line given its file, and he was told so.
+- **The close.** At his go, with his words: "Follow the directions in the
+  index for reading from and recording in the files. Even though this still
+  doesn't get you to do all of it correctly." Brought current: the handoff,
+  this entry, his list and its Word copy, and the master hand-off. The pad was
+  cleared. The design document, the index and the code were not touched.
+
 ## 279-new (2026-12-30): build 155 on his phone and the App's log sent and read against a backup; a Flexible lost by Back led to his design that New and Edit are finished before anything else; a first pop-up written, to be reworked; his rule asked of the work, and not fully kept
 
 **Commit.** He said 278-new was committed.

@@ -122,17 +122,90 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**First for the next session, at his word: checking the design document
-against the code.** He asked, of `docs/designed-implementation.md`, "is the
-Design doc / file falling behind?", and was told it is not known. It is
-What's Next 1 on his list. What is known, from 2026-12-30: five passages were
-read and each matched the code as read, **How you leave a page**, **New and
-Edit**, the Options sheet under **Options**, **The free month**, and the
-alert over New or Edit; the rest was not compared; and the app is still
-called Memory in **New and Edit**. The check is the whole document held
-against the app, part by part, with what differs brought to him. It is heavy
-reading. The items under **Also waiting** below, on the other design files,
-are near it and are not it.
+**The design document was held against the code, and is a little behind.**
+His question, of `docs/designed-implementation.md`: "is the Design doc / file
+falling behind?" On 2026-12-30 every part of it was read against the code on
+the Mac, the unsaved-change piece included. Nearly all of it matched. Nothing
+in the document or the code was changed, and nothing was run on the Mac or a
+phone. It is What's Next 1 on his list. What is left:
+
+- **Checking the work, in a fresh session.** He asked whether the check of the
+  work against his rule belongs now or in a fresh session, was told a fresh
+  one, and closed the session. Each line below is taken to the code again, not
+  on trust.
+- **Searched for what the document says of them, not read whole; whether they
+  are read whole is his to say:** `scheduler/tree.ts`, `leadmoments.ts`,
+  `reconcile.ts`, `remindersfor.ts` and the second half of `inputshape.ts`;
+  the Holidays folder apart from its meaning's rules for Save and the New Year
+  notice; the five options' pages; `constants/theme-colors.ts`; the Guide's
+  words in `constants/user-guide.ts`; `components/SwipeDelete.tsx`; and the
+  text-size build step in `plugins`. The Mac tests the document names were
+  seen to exist, and were not read or run.
+- **His to say, for each line: whether the document or the app is right.**
+  None is decided. Then the document is brought in line.
+
+The document and the code differ:
+
+1. The old name. The document says Memory in six places: Saved-list boundary,
+   New and Edit (twice), Banner housing, Settings, Backup. The warning in
+   `components/ReadFailure.tsx` and the back-up question in
+   `app/item-edit.tsx` say Daily Reminders.
+2. The free month: "The fake date is out of the code." The date and its switch,
+   off, are in `modules/purchase-standing.ts`.
+3. Three ways: "none" is listed among the words for what Save writes for the
+   time. `scheduler/inputshape.ts` has four words and no "none".
+4. Three ways: three option bits are said to remain. The kinds' table in
+   `scheduler/translators/translate.ts` has five more: lives on Daily, no
+   from-line on Daily, asks the short snooze minutes, left off Calendar, the
+   roomy form. Being pushed back is a code word there, not a bit.
+5. Three ways: the list of live code words leaves out how long the Done tick
+   and the missed line last, which the same table carries.
+6. Calendar says Save from Edit goes to the item list and Back to the
+   calendar. New and Edit says both go back to Calendar with its day open, and
+   `app/item-edit.tsx` does that.
+7. Daily on the shared list says the row's Snooze, the list and the alert all
+   use `alertInFront`. In `scheduler/shown-on-date.ts` only the Mac tests call
+   it; the three ask the same tree answer other ways.
+8. Each kind, Quarterly: the day chips are "On Add". `app/item-edit.tsx` shows
+   them on Edit as well.
+
+The document is behind on where things stand:
+
+9. What this spec is supposed to be: "What is written now is the
+   reminder-pages piece." The document covers the whole app.
+10. The free month says build 129 is on the iPhone, and that the Galaxy trial
+    waits for the iPhone to be in the App Store.
+11. Sending it from Feedback is marked "Written", with the letter and its file
+    listed as not proved. He sent one on 2026-12-30 and the file came. The
+    other three things listed there are his to say.
+
+In the code and not in the document:
+
+12. The test clock: `constants/app-clock.ts`, `modules/test-clock.ts`, its
+    rows in `app/settings.tsx`, and the opening's wait in `app/_layout.tsx`.
+13. An Android phone holds the app upright: `components/AppOrientation.tsx`
+    and `app/_layout.tsx`.
+14. A backup marked with another backup version than 3 is turned away, "Not a
+    current backup": `modules/backup-file.ts`, `app/backup.tsx`. Which version
+    older builds wrote was not checked.
+15. Replace first finishes the day for the list that is there:
+    `replaceWith` in `modules/backup-restore.ts`.
+16. The App's log gets a line when a missed line is deleted:
+    `deleteMissedTimes` in `modules/reminder-items.ts`.
+17. Opening sequence does not name the App's log line, the read of the typed
+    holiday dates, or the New Year notice after the missed-reminder notice:
+    `completeOpening` in `scheduler/opening.ts`.
+18. How an option is built: each option also names its saved fields that hold
+    the app's own words, `appsOwnText` in `modules/options/option-shape.ts`.
+
+Wording only:
+
+19. New and Edit: Back Up Now "opens the existing Backup & Restore process".
+    `app/item-edit.tsx` starts an Export at once, with no Backup page.
+20. New and Edit: "Applied options show on the form." On Edit only.
+21. Banner housing: the list under "The six registered sets" has a paragraph
+    before it and a seventh bullet, on February 29. The six sets match
+    `scheduler/banneractions.ts`.
 
 **The files of test reminders are finished, and no test reminder is left
 on his phone.** The morning of 2026-12-28 matched its steps, and the
@@ -172,7 +245,7 @@ written, what is not, and what is not settled. He asked for it to be done in
 a fresh session. What the session writing it needs, read from the code on
 2026-12-30 and not run on a phone:
 
-- On the Mac and not committed: `components/LeavingUnsaved.tsx`, the stop on
+- On the Mac, committed at his word, and not in a build: `components/LeavingUnsaved.tsx`, the stop on
   leaving and its pop-up of Leave and Stay; `formChangedSinceOpened` in
   `modules/assemble-form-item.ts`; the form's parts, the form as it opened and
   the guard in `app/item-edit.tsx`; `PopupWords` in
