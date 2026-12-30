@@ -2,6 +2,9 @@
 //
 // The visible form still decides which rows to show. This function only
 // decides which saved fields belong. It does not import React.
+//
+// Whether the form holds a change Save has not kept is asked here too, of
+// what Save would write, so leaving the form and Save cannot disagree.
 
 import {
     dateWriteCodeOf,
@@ -240,4 +243,40 @@ export function assembleFormItem(parts: AssembleFormParts): ReminderItem {
     if (trimmedNote) next.notes = trimmedNote;
     else delete next.notes;
     return next;
+}
+
+/**
+ * True when two saved values say the same: a thing by its fields, in
+ * whatever order they stand; a list in its own order; and a field holding
+ * nothing the same as a field left off, which is how saving writes it.
+ */
+function sameSaved(one: unknown, other: unknown): boolean {
+    if (Array.isArray(one) || Array.isArray(other)) {
+        return Array.isArray(one) && Array.isArray(other)
+            && one.length === other.length
+            && one.every((each, at) => sameSaved(each, other[at]));
+    }
+    if (typeof one === 'object' && one !== null && typeof other === 'object' && other !== null) {
+        const fields = one as Record<string, unknown>;
+        const otherFields = other as Record<string, unknown>;
+        return [...new Set([...Object.keys(fields), ...Object.keys(otherFields)])]
+            .every((field) => sameSaved(fields[field], otherFields[field]));
+    }
+    return one === other;
+}
+
+/**
+ * True when the form holds a change that Save has not kept: Save would now
+ * write a different reminder from the one it would have written from the
+ * form as the page opened it. Both are written as at one moment, so the
+ * moment itself is no difference. A choice made and put back is no change,
+ * since Save would write the same reminder again. Leaving the page asks
+ * this, in `components/LeavingUnsaved.tsx`.
+ */
+export function formChangedSinceOpened(
+    opened: AssembleFormParts,
+    now: AssembleFormParts,
+    nowMs: number = appNow(),
+): boolean {
+    return !sameSaved(assembleFormItem({ ...opened, nowMs }), assembleFormItem({ ...now, nowMs }));
 }

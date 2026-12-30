@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import { Cover } from '../components/Cover';
 import DateTimeControl from '../components/DateTimeControl';
-import { InputLabel } from '../components/lettering';
+import { useLeavingUnsaved } from '../components/LeavingUnsaved';
+import { InputLabel, PopupWords } from '../components/lettering';
 import { Card } from '../components/Card';
 import { Chip } from '../components/OptionPageParts';
 import { HeaderButton, PageFrame, PageHeader } from '../components/PageFrame';
@@ -32,7 +33,12 @@ import { DAY_NAMES, calendarDaysBetween, dayThatExistsOn, sameCalendarDay, saved
 import { saveReminderItem } from '../modules/reminder-items';
 import { quarterlyStepDaysOf, QUARTERLY_STEP_CHIPS, type QuarterlyStepCode } from '../scheduler/inputshape';
 import type { LeadReminder, ReminderItem, ReminderKind } from '../modules/reminder-types';
-import { assembleFormItem, weekdayShownOf } from '../modules/assemble-form-item';
+import {
+    assembleFormItem,
+    formChangedSinceOpened,
+    weekdayShownOf,
+    type AssembleFormParts,
+} from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import { ownPageOf } from '../modules/own-page';
 import { asParam, isYesParam, kindParamOf } from '../modules/page-params';
@@ -108,14 +114,6 @@ export default function ItemEditScreen() {
     const fromHelper = isYesParam(viaHelper);
     const startKind = kindParamOf(kind);
 
-    useFocusEffect(useCallback(() => {
-        let alive = true;
-        void addingAndChangingWaits().then((waits) => {
-            if (waits && alive) router.back();
-        });
-        return () => { alive = false; };
-    }, [router]));
-
     const [editKind, setEditKind] = useState<ReminderKind>(startKind);
     const [quarterlyStep, setQuarterlyStep] = useState<QuarterlyStepCode>('none');
     const [tempName, setTempName] = useState('');
@@ -165,7 +163,8 @@ export default function ItemEditScreen() {
 
     // The page underneath is still there as the person left it, and reads the
     // saved list again when it comes back into view, so Cancel, Back and Save
-    // simply go back to it (finding 106).
+    // simply go back to it (finding 106). With a change not saved, going back
+    // is stopped and asked about first, by `useLeavingUnsaved` below.
     const goBack = () => router.back();
 
     const afterSave = () => {
@@ -265,25 +264,54 @@ export default function ItemEditScreen() {
         }]);
     };
 
+    // The form as it stands: everything Save writes the reminder from.
+    const formParts: AssembleFormParts = {
+        existing,
+        id: itemId,
+        name: tempName.trim(),
+        editKind,
+        pendingDay,
+        pendingTime,
+        pendingDate,
+        datePicked,
+        timeSet,
+        reminders,
+        quarterlyStep,
+        optionValues,
+        note,
+    };
+
     // The reminder as Save writes it from the form as it stands. Save writes
     // it; the Options sheet, the quick list and the AM or PM check ask it, so
     // each answers for what Save keeps.
-    const formItem = (itemId: string): ReminderItem =>
-        assembleFormItem({
-            existing,
-            id: itemId,
-            name: tempName.trim(),
-            editKind,
-            pendingDay,
-            pendingTime,
-            pendingDate,
-            datePicked,
-            timeSet,
-            reminders,
-            quarterlyStep,
-            optionValues,
-            note,
+    const formItem = (): ReminderItem => assembleFormItem(formParts);
+
+    // The form as the page opened it, kept once: a new reminder's as it first
+    // stood, an existing one's as it was filled from the saved reminder. What
+    // the person changes after that is what Save has not kept.
+    const [openedParts, setOpenedParts] = useState<AssembleFormParts | null>(null);
+    if (openedParts === null && (isNew || existing !== null)) setOpenedParts(formParts);
+    const unsaved = openedParts !== null && formChangedSinceOpened(openedParts, formParts);
+
+    // Leaving with a change not saved asks first, whichever way the page is left.
+    const { leavingCheck, leaveFreely } = useLeavingUnsaved(
+        unsaved,
+        isNew
+            ? 'This reminder is not saved yet. To keep it, stay on this page and tap Save.'
+            : 'Your changes are not saved yet. To keep them, stay on this page and tap Save.',
+    );
+
+    // While adding and changing wait for the purchase, the app closes the page
+    // itself, and nothing on it can be saved, so it goes without being asked.
+    useFocusEffect(useCallback(() => {
+        let alive = true;
+        void addingAndChangingWaits().then((waits) => {
+            if (!waits || !alive) return;
+            leaveFreely();
+            router.back();
         });
+        return () => { alive = false; };
+    }, [router, leaveFreely]));
 
     // Save takes one tap until it has finished: while one save is under way,
     // or has succeeded and the page is leaving, another tap does nothing.
@@ -295,7 +323,7 @@ export default function ItemEditScreen() {
             savingRef.current = false;
             return;
         }
-        const next = formItem(itemId);
+        const next = formItem();
 
         const saved = await saveReminderItem(next);
         // Not saved, and said: the form stays as it is.
@@ -303,11 +331,13 @@ export default function ItemEditScreen() {
             savingRef.current = false;
             return;
         }
+        // Saved, so nothing is left to ask about when the page leaves.
+        leaveFreely();
         if (editingId) afterSave();
         else askToBackUp();
     };
 
-    const formNow = formItem(itemId);
+    const formNow = formItem();
     // The AM or PM check is asked when Save writes a time that the 12-hour
     // spinner set on this visit, and on a new reminder still at its opening
     // noon (Patrick's decision). A time typed on the 24-hour clock, or one
@@ -355,7 +385,7 @@ export default function ItemEditScreen() {
         }
         // An option can stop Save until it is put right; its button opens
         // that option's page.
-        const { offeredIds } = sheetCasesOfReminder(formItem(itemId));
+        const { offeredIds } = sheetCasesOfReminder(formItem());
         const stopping = saveStopOf(optionValues, offeredIds, { year: new Date(now).getFullYear() });
         if (stopping) {
             Alert.alert(
@@ -593,11 +623,12 @@ export default function ItemEditScreen() {
                         void persist();
                     }}
                 >
-                    <Text style={styles.checkText}>
+                    <PopupWords>
                         Make sure the morning or evening setting is the one you mean.
-                    </Text>
+                    </PopupWords>
                 </Popup>
             </Cover>
+            {leavingCheck}
         </KeyboardAvoidingView>
     );
 }
@@ -625,7 +656,6 @@ const makeStyles = (t: Theme) =>
         roomyTimeSection: { paddingVertical: 36, marginVertical: 8 },
         roomyNoteLabel: { marginTop: 28 },
         chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
-        checkText: { fontSize: 15, color: t.bodyText, marginBottom: 8 },
         modalBtns: {
             flexDirection: 'row',
             justifyContent: 'space-between',

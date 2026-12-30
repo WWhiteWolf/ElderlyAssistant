@@ -1,7 +1,8 @@
 // The shared lettering: the small gray label that sits over a box on the
-// form and in the pop-ups, the words a page shows for an empty list, and
-// the underlined words a person taps as a link. Each was written the same
-// in more than one file before it lived here.
+// form and in the pop-ups, the words a page shows for an empty list, the
+// plain sentence of a pop-up that asks before something is done, and the
+// underlined words a person taps as a link. Each is written here once, for
+// every file that shows it.
 
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import type { ReactNode } from 'react';
@@ -34,6 +35,12 @@ export function InputLabel({
 export function EmptyListWords({ children }: { children: ReactNode }) {
     const styles = makeStyles(useTheme());
     return <Text style={styles.empty}>{children}</Text>;
+}
+
+/** A plain sentence in a pop-up that asks before something is done. */
+export function PopupWords({ children }: { children: ReactNode }) {
+    const styles = makeStyles(useTheme());
+    return <Text style={styles.popupWords}>{children}</Text>;
 }
 
 /**
@@ -70,5 +77,6 @@ const makeStyles = (t: Theme) =>
             paddingTop: 28,
             lineHeight: 22,
         },
+        popupWords: { fontSize: 15, color: t.bodyText, marginBottom: 8 },
         link: { fontSize: 15, color: t.link, fontWeight: '600', textDecorationLine: 'underline' },
     });

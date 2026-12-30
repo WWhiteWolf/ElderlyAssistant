@@ -1,5 +1,5 @@
 DAILY REMINDERS — PENDING WORK, plain-language list
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 This is the "what's still left" list in everyday words. Nothing here
 is urgent. You are the only reader, so this list says you.
@@ -20,13 +20,52 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. YOU. A privacy page for Daily Reminders. The store page says "Data
+1. CHECKING THE DESIGN DOCUMENT AGAINST THE CODE. First for the next
+   session, at your word on December 30. You asked whether the design
+   document is falling behind the app, and I could not say. That day I
+   read five passages of it: leaving a page, New and Edit, the Options
+   page, the free month, and alerts over Edit. Each matched the code as I
+   read it. The rest of the document was not compared. The app is still
+   called by its old name, Memory, in at least one of those passages. The
+   check is to hold the whole document against the app, part by part, and
+   bring you what differs.
+2. YOU. A privacy page for Daily Reminders. The store page says "Data
    Not Collected", and its privacy link goes to the Mystery Clues Track
    Sheet page, which says it covers that app only. A draft of a page for
    Daily Reminders is written and waits for you. It is in
    docs/connect-submit.md, with four points that are yours to say.
    - Whether "Data Not Collected" can stand once the button that sends
      the App's log is in a build on the store.
+3. EDIT AND NEW ARE FINISHED BEFORE ANYTHING ELSE. Your design of December
+   30: the ordinary practice for a page that must be finished first, which
+   you meet all the time and which is not to be reinvented. While Edit or
+   New is open:
+   - Save keeps the change and leaves.
+   - Cancel or Back, with nothing changed, leaves at once.
+   - Cancel or Back, with something changed, brings a pop-up that offers
+     Leave or Save, so you do not have to go back into the page to save.
+   - Nothing else covers the page or takes it away.
+   - A tap on an alert, on its words or on one of its buttons, does
+     nothing until the page is closed. The alert stays on the phone's list
+     to be pulled down and acted on afterward.
+   - The New Year notice waits until the page is closed.
+   - Yours to say: the payment notice's Back up button. The design of the
+     free month says Backup stays available from that notice, and the
+     button opens the Backup page over whatever page is open. I listed "no
+     Back up button over Edit" for you and you did not change it, but I
+     never showed you that it goes against that earlier design.
+   - An alert that comes due while the page is open is as you ruled on
+     December 13: it makes its sound and waits on the phone's list, and
+     does not drop down over the page. You did not change that.
+   After the free month, with the app not paid for, no change is allowed,
+   as now: the page does not open, and one already open closes by itself.
+   What brought it up: you turned Flexible on in Options, saw it on the
+   Edit page, tapped Back, and it was dropped without a word.
+   Where it stands: a first part is written on the Mac, under Waiting to Be
+   Built 1, and is to be reworked. The rest is not written. It is for a
+   fresh session.
+   Not checked yet: whether the iPhone takes an alert off its list when it
+   is tapped. If it does, the app has to put it back.
 
 PENDING
 ------------------------------------------------------------------
@@ -52,62 +91,27 @@ Each of these is written on the Mac and needs a new build before you can
 try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
 
-1. SENDING THE APP'S LOG FROM FEEDBACK. Written on December 29, from its
-   build sheet. A user can email you errors, problems and faults, so you
-   can get them diagnosed and fixed. It needs a new build before you can
-   try it: the mail part and the device part are new to the build.
-   What you will see:
-   - On Feedback, under the rating: the heading "If something went
-     wrong", two sentences, the link "What is sent, and how to describe a
-     reminder", and the button "Send with App's Log".
-   - The link opens the User's Guide at a new section, "Sending the App's
-     log". Back returns to Feedback with what you typed still there.
-   - The button opens a letter to you in the phone's own Mail, holding
-     the form's five answers, with one file attached. The file holds the
-     whole App's log, your reminders and Settings as they stand, and the
-     app and phone details. Names and typed notes are X-ed out.
-   - When Mail is not set up, a message says so, with OK and Open the
-     Guide.
-   The lines to try are in the build sheet,
-   docs-ref/build-sheets/build-sheet-send-app-log.md, under "What Patrick
-   tries on his phone". They come onto this list under Built & To Be
-   Tested when the build is on your phone.
-   Yours to read, since they came after you agreed to the words:
-   - The Guide's new section, word for word. It is my draft, and yours
-     to rewrite with the rest of the Guide.
-   - The message when the file cannot be made: "The App's log was not
-     sent. Something went wrong while preparing it. Nothing was sent."
-   - What stands in the file where typed words were: "X-ed out, 9
-     characters". A reminder you deleted reads "Daily 5 (deleted)".
-   - On an Android phone the message about Mail would still say "the
-     iPhone's own Mail app".
-   - The file also says how far the phone's clock is from world time, so
-     the times in it can be read as you saw them.
-   - When a reminder is changed or deleted, the log also keeps how it
-     was set until then, so a fault from before the change can still be
-     found.
-   - The app's build settings have a line for the mail part. It lets an
-     app ask which mail apps are on the phone. The app never asks. It is
-     as Expo sets it.
-   Written with it, at your go, after you asked whether the work kept
-   your rule. Nothing you see changes from any of these:
-   - The look of underlined words you tap is written once. It was
-     written the same in three places: the new link on Feedback, "More
-     about…" on Options, and the date you tap under Holidays.
-   - A sending that fails, and an Export that fails, each leave a line in
-     the App's log saying what went wrong.
-   - A check on the Mac fails when the Guide in the app and the Guide
-     document differ.
-   - The app's own removal of a Bucket List line keeps the reminder whole
-     in the App's log, as Delete does.
-   Before the build, for you to know: Expo's own check lists five of its
-   parts one small step behind the set. None is one of the new ones, and I
-   did not touch them.
+1. A WARNING BEFORE LEAVING EDIT OR NEW WITH A CHANGE NOT SAVED. Written
+   on December 30. It is the first part of What's Next 3, and it is to be
+   reworked before it goes in a build.
+   As it is written now:
+   - With a change not saved, Cancel, Back, and an Android phone's own
+     back button bring a pop-up titled "Leave This Page?", with Leave and
+     Stay.
+   - With nothing changed, Cancel and Back leave as they do now.
+   - A change means Save would keep something different from when the
+     page opened. A choice made and put back brings no pop-up.
+   - After Save, the page leaves without asking.
+   What is to change in it, by your word: the pop-up offers Leave and Save
+   in place of Leave and Stay. My draft words for that, yours to change:
+   the title "Save Before Leaving?"; on Edit, "Your changes are not saved
+   yet."; on New, "This reminder is not saved yet."
+   The checks on the Mac pass. Nothing of it has been seen on a phone.
 
 
 BUILT & TO BE TESTED
 ------------------------------------------------------------------
-Each of these is on your phone, in build 153. The build an item names is
+Each of these is on your phone, in build 155. The build an item names is
 the one it first came in. What
 is left of each is trying it. What each one changed is in What is done,
 and the fuller story is in docs/handoff-history.md.
@@ -127,8 +131,8 @@ of it.
   was found in it, and it is under Noted, Not Started.
 Each line below is yours to try with any reminder, when you like.
 
-1. WHAT TO LOOK FOR ON YOUR PHONE. Build 153 is on it. What is left to
-   see, besides items 2 to 32 here:
+1. WHAT TO LOOK FOR ON YOUR PHONE. Build 155 is on it. What is left to
+   see, besides items 2 to 33 here:
    - Taking a reminder's time off takes a waiting snooze away too, and a
      Delay tapped after midnight on last night's Daily no longer saves a
      snooze that could never sound. No test is set up for those two.
@@ -560,6 +564,87 @@ Each line below is yours to try with any reminder, when you like.
    try: open each page in turn and watch the bottom of the header stay put;
    turn the phone on Home and on Chalendar.
 
+33. SENDING THE APP'S LOG FROM FEEDBACK. On your phone in build 155. A user
+   can email you errors, problems and faults, so you can get them diagnosed
+   and fixed.
+   What you will see:
+   - On Feedback, under the rating: the heading "If something went
+     wrong", two sentences, the link "What is sent, and how to describe a
+     reminder", and the button "Send with App's Log".
+   - The link opens the User's Guide at a new section, "Sending the App's
+     log". Back returns to Feedback with what you typed still there.
+   - The button opens a letter to you in the phone's own Mail, holding
+     the form's five answers, with one file attached. The file holds the
+     whole App's log, your reminders and Settings as they stand, and the
+     app and phone details. Names and typed notes are X-ed out.
+   - When Mail is not set up, a message says so, with OK and Open the
+     Guide.
+   Shown on December 30: you sent one from Feedback. The letter came with
+   its subject, the five answers, the line about the App's log, and one
+   file. The file was read on the Mac beside your Export of the same
+   morning. No reminder name, note or name of yours is anywhere in it.
+   Every reminder is whole, under its kind and its place on its page.
+   Your Settings, the phone, its system and the build are there. A
+   reminder you changed is kept as saved and as it was before. The
+   sending has its line. Export Backup still works.
+   Left to try:
+   - The look of the new block on Feedback, with Cancel and Send Feedback
+     at its foot as before.
+   - Type something in Feedback, tap the link, then tap Back on the
+     Guide. The Guide should open at "Sending the App's log", and what
+     you typed should still be there.
+   - Tap Send with App's Log, then close the letter without sending it.
+     Feedback should still be there, with what you typed.
+   - After a letter is sent, Feedback should be gone.
+   - Add a new reminder, then send again or export. The file should hold
+     the new reminder whole.
+   - Save a sent file into Files on the iPhone and pick it in Replace
+     from Backup. It should say "Not a backup from this app".
+   - Send Feedback, the button that was there before, should open a
+     letter with no file.
+   - The foot of Settings should show the app's name and version as
+     before.
+   - The message when Mail is not set up can be seen only by taking your
+     mail accounts off Mail for a minute, which is yours to choose.
+   Yours to say:
+   - Whether each page's Log and the order of your Home badges belong in
+     the sent file. A backup has them, and the sent file does not.
+   Yours to read, since they came after you agreed to the words:
+   - The Guide's new section, word for word. It is my draft, and yours
+     to rewrite with the rest of the Guide.
+   - The message when the file cannot be made: "The App's log was not
+     sent. Something went wrong while preparing it. Nothing was sent."
+   - What stands in the file where typed words were: "X-ed out, 9
+     characters". A reminder you deleted reads "Daily 5 (deleted)".
+   - On an Android phone the message about Mail would still say "the
+     iPhone's own Mail app".
+   - The file also says how far the phone's clock is from world time, so
+     the times in it can be read as you saw them.
+   - When a reminder is changed or deleted, the log also keeps how it
+     was set until then, so a fault from before the change can still be
+     found.
+   - The app's build settings have a line for the mail part. It lets an
+     app ask which mail apps are on the phone. The app never asks. It is
+     as Expo sets it.
+   Written with it, at your go, after you asked whether the work kept
+   your rule. Nothing you see changes from any of these:
+   - The look of underlined words you tap is written once. It was
+     written the same in three places: the new link on Feedback, "More
+     about…" on Options, and the date you tap under Holidays.
+   - A sending that fails, and an Export that fails, each leave a line in
+     the App's log saying what went wrong.
+   - A check on the Mac fails when the Guide in the app and the Guide
+     document differ.
+   - The app's own removal of a Bucket List line keeps the reminder whole
+     in the App's log, as Delete does.
+   For you to know: Expo's own check lists five of its parts one small
+   step behind the set. None is one of the new ones, and I did not touch
+   them.
+   Found along the way: your Weekly set for Friday at noon was made
+   Flexible in an earlier build, which saved that as a word the app no
+   longer reads. The app treats it as not Flexible. To make it Flexible,
+   turn Flexible on in its Options, then tap Save on the Edit page.
+
 NOTED, NOT STARTED
 ------------------------------------------------------------------
 1. The name of the previous app in the upper left is drawn wrong and
@@ -624,6 +709,20 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+351. 279-new (2026-12-30) — Build 155 is on your phone, and you sent the
+    App's log to yourself from Feedback. The letter came with its file,
+    and the file was read on the Mac beside a backup: no name or note is
+    in it, and every reminder is whole. Your Friday Weekly was found to
+    carry an old word for Flexible that the app no longer reads. You
+    turned Flexible on, tapped Back, and it was dropped without a word,
+    which led to your design: Edit and New are finished before anything
+    else. A first pop-up for it is written on the Mac, with Leave and
+    Stay, and is to be reworked to Leave and Save. You asked whether the
+    work kept your rule. It did not, fully: one way of leaving the page
+    was not traced, and some things were told as fact before they were
+    checked. The rest of the design waits for a fresh session. First for
+    the next session, at your word: checking the design document against
+    the code.
 350. 278-new (2026-12-29) — The code for sending the App's log to you is
     written, from its build sheet, and the three Expo parts are installed.
     The Mac tests pass. You asked twice whether the work kept your rule.

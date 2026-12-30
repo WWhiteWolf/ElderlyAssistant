@@ -1117,6 +1117,47 @@ page was never taken down; it reads the saved list again as it comes
 back into view. From Helper the page underneath is the Helper pop-up,
 so Save goes to the item's own page instead, with its row outlined.
 
+**New and Edit are finished before anything else** (Patrick: "Many moves
+are block for me when something important is still open. I am telling you I
+want that here"; and "there is a common practice for this that I run into
+all the time. It should not need to be reinvented"). While the form is open:
+
+- Save keeps the change and leaves.
+- Cancel or Back, with nothing changed, leaves at once.
+- Cancel or Back, with something changed, brings a pop-up that offers Leave
+  or Save (Patrick), so the person does not go back into the form to save.
+  Save there is the form's own Save, with every check it makes.
+- Nothing else covers the form or takes it away. A tap on an alert, on its
+  words or on one of its buttons, does nothing until the form is closed, and
+  the alert stays on the phone's list to be pulled down and acted on
+  (Patrick). The New Year notice waits until the form is closed (Claude's
+  reading of his rule, shown to him and left as it was).
+- After the free month, with the app not paid for, no change is allowed
+  (Patrick; **The free month**). As the code stands, the form does not open,
+  one already open closes by itself with no pop-up, and Save brings the
+  payment notice.
+
+A change is what Save would write differently from the form as the page
+opened it, asked of `formChangedSinceOpened` in
+`modules/assemble-form-item.ts`, so leaving and Save cannot disagree. A
+choice made and put back is no change. The stop on leaving is the router's
+own, `usePreventRemove`, used in `components/LeavingUnsaved.tsx`. It stops
+every move that would take the page away, an Android phone's back button
+included, and hands back the stopped move to carry on with.
+
+Written so far: the stop on leaving, with a pop-up of Leave and Stay, which
+is to become Leave and Save. Not written: the alert's taps waiting, and the New
+Year notice waiting. Not settled:
+whether a tap made on an alert while the form is open is carried out by the
+app when the form closes, or the alert is put back on the list to be tapped
+again; whether the iPhone takes a tapped alert off its list, which has not
+been checked; and the payment notice's Back up button. **The free month**
+says Backup stays available from that notice, and the button opens Backup
+over whatever page is open. Claude's reading of his rule was that the notice
+shows no Back up over the form, and it was shown to him in a short list he
+did not change, but the two were never put side by side for him. It is his
+to say.
+
 **An alert that comes due while New or Edit is open does not drop down
 over it** (Patrick). It goes to the phone's notification list with its
 buttons, and waits there until the person goes looking for it. Its sound

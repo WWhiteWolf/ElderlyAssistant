@@ -17,6 +17,106 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 279-new (2026-12-30): build 155 on his phone and the App's log sent and read against a backup; a Flexible lost by Back led to his design that New and Edit are finished before anything else; a first pop-up written, to be reworked; his rule asked of the work, and not fully kept
+
+**Commit.** He said 278-new was committed.
+
+**The goal.** His opener: `279-new Memory SENDING THE APP'S LOG TO ME phone
+test.`, with the master hand-off, the handoff and the index to read by hand,
+and no edits without an explicit go. The road was laid out with a
+follow-along file in it; he had build 155 on his phone already, had sent
+one, and said he did not need the file.
+
+- **The sending, tried.** He sent the App's log to himself from Feedback and
+  showed the letter: its subject, the five answers, the line about the App's
+  log, and one file. He saved the file to Downloads on the Mac, and then, at
+  his own suggestion, his Export of 11:48 the same morning beside it. Held
+  against each other: all 62 reminders in both, in the same order, every
+  field the same but the name and the note; the Settings the same; the App's
+  log the same line for line, with the line for the sending added; each X-ed
+  out count the real length; none of 92 real names and notes anywhere in the
+  sent file; one stand-in name for a reminder everywhere in it; and a
+  reminder changed in build 155 held as saved and as it was. Claude first
+  took "the normal log" to mean the page Logs, and he meant the backup file.
+- **In a backup and not in the sent file.** Each page's Log, and the order of
+  the Home badges. Whether either belongs there was put to him and not
+  answered; it is on his list.
+- **The old word for Flexible.** One setting in the sent file was X-ed out as
+  8 characters. Claude called it a fault before reading the code. The backup
+  showed the word, `weeklyTiming: 'flexible'`, on his third Weekly, and the
+  code showed that nothing reads it any more: Flexible is saved as a switch,
+  and the sent file X-es out any text it does not know, on purpose. It was
+  not a fault in the sending. What it meant on his phone was left out of the
+  first answer, and he asked for it: that Weekly is treated as not Flexible,
+  and the backup showed a Done on a Saturday leaving the next alert on
+  Friday.
+- **Flexible turned on and lost.** He turned Flexible on and sent a second
+  Export. It showed no switch and no change saved, only a Done. Asked, he
+  said Flexible was showing on the Edit page, and then that he had tapped
+  Back, not Save. The Edit page shows a choice made in Options at once, keeps
+  it only at Save, and Back and Cancel dropped it without a word. The app's
+  own Save code, run on the Mac against that Weekly, does write the switch.
+- **The warning, at his word.** "Add the warning when leaving Edit with
+  unsaved changes." Written under the rules for changing code: the stop on
+  leaving is the router's own, `usePreventRemove`, in a piece of its own,
+  `components/LeavingUnsaved.tsx`; a change is what Save would write
+  differently from the form as it opened, `formChangedSinceOpened` in
+  `modules/assemble-form-item.ts`; the pop-up's plain sentence has one home,
+  `PopupWords`, which Edit's Before Saving pop-up reads too; and nine tests
+  hold what counts as a change. The pop-up offered Leave and Stay. The Mac
+  tests were 1136 passed, and the type check and the lint said nothing.
+- **His rule, asked of the work.** "Check, did the work adhere to this rule?"
+  It did not, fully. One way of leaving had not been traced: with the
+  reminder's page opened over Edit by a tap on an alert's words, Home would
+  bring the pop-up over the wrong page and open Home with Edit left
+  underneath. Two things had been told as fact before they were followed
+  through the installed code, the Android back button and the page leaving
+  after Save; both were then followed and hold by the code, not tried. The
+  check for a change was timed on his 62 reminders, at about a hundredth of a
+  millisecond each.
+- **His design.** He set the pop-up to offer Leave or Save, "without making
+  the user go back into the Edit/New Modal". Asked how a tap on a banner
+  would go, he was shown that the reminder's page opens over Edit, has Home
+  and no Back, and leaves the first Edit out of reach. His answer, given more
+  than once as Claude kept listing cases: "Many moves are block for me when
+  something important is still open. I am telling you I want that here", and
+  "there is a common practice for this that I run into all the time. It
+  should not need to be reinvented." A tap on an alert does nothing until
+  Edit or New is closed, its buttons included; Back with no changes leaves;
+  after the free trial no change is allowed. The design is in
+  `docs/designed-implementation.md` under **New and Edit**, and is What's
+  Next 3 on his list.
+- **The ruling Claude called changed.** Asked what he wanted to see when an
+  alert comes due with Edit open, he said "It should drop down, time out, and
+  stay on the list." Claude wrote that this replaced his ruling of
+  2026-12-13, and he answered "What do you mean? I never said to change my
+  earlier ruling." The ruling stands, and the sentences are kept in the
+  handoff to be squared with him when the work is written.
+- **A fresh session for the rest.** Claude said the session had grown long
+  and that the alert's taps are heavy work in the place every tap passes
+  through; asked "Should you wait for a fresh session?", it said yes. The
+  pop-up as written stays on the Mac, to be reworked to Leave and Save.
+- **How he asked to be told.** After the record was written he asked for it
+  again "in concise and complete plain english sentences with no shorthand,
+  shortcuts, code, or jargon. With opening sentences and bullets."
+- **The record.** At his go, the day's pad and his list; then, at a second
+  go, the design, the Guide note, the test count, the handoff, this entry,
+  the master hand-off and the Word copy of his list. One standing ruling
+  went into the handoff, in his words: a common practice is built as it is,
+  not reinvented. Two more that Claude added were taken out again at his
+  word: one was already in his rules, and the other was Claude's wording and
+  not his.
+
+- **The design document.** He asked, "much more importantly, is the Design
+  doc / file falling behind?" He was told it is not known: five passages had
+  been read that day and matched the code as read, and the rest was not
+  compared. At the close he set it first: "put Checking the design doc
+  against the code as first for next session." It is What's Next 1 on his
+  list, and the first open item in the handoff.
+
+**Not committed at the close.** The code of the first pop-up, and the
+documents. The commit texts were drafted at his word.
+
 ## 278-new (2026-12-29): the code for sending the App's log written from its build sheet, the three Expo parts installed; his rule asked of the work twice, the link's look made one, and a failed sending, the Guide's two copies and the Bucket List removal put right
 
 **Commit.** He said 277-new was committed.

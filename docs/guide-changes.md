@@ -212,6 +212,18 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   with its buttons. The rule is in `docs/designed-implementation.md`, under
   New and Edit.
 
+## Leaving New or Edit with a change not saved
+
+- Save, Cancel and Back: the guide says "Cancel leaves everything as it
+  was." With a change not saved, Cancel or Back first brings a pop-up that
+  offers Leave or Save. With nothing changed, they leave at once. The pop-up's
+  words are Claude's drafts until Patrick approves them, and the pop-up is
+  not in a build yet.
+- Banners: a tap on an alert, on its words or on one of its buttons, does
+  nothing while New or Edit is open, and the alert stays on the phone's list
+  to be acted on afterward. Not written yet. The rule is in
+  `docs/designed-implementation.md`, under New and Edit.
+
 ## Backups carry the logs, and Replace and Merge each have a job
 
 - A backup now carries each page's log, with the reminders, the Settings,

@@ -15,16 +15,16 @@ the app. The id stays `com.molliedog.ElderlyAssistant`. Version 1.1.0,
 build 128, is on the App Store. Version 1.2.0 stays off the App Store. The
 App Store pages, pictures and build history are in `docs/connect-submit.md`.
 
-**Build 153, from Expo's 58 set, is on his phone, and it carries the header
-piece and the Home badges' fix. Reminders Test, the test clock build, is not
-on it: its Clock tests were run on 2026-12-26, every one matched, and he
-deleted it from his phone that evening.** From April 2027 an
+**Build 155, from Expo's 58 set, is on his phone, and it carries the header
+piece, the Home badges' fix and the sending of the App's log. Reminders Test,
+the test clock build, is not on it: its Clock tests were run on 2026-12-26,
+every one matched, and he deleted it from his phone that evening.** From April 2027 an
 upload has to be built with the iOS 27 tools, which is that set; build 128,
 from the 54 set, does not have to be replaced for it. What is on his phone
 to try is Built & To Be Tested in `docs/pending.txt`, the Expo move's own
-tries under its item 26. Sending the App's log from Feedback is written and
-waits for a build, under On the Mac, Waiting to Be Built. What is open is
-under **What is open** below.
+tries under its item 26. The first part of his design for New and Edit is
+written on the Mac and is to be reworked, under On the Mac, Waiting to Be
+Built. What is open is under **What is open** below.
 
 ## Standing rulings
 
@@ -48,6 +48,12 @@ These are the rulings needed every session. The rest are in
   the piece's report says what the check found, or that it found nothing. He
   may ask for the check again; the answer is a real second look, not a
   repeat of "nothing found".
+- **A common practice is built as it is, not reinvented** (Patrick: "there is
+  a common practice for this that I run into all the time. It should not need
+  to be reinvented"). When he names a behaviour he meets everywhere, such as
+  a page that must be finished before anything else, it is built whole, with
+  what the installed parts already offer for it, and he is not walked through
+  its cases one question at a time.
 - **A build sheet is done only when the sitting after it can do the work
   from the sheet alone, reading nothing else** (Patrick). It carries the
   changes themselves, word for word, checked before it is called done.
@@ -116,6 +122,18 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
+**First for the next session, at his word: checking the design document
+against the code.** He asked, of `docs/designed-implementation.md`, "is the
+Design doc / file falling behind?", and was told it is not known. It is
+What's Next 1 on his list. What is known, from 2026-12-30: five passages were
+read and each matched the code as read, **How you leave a page**, **New and
+Edit**, the Options sheet under **Options**, **The free month**, and the
+alert over New or Edit; the rest was not compared; and the app is still
+called Memory in **New and Edit**. The check is the whole document held
+against the app, part by part, with what differs brought to him. It is heavy
+reading. The items under **Also waiting** below, on the other design files,
+are near it and are not it.
+
 **The files of test reminders are finished, and no test reminder is left
 on his phone.** The morning of 2026-12-28 matched its steps, and the
 results are in `docs/testing.md`. B6 and 1st Test are off his phone, at his
@@ -132,28 +150,72 @@ purpose and stay for the things each tells him; whether they come off is his
 to say. Items 15 and 24 wait for the free month to end. Whether Test 7's
 tick showed the morning after was never said, and Test 7 is off his phone.
 
-**Sending the App's log from Feedback is written, and waits for a build.**
+**Sending the App's log from Feedback is on his phone, and he sent one.**
 Its purpose, his: "The App Log can be employed by the user to email me
-errors/problems/faults, so I can get them diagnosed and fixed." The code went
-in from `docs-ref/build-sheets/build-sheet-send-app-log.md`, which is its
-record, and the three Expo parts are installed; the mail part and the device
-part are new to the build, so nothing of it can be tried before a new build is
-on his phone. How it is met is in `docs/designed-implementation.md` under
-**The App's log**. The code differs from the sheet's blocks in four places,
-each made at his go after he asked whether the work kept his rule: the look of
-an underlined link has one home; a sending or an Export that fails leaves a
-line in the App's log; a Mac test holds the Guide's two copies together; and
-the app's own removal of a Bucket List line keeps the reminder whole.
-When the build is on his phone, the lines to try move from the sheet, under
-"What Patrick tries on his phone", onto his list under Built & To Be Tested;
-until then the piece is On the Mac, Waiting to Be Built 1. Not proved, since
-it needs the phone: the letter opening with its file, the Guide opening at
-its section, Feedback stepping aside and coming back, and the two failure
-lines. Still his to say, each on his list: the words written after he agreed
-to the drafts; the Mail message's iPhone wording on an Android phone; and the
-privacy page, which is What's Next 1.
+errors/problems/faults, so I can get them diagnosed and fixed." On 2026-12-30
+the letter came with its file, and the file was held on the Mac against his
+Export of the same morning: no name or note in it, every reminder whole, the
+Settings and the phone's details there, a changed reminder kept as saved and
+as it was. What is left to try is on his list under Built & To Be Tested 33,
+taken from `docs-ref/build-sheets/build-sheet-send-app-log.md`, under "What
+Patrick tries on his phone". How it is met is in
+`docs/designed-implementation.md` under **The App's log**. Still his to say,
+each on his list: the words written after he agreed to the drafts; the Mail
+message's iPhone wording on an Android phone; whether each page's Log and the
+order of the Home badges belong in the sent file, which a backup has and the
+sent file does not; and the privacy page, which is What's Next 2.
 
-**Seen before the next build, not touched.** Expo's own check,
+**New and Edit are finished before anything else: his design, partly
+written.** It is What's Next 3 on his list, and the design is in
+`docs/designed-implementation.md` under **New and Edit**, with what is
+written, what is not, and what is not settled. He asked for it to be done in
+a fresh session. What the session writing it needs, read from the code on
+2026-12-30 and not run on a phone:
+
+- On the Mac and not committed: `components/LeavingUnsaved.tsx`, the stop on
+  leaving and its pop-up of Leave and Stay; `formChangedSinceOpened` in
+  `modules/assemble-form-item.ts`; the form's parts, the form as it opened and
+  the guard in `app/item-edit.tsx`; `PopupWords` in
+  `components/lettering.tsx`; and nine tests in
+  `scheduler/tests/assembleform.test.ts`. The Mac tests pass and the type
+  check is silent. None of it has been seen on a phone.
+- The rework: the pop-up offers Leave and Save, with Save the form's own
+  Save, and Stay goes. Claude's draft words, his to change: the title "Save
+  Before Leaving?"; on Edit, "Your changes are not saved yet."; on New, "This
+  reminder is not saved yet."
+- Three things can put a page over Edit or clear it without a tap on Edit's
+  own buttons: a tap on an alert's words, which opens the reminder's page on
+  top, in `app/_layout.tsx`; the New Year notice's Enter dates, which opens
+  Holiday Dates on top; and the payment notice's Back up, which opens Backup
+  on top. The reminder's page has Home and no Back, and Home is two moves, in
+  `components/PageFrame.tsx`. With a page over Edit, the guard as written
+  would ask over the wrong page; under his design nothing opens over Edit.
+- The payment notice's Back up button is his to say. The design's section on
+  the free month says Backup stays available from that notice. "No Back up
+  over Edit" was Claude's reading, listed for him and not changed by him, but
+  the two were never put side by side for him.
+- `modules/alert-showing.ts` already knows whether New or Edit is in view.
+- A tap on an alert is written down as handled before its work is done, and
+  only the last one is kept, in `scheduler/opening.ts`. A tap made to wait
+  must not be lost if the phone closes the app while Edit is open.
+- A late Done is taken as a late Done, in `modules/taps.ts`.
+- Edit fills its form once and Save writes the reminder from that copy, so a
+  Done, Snooze or Skip from an alert on the same reminder while Edit is open
+  is written over by Save. With the alert's taps waiting, that way goes.
+- His sentences on the alert, to be squared with him and not assumed: "The
+  alert should time out and go off the screen while staying on the list to be
+  pulled down and acted on"; then, asked what he wanted to see, "It should
+  drop down, time out, and stay on the list"; then "I never said to change my
+  earlier ruling." His ruling of 2026-12-13 stands: an alert does not drop
+  down over New or Edit.
+
+**His Weekly for Friday at noon carries an old word for Flexible.** It has
+`weeklyTiming: 'flexible'` from an earlier build and no `flexible` switch, so
+the app treats it as not Flexible, and the sent file X-es the old word out as
+text it does not know, which is the file's rule working. He was told how to
+turn Flexible on again; whether he has is his to say.
+
+**Seen, not touched.** Expo's own check,
 `npx expo install --check`, lists five parts one small step behind the set:
 expo, expo-linking, expo-router, expo-sharing and expo-splash-screen. None is
 one of the three new parts. He has been told.

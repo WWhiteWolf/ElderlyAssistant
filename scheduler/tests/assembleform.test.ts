@@ -1,8 +1,9 @@
 // Tests that Save writes from the table.
 
-import { assembleFormItem, type AssembleFormParts } from '../../modules/assemble-form-item.ts';
+import { assembleFormItem, formChangedSinceOpened, type AssembleFormParts } from '../../modules/assemble-form-item.ts';
 import { emptyOptionValues } from '../../modules/options/all-options.ts';
 import { NO_TIME_HOUR, NO_TIME_MINUTE, timeOfDayOf } from '../../constants/dates.ts';
+import { QUARTERLY_STEP_CHIPS } from '../../scheduler/inputshape.ts';
 import { assert, assertSame, test } from './runner.ts';
 
 function parts(changes: Partial<AssembleFormParts> & Pick<AssembleFormParts, 'editKind'>): AssembleFormParts {
@@ -471,6 +472,148 @@ export function runAssembleFormTests(): void {
             [weekly.holidayMove, weekly.holidayState, weekly.holidayIds, weekly.customHolidays],
             [undefined, undefined, undefined, undefined],
             'Weekly has no Holidays',
+        );
+    });
+
+    // Leaving New or Edit asks before a change is dropped. These hold what
+    // counts as a change: what Save would write differently.
+    const ALL_KINDS = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'appointments', 'birthdays'] as const;
+    const A_MOMENT = new Date(2026, 8, 13, 18, 0, 0, 0).getTime();
+    const A_LATER_MOMENT = new Date(2026, 8, 20, 9, 0, 0, 0).getTime();
+
+    /** The form of a saved reminder as the page opens it: the values it was saved from. */
+    function openedOnSaved(changes: Partial<AssembleFormParts> & Pick<AssembleFormParts, 'editKind'>): AssembleFormParts {
+        const first = parts(changes);
+        return { ...first, existing: assembleFormItem({ ...first, nowMs: A_MOMENT }) };
+    }
+
+    test('A form left as the page opened it holds no change, on every kind, new or saved', () => {
+        const readAsChanged = ALL_KINDS.filter((editKind) => {
+            const fresh = parts({ editKind });
+            const saved = openedOnSaved({ editKind });
+            return formChangedSinceOpened(fresh, { ...fresh }, A_LATER_MOMENT)
+                || formChangedSinceOpened(saved, { ...saved }, A_LATER_MOMENT);
+        });
+        assertSame(readAsChanged, [], 'the kinds that read as changed with nothing touched');
+    });
+
+    test('Each thing Save keeps is a change once it differs: on an Appointment', () => {
+        const opened = openedOnSaved({ editKind: 'appointments' });
+        const changes: Record<string, Partial<AssembleFormParts>> = {
+            'the name': { name: 'Take the capsules' },
+            'the date': { pendingDate: new Date(2026, 5, 11, 9, 30, 0, 0), datePicked: true },
+            'the time': { pendingTime: { hour: 9, minute: 15 } },
+            'an early reminder taken off': { reminders: [] },
+            'an early reminder put on': {
+                reminders: [...opened.reminders, { id: 'r2', amount: 1, unit: 'hours', kind: 'offset' }],
+            },
+            'the note': { note: 'With food' },
+            'an option': {
+                optionValues: {
+                    ...emptyOptionValues(),
+                    holidays: { holidayMove: 'after', holidayState: 'NY', holidayIds: ['christmas'], customHolidays: [] },
+                },
+            },
+        };
+        const notSeen = Object.keys(changes).filter((what) =>
+            !formChangedSinceOpened(opened, { ...opened, ...changes[what] }, A_LATER_MOMENT));
+        assertSame(notSeen, [], 'the changes that were not seen');
+    });
+
+    test('On a Birthday and a Daily, the time taken off is a change, and so is If it is missed', () => {
+        const birthday = openedOnSaved({ editKind: 'birthdays', pendingDate: new Date(1948, 5, 10, 12, 0, 0, 0) });
+        assert(
+            formChangedSinceOpened(birthday, { ...birthday, timeSet: false }, A_LATER_MOMENT),
+            'a Birthday with its time taken off',
+        );
+        assert(
+            formChangedSinceOpened(
+                birthday,
+                { ...birthday, optionValues: { ...emptyOptionValues(), whenMissed: 'holdUntilDeleted' } },
+                A_LATER_MOMENT,
+            ),
+            'a Birthday with If it is missed chosen',
+        );
+        const daily = openedOnSaved({ editKind: 'daily' });
+        assert(
+            formChangedSinceOpened(daily, { ...daily, pendingTime: null }, A_LATER_MOMENT),
+            'a Daily with its time taken off',
+        );
+    });
+
+    test('What Save does not keep is no change', () => {
+        // An Appointment always has a time and is not offered If it is missed,
+        // so Save writes the same reminder whatever the form holds for them.
+        const opened = openedOnSaved({ editKind: 'appointments' });
+        assert(
+            !formChangedSinceOpened(opened, { ...opened, timeSet: false }, A_LATER_MOMENT),
+            'the time cannot be taken off an Appointment',
+        );
+        assert(
+            !formChangedSinceOpened(
+                opened,
+                { ...opened, optionValues: { ...emptyOptionValues(), whenMissed: 'holdUntilDeleted' } },
+                A_LATER_MOMENT,
+            ),
+            'an option the kind is not offered is not kept',
+        );
+    });
+
+    test('On a Weekly, a new day and Flexible turned on are each a change', () => {
+        const opened = openedOnSaved({ editKind: 'weekly', pendingDay: 2 });
+        assert(
+            formChangedSinceOpened(opened, { ...opened, pendingDay: 5 }, A_LATER_MOMENT),
+            'a new weekday is a change',
+        );
+        assert(
+            formChangedSinceOpened(
+                opened,
+                { ...opened, optionValues: { ...emptyOptionValues(), flexible: true } },
+                A_LATER_MOMENT,
+            ),
+            'Flexible turned on in Options is a change, before Save is tapped',
+        );
+    });
+
+    test('On a Quarterly, a new step is a change', () => {
+        const opened = openedOnSaved({ editKind: 'quarterly' });
+        const notSeen = QUARTERLY_STEP_CHIPS.filter((quarterlyStep) =>
+            !formChangedSinceOpened(opened, { ...opened, quarterlyStep }, A_LATER_MOMENT));
+        assertSame(notSeen, [], 'the steps that, picked where there was none, were not seen as a change');
+    });
+
+    test('On a new reminder, a name typed is a change', () => {
+        const opened = parts({ editKind: 'daily', name: '' });
+        assert(!formChangedSinceOpened(opened, { ...opened }, A_LATER_MOMENT), 'opened and left alone is no change');
+        assert(
+            formChangedSinceOpened(opened, { ...opened, name: 'Take the tablets' }, A_LATER_MOMENT),
+            'a name typed is a change',
+        );
+    });
+
+    test('A choice made and put back, and spaces around the note, are no change', () => {
+        const opened = openedOnSaved({ editKind: 'weekly', pendingDay: 2, note: 'With food' });
+        const putBack = { ...opened, pendingDay: 2, optionValues: { ...emptyOptionValues(), flexible: false } };
+        assert(!formChangedSinceOpened(opened, putBack, A_LATER_MOMENT), 'the day and Flexible as they were');
+        assert(
+            !formChangedSinceOpened(opened, { ...opened, note: '  With food ' }, A_LATER_MOMENT),
+            'Save writes the note without the spaces around it',
+        );
+    });
+
+    test('The same saved reminder with its fields in another order is no change', () => {
+        const opened = openedOnSaved({ editKind: 'appointments' });
+        const saved = opened.existing;
+        assert(saved !== null, 'the saved reminder is there');
+        if (saved === null) return;
+        const reordered = Object.fromEntries(Object.entries(saved).reverse()) as typeof saved;
+        assert(
+            Object.keys(reordered).join() !== Object.keys(saved).join(),
+            'the fields do stand in another order',
+        );
+        assert(
+            !formChangedSinceOpened(opened, { ...opened, existing: reordered }, A_LATER_MOMENT),
+            'the order of the fields is not a change',
         );
     });
 }
