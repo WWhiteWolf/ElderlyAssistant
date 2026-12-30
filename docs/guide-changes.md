@@ -345,3 +345,5 @@ design.
     Mail app, then tap the button again. Where the iPhone keeps its mail
     accounts was not looked at, so the section names no taps for it.
 - The link on Feedback reads "What is sent, and how to describe a reminder".
+- He opened the section from the link on 2026-12-30 and said: "The wording
+  needs some editing but it works." Which words, he has not said.

@@ -22,11 +22,6 @@ The engine stays. "Not in the engine yet" means a named code is not yet
 on the translator's table at the boundary. It does not mean the
 scheduler is unfinished or needs changing.
 
-What is written now is the reminder-pages piece: the three ways a
-difference is written, what already stands, what Done does, each kind,
-Daily on the shared list, and the banner housing. Daily is built. The
-banner housing is built.
-
 This file is the guide. There is no password to open the app. The
 phone being open is enough. Do not add another.
 
@@ -38,11 +33,10 @@ website for the user's guide.
 
 ## The free month
 
-Decided #136-new. The iPhone part is #137-new. It is in the code.
-Build 117, the code of 116 plus this iPhone part, is on the iPhone
-(#138-new). The Galaxy free trial waits until the iPhone is in the
-App Store and entered in the Expo competition. Whether the Galaxy gets
-a free trial is still open.
+Decided #136-new. The iPhone part is #137-new. It is in the code. Which
+build is on the iPhone and which is on the App Store is in
+`docs/handoff.md`. On the Galaxy nothing waits: the free month is the
+iPhone's only. Whether the Galaxy gets a free trial is still open.
 
 The download is free. On the iPhone the app asks Apple for the day
 that account first downloaded it, and counts one month from that day.
@@ -95,11 +89,11 @@ separate from the light-theme screenshots. It says Daily Reminders in
 the title and in the notice. Pictures that say A Place To Remember or
 My Reminders do not go on.
 
-The picture build showed the notice (#139-new). The fake date is out
-of the code. Build 129 is on the iPhone, from TestFlight. Build 128, 1.1.0, is on the App Store, released 2026-12-05. The store revision in the project is 1.2.0. Build 126 was a fix he did not put on the phone. Build 127 was a mistake.
-On that phone copy he can add and change, because it came through
-TestFlight and Apple did not give the download day. That is not a
-fault. The bundle id stays. This is not a new app. Apple would not
+The picture build showed the notice (#139-new). Its made-up download
+day, 1 August 2013, is still in `modules/purchase-standing.ts`, behind
+the switch `PICTURE_BUILD`, which is off; a Mac test holds it off. A copy
+that Apple gives no download day for, as his TestFlight copy was when the
+notice's picture was saved, can add and change. That is not a fault. The bundle id stays. This is not a new app. Apple would not
 take My Reminders. The name is Daily Reminders.
 
 The paid state comes back from their Apple account onto a new iPhone.
@@ -118,7 +112,9 @@ There is no Siri. It is out of the app entirely, with no Shortcuts
 and no voice commands.
 
 The allowed turns are 0°, 90° counter-clockwise, and 270°
-counter-clockwise. 180° upside-down is out.
+counter-clockwise. 180° upside-down is out. An Android phone stays
+upright and does not turn (Patrick); the ruling is in `docs/rulings.md`
+under **The app's design**.
 
 ## How to implement Daily (`app/daily.tsx`)
 
@@ -222,9 +218,9 @@ translator and banner boundaries are:
   Birthday's date, and the day a Monthly, Quarterly or Yearly starts from.
   On those three, a weekday pattern is written beside it, and its first
   time is the first one on or after that date.
-- **What Save writes for the time** — none, ifPendingTime,
+- **What Save writes for the time** — ifPendingTime,
   alwaysPendingTime, alwaysPendingDate, ifTimeSet. This code is on the
-  translator's table. none drops hour and minute. ifPendingTime writes
+  translator's table. ifPendingTime writes
   from the pending time when it is there. alwaysPendingTime always
   writes from the pending time, noon if missing. alwaysPendingDate
   always writes from the pending date’s time. ifTimeSet writes from
@@ -269,12 +265,15 @@ phone that saves plain text, and it costs both readability and the
 compiler's checking. That is how it is now, and it stays.
 
 **Option bits say what this kind is allowed to do.** They are set once
-for the kind, in the translator's table. After Done is a code, the
-option bits that remain are:
+for the kind, in the translator's table:
 
-- it can be pushed back
 - Save keeps the reminders-before chips
 - Save keeps a year of birth that Done does not move
+- the facts the screens ask the table, listed under **What the screens
+  ask the table** in `docs/reminder-shape.md`
+
+Whether a kind can be pushed back is not a bit. It is the code word
+**How a kind is pushed back**, above, left off when it cannot.
 
 **State bits say what has actually happened to this occurrence.** They
 change. Done right now is one of them. A pushed-back stamp and a
@@ -419,7 +418,7 @@ stops any code that uses a read without asking whether it failed.
 **No page draws a failed read as an empty one.** The list pages, Calendar,
 Edit and Holiday Dates show one warning in its place, `RemindersUnread`. It
 says that the reminders already on the phone were left alone, tells the person
-to close and reopen Memory, offers Feedback if the warning remains, and says
+to close and reopen Daily Reminders, offers Feedback if the warning remains, and says
 that Replace from Backup is the way back. Feedback opens the existing Feedback
 popup in Settings. There is no separate saved marker for an empty page. The New
 Year notice says nothing when the list cannot be read, and comes again at the
@@ -605,8 +604,8 @@ check. Fixed and Flexible are under **weekly** in
 
 **monthly** — page Monthly. Date required.
 
-**quarterly** — page Quarterly. On Add, the 30, 60 and 90 day chips are
-selectable. No chip stays every three months. A chip counts that many
+**quarterly** — page Quarterly. On Add and Edit, the 30, 60 and 90 day
+chips are selectable. No chip stays every three months. A chip counts that many
 days from the date entered when it is set. The list tile still shows
 the date.
 
@@ -787,9 +786,11 @@ not carry that machinery. It opens the selector and applies the one
 choice returned. The 1, 5, and 10, their delay, and their words live
 beside the banner's own push-backs in `scheduler/banneractions.ts`; they
 are page choices only, so the banner button sets keep 15, 30, and 60.
-`alertInFront` in `scheduler/shown-on-date.ts` is the one answer to
-whether there is an alert to snooze. The row's button, the list and the
-alert's delay all use it, and `withWait` saves the Snooze for both. The
+Whether there is an alert to snooze is the tree's one answer,
+`hasSnoozeButton`. In `scheduler/shown-on-date.ts` the row's button reads
+it in `rowShownAt`, and the list's pop-up and the save of a Snooze ask it
+through `shapedAlertInFront`; `withWait` saves the Snooze for the list
+and the alert alike. The
 one app-facing `snoozeReminder` door saves a Snooze or Delay from the list
 and from an alert, and runs the scheduler.
 `snoozeStandingOf` in `scheduler/tree.ts` is the one judgment of a saved
@@ -859,7 +860,8 @@ page, and it is not one of the logs under **Log** above.
 
 **What happened to a reminder** is kept 13 months, so a Yearly still has its last
 one. A line is written when a reminder is made, changed or deleted, when it is
-called missed, and for each Done, un-check, OK, Skip, Snooze and Delay. An OK is
+called missed, when a missed line is deleted, and for each Done, un-check,
+OK, Skip, Snooze and Delay. An OK is
 written on every alert, early or not. Each line holds:
 
 - which reminder it was, by its own id, with its kind and its name then;
@@ -901,7 +903,7 @@ trimmed as it is written; and pockets past thirteen months come off at each open
 
 ### Sending it from Feedback
 
-**Written**, in `modules/app-log-file.ts`, `modules/app-log-send.ts` and
+**Built**, in `modules/app-log-file.ts`, `modules/app-log-send.ts` and
 `app/settings.tsx`; the record is
 `docs-ref/build-sheets/build-sheet-send-app-log.md`. His decisions are in
 `docs/rulings.md` under the app's design. What follows is how they are met,
@@ -1083,11 +1085,12 @@ lines, in `modules/app-log.ts`; and each Settings name says whether it holds
 the person's own words, in `constants/saved-names.ts`, where the type check
 refuses one that does not say.
 
-Not proved, because it needs the phone: that the letter opens with the file
-attached, and what each way of closing it answers; that the Guide opens with
-the section's heading at the top; that the Feedback pop-up steps aside and
-comes back with what was typed; and the two lines for a failed sending and a
-failed Export, which no Mac test runs.
+Shown on his phone (Patrick): the letter opens with the file attached; the
+link opens the Guide at the section; and Back from the Guide returns to
+Feedback. Not proved: that the section's heading sits at the top of the
+screen; that Feedback comes back with what was typed; what each way of
+closing the letter answers; and the two lines for a failed sending and a
+failed Export, which no Mac test runs and which show only when one fails.
 
 ## New and Edit
 
@@ -1095,7 +1098,8 @@ The one form is `app/item-edit.tsx`. Cancel and Save stay at the top
 while the form scrolls. Name, then the
 date-and-time control for that kind, then Note. The date line comes
 from the table. Birthdays say Birthdate. Options in the header
-opens the sheet. Applied options show on the form. Daily’s every-day
+opens the sheet. Applied options show on the form on Edit, under
+**Options**. Daily’s every-day
 New and Edit have plenty of room between Name, the time, and Note.
 
 Edit opens its form only for a reminder it has read. When the reminders cannot
@@ -1166,13 +1170,14 @@ Edit. On every other page an alert drops down as well. Built for the
 iPhone, in `modules/alert-showing.ts`; how to do it on Android is not
 worked out.
 
-After Save succeeds for a new item, Memory asks whether to back up its
-data. Back Up Now opens the existing Backup & Restore process. Not Now
-finishes the ordinary return to the list. The question is for a newly
-added item, not an edit and not a Done tick.
+After Save succeeds for a new item, Daily Reminders asks whether to back
+up its data. Back Up Now starts Export Backup at once, the same export as
+on Backup & Restore, with no Backup page, and then finishes the return.
+Not Now finishes the ordinary return to the list. The question is for a
+newly added item, not an edit and not a Done tick.
 
 This design uses that question, not automatic backup. A second copy
-inside Memory would be lost with the app or the phone. A useful
+inside the app would be lost with the app or the phone. A useful
 automatic backup would have to write outside the phone, which would
 change the standing self-contained design. Automatic backup was
 considered and is not part of this change.
@@ -1180,7 +1185,7 @@ considered and is not part of this change.
 ## Banner housing
 
 One plain typed catalog is the only definition of the allowed action
-codes, visible button titles, whether the action leaves Memory closed,
+codes, visible button titles, whether the action leaves the app closed,
 the effect, and the named push-back calculation. The set names are its
 rows' names and are written nowhere else. The housing and the
 list popup do not keep copies. Expo registers every catalog row
@@ -1189,8 +1194,6 @@ first launch. Then the phone is asked to forget any set it still holds
 that is not a catalog row, so a renamed or retired set does not
 linger.
 
-The six registered sets, and no others, are:
-
 **Each push-back is named by its word** (Patrick). A Snooze moves a
 reminder by minutes and a Delay by days; how long each stands is under
 **One live firing** in `docs/reminder-shape.md`. Each push-back in the
@@ -1198,6 +1201,8 @@ catalog carries its word, and its name is built from it: "Snooze 15
 min", "Delay 1 Day". The alerts and the list's pop-up read the same
 names. The pop-up shows the Snooze choices on their lines and the Delay
 choices on theirs, and offers only the choices a tap would save.
+
+The six registered sets, and no others, are:
 
 - **routineactions** — Done, OK, Skip, Snooze 15 / 30 / 60 min.
 - **birthdayactions** — Done, OK, Snooze 15 / 30 / 60 min. No Skip.
@@ -1209,8 +1214,6 @@ choices on theirs, and offers only the choices a tap would save.
   December 27, it comes up on January 27. That is not written. As built,
   it moves the reminder 30 days, at the same time of day, so tapped on
   January 30 or 31 it comes up on March 1 or 2.
-- **February 29 in a year that is not a leap year goes to February 28**
-  (Patrick), wherever a date lands on it.
 - **okonly** — OK, which closes without opening the app. Every
   Appointment alert, and every early reminder, under **The banner** in
   `docs/reminder-shape.md`.
@@ -1218,6 +1221,9 @@ choices on theirs, and offers only the choices a tap would save.
   month. Then keeps the last day that exists. Next Day is a one-day
   push-back for this occurrence only. Dated rows name this set for
   that occurrence. It is not an Options choice.
+
+**February 29 in a year that is not a leap year goes to February 28**
+(Patrick), wherever a date lands on it.
 
 A response is looked up in the category carried by that notification; an
 action that category does not hold changes nothing. Each alert carries the
@@ -1241,15 +1247,24 @@ notification library to make it work early.
 ## Opening sequence
 
 The root housing owns one opening sequence for launch and every return
-to the foreground. It waits until the saved appearance, root
-navigation, and launch preparation are ready. It then awaits the
-scheduler, which completes the day roll and the clean-up before bringing
-the phone reminders up to date.
+to the foreground. It waits until the saved appearance, the app's clock
+(**The test clock build**), root navigation, and launch preparation are
+ready. Its steps, in order, are `completeOpening` in
+`scheduler/opening.ts`:
+
+- it asks Apple about the purchase, without waiting on the answer (**The
+  free month**);
+- it writes the opening on the App's log (**The App's log**);
+- it reads the typed holiday dates again, while the app could not read
+  them, so the alerts set next are set with them;
+- it awaits the scheduler, which completes the day roll and the clean-up
+  before bringing the phone reminders up to date;
+- it awaits the health and missed-reminder notice;
+- it awaits the New Year notice (**Options**).
 
 One scheduler run has one shared promise. A caller arriving during the
 run requests one final rerun and waits for the active run and that
-rerun. After scheduling, the opening awaits the health and
-missed-reminder notice. Notice callers share one presentation. No
+rerun. Notice callers share one presentation. No
 notice resolves at once; a real notice resolves only after OK and its
 acknowledgement writes have been attempted.
 
@@ -1289,6 +1304,31 @@ year: "Mon Dec 9, 2027". A day past its month's end is written as the
 month's last day. The reminder lists, Birthdays, the Calendar's day title,
 the missed and Coming up lines, the snooze line, the Holidays date row, the
 Appointment alert and the notice all read them there.
+
+## The test clock build
+
+A second build of the same code, named Reminders Test, whose clock Patrick
+sets, so a day months away can be lived through now. The record of how it
+was built is `docs-ref/build-sheets/build-sheet-test-clock.md`. Which build
+it is, is read in one place, `TEST_CLOCK_BUILD` in
+`constants/build-variant.ts`, set by the build settings in `app.config.js`.
+
+**The app asks the time in one place,** `appNow` in
+`constants/app-clock.ts`. In the real app that is the phone's clock. In the
+test clock build it runs ahead of the phone's clock by an offset kept on the
+phone, in `modules/test-clock.ts`. A Mac test,
+`scheduler/tests/appclock.test.ts`, fails when the phone's clock is asked
+anywhere else.
+
+**In that build only, Settings has a Test Clock section.** A row shows the
+app's clock, and a tap opens a pop-up for the day and the time. The clock
+can only be set ahead of the phone's time. Once it is set, the day rolls
+over and the alerts are set, as after a Settings time. While the clock runs
+ahead, a second row, "Back to the phone's time", puts it back.
+
+**The opening waits for the saved clock to be read,** so nothing draws or
+asks the time before it. In the real app there is nothing to read, and the
+rows are not drawn.
 
 ## Home
 
@@ -1390,9 +1430,9 @@ opens that day's list, time then name. The time is the same 12-hour
 clock as the other pages. A Birthday on the month says B-day and the
 first name. On the day’s list it says Birthday and that name, with no
 age. A tap on a row opens the
-one edit form, `app/item-edit.tsx`. After you make the
-edit, the save walk back brings you back to the item list. Hitting the
-Back button brings you back to the calendar.
+one edit form, `app/item-edit.tsx`. Save, Cancel and Back all come back
+to Calendar, its month and its day's list still open, under **New and
+Edit**.
 
 There is no + Add. New items from Calendar go through Helper, which sits
 in the month header, the same Helper as from Home. Helper only chooses
@@ -1419,7 +1459,7 @@ Minus is less — lighter. Each step is a smooth, even move in how light or
 dark it looks, the same size toward lighter and toward darker. Each of Light and Dark keeps its own Letters and Page. They stay on the
 phone. Built at #111-new and #117-new.
 
-The writing size is the phone's text size. Memory reads it when the app
+The writing size is the phone's text size. The app reads it when it
 becomes active, and the first writing uses that size. It is not a
 Setting. A restore or a new download follows that same open (#128-new).
 
@@ -1470,7 +1510,7 @@ midday and evening reminder times, and the typed holiday dates; the home
 arrangement, which is the home page's own order and not one of those
 Settings; each page's log; and the App's log, for fault-finding on the
 Mac, under **The App's log**. The writing size is not in the backup. It
-is the phone's text size, read when Memory becomes active. Each thing is in
+is the phone's text size, read when the app becomes active. Each thing is in
 the file under its saved name, and what a backup does with each is marked
 beside that name in `constants/saved-names.ts`.
 
@@ -1492,6 +1532,11 @@ file, and a log line the same way, by its own id. A merged log is newest on
 top, by day and time, with the newest fifty kept, and a line already on the
 phone is left as it is, its note included. Merge does not take the Settings
 or the home arrangement.
+
+A file is turned away, and changes nothing, when it cannot be read as a
+backup, when it is not this app's, or when it is marked with another backup
+version than the one the app writes, `BACKUP_VERSION` in
+`modules/backup-file.ts`. The words for each are in `app/backup.tsx`.
 
 Before confirmation, Replace and Merge check the saved list one reminder at a
 time against the current kind table and strip live Options fields that the
@@ -1517,13 +1562,15 @@ reminder when the backup was made comes back only if its line would still
 show on the day of the restore, by the reminder's answer to "If it is
 missed". A miss after the restore is told as usual.
 
-**What Replace does, in order.** Everything it will put on the phone is
-worked out first. Then it is all saved: the list first, in the saved list's
+**What Replace does, in order.** It first finishes the day for the list
+that is there, so what that list missed is on the logs; a list that cannot
+be read does not stop it. Then everything it will put on the phone is
+worked out, and then it is all saved: the list first, in the saved list's
 own turn, with the Settings and the home arrangement; then each page's log,
 in that log's own turn; and the typed holiday dates last, in their own turn,
-with the app's copy of them set from what was written. It never asks for the
-list, the logs or the dates that are there, so it can mend ones that are
-damaged. The alerts are set once, after everything is in, so they follow the
+with the app's copy of them set from what was written. The saving never asks
+for the list, the logs or the dates that are there, so it can mend ones that
+are damaged. The alerts are set once, after everything is in, so they follow the
 restored reminder times and holiday dates. If something cannot be saved, the
 page says some of the backup may not be in place and to tap Replace from
 Backup again, and the alerts are set from what is there. A log that cannot be
@@ -1664,7 +1711,8 @@ An option goes in or comes out whole (Options made plug-in, 185-new to
   short line, the More about text, and its Guide line; an option that
   shuts others out does not name them in its own words, and the list adds
   the sentence "It cannot be used together with …" from what it shuts
-  out); its saved fields;
+  out); its saved fields, and which of them hold the app's own words, for
+  the file sent with the App's log (**Sending it from Feedback**);
   read, write, and keep valid; its line for the quick list; any condition
   on being offered; whether it is complete, what it shuts out, and
   whether it picks the day; whether a change starts the schedule again,

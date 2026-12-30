@@ -302,6 +302,12 @@ instead.
   writing rules, not asked of him; the one thing brought to him is a fact
   the index gives no home. `pending.txt` stays his list, in his plain words.
 
+- **A design document found behind the app is brought in line, not only
+  listed** (Patrick: "I am getting concerned that nothings is getting done to
+  bring the design doc current"). What follows from his words is Claude's
+  shaping: where the app is as he decided, the document follows the app; what
+  goes beyond a plain correction is told to him in one message before the go;
+  and only what is truly his is asked.
 - **Git is not read from a sitting.** His leave to read it for the tracing of
   where the faults came from ended with the tracing; a later sitting that
   needs it asks again (Patrick).

@@ -122,90 +122,28 @@ These are the rulings needed every session. The rest are in
 
 ## What is open in front of it
 
-**The design document was held against the code, and is a little behind.**
-His question, of `docs/designed-implementation.md`: "is the Design doc / file
-falling behind?" On 2026-12-30 every part of it was read against the code on
-the Mac, the unsaved-change piece included. Nearly all of it matched. Nothing
-in the document or the code was changed, and nothing was run on the Mac or a
-phone. It is What's Next 1 on his list. What is left:
+**The design document is in line with the app, as of 2026-12-30.**
+`docs/designed-implementation.md` was held against the code part by part, the
+work was checked against his rule, and the document was then brought in line,
+following the app. No code was changed, and nothing was run on a phone. What
+is left of it:
 
-- **Checking the work, in a fresh session.** He asked whether the check of the
-  work against his rule belongs now or in a fresh session, was told a fresh
-  one, and closed the session. Each line below is taken to the code again, not
-  on trust.
-- **Searched for what the document says of them, not read whole; whether they
-  are read whole is his to say:** `scheduler/tree.ts`, `leadmoments.ts`,
-  `reconcile.ts`, `remindersfor.ts` and the second half of `inputshape.ts`;
-  the Holidays folder apart from its meaning's rules for Save and the New Year
-  notice; the five options' pages; `constants/theme-colors.ts`; the Guide's
-  words in `constants/user-guide.ts`; `components/SwipeDelete.tsx`; and the
-  text-size build step in `plugins`. The Mac tests the document names were
-  seen to exist, and were not read or run.
-- **His to say, for each line: whether the document or the app is right.**
-  None is decided. Then the document is brought in line.
-
-The document and the code differ:
-
-1. The old name. The document says Memory in six places: Saved-list boundary,
-   New and Edit (twice), Banner housing, Settings, Backup. The warning in
-   `components/ReadFailure.tsx` and the back-up question in
-   `app/item-edit.tsx` say Daily Reminders.
-2. The free month: "The fake date is out of the code." The date and its switch,
-   off, are in `modules/purchase-standing.ts`.
-3. Three ways: "none" is listed among the words for what Save writes for the
-   time. `scheduler/inputshape.ts` has four words and no "none".
-4. Three ways: three option bits are said to remain. The kinds' table in
-   `scheduler/translators/translate.ts` has five more: lives on Daily, no
-   from-line on Daily, asks the short snooze minutes, left off Calendar, the
-   roomy form. Being pushed back is a code word there, not a bit.
-5. Three ways: the list of live code words leaves out how long the Done tick
-   and the missed line last, which the same table carries.
-6. Calendar says Save from Edit goes to the item list and Back to the
-   calendar. New and Edit says both go back to Calendar with its day open, and
-   `app/item-edit.tsx` does that.
-7. Daily on the shared list says the row's Snooze, the list and the alert all
-   use `alertInFront`. In `scheduler/shown-on-date.ts` only the Mac tests call
-   it; the three ask the same tree answer other ways.
-8. Each kind, Quarterly: the day chips are "On Add". `app/item-edit.tsx` shows
-   them on Edit as well.
-
-The document is behind on where things stand:
-
-9. What this spec is supposed to be: "What is written now is the
-   reminder-pages piece." The document covers the whole app.
-10. The free month says build 129 is on the iPhone, and that the Galaxy trial
-    waits for the iPhone to be in the App Store.
-11. Sending it from Feedback is marked "Written", with the letter and its file
-    listed as not proved. He sent one on 2026-12-30 and the file came. The
-    other three things listed there are his to say.
-
-In the code and not in the document:
-
-12. The test clock: `constants/app-clock.ts`, `modules/test-clock.ts`, its
-    rows in `app/settings.tsx`, and the opening's wait in `app/_layout.tsx`.
-13. An Android phone holds the app upright: `components/AppOrientation.tsx`
-    and `app/_layout.tsx`.
-14. A backup marked with another backup version than 3 is turned away, "Not a
-    current backup": `modules/backup-file.ts`, `app/backup.tsx`. Which version
-    older builds wrote was not checked.
-15. Replace first finishes the day for the list that is there:
-    `replaceWith` in `modules/backup-restore.ts`.
-16. The App's log gets a line when a missed line is deleted:
-    `deleteMissedTimes` in `modules/reminder-items.ts`.
-17. Opening sequence does not name the App's log line, the read of the typed
-    holiday dates, or the New Year notice after the missed-reminder notice:
-    `completeOpening` in `scheduler/opening.ts`.
-18. How an option is built: each option also names its saved fields that hold
-    the app's own words, `appsOwnText` in `modules/options/option-shape.ts`.
-
-Wording only:
-
-19. New and Edit: Back Up Now "opens the existing Backup & Restore process".
-    `app/item-edit.tsx` starts an Export at once, with no Backup page.
-20. New and Edit: "Applied options show on the form." On Edit only.
-21. Banner housing: the list under "The six registered sets" has a paragraph
-    before it and a seventh bullet, on February 29. The six sets match
-    `scheduler/banneractions.ts`.
+- The comment above `alertInFront` in `scheduler/shown-on-date.ts` says the
+  row's button, the list's Snooze and the alert's delay all ask it. Only the
+  Mac tests call it. It waits for a session that changes code.
+- `docs/reminder-shape.md` says the kinds are "the eight words", and the
+  table has seven. That document was read whole, and not held against the
+  code line by line.
+- Replace finishes the day first, "so what it missed is on the logs" by the
+  note in `modules/backup-restore.ts`, and then puts the backup's logs in
+  their place. Whether that step earns its keep is not looked into.
+- The Mac tests the design document names were not read or run in the check.
+  No Mac test reads the design documents.
+- Not proved, under **Sending it from Feedback** there: that the Guide's
+  section sits at the top of the screen, that Feedback comes back with what
+  was typed, and what each way of closing the letter answers. Of the line
+  written when a sending or an Export fails, he said "there will be no
+  answer": it shows only when one fails.
 
 **The files of test reminders are finished, and no test reminder is left
 on his phone.** The morning of 2026-12-28 matched its steps, and the
@@ -229,17 +167,20 @@ errors/problems/faults, so I can get them diagnosed and fixed." On 2026-12-30
 the letter came with its file, and the file was held on the Mac against his
 Export of the same morning: no name or note in it, every reminder whole, the
 Settings and the phone's details there, a changed reminder kept as saved and
-as it was. What is left to try is on his list under Built & To Be Tested 33,
+as it was. The same day he tried the link on Feedback and Back from the
+Guide: "The wording needs some editing but it works." The Guide section's
+wording is his, and the line is in `docs/guide-changes.md`. What is left to
+try is on his list under Built & To Be Tested 33,
 taken from `docs-ref/build-sheets/build-sheet-send-app-log.md`, under "What
 Patrick tries on his phone". How it is met is in
 `docs/designed-implementation.md` under **The App's log**. Still his to say,
 each on his list: the words written after he agreed to the drafts; the Mail
 message's iPhone wording on an Android phone; whether each page's Log and the
 order of the Home badges belong in the sent file, which a backup has and the
-sent file does not; and the privacy page, which is What's Next 2.
+sent file does not; and the privacy page, which is What's Next 1.
 
 **New and Edit are finished before anything else: his design, partly
-written.** It is What's Next 3 on his list, and the design is in
+written.** It is What's Next 2 on his list, and the design is in
 `docs/designed-implementation.md` under **New and Edit**, with what is
 written, what is not, and what is not settled. He asked for it to be done in
 a fresh session. What the session writing it needs, read from the code on

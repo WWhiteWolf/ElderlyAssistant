@@ -17,6 +17,122 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 281-new (2026-12-30): the design read checked against his rule, all 21 differences standing and eight corrected; every build sent to the App Store found to write backup version 3; the design document brought in line with the app at his word
+
+**Commit.** He said 280-new was committed.
+
+**The goal.** His opener: `281-new Memory Check Design read to the ruler.`,
+with the master hand-off, the handoff and the index to read by hand, and no
+edits without an explicit go. Claude read it back as the check of 280-new's
+design read against his rule, and gave the rule short. He gave it whole: "Do
+not use an easier way over the better or best way. If there is any question,
+check the options or bring it to me. Do not put the same thing in more than
+one place unless it is the best alternative. AND CHECK! Before telling me
+something as a fact!!"
+
+- **What was read.** Whole: `docs/designed-implementation.md`;
+  `docs/reminder-shape.md`; the code behind each of the 21 lines; and the
+  files 280-new only searched, `scheduler/tree.ts`, `leadmoments.ts`,
+  `reconcile.ts`, `remindersfor.ts`, `inputshape.ts`, the Holidays folder,
+  the five options' pages, `constants/theme-colors.ts`,
+  `constants/user-guide.ts`, `components/SwipeDelete.tsx` and the two files in
+  `plugins`. `app/settings.tsx` was read to the last line of its page, the
+  rest being its looks. Claude ran nothing on the Mac or a phone, and the Mac
+  tests the document names were not read or run.
+- **What the check found.** All 21 differences stood. By his four tests:
+  - An easier way taken: the files only searched. Read whole, nothing in them
+    differs from what the design document says of them. The Guide's own words
+    in the app are well behind the app, which he knows and has set aside.
+  - A question neither checked nor brought to him: which backup version older
+    builds wrote, below.
+  - The same thing in two places: none.
+  - Told as fact without checking: three. That each option names its own text
+    was in the document already, under **Sending it from Feedback**. Two of
+    the opening's three steps were in the document in their own sections. And
+    the table's extra facts: three of the five, and both how-long words, are
+    written in `docs/reminder-shape.md`, where the design document points, so
+    the how-long line was no gap.
+  - Added to the list: the comment above `alertInFront` says what the
+    document said; the free month also said build 117; and with Replace
+    finishing the day first, "It never asks for the list" was not exact.
+    Followed in the code: every step of the roll keeps its failure to itself,
+    in `scheduler/scheduler.ts`, and the saving writes the list in its turn
+    without reading it, `replaceWith` in `modules/backup-restore.ts`, so a list
+    that cannot be read is still mended. The logs' side was not read.
+- **The backup version.** A file of another backup version than 3 is turned
+  away, and build 128 is on the App Store. `docs/handoff-history.md`, the build
+  sheets and `docs/fault-origins.md` say the version was not raised on
+  2026-12-09, 2026-12-11 and 2026-12-17, and never when it became 3. His
+  Downloads held only backups of 2026-12-30. Git is his, so he ran two lines in
+  his Terminal, and Claude read the result there through VS Code.
+  `git grep -n -i "backup_version" af65fd0`, the commit `docs/fault-origins.md`
+  names as build 128's code, printed
+  `modules/backup-export.ts:11:export const BACKUP_VERSION = 3;`.
+  `git --no-pager log -S"BACKUP_VERSION = 3" --reverse --date=short --format="%ad %s"`
+  printed 2026-09-06, the commit that added Merge to Restore, then 2026-10-05
+  and 2026-12-13, which fits the setting moving from one file to another,
+  being 3 in build 128's code between them. The entry for
+  #77-new says "There were no existing backup files", and
+  `docs/connect-submit.md` says build 72, version 1.0, was the #82-new load of
+  the next day and the first sent to App Store review. So every build sent to
+  the App Store wrote 3. `docs/fault-origins.md`'s caution holds: a change made
+  between a commit and its build would not show.
+- **The hand-off's list brought in line,** at his word: "Bring the hand-off's
+  list in line with the corrections". Eight lines were corrected and all 21
+  kept their numbers. Claude also changed his pending list and trimmed the pad,
+  which he had not asked, and told him afterward.
+- **His rule asked of the work.** "Check, does the work you did adhere to this
+  rule". Found: Settings and Calendar had been called read whole when Calendar
+  was read to line 175 of 259; the export file had not been opened for the Back
+  Up Now line; the scheduler's top was read only to the day roll; "Replace
+  still mends a damaged list" was told after following only the roll; the
+  Guide's own words being behind was left out; a sentence on "a pointer and not
+  a second copy" sat unmarked as Claude's reading; and the two edits beyond
+  what he asked. Each read was then made, and the findings held. A search for
+  old backup files had also listed file names on his Desktop and in Documents,
+  beyond the go for Downloads; none was opened, and he was told.
+- **His concern, and the document brought in line.** "Change them when we
+  close. Right now I am getting concerned that nothings is getting done to
+  bring the design doc current." The cause was Claude's: all 21 had been handed
+  back as his to say, when for nearly all the app is as he decided and the
+  document was behind. Proposed in one message, the document following the
+  app, with what went beyond a plain correction told first. He asked what "the
+  other three" and the "fake date switch" were: "You talking shorthand again?"
+  Both were explained in plain words. Then his go.
+- **What changed in `docs/designed-implementation.md`.** Twenty of the 21, the
+  how-long line needing nothing. Beyond a plain correction: build numbers came
+  out, with a pointer to `docs/handoff.md`; the free month says nothing waits
+  on the Galaxy; the made-up download day is said to be in the code, switched
+  off; **The test clock build** is a new section before **Home**; **Opening
+  sequence** lists its steps in order; and the paragraph saying only the
+  reminder pages were written came out. `docs/reminder-shape.md` gained no
+  from-line on Daily and the roomy form under **What the screens ask the
+  table**. Looked up for it: the history's "The date then came out" meant
+  switched off, and Android staying upright is his ruling of 2026-10-01, both
+  places put there on purpose.
+- **His word on sending the App's log.** "I tapped the link and it went to the
+  Guild at the Log scetion. The wording needs some editing but it works. And
+  Tapping Back from the works also. As for the failure, we won't know until it
+  does happen." And of that last: "there will be no answer."
+- **His rule asked again.** Found: the sentence on a TestFlight copy had been
+  turned into a claim about every such copy, unchecked, where his list's two
+  items "To try, once the free month is over" suggest his phone may have a
+  download day; and "Shown on his phone" said more than he had, the heading at
+  the top and what was typed. Both were put right at the close. Checked only
+  then, and holding: the free month is limited to the iPhone where it is
+  applied, in `modules/apple-purchase.ts`; `scheduler/tests/appclock.test.ts`
+  does fail when the phone's clock is asked elsewhere; and the Expo awards date
+  had passed. Only the changed passages were read back, not the whole
+  document. No Mac test reads the design documents.
+- **Seen and not looked into.** `docs/reminder-shape.md` says "the eight
+  words" for seven kinds. Replace finishes the day first, "so what it missed
+  is on the logs", and then puts the backup's logs in their place.
+- **The close.** At his go: "go. close this session. Follow the directions in
+  the index for reading from and recording in the files." Brought current: the
+  handoff, this entry, `docs/rulings.md`, his list and its Word copy, the Guide
+  changes file and the master hand-off. The pad was cleared. No code was
+  touched.
+
 ## 280-new (2026-12-30): the design document held against the code, part by part; a little behind, 21 differences found and none changed; the check of the work against his rule left for a fresh session
 
 **Commit.** He said 279-new was committed.

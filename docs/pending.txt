@@ -20,34 +20,14 @@ to know why something was done the way it was.
 
 WHAT'S NEXT
 ------------------------------------------------------------------
-1. THE DESIGN DOCUMENT AND THE CODE. You asked whether the design
-   document is falling behind the app. On December 30 I held the whole
-   document against the code, part by part. It is a little behind, not
-   badly: nearly all of it matched, and 21 differences were found, most of
-   them small. Nothing was changed. The ones you would notice:
-   - The Calendar part says Save from Edit takes you to the item list. The
-     app goes back to Calendar with its day still open.
-   - The app is still called Memory in six places.
-   - It says the picture build's fake date is out of the code. It is still
-     there, switched off.
-   - The test clock app, Reminders Test, is not in the document at all.
-   - A backup file marked with a different backup version is turned away,
-     and the document does not say so.
-   The whole list is in docs/handoff.md. What is left:
-   - Checking that work against your rule, in a fresh session: each of the
-     21 taken to the code again.
-   - Yours to say: whether the parts I only searched are read whole. They
-     are the engine's large files, the Holidays folder and the option pages.
-   - Yours to say, for each difference: whether the document or the app is
-     right. Then the document is brought in line.
-2. YOU. A privacy page for Daily Reminders. The store page says "Data
+1. YOU. A privacy page for Daily Reminders. The store page says "Data
    Not Collected", and its privacy link goes to the Mystery Clues Track
    Sheet page, which says it covers that app only. A draft of a page for
    Daily Reminders is written and waits for you. It is in
    docs/connect-submit.md, with four points that are yours to say.
    - Whether "Data Not Collected" can stand once the button that sends
      the App's log is in a build on the store.
-3. EDIT AND NEW ARE FINISHED BEFORE ANYTHING ELSE. Your design of December
+2. EDIT AND NEW ARE FINISHED BEFORE ANYTHING ELSE. Your design of December
    30: the ordinary practice for a page that must be finished first, which
    you meet all the time and which is not to be reinvented. While Edit or
    New is open:
@@ -103,7 +83,7 @@ try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
 
 1. A WARNING BEFORE LEAVING EDIT OR NEW WITH A CHANGE NOT SAVED. Written
-   on December 30. It is the first part of What's Next 3, and it is to be
+   on December 30. It is the first part of What's Next 2, and it is to be
    reworked before it goes in a build.
    As it is written now:
    - With a change not saved, Cancel, Back, and an Android phone's own
@@ -598,12 +578,12 @@ Each line below is yours to try with any reminder, when you like.
    Your Settings, the phone, its system and the build are there. A
    reminder you changed is kept as saved and as it was before. The
    sending has its line. Export Backup still works.
+   Also shown on December 30, by your word: the link opens the Guide at
+   "Sending the App's log", and Back from the Guide works. You said the
+   section's wording needs some editing.
    Left to try:
    - The look of the new block on Feedback, with Cancel and Send Feedback
      at its foot as before.
-   - Type something in Feedback, tap the link, then tap Back on the
-     Guide. The Guide should open at "Sending the App's log", and what
-     you typed should still be there.
    - Tap Send with App's Log, then close the letter without sending it.
      Feedback should still be there, with what you typed.
    - After a letter is sent, Feedback should be gone.
@@ -720,6 +700,20 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+353. 281-new (2026-12-30) — The check of the design document was itself
+    checked against your rule. Each of the 21 differences was taken to the
+    code again, and the parts only searched were read whole. All 21 stood,
+    and eight needed correcting. You were concerned that nothing was being
+    done to bring the document current, and at your go it was brought in
+    line with the app: 20 corrected, one needing no change, and no code
+    changed. The app is called Daily Reminders throughout it, the test
+    clock app has its own section, and build numbers are out of it. Found
+    on the way: every build that went to the App Store wrote backup version
+    3, so no one's backup is turned away. You tried the link on Feedback and
+    Back from the Guide, and both work; the section's wording needs some
+    editing. Left as they are: a note inside the code that still says the
+    old thing about the Snooze button, and "eight kinds" in the engine's
+    design document, where there are seven.
 352. 280-new (2026-12-30) — The design document was held against the
     code, part by part, as you asked. It is a little behind, not badly:
     nearly all of it matched, and 21 differences were found, most of them

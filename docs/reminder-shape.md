@@ -191,7 +191,10 @@ where it holds and left off elsewhere, with a reader by kind:
 `livesOnDailyOf` (Daily; every other kind is a visitor on Daily, with no
 buttons, and a tap opens its own page), `asksShortSnoozeMinutesOf`
 (Daily and Birthdays: the row's Snooze offers 1, 5 and 10
-first), and `leftOffCalendarOf` (Daily). The tree reads no kind name; it
+first), `leftOffCalendarOf` (Daily), `noFromLineOnDailyOf` (Birthdays: as a
+visitor on Daily it carries no from-line), and `roomyEditFormOf` (Daily:
+New and Edit leave extra room between Name, the time and Note). The tree
+reads no kind name; it
 decides by facts (172-new). `tickLastsCode` carries the Done tick's
 length below from the table to the tree, and `missedLineLastsCode` the
 kind's missed-line length, below.
