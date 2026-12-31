@@ -24,7 +24,8 @@ from the 54 set, does not have to be replaced for it. What is on his phone
 to try is Built & To Be Tested in `docs/pending.txt`, the Expo move's own
 tries under its item 26. The first part of his design for New and Edit is
 written on the Mac and is to be reworked, under On the Mac, Waiting to Be
-Built. What is open is under **What is open** below.
+Built. His decision on how the free month ends is What's Next 3 on his list,
+and is not written. What is open is under **What is open** below.
 
 ## Standing rulings
 
@@ -158,7 +159,9 @@ and the result is in `docs/testing.md`. What is left under each item is his
 to try, or to say he already has; when he says a line works, it comes off
 and goes to his Done line. Items 4, 7 and 9 have nothing left to try on
 purpose and stay for the things each tells him; whether they come off is his
-to say. Items 15 and 24 wait for the free month to end. Whether Test 7's
+to say. Items 15 and 24 were to wait for the free month to end. His has
+ended and he paid, so neither can be tried on his phone as written; what
+becomes of them was not asked. Whether Test 7's
 tick showed the morning after was never said, and Test 7 is off his phone.
 
 **Sending the App's log from Feedback is on his phone, and he sent one.**
@@ -181,47 +184,92 @@ sent file does not; and the privacy page, which is What's Next 1.
 
 **New and Edit are finished before anything else: his design, partly
 written.** It is What's Next 2 on his list, and the design is in
-`docs/designed-implementation.md` under **New and Edit**, with what is
-written, what is not, and what is not settled. He asked for it to be done in
-a fresh session. What the session writing it needs, read from the code on
-2026-12-30 and not run on a phone:
+`docs/designed-implementation.md` under **New and Edit**. A session was given
+to finishing it on 2026-12-30: the code was read, the piece was put to him,
+and he gave no go, so no code was changed. He closed that session after being
+told again what he already knew, and things that proved wrong. What the
+session writing it needs:
 
-- On the Mac, committed at his word, and not in a build: `components/LeavingUnsaved.tsx`, the stop on
-  leaving and its pop-up of Leave and Stay; `formChangedSinceOpened` in
+- The piece, as last put to him, is three things: the pop-up offers Leave and
+  Save; a tap on an alert does nothing while New or Edit is open, and the
+  alert stays on the phone's list; and the payment notice waits until New or
+  Edit is closed. Only what is new to him is told, in a few plain lines.
+- **In the chat the pop-up is Leave and Save, and nothing else is said of
+  it** (Patrick: "I am getting very tired of this"). The button the code
+  still has in Save's place is not named to him.
+- **What an alert does while New or Edit is open is answered, and is not
+  asked again** (Patrick: "This has been answered"). It makes its sound and
+  waits on the phone's list, as he ruled on 2026-12-13; a tap on it does
+  nothing until the form is closed; and he acts on it afterward.
+- **The app does not come back to an open New or Edit** (Patrick: "If I close
+  the app in the middle of an edit or Add, it does not open in that edit. It
+  opens on the Home page", and "THIS CAN NOT HAPPEM"). He is not told
+  otherwise, and nothing is written around it. As the code reads, only a
+  fresh start goes to Home; what a phone does after the app is put aside was
+  not checked. The Mac has no simulator ready: asking for one brought a
+  request to install Apple's tools, which was refused, and nothing was
+  installed.
+- On the Mac, committed at his word, and not in a build:
+  `components/LeavingUnsaved.tsx`, the stop on leaving and its pop-up, whose
+  solid button in the code is Stay; `formChangedSinceOpened` in
   `modules/assemble-form-item.ts`; the form's parts, the form as it opened and
   the guard in `app/item-edit.tsx`; `PopupWords` in
   `components/lettering.tsx`; and nine tests in
-  `scheduler/tests/assembleform.test.ts`. The Mac tests pass and the type
-  check is silent. None of it has been seen on a phone.
-- The rework: the pop-up offers Leave and Save, with Save the form's own
-  Save, and Stay goes. Claude's draft words, his to change: the title "Save
-  Before Leaving?"; on Edit, "Your changes are not saved yet."; on New, "This
-  reminder is not saved yet."
-- Three things can put a page over Edit or clear it without a tap on Edit's
-  own buttons: a tap on an alert's words, which opens the reminder's page on
-  top, in `app/_layout.tsx`; the New Year notice's Enter dates, which opens
-  Holiday Dates on top; and the payment notice's Back up, which opens Backup
-  on top. The reminder's page has Home and no Back, and Home is two moves, in
-  `components/PageFrame.tsx`. With a page over Edit, the guard as written
-  would ask over the wrong page; under his design nothing opens over Edit.
-- The payment notice's Back up button is his to say. The design's section on
-  the free month says Backup stays available from that notice. "No Back up
-  over Edit" was Claude's reading, listed for him and not changed by him, but
-  the two were never put side by side for him.
-- `modules/alert-showing.ts` already knows whether New or Edit is in view.
-- A tap on an alert is written down as handled before its work is done, and
-  only the last one is kept, in `scheduler/opening.ts`. A tap made to wait
-  must not be lost if the phone closes the app while Edit is open.
+  `scheduler/tests/assembleform.test.ts`. None of it has been seen on a phone.
+- The pop-up's Save is the form's own `save` in `app/item-edit.tsx`, with
+  every check it makes, and the page then leaves as after any Save. Claude's
+  draft words, his to change: the title "Save Before Leaving?"; on Edit, "Your
+  changes are not saved yet."; on New, "This reminder is not saved yet."
+- A tap on an alert passes through one place, the last effect in
+  `app/_layout.tsx`, which hands it to `bannerTapWork` in
+  `scheduler/bannertap.ts`, where the Mac tests reach it. A tap on the words
+  answers with the reminder's page, which is opened on top; a button does its
+  work at once. The tap is written down as handled before its work, and only
+  the last one is kept, in `scheduler/opening.ts`. A tap that does nothing is
+  written down too, so a later start of the app does not carry it out.
+- Three things can put a page over the form without a tap on its own
+  buttons: a tap on an alert's words, which opens the reminder's page on top,
+  in `app/_layout.tsx`; the New Year notice's Enter dates, which opens Holiday
+  Dates on top; and the payment notice's Back up, which opens Backup on top.
+  The reminder's page has Home and no Back, and Home is two moves, in
+  `components/PageFrame.tsx`. With a page over the form, the guard as written
+  would ask over the wrong page.
 - A late Done is taken as a late Done, in `modules/taps.ts`.
-- Edit fills its form once and Save writes the reminder from that copy, so a
-  Done, Snooze or Skip from an alert on the same reminder while Edit is open
-  is written over by Save. With the alert's taps waiting, that way goes.
-- His sentences on the alert, to be squared with him and not assumed: "The
-  alert should time out and go off the screen while staying on the list to be
-  pulled down and acted on"; then, asked what he wanted to see, "It should
-  drop down, time out, and stay on the list"; then "I never said to change my
-  earlier ruling." His ruling of 2026-12-13 stands: an alert does not drop
-  down over New or Edit.
+- The alert stays on the list by the app reading the phone's list after the
+  tap and posting the alert again only when it is gone, with what it carried
+  and no sound. Whether the iPhone takes a tapped alert off its list could
+  not be confirmed from Apple's pages.
+- `modules/alert-showing.ts` already knows whether New or Edit is in view.
+  One place is to know it, and everything else asks it.
+- The payment notice waits until New or Edit is closed (Patrick, 2026-12-30):
+  a form open when the free month ends keeps its Save, so the notice and its
+  Back up button never come up over the form, and the button stays as it is.
+  As the code stands, Save asks the payment question and a form coming back
+  into view closes by itself, in `app/item-edit.tsx`. The four ways into the
+  form each ask the payment question for themselves, twice in
+  `components/CadenceListPage.tsx`, and in `app/calendar.tsx` and
+  `app/helper.tsx`. One door for the four is the better shape; it is Claude's
+  to write and changes nothing he sees.
+- Edit fills its form once, and Save writes the reminder from that copy in
+  place of the saved one, in `saveReminderItem`. The better shape is Save
+  writing onto the reminder as it is saved at that moment. It is Claude's to
+  get right and changes nothing he sees. It was brought to him with an
+  example that cannot happen, and is not brought to him again.
+
+**The free month ends at midnight, with a warning the day before: his
+decision of 2026-12-30, not written.** It is What's Next 3 on his list, and
+the design is in `docs/designed-implementation.md` under **The free month**.
+As the code stands, the end is the same clock time 31 days on, `trialEndsAt`
+in `modules/purchase-standing.ts`; the opening asks Apple and shows nothing;
+and the payment notice opens only from `addingAndChangingWaits` in
+`modules/apple-purchase.ts`. The warning's words are not drafted. Whether it
+is written with New and Edit or by itself was not said.
+
+**He paid when his free month ended, about a month before 2026-12-30.** He
+remembers a tap on a reminder opening Edit, letting him make changes, and
+Save refusing, and also that it may have been at + Add. As the code reads,
+every way into the form asks first. Which build he had then is not known,
+and it was not traced.
 
 **His Weekly for Friday at noon carries an old word for Flexible.** It has
 `weeklyTiming: 'flexible'` from an earlier build and no `flexible` switch, so

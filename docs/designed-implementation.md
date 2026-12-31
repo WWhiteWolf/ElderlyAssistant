@@ -43,6 +43,16 @@ that account first downloaded it, and counts one month from that day.
 **The month is 31 days** (Patrick): no month is longer, so nobody gets
 less than the store page's "1 month", and none is cut short. Built:
 the free month ends 31 days on, at the same clock time.
+
+**The free month ends at midnight, never in the middle of a day** (Claude's
+suggestion, agreed by Patrick): at the end of the day the 31 days run out
+on, so nobody loses any of the month. The payment notice shows at the first
+opening of the app after that midnight. **One day before, a warning**
+(Patrick): at the first opening of the app on the last free day, it says the
+free month ends tonight. A New or Edit page open at that midnight is not
+interrupted, under **New and Edit**. Not written: the midnight ending, the
+notice at opening, and the warning, whose words are not drafted.
+
 Apple does not run the month. Deleting the app and installing it again
 does not start another free month.
 
@@ -1134,12 +1144,22 @@ all the time. It should not need to be reinvented"). While the form is open:
 - Nothing else covers the form or takes it away. A tap on an alert, on its
   words or on one of its buttons, does nothing until the form is closed, and
   the alert stays on the phone's list to be pulled down and acted on
-  (Patrick). The New Year notice waits until the form is closed (Claude's
-  reading of his rule, shown to him and left as it was).
+  (Patrick). Nothing of the tap is carried out later; the person acts on the
+  alert afterward. The New Year notice waits until the form is closed
+  (Claude's reading of his rule, shown to him and left as it was).
+- Leaving the app in the middle of New or Edit ends it (Patrick: "If I close
+  the app in the middle of an edit or Add, it does not open in that edit. It
+  opens on the Home page"; and of the app coming back to an open form, "THIS
+  CAN NOT HAPPEM"). So nothing that comes at an opening of the app meets an
+  open form.
 - After the free month, with the app not paid for, no change is allowed
-  (Patrick; **The free month**). As the code stands, the form does not open,
-  one already open closes by itself with no pop-up, and Save brings the
-  payment notice.
+  (Patrick; **The free month**), and the form does not open. A form already
+  open when the free month ends is not interrupted (Patrick: "the End
+  expiration should wait untill the save is finished, being blocked like
+  other interuptions"): its Save is kept, and the payment notice waits until
+  the form is closed, so the notice never comes up over the form. As the code
+  stands, a form already open closes by itself with no pop-up when it comes
+  back into view, and its Save brings the payment notice.
 
 A change is what Save would write differently from the form as the page
 opened it, asked of `formChangedSinceOpened` in
@@ -1149,18 +1169,17 @@ own, `usePreventRemove`, used in `components/LeavingUnsaved.tsx`. It stops
 every move that would take the page away, an Android phone's back button
 included, and hands back the stopped move to carry on with.
 
-Written so far: the stop on leaving, with a pop-up of Leave and Stay, which
-is to become Leave and Save. Not written: the alert's taps waiting, and the New
-Year notice waiting. Not settled:
-whether a tap made on an alert while the form is open is carried out by the
-app when the form closes, or the alert is put back on the list to be tapped
-again; whether the iPhone takes a tapped alert off its list, which has not
-been checked; and the payment notice's Back up button. **The free month**
-says Backup stays available from that notice, and the button opens Backup
-over whatever page is open. Claude's reading of his rule was that the notice
-shows no Back up over the form, and it was shown to him in a short list he
-did not change, but the two were never put side by side for him. It is his
-to say.
+Written so far: the stop on leaving and its pop-up, which does not yet offer
+Save. Not written: the pop-up's Save, the alert's taps doing nothing while
+the form is open, and the payment notice waiting. The New Year notice
+waiting is not written either, and by his word the app does not come back to
+an open form for it to meet. Not confirmed: whether the iPhone takes a
+tapped alert off its list; Apple's pages did not say. The app is to look at
+the phone's list after the tap and put the alert back only when it is gone,
+without a sound, so it is right either way (Claude's shape, told to him). An
+alert put back shows the time of the tap. As the code reads, only a fresh
+start of the app goes to Home, and nothing sends it there when it is brought
+back after being put aside; what a phone does then was not checked.
 
 **An alert that comes due while New or Edit is open does not drop down
 over it** (Patrick). It goes to the phone's notification list with its

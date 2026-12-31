@@ -17,6 +17,85 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 282-new (2026-12-30): a session given to finishing New and Edit; the code read and no code changed; his decisions that the free month ends at midnight with a warning the day before and that the payment notice waits behind New and Edit; closed at his word, with no go given for the piece
+
+**Commit.** Whether 281-new was committed was not asked.
+
+**The goal.** His opener: `282-new Memory Finish EDIT & NEW changes`, with
+the master hand-off, the handoff and the index to read by hand, and no edits
+without an explicit go.
+
+- **Two questions called his, unchecked.** The road laid out at the opening
+  named two things as still his to say: the payment notice's Back up button,
+  and what an alert does while New or Edit is open. Both were taken from the
+  handoff alone. He answered "This has been answered", and "I suggest: CHECK!
+  Before telling me something as a fact!!" The answer on the alert was on his
+  own list and in the design: it makes its sound, waits on the phone's list,
+  and a tap on it does nothing until the form is closed.
+- **The Back up button.** Read in the code: the payment notice can come over
+  Edit only when the free month runs out with the form open and Save is then
+  tapped. Claude suggested leaving the button as it is. His decision on the
+  free month, below, settled it: the notice never comes over the form.
+- **What he remembers of his own free month ending.** About a month before,
+  he paid. First: "the edit/new lets the user fill it out then refuses the
+  save"; then that it may have been at + Add; then that a tap on a reminder
+  opened Edit, let him make changes and refused the Save. As the code reads,
+  every way into the form asks first. Which build he had is not known, and it
+  was not traced. Built & To Be Tested 15 and 24 waited for the free month to
+  end, and cannot be tried on his phone as written.
+- **His decisions on the free month.** His words: "the end can not kick in,
+  in the middle of anything. It warns at the first day's open of the 31st
+  day." The code ends it at the same clock time 31 days on, and shows nothing
+  at an opening. Claude suggested, and he agreed: it ends at midnight, at the
+  end of the day it ends on now, and the payment notice shows at the first
+  opening after. His: "there should be a warning one day before it expires",
+  and "incase they are in the middle of a edit/new change at midnight, I
+  think the End expiration should wait untill the save is finished, being
+  blocked like other interuptions." Written at his go on the day's pad, in
+  the design under **The free month** and **New and Edit**, and on his list,
+  What's Next 2 changed and What's Next 3 new; at a second go, the handoff's
+  line on the Back up button.
+- **The reading, at his go.** Whole: `app/_layout.tsx`, `app/item-edit.tsx`,
+  `scheduler/opening.ts`, `scheduler/bannertap.ts`, `scheduler/notice.ts`,
+  `modules/taps.ts`, `modules/not-saved.ts`, `modules/alert-showing.ts`,
+  `modules/apple-purchase.ts`, `modules/purchase-standing.ts`,
+  `modules/options/holidays/new-year-notice.ts`, and the components
+  `LeavingUnsaved`, `PurchaseNotice`, `Popup` and `Cover`. In part:
+  `scheduler/scheduler.ts`, the day's roll and the alerts handed to the phone;
+  `scheduler/banneractions.ts`, the buttons; `modules/assemble-form-item.ts`,
+  all but its comparison of two saved values; `modules/reminder-items.ts`,
+  Save's door only; and the four ways into the form. A search of the web
+  found no page of Apple's saying whether the iPhone takes a tapped alert off
+  its list. What it found for the piece is in the handoff, under New and Edit.
+- **The piece put to him, and how it went.** It was put as a long finding and
+  proposal. He: "you wrote way more than I wanted to read"; of the pop-up,
+  which Claude had again described by the button the code still has, "I am
+  getting very tired of this: It is not 'Leave and Stay.'"; and "You are not
+  telling me things that I need to know. You are telling me things know
+  aleady, repeating old issues." Cut to three new things, the third was that
+  Save could erase a miss recorded overnight with Edit left open. He: "If I
+  close the app in the middle of an edit or Add, it does not open in that
+  edit. It opens on the Home page."
+- **The app coming back to an open form.** Claude answered that the app comes
+  back to an open New or Edit when it was put aside a short while. He: "You
+  are not checking", "You checdk now", and of that sentence, "THIS CAN NOT
+  HAPPEM". Read again in the code: only a fresh start goes to Home, and
+  nothing sends the app there when it is brought back. A try at running the
+  app on the Mac brought a request to install Apple's tools, which was
+  refused; nothing was installed. Steps for trying it on his phone were
+  offered and not run. It is taken at his word, and nothing is to be written
+  around it.
+- **No go for the piece.** Put to him a last time as three things, he
+  answered "CLOSE THIS SESSION". No code was changed in the session.
+- **The record.** At his go for the close: the design, the handoff, this
+  entry, his list's Done line and its Word copy, the master hand-off, and the
+  day's pad cleared.
+
+**Not committed at the close.** The documents: `docs/handoff.md`,
+`docs/handoff-history.md`, `docs/designed-implementation.md`,
+`docs/pending.txt`, `docs/pending.docx`, `docs/in-flight.md`, and
+`App-Docs/master-handoff.md`.
+
 ## 281-new (2026-12-30): the design read checked against his rule, all 21 differences standing and eight corrected; every build sent to the App Store found to write backup version 3; the design document brought in line with the app at his word
 
 **Commit.** He said 280-new was committed.

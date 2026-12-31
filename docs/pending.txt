@@ -40,16 +40,16 @@ WHAT'S NEXT
      nothing until the page is closed. The alert stays on the phone's list
      to be pulled down and acted on afterward.
    - The New Year notice waits until the page is closed.
-   - Yours to say: the payment notice's Back up button. The design of the
-     free month says Backup stays available from that notice, and the
-     button opens the Backup page over whatever page is open. I listed "no
-     Back up button over Edit" for you and you did not change it, but I
-     never showed you that it goes against that earlier design.
+   - The payment pop-up waits too. If Edit or New is open when the free
+     month ends, the page is not interrupted: its Save is kept, and the
+     payment pop-up comes after the page is closed. So the payment pop-up
+     never comes up over Edit or New, and its Back up button stays as it
+     is.
    - An alert that comes due while the page is open is as you ruled on
      December 13: it makes its sound and waits on the phone's list, and
      does not drop down over the page. You did not change that.
    After the free month, with the app not paid for, no change is allowed,
-   as now: the page does not open, and one already open closes by itself.
+   as now: the page does not open.
    What brought it up: you turned Flexible on in Options, saw it on the
    Edit page, tapped Back, and it was dropped without a word.
    Where it stands: a first part is written on the Mac, under Waiting to Be
@@ -57,6 +57,19 @@ WHAT'S NEXT
    fresh session.
    Not checked yet: whether the iPhone takes an alert off its list when it
    is tapped. If it does, the app has to put it back.
+3. THE FREE MONTH ENDS AT MIDNIGHT, WITH A WARNING THE DAY BEFORE. Your
+   decision of December 30. Not written.
+   - The free month ends at midnight, at the end of the day it ends on
+     now, so nobody loses any of the month. It never ends in the middle
+     of a day.
+   - The payment pop-up shows the first time the app is opened after that
+     midnight.
+   - One day before, the first time the app is opened on the last free
+     day, a warning says the free month ends tonight. Its words are not
+     drafted yet.
+   As the app is now: the free month ends at the same time of day as the
+   first download, 31 days later, nothing shows when the app is opened,
+   and the payment pop-up waits for a tap on + Add or on a reminder.
 
 PENDING
 ------------------------------------------------------------------
@@ -700,6 +713,17 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+354. 282-new (2026-12-30) — The session was for finishing Edit and New,
+    and no code was changed in it. You decided three things. The free month
+    ends at midnight, never in the middle of a day, and the payment pop-up
+    shows the first time the app is opened after that. A warning comes one
+    day before. And if Edit or New is open when the free month ends, its
+    Save is kept and the payment pop-up waits until the page is closed, so
+    the Back up button on that pop-up stays as it is. These are What's Next
+    2 and 3. The code for Edit and New was read, and what was found is in
+    docs/handoff.md for the session that writes it. You were told things
+    you already knew, and things that were wrong, and you closed the
+    session before giving a go for the piece.
 353. 281-new (2026-12-30) — The check of the design document was itself
     checked against your rule. Each of the 21 differences was taken to the
     code again, and the parts only searched were read whole. All 21 stood,
