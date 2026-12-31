@@ -1140,13 +1140,17 @@ all the time. It should not need to be reinvented"). While the form is open:
 - Cancel or Back, with nothing changed, leaves at once.
 - Cancel or Back, with something changed, brings a pop-up that offers Leave
   or Save (Patrick), so the person does not go back into the form to save.
-  Save there is the form's own Save, with every check it makes.
+  Save there is the form's own Save, with every check it makes; the page
+  then leaves as after any Save, and when a check stops it the person is on
+  the form. The pop-up's title and its two sentences are Claude's drafts,
+  written in the code, and are his to change.
 - Nothing else covers the form or takes it away. A tap on an alert, on its
   words or on one of its buttons, does nothing until the form is closed, and
   the alert stays on the phone's list to be pulled down and acted on
   (Patrick). Nothing of the tap is carried out later; the person acts on the
   alert afterward. The New Year notice waits until the form is closed
-  (Claude's reading of his rule, shown to him and left as it was).
+  (Claude's reading of his rule, shown to him and left as it was); that is
+  not written.
 - Leaving the app in the middle of New or Edit ends it (Patrick: "If I close
   the app in the middle of an edit or Add, it does not open in that edit. It
   opens on the Home page"; and of the app coming back to an open form, "THIS
@@ -1157,9 +1161,9 @@ all the time. It should not need to be reinvented"). While the form is open:
   open when the free month ends is not interrupted (Patrick: "the End
   expiration should wait untill the save is finished, being blocked like
   other interuptions"): its Save is kept, and the payment notice waits until
-  the form is closed, so the notice never comes up over the form. As the code
-  stands, a form already open closes by itself with no pop-up when it comes
-  back into view, and its Save brings the payment notice.
+  the form is closed, so the notice never comes up over the form. After a
+  Save made once the free month has ended, the notice shows when the form is
+  closed (Claude's reading of those words, told to him).
 
 A change is what Save would write differently from the form as the page
 opened it, asked of `formChangedSinceOpened` in
@@ -1167,19 +1171,41 @@ opened it, asked of `formChangedSinceOpened` in
 choice made and put back is no change. The stop on leaving is the router's
 own, `usePreventRemove`, used in `components/LeavingUnsaved.tsx`. It stops
 every move that would take the page away, an Android phone's back button
-included, and hands back the stopped move to carry on with.
+included, and hands back the stopped move to carry on with. The page draws
+the pop-up and hands it its own Save.
 
-Written so far: the stop on leaving and its pop-up, which does not yet offer
-Save. Not written: the pop-up's Save, the alert's taps doing nothing while
-the form is open, and the payment notice waiting. The New Year notice
-waiting is not written either, and by his word the app does not come back to
-an open form for it to meet. Not confirmed: whether the iPhone takes a
-tapped alert off its list; Apple's pages did not say. The app is to look at
-the phone's list after the tap and put the alert back only when it is gone,
-without a sound, so it is right either way (Claude's shape, told to him). An
-alert put back shows the time of the tap. As the code reads, only a fresh
-start of the app goes to Home, and nothing sends it there when it is brought
-back after being put aside; what a phone does then was not checked.
+**Whether New or Edit is open is known in one place**,
+`modules/new-or-edit-open.ts`. The root housing tells it which pages are
+open. The form is open while it is the page in view, and a see-through page
+over it, such as Holiday Dates, leaves it in view. Three things ask it: how
+an alert shows, what a tap on an alert does, and when the payment notice
+shows.
+
+**A tap on an alert while the form is open** is in `scheduler/bannertap.ts`.
+The tap is written down as handled first, as every tap is, so a later start
+of the app does not carry it out. Then nothing is done but keeping the alert
+on the phone's list. A tap on an alert's words waits for the opening under
+way before its page opens, and is asked about again at that moment, so a
+form opened in between is not covered. Keeping the alert is
+`keepTappedAlertOnList` in `scheduler/scheduler.ts`: the alert is posted
+again, with its words, what it carried and its buttons, and with no sound,
+and the tapped one is then taken down if it is still there. Whether the
+iPhone takes a tapped alert off its list is not confirmed; Apple's pages did
+not say. This is right either way, and the alert left on the list is a new
+one, so a later tap on it is its own and is not taken for the tap that did
+nothing. It shows the time of that tap (Claude's shape, told to him).
+
+**The one way into the form** is `openNewOrEdit` in
+`modules/open-new-or-edit.ts`: + Add, a tap on a reminder on its page or on
+Calendar, and Helper all come through it. It asks the payment question, and
+the form does not open while adding and changing wait. The form itself does
+not ask before Save. What the form is told as it opens is written there and
+read back there.
+
+Not written: the New Year notice waiting. By his word the app does not come
+back to an open form for it to meet. As the code reads, only a fresh start
+of the app goes to Home, and nothing sends it there when it is brought back
+after being put aside; what a phone does then was not checked.
 
 **An alert that comes due while New or Edit is open does not drop down
 over it** (Patrick). It goes to the phone's notification list with its
@@ -1259,9 +1285,13 @@ A banner naming a set the phone does not know shows no buttons at all.
 That has bitten this app before. New sets are added to the named list
 and registered; they are not invented at the housing.
 
-Each closed-app notice has its own thread name, the reminder's key.
-This Expo does not yet hand that name to the phone. Do not poke the
-notification library to make it work early.
+Each alert has its own thread name, the reminder's key, set where every
+alert's contents are put together, `alertContent` in
+`scheduler/scheduler.ts`. The ruling in `docs/rulings.md` says this Expo
+does not yet hand that name to the phone, and that the notification library
+is not to be poked to make it work early. As the installed part's code now
+reads, it hands the name over. Nothing was changed to make it so, and what
+the phone's list does with the name was not looked at.
 
 ## Opening sequence
 

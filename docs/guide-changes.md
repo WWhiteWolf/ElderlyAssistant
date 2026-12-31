@@ -221,7 +221,7 @@ They are made together, in `docs/user-guide.md` and in the in-app copy
   not in a build yet.
 - Banners: a tap on an alert, on its words or on one of its buttons, does
   nothing while New or Edit is open, and the alert stays on the phone's list
-  to be acted on afterward. Not written yet. The rule is in
+  to be acted on afterward. Not in a build yet. The rule is in
   `docs/designed-implementation.md`, under New and Edit.
 
 ## Backups carry the logs, and Replace and Merge each have a job

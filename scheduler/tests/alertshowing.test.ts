@@ -1,6 +1,7 @@
 // An alert stays off the screen while the New or Edit page is in view.
 
-import { alertShowingNow, pagesOpenAre } from '../../modules/alert-showing.ts';
+import { alertShowingNow } from '../../modules/alert-showing.ts';
+import { pagesOpenAre } from '../../modules/new-or-edit-open.ts';
 import { assertSame, test } from './runner.ts';
 
 const SEE_THROUGH = ['holiday-dates', 'where'];

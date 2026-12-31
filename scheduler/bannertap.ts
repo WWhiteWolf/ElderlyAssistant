@@ -4,10 +4,16 @@
 // here with the doors the work goes through, so Node can prove every step on
 // a Mac. Which button exists on which banner is `banneractions.ts`; this file
 // is what happens when one is tapped.
+//
+// While New or Edit is open a tap does nothing, on the banner's words or on
+// one of its buttons, and the banner is kept on the phone's list to be acted
+// on once the page is closed. Nothing of the tap is carried out later. The
+// rule is in `docs/designed-implementation.md`, under New and Edit.
 
 import type { Href } from 'expo-router';
 import { appNow } from '../constants/app-clock.ts';
 import { appLog } from '../modules/app-log.ts';
+import { newOrEditIsOpen } from '../modules/new-or-edit-open.ts';
 import { tapOn } from '../modules/not-saved.ts';
 import { pageOfAlert } from '../modules/own-page.ts';
 import {
@@ -34,8 +40,17 @@ export interface BannerTap {
     deliveredAt: number;
 }
 
-/** The doors a tapped button acts through, supplied by the root housing. */
+/** The doors a tap acts through, supplied by the root housing. */
 export interface BannerTapDoors {
+    /**
+     * Does something once the opening under way has finished: its rollover,
+     * its scheduling and its notice.
+     */
+    afterOpening: (act: () => void | Promise<void>) => Promise<void>;
+    /** Opens a page on top of the one in view. */
+    openPage: (page: Href) => void;
+    /** Keeps the tapped banner on the phone's list, for a tap that does nothing. */
+    keepAlertOnList: () => Promise<void>;
     /** OK on an early reminder is written down, so "Coming up" clears. */
     recordEarlyOk: (
         id: string,
@@ -84,17 +99,45 @@ function firedAtOf(tap: BannerTap): number {
 }
 
 /**
- * Do what the tapped banner asks, through the doors handed in. A tap on the
- * banner's own words does no work here: it answers with the reminder's own
- * page for the root to open once the opening sequence allows, or with nothing
- * when the banner is not a reminder's. Every button answers with nothing.
+ * Do what the tapped banner asks, through the doors handed in. While New or
+ * Edit is open a tap does nothing, and the banner is kept on the phone's list.
  */
-export async function bannerTapWork(tap: BannerTap, doors: BannerTapDoors): Promise<Href | null> {
-    if (tap.bodyTapBit) return pageOfAlert(tap.carried);
+export async function bannerTapWork(tap: BannerTap, doors: BannerTapDoors): Promise<void> {
+    // A button the app never registered means nothing.
+    const actionDefinition = tap.bodyTapBit ? undefined : tapActionOf(tap);
+    if (!tap.bodyTapBit && !actionDefinition) return;
 
-    const actionDefinition = tapActionOf(tap);
-    if (!actionDefinition) return null;
+    if (newOrEditIsOpen()) {
+        await doors.keepAlertOnList();
+        return;
+    }
 
+    if (actionDefinition) await buttonWork(tap, actionDefinition, doors);
+    else await wordsWork(tap, doors);
+}
+
+/**
+ * A tap on the banner's own words opens the reminder's own page, once the
+ * opening under way has finished, or nothing when the banner is not a
+ * reminder's.
+ */
+async function wordsWork(tap: BannerTap, doors: BannerTapDoors): Promise<void> {
+    const page = pageOfAlert(tap.carried);
+    if (page === null) return;
+    await doors.afterOpening(async () => {
+        // New or Edit can be opened while the opening is still under way, so
+        // it is asked about again at the moment the page would cover it.
+        if (newOrEditIsOpen()) await doors.keepAlertOnList();
+        else doors.openPage(page);
+    });
+}
+
+/** A tapped button does its work at once, through its own door. */
+async function buttonWork(
+    tap: BannerTap,
+    actionDefinition: BannerActionDefinition,
+    doors: BannerTapDoors,
+): Promise<void> {
     const carried = tap.carried;
 
     // How this tap is named if it cannot be saved.
@@ -127,32 +170,31 @@ export async function bannerTapWork(tap: BannerTap, doors: BannerTapDoors): Prom
                 what,
             );
         }
-        return null;
+        return;
     }
-    if (actionDefinition.effectCode === 'keepShiftedDay') return null;
+    if (actionDefinition.effectCode === 'keepShiftedDay') return;
 
     // Each button acts on that time. The door it goes through says whether it
     // is still there to act on: an old banner, or a second tap, changes
     // nothing.
     const itemId = carried?.itemId as string | undefined;
-    if (!itemId || dueAt === null) return null;
+    if (!itemId || dueAt === null) return;
 
     if (actionDefinition.effectCode === 'done') {
         await doors.markReminderDone(itemId, dueAt, 'alert', what);
-        return null;
+        return;
     }
 
     if (actionDefinition.effectCode === 'skip') {
         await doors.skipReminder(itemId, dueAt, 'alert', what);
-        return null;
+        return;
     }
 
     const calculationCode = actionDefinition.pushBackCalculationCode;
     const wordCode = actionDefinition.pushBackWordCode;
-    if (!calculationCode || !wordCode) return null;
+    if (!calculationCode || !wordCode) return;
     await doors.snoozeReminder(itemId, {
         wordCode,
         stampAt: (from, item) => pushBackStampOf(calculationCode, from, item),
     }, dueAt, 'alert', what);
-    return null;
 }

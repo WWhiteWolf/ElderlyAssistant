@@ -9,7 +9,7 @@ import {
     type HostInstance,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { addingAndChangingWaits } from '../modules/apple-purchase';
+import { openNewOrEdit } from '../modules/open-new-or-edit';
 import { Card } from './Card';
 import { HeaderButton, HomeButton, PageFrame, PageHeader, useBottomEdgeRoom } from './PageFrame';
 import { useNewest } from './newest';
@@ -438,12 +438,7 @@ export default function CadenceListPage({
                                 />
                                 <HeaderButton
                                     label="+ Add"
-                                    onPress={() => {
-                                        void addingAndChangingWaits().then((waits) => {
-                                            if (waits) return;
-                                            router.push({ pathname: '/item-edit', params: { kind } });
-                                        });
-                                    }}
+                                    onPress={() => openNewOrEdit({ kind })}
                                 />
                             </View>
                         }
@@ -520,10 +515,7 @@ export default function CadenceListPage({
                                                 openOwnPage(item);
                                                 return;
                                             }
-                                            void addingAndChangingWaits().then((waits) => {
-                                                if (waits) return;
-                                                router.push({ pathname: '/item-edit', params: { id: item.id, kind: item.kind } });
-                                            });
+                                            openNewOrEdit({ id: item.id, kind: item.kind });
                                         }}
                                         onDragStart={beginDrag}
                                         onDragMove={moveDrag}

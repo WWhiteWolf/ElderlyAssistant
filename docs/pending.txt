@@ -27,36 +27,10 @@ WHAT'S NEXT
    docs/connect-submit.md, with four points that are yours to say.
    - Whether "Data Not Collected" can stand once the button that sends
      the App's log is in a build on the store.
-2. EDIT AND NEW ARE FINISHED BEFORE ANYTHING ELSE. Your design of December
-   30: the ordinary practice for a page that must be finished first, which
-   you meet all the time and which is not to be reinvented. While Edit or
-   New is open:
-   - Save keeps the change and leaves.
-   - Cancel or Back, with nothing changed, leaves at once.
-   - Cancel or Back, with something changed, brings a pop-up that offers
-     Leave or Save, so you do not have to go back into the page to save.
-   - Nothing else covers the page or takes it away.
-   - A tap on an alert, on its words or on one of its buttons, does
-     nothing until the page is closed. The alert stays on the phone's list
-     to be pulled down and acted on afterward.
-   - The New Year notice waits until the page is closed.
-   - The payment pop-up waits too. If Edit or New is open when the free
-     month ends, the page is not interrupted: its Save is kept, and the
-     payment pop-up comes after the page is closed. So the payment pop-up
-     never comes up over Edit or New, and its Back up button stays as it
-     is.
-   - An alert that comes due while the page is open is as you ruled on
-     December 13: it makes its sound and waits on the phone's list, and
-     does not drop down over the page. You did not change that.
-   After the free month, with the app not paid for, no change is allowed,
-   as now: the page does not open.
-   What brought it up: you turned Flexible on in Options, saw it on the
-   Edit page, tapped Back, and it was dropped without a word.
-   Where it stands: a first part is written on the Mac, under Waiting to Be
-   Built 1, and is to be reworked. The rest is not written. It is for a
-   fresh session.
-   Not checked yet: whether the iPhone takes an alert off its list when it
-   is tapped. If it does, the app has to put it back.
+2. EDIT AND NEW ARE FINISHED BEFORE ANYTHING ELSE: ONE PART LEFT. Your
+   design of December 30. All but one part is written on the Mac, and is
+   under Waiting to Be Built 1.
+   Not written: the New Year notice waiting until the page is closed.
 3. THE FREE MONTH ENDS AT MIDNIGHT, WITH A WARNING THE DAY BEFORE. Your
    decision of December 30. Not written.
    - The free month ends at midnight, at the end of the day it ends on
@@ -95,22 +69,46 @@ Each of these is written on the Mac and needs a new build before you can
 try it. What each one changed is in What is done, and the fuller story is
 in docs/handoff-history.md.
 
-1. A WARNING BEFORE LEAVING EDIT OR NEW WITH A CHANGE NOT SAVED. Written
-   on December 30. It is the first part of What's Next 2, and it is to be
-   reworked before it goes in a build.
-   As it is written now:
-   - With a change not saved, Cancel, Back, and an Android phone's own
-     back button bring a pop-up titled "Leave This Page?", with Leave and
-     Stay.
-   - With nothing changed, Cancel and Back leave as they do now.
-   - A change means Save would keep something different from when the
-     page opened. A choice made and put back brings no pop-up.
-   - After Save, the page leaves without asking.
-   What is to change in it, by your word: the pop-up offers Leave and Save
-   in place of Leave and Stay. My draft words for that, yours to change:
-   the title "Save Before Leaving?"; on Edit, "Your changes are not saved
-   yet."; on New, "This reminder is not saved yet."
+1. EDIT AND NEW ARE FINISHED BEFORE ANYTHING ELSE. Your design of December
+   30: the ordinary practice for a page that must be finished first, which
+   you meet all the time and which is not to be reinvented. Written on the
+   Mac on December 30, all but the New Year notice, which is What's Next 2.
+   While Edit or New is open:
+   - Save keeps the change and leaves.
+   - Cancel or Back, with nothing changed, leaves at once.
+   - Cancel, Back, or an Android phone's own back button, with something
+     changed, brings a pop-up titled "Save Before Leaving?", with Leave and
+     Save. On Edit it says "Your changes are not saved yet."; on New, "This
+     reminder is not saved yet." Those words are my drafts, yours to change.
+   - Save on the pop-up is the page's own Save, with every check it makes,
+     so you do not have to go back into the page to save. When it has
+     saved, the page leaves as after any Save.
+   - A change means Save would keep something different from when the page
+     opened. A choice made and put back brings no pop-up.
+   - Nothing else covers the page or takes it away.
+   - A tap on an alert, on its words or on one of its buttons, does nothing
+     until the page is closed. The alert stays on the phone's list to be
+     pulled down and acted on afterward. The app puts a fresh copy of it on
+     the list, with no sound, so it shows the time of the tap.
+   - An alert that comes due while the page is open is as you ruled on
+     December 13: it makes its sound and waits on the phone's list, and
+     does not drop down over the page. You did not change that.
+   - If Edit or New is open when the free month ends, the page is not
+     interrupted: its Save still works, and the payment pop-up comes once
+     the page is closed. It never comes up over Edit or New, and its Back
+     up button stays as it is.
+   After the free month, with the app not paid for, no change is allowed,
+   as now: the page does not open.
+   What brought it up: you turned Flexible on in Options, saw it on the
+   Edit page, tapped Back, and it was dropped without a word.
    The checks on the Mac pass. Nothing of it has been seen on a phone.
+2. THE FIVE EXPO PARTS BROUGHT UP TO DATE. Done on December 30. Expo's own
+   check named five of its parts as one small step behind the 58 set the
+   app is on, and they are now where that set expects them. Expo's check
+   says the parts are up to date, the checks on the Mac pass, and Expo put
+   the whole app together for the iPhone without an error. There is
+   nothing in it for you to see; to try, use the app as usual in the next
+   build. The 58 set is Expo's latest; 59 is out only as a preview.
 
 
 BUILT & TO BE TESTED
@@ -713,6 +711,17 @@ A new sitting gets the next number on top; nothing else is
 renumbered. One line each. The full story is in
 docs/handoff-history.md.
 
+355. 283-new (2026-12-30) — Edit and New was written on the Mac at your go,
+    from the hand-off, without a third heavy read of the code. The pop-up is
+    "Save Before Leaving?" with Leave and Save. A tap on an alert does
+    nothing while Edit or New is open, and the alert stays on the phone's
+    list. The payment pop-up never comes up over the page. The one part not
+    written is the New Year notice waiting, which stays as What's Next 2.
+    At your go the five Expo parts that were one small step behind were
+    brought up to date. The checks on the Mac pass, and Expo put the whole
+    app together for the iPhone without an error. Nothing of it is in a
+    build or has been seen on a phone. Both are under On the Mac, Waiting
+    to Be Built.
 354. 282-new (2026-12-30) — The session was for finishing Edit and New,
     and no code was changed in it. You decided three things. The free month
     ends at midnight, never in the middle of a day, and the payment pop-up

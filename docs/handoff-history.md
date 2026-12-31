@@ -17,6 +17,107 @@ edited. The chain proper begins at #1-new; the two transition
 sessions stand at the bottom of the session list, above the
 Appendix.
 
+## 283-new (2026-12-30): New and Edit written at his go, from the handoff and with no third heavy read: the pop-up's Save, an alert's taps doing nothing while the form is open, and the payment notice waiting; the five Expo parts brought up to the 58 set; closed at his word
+
+**Commit.** He said 282-new was committed.
+
+**The goal.** His opener: `283-new Memory Finish EDIT & NEW changes 2nd try.`,
+with the master hand-off, the handoff and the index to read by hand, and no
+edits without an explicit go.
+
+- **No third heavy read.** The road laid out at the opening began with a
+  heavy read of the rules, the design and the code. He: "this is the 3rd
+  heavy read for this task." The piece was written from the handoff instead,
+  opening only the files it changed, and the New and Edit part of the design
+  once, to settle that an alert's buttons are covered as well as its words.
+  A standing ruling went into the handoff from his sentence; its shaping is
+  Claude's.
+- **His rule, said with each go.** "Check, does the work you are doing, or
+  did adhere this rule: Do not use an easier way over the better or best
+  way. If there is any question, check the options or bring it to me. Do not
+  put the same thing in more than one place unless it is the best
+  alternative. AND CHECK! Before telling me something as a fact!!"
+- **The pop-up.** "Save Before Leaving?", with Leave and Save. Save is the
+  form's own `save`, with every check it makes, and the page then leaves as
+  after any Save. In `components/LeavingUnsaved.tsx` the stop on leaving
+  answers what was stopped, and the pop-up is its own part, drawn by the page
+  with its Save. Claude's draft words, his to change: on Edit, "Your changes
+  are not saved yet."; on New, "This reminder is not saved yet."
+- **Whether New or Edit is open, in one place.** `modules/new-or-edit-open.ts`,
+  told the open pages by the root housing: open while it is the page in
+  view, a see-through page over it leaving it in view.
+  `modules/alert-showing.ts`, `scheduler/bannertap.ts` and
+  `modules/apple-purchase.ts` ask it. Open as "anywhere under the pages" was
+  weighed and set aside: Edit showing the cannot-be-read warning can have
+  Settings opened over it from its Feedback button, and there is no form
+  there to keep clear.
+- **A tap on an alert while the form is open.** `bannerTapWork` in
+  `scheduler/bannertap.ts` now does the whole of a tap through the doors it
+  is handed, the opening of the reminder's page included, so the rule is in
+  the one place the Mac tests reach. While the form is open a tap on the
+  words or on any button does nothing but keep the alert on the list, and a
+  tap on the words is asked about again when its page would open, after the
+  opening under way. `keepTappedAlertOnList` in `scheduler/scheduler.ts`
+  posts the alert again, with its words, what it carried and its buttons and
+  no sound, and then takes the tapped one down. What an alert holds is put
+  together in one place there, `alertContent`, for a scheduled alert and for
+  one posted again.
+- **The payment notice.** One door into the form, `openNewOrEdit` in
+  `modules/open-new-or-edit.ts`, asks the payment question; + Add and a tap
+  on a reminder in `components/CadenceListPage.tsx`, Calendar and Helper go
+  through it, and what the form is told is written and read there. The form
+  no longer asks before Save and no longer closes by itself. The notice
+  waits for the form to be closed, in `modules/apple-purchase.ts`.
+- **Where it differs from what the record had said, told to him.** The
+  tapped alert is always posted again as a new one, not only when it is
+  gone: looking for it straight after the tap could be wrong either way, and
+  a later tap on the same alert would have been taken for the one that did
+  nothing. It shows the time of the tap. And after a Save made once the free
+  month has ended, the notice comes when the form is closed, which is
+  Claude's reading of "the End expiration should wait untill the save is
+  finished".
+- **The closing check.** The first way of handing Save to the pop-up, a
+  function called as the page is drawn, failed the lint check's rule on
+  refs, and the pop-up was made its own part. A note in the code said this
+  Expo does not hand an alert's thread name to the phone; the installed
+  part's Swift was read, it does, and the note was corrected. The ruling in
+  `docs/rulings.md` that says the same was left as it is, and he was told.
+- **The Mac checks.** Nine tests are new, four on a tapped alert and five in
+  a new file, `scheduler/tests/neworedit.test.ts`; the count is in
+  `docs/testing.md`. All pass, and the type check and the lint check are
+  silent.
+- **The report.** The piece's report ran to five headed sections. He:
+  "Concise please". It was given again in a few lines.
+- **The record, at his second go.** The New and Edit part of the design, the
+  handoff, his list, the test count and the Guide's waiting line. What's
+  Next 2 keeps the one part not written, the New Year notice waiting.
+- **Is it ready to build.** He asked, and asked whether the latest of Expo
+  should be used "to avoid running into outdated issues". At his go, two
+  checks that changed no file: Expo's bundling of the app for the iPhone,
+  `npx expo export --platform ios` into a temporary folder, which passed and
+  whose bundle holds the new pop-up's title; and Expo's own check, which
+  named five parts one small step behind. The registry gives 58 as Expo's
+  latest, with 59 out only as a preview.
+- **The five Expo parts, at his go** ("If there is room this session, Go").
+  `npx expo install --fix` brought up expo 58.1.4 to 58.1.5, expo-linking
+  58.0.17 to 58.0.18, expo-router 58.1.1 to 58.1.2, expo-sharing 58.0.24 to
+  58.0.25 and expo-splash-screen 58.0.15 to 58.0.16. Only `package.json` and
+  `package-lock.json` changed; the line for expo went from `^58.0.0` to
+  `~58.1.5`, Expo's own form. The tests, the type check, the lint check and
+  the bundling were run again and pass. npm names four moderate advisories,
+  all in minimatch under Expo's fingerprint tool and the lint tool; its own
+  fix would put Expo back to 52, and nothing was done.
+- **Not written.** The New Year notice waiting until the form is closed; and
+  Save writing onto the reminder as it is saved at that moment. Nothing of
+  the session's work has been seen on a phone.
+- **The record at the close**, at his word: this entry, his list's Done line
+  and its Word copy, the master hand-off, and the day's pad cleared. The
+  commit texts were drafted at his word.
+
+**Not committed at the close.** The code of the piece and its tests,
+`package.json` and `package-lock.json`, and the documents; and in App-Docs,
+the master hand-off.
+
 ## 282-new (2026-12-30): a session given to finishing New and Edit; the code read and no code changed; his decisions that the free month ends at midnight with a warning the day before and that the payment notice waits behind New and Edit; closed at his word, with no go given for the piece
 
 **Commit.** Whether 281-new was committed was not asked.

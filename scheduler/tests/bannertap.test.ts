@@ -5,6 +5,7 @@
 
 import { bannerTapMeaningOf, bannerTapWork, type BannerTap, type BannerTapDoors } from '../bannertap.ts';
 import { pushBackStampOf } from '../banneractions.ts';
+import { pagesOpenAre } from '../../modules/new-or-edit-open.ts';
 import { tapOn } from '../../modules/not-saved.ts';
 import { assert, assertSame, asyncTest, test } from './runner.ts';
 
@@ -21,8 +22,28 @@ function tapOf(parts: Partial<BannerTap>): BannerTap {
     };
 }
 
-/** Doors that write down every call, and the record they write. */
-function standInDoors(): { doors: BannerTapDoors; handed: Record<string, unknown[]> } {
+const SEE_THROUGH = ['holiday-dates'];
+
+/** The pages open, as the root housing says them. */
+function pagesAre(...pages: string[]): void {
+    pagesOpenAre(pages, SEE_THROUGH);
+}
+
+/** Run a check with New or Edit open, and close it again whatever the check does. */
+async function withNewOrEditOpen(check: () => Promise<void>): Promise<void> {
+    pagesAre('home', 'weekly', 'item-edit');
+    try {
+        await check();
+    } finally {
+        pagesAre('home', 'weekly');
+    }
+}
+
+/**
+ * Doors that write down every call, and the record they write. The opening
+ * under way finishes at once, after `whileOpening` when there is one.
+ */
+function standInDoors(whileOpening?: () => void): { doors: BannerTapDoors; handed: Record<string, unknown[]> } {
     const handed: Record<string, unknown[]> = {};
     const takes = (door: string) => async (...args: unknown[]) => {
         handed[door] = args;
@@ -34,38 +55,96 @@ function standInDoors(): { doors: BannerTapDoors; handed: Record<string, unknown
             markReminderDone: takes('markReminderDone'),
             skipReminder: takes('skipReminder'),
             snoozeReminder: takes('snoozeReminder'),
+            afterOpening: async (act) => {
+                handed.afterOpening = [];
+                whileOpening?.();
+                await act();
+            },
+            openPage: (page) => {
+                handed.openPage = [page];
+            },
+            keepAlertOnList: takes('keepAlertOnList'),
         },
     };
 }
 
+/** One tap of each sort a banner takes: its words, and a button of each effect. */
+const EVERY_SORT_OF_TAP: Record<string, Partial<BannerTap>> = {
+    'the words': { bodyTapBit: true, carried: { source: 'weekly', itemId: 'pills' } },
+    'Done': { actionCode: 'done', categoryName: 'routineactions', carried: { itemId: 'pills', dueAt: DUE } },
+    'Skip': { actionCode: 'skip', categoryName: 'routineactions', carried: { itemId: 'pills', dueAt: DUE } },
+    'OK': { actionCode: 'ok', categoryName: 'okonly', carried: { itemId: 'pills', dueAt: DUE } },
+    'a Snooze': { actionCode: 'snooze15', categoryName: 'routineactions', carried: { itemId: 'pills', dueAt: DUE } },
+    'Then': { actionCode: 'then', categoryName: 'shifteddayactions', carried: { itemId: 'pills', dueAt: DUE } },
+    'Next Day': { actionCode: 'nextday', categoryName: 'shifteddayactions', carried: { itemId: 'pills', dueAt: DUE } },
+};
+
 export async function runBannerTapTests(): Promise<void> {
-    await asyncTest('A tap on the banner’s own words answers with the reminder’s own page, and no door moves', async () => {
+    await asyncTest('A tap on the banner’s own words opens the reminder’s own page once the opening has finished, and no other door moves', async () => {
         const { doors, handed } = standInDoors();
-        const page = await bannerTapWork(tapOf({
+        await bannerTapWork(tapOf({
             bodyTapBit: true,
             carried: { source: 'weekly', itemId: 'pills' },
         }), doors);
-        assertSame(page, { pathname: '/weekly', params: { highlight: 'pills' } }, 'the page');
-        assertSame(Object.keys(handed), [], 'no door was used');
+        assertSame(handed.openPage, [{ pathname: '/weekly', params: { highlight: 'pills' } }], 'the page');
+        assertSame(Object.keys(handed), ['afterOpening', 'openPage'], 'after the opening, and nothing else');
     });
 
-    await asyncTest('A body tap on a banner that is not a reminder’s answers with nothing', async () => {
-        const { doors } = standInDoors();
-        assertSame(await bannerTapWork(tapOf({ bodyTapBit: true }), doors), null, 'nothing carried');
-        assertSame(
-            await bannerTapWork(tapOf({ bodyTapBit: true, carried: { source: 'somebody else', itemId: 'pills' } }), doors),
-            null,
-            'not one of the app’s',
-        );
+    await asyncTest('A body tap on a banner that is not a reminder’s opens nothing', async () => {
+        const { doors, handed } = standInDoors();
+        await bannerTapWork(tapOf({ bodyTapBit: true }), doors);
+        await bannerTapWork(tapOf({ bodyTapBit: true, carried: { source: 'somebody else', itemId: 'pills' } }), doors);
+        assertSame(Object.keys(handed), [], 'no door was used');
     });
 
     await asyncTest('A button the app never registered means nothing and does nothing', async () => {
         const { doors, handed } = standInDoors();
         const strange = tapOf({ actionCode: 'done', categoryName: 'okonly' });
         assertSame(bannerTapMeaningOf(strange), null, 'Done is not on the OK-only set');
-        assertSame(await bannerTapWork(strange, doors), null, 'the work answers with nothing');
-        assertSame(Object.keys(handed), [], 'no door was used');
+        await bannerTapWork(strange, doors);
+        await withNewOrEditOpen(() => bannerTapWork(strange, doors));
+        assertSame(Object.keys(handed), [], 'no door was used, with New or Edit open or not');
         assertSame(bannerTapMeaningOf(tapOf({ actionCode: 'done' })), null, 'no button set named');
+    });
+
+    await asyncTest('While New or Edit is open a tap does nothing, on the words or on any button, and the banner is kept on the phone’s list', async () => {
+        await withNewOrEditOpen(async () => {
+            for (const [sort, parts] of Object.entries(EVERY_SORT_OF_TAP)) {
+                const { doors, handed } = standInDoors();
+                await bannerTapWork(tapOf(parts), doors);
+                assertSame(Object.keys(handed), ['keepAlertOnList'], sort);
+            }
+        });
+    });
+
+    await asyncTest('The same holds while Holiday Dates is open over New or Edit', async () => {
+        pagesAre('home', 'weekly', 'item-edit', 'holiday-dates');
+        try {
+            const { doors, handed } = standInDoors();
+            await bannerTapWork(tapOf(EVERY_SORT_OF_TAP.Done), doors);
+            assertSame(Object.keys(handed), ['keepAlertOnList'], 'Done');
+        } finally {
+            pagesAre('home', 'weekly');
+        }
+    });
+
+    await asyncTest('Once New or Edit is closed a tap does its work again, and nothing is kept on the list for it', async () => {
+        await withNewOrEditOpen(async () => {});
+        for (const [sort, parts] of Object.entries(EVERY_SORT_OF_TAP)) {
+            const { doors, handed } = standInDoors();
+            await bannerTapWork(tapOf(parts), doors);
+            assert(!Object.keys(handed).includes('keepAlertOnList'), sort);
+        }
+    });
+
+    await asyncTest('A tap on the words opens no page when New or Edit was opened while the opening was under way', async () => {
+        const { doors, handed } = standInDoors(() => pagesAre('home', 'weekly', 'item-edit'));
+        try {
+            await bannerTapWork(tapOf(EVERY_SORT_OF_TAP['the words']), doors);
+        } finally {
+            pagesAre('home', 'weekly');
+        }
+        assertSame(Object.keys(handed), ['afterOpening', 'keepAlertOnList'], 'kept on the list, and no page');
     });
 
     test('A body tap and Done wait for the opening; OK and Skip work with the app closed', () => {

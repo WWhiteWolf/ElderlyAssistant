@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { onceNewOrEditIsClosed } from './new-or-edit-open';
 import { phoneStorage } from './phone-storage';
 import {
     FULL_PRODUCT_ID,
@@ -35,10 +36,17 @@ export function closePurchaseNotice(): void {
     notify();
 }
 
+/**
+ * Show the notice. It never comes up over New or Edit: with that page open
+ * it waits, and shows once the page is closed, unless the purchase has come
+ * through by then.
+ */
 function openPurchaseNotice(): void {
-    if (noticeOpen) return;
-    noticeOpen = true;
-    notify();
+    onceNewOrEditIsClosed(() => {
+        if (noticeOpen || standing?.purchased) return;
+        noticeOpen = true;
+        notify();
+    });
 }
 
 async function readStanding(): Promise<AppleStanding | null> {
@@ -157,7 +165,11 @@ async function standingNow(): Promise<AppleStanding | null> {
     return standing;
 }
 
-/** True when this add or change must stop. Opens the notice. */
+/**
+ * True when adding and changing wait for the purchase, and the notice is then
+ * shown. Asked before New or Edit opens (`open-new-or-edit.ts`), before a
+ * Replace or a Merge, and after a Save on a page that was already open.
+ */
 export async function addingAndChangingWaits(): Promise<boolean> {
     const current = await standingNow();
     const waits = addingAndChangingWaitsNow(Platform.OS === 'ios', current, new Date(appNow()));

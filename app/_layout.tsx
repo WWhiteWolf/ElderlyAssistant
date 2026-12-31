@@ -9,7 +9,8 @@ import { CoverRoot } from '../components/Cover';
 import { PurchaseNotice } from '../components/PurchaseNotice';
 import { typedDateStore } from '../modules/options/holidays/holiday-dates';
 import { showNewYearNotice } from '../modules/options/holidays/new-year-notice';
-import { alertShowingNow, pagesOpenAre } from '../modules/alert-showing';
+import { alertShowingNow } from '../modules/alert-showing';
+import { pagesOpenAre } from '../modules/new-or-edit-open';
 import { refreshApplePurchase } from '../modules/apple-purchase';
 import { NOT_SAVED_TITLE, TRY_AGAIN, notSavedIsSaidBy } from '../modules/not-saved';
 import { appNow } from '../constants/app-clock';
@@ -33,7 +34,7 @@ import {
   persistedResponseChecker,
   rootOpeningCycle,
 } from '../scheduler/opening';
-import { runScheduler } from '../scheduler/scheduler';
+import { keepTappedAlertOnList, runScheduler } from '../scheduler/scheduler';
 
 // Pages drawn over the page that opened them, which stays in view behind.
 const SEE_THROUGH_PAGES = ['holiday-dates', 'helper'];
@@ -239,16 +240,17 @@ function RootHousing() {
     void (async () => {
       if (!(await shouldHandleResponse(handledKey))) return;
 
-      const page = await bannerTapWork(tap, {
+      await bannerTapWork(tap, {
         markReminderDone,
         recordEarlyOk,
         skipReminder,
         snoozeReminder,
+        // A plain body tap joins the root opening sequence. Its page is not
+        // opened until rollover, scheduling and the notice have all finished.
+        afterOpening: openingCycle.releaseAfterCurrent,
+        openPage: (page) => router.push(page),
+        keepAlertOnList: () => keepTappedAlertOnList(response.notification),
       });
-
-      // A plain body tap joins the root opening sequence. Its page is not
-      // opened until rollover, scheduling and the notice have all finished.
-      if (page) await openingCycle.releaseAfterCurrent(() => router.push(page));
     })().catch(() => {
       // A response failure must not take down the root housing.
     });

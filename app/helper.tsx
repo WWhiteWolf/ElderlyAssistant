@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Popup, PopupButton } from '../components/Popup';
 import { PAGE_LABELS } from '../constants/page-names';
-import { addingAndChangingWaits } from '../modules/apple-purchase';
-import { YES_PARAM } from '../modules/page-params';
+import { openNewOrEdit } from '../modules/open-new-or-edit';
+import type { ReminderKind } from '../modules/reminder-types';
 
 type Stage = 'repeat' | 'every';
 
@@ -20,18 +20,7 @@ export default function HelperScreen() {
         else close();
     };
 
-    const openForm = (kind: string) => {
-        void addingAndChangingWaits().then((waits) => {
-            if (waits) return;
-            router.push({
-                pathname: '/item-edit',
-                params: {
-                    kind,
-                    viaHelper: YES_PARAM,
-                },
-            });
-        });
-    };
+    const openForm = (kind: ReminderKind) => openNewOrEdit({ kind, fromHelper: true });
 
     let title = '';
     let choices: { label: string; onPress: () => void }[] = [];

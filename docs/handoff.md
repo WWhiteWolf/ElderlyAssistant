@@ -22,10 +22,12 @@ every one matched, and he deleted it from his phone that evening.** From April 2
 upload has to be built with the iOS 27 tools, which is that set; build 128,
 from the 54 set, does not have to be replaced for it. What is on his phone
 to try is Built & To Be Tested in `docs/pending.txt`, the Expo move's own
-tries under its item 26. The first part of his design for New and Edit is
-written on the Mac and is to be reworked, under On the Mac, Waiting to Be
-Built. His decision on how the free month ends is What's Next 3 on his list,
-and is not written. What is open is under **What is open** below.
+tries under its item 26. His design for New and Edit is written on the Mac,
+all but the New Year notice waiting, and the five Expo parts that were one
+small step behind are brought up to date; both are under On the Mac, Waiting
+to Be Built, and neither is in a build. His decision on how the free month
+ends is What's Next 3 on his list, and is not written. What is open is under
+**What is open** below.
 
 ## Standing rulings
 
@@ -117,6 +119,11 @@ These are the rulings needed every session. The rest are in
 - **A number he says in the chat may belong to either list.** He has What's
   Next and Built & To Be Tested in front of him at once. Which list he means
   is asked before anything is searched or said.
+- **A piece is written from the hand-off, not from another heavy read**
+  (Patrick, of a session about to read the code again: "this is the 3rd
+  heavy read for this task"). What follows is Claude's shaping: what a
+  session's reading found is written here before it closes, and the session
+  that writes the piece opens only the files it changes.
 - **The model is his choice at each opening** (Patrick). The load, heavy or
   light, and the setting it wants are named before each piece, unasked. When
   a sitting has grown too long, it is said before the next piece is started.
@@ -182,21 +189,27 @@ message's iPhone wording on an Android phone; whether each page's Log and the
 order of the Home badges belong in the sent file, which a backup has and the
 sent file does not; and the privacy page, which is What's Next 1.
 
-**New and Edit are finished before anything else: his design, partly
-written.** It is What's Next 2 on his list, and the design is in
-`docs/designed-implementation.md` under **New and Edit**. A session was given
-to finishing it on 2026-12-30: the code was read, the piece was put to him,
-and he gave no go, so no code was changed. He closed that session after being
-told again what he already knew, and things that proved wrong. What the
-session writing it needs:
+**New and Edit are finished before anything else: his design, written on
+the Mac, all but the New Year notice.** It is On the Mac, Waiting to Be
+Built 1 on his list, What's Next 2 holds what is left, and the design is in
+`docs/designed-implementation.md` under **New and Edit**. It was written on
+2026-12-30 at his go, from this hand-off and the files it changed, with the
+Mac tests passing. It is in no build, and nothing of it has been seen on a
+phone. What a session needs of it:
 
-- The piece, as last put to him, is three things: the pop-up offers Leave and
-  Save; a tap on an alert does nothing while New or Edit is open, and the
-  alert stays on the phone's list; and the payment notice waits until New or
-  Edit is closed. Only what is new to him is told, in a few plain lines.
-- **In the chat the pop-up is Leave and Save, and nothing else is said of
-  it** (Patrick: "I am getting very tired of this"). The button the code
-  still has in Save's place is not named to him.
+- What he will see: the pop-up "Save Before Leaving?" with Leave and Save,
+  Save being the form's own; a tap on an alert doing nothing while New or
+  Edit is open, the alert kept on the phone's list; and the payment notice
+  never over the form.
+- The pop-up's words are Claude's drafts, his to change: the title "Save
+  Before Leaving?"; on Edit, "Your changes are not saved yet."; on New, "This
+  reminder is not saved yet."
+- Two shapes are Claude's, told to him: the tapped alert is always posted
+  again as a new one, with no sound, and shows the time of the tap; and
+  after a Save made once the free month has ended, the payment notice comes
+  when the form is closed.
+- The payment notice waiting cannot be tried on his phone, since he has
+  paid.
 - **What an alert does while New or Edit is open is answered, and is not
   asked again** (Patrick: "This has been answered"). It makes its sound and
   waits on the phone's list, as he ruled on 2026-12-13; a tap on it does
@@ -209,52 +222,18 @@ session writing it needs:
   not checked. The Mac has no simulator ready: asking for one brought a
   request to install Apple's tools, which was refused, and nothing was
   installed.
-- On the Mac, committed at his word, and not in a build:
-  `components/LeavingUnsaved.tsx`, the stop on leaving and its pop-up, whose
-  solid button in the code is Stay; `formChangedSinceOpened` in
-  `modules/assemble-form-item.ts`; the form's parts, the form as it opened and
-  the guard in `app/item-edit.tsx`; `PopupWords` in
-  `components/lettering.tsx`; and nine tests in
-  `scheduler/tests/assembleform.test.ts`. None of it has been seen on a phone.
-- The pop-up's Save is the form's own `save` in `app/item-edit.tsx`, with
-  every check it makes, and the page then leaves as after any Save. Claude's
-  draft words, his to change: the title "Save Before Leaving?"; on Edit, "Your
-  changes are not saved yet."; on New, "This reminder is not saved yet."
-- A tap on an alert passes through one place, the last effect in
-  `app/_layout.tsx`, which hands it to `bannerTapWork` in
-  `scheduler/bannertap.ts`, where the Mac tests reach it. A tap on the words
-  answers with the reminder's page, which is opened on top; a button does its
-  work at once. The tap is written down as handled before its work, and only
-  the last one is kept, in `scheduler/opening.ts`. A tap that does nothing is
-  written down too, so a later start of the app does not carry it out.
-- Three things can put a page over the form without a tap on its own
-  buttons: a tap on an alert's words, which opens the reminder's page on top,
-  in `app/_layout.tsx`; the New Year notice's Enter dates, which opens Holiday
-  Dates on top; and the payment notice's Back up, which opens Backup on top.
-  The reminder's page has Home and no Back, and Home is two moves, in
-  `components/PageFrame.tsx`. With a page over the form, the guard as written
-  would ask over the wrong page.
-- A late Done is taken as a late Done, in `modules/taps.ts`.
-- The alert stays on the list by the app reading the phone's list after the
-  tap and posting the alert again only when it is gone, with what it carried
-  and no sound. Whether the iPhone takes a tapped alert off its list could
-  not be confirmed from Apple's pages.
-- `modules/alert-showing.ts` already knows whether New or Edit is in view.
-  One place is to know it, and everything else asks it.
-- The payment notice waits until New or Edit is closed (Patrick, 2026-12-30):
-  a form open when the free month ends keeps its Save, so the notice and its
-  Back up button never come up over the form, and the button stays as it is.
-  As the code stands, Save asks the payment question and a form coming back
-  into view closes by itself, in `app/item-edit.tsx`. The four ways into the
-  form each ask the payment question for themselves, twice in
-  `components/CadenceListPage.tsx`, and in `app/calendar.tsx` and
-  `app/helper.tsx`. One door for the four is the better shape; it is Claude's
-  to write and changes nothing he sees.
-- Edit fills its form once, and Save writes the reminder from that copy in
-  place of the saved one, in `saveReminderItem`. The better shape is Save
-  writing onto the reminder as it is saved at that moment. It is Claude's to
-  get right and changes nothing he sees. It was brought to him with an
-  example that cannot happen, and is not brought to him again.
+- Not written: the New Year notice waiting until the form is closed. The
+  notice comes only at an opening of the app, and its Enter dates opens
+  Holiday Dates on top of the page in view, in
+  `modules/options/holidays/new-year-notice.ts`.
+- Not written: Edit fills its form once, and Save writes the reminder from
+  that copy in place of the saved one, in `saveReminderItem`. The better
+  shape is Save writing onto the reminder as it is saved at that moment. It
+  is Claude's to get right and changes nothing he sees. It was brought to him
+  with an example that cannot happen, and is not brought to him again.
+- The ruling in `docs/rulings.md` that this Expo does not yet hand an alert's
+  thread name to the phone is behind the installed part, whose code now
+  hands it over. The ruling's words are left as they are; he has been told.
 
 **The free month ends at midnight, with a warning the day before: his
 decision of 2026-12-30, not written.** It is What's Next 3 on his list, and
@@ -277,10 +256,16 @@ the app treats it as not Flexible, and the sent file X-es the old word out as
 text it does not know, which is the file's rule working. He was told how to
 turn Flexible on again; whether he has is his to say.
 
-**Seen, not touched.** Expo's own check,
-`npx expo install --check`, lists five parts one small step behind the set:
-expo, expo-linking, expo-router, expo-sharing and expo-splash-screen. None is
-one of the three new parts. He has been told.
+**The Expo parts are at the step the 58 set expects.** On 2026-12-30, at his
+go, the five parts Expo's own check named were brought up with
+`npx expo install --fix`: expo, expo-linking, expo-router, expo-sharing and
+expo-splash-screen. Only `package.json` and `package-lock.json` changed, and
+the check now says the parts are up to date. The Mac tests, the type check,
+the lint check and Expo's bundling of the app for the iPhone were run after
+it and all pass. It is in no build. The 58 set is Expo's latest; 59 is out
+only as a preview. npm names four moderate advisories, all in minimatch,
+under Expo's fingerprint tool and the lint tool; its own fix would put Expo
+back to 52, and nothing was done about them.
 
 **Daily Reminders has no privacy page of its own.** Read on 2026-12-29: the
 store page says "Data Not Collected", and its privacy link goes to

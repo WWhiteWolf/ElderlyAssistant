@@ -56,6 +56,7 @@ import { runHomeOrderStorageTests, runHomeOrderTests } from './homeorder.test.ts
 import { runListPlaceTests } from './listplace.test.ts';
 import { runListMoveTests } from './listmove.test.ts';
 import { runAlertShowingTests } from './alertshowing.test.ts';
+import { runNewOrEditTests } from './neworedit.test.ts';
 import { runOwnPageTests } from './ownpage.test.ts';
 import { runPageListTests } from './pagelist.test.ts';
 import { runPageParamTests } from './pageparams.test.ts';
@@ -201,6 +202,9 @@ runWaitTests();
     runListPlaceTests();
     runListMoveTests();
     runAlertShowingTests();
+
+    console.log('\nNew and Edit, finished before anything else');
+    runNewOrEditTests();
 
     console.log('\nA reminder’s own page');
     runOwnPageTests();

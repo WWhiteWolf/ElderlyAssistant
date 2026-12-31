@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import {
     Alert,
@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { Cover } from '../components/Cover';
 import DateTimeControl from '../components/DateTimeControl';
-import { useLeavingUnsaved } from '../components/LeavingUnsaved';
+import { LeavingUnsaved, useLeavingUnsaved } from '../components/LeavingUnsaved';
 import { InputLabel, PopupWords } from '../components/lettering';
 import { Card } from '../components/Card';
 import { Chip } from '../components/OptionPageParts';
@@ -41,7 +41,7 @@ import {
 } from '../modules/assemble-form-item';
 import { birthYearOf } from '../modules/birth-year';
 import { ownPageOf } from '../modules/own-page';
-import { asParam, isYesParam, kindParamOf } from '../modules/page-params';
+import { useNewOrEditOpening } from '../modules/open-new-or-edit';
 import {
     dateLabelTextOf,
     dateWriteCodeOf,
@@ -104,15 +104,8 @@ export default function ItemEditScreen() {
     const router = useRouter();
     const theme = useTheme();
     const styles = makeStyles(theme);
-    const { id, kind, viaHelper } = useLocalSearchParams<{
-        id?: string | string[];
-        kind?: string | string[];
-        viaHelper?: string | string[];
-    }>();
-    const editingId = asParam(id) || null;
+    const { id: editingId, kind: startKind, fromHelper } = useNewOrEditOpening();
     const isNew = editingId === null;
-    const fromHelper = isYesParam(viaHelper);
-    const startKind = kindParamOf(kind);
 
     const [editKind, setEditKind] = useState<ReminderKind>(startKind);
     const [quarterlyStep, setQuarterlyStep] = useState<QuarterlyStepCode>('none');
@@ -293,36 +286,20 @@ export default function ItemEditScreen() {
     if (openedParts === null && (isNew || existing !== null)) setOpenedParts(formParts);
     const unsaved = openedParts !== null && formChangedSinceOpened(openedParts, formParts);
 
-    // Leaving with a change not saved asks first, whichever way the page is left.
-    const { leavingCheck, leaveFreely } = useLeavingUnsaved(
-        unsaved,
-        isNew
-            ? 'This reminder is not saved yet. To keep it, stay on this page and tap Save.'
-            : 'Your changes are not saved yet. To keep them, stay on this page and tap Save.',
-    );
-
-    // While adding and changing wait for the purchase, the app closes the page
-    // itself, and nothing on it can be saved, so it goes without being asked.
-    useFocusEffect(useCallback(() => {
-        let alive = true;
-        void addingAndChangingWaits().then((waits) => {
-            if (!waits || !alive) return;
-            leaveFreely();
-            router.back();
-        });
-        return () => { alive = false; };
-    }, [router, leaveFreely]));
+    // Leaving with a change not saved asks first, whichever way the page is
+    // left. The pop-up is drawn at the foot of this page, with its Save.
+    const { stopped, leaveFreely } = useLeavingUnsaved(unsaved);
 
     // Save takes one tap until it has finished: while one save is under way,
     // or has succeeded and the page is leaving, another tap does nothing.
+    //
+    // The payment question is asked before this page opens, in
+    // `modules/open-new-or-edit.ts`, and not at Save: a page already open when
+    // the free month ends keeps its Save.
     const savingRef = useRef(false);
     const persist = async () => {
         if (savingRef.current) return;
         savingRef.current = true;
-        if (await addingAndChangingWaits()) {
-            savingRef.current = false;
-            return;
-        }
         const next = formItem();
 
         const saved = await saveReminderItem(next);
@@ -333,6 +310,10 @@ export default function ItemEditScreen() {
         }
         // Saved, so nothing is left to ask about when the page leaves.
         leaveFreely();
+        // When the free month ended while this page was open, the payment
+        // notice shows now that the Save is kept: once this page is closed,
+        // never over it.
+        void addingAndChangingWaits();
         if (editingId) afterSave();
         else askToBackUp();
     };
@@ -628,7 +609,11 @@ export default function ItemEditScreen() {
                     </PopupWords>
                 </Popup>
             </Cover>
-            {leavingCheck}
+            <LeavingUnsaved
+                stopped={stopped}
+                words={isNew ? 'This reminder is not saved yet.' : 'Your changes are not saved yet.'}
+                onSave={save}
+            />
         </KeyboardAvoidingView>
     );
 }

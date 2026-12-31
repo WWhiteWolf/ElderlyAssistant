@@ -425,6 +425,63 @@ function triggerInput(trigger: WantedTrigger): Notifications.NotificationTrigger
 }
 
 /**
+ * What the phone is handed for one alert, apart from when it speaks: its
+ * words, what it carries, its set of buttons, and whether it makes a sound.
+ * Each alert is its own thread, named by the reminder key it carries, so the
+ * phone can list them separately.
+ */
+function alertContent(parts: {
+    title: string | null;
+    body: string | null;
+    carried: Record<string, unknown>;
+    categoryIdentifier?: string | null;
+    withSound: boolean;
+}): Notifications.NotificationContentInput {
+    const { key } = parts.carried;
+    return {
+        title: parts.title,
+        body: parts.body,
+        data: parts.carried,
+        ...(parts.categoryIdentifier ? { categoryIdentifier: parts.categoryIdentifier } : {}),
+        sound: parts.withSound ? 'default' : false,
+        ...(typeof key === 'string' ? { threadIdentifier: key } : {}),
+    };
+}
+
+/**
+ * Keep a tapped alert on the phone's list, for a tap that does nothing because
+ * New or Edit is open (`bannertap.ts`).
+ *
+ * Whether the phone takes a tapped alert off its list could not be confirmed,
+ * so this is right either way: the alert is posted again, with its words, what
+ * it carried and its buttons, and with no sound; then the tapped one is taken
+ * down, if it is still there. One alert is left, and it is a new one, so a
+ * later tap on it is its own and is not taken for the tap that did nothing.
+ * It shows the time of that tap. It is posted before the tapped one is taken
+ * down, so a posting that fails takes nothing off the list.
+ */
+export async function keepTappedAlertOnList(tapped: Notifications.Notification): Promise<void> {
+    const { content, identifier } = tapped.request;
+    await Notifications.scheduleNotificationAsync({
+        content: alertContent({
+            title: content.title,
+            body: content.body,
+            carried: content.data ?? {},
+            categoryIdentifier: content.categoryIdentifier,
+            withSound: false,
+        }),
+        trigger: null,
+    });
+    try {
+        await Notifications.dismissNotificationAsync(identifier);
+    } catch {
+        // At worst the tapped one is still there beside the new one. The
+        // sweep takes both down with any other alert: a Done reminder's, and
+        // yesterday's.
+    }
+}
+
+/**
  * Cancel what the plan says to cancel, and create what it says to create.
  *
  * The walk, its order and its read-back are `runApplyOps` in `apply.ts`;
@@ -434,14 +491,14 @@ export async function applyPlan(plan: Plan): Promise<ApplyResult> {
     return runApplyOps(applyOpsFor(plan), {
         create: async (reminder) => {
             await Notifications.scheduleNotificationAsync({
-                content: {
+                content: alertContent({
                     title: reminder.title,
                     body: reminder.body,
                     // `key` and `fires` are the scheduler's own. `dueAt` is
                     // the time a tapped button acts on; the rest is what the
                     // screens have always carried, so a tapped banner still
                     // routes and still knows its item.
-                    data: {
+                    carried: {
                         key: reminder.key,
                         fires: reminder.trigger,
                         dueAt: reminder.dueAt,
@@ -451,13 +508,9 @@ export async function applyPlan(plan: Plan): Promise<ApplyResult> {
                         ...(reminder.shiftedForMissingDayBit ? { shiftedForMissingDayBit: true } : {}),
                         ...(reminder.earlyReminderBit ? { earlyReminderBit: true } : {}),
                     },
-                    ...(reminder.categoryIdentifier ? { categoryIdentifier: reminder.categoryIdentifier } : {}),
-                    sound: 'default',
-                    // Each notice is its own thread, named by the reminder
-                    // key, so the phone can list them separately. This Expo
-                    // does not yet hand the name to the phone.
-                    threadIdentifier: reminder.key,
-                } as Notifications.NotificationContentInput,
+                    categoryIdentifier: reminder.categoryIdentifier,
+                    withSound: true,
+                }),
                 trigger: triggerInput(reminder.trigger),
             });
         },
